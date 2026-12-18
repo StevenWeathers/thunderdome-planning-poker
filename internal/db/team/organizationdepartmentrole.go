@@ -242,6 +242,10 @@ func (d *OrganizationService) OrganizationRoleMerge(ctx context.Context, actorID
 			{`UPDATE thunderdome.organization_user_role SET is_primary = TRUE
 			WHERE role_id = $1 AND user_id = ANY(string_to_array(current_setting('thunderdome.merge_primary'), ',')::uuid[]);`,
 				[]any{role.ID}},
+			// the new role expects what the departments' did, the highest where they differ
+			{`INSERT INTO thunderdome.organization_role_competency (role_id, competency_id, level)
+			SELECT $2::uuid, competency_id, max(level) FROM thunderdome.organization_role_competency
+			WHERE role_id = ANY($1::text[]::uuid[]) GROUP BY competency_id;`, []any{old, role.ID}},
 			{`DELETE FROM thunderdome.organization_role WHERE id = ANY($1::text[]::uuid[]);`, []any{old}},
 		} {
 			if _, err := tx.ExecContext(ctx, step.query, step.args...); err != nil {

@@ -238,6 +238,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.registerReviewCycleRoutes(router, prefix)
 	a.registerGoalRoutes(router, prefix)
 	a.registerOneOnOneRoutes(router, prefix)
+	a.registerCompetencyRoutes(router, prefix)
 	router.Handle("GET "+prefix+"/api/users/{userId}/directory-profile", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDirectoryProfileGet()))))
 	router.Handle("PUT "+prefix+"/api/users/{userId}/directory-profile", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDirectoryProfileSave()))))
 	router.Handle("GET "+prefix+"/api/users/{userId}/credential", a.userOnly(a.entityUserOnly(a.handleUserCredential())))

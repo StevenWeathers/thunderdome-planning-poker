@@ -30,6 +30,7 @@ const (
 	ScopeFeatureCompanyValues    = "companyValues"
 	ScopeFeatureGoals            = "goals"
 	ScopeFeatureOneOnOnes        = "oneOnOnes"
+	ScopeFeatureCompetencies     = "competencies"
 )
 
 // ScopeFeatures are all the features that can be hidden, in the order they are listed
@@ -40,6 +41,7 @@ var ScopeFeatures = []string{
 	ScopeFeatureShoutouts, ScopeFeaturePrivateFeedback, ScopeFeatureReviews,
 	ScopeFeatureCompanyValues, ScopeFeatureGoals,
 	ScopeFeatureOneOnOnes,
+	ScopeFeatureCompetencies,
 }
 
 // ErrScopeFeatureInvalid is returned when a feature to hide is not one that can be

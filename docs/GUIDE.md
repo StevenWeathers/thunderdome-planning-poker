@@ -1661,6 +1661,23 @@ weeks or monthly, or happens once.
 
 ![1:1 list](img/one-on-one-list.png)
 
+#### Competencies
+
+**Competencies** in the user menu shows what an organization expects of each of its roles.
+
+- **Library:** organization admins define competencies, each with up to 10 described levels. A level a role expects
+  can't be removed until the role stops expecting it.
+- **Roles:** organization admins set the level each role expects. Department admins set it for their department's own
+  roles.
+- **Reading:** every member of the organization sees the library and can look at any role, their own first.
+- Competencies are free. Each organization, department or team can turn **Competencies** off for its people.
+  Organization admins can still manage them unless the organization turned them off. Role expectations are
+  hidden while the organization has roles and reporting lines switched off.
+
+![Competencies](img/competencies.png)
+
+![Competencies for an admin](img/competencies-admin.png)
+
 #### Personal Goals
 
 Members of an organization keep their own goals under **My goals** in the user menu. A goal has a period, a confidence
@@ -1972,7 +1989,7 @@ A team that only runs retros doesn't need to see Roadmaps, Services, Health Chec
 organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
 a checkbox each for **Poker Planning**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
 Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki**,
-**Projects**, **Shoutouts** and **Private feedback**.
+**Projects**, **Shoutouts**, **Private feedback**, **Goals**, **1:1s** and **Competencies**.
 
 - Everything shows until it is unchecked, so existing instances see no change.
 - A department inherits what its organization hides, and a team what its department and organization hide. Each level
@@ -1981,8 +1998,9 @@ Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Init
   its page, if opened by its address, says the feature is hidden. The data is kept and comes back when the feature is
   shown again.
 - The API does not refuse a hidden feature. Its endpoints keep working, so API keys, integrations and the MCP server
-  are not cut off by a choice about what people see. [Shoutouts](#shoutouts) and
-  [Private Feedback](#private-feedback) are the exceptions, and are turned off in the API too.
+  are not cut off by a choice about what people see. [Shoutouts](#shoutouts),
+  [Private Feedback](#private-feedback), [Goals](#personal-goals), [1:1s](#11s) and [Competencies](#competencies) are the
+  exceptions, and are turned off in the API too.
 - A feature the instance has turned off, such as with `FEATURE_POKER=false`, stays off whatever is set here, and has no
   checkbox.
 
@@ -1990,7 +2008,8 @@ API clients use `GET` and `PUT` on `.../features` of an organization (`/api/orga
 department and team. `GET` returns `hidden`, what the level hides itself, and `inherited`, what it gets from above, and
 is for anyone in it. `PUT` takes `{"hidden": ["wiki", "objectives"]}`, with the names `poker`, `retro`, `storyboard`,
 `checkin`, `healthCheck`, `workingAgreement`, `directory`, `availability`, `roadmaps`, `services`, `initiatives`,
-`objectives`, `wiki`, `projects`, `shoutouts` and `privateFeedback`, and is for admins.
+`objectives`, `wiki`, `projects`, `shoutouts`, `privateFeedback`, `goals`, `oneOnOnes` and `competencies`, and is for
+admins.
 
 ### People Directory
 

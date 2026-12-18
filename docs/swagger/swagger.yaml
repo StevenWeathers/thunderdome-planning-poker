@@ -366,6 +366,42 @@ definitions:
     required:
     - name
     type: object
+  http.competencyExpectationRequest:
+    properties:
+      competencyId:
+        type: string
+      level:
+        maximum: 10
+        minimum: 1
+        type: integer
+    required:
+    - competencyId
+    type: object
+  http.competencyExpectationsRequestBody:
+    properties:
+      expected:
+        items:
+          $ref: '#/definitions/http.competencyExpectationRequest'
+        maxItems: 100
+        type: array
+        uniqueItems: true
+    type: object
+  http.competencyRequestBody:
+    properties:
+      description:
+        type: string
+      levels:
+        items:
+          type: string
+        maxItems: 10
+        minItems: 1
+        type: array
+      name:
+        type: string
+    required:
+    - levels
+    - name
+    type: object
   http.connectionAccessRequestBody:
     properties:
       allowWrite:
@@ -4952,6 +4988,67 @@ definitions:
     properties:
       id:
         type: string
+      name:
+        type: string
+    type: object
+  thunderdome.Competency:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      levels:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+    type: object
+  thunderdome.CompetencyExpectation:
+    properties:
+      competencyId:
+        type: string
+      level:
+        type: integer
+    type: object
+  thunderdome.CompetencyLibrary:
+    properties:
+      canManage:
+        description: CanManage is set for those who define the competencies
+        type: boolean
+      competencies:
+        items:
+          $ref: '#/definitions/thunderdome.Competency'
+        type: array
+      roles:
+        items:
+          $ref: '#/definitions/thunderdome.CompetencyRole'
+        type: array
+    type: object
+  thunderdome.CompetencyOrganization:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.CompetencyRole:
+    properties:
+      canManage:
+        type: boolean
+      departmentId:
+        type: string
+      departmentName:
+        type: string
+      expected:
+        items:
+          $ref: '#/definitions/thunderdome.CompetencyExpectation'
+        type: array
+      id:
+        type: string
+      mine:
+        description: Mine is set on the roles the reader holds
+        type: boolean
       name:
         type: string
     type: object
@@ -11661,16 +11758,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
-    - project
     - organization
     - department
     - team
+    - project
     type: string
     x-enum-varnames:
-    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
+    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -19026,6 +19123,32 @@ paths:
       summary: Update Poker Story
       tags:
       - poker
+  /competency-organizations:
+    get:
+      description: the organizations whose competencies the person can read
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CompetencyOrganization'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Competency Organizations
+      tags:
+      - competency
   /departments/{deptId}/poker-settings:
     post:
       description: Creates new poker settings for a department
@@ -21469,6 +21592,202 @@ paths:
       summary: Update Company Value
       tags:
       - shoutout
+  /organizations/{orgId}/competencies:
+    get:
+      description: the organization's competencies with their levels, and the level
+        each role expects
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CompetencyLibrary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Competencies
+      tags:
+      - competency
+    post:
+      description: add or change a competency and the description of each of its levels,
+        organization admins only
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: competency
+        in: body
+        name: competency
+        required: true
+        schema:
+          $ref: '#/definitions/http.competencyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CompetencyLibrary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Competency
+      tags:
+      - competency
+  /organizations/{orgId}/competencies/{competencyId}:
+    delete:
+      description: remove a competency and what roles expected of it, organization
+        admins only
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the competency ID
+        in: path
+        name: competencyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CompetencyLibrary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Competency
+      tags:
+      - competency
+    put:
+      description: add or change a competency and the description of each of its levels,
+        organization admins only
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the competency ID
+        in: path
+        name: competencyId
+        required: true
+        type: string
+      - description: competency
+        in: body
+        name: competency
+        required: true
+        schema:
+          $ref: '#/definitions/http.competencyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CompetencyLibrary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Competency
+      tags:
+      - competency
   /organizations/{orgId}/contact-fields:
     get:
       description: get the kinds of contact details the organization holds for its
@@ -26267,6 +26586,65 @@ paths:
       summary: Update Department Role
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/roles/{roleId}/competencies:
+    put:
+      description: replace the levels a role expects. Organization admins reach any
+        role, department admins their own department's.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      - description: expected levels
+        in: body
+        name: expected
+        required: true
+        schema:
+          $ref: '#/definitions/http.competencyExpectationsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CompetencyLibrary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Role Competencies
+      tags:
+      - competency
   /organizations/{orgId}/departments/{departmentId}/services:
     get:
       description: get the services of a team, department or organization by name,
@@ -47596,6 +47974,60 @@ paths:
       summary: Update Organization Role
       tags:
       - organization
+  /organizations/{orgId}/roles/{roleId}/competencies:
+    put:
+      description: replace the levels a role expects. Organization admins reach any
+        role, department admins their own department's.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      - description: expected levels
+        in: body
+        name: expected
+        required: true
+        schema:
+          $ref: '#/definitions/http.competencyExpectationsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CompetencyLibrary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Role Competencies
+      tags:
+      - competency
   /organizations/{orgId}/roles/merge:
     post:
       description: Adds an organization role that takes the place of the department

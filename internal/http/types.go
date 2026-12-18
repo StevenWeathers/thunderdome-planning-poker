@@ -296,6 +296,7 @@ type Service struct {
 	CatalogDataSvc             CatalogDataSvc
 	ObjectiveDataSvc           ObjectiveDataSvc
 	GoalDataSvc                GoalDataSvc
+	CompetencyDataSvc          CompetencyDataSvc
 	OneOnOneDataSvc            OneOnOneDataSvc
 	InitiativeDataSvc          InitiativeDataSvc
 	FeedbackDataSvc            FeedbackDataSvc
@@ -1823,6 +1824,16 @@ type AvailabilityDataSvc interface {
 	ListHolidays(ctx context.Context, scope availability.Scope) ([]*thunderdome.Holiday, error)
 	CreateHoliday(ctx context.Context, scope availability.Scope, input thunderdome.HolidayInput) (*thunderdome.Holiday, error)
 	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
+}
+
+// CompetencyDataSvc keeps what organizations expect of the people in their roles
+type CompetencyDataSvc interface {
+	Organizations(ctx context.Context, userID string) ([]*thunderdome.CompetencyOrganization, error)
+	Library(ctx context.Context, userID string, orgID string) (*thunderdome.CompetencyLibrary, error)
+	Save(ctx context.Context, actorID string, orgID string, competencyID string, input thunderdome.CompetencyInput) error
+	Delete(ctx context.Context, actorID string, orgID string, competencyID string) error
+	SetExpected(ctx context.Context, actorID string, orgID string, departmentID string, roleID string,
+		expected []thunderdome.CompetencyExpectation) error
 }
 
 // OneOnOneDataSvc keeps the 1:1s between two people, which only those two reach
