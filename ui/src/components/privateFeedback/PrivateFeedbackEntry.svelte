@@ -8,7 +8,7 @@
 
   interface Props {
     feedback: PrivateFeedback;
-    box: 'received' | 'sent';
+    box: 'received' | 'sent' | 'shared';
     onOpen: () => void;
     onWithdraw: () => void;
   }
@@ -17,9 +17,9 @@
 
   let confirmWithdraw = $state(false);
 
-  const other = $derived(box === 'received' ? feedback.author : feedback.recipient);
+  const other = $derived(box === 'sent' ? feedback.recipient : feedback.author);
   const name = $derived(other?.name ?? $LL.privateFeedbackFormerUser());
-  const unopened = $derived(box === 'received' && !feedback.read);
+  const unopened = $derived(box !== 'sent' && !feedback.read);
 </script>
 
 <article class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="private-feedback-entry">
@@ -36,7 +36,13 @@
       />
       <div class="min-w-0">
         <p class="font-semibold text-gray-900 dark:text-white">
-          {box === 'received' ? $LL.privateFeedbackFromName({ name }) : $LL.privateFeedbackToName({ name })}
+          {#if box === 'sent'}
+            {$LL.privateFeedbackToName({ name })}
+          {:else if box === 'shared'}
+            {$LL.privateFeedbackFromAbout({ name, about: feedback.recipient.name })}
+          {:else}
+            {$LL.privateFeedbackFromName({ name })}
+          {/if}
         </p>
         <time class="text-xs text-gray-500 dark:text-gray-400" datetime={feedback.createdDate}>
           {new Date(feedback.createdDate).toLocaleDateString()}
@@ -61,6 +67,16 @@
     </div>
   </header>
 
+  {#if feedback.about}
+    <p class="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
+      {$LL.privateFeedbackAboutName({ name: feedback.about.name })}
+    </p>
+  {/if}
+  {#if feedback.sharedWith?.length}
+    <p class="mt-3 text-sm text-gray-600 dark:text-gray-300">
+      {$LL.privateFeedbackSharedWith({ names: feedback.sharedWith.map(lead => lead.name).join(', ') })}
+    </p>
+  {/if}
   {#if feedback.prompt}
     <p class="mt-3 whitespace-pre-wrap break-words text-sm italic text-gray-500 dark:text-gray-400">{feedback.prompt}</p>
   {/if}

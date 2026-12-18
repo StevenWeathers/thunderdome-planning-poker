@@ -6056,7 +6056,8 @@ const fa: Translation = {
   shoutoutSaveError: 'خطا در ذخیره تقدیر',
   scopeFeaturesShoutoutsHint: 'بدون علامت، کاملاً غیرفعال می‌شوند، برای همهٔ زیرمجموعه‌ها هم.',
   privateFeedback: 'بازخورد خصوصی',
-  privateFeedbackDescription: 'یادداشت‌هایی بین شما و یک همکار که فقط شما دو نفر می‌بینید.',
+  privateFeedbackDescription:
+    'یادداشت‌های با نام میان همکاران. فقط شما دو نفر آن را می‌بینید، مگر اینکه فرستنده آن را به اشتراک هم بگذارد.',
   privateFeedbackGive: 'دادن بازخورد',
   privateFeedbackAsk: 'درخواست بازخورد',
   privateFeedbackTo: 'به',
@@ -6098,6 +6099,19 @@ const fa: Translation = {
   notificationPrivateFeedbackReceived: '{actor:string} برای شما بازخورد خصوصی فرستاد',
   notificationPrivateFeedbackRequested: '{actor:string} از شما بازخورد خواست',
   privateFeedbackCantAnswer: 'دیگر نمی‌توانید برای این شخص بازخورد بفرستید.',
+  privateFeedbackShareWithLead: 'با مسئول او هم به اشتراک گذاشته شود: {names:string}',
+  privateFeedbackSharedWith: 'به اشتراک گذاشته‌شده با {names:string}',
+  privateFeedbackSharedTab: 'اشتراکی با من',
+  privateFeedbackFromAbout: 'از {name:string} به {about:string}',
+  privateFeedbackAbout: 'دربارهٔ',
+  privateFeedbackAboutMe: 'خودم',
+  privateFeedbackAboutHint: '{name:string} پاسخ‌ها را نخواهد دید.',
+  privateFeedbackPromptAbout: 'چه می‌خواهید بدانید؟ (اختیاری)',
+  privateFeedbackAboutName: 'دربارهٔ {name:string}',
+  privateFeedbackAnsweringAbout: 'در پاسخ به درخواست او دربارهٔ {name:string}. فقط خود او آن را می‌بیند.',
+  privateFeedbackAsksYouAbout: '{name:string} از شما دربارهٔ {about:string} بازخورد می‌خواهد',
+  privateFeedbackYouAskedAbout: 'از {name:string} دربارهٔ {about:string} پرسیدید',
+  notificationPrivateFeedbackShared: '{actor:string} بازخوردی را با شما به اشتراک گذاشت',
 };
 
 export default fa;

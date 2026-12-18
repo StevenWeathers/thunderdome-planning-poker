@@ -10,6 +10,7 @@ import (
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -114,7 +115,7 @@ func (s *Service) GetUserNotifications(
 			), '{}') || COALESCE((
 				SELECT jsonb_strip_nulls(jsonb_build_object('actor', actor.name))
 				FROM thunderdome.users actor
-				WHERE actor.id = NULLIF(n.data->>'actorId', '')::uuid AND n.type IN ($23, $24)
+				WHERE actor.id = NULLIF(n.data->>'actorId', '')::uuid AND n.type IN ($23, $24, $25)
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -174,10 +175,15 @@ func (s *Service) GetUserNotifications(
 				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.structure_enabled
 					AND ou.role = 'ADMIN')
 			WHEN $23 THEN EXISTS (
-				SELECT 1 FROM thunderdome.private_feedback f WHERE f.id = n.reference_id AND f.recipient_id = n.user_id)
+				SELECT 1 FROM thunderdome.private_feedback f WHERE f.id = n.reference_id AND f.recipient_id = n.user_id
+					AND `+db.AboutFeedbackCurrent("f", "n.user_id")+`)
 			WHEN $24 THEN EXISTS (
 				SELECT 1 FROM thunderdome.private_feedback_request fr
-				WHERE fr.id = n.reference_id AND fr.responder_id = n.user_id)
+				WHERE fr.id = n.reference_id AND fr.responder_id = n.user_id
+					AND `+db.AboutFeedbackCurrent("fr", "fr.requester_id")+`)
+			WHEN $25 THEN EXISTS (
+				SELECT 1 FROM thunderdome.private_feedback f
+				WHERE f.id = n.reference_id AND `+db.SharedFeedbackCurrent("f", "n.user_id")+`)
 			ELSE TRUE
 			END
 			END
@@ -198,6 +204,7 @@ func (s *Service) GetUserNotifications(
 		[]string{thunderdome.NotificationTypeOrgProfileRemoved, thunderdome.NotificationTypeOrgProfileReview,
 			thunderdome.NotificationTypeOrgSkillRejected},
 		thunderdome.NotificationTypePrivateFeedbackReceived, thunderdome.NotificationTypePrivateFeedbackRequested,
+		thunderdome.NotificationTypePrivateFeedbackShared,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

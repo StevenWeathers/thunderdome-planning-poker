@@ -114,6 +114,10 @@ export const notificationTypes: Record<string, NotificationType> = {
     message: (LL, _, data) => LL.notificationPrivateFeedbackReceived({ actor: data.actor || LL.commentDeletedUser() }),
     href: () => appRoutes.privateFeedback,
   },
+  PRIVATE_FEEDBACK_SHARED: {
+    message: (LL, _, data) => LL.notificationPrivateFeedbackShared({ actor: data.actor || LL.commentDeletedUser() }),
+    href: () => `${appRoutes.privateFeedback}?tab=shared`,
+  },
   PRIVATE_FEEDBACK_REQUESTED: {
     message: (LL, _, data) => LL.notificationPrivateFeedbackRequested({ actor: data.actor || LL.commentDeletedUser() }),
     href: () => `${appRoutes.privateFeedback}?tab=requests`,

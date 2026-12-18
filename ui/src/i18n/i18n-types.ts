@@ -23938,7 +23938,7 @@ type RootTranslation = {
 	 */
 	privateFeedback: string
 	/**
-	 * N​o​t​e​s​ ​b​e​t​w​e​e​n​ ​y​o​u​ ​a​n​d​ ​a​ ​c​o​l​l​e​a​g​u​e​ ​t​h​a​t​ ​o​n​l​y​ ​t​h​e​ ​t​w​o​ ​o​f​ ​y​o​u​ ​c​a​n​ ​s​e​e​.
+	 * N​a​m​e​d​ ​n​o​t​e​s​ ​b​e​t​w​e​e​n​ ​c​o​l​l​e​a​g​u​e​s​.​ ​O​n​l​y​ ​t​h​e​ ​t​w​o​ ​o​f​ ​y​o​u​ ​s​e​e​ ​o​n​e​,​ ​u​n​l​e​s​s​ ​i​t​s​ ​s​e​n​d​e​r​ ​a​l​s​o​ ​s​h​a​r​e​s​ ​i​t​.
 	 */
 	privateFeedbackDescription: string
 	/**
@@ -24112,6 +24112,70 @@ type RootTranslation = {
 	 * Y​o​u​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​s​e​n​d​ ​f​e​e​d​b​a​c​k​ ​t​o​ ​t​h​i​s​ ​p​e​r​s​o​n​.
 	 */
 	privateFeedbackCantAnswer: string
+	/**
+	 * A​l​s​o​ ​s​h​a​r​e​ ​w​i​t​h​ ​w​h​o​ ​t​h​e​y​ ​r​e​p​o​r​t​ ​t​o​:​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	privateFeedbackShareWithLead: RequiredParams<'names'>
+	/**
+	 * S​h​a​r​e​d​ ​w​i​t​h​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	privateFeedbackSharedWith: RequiredParams<'names'>
+	/**
+	 * S​h​a​r​e​d​ ​w​i​t​h​ ​m​e
+	 */
+	privateFeedbackSharedTab: string
+	/**
+	 * F​r​o​m​ ​{​n​a​m​e​}​ ​t​o​ ​{​a​b​o​u​t​}
+	 * @param {string} about
+	 * @param {string} name
+	 */
+	privateFeedbackFromAbout: RequiredParams<'about' | 'name'>
+	/**
+	 * A​b​o​u​t
+	 */
+	privateFeedbackAbout: string
+	/**
+	 * M​e
+	 */
+	privateFeedbackAboutMe: string
+	/**
+	 * {​n​a​m​e​}​ ​w​i​l​l​ ​n​o​t​ ​s​e​e​ ​t​h​e​ ​a​n​s​w​e​r​s​.
+	 * @param {string} name
+	 */
+	privateFeedbackAboutHint: RequiredParams<'name'>
+	/**
+	 * W​h​a​t​ ​w​o​u​l​d​ ​y​o​u​ ​l​i​k​e​ ​t​o​ ​k​n​o​w​?​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	privateFeedbackPromptAbout: string
+	/**
+	 * A​b​o​u​t​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	privateFeedbackAboutName: RequiredParams<'name'>
+	/**
+	 * A​n​s​w​e​r​i​n​g​ ​t​h​e​i​r​ ​r​e​q​u​e​s​t​ ​a​b​o​u​t​ ​{​n​a​m​e​}​.​ ​O​n​l​y​ ​t​h​e​y​ ​w​i​l​l​ ​s​e​e​ ​i​t​.
+	 * @param {string} name
+	 */
+	privateFeedbackAnsweringAbout: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​a​s​k​s​ ​f​o​r​ ​y​o​u​r​ ​f​e​e​d​b​a​c​k​ ​a​b​o​u​t​ ​{​a​b​o​u​t​}
+	 * @param {string} about
+	 * @param {string} name
+	 */
+	privateFeedbackAsksYouAbout: RequiredParams<'about' | 'name'>
+	/**
+	 * Y​o​u​ ​a​s​k​e​d​ ​{​n​a​m​e​}​ ​a​b​o​u​t​ ​{​a​b​o​u​t​}
+	 * @param {string} about
+	 * @param {string} name
+	 */
+	privateFeedbackYouAskedAbout: RequiredParams<'about' | 'name'>
+	/**
+	 * {​a​c​t​o​r​}​ ​s​h​a​r​e​d​ ​f​e​e​d​b​a​c​k​ ​w​i​t​h​ ​y​o​u
+	 * @param {string} actor
+	 */
+	notificationPrivateFeedbackShared: RequiredParams<'actor'>
 }
 
 export type TranslationFunctions = {
@@ -47266,7 +47330,7 @@ export type TranslationFunctions = {
 	 */
 	privateFeedback: () => LocalizedString
 	/**
-	 * Notes between you and a colleague that only the two of you can see.
+	 * Named notes between colleagues. Only the two of you see one, unless its sender also shares it.
 	 */
 	privateFeedbackDescription: () => LocalizedString
 	/**
@@ -47433,6 +47497,58 @@ export type TranslationFunctions = {
 	 * You can no longer send feedback to this person.
 	 */
 	privateFeedbackCantAnswer: () => LocalizedString
+	/**
+	 * Also share with who they report to: {names}
+	 */
+	privateFeedbackShareWithLead: (arg: { names: string }) => LocalizedString
+	/**
+	 * Shared with {names}
+	 */
+	privateFeedbackSharedWith: (arg: { names: string }) => LocalizedString
+	/**
+	 * Shared with me
+	 */
+	privateFeedbackSharedTab: () => LocalizedString
+	/**
+	 * From {name} to {about}
+	 */
+	privateFeedbackFromAbout: (arg: { about: string, name: string }) => LocalizedString
+	/**
+	 * About
+	 */
+	privateFeedbackAbout: () => LocalizedString
+	/**
+	 * Me
+	 */
+	privateFeedbackAboutMe: () => LocalizedString
+	/**
+	 * {name} will not see the answers.
+	 */
+	privateFeedbackAboutHint: (arg: { name: string }) => LocalizedString
+	/**
+	 * What would you like to know? (optional)
+	 */
+	privateFeedbackPromptAbout: () => LocalizedString
+	/**
+	 * About {name}
+	 */
+	privateFeedbackAboutName: (arg: { name: string }) => LocalizedString
+	/**
+	 * Answering their request about {name}. Only they will see it.
+	 */
+	privateFeedbackAnsweringAbout: (arg: { name: string }) => LocalizedString
+	/**
+	 * {name} asks for your feedback about {about}
+	 */
+	privateFeedbackAsksYouAbout: (arg: { about: string, name: string }) => LocalizedString
+	/**
+	 * You asked {name} about {about}
+	 */
+	privateFeedbackYouAskedAbout: (arg: { about: string, name: string }) => LocalizedString
+	/**
+	 * {actor} shared feedback with you
+	 */
+	notificationPrivateFeedbackShared: (arg: { actor: string }) => LocalizedString
 }
 
 export type Formatters = {}

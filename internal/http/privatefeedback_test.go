@@ -31,8 +31,12 @@ func (s *privateFeedbackStub) PrivateFeedbackPeople(_ context.Context, userID st
 	return []*thunderdome.PrivateFeedbackUser{}, s.record("people", userID)
 }
 
-func (s *privateFeedbackStub) PrivateFeedbackSend(_ context.Context, userID string, recipientID string, message string, requestID string) (string, error) {
-	return childID, s.record("send", userID, recipientID, message, requestID)
+func (s *privateFeedbackStub) PrivateFeedbackSubjects(_ context.Context, userID string) ([]*thunderdome.PrivateFeedbackSubject, error) {
+	return []*thunderdome.PrivateFeedbackSubject{}, s.record("subjects", userID)
+}
+
+func (s *privateFeedbackStub) PrivateFeedbackSend(_ context.Context, userID string, recipientID string, message string, requestID string, share bool) (string, error) {
+	return childID, s.record("send", userID, recipientID, message, requestID, share)
 }
 
 func (s *privateFeedbackStub) PrivateFeedbackList(_ context.Context, userID string, box string, limit int, offset int) ([]*thunderdome.PrivateFeedback, int, error) {
@@ -47,8 +51,8 @@ func (s *privateFeedbackStub) PrivateFeedbackWithdraw(_ context.Context, userID 
 	return s.record("withdraw", userID, feedbackID)
 }
 
-func (s *privateFeedbackStub) PrivateFeedbackRequestCreate(_ context.Context, userID string, responderIDs []string, message string) error {
-	return s.record("ask", userID, responderIDs, message)
+func (s *privateFeedbackStub) PrivateFeedbackRequestCreate(_ context.Context, userID string, responderIDs []string, message string, aboutID string, organizationID string) error {
+	return s.record("ask", userID, responderIDs, message, aboutID, organizationID)
 }
 
 func (s *privateFeedbackStub) PrivateFeedbackRequests(_ context.Context, userID string) (*thunderdome.PrivateFeedbackRequests, error) {
@@ -63,7 +67,7 @@ func TestPrivateFeedbackRoutes(t *testing.T) {
 	registered := &thunderdome.User{ID: ownerUserID, Type: thunderdome.RegisteredUserType}
 	base := "/api/private-feedback"
 	send := `{"recipientId":"` + otherUserID + `","message":" Nice "}`
-	sent := []any{"send", ownerUserID, otherUserID, "Nice", ""}
+	sent := []any{"send", ownerUserID, otherUserID, "Nice", "", false}
 
 	tests := []struct {
 		name   string
@@ -99,7 +103,21 @@ func TestPrivateFeedbackRoutes(t *testing.T) {
 			calls: []any{"requests", ownerUserID}},
 		{name: "asks", method: "POST", path: base + "/requests", status: 200,
 			body:  `{"userIds":["` + otherUserID + `"],"message":" My demo? "}`,
-			calls: []any{"ask", ownerUserID, []string{otherUserID}, "My demo?"}},
+			calls: []any{"ask", ownerUserID, []string{otherUserID}, "My demo?", "", ""}},
+		{name: "asks about someone", method: "POST", path: base + "/requests", status: 200,
+			body:  `{"userIds":["` + otherUserID + `"],"aboutId":"` + childID + `","organizationId":"` + logoTeamID + `"}`,
+			calls: []any{"ask", ownerUserID, []string{otherUserID}, "", childID, logoTeamID}},
+		{name: "about someone nowhere", method: "POST", path: base + "/requests", status: 400,
+			body: `{"userIds":["` + otherUserID + `"],"aboutId":"` + childID + `"}`},
+		{name: "lists subjects", method: "GET", path: base + "/subjects", status: 200,
+			calls: []any{"subjects", ownerUserID}},
+		{name: "lists shared", method: "GET", path: base + "?box=shared", status: 200,
+			calls: []any{"list", ownerUserID, "shared", 20, 0}},
+		{name: "shares", method: "POST", path: base, status: 200,
+			body:  `{"recipientId":"` + otherUserID + `","message":"Nice","shareWithLead":true}`,
+			calls: []any{"send", ownerUserID, otherUserID, "Nice", "", true}},
+		{name: "nobody to share with", method: "POST", path: base, body: send,
+			err: thunderdome.ErrPrivateFeedbackNoLead, status: 400, calls: sent},
 		{name: "asks nobody", method: "POST", path: base + "/requests", body: `{"userIds":[]}`, status: 400},
 		{name: "declines", method: "DELETE", path: base + "/requests/" + childID, status: 200,
 			calls: []any{"remove", ownerUserID, childID}},

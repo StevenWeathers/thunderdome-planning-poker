@@ -6,6 +6,8 @@ export type PrivateFeedbackUser = {
   pictureUrl: string;
   /** in the list of people, unset for those who couldn't answer a request */
   canAsk?: boolean;
+  /** in the list of people, who feedback to them can also be shared with */
+  leads?: PrivateFeedbackUser[];
 };
 
 export type PrivateFeedback = {
@@ -19,6 +21,10 @@ export type PrivateFeedback = {
   /** what was asked about, if anything */
   prompt: string;
   read: boolean;
+  /** who it is about, when a lead asked for it about someone linked to them */
+  about?: PrivateFeedbackUser;
+  /** those the recipient reports to that it was shared with */
+  sharedWith?: PrivateFeedbackUser[];
   createdDate: string;
 };
 
@@ -30,6 +36,15 @@ export type PrivateFeedbackRequest = {
   createdDate: string;
   /** false when the one asked can no longer send to the one asking */
   canAnswer: boolean;
+  /** who the feedback is to be about, when it isn't the one asking */
+  about?: PrivateFeedbackUser;
+};
+
+export type PrivateFeedbackSubject = {
+  user: PrivateFeedbackUser;
+  organizationId: string;
+  organizationName: string;
+  askIds: string[];
 };
 
 export type PrivateFeedbackRequests = {

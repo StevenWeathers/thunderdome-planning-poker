@@ -6141,7 +6141,8 @@ const pt: Translation = {
   shoutoutSaveError: 'Erro ao salvar o elogio',
   scopeFeaturesShoutoutsHint: 'Desmarcados, ficam totalmente desativados, inclusive para tudo o que está abaixo.',
   privateFeedback: 'Feedback privado',
-  privateFeedbackDescription: 'Notas entre você e um colega que só vocês dois podem ver.',
+  privateFeedbackDescription:
+    'Notas com nome entre colegas. Só vocês dois as veem, a menos que quem envia também as compartilhe.',
   privateFeedbackGive: 'Dar feedback',
   privateFeedbackAsk: 'Pedir feedback',
   privateFeedbackTo: 'Para',
@@ -6183,6 +6184,19 @@ const pt: Translation = {
   notificationPrivateFeedbackReceived: '{actor:string} enviou um feedback privado para você',
   notificationPrivateFeedbackRequested: '{actor:string} pediu o seu feedback',
   privateFeedbackCantAnswer: 'Você não pode mais enviar feedback para esta pessoa.',
+  privateFeedbackShareWithLead: 'Compartilhar também com o responsável: {names:string}',
+  privateFeedbackSharedWith: 'Compartilhado com {names:string}',
+  privateFeedbackSharedTab: 'Compartilhados comigo',
+  privateFeedbackFromAbout: 'De {name:string} para {about:string}',
+  privateFeedbackAbout: 'Sobre',
+  privateFeedbackAboutMe: 'Mim',
+  privateFeedbackAboutHint: '{name:string} não verá as respostas.',
+  privateFeedbackPromptAbout: 'O que você quer saber? (opcional)',
+  privateFeedbackAboutName: 'Sobre {name:string}',
+  privateFeedbackAnsweringAbout: 'Respondendo ao pedido sobre {name:string}. Só quem pediu verá.',
+  privateFeedbackAsksYouAbout: '{name:string} pede o seu feedback sobre {about:string}',
+  privateFeedbackYouAskedAbout: 'Você perguntou a {name:string} sobre {about:string}',
+  notificationPrivateFeedbackShared: '{actor:string} compartilhou um feedback com você',
 };
 
 export default pt;

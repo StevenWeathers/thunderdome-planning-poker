@@ -70364,7 +70364,7 @@
         },
         "/private-feedback": {
             "get": {
-                "description": "lists the private feedback the signed in user received or sent, newest first. Received feedback\nthat hasn't been opened comes without its message.",
+                "description": "lists the private feedback the signed in user received, sent, or had shared with them as someone\nthe recipient reports to, newest first. Others' feedback that hasn't been opened comes without its\nmessage.",
                 "produces": [
                     "application/json"
                 ],
@@ -70375,7 +70375,7 @@
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "received or sent",
+                        "description": "received, sent or shared",
                         "name": "box",
                         "in": "query",
                         "required": true
@@ -70438,7 +70438,7 @@
                 ]
             },
             "post": {
-                "description": "sends a private note to someone who shares a team, department or organization with the signed in\nuser. It can't be changed once sent.",
+                "description": "sends a private note to someone who shares a team, department or organization with the signed in\nuser. It can't be changed once sent. It can also be shared with who the recipient reports to.",
                 "consumes": [
                     "application/json"
                 ],
@@ -70582,7 +70582,7 @@
                 ]
             },
             "post": {
-                "description": "asks up to 10 colleagues for feedback about the signed in user. Asking someone again replaces what\nwas asked.",
+                "description": "asks up to 10 colleagues for feedback about the signed in user, or about someone they lead under a\nrole that allows it. Asking someone again replaces what was asked.",
                 "consumes": [
                     "application/json"
                 ],
@@ -70613,6 +70613,12 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -70667,6 +70673,52 @@
                         "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/private-feedback/subjects": {
+            "get": {
+                "description": "lists who the signed in user can ask others about, being their lead under a role that allows it,\nand who can be asked about each",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Get Private Feedback Subjects",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.PrivateFeedbackSubject"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -70743,7 +70795,7 @@
         },
         "/private-feedback/{feedbackId}/read": {
             "post": {
-                "description": "opens feedback the signed in user received, after which its author can't withdraw it",
+                "description": "opens feedback the signed in user received or had shared with them, after which its author can't withdraw it",
                 "produces": [
                     "application/json"
                 ],
@@ -131916,8 +131968,15 @@
                 "userIds"
             ],
             "properties": {
+                "aboutId": {
+                    "description": "AboutID is someone the sender leads, to ask about them rather than oneself, in the organization named",
+                    "type": "string"
+                },
                 "message": {
                     "description": "Message is what to give feedback on, plain text of up to 500 characters",
+                    "type": "string"
+                },
+                "organizationId": {
                     "type": "string"
                 },
                 "userIds": {
@@ -131947,6 +132006,10 @@
                 "requestId": {
                     "description": "RequestID is the request this answers, which the recipient made of the sender",
                     "type": "string"
+                },
+                "shareWithLead": {
+                    "description": "ShareWithLead also gives it to who the recipient reports to",
+                    "type": "boolean"
                 }
             }
         },
@@ -141504,6 +141567,14 @@
         "thunderdome.PrivateFeedback": {
             "type": "object",
             "properties": {
+                "about": {
+                    "description": "About is who it is about, when a lead asked for it about someone linked to them",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                        }
+                    ]
+                },
                 "author": {
                     "description": "Author is nil once their account is deleted",
                     "allOf": [
@@ -141534,12 +141605,27 @@
                 "requested": {
                     "description": "Requested is true when the recipient asked for it, Prompt being what they asked about, if anything",
                     "type": "boolean"
+                },
+                "sharedWith": {
+                    "description": "SharedWith are those the recipient reports to that the sender shared it with",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                    }
                 }
             }
         },
         "thunderdome.PrivateFeedbackRequest": {
             "type": "object",
             "properties": {
+                "about": {
+                    "description": "About is who the feedback asked for is about, when it isn't the one asking",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                        }
+                    ]
+                },
                 "canAnswer": {
                     "description": "CanAnswer is false when the one asked can no longer send to the one asking",
                     "type": "boolean"
@@ -141578,6 +141664,27 @@
                 }
             }
         },
+        "thunderdome.PrivateFeedbackSubject": {
+            "type": "object",
+            "properties": {
+                "askIds": {
+                    "description": "AskIDs are who can be asked about them",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "user": {
+                    "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                }
+            }
+        },
         "thunderdome.PrivateFeedbackUser": {
             "type": "object",
             "properties": {
@@ -141593,6 +141700,13 @@
                 },
                 "id": {
                     "type": "string"
+                },
+                "leads": {
+                    "description": "Leads is set in the list of people, who feedback to them can also be shared with",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                    }
                 },
                 "name": {
                     "type": "string"

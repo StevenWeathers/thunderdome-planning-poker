@@ -20,8 +20,9 @@
   let { xfetch, router, notifications }: Props = $props();
 
   const signedIn = $derived(!!$user.id && validateUserIsRegistered($user));
-  // a notification of a request opens the requests
-  const initialTab = new URLSearchParams(window.location.search).get('tab') === 'requests' ? 'requests' : 'received';
+  // a notification of a request or of shared feedback opens its tab
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  const initialTab = tab === 'requests' || tab === 'shared' ? tab : 'received';
 
   onMount(() => {
     if (!signedIn) {

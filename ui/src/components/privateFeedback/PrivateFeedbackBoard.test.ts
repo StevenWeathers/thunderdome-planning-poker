@@ -33,7 +33,16 @@ function respond(data: unknown, meta?: unknown) {
 
 function setup(props: Record<string, any> = {}, entries: any[] = [unopened], fail?: number, request = incoming) {
   const xfetch = vi.fn((url: string, config?: { method?: string; body?: any }) => {
-    if (url.endsWith('/people')) return respond([askable('bob', 'Bob'), askable('cat', 'Cat'), person('val', 'Val')]);
+    if (url.endsWith('/people'))
+      return respond([
+        { ...askable('bob', 'Bob'), leads: [person('lee', 'Lee')] },
+        askable('cat', 'Cat'),
+        person('val', 'Val'),
+      ]);
+    if (url.endsWith('/subjects'))
+      return respond([
+        { user: person('dan', 'Dan'), organizationId: 'org-1', organizationName: 'Acme', askIds: ['cat'] },
+      ]);
     if (url.endsWith('/read')) return respond({ ...unopened, read: true, message: 'Great <b>demo</b>' });
     if (url.startsWith('/api/private-feedback?')) return respond(entries, { count: entries.length });
     if (url.endsWith('/requests') && !config) return respond({ incoming: [request], outgoing: [] });
@@ -67,7 +76,7 @@ describe('PrivateFeedbackBoard', () => {
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
     expect(xfetch).toHaveBeenCalledWith('/api/private-feedback', {
       method: 'POST',
-      body: { recipientId: 'cat', message: 'Nice work', requestId: undefined },
+      body: { recipientId: 'cat', message: 'Nice work', requestId: undefined, shareWithLead: false },
     });
   });
 
@@ -83,7 +92,7 @@ describe('PrivateFeedbackBoard', () => {
     await vi.waitFor(() =>
       expect(xfetch).toHaveBeenCalledWith('/api/private-feedback/requests', {
         method: 'POST',
-        body: { userIds: ['bob', 'cat'], message: 'My talk' },
+        body: { userIds: ['bob', 'cat'], message: 'My talk', aboutId: undefined, organizationId: undefined },
       }),
     );
   });
@@ -99,7 +108,7 @@ describe('PrivateFeedbackBoard', () => {
     await vi.waitFor(() =>
       expect(xfetch).toHaveBeenCalledWith('/api/private-feedback', {
         method: 'POST',
-        body: { recipientId: 'bob', message: 'Loved it', requestId: 'r1' },
+        body: { recipientId: 'bob', message: 'Loved it', requestId: 'r1', shareWithLead: false },
       }),
     );
   });
@@ -117,6 +126,47 @@ describe('PrivateFeedbackBoard', () => {
 
     await expect.element(page.getByText('You can no longer send feedback to this person.')).toBeVisible();
     expect(page.getByRole('button', { name: 'Write feedback' }).query()).toBeNull();
+  });
+
+  it('shares with who they report to when asked', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.selectOptions(page.getByLabelText('To', { exact: true }), 'bob');
+    await userEvent.click(page.getByLabelText('Also share with who they report to: Lee'));
+    await userEvent.fill(page.getByLabelText('Your feedback'), 'Nice work');
+    await userEvent.click(page.getByRole('button', { name: 'Send feedback' }));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/private-feedback', {
+        method: 'POST',
+        body: { recipientId: 'bob', message: 'Nice work', requestId: 'r1', shareWithLead: true },
+      }),
+    );
+  });
+
+  it('asks about someone the user leads, only of those who can be', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.click(page.getByRole('button', { name: 'Ask for feedback' }));
+    await userEvent.selectOptions(page.getByLabelText('About', { exact: true }), 'org-1:dan');
+    await expect.element(page.getByText('Dan will not see the answers.')).toBeVisible();
+    expect(page.getByRole('option', { name: 'Bob' }).query()).toBeNull();
+    await userEvent.selectOptions(page.getByLabelText('Ask', { exact: true }), 'cat');
+    await userEvent.click(page.getByTestId('private-feedback-submit'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/private-feedback/requests', {
+        method: 'POST',
+        body: { userIds: ['cat'], message: '', aboutId: 'dan', organizationId: 'org-1' },
+      }),
+    );
+  });
+
+  it('names who shared feedback is about, unopened', async () => {
+    setup({ initialTab: 'shared' }, [{ ...unopened, recipient: person('dan', 'Dan') }]);
+
+    await expect.element(page.getByText('From Bob to Dan')).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Open' })).toBeVisible();
   });
 
   it('declines a request', async () => {

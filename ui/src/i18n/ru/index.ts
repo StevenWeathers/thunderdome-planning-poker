@@ -6117,7 +6117,8 @@ const ru: Translation = {
   shoutoutSaveError: 'Ошибка при сохранении благодарности',
   scopeFeaturesShoutoutsHint: 'Если снять флажок, они отключаются полностью, в том числе для всех уровней ниже.',
   privateFeedback: 'Личные отзывы',
-  privateFeedbackDescription: 'Заметки между вами и коллегой, которые видите только вы двое.',
+  privateFeedbackDescription:
+    'Подписанные заметки между коллегами. Их видите только вы двое, если отправитель не поделится ими.',
   privateFeedbackGive: 'Оставить отзыв',
   privateFeedbackAsk: 'Попросить отзыв',
   privateFeedbackTo: 'Кому',
@@ -6159,6 +6160,19 @@ const ru: Translation = {
   notificationPrivateFeedbackReceived: '{actor:string} прислал(а) вам личный отзыв',
   notificationPrivateFeedbackRequested: '{actor:string} просит у вас отзыв',
   privateFeedbackCantAnswer: 'Вы больше не можете отправлять отзывы этому человеку.',
+  privateFeedbackShareWithLead: 'Поделиться также с руководителем получателя: {names:string}',
+  privateFeedbackSharedWith: 'Доступно также: {names:string}',
+  privateFeedbackSharedTab: 'Поделились со мной',
+  privateFeedbackFromAbout: 'От: {name:string}, кому: {about:string}',
+  privateFeedbackAbout: 'О ком',
+  privateFeedbackAboutMe: 'Обо мне',
+  privateFeedbackAboutHint: '{name:string} не увидит ответы.',
+  privateFeedbackPromptAbout: 'Что вы хотите узнать? (необязательно)',
+  privateFeedbackAboutName: 'О сотруднике: {name:string}',
+  privateFeedbackAnsweringAbout: 'Ответ на запрос о сотруднике {name:string}. Его увидит только запросивший.',
+  privateFeedbackAsksYouAbout: '{name:string} просит вашего отзыва о сотруднике {about:string}',
+  privateFeedbackYouAskedAbout: 'Вы спросили {name:string} о сотруднике {about:string}',
+  notificationPrivateFeedbackShared: '{actor:string} поделился(ась) с вами отзывом',
 };
 
 export default ru;

@@ -6081,7 +6081,8 @@ const en: BaseTranslation = {
   shoutoutSaveError: 'Error saving the shoutout',
   scopeFeaturesShoutoutsHint: 'Unchecked, they are turned off altogether, for everything below too.',
   privateFeedback: 'Private feedback',
-  privateFeedbackDescription: 'Notes between you and a colleague that only the two of you can see.',
+  privateFeedbackDescription:
+    'Named notes between colleagues. Only the two of you see one, unless its sender also shares it.',
   privateFeedbackGive: 'Give feedback',
   privateFeedbackAsk: 'Ask for feedback',
   privateFeedbackTo: 'To',
@@ -6123,6 +6124,19 @@ const en: BaseTranslation = {
   notificationPrivateFeedbackReceived: '{actor:string} sent you private feedback',
   notificationPrivateFeedbackRequested: '{actor:string} asked you for feedback',
   privateFeedbackCantAnswer: 'You can no longer send feedback to this person.',
+  privateFeedbackShareWithLead: 'Also share with who they report to: {names:string}',
+  privateFeedbackSharedWith: 'Shared with {names:string}',
+  privateFeedbackSharedTab: 'Shared with me',
+  privateFeedbackFromAbout: 'From {name:string} to {about:string}',
+  privateFeedbackAbout: 'About',
+  privateFeedbackAboutMe: 'Me',
+  privateFeedbackAboutHint: '{name:string} will not see the answers.',
+  privateFeedbackPromptAbout: 'What would you like to know? (optional)',
+  privateFeedbackAboutName: 'About {name:string}',
+  privateFeedbackAnsweringAbout: 'Answering their request about {name:string}. Only they will see it.',
+  privateFeedbackAsksYouAbout: '{name:string} asks for your feedback about {about:string}',
+  privateFeedbackYouAskedAbout: 'You asked {name:string} about {about:string}',
+  notificationPrivateFeedbackShared: '{actor:string} shared feedback with you',
 };
 
 export default en;
