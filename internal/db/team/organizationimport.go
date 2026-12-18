@@ -487,24 +487,27 @@ func matchRows(ctx context.Context, tx *sql.Tx, actorID string, organizationID s
 				ignored[name] = true
 				continue
 			}
-			value = strings.TrimSpace(value)
-			if !thunderdome.ValidContactValue(field.kind, value) {
-				fail(row.Row, thunderdome.ImportInvalidValue, field.name)
-				continue
+			var stored string
+			if err := tx.QueryRowContext(ctx,
+				`SELECT COALESCE((SELECT value FROM thunderdome.organization_user_contact
+				WHERE organization_id = $1 AND user_id = $2 AND field_id = $3), '');`,
+				organizationID, userID, field.id,
+			).Scan(&stored); err != nil {
+				return nil, fmt.Errorf("organization import contact query error: %v", err)
+			}
+			// an export holds values as they are stored, even ones the rules would now refuse
+			if value != stored {
+				value = thunderdome.NormalizeContactValue(field.kind, value)
+				if !thunderdome.ValidContactValue(field.kind, value) {
+					fail(row.Row, thunderdome.ImportInvalidValue, field.name)
+					continue
+				}
 			}
 			if conflicts(field.id, value) {
 				fail(row.Row, thunderdome.ImportConflictingValue, field.name)
 				continue
 			}
-			var same bool
-			if err := tx.QueryRowContext(ctx,
-				`SELECT EXISTS (SELECT 1 FROM thunderdome.organization_user_contact
-				WHERE organization_id = $1 AND user_id = $2 AND field_id = $3 AND value = $4);`,
-				organizationID, userID, field.id, value,
-			).Scan(&same); err != nil {
-				return nil, fmt.Errorf("organization import contact query error: %v", err)
-			}
-			if same {
+			if value == stored {
 				continue
 			}
 			if err := saveContact(ctx, tx, organizationID, userID, field.id, actorID, value, false, false); err != nil {

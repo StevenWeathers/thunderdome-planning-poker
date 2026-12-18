@@ -219,22 +219,29 @@ func (d *OrganizationService) OrganizationMemberContactsSave(ctx context.Context
 		}
 
 		for _, change := range update.Fields {
-			var fieldType string
+			var fieldType, stored string
 			var editable bool
 			err := tx.QueryRowContext(ctx,
-				`SELECT type, member_editable FROM thunderdome.organization_contact_field
-				WHERE organization_id = $1 AND id = $2;`,
-				organizationID, change.FieldID,
-			).Scan(&fieldType, &editable)
+				`SELECT f.type, f.member_editable, COALESCE(c.value, '')
+				FROM thunderdome.organization_contact_field f
+				LEFT JOIN thunderdome.organization_user_contact c ON c.organization_id = f.organization_id
+					AND c.field_id = f.id AND c.user_id = $3
+				WHERE f.organization_id = $1 AND f.id = $2;`,
+				organizationID, change.FieldID, userID,
+			).Scan(&fieldType, &editable, &stored)
 			if err != nil {
 				return contactFieldWriteError("organization member contact field", err)
 			}
 			if !admin && !editable {
 				return thunderdome.ErrContactFieldLocked
 			}
-			value := strings.TrimSpace(change.Value)
-			if !thunderdome.ValidContactValue(fieldType, value) {
-				return thunderdome.ErrContactValueInvalid
+			// a value stored under looser rules doesn't stop the rest from being saved
+			value := change.Value
+			if value != stored {
+				value = thunderdome.NormalizeContactValue(fieldType, value)
+				if !thunderdome.ValidContactValue(fieldType, value) {
+					return thunderdome.ErrContactValueInvalid
+				}
 			}
 			// hiding is the member's choice, an admin saving keeps what they chose
 			if err := saveContact(ctx, tx, organizationID, userID, change.FieldID, actorID, value,
@@ -271,7 +278,8 @@ func saveContact(ctx context.Context, tx *sql.Tx, organizationID string, userID 
 }
 
 func saveExternalID(ctx context.Context, tx *sql.Tx, organizationID string, userID string, externalID string) error {
-	if len([]rune(externalID)) > thunderdome.ExternalIDMaxLength {
+	if !thunderdome.ValidContactValue(thunderdome.ContactFieldText, externalID) ||
+		len([]rune(externalID)) > thunderdome.ExternalIDMaxLength {
 		return thunderdome.ErrContactValueInvalid
 	}
 	_, err := tx.ExecContext(ctx,

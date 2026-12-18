@@ -23340,6 +23340,18 @@ type RootTranslation = {
 	 */
 	contactInvalidValue: string
 	/**
+	 * E​n​t​e​r​ ​a​ ​p​h​o​n​e​ ​n​u​m​b​e​r​,​ ​w​i​t​h​ ​+​ ​a​n​d​ ​t​h​e​ ​c​o​u​n​t​r​y​ ​c​o​d​e​ ​f​o​r​ ​a​n​ ​i​n​t​e​r​n​a​t​i​o​n​a​l​ ​o​n​e​.
+	 */
+	contactInvalidPhone: string
+	/**
+	 * E​n​t​e​r​ ​a​n​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​ ​s​u​c​h​ ​a​s​ ​n​a​m​e​@​e​x​a​m​p​l​e​.​c​o​m​.
+	 */
+	contactInvalidEmail: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​ ​s​u​c​h​ ​a​s​ ​h​t​t​p​s​:​/​/​e​x​a​m​p​l​e​.​c​o​m​/​n​a​m​e​.
+	 */
+	contactInvalidLink: string
+	/**
 	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​h​a​s​ ​t​h​a​t​ ​e​x​t​e​r​n​a​l​ ​I​D​.
 	 */
 	contactDuplicateExternalId: string
@@ -46016,6 +46028,18 @@ export type TranslationFunctions = {
 	 * A value doesn’t suit its field.
 	 */
 	contactInvalidValue: () => LocalizedString
+	/**
+	 * Enter a phone number, with + and the country code for an international one.
+	 */
+	contactInvalidPhone: () => LocalizedString
+	/**
+	 * Enter an email address such as name@example.com.
+	 */
+	contactInvalidEmail: () => LocalizedString
+	/**
+	 * Enter a web address such as https://example.com/name.
+	 */
+	contactInvalidLink: () => LocalizedString
 	/**
 	 * Someone else has that external ID.
 	 */

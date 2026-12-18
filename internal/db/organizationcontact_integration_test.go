@@ -71,6 +71,19 @@ func TestOrganizationContacts(t *testing.T) {
 		change(email, "ann@work.io", false), change(chat, "@ann", false)))
 	require.NoError(t, save(ann, ann, false, change(mobile, "555 0100", true)))
 
+	t.Run("tidies new values and leaves ones stored before", func(t *testing.T) {
+		require.NoError(t, save(admin, bob, true, change(mobile, "+۹۸ ۲۱ ۱۲۳۴ ۵۶۷۸", false)))
+		values, _ := seen(admin, bob)
+		assert.Equal(t, "+98 21 1234 5678", values["Mobile"])
+
+		_, err := d.DB.Exec(`UPDATE thunderdome.organization_user_contact SET value = 'ask reception'
+			WHERE user_id = $1 AND field_id = $2`, bob, mobile.ID)
+		require.NoError(t, err)
+		require.NoError(t, save(admin, bob, true,
+			change(mobile, "ask reception", false), change(email, "bob@work.io", false)))
+		assert.ErrorIs(t, save(admin, bob, true, change(mobile, "ask at reception", false)), thunderdome.ErrContactValueInvalid)
+	})
+
 	t.Run("shows each field to those who may see it", func(t *testing.T) {
 		values, edit := seen(bob, ann)
 		assert.Equal(t, map[string]string{"Work email": "ann@work.io"}, values)
