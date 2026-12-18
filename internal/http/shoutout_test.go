@@ -36,12 +36,12 @@ func (s *shoutoutStub) ShoutoutPeople(_ context.Context, userID string, audience
 	return []*thunderdome.ShoutoutUser{}, s.record("people", userID, audienceType, audienceID)
 }
 
-func (s *shoutoutStub) ShoutoutFeed(_ context.Context, userID string, audienceType string, audienceID string, limit int, offset int) ([]*thunderdome.Shoutout, int, error) {
-	return []*thunderdome.Shoutout{{ID: childID, CreatedDate: time.Time{}}}, 7, s.record("feed", userID, audienceType, audienceID, limit, offset)
+func (s *shoutoutStub) ShoutoutFeed(_ context.Context, userID string, audienceType string, audienceID string, valueID string, limit int, offset int) ([]*thunderdome.Shoutout, int, error) {
+	return []*thunderdome.Shoutout{{ID: childID, CreatedDate: time.Time{}}}, 7, s.record("feed", userID, audienceType, audienceID, valueID, limit, offset)
 }
 
-func (s *shoutoutStub) ShoutoutCreate(_ context.Context, userID string, audienceType string, audienceID string, recipientIDs []string, message string) (string, error) {
-	return childID, s.record("create", userID, audienceType, audienceID, recipientIDs, message)
+func (s *shoutoutStub) ShoutoutCreate(_ context.Context, userID string, audienceType string, audienceID string, recipientIDs []string, message string, valueIDs []string) (string, error) {
+	return childID, s.record("create", userID, audienceType, audienceID, recipientIDs, message, valueIDs)
 }
 
 func (s *shoutoutStub) ShoutoutDelete(_ context.Context, userID string, shoutoutID string) error {
@@ -96,14 +96,14 @@ func TestShoutoutRoutes(t *testing.T) {
 		{name: "people of nowhere", method: "GET", path: "/api/shoutouts/audiences/team/" + logoTeamID + "/people",
 			err: thunderdome.ErrShoutoutAudienceNotFound, status: 404, calls: []any{"people", ownerUserID, "team", logoTeamID}},
 		{name: "the whole feed", method: "GET", path: "/api/shoutouts", status: 200,
-			calls: []any{"feed", ownerUserID, "", "", 20, 0}},
+			calls: []any{"feed", ownerUserID, "", "", "", 20, 0}},
 		{name: "a page of one audience's", method: "GET",
 			path: "/api/shoutouts?audienceType=team&audienceId=" + logoTeamID + "&limit=5&offset=10", status: 200,
-			calls: []any{"feed", ownerUserID, "team", logoTeamID, 5, 10}},
+			calls: []any{"feed", ownerUserID, "team", logoTeamID, "", 5, 10}},
 		{name: "no more than a hundred at once", method: "GET", path: "/api/shoutouts?limit=5000", status: 200,
-			calls: []any{"feed", ownerUserID, "", "", 100, 0}},
+			calls: []any{"feed", ownerUserID, "", "", "", 100, 0}},
 		{name: "gives praise", method: "POST", path: "/api/shoutouts", body: valid, status: 200,
-			calls: []any{"create", ownerUserID, "team", logoTeamID, []string{otherUserID}, "Nice"}},
+			calls: []any{"create", ownerUserID, "team", logoTeamID, []string{otherUserID}, "Nice", []string(nil)}},
 		{name: "only spaces", method: "POST", path: "/api/shoutouts", status: 400,
 			body: `{"audienceType":"team","audienceId":"` + logoTeamID + `","recipientIds":["` + otherUserID + `"],"message":"  "}`},
 		{name: "a bad audience to list", method: "GET", path: "/api/shoutouts?audienceType=team&audienceId=nope", status: 400},
@@ -116,7 +116,7 @@ func TestShoutoutRoutes(t *testing.T) {
 		{name: "not JSON", method: "POST", path: "/api/shoutouts", body: `nope`, status: 400},
 		{name: "praise for an outsider", method: "POST", path: "/api/shoutouts", body: valid,
 			err: thunderdome.ErrShoutoutRecipientInvalid, status: 400,
-			calls: []any{"create", ownerUserID, "team", logoTeamID, []string{otherUserID}, "Nice"}},
+			calls: []any{"create", ownerUserID, "team", logoTeamID, []string{otherUserID}, "Nice", []string(nil)}},
 		{name: "deletes", method: "DELETE", path: one, status: 200, calls: []any{"delete", ownerUserID, childID}},
 		{name: "may not delete", method: "DELETE", path: one, err: thunderdome.ErrShoutoutNotAllowed, status: 403,
 			calls: []any{"delete", ownerUserID, childID}},
@@ -152,4 +152,77 @@ func TestShoutoutRoutes(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestCompanyValueRoutes(t *testing.T) {
+	registered := &thunderdome.User{ID: ownerUserID, Type: thunderdome.RegisteredUserType}
+	path := "/api/organizations/" + logoTeamID + "/company-values"
+	one := path + "/" + childID
+
+	tests := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		role   string
+		status int
+		calls  []any
+	}{
+		{name: "lists", method: "GET", path: path, status: 200, calls: []any{"values", logoTeamID}},
+		{name: "adds, trimmed", method: "POST", path: path, body: `{"name":" Care "}`, status: 200,
+			calls: []any{"valueCreate", logoTeamID, "Care"}},
+		{name: "a blank name", method: "POST", path: path, body: `{"name":" "}`, status: 400},
+		{name: "renames", method: "PUT", path: one, body: `{"name":"Care"}`, status: 200,
+			calls: []any{"valueUpdate", logoTeamID, childID, "Care"}},
+		{name: "removes", method: "DELETE", path: one, status: 200, calls: []any{"valueDelete", logoTeamID, childID}},
+		{name: "members can't list", method: "GET", path: path, role: "MEMBER", status: 403},
+		{name: "members can't add", method: "POST", path: path, body: `{"name":"Care"}`, role: "MEMBER", status: 403},
+		{name: "members can't remove", method: "DELETE", path: one, role: "MEMBER", status: 403},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &shoutoutStub{}
+			role := tt.role
+			if role == "" {
+				role = "ADMIN"
+			}
+			router := New(Service{
+				Config:              &Config{},
+				ShoutoutDataSvc:     stub,
+				OrganizationDataSvc: scopeOrgStub{logoOrgStub{role: role}},
+				Logger:              otelzap.New(zap.NewNop()),
+				Cookie:              routeCookieStub{},
+				AuthDataSvc:         avatarAuthStub{user: registered},
+				AlertDataSvc:        routeAlertStub{},
+				PokerDataSvc:        routePokerStub{},
+				RetroDataSvc:        routeRetroStub{},
+				StoryboardDataSvc:   routeStoryboardStub{},
+			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+
+			router.ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.calls, stub.calls)
+		})
+	}
+}
+
+func (s *shoutoutStub) CompanyValues(_ context.Context, orgID string) ([]*thunderdome.CompanyValue, error) {
+	return []*thunderdome.CompanyValue{}, s.record("values", orgID)
+}
+
+func (s *shoutoutStub) CompanyValueCreate(_ context.Context, orgID string, name string) (*thunderdome.CompanyValue, error) {
+	return &thunderdome.CompanyValue{ID: childID, Name: name}, s.record("valueCreate", orgID, name)
+}
+
+func (s *shoutoutStub) CompanyValueUpdate(_ context.Context, orgID string, valueID string, name string) error {
+	return s.record("valueUpdate", orgID, valueID, name)
+}
+
+func (s *shoutoutStub) CompanyValueDelete(_ context.Context, orgID string, valueID string) error {
+	return s.record("valueDelete", orgID, valueID)
 }

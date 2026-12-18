@@ -114,6 +114,15 @@ func (s *Service) ShoutoutAudiences(ctx context.Context, userID string) ([]*thun
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("shoutout audiences rows error: %w", err)
 	}
+	for _, audience := range result {
+		values, err := s.audienceValues(ctx, audience.Type, audience.ID)
+		if err != nil {
+			return nil, err
+		}
+		if len(values) > 0 {
+			audience.Values = values
+		}
+	}
 
 	return result, nil
 }
@@ -161,7 +170,7 @@ func (s *Service) ShoutoutPeople(ctx context.Context, userID string, audienceTyp
 
 // ShoutoutCreate praises others in an audience the user belongs to, returning the shoutout's ID
 func (s *Service) ShoutoutCreate(ctx context.Context, userID string, audienceType string, audienceID string,
-	recipientIDs []string, message string,
+	recipientIDs []string, message string, valueIDs []string,
 ) (string, error) {
 	message = strings.TrimSpace(message)
 	recipients := slices.Clone(recipientIDs)
@@ -194,14 +203,22 @@ func (s *Service) ShoutoutCreate(ctx context.Context, userID string, audienceTyp
 		return "", thunderdome.ErrShoutoutRecipientInvalid
 	}
 
+	values, err := s.carried(ctx, audienceType, audienceID, valueIDs)
+	if err != nil {
+		return "", err
+	}
+
 	var id string
 	if err := s.DB.QueryRowContext(ctx, `WITH created AS (
 			INSERT INTO thunderdome.shoutout (`+rules.Column+`, author_id, message) VALUES ($1, $2, $3) RETURNING id
 		), praised AS (
 			INSERT INTO thunderdome.shoutout_recipient (shoutout_id, user_id)
 			SELECT created.id, unnest($4::text[]::uuid[]) FROM created
+		), carried AS (
+			INSERT INTO thunderdome.shoutout_value (shoutout_id, value_id)
+			SELECT created.id, unnest($5::text[]::uuid[]) FROM created
 		)
-		SELECT id FROM created`, audienceID, userID, message, recipients).Scan(&id); err != nil {
+		SELECT id FROM created`, audienceID, userID, message, recipients, values).Scan(&id); err != nil {
 		return "", fmt.Errorf("shoutout create query error: %w", err)
 	}
 
@@ -211,7 +228,8 @@ func (s *Service) ShoutoutCreate(ctx context.Context, userID string, audienceTyp
 // feedEntries names the entries of the feed for the user $1: shoutouts of the organizations $2, departments $3 and
 // teams $4, and the kudos of the teams $5. A shoutout everyone praised has hidden is left to them, its author and,
 // when $6 says the user is moderating its audience, those who run it.
-const feedEntries = `WITH entry AS (
+func feedEntries() string {
+	return `WITH entry AS (
 		SELECT s.id, '` + thunderdome.ShoutoutKindShoutout + `' AS kind,
 			CASE WHEN s.team_id IS NOT NULL THEN '` + thunderdome.ShoutoutTeam + `'
 				WHEN s.department_id IS NOT NULL THEN '` + thunderdome.ShoutoutDepartment + `'
@@ -223,17 +241,21 @@ const feedEntries = `WITH entry AS (
 				OR s.team_id = ANY($4::text[]::uuid[]))
 			AND EXISTS (SELECT 1 FROM thunderdome.shoutout_recipient r WHERE r.shoutout_id = s.id
 				AND (r.hidden_date IS NULL OR r.user_id = $1 OR s.author_id = $1 OR $6::boolean))
+			AND ($7::text = '' OR (EXISTS (SELECT 1 FROM thunderdome.shoutout_value sv
+					WHERE sv.shoutout_id = s.id AND sv.value_id::text = lower($7::text))
+				AND ` + valuesShown("s") + `))
 		UNION ALL
 		SELECT k.id, '` + thunderdome.ShoutoutKindKudo + `', '` + thunderdome.ShoutoutTeam + `', k.team_id,
 			k.user_id, COALESCE(k.comment, ''), k.created_date
 		FROM thunderdome.team_kudos k
-		WHERE k.team_id = ANY($5::text[]::uuid[])
+		WHERE k.team_id = ANY($5::text[]::uuid[]) AND $7::text = ''
 	)`
+}
 
 // ShoutoutFeed lists the newest entries first, with how many there are. Without an audience it is everything of the
 // user's own audiences. Naming one also lets those who run it look in, though never at its team's kudos.
 func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType string, audienceID string,
-	limit int, offset int,
+	valueID string, limit int, offset int,
 ) ([]*thunderdome.Shoutout, int, error) {
 	names := make(map[string]string)
 	seen := make(map[string]access)
@@ -267,9 +289,9 @@ func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType 
 	}
 
 	args := []any{userID, ids[thunderdome.ShoutoutOrganization], ids[thunderdome.ShoutoutDepartment],
-		ids[thunderdome.ShoutoutTeam], kudoTeams, moderating}
+		ids[thunderdome.ShoutoutTeam], kudoTeams, moderating, valueID}
 	var count int
-	if err := s.DB.QueryRowContext(ctx, feedEntries+` SELECT count(*) FROM entry`, args...).Scan(&count); err != nil {
+	if err := s.DB.QueryRowContext(ctx, feedEntries()+` SELECT count(*) FROM entry`, args...).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("shoutout feed count query error: %w", err)
 	}
 
@@ -281,6 +303,9 @@ func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType 
 		return nil, 0, err
 	}
 	if err := s.addReactions(ctx, entries); err != nil {
+		return nil, 0, err
+	}
+	if err := s.addValues(ctx, entries); err != nil {
 		return nil, 0, err
 	}
 
@@ -305,14 +330,14 @@ func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType 
 
 // entries reads a page of the feed, naming each entry's audience
 func (s *Service) entries(ctx context.Context, names map[string]string, args []any) ([]*thunderdome.Shoutout, error) {
-	rows, err := s.DB.QueryContext(ctx, feedEntries+`
+	rows, err := s.DB.QueryContext(ctx, feedEntries()+`
 		SELECT e.id, e.kind, e.audience_type, e.audience_id, e.message, e.created_date, e.author_id IS NOT NULL,
 			COALESCE(u.id::text, ''), COALESCE(u.name, ''), COALESCE(u.avatar, ''), COALESCE(u.email, ''),
 			COALESCE(u.picture, '')
 		FROM entry e
 		LEFT JOIN thunderdome.users u ON u.id = e.author_id
 		ORDER BY e.created_date DESC, e.id
-		LIMIT $7 OFFSET $8`, args...)
+		LIMIT $8 OFFSET $9`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("shoutout feed query error: %w", err)
 	}
@@ -323,6 +348,7 @@ func (s *Service) entries(ctx context.Context, names map[string]string, args []a
 		entry := &thunderdome.Shoutout{
 			Recipients: make([]*thunderdome.ShoutoutUser, 0),
 			Reactions:  make([]*thunderdome.ShoutoutReaction, 0),
+			Values:     make([]*thunderdome.CompanyValue, 0),
 		}
 		author := &thunderdome.ShoutoutUser{}
 		var hasAuthor bool

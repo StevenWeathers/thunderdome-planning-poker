@@ -8185,6 +8185,275 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/company-values": {
+            "get": {
+                "description": "lists the values its shoutouts can carry. Organization admins only; members get them with their shoutout audiences.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Get Company Values",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CompanyValue"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds a value of up to 64 characters, to a list of up to 50. Adding one that was removed brings it back. Organization admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Create Company Value",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the value",
+                        "name": "value",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.companyValueRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CompanyValue"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/company-values/{valueId}": {
+            "put": {
+                "description": "renames a value, on the shoutouts that carry it too. Organization admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Update Company Value",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the value ID",
+                        "name": "valueId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the value",
+                        "name": "value",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.companyValueRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes a value off the list, keeping it on the shoutouts that carry it. Organization admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Delete Company Value",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the value ID",
+                        "name": "valueId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/contact-fields": {
             "get": {
                 "description": "get the kinds of contact details the organization holds for its members",
@@ -102995,6 +103264,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "string",
+                        "description": "only shoutouts carrying this company value",
+                        "name": "valueId",
+                        "in": "query"
+                    },
+                    {
                         "type": "integer",
                         "description": "Max number of results to return, up to 100",
                         "name": "limit",
@@ -133745,6 +134020,18 @@ const docTemplate = `{
                 }
             }
         },
+        "http.companyValueRequestBody": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "maxLength": 64
+                }
+            }
+        },
         "http.connectionAccessRequestBody": {
             "type": "object",
             "properties": {
@@ -137285,6 +137572,14 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "valueIds": {
+                    "description": "ValueIDs are up to 5 of the company values offered for who it is shared with",
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -139972,6 +140267,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.CompanyValue": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 }
             }
@@ -149044,16 +149350,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
-                "project",
                 "organization",
                 "department",
-                "team"
+                "team",
+                "project"
             ],
             "x-enum-varnames": [
-                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam"
+                "ScopeFeatureTeam",
+                "ReviewScopeProject"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {
@@ -149305,6 +149611,13 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.ShoutoutUser"
                     }
+                },
+                "values": {
+                    "description": "Values are the company values it carries, none where they are turned off",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CompanyValue"
+                    }
                 }
             }
         },
@@ -149323,6 +149636,13 @@ const docTemplate = `{
                 },
                 "type": {
                     "type": "string"
+                },
+                "values": {
+                    "description": "Values are those a shoutout shared with it can carry, set in the list of audiences",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CompanyValue"
+                    }
                 }
             }
         },

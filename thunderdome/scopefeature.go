@@ -27,6 +27,7 @@ const (
 	ScopeFeatureShoutouts        = "shoutouts"
 	ScopeFeaturePrivateFeedback  = "privateFeedback"
 	ScopeFeatureReviews          = "reviews"
+	ScopeFeatureCompanyValues    = "companyValues"
 )
 
 // ScopeFeatures are all the features that can be hidden, in the order they are listed
@@ -35,6 +36,7 @@ var ScopeFeatures = []string{
 	ScopeFeatureWorkingAgreement, ScopeFeatureDirectory, ScopeFeatureAvailability, ScopeFeatureRoadmaps,
 	ScopeFeatureServices, ScopeFeatureInitiatives, ScopeFeatureObjectives, ScopeFeatureWiki, ScopeFeatureProjects,
 	ScopeFeatureShoutouts, ScopeFeaturePrivateFeedback, ScopeFeatureReviews,
+	ScopeFeatureCompanyValues,
 }
 
 // ErrScopeFeatureInvalid is returned when a feature to hide is not one that can be

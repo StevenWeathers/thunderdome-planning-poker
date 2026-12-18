@@ -6584,6 +6584,20 @@ const de: Translation = {
   reviewPeerAnonymous:
     '{name:string} sieht deine Antworten mit anderen zusammengefasst, ohne deinen Namen. Berichtsvorgesetzte sehen deinen Namen.',
   reviewPeerNamed: '{name:string} sieht deine Antworten mit deinem Namen.',
+  companyValues: 'Unternehmenswerte',
+  companyValue: 'Wert',
+  companyValueAll: 'Alle Werte',
+  companyValueShow: 'Shoutouts für {name:string} anzeigen',
+  companyValuesHelp: 'Lob kann diese Werte tragen. Ein entfernter Wert bleibt an bisherigen Shoutouts.',
+  companyValueNew: 'Neuer Wert',
+  companyValueAdd: 'Wert hinzufügen',
+  companyValueName: 'Name des Werts',
+  companyValueRename: '{name:string} umbenennen',
+  companyValueRemove: '{name:string} entfernen',
+  companyValueRemoveConfirm: '{name:string} entfernen? Der Wert bleibt an bisherigen Shoutouts.',
+  companyValueLoadError: 'Unternehmenswerte konnten nicht geladen werden',
+  companyValueSaveError: 'Unternehmenswerte konnten nicht gespeichert werden',
+  companyValueNameError: 'Dieser Name ist bereits vorhanden, oder die Liste ist voll (50)',
 };
 
 export default de;

@@ -38,3 +38,43 @@ test.describe("Shoutouts", { tag: ["@team", "@registered"] }, () => {
     await expect(author.entry(message)).toHaveCount(0);
   });
 });
+
+test.describe("Company values", { tag: ["@organization", "@registered"] }, () => {
+  test("an admin lists a value, which a shoutout carries and the feed filters by", async ({
+    registeredPage,
+    verifiedPage,
+  }) => {
+    const pool = setupDB();
+    const orgId = (
+      await pool.query(`INSERT INTO thunderdome.organization (name) VALUES ($1) RETURNING id`, [
+        `E2E VALUES ORG ${Date.now()}`,
+      ])
+    ).rows[0].id as string;
+    await pool.query(
+      `INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'ADMIN'), ($1, $3, 'MEMBER')`,
+      [orgId, registeredPage.user.id, verifiedPage.user.id],
+    );
+    await pool.end();
+
+    const page = registeredPage.page;
+    await page.goto(`/organization/${orgId}/settings`);
+    const settings = page.getByTestId("org-company-values");
+    await settings.getByLabel("New value").fill("Customer care");
+    await settings.getByRole("button", { name: "Add value" }).click();
+    await expect(settings.getByTestId("company-value")).toContainText("Customer care");
+
+    await page.goto(`/organization/${orgId}/shoutouts`);
+    const form = page.getByTestId("shoutout-form");
+    await form.getByTestId("shoutout-recipient").selectOption(verifiedPage.user.id);
+    await form.getByLabel("What did they do?").fill("Stayed with the customer");
+    await form.getByRole("checkbox", { name: "Customer care" }).check();
+    await form.getByTestId("shoutout-give").click();
+
+    const entry = page
+      .getByTestId("shoutout-entry")
+      .filter({ hasText: "Stayed with the customer" });
+    await entry.getByRole("button", { name: "Show shoutouts for Customer care" }).click();
+    await expect(page.getByLabel("Value", { exact: true })).toHaveValue(/.+/);
+    await expect(entry).toBeVisible();
+  });
+});

@@ -6494,6 +6494,20 @@ const ru: Translation = {
   reviewPeerAnonymous:
     '{name:string} видит ваши ответы вместе с другими, без вашего имени. Руководитель, если он есть, видит ваше имя.',
   reviewPeerNamed: '{name:string} видит ваши ответы с вашим именем.',
+  companyValues: 'Ценности компании',
+  companyValue: 'Ценность',
+  companyValueAll: 'Все ценности',
+  companyValueShow: 'Показать благодарности за {name:string}',
+  companyValuesHelp: 'Их можно отмечать в благодарностях. Удалённая ценность остаётся в прежних.',
+  companyValueNew: 'Новая ценность',
+  companyValueAdd: 'Добавить ценность',
+  companyValueName: 'Название ценности',
+  companyValueRename: 'Переименовать {name:string}',
+  companyValueRemove: 'Удалить {name:string}',
+  companyValueRemoveConfirm: 'Удалить {name:string}? Она останется в прежних благодарностях.',
+  companyValueLoadError: 'Не удалось загрузить ценности',
+  companyValueSaveError: 'Не удалось сохранить ценности',
+  companyValueNameError: 'Такое название уже есть или список заполнен (50)',
 };
 
 export default ru;

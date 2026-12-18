@@ -6454,6 +6454,20 @@ const en: BaseTranslation = {
   reviewPeerAnonymous:
     '{name:string} sees your answers combined with others, without your name. Their reporting lead, if they have one, sees your name.',
   reviewPeerNamed: '{name:string} sees your answers with your name.',
+  companyValues: 'Company values',
+  companyValue: 'Value',
+  companyValueAll: 'All values',
+  companyValueShow: 'Show shoutouts for {name:string}',
+  companyValuesHelp: 'Shoutouts can carry these. A removed value stays on the shoutouts that have it.',
+  companyValueNew: 'New value',
+  companyValueAdd: 'Add value',
+  companyValueName: 'Value name',
+  companyValueRename: 'Rename {name:string}',
+  companyValueRemove: 'Remove {name:string}',
+  companyValueRemoveConfirm: 'Remove {name:string}? It stays on the shoutouts that have it.',
+  companyValueLoadError: "Couldn't load company values",
+  companyValueSaveError: "Couldn't save company values",
+  companyValueNameError: 'That name is already listed, or the list is full (50)',
 };
 
 export default en;

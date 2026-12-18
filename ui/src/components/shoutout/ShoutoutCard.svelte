@@ -17,9 +17,11 @@
     onHide: (hidden: boolean) => void;
     /** adds the reaction, or removes the one named */
     onReact: (reaction: string, reactionId?: string) => void;
+    /** shows the feed of those carrying the value */
+    onValue: (valueId: string) => void;
   }
 
-  let { shoutout, onDelete, onHide, onReact }: Props = $props();
+  let { shoutout, onDelete, onHide, onReact, onValue }: Props = $props();
 
   let confirmDelete = $state(false);
 
@@ -87,6 +89,23 @@
     <RichText html={shoutout.message} class="mt-3 text-gray-800 dark:text-gray-200" />
   {:else}
     <p class="mt-3 whitespace-pre-wrap break-words text-gray-800 dark:text-gray-200">{shoutout.message}</p>
+  {/if}
+
+  {#if shoutout.values?.length}
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {#each shoutout.values as value (value.id)}
+        <li>
+          <button
+            type="button"
+            class="rounded-full border border-indigo-300 px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-700 dark:text-indigo-300 dark:hover:bg-gray-700"
+            aria-label={$LL.companyValueShow({ name: value.name })}
+            onclick={() => onValue(value.id)}
+          >
+            {value.name}
+          </button>
+        </li>
+      {/each}
+    </ul>
   {/if}
 
   {#if shoutout.kind === 'shoutout'}

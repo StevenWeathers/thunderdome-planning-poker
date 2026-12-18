@@ -585,8 +585,12 @@ type PrivateFeedbackDataSvc interface {
 type ShoutoutDataSvc interface {
 	ShoutoutAudiences(ctx context.Context, userID string) ([]*thunderdome.ShoutoutAudience, error)
 	ShoutoutPeople(ctx context.Context, userID string, audienceType string, audienceID string) ([]*thunderdome.ShoutoutUser, error)
-	ShoutoutFeed(ctx context.Context, userID string, audienceType string, audienceID string, limit int, offset int) ([]*thunderdome.Shoutout, int, error)
-	ShoutoutCreate(ctx context.Context, userID string, audienceType string, audienceID string, recipientIDs []string, message string) (string, error)
+	ShoutoutFeed(ctx context.Context, userID string, audienceType string, audienceID string, valueID string, limit int, offset int) ([]*thunderdome.Shoutout, int, error)
+	ShoutoutCreate(ctx context.Context, userID string, audienceType string, audienceID string, recipientIDs []string, message string, valueIDs []string) (string, error)
+	CompanyValues(ctx context.Context, orgID string) ([]*thunderdome.CompanyValue, error)
+	CompanyValueCreate(ctx context.Context, orgID string, name string) (*thunderdome.CompanyValue, error)
+	CompanyValueUpdate(ctx context.Context, orgID string, valueID string, name string) error
+	CompanyValueDelete(ctx context.Context, orgID string, valueID string) error
 	ShoutoutDelete(ctx context.Context, userID string, shoutoutID string) error
 	ShoutoutSetHidden(ctx context.Context, userID string, shoutoutID string, hidden bool) error
 	ShoutoutReact(ctx context.Context, userID string, shoutoutID string, reaction string) error

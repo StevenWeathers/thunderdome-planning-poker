@@ -25480,6 +25480,66 @@ type RootTranslation = {
 	 * @param {string} name
 	 */
 	reviewPeerNamed: RequiredParams<'name'>
+	/**
+	 * C​o​m​p​a​n​y​ ​v​a​l​u​e​s
+	 */
+	companyValues: string
+	/**
+	 * V​a​l​u​e
+	 */
+	companyValue: string
+	/**
+	 * A​l​l​ ​v​a​l​u​e​s
+	 */
+	companyValueAll: string
+	/**
+	 * S​h​o​w​ ​s​h​o​u​t​o​u​t​s​ ​f​o​r​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	companyValueShow: RequiredParams<'name'>
+	/**
+	 * S​h​o​u​t​o​u​t​s​ ​c​a​n​ ​c​a​r​r​y​ ​t​h​e​s​e​.​ ​A​ ​r​e​m​o​v​e​d​ ​v​a​l​u​e​ ​s​t​a​y​s​ ​o​n​ ​t​h​e​ ​s​h​o​u​t​o​u​t​s​ ​t​h​a​t​ ​h​a​v​e​ ​i​t​.
+	 */
+	companyValuesHelp: string
+	/**
+	 * N​e​w​ ​v​a​l​u​e
+	 */
+	companyValueNew: string
+	/**
+	 * A​d​d​ ​v​a​l​u​e
+	 */
+	companyValueAdd: string
+	/**
+	 * V​a​l​u​e​ ​n​a​m​e
+	 */
+	companyValueName: string
+	/**
+	 * R​e​n​a​m​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	companyValueRename: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	companyValueRemove: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}​?​ ​I​t​ ​s​t​a​y​s​ ​o​n​ ​t​h​e​ ​s​h​o​u​t​o​u​t​s​ ​t​h​a​t​ ​h​a​v​e​ ​i​t​.
+	 * @param {string} name
+	 */
+	companyValueRemoveConfirm: RequiredParams<'name'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​c​o​m​p​a​n​y​ ​v​a​l​u​e​s
+	 */
+	companyValueLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​c​o​m​p​a​n​y​ ​v​a​l​u​e​s
+	 */
+	companyValueSaveError: string
+	/**
+	 * T​h​a​t​ ​n​a​m​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​l​i​s​t​e​d​,​ ​o​r​ ​t​h​e​ ​l​i​s​t​ ​i​s​ ​f​u​l​l​ ​(​5​0​)
+	 */
+	companyValueNameError: string
 }
 
 export type TranslationFunctions = {
@@ -50077,6 +50137,62 @@ export type TranslationFunctions = {
 	 * {name} sees your answers with your name.
 	 */
 	reviewPeerNamed: (arg: { name: string }) => LocalizedString
+	/**
+	 * Company values
+	 */
+	companyValues: () => LocalizedString
+	/**
+	 * Value
+	 */
+	companyValue: () => LocalizedString
+	/**
+	 * All values
+	 */
+	companyValueAll: () => LocalizedString
+	/**
+	 * Show shoutouts for {name}
+	 */
+	companyValueShow: (arg: { name: string }) => LocalizedString
+	/**
+	 * Shoutouts can carry these. A removed value stays on the shoutouts that have it.
+	 */
+	companyValuesHelp: () => LocalizedString
+	/**
+	 * New value
+	 */
+	companyValueNew: () => LocalizedString
+	/**
+	 * Add value
+	 */
+	companyValueAdd: () => LocalizedString
+	/**
+	 * Value name
+	 */
+	companyValueName: () => LocalizedString
+	/**
+	 * Rename {name}
+	 */
+	companyValueRename: (arg: { name: string }) => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	companyValueRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Remove {name}? It stays on the shoutouts that have it.
+	 */
+	companyValueRemoveConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Couldn't load company values
+	 */
+	companyValueLoadError: () => LocalizedString
+	/**
+	 * Couldn't save company values
+	 */
+	companyValueSaveError: () => LocalizedString
+	/**
+	 * That name is already listed, or the list is full (50)
+	 */
+	companyValueNameError: () => LocalizedString
 }
 
 export type Formatters = {}

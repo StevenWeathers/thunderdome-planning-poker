@@ -50,6 +50,7 @@
     shoutouts: $LL.shoutouts(),
     privateFeedback: $LL.privateFeedback(),
     reviews: $LL.reviews(),
+    companyValues: $LL.companyValues(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

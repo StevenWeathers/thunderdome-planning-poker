@@ -358,6 +358,14 @@ definitions:
     - colorLegend
     - name
     type: object
+  http.companyValueRequestBody:
+    properties:
+      name:
+        maxLength: 64
+        type: string
+    required:
+    - name
+    type: object
   http.connectionAccessRequestBody:
     properties:
       allowWrite:
@@ -2918,6 +2926,13 @@ definitions:
         maxItems: 20
         minItems: 1
         type: array
+      valueIds:
+        description: ValueIDs are up to 5 of the company values offered for who it
+          is shared with
+        items:
+          type: string
+        maxItems: 5
+        type: array
     required:
     - audienceId
     - audienceType
@@ -4824,6 +4839,13 @@ definitions:
       teamId:
         type: string
       updatedAt:
+        type: string
+    type: object
+  thunderdome.CompanyValue:
+    properties:
+      id:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.Connection:
@@ -11286,16 +11308,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
-    - project
     - organization
     - department
     - team
+    - project
     type: string
     x-enum-varnames:
-    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
+    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -11481,6 +11503,12 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ShoutoutUser'
         type: array
+      values:
+        description: Values are the company values it carries, none where they are
+          turned off
+        items:
+          $ref: '#/definitions/thunderdome.CompanyValue'
+        type: array
     type: object
   thunderdome.ShoutoutAudience:
     properties:
@@ -11493,6 +11521,12 @@ definitions:
         type: string
       type:
         type: string
+      values:
+        description: Values are those a shoutout shared with it can carry, set in
+          the list of audiences
+        items:
+          $ref: '#/definitions/thunderdome.CompanyValue'
+        type: array
     type: object
   thunderdome.ShoutoutReaction:
     properties:
@@ -20020,6 +20054,178 @@ paths:
       summary: Update Organization Color Legend Template
       tags:
       - colorLegendTemplate
+  /organizations/{orgId}/company-values:
+    get:
+      description: lists the values its shoutouts can carry. Organization admins only;
+        members get them with their shoutout audiences.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CompanyValue'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Company Values
+      tags:
+      - shoutout
+    post:
+      consumes:
+      - application/json
+      description: adds a value of up to 64 characters, to a list of up to 50. Adding
+        one that was removed brings it back. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the value
+        in: body
+        name: value
+        required: true
+        schema:
+          $ref: '#/definitions/http.companyValueRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CompanyValue'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Company Value
+      tags:
+      - shoutout
+  /organizations/{orgId}/company-values/{valueId}:
+    delete:
+      description: takes a value off the list, keeping it on the shoutouts that carry
+        it. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the value ID
+        in: path
+        name: valueId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Company Value
+      tags:
+      - shoutout
+    put:
+      consumes:
+      - application/json
+      description: renames a value, on the shoutouts that carry it too. Organization
+        admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the value ID
+        in: path
+        name: valueId
+        required: true
+        type: string
+      - description: the value
+        in: body
+        name: value
+        required: true
+        schema:
+          $ref: '#/definitions/http.companyValueRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Company Value
+      tags:
+      - shoutout
   /organizations/{orgId}/contact-fields:
     get:
       description: get the kinds of contact details the organization holds for its
@@ -81017,6 +81223,10 @@ paths:
       - description: the ID of it
         in: query
         name: audienceId
+        type: string
+      - description: only shoutouts carrying this company value
+        in: query
+        name: valueId
         type: string
       - description: Max number of results to return, up to 100
         in: query

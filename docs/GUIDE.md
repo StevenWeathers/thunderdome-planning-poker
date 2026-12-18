@@ -1633,6 +1633,14 @@ templates need a subscription.
 - Outside an organization, leaving the project's teams ends access. Turning **Reviews** off for the organization,
   department or team stops new project reviews.
 
+#### Company Values
+
+Organization admins keep a list of up to 50 values under the organization's **Settings**. A shoutout shared with the
+organization, or one of its departments or teams, can carry up to five of them. Choose a value on a shoutout, or in the
+**Value** list, to see only its shoutouts. Renaming a value renames it everywhere; removing one takes it off the list
+while shoutouts keep it, and adding the same name again brings it back. Values are free. Teams outside an organization
+have none, and each organization, department or team can turn **Company values** off, which hides them there.
+
 #### Private Feedback
 
 Named notes to a colleague, asked for or not, that only the two of you can see unless the sender shares it further. It is free, and works for teams outside an

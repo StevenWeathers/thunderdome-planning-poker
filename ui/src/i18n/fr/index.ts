@@ -6582,6 +6582,20 @@ const fr: Translation = {
   reviewPeerAnonymous:
     "{name:string} voit vos réponses regroupées avec d'autres, sans votre nom. Son responsable, le cas échéant, voit votre nom.",
   reviewPeerNamed: '{name:string} voit vos réponses avec votre nom.',
+  companyValues: "Valeurs de l'entreprise",
+  companyValue: 'Valeur',
+  companyValueAll: 'Toutes les valeurs',
+  companyValueShow: 'Afficher les bravos pour {name:string}',
+  companyValuesHelp: "Les bravos peuvent les porter. Une valeur retirée reste sur ceux qui l'ont.",
+  companyValueNew: 'Nouvelle valeur',
+  companyValueAdd: 'Ajouter la valeur',
+  companyValueName: 'Nom de la valeur',
+  companyValueRename: 'Renommer {name:string}',
+  companyValueRemove: 'Retirer {name:string}',
+  companyValueRemoveConfirm: "Retirer {name:string} ? Elle reste sur les bravos qui l'ont.",
+  companyValueLoadError: 'Impossible de charger les valeurs',
+  companyValueSaveError: "Impossible d'enregistrer les valeurs",
+  companyValueNameError: 'Ce nom existe déjà ou la liste est pleine (50)',
 };
 
 export default fr;
