@@ -186,7 +186,8 @@ func (s *Service) GetUserNotifications(
 		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
 		thunderdome.WikiNotificationTypes, thunderdome.WikiQuestionNotificationTypes,
 		thunderdome.NotificationTypeOrgReportingChanged, thunderdome.NotificationTypeOrgReportsUnassigned,
-		[]string{thunderdome.NotificationTypeOrgProfileRemoved, thunderdome.NotificationTypeOrgProfileReview},
+		[]string{thunderdome.NotificationTypeOrgProfileRemoved, thunderdome.NotificationTypeOrgProfileReview,
+			thunderdome.NotificationTypeOrgSkillRejected},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

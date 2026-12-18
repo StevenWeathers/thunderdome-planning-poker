@@ -6,7 +6,8 @@
   import LL from '../../i18n/i18n-svelte';
   import OrgProfilePrompt from './OrgProfilePrompt.svelte';
   import { loadOrgStructure, orgStructureEnabled } from './orgStructure.svelte';
-  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork, PartyPopper } from '@lucide/svelte';
+  import { loadOrgProfiles, orgProfilesEnabled } from './orgProfiles.svelte';
+  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork, Sparkles, PartyPopper } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -21,8 +22,10 @@
   const orgPrefix = $derived(scopeApiPrefix({ organizationId }));
   $effect(() => {
     void loadOrgStructure(orgPrefix);
+    void loadOrgProfiles(orgPrefix);
   });
   const structure = $derived(orgStructureEnabled(orgPrefix));
+  const profiles = $derived(orgProfilesEnabled(orgPrefix));
 
   // the feature each page belongs to, where it is one that can be hidden
   const pageFeatures: Record<string, ScopeFeature> = {
@@ -85,6 +88,14 @@
             path: `${appRoutes.organization}/${organizationId}/directory`,
             icon: Contact,
             enabled: visible('directory'),
+          },
+          {
+            name: 'Skills',
+            section: 'people',
+            label: $LL.skills(),
+            path: `${appRoutes.organization}/${organizationId}/skills`,
+            icon: Sparkles,
+            enabled: profiles,
           },
           {
             name: 'Roles',

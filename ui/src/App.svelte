@@ -583,6 +583,10 @@
     router.on(`${appRoutes.organization}/:organizationId/reporting`, params => {
       showPage(() => import('./pages/organization/OrganizationReporting.svelte'), params, 'organization-reporting');
     });
+    router.on(`${appRoutes.organization}/:organizationId/skills`, params => {
+      showPage(() => import('./pages/organization/OrganizationSkills.svelte'), params, 'organization-skills');
+    });
+
     router.on(`${appRoutes.organization}/:organizationId/roles`, params => {
       showPage(() => import('./pages/organization/OrganizationRoles.svelte'), params, 'organization-roles');
     });

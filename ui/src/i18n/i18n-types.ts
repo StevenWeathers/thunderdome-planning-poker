@@ -23545,7 +23545,140 @@ type RootTranslation = {
 	 */
 	memberProfilePromptLink: string
 	/**
-	 * P​r​o​f​i​l​e​s
+	 * S​k​i​l​l​s
+	 */
+	skills: string
+	/**
+	 * T​h​e​ ​s​k​i​l​l​s​ ​t​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​u​s​e​s​.
+	 */
+	skillsHelp: string
+	/**
+	 * S​k​i​l​l
+	 */
+	skillName: string
+	/**
+	 * C​a​t​e​g​o​r​y
+	 */
+	skillCategory: string
+	/**
+	 * U​n​c​a​t​e​g​o​r​i​z​e​d
+	 */
+	skillUncategorized: string
+	/**
+	 * A​d​d​ ​s​k​i​l​l
+	 */
+	skillAdd: string
+	/**
+	 * E​d​i​t​ ​s​k​i​l​l
+	 */
+	skillEdit: string
+	/**
+	 * S​a​v​e
+	 */
+	skillSave: string
+	/**
+	 * S​e​a​r​c​h​ ​s​k​i​l​l​s
+	 */
+	skillSearch: string
+	/**
+	 * N​o​ ​s​k​i​l​l​s​ ​f​o​u​n​d​.
+	 */
+	skillNone: string
+	/**
+	 * W​a​i​t​i​n​g​ ​f​o​r​ ​a​p​p​r​o​v​a​l
+	 */
+	skillPending: string
+	/**
+	 * R​e​t​i​r​e​d
+	 */
+	skillRetired: string
+	/**
+	 * S​u​g​g​e​s​t​e​d​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	skillSuggestedBy: RequiredParams<'name'>
+	/**
+	 * A​p​p​r​o​v​e
+	 */
+	skillApprove: string
+	/**
+	 * R​e​j​e​c​t
+	 */
+	skillReject: string
+	/**
+	 * R​e​j​e​c​t​ ​“​{​s​k​i​l​l​}​”​?​ ​T​h​e​ ​p​e​r​s​o​n​ ​w​h​o​ ​s​u​g​g​e​s​t​e​d​ ​i​t​ ​i​s​ ​t​o​l​d​.
+	 * @param {string} skill
+	 */
+	skillRejectConfirm: RequiredParams<'skill'>
+	/**
+	 * R​e​t​i​r​e
+	 */
+	skillRetire: string
+	/**
+	 * R​e​s​t​o​r​e
+	 */
+	skillRestore: string
+	/**
+	 * M​e​r​g​e
+	 */
+	skillMerge: string
+	/**
+	 * M​e​r​g​e​ ​“​{​s​k​i​l​l​}​”​ ​i​n​t​o
+	 * @param {string} skill
+	 */
+	skillMergeInto: RequiredParams<'skill'>
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​s​k​i​l​l
+	 */
+	skillChoose: string
+	/**
+	 * R​e​n​a​m​e​ ​c​a​t​e​g​o​r​y
+	 */
+	skillCategoryRename: string
+	/**
+	 * O​p​e​n​ ​c​a​t​a​l​o​g​:​ ​s​k​i​l​l​s​ ​m​e​m​b​e​r​s​ ​a​d​d​ ​c​a​n​ ​b​e​ ​u​s​e​d​ ​a​t​ ​o​n​c​e
+	 */
+	skillOpenCatalog: string
+	/**
+	 * A​d​d​ ​s​t​a​r​t​e​r​ ​c​a​t​a​l​o​g
+	 */
+	skillStarterAdd: string
+	/**
+	 * C​a​t​a​l​o​g​ ​s​a​v​e​d​.
+	 */
+	skillSaved: string
+	/**
+	 * S​e​n​t​ ​f​o​r​ ​a​p​p​r​o​v​a​l​.
+	 */
+	skillSentForApproval: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​g​e​t​ ​t​h​e​ ​s​k​i​l​l​s​.
+	 */
+	skillGetError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​c​a​t​a​l​o​g​.
+	 */
+	skillSaveError: string
+	/**
+	 * T​h​a​t​ ​s​k​i​l​l​ ​i​s​ ​a​l​r​e​a​d​y​ ​i​n​ ​t​h​e​ ​c​a​t​a​l​o​g​.
+	 */
+	skillDuplicate: string
+	/**
+	 * T​h​a​t​ ​s​k​i​l​l​ ​h​a​s​ ​b​e​e​n​ ​r​e​t​i​r​e​d​.
+	 */
+	skillIsRetired: string
+	/**
+	 * N​o​ ​m​o​r​e​ ​s​k​i​l​l​s​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​.
+	 */
+	skillLimit: string
+	/**
+	 * {​n​a​m​e​}​ ​r​e​j​e​c​t​e​d​ ​t​h​e​ ​s​k​i​l​l​ ​y​o​u​ ​s​u​g​g​e​s​t​e​d​,​ ​“​{​s​k​i​l​l​}​”
+	 * @param {string} name
+	 * @param {string} skill
+	 */
+	notificationOrgSkillRejected: RequiredParams<'name' | 'skill'>
+	/**
+	 * P​r​o​f​i​l​e​s​ ​a​n​d​ ​s​k​i​l​l​s
 	 */
 	profileSettings: string
 	/**
@@ -23553,7 +23686,7 @@ type RootTranslation = {
 	 */
 	profileSettingsHelp: string
 	/**
-	 * U​s​e​ ​p​r​o​f​i​l​e​s
+	 * U​s​e​ ​p​r​o​f​i​l​e​s​ ​a​n​d​ ​s​k​i​l​l​s
 	 */
 	profileSettingsEnable: string
 	/**
@@ -46478,7 +46611,135 @@ export type TranslationFunctions = {
 	 */
 	memberProfilePromptLink: () => LocalizedString
 	/**
-	 * Profiles
+	 * Skills
+	 */
+	skills: () => LocalizedString
+	/**
+	 * The skills this organization uses.
+	 */
+	skillsHelp: () => LocalizedString
+	/**
+	 * Skill
+	 */
+	skillName: () => LocalizedString
+	/**
+	 * Category
+	 */
+	skillCategory: () => LocalizedString
+	/**
+	 * Uncategorized
+	 */
+	skillUncategorized: () => LocalizedString
+	/**
+	 * Add skill
+	 */
+	skillAdd: () => LocalizedString
+	/**
+	 * Edit skill
+	 */
+	skillEdit: () => LocalizedString
+	/**
+	 * Save
+	 */
+	skillSave: () => LocalizedString
+	/**
+	 * Search skills
+	 */
+	skillSearch: () => LocalizedString
+	/**
+	 * No skills found.
+	 */
+	skillNone: () => LocalizedString
+	/**
+	 * Waiting for approval
+	 */
+	skillPending: () => LocalizedString
+	/**
+	 * Retired
+	 */
+	skillRetired: () => LocalizedString
+	/**
+	 * Suggested by {name}
+	 */
+	skillSuggestedBy: (arg: { name: string }) => LocalizedString
+	/**
+	 * Approve
+	 */
+	skillApprove: () => LocalizedString
+	/**
+	 * Reject
+	 */
+	skillReject: () => LocalizedString
+	/**
+	 * Reject “{skill}”? The person who suggested it is told.
+	 */
+	skillRejectConfirm: (arg: { skill: string }) => LocalizedString
+	/**
+	 * Retire
+	 */
+	skillRetire: () => LocalizedString
+	/**
+	 * Restore
+	 */
+	skillRestore: () => LocalizedString
+	/**
+	 * Merge
+	 */
+	skillMerge: () => LocalizedString
+	/**
+	 * Merge “{skill}” into
+	 */
+	skillMergeInto: (arg: { skill: string }) => LocalizedString
+	/**
+	 * Choose a skill
+	 */
+	skillChoose: () => LocalizedString
+	/**
+	 * Rename category
+	 */
+	skillCategoryRename: () => LocalizedString
+	/**
+	 * Open catalog: skills members add can be used at once
+	 */
+	skillOpenCatalog: () => LocalizedString
+	/**
+	 * Add starter catalog
+	 */
+	skillStarterAdd: () => LocalizedString
+	/**
+	 * Catalog saved.
+	 */
+	skillSaved: () => LocalizedString
+	/**
+	 * Sent for approval.
+	 */
+	skillSentForApproval: () => LocalizedString
+	/**
+	 * Couldn’t get the skills.
+	 */
+	skillGetError: () => LocalizedString
+	/**
+	 * Couldn’t save the catalog.
+	 */
+	skillSaveError: () => LocalizedString
+	/**
+	 * That skill is already in the catalog.
+	 */
+	skillDuplicate: () => LocalizedString
+	/**
+	 * That skill has been retired.
+	 */
+	skillIsRetired: () => LocalizedString
+	/**
+	 * No more skills can be added.
+	 */
+	skillLimit: () => LocalizedString
+	/**
+	 * {name} rejected the skill you suggested, “{skill}”
+	 */
+	notificationOrgSkillRejected: (arg: { name: string, skill: string }) => LocalizedString
+	/**
+	 * Profiles and skills
 	 */
 	profileSettings: () => LocalizedString
 	/**
@@ -46486,7 +46747,7 @@ export type TranslationFunctions = {
 	 */
 	profileSettingsHelp: () => LocalizedString
 	/**
-	 * Use profiles
+	 * Use profiles and skills
 	 */
 	profileSettingsEnable: () => LocalizedString
 	/**

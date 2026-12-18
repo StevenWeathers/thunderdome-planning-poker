@@ -276,6 +276,7 @@ type Service struct {
 	UserTitleDataSvc           UserTitleDataSvc
 	OrganizationRoleDataSvc    OrganizationRoleDataSvc
 	DirectoryDataSvc           DirectoryDataSvc
+	SkillDataSvc               SkillDataSvc
 	DigestDataSvc              DigestDataSvc
 	AgreementDataSvc           AgreementDataSvc
 	OnboardingDataSvc          OnboardingDataSvc
@@ -1656,6 +1657,19 @@ type WikiDataSvc interface {
 	// would then take up more than maxTotalBytes
 	CreateAttachment(ctx context.Context, scope thunderdome.WikiScope, wikiID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (string, error)
 	GetAttachment(ctx context.Context, wikiID string, fileID string) (*thunderdome.WikiAttachment, []byte, error)
+}
+
+// SkillDataSvc manages the skill catalogs of organizations
+type SkillDataSvc interface {
+	OrganizationSkillCatalog(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) (*thunderdome.OrganizationSkillCatalog, error)
+	OrganizationSkillSettingsSave(ctx context.Context, organizationID string, openCatalog bool) error
+	OrganizationSkillCreate(ctx context.Context, organizationID string, userID string, globalAdmin bool, skill *thunderdome.OrganizationSkill) error
+	OrganizationSkillUpdate(ctx context.Context, organizationID string, skillID string, name string, category string) error
+	OrganizationSkillCategoryRename(ctx context.Context, organizationID string, from string, to string) error
+	OrganizationSkillStatusSet(ctx context.Context, organizationID string, skillID string, from string, to string) error
+	OrganizationSkillMerge(ctx context.Context, organizationID string, skillID string, intoID string) error
+	OrganizationSkillReject(ctx context.Context, organizationID string, actorID string, skillID string) error
+	OrganizationSkillStarterAdd(ctx context.Context, organizationID string) error
 }
 
 // DirectoryDataSvc serves the people directory of teams, departments and organizations

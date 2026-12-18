@@ -297,3 +297,13 @@ export type OrganizationProfileCompletion = {
   withBio: number;
   withAskMeAbout: number;
 };
+
+export type OrganizationSkill = {
+  id: string;
+  name: string;
+  category: string;
+  status: 'active' | 'pending' | 'retired';
+  suggestedByName?: string;
+};
+
+export type OrganizationSkillCatalog = { openCatalog: boolean; isAdmin: boolean; skills: OrganizationSkill[] };

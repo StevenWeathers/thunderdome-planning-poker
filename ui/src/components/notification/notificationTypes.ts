@@ -129,6 +129,12 @@ export const notificationTypes: Record<string, NotificationType> = {
     namesSubject: true,
     href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
   },
+  // an admin turned down a skill the person suggested for the catalog
+  ORG_SKILL_REJECTED: {
+    message: (LL, name, data) => LL.notificationOrgSkillRejected({ name, skill: data.skill }),
+    namesSubject: true,
+    href: ({ referenceId }) => `${appRoutes.organization}/${referenceId}/skills`,
+  },
   TEAM_ADDED: {
     message: (LL, name) => LL.notificationAddedToTeam({ name }),
     namesSubject: true,
