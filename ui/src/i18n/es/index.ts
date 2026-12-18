@@ -6675,6 +6675,18 @@ const es: Translation = {
   growthAction: 'Acción de desarrollo',
   reviewAnswerCompetency: 'Valoración de competencia',
   reviewAddCompetency: 'Añadir competencia…',
+  reviewHistoryPerson: 'Historial de evaluaciones de',
+  reviewHistoryEveryone: 'Todos',
+  reviewExport: 'Exportar mis evaluaciones',
+  reviewExportError: 'No se pudieron exportar tus evaluaciones',
+  reviewExportCycle: 'Ciclo',
+  reviewExportFrom: 'Desde',
+  reviewExportTo: 'Hasta',
+  reviewExportType: 'Tipo de evaluación',
+  reviewExportReviewer: 'Evaluador',
+  reviewExportQuestion: 'Pregunta',
+  reviewExportRating: 'Puntuación',
+  reviewExportAnswer: 'Respuesta',
 };
 
 export default es;

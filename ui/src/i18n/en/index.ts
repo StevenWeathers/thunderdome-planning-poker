@@ -6588,6 +6588,18 @@ const en: BaseTranslation = {
   growthAction: 'Growth action',
   reviewAnswerCompetency: 'Competency rating',
   reviewAddCompetency: 'Add competency…',
+  reviewHistoryPerson: 'Review history for',
+  reviewHistoryEveryone: 'Everyone',
+  reviewExport: 'Export my reviews',
+  reviewExportError: 'Could not export your reviews',
+  reviewExportCycle: 'Cycle',
+  reviewExportFrom: 'From',
+  reviewExportTo: 'To',
+  reviewExportType: 'Review type',
+  reviewExportReviewer: 'Reviewer',
+  reviewExportQuestion: 'Question',
+  reviewExportRating: 'Rating',
+  reviewExportAnswer: 'Answer',
 };
 
 export default en;

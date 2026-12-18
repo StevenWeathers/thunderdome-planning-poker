@@ -799,6 +799,29 @@ func (s *Service) handleGetMyReviewResults() http.HandlerFunc {
 	}
 }
 
+// handleExportMyReviews export my reviews
+//
+//	@Summary		Export My Reviews
+//	@Description	gets everything one can read about oneself, to keep a copy of, while still a member of what ran the cycles
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.ReviewExport}
+//	@Failure		500	{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-results/export [get]
+func (s *Service) handleExportMyReviews() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		found, err := s.ReviewCycleDataSvc.ReviewExport(r.Context(), sessionUserID(r))
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleExportMyReviews", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, found, nil)
+	}
+}
+
 // handleGetReviewResults get review results
 //
 //	@Summary		Get Review Results
@@ -992,6 +1015,7 @@ func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string
 
 	for route, h := range map[string]http.HandlerFunc{
 		"GET /api/my-review-results":                              s.handleGetMyReviewResults(),
+		"GET /api/my-review-results/export":                       s.handleExportMyReviews(),
 		"GET /api/my-review-results/{cycleId}/{subjectId}":        s.handleGetReviewResults(),
 		"POST /api/my-review-results/{cycleId}/{subjectId}/share": s.handleShareReviewResults(),
 		"POST /api/my-review-results/{cycleId}/acknowledge":       s.handleAcknowledgeReviewResults(),

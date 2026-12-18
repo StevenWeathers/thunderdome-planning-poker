@@ -6721,6 +6721,18 @@ const de: Translation = {
   growthAction: 'Entwicklungsmaßnahme',
   reviewAnswerCompetency: 'Kompetenzbewertung',
   reviewAddCompetency: 'Kompetenz hinzufügen…',
+  reviewHistoryPerson: 'Beurteilungsverlauf von',
+  reviewHistoryEveryone: 'Alle',
+  reviewExport: 'Meine Beurteilungen exportieren',
+  reviewExportError: 'Deine Beurteilungen konnten nicht exportiert werden',
+  reviewExportCycle: 'Zyklus',
+  reviewExportFrom: 'Von',
+  reviewExportTo: 'Bis',
+  reviewExportType: 'Art der Beurteilung',
+  reviewExportReviewer: 'Beurteilende Person',
+  reviewExportQuestion: 'Frage',
+  reviewExportRating: 'Bewertung',
+  reviewExportAnswer: 'Antwort',
 };
 
 export default de;

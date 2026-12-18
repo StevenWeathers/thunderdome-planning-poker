@@ -169,7 +169,8 @@ func (s *Service) ReviewResultsList(ctx context.Context, userID string) ([]*thun
 
 	rows, err := tx.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), su.id, su.name, su.id = $1,
 			sh.subject_id IS NOT NULL, sh.acknowledged_date IS NOT NULL,
-			sh.subject_id IS NULL AND `+db.ReviewSharer("c", "$1", "su.id")+`
+			sh.subject_id IS NULL AND `+db.ReviewSharer("c", "$1", "su.id")+`,
+			to_char(c.start_date, 'YYYY-MM-DD'), to_char(c.end_date, 'YYYY-MM-DD')
 		FROM thunderdome.review_cycle c
 		LEFT JOIN thunderdome.organization o ON o.id = c.organization_id
 		LEFT JOIN thunderdome.project pj ON pj.id = c.project_id
@@ -191,7 +192,8 @@ func (s *Service) ReviewResultsList(ctx context.Context, userID string) ([]*thun
 		cycle := thunderdome.ReviewResultCycle{}
 		row := &thunderdome.ReviewResultRow{}
 		if err := rows.Scan(&cycle.ID, &cycle.Name, &cycle.OrganizationName, &row.ID, &row.Name, &row.Own,
-			&row.Shared, &row.Acknowledged, &row.CanShare); err != nil {
+			&row.Shared, &row.Acknowledged, &row.CanShare,
+			&cycle.PeriodStart, &cycle.PeriodEnd); err != nil {
 			return nil, fmt.Errorf("list review results scan error: %w", err)
 		}
 		if last == nil || last.ID != cycle.ID {
@@ -202,6 +204,38 @@ func (s *Service) ReviewResultsList(ctx context.Context, userID string) ([]*thun
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list review results rows error: %w", err)
+	}
+
+	return found, nil
+}
+
+// ReviewExport is everything the user can read about themselves, each as ReviewResults shows it
+func (s *Service) ReviewExport(ctx context.Context, userID string) ([]*thunderdome.ReviewExport, error) {
+	cycles, err := s.ReviewResultsList(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	found := make([]*thunderdome.ReviewExport, 0)
+	for _, cycle := range cycles {
+		if !slices.ContainsFunc(cycle.People, func(p *thunderdome.ReviewResultRow) bool { return p.Own }) {
+			continue
+		}
+		results, err := s.ReviewResults(ctx, userID, cycle.ID, userID)
+		// no longer theirs to read since it was listed
+		if errors.Is(err, thunderdome.ErrReviewNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !results.CanRead {
+			continue
+		}
+		found = append(found, &thunderdome.ReviewExport{
+			OrganizationName: cycle.OrganizationName, PeriodStart: cycle.PeriodStart, PeriodEnd: cycle.PeriodEnd,
+			ReviewResults: results,
+		})
 	}
 
 	return found, nil

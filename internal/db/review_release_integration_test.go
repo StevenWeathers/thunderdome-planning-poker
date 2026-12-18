@@ -367,3 +367,48 @@ func TestReopeningGivesNothingAwayAndKeepsTheRecord(t *testing.T) {
 	assert.ErrorIs(t, f.s.ReviewCycleSetHRReviewers(ctx, f.org, f.id, []string{f.ids["cat"], f.ids["viewer"]}),
 		thunderdome.ErrReviewCycleHRLate)
 }
+
+func TestReviewHistoryAndExport(t *testing.T) {
+	f := newReleaseFixture(t)
+	ctx := context.Background()
+	f.addPeers("dan", "bob", "eve", "fay")
+	f.write("self", "dan", "dan", "mine")
+	f.write("reporting", "ann", "dan", "lead's")
+	for _, peer := range []string{"bob", "eve", "fay"} {
+		f.write("peer", peer, "dan", "from "+peer)
+	}
+	export := func(user string) []*thunderdome.ReviewExport {
+		found, err := f.s.ReviewExport(ctx, f.ids[user])
+		require.NoError(t, err)
+
+		return found
+	}
+	assert.Empty(t, export("dan"), "nothing before release")
+	f.release()
+	assert.Empty(t, export("dan"), "nor before it is shared")
+	require.NoError(t, f.s.ReviewShare(ctx, f.ids["ann"], f.id, f.ids["dan"]))
+
+	history, err := f.s.ReviewResultsList(ctx, f.ids["dan"])
+	require.NoError(t, err)
+	require.Len(t, history, 1)
+	assert.Regexp(t, `^\d{4}-\d{2}-\d{2}$`, history[0].PeriodStart)
+	assert.Regexp(t, `^\d{4}-\d{2}-\d{2}$`, history[0].PeriodEnd)
+
+	mine := export("dan")
+	require.Len(t, mine, 1)
+	assert.Equal(t, history[0].PeriodStart, mine[0].PeriodStart)
+	assert.NotEmpty(t, mine[0].OrganizationName)
+	// as on screen: what is kept from the person stays kept, and peers have no names
+	assert.Equal(t, f.results("dan", "dan").Questions, mine[0].Questions)
+	reviewers, combined := seen(mine[0].ReviewResults, f)
+	assert.Equal(t, []string{"self:dan", "reporting:ann"}, reviewers)
+	assert.Equal(t, map[string]int{"peer": 3}, combined)
+
+	// what one reads of others is not one's own to take
+	for _, found := range export("ann") {
+		assert.Equal(t, f.ids["ann"], found.Subject.ID)
+	}
+
+	f.exec(`DELETE FROM thunderdome.organization_user WHERE user_id = $1`, f.ids["dan"])
+	assert.Empty(t, export("dan"), "leaving ends it")
+}

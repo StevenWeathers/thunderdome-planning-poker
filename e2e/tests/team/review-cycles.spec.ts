@@ -132,6 +132,15 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     await expect(page.getByTestId("review-result").first()).toContainText("Led the release");
     await page.getByRole("button", { name: "Acknowledge" }).click();
     await expect(page.getByText(/Acknowledged on/)).toBeVisible();
+
+    // a copy to keep
+    await page.goto("/my-work");
+    const download = page.waitForEvent("download");
+    await page.getByTestId("review-export").click();
+    const file = await (await download).createReadStream();
+    let csv = "";
+    for await (const chunk of file) csv += chunk;
+    expect(csv).toContain("Led the release");
   });
 
   test("a project's members review each other", async ({ registeredPage }) => {

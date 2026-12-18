@@ -354,6 +354,8 @@ describe('Review results', () => {
           id: 'c1',
           name: 'Q1',
           organizationName: 'Acme',
+          periodStart: '2026-01-01',
+          periodEnd: '2026-03-31',
           people: [row('Me', { own: true, shared: true }), row('Ann', { canShare: true })],
         },
       ]),

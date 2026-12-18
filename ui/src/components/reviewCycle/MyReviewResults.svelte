@@ -1,8 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import LL from '../../i18n/i18n-svelte';
+  import LL, { locale } from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
+  import HollowButton from '../global/HollowButton.svelte';
+  import SelectInput from '../forms/SelectInput.svelte';
+  import { downloadText } from '../poker/gameExport';
+  import { localDay, reportCsv } from '../report/reportCsv';
+  import { reviewExportRows } from './reviewExport';
+  import { formatDay } from './reviewCycles';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -16,6 +22,37 @@
   let { xfetch, notifications }: Props = $props();
 
   let cycles = $state.raw<ReviewResultCycle[]>([]);
+  /** whose history is shown, everyone's when empty */
+  let personId = $state('');
+  let exporting = $state(false);
+
+  const people = $derived(
+    [...new Map(cycles.flatMap(c => c.people).map(p => [p.id, p])).values()].sort(
+      (a, b) => Number(b.own) - Number(a.own) || a.name.localeCompare(b.name),
+    ),
+  );
+  const shown = $derived(
+    personId
+      ? cycles
+          .map(c => ({ ...c, people: c.people.filter(p => p.id === personId) }))
+          .filter(c => c.people.length)
+          // a history reads by the time it covers, newest first
+          .sort((a, b) => b.periodEnd.localeCompare(a.periodEnd))
+      : cycles,
+  );
+  const canExport = $derived(cycles.some(c => c.people.some(p => p.own && p.shared)));
+
+  function exportMine() {
+    exporting = true;
+    xfetch('/api/my-review-results/export')
+      .then(res => res.json())
+      .then(result => {
+        const text = reportCsv(reviewExportRows($LL, result.data));
+        downloadText(`my-reviews-${localDay(new Date())}.csv`, text, 'text/csv');
+      })
+      .catch(() => notifications.danger($LL.reviewExportError()))
+      .finally(() => (exporting = false));
+  }
 
   const standing = (row: ReviewResultRow) => {
     if (row.canShare) return $LL.reviewResultsToShare();
@@ -38,14 +75,37 @@
 
 {#if cycles.length}
   <section class="mb-6" aria-labelledby="my-review-results">
-    <h2 id="my-review-results" class="mb-2 text-2xl font-semibold font-rajdhani uppercase dark:text-white">
-      {$LL.reviewResultsTitle()}
-    </h2>
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <h2 id="my-review-results" class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+        {$LL.reviewResultsTitle()}
+      </h2>
+      {#if canExport}
+        <HollowButton onClick={exportMine} disabled={exporting} testid="review-export">
+          {$LL.reviewExport()}
+        </HollowButton>
+      {/if}
+    </div>
+    {#if people.length > 1}
+      <div class="mb-3 max-w-sm">
+        <label class="mb-1 block text-sm font-bold text-gray-700 dark:text-gray-400" for="reviewHistoryPerson">
+          {$LL.reviewHistoryPerson()}
+        </label>
+        <SelectInput bind:value={personId} id="reviewHistoryPerson">
+          <option value="">{$LL.reviewHistoryEveryone()}</option>
+          {#each people as person (person.id)}
+            <option value={person.id}>{person.own ? $LL.reviewResultsOwn() : person.name}</option>
+          {/each}
+        </SelectInput>
+      </div>
+    {/if}
     <ul class="space-y-3">
-      {#each cycles as cycle (cycle.id)}
+      {#each shown as cycle (cycle.id)}
         <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="review-result-cycle">
           <p class="mb-2 font-semibold break-words text-gray-900 dark:text-white">
-            {cycle.name} <span class="text-sm font-normal">· {cycle.organizationName}</span>
+            {cycle.name}
+            <span class="text-sm font-normal">
+              · {cycle.organizationName} · {formatDay($locale, cycle.periodStart)} – {formatDay($locale, cycle.periodEnd)}
+            </span>
           </p>
           <ul class="space-y-1">
             {#each cycle.people as person (person.id)}

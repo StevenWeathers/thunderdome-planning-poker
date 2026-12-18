@@ -26012,6 +26012,54 @@ type RootTranslation = {
 	 * A​d​d​ ​c​o​m​p​e​t​e​n​c​y​…
 	 */
 	reviewAddCompetency: string
+	/**
+	 * R​e​v​i​e​w​ ​h​i​s​t​o​r​y​ ​f​o​r
+	 */
+	reviewHistoryPerson: string
+	/**
+	 * E​v​e​r​y​o​n​e
+	 */
+	reviewHistoryEveryone: string
+	/**
+	 * E​x​p​o​r​t​ ​m​y​ ​r​e​v​i​e​w​s
+	 */
+	reviewExport: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​e​x​p​o​r​t​ ​y​o​u​r​ ​r​e​v​i​e​w​s
+	 */
+	reviewExportError: string
+	/**
+	 * C​y​c​l​e
+	 */
+	reviewExportCycle: string
+	/**
+	 * F​r​o​m
+	 */
+	reviewExportFrom: string
+	/**
+	 * T​o
+	 */
+	reviewExportTo: string
+	/**
+	 * R​e​v​i​e​w​ ​t​y​p​e
+	 */
+	reviewExportType: string
+	/**
+	 * R​e​v​i​e​w​e​r
+	 */
+	reviewExportReviewer: string
+	/**
+	 * Q​u​e​s​t​i​o​n
+	 */
+	reviewExportQuestion: string
+	/**
+	 * R​a​t​i​n​g
+	 */
+	reviewExportRating: string
+	/**
+	 * A​n​s​w​e​r
+	 */
+	reviewExportAnswer: string
 }
 
 export type TranslationFunctions = {
@@ -51137,6 +51185,54 @@ export type TranslationFunctions = {
 	 * Add competency…
 	 */
 	reviewAddCompetency: () => LocalizedString
+	/**
+	 * Review history for
+	 */
+	reviewHistoryPerson: () => LocalizedString
+	/**
+	 * Everyone
+	 */
+	reviewHistoryEveryone: () => LocalizedString
+	/**
+	 * Export my reviews
+	 */
+	reviewExport: () => LocalizedString
+	/**
+	 * Could not export your reviews
+	 */
+	reviewExportError: () => LocalizedString
+	/**
+	 * Cycle
+	 */
+	reviewExportCycle: () => LocalizedString
+	/**
+	 * From
+	 */
+	reviewExportFrom: () => LocalizedString
+	/**
+	 * To
+	 */
+	reviewExportTo: () => LocalizedString
+	/**
+	 * Review type
+	 */
+	reviewExportType: () => LocalizedString
+	/**
+	 * Reviewer
+	 */
+	reviewExportReviewer: () => LocalizedString
+	/**
+	 * Question
+	 */
+	reviewExportQuestion: () => LocalizedString
+	/**
+	 * Rating
+	 */
+	reviewExportRating: () => LocalizedString
+	/**
+	 * Answer
+	 */
+	reviewExportAnswer: () => LocalizedString
 }
 
 export type Formatters = {}

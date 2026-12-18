@@ -6564,6 +6564,18 @@ const fa: Translation = {
   growthAction: 'اقدام رشد',
   reviewAnswerCompetency: 'ارزیابی شایستگی',
   reviewAddCompetency: 'افزودن شایستگی…',
+  reviewHistoryPerson: 'تاریخچه ارزیابی',
+  reviewHistoryEveryone: 'همه',
+  reviewExport: 'برون‌بری ارزیابی‌های من',
+  reviewExportError: 'برون‌بری ارزیابی‌های شما ممکن نشد',
+  reviewExportCycle: 'دوره',
+  reviewExportFrom: 'از',
+  reviewExportTo: 'تا',
+  reviewExportType: 'نوع ارزیابی',
+  reviewExportReviewer: 'ارزیاب',
+  reviewExportQuestion: 'پرسش',
+  reviewExportRating: 'امتیاز',
+  reviewExportAnswer: 'پاسخ',
 };
 
 export default fa;

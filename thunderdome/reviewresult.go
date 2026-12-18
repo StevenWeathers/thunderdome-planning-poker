@@ -28,10 +28,21 @@ type ReviewResultRow struct {
 
 // ReviewResultCycle lists whose results of a cycle one can open
 type ReviewResultCycle struct {
-	ID               string             `json:"id"`
-	Name             string             `json:"name"`
-	OrganizationName string             `json:"organizationName"`
-	People           []*ReviewResultRow `json:"people"`
+	ID               string `json:"id"`
+	Name             string `json:"name"`
+	OrganizationName string `json:"organizationName"`
+	// PeriodStart and PeriodEnd are the days, YYYY-MM-DD, the cycle looks back over
+	PeriodStart string             `json:"periodStart"`
+	PeriodEnd   string             `json:"periodEnd"`
+	People      []*ReviewResultRow `json:"people"`
+}
+
+// ReviewExport is one's own results of a cycle, to keep a copy of
+type ReviewExport struct {
+	OrganizationName string `json:"organizationName"`
+	PeriodStart      string `json:"periodStart"`
+	PeriodEnd        string `json:"periodEnd"`
+	*ReviewResults
 }
 
 // ReviewWritten is one review as a reader sees it
