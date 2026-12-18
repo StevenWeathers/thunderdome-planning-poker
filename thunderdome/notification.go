@@ -19,6 +19,7 @@ const (
 	NotificationTypeOrgCredentialAdded    = "ORG_CREDENTIAL_ADDED"
 	NotificationTypeOrgCredentialRemoved  = "ORG_CREDENTIAL_REMOVED"
 	NotificationTypeOrgCredentialChanged  = "ORG_CREDENTIAL_CHANGED"
+	NotificationTypeOrgCredentialExpiring = "ORG_CREDENTIAL_EXPIRING"
 	NotificationTypeSupportTicketNew      = "SUPPORT_TICKET_NEW"
 	NotificationTypeSupportTicketAssigned = "SUPPORT_TICKET_ASSIGNED"
 	NotificationTypeItemAssigned          = "ITEM_ASSIGNED"
@@ -208,6 +209,9 @@ type QueuedItemEmail struct {
 	RetroID, RetroName, RetroItemID, RetroActionID string
 	// PageID and PageTitle are of a wiki page. The IDs of the wiki's owner say where it is.
 	PageID, PageTitle string
+	// CredentialName, CredentialExpiry and OrganizationName are of a certification about to expire, on the profile of
+	// ProfileUserID in the organization OwnerOrgID names
+	CredentialName, CredentialExpiry, OrganizationName, ProfileUserID string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

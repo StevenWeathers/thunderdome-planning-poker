@@ -6252,6 +6252,27 @@ const fa: Translation = {
   reviewCommunicationStatement: 'مسئول شما چقدر روشن ارتباط برقرار می‌کند؟',
   reviewChange: 'یک تغییر',
   reviewChangeStatement: 'اگر می‌شد یک چیز را تغییر دهید، چه بود؟',
+  profileExport: 'برون‌بری CSV',
+  profileImportSummary: 'برای افزودن: {added:number}. برای تغییر: {updated:number}. از قبل موجود: {unchanged:number}.',
+  profileImportDone: 'درون‌ریزی انجام شد.',
+  profileImportInvalidFile: 'فایل خوانده نشد. سطر سرتیتر آن را با یک برون‌بری مقایسه کنید.',
+  profileImportUnknownSkill: 'مهارت تأییدشده‌ای با این نام نیست',
+  profileImportLimit: 'از سقف مجاز بیشتر می‌شود',
+  profileImportMissingName: 'نام وارد نشده است',
+  skillImportHelp:
+    'فایل CSV با ستون‌های Name و Category. مهارت‌ها را اضافه و میان دسته‌ها جابه‌جا می‌کند و مهارت‌های هیچ‌کس را تغییر نمی‌دهد.',
+  credentialImportHelp:
+    'فایل CSV با ستون‌های Email یا External ID و Certification. اختیاری: Type، Issuer، Earned، Expires، Credential ID، Link و Skills (جداشده با نقطه‌ویرگول). تاریخ‌ها به شکل YYYY-MM-DD هستند. افراد از سوابق افزوده‌شده برایشان باخبر می‌شوند.',
+  credentialRecords: 'سوابق گواهینامه‌ها',
+  credentialExpiringHelp:
+    'سوابقی که منقضی شده‌اند یا تا ۶۰ روز دیگر منقضی می‌شوند، از میان آن‌هایی که با مدیران به اشتراک گذاشته شده‌اند.',
+  credentialExpiringFilter: 'پالایش بر پایه انقضا',
+  credentialExpiringAll: 'منقضی و رو به انقضا',
+  credentialExpiringSoon: 'به‌زودی منقضی می‌شود',
+  credentialExpiringNone: 'چیزی منقضی نشده یا رو به انقضا نیست.',
+  credentialExpiringMore: 'نمایش بیشتر',
+  notificationOrgCredentialExpiring:
+    '«{credential:string}» در نمایه شما در {name:string} در تاریخ {date:string} منقضی می‌شود',
 };
 
 export default fa;

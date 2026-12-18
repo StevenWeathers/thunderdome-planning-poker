@@ -6397,6 +6397,28 @@ const fr: Translation = {
   reviewCommunicationStatement: 'Votre responsable communique-t-il clairement ?',
   reviewChange: 'Un changement',
   reviewChangeStatement: 'Quelle seule chose changeriez-vous ?',
+  profileExport: 'Exporter en CSV',
+  profileImportSummary:
+    'À ajouter : {added:number}. À modifier : {updated:number}. Déjà présents : {unchanged:number}.',
+  profileImportDone: 'Importation terminée.',
+  profileImportInvalidFile: 'Le fichier n’a pas pu être lu. Comparez sa ligne d’en-tête avec un export.',
+  profileImportUnknownSkill: 'Aucune compétence approuvée de ce nom',
+  profileImportLimit: 'La limite serait dépassée',
+  profileImportMissingName: 'Le nom manque',
+  skillImportHelp:
+    'Un fichier CSV avec les colonnes Name et Category. Il ajoute des compétences et les déplace entre catégories, sans jamais modifier les compétences de qui que ce soit.',
+  credentialImportHelp:
+    'Un fichier CSV avec les colonnes Email ou External ID, et Certification. Facultatives : Type, Issuer, Earned, Expires, Credential ID, Link et Skills (séparées par des points-virgules). Les dates sont au format AAAA-MM-JJ. Les personnes sont informées des enregistrements ajoutés.',
+  credentialRecords: 'Enregistrements de certifications',
+  credentialExpiringHelp:
+    'Enregistrements expirés ou expirant sous 60 jours, parmi ceux partagés avec les administrateurs.',
+  credentialExpiringFilter: 'Filtrer par expiration',
+  credentialExpiringAll: 'Expirés et bientôt expirés',
+  credentialExpiringSoon: 'Expirent bientôt',
+  credentialExpiringNone: 'Rien n’a expiré ni n’expire bientôt.',
+  credentialExpiringMore: 'Afficher plus',
+  notificationOrgCredentialExpiring:
+    '« {credential:string} » sur votre profil chez {name:string} expire le {date:string}',
 };
 
 export default fr;

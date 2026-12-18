@@ -87,7 +87,7 @@ func (s *Service) ItemEmailClaim(
 				ORDER BY created_date LIMIT $3
 				FOR UPDATE SKIP LOCKED
 			)
-			RETURNING n.id, n.user_id, n.type, n.reference_id, n.data
+			RETURNING n.id, n.user_id, n.type, n.reference_id, n.target_id, n.data
 		)
 		SELECT c.id, c.type, u.name, u.email, COALESCE(actor.name, ''), COALESCE(i.id::text, ''), COALESCE(i.item_key, ''),
 			COALESCE(i.title, ''), COALESCE(project.id::text, hp.id::text, ''), COALESCE(project.name, hp.name, ''),
@@ -98,7 +98,9 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(tm.id::text, ''), COALESCE(tm.name, ''), COALESCE(rt.id::text, ''), COALESCE(rt.name, ''),
 			COALESCE(c.data->>'checkinId', ''), COALESCE(c.data->>'checkinDate', ''),
 			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', ''),
-			COALESCE(wp.id::text, wq.id::text, ''), COALESCE(wp.title, wq.title, '')
+			COALESCE(wp.id::text, wq.id::text, ''), COALESCE(wp.title, wq.title, ''),
+			COALESCE(mc.name, ''), COALESCE(to_char(mc.expiry_date, 'YYYY-MM-DD'), ''), COALESCE(org.name, ''),
+			COALESCE(c.data->>'userId', '')
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
 		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type = ANY($10::text[])
@@ -111,6 +113,10 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.project hp ON hp.id = c.reference_id AND c.type = ANY($11::text[])
 		LEFT JOIN thunderdome.wiki_page wp ON wp.id = c.reference_id AND c.type = ANY($12::text[])
 		LEFT JOIN thunderdome.wiki_question wq ON wq.id = c.reference_id AND c.type = ANY($15::text[])
+		-- a record whose expiry has since changed has no reminder outstanding
+		LEFT JOIN thunderdome.organization_member_credential mc ON mc.id = c.target_id AND c.type = $16
+			AND mc.user_id = c.user_id AND mc.reminded_days > 0
+		LEFT JOIN thunderdome.organization org ON org.id = mc.organization_id AND org.profiles_enabled
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
@@ -121,7 +127,8 @@ func (s *Service) ItemEmailClaim(
 				OR (hp.id IS NOT NULL AND `+projectAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
-				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`))
+				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`)
+				OR org.id IS NOT NULL)
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
@@ -134,11 +141,12 @@ func (s *Service) ItemEmailClaim(
 			thunderdome.NotificationTypeWikiPageVerifyExpiring, thunderdome.NotificationTypeWikiPageVerifyExpired,
 			thunderdome.NotificationTypeWikiApprovalRequested, thunderdome.NotificationTypeWikiApprovalDecided,
 			thunderdome.NotificationTypeWikiQuestionAnswered, thunderdome.NotificationTypeWikiAnswerAccepted,
-			thunderdome.NotificationTypeWikiQuestionMentioned), itemEmailMaxAge,
+			thunderdome.NotificationTypeWikiQuestionMentioned, thunderdome.NotificationTypeOrgCredentialExpiring), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,
 		thunderdome.NotificationTypeWikiPageUpdated, wikiSaveQuietWindow, thunderdome.WikiQuestionNotificationTypes,
+		thunderdome.NotificationTypeOrgCredentialExpiring,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -153,7 +161,8 @@ func (s *Service) ItemEmailClaim(
 			&q.ProjectName, &q.Status, &q.RoadmapID, &q.RoadmapName, &q.Health, &q.OwnerProjectID, &q.OwnerTeamID,
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
 			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
-			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle,
+			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle, &q.CredentialName, &q.CredentialExpiry,
+			&q.OrganizationName, &q.ProfileUserID,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}

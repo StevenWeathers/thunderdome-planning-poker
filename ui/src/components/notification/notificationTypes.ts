@@ -166,6 +166,13 @@ export const notificationTypes: Record<string, NotificationType> = {
     namesSubject: true,
     href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
   },
+  // one of the person's certifications expires soon
+  ORG_CREDENTIAL_EXPIRING: {
+    message: (LL, name, data) =>
+      LL.notificationOrgCredentialExpiring({ name, credential: data.credential, date: data.expiryDate }),
+    namesSubject: true,
+    href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
+  },
   TEAM_ADDED: {
     message: (LL, name) => LL.notificationAddedToTeam({ name }),
     namesSubject: true,

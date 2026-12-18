@@ -6312,6 +6312,27 @@ const ru: Translation = {
   reviewCommunicationStatement: 'Насколько ясно общается руководитель?',
   reviewChange: 'Одно изменение',
   reviewChangeStatement: 'Что одно вы бы изменили?',
+  profileExport: 'Экспорт CSV',
+  profileImportSummary:
+    'Будет добавлено: {added:number}. Будет изменено: {updated:number}. Уже есть: {unchanged:number}.',
+  profileImportDone: 'Импорт завершён.',
+  profileImportInvalidFile: 'Не удалось прочитать файл. Сверьте строку заголовка с экспортом.',
+  profileImportUnknownSkill: 'Нет одобренного навыка с таким названием',
+  profileImportLimit: 'Будет превышен лимит',
+  profileImportMissingName: 'Не указано название',
+  skillImportHelp:
+    'CSV-файл со столбцами Name и Category. Добавляет навыки и переносит их между категориями, но никогда не меняет навыки людей.',
+  credentialImportHelp:
+    'CSV-файл со столбцами Email или External ID и Certification. Необязательные: Type, Issuer, Earned, Expires, Credential ID, Link и Skills (через точку с запятой). Даты в формате ГГГГ-ММ-ДД. Люди получают уведомления о добавленных записях.',
+  credentialRecords: 'Записи о сертификациях',
+  credentialExpiringHelp: 'Просроченные записи и истекающие в течение 60 дней из тех, что доступны администраторам.',
+  credentialExpiringFilter: 'Фильтр по сроку действия',
+  credentialExpiringAll: 'Просроченные и истекающие',
+  credentialExpiringSoon: 'Скоро истекают',
+  credentialExpiringNone: 'Нет просроченных или скоро истекающих записей.',
+  credentialExpiringMore: 'Показать ещё',
+  notificationOrgCredentialExpiring:
+    'Срок действия «{credential:string}» в вашем профиле в {name:string} истекает {date:string}',
 };
 
 export default ru;

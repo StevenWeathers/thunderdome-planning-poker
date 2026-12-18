@@ -300,6 +300,26 @@ export type CredentialKind = 'certification' | 'course' | 'other';
 
 export type CredentialSkill = { id: string; name: string };
 
+export interface ProfileImportResult {
+  rows: number;
+  added: number;
+  updated: number;
+  unchanged: number;
+  errors: OrganizationImportResult['errors'];
+  applied: boolean;
+}
+
+export interface ExpiringCredential {
+  id: string;
+  userId: string;
+  userName: string;
+  name: string;
+  issuer: string;
+  expiryDate: string;
+  expired: boolean;
+  verified: boolean;
+}
+
 export type OrganizationCredential = { id: string; kind: CredentialKind; name: string; issuer: string };
 
 export type MemberCredential = {

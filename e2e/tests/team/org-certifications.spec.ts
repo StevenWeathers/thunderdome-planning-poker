@@ -31,5 +31,31 @@ test.describe("Certifications and training", { tag: "@organization" }, () => {
       await page.getByTestId("directory-certification-filter").selectOption("Glass Safety");
       await expect(page.getByTestId("directory-card")).toHaveCount(1);
     });
+
+    test("imports records, lists those expiring and exports them", async ({ registeredPage }) => {
+      const page = registeredPage.page;
+      const org = await registeredPage.createOrg("E2E EXPIRY ORGANIZATION");
+      const soon = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+
+      await page.goto(`/organization/${org.id}/skills`);
+      await page.getByTestId("credential-transfer-import").click();
+      await page.getByLabel("CSV file").setInputFiles({
+        name: "records.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          `Email,Certification,Expires\n${registeredPage.user.email},Forklift,${soon}\n`,
+        ),
+      });
+      await expect(page.getByTestId("profile-import-summary")).toContainText("To add: 1.");
+      await page.getByTestId("profile-import-save").click();
+      await expect(page.getByTestId("credential-expiring")).toContainText("Forklift");
+
+      const download = page.waitForEvent("download");
+      await page.getByRole("link", { name: "Export CSV: Certification records" }).click();
+      const stream = await (await download).createReadStream();
+      let csv = "";
+      for await (const chunk of stream) csv += chunk;
+      expect(csv).toContain("Forklift");
+    });
   });
 });
