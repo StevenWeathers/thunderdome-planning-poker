@@ -57,6 +57,31 @@ describe('MemberContactsForm', () => {
     });
   });
 
+  it('says what is wrong beside the field and tidies what is right', async () => {
+    const xfetch = vi.fn((_url: string, _options?: any) => reply({ fields: [mobile], externalId: '', isAdmin: false }));
+    render(MemberContactsForm, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/organizations/o1',
+      userId: 'u1',
+      name: 'Ada',
+      isSelf: true,
+    });
+
+    await page.getByLabelText('Mobile').fill('555');
+    await page.getByLabelText('Mobile').fill('call me');
+    await page.getByTestId('member-contacts-save').click();
+    await expect.element(page.getByRole('alert')).toHaveTextContent('phone number');
+    expect(xfetch).toHaveBeenCalledTimes(1);
+
+    await page.getByLabelText('Mobile').fill('+۹۸ ۲۱ ۱۲۳۴ ۵۶۷۸');
+    await page.getByTestId('member-contacts-save').click();
+    expect(xfetch).toHaveBeenLastCalledWith('/api/organizations/o1/users/u1/contacts', {
+      method: 'PUT',
+      body: { fields: [{ fieldId: 'f2', value: '+98 21 1234 5678', hidden: false }] },
+    });
+  });
+
   it('gives an admin the external ID', async () => {
     const xfetch = vi.fn((_url: string, _options?: any) => reply({ fields: [], externalId: 'E1', isAdmin: true }));
     render(MemberContactsForm, {

@@ -1794,6 +1794,18 @@ choose:
 - Who sees it: members of the organization, or only admins and the person
 - Whether members may edit their own, which is off by default. A member can also hide a field they may edit
 
+A field's type decides what it takes:
+
+| Type  | Accepts                                                                                                    |
+|-------|------------------------------------------------------------------------------------------------------------|
+| Phone | Numbers from any country: `+` and country code (up to 15 digits), or national and internal numbers, with spaces, `- . / ( )` and an extension such as `ext. 12` |
+| Email | One address with a full domain, internationalized ones included                                            |
+| Link  | An `http` or `https` address without a sign-in in it; `https://` is added when left out                    |
+| Text  | A single line                                                                                              |
+
+Digits of other scripts are saved as `0` to `9`. A phone number's form is checked, not whether it is in service. The
+same rules apply to CSV imports, and values stored earlier stay until someone changes them.
+
 Admins fill in anyone's details with **Edit contact details** on their card. Members see that on their own card once a
 field is editable; other fields are read only to them. Guests and people outside the organization never see contact
 details, and they are removed when the person leaves the organization or deletes their account.

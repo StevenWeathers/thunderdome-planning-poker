@@ -2,10 +2,11 @@ package thunderdome
 
 import (
 	"errors"
-	"net/mail"
+	"net"
 	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -100,28 +101,148 @@ type MemberContactUpdate struct {
 	ExternalID *string `json:"externalId"`
 }
 
-var phonePattern = regexp.MustCompile(`^[0-9 ().+\-/]*[0-9][0-9 ().+\-/]*(\s*(x|ext\.?)\s*[0-9]+)?$`)
+// The UI checks values with the same rules, testdata/contact_values.json holds the cases both must pass
+var (
+	// an optional +, then digits with separators between them, and an optional extension
+	phonePattern = regexp.MustCompile(`^(\+ ?)?(\([0-9]|\(|[0-9])([0-9 ()./\-]*[0-9])?( ?(x|ext\.?|#) ?[0-9]{1,8})?$`)
+	// one level of brackets, around something that holds a digit
+	phoneBracketPattern = regexp.MustCompile(`^[^()]*(\([^()]*[0-9][^()]*\)[^()]*)*$`)
+	phoneExtension      = regexp.MustCompile(`(x|ext\.?|#) ?[0-9]+$`)
+	emailLocalPattern   = regexp.MustCompile("^[\\p{L}\\p{M}\\p{N}!#$%&'*+/=?^_`{|}~-]+(\\.[\\p{L}\\p{M}\\p{N}!#$%&'*+/=?^_`{|}~-]+)*$")
+	hostLabelPattern    = regexp.MustCompile(`^[\p{L}\p{N}]([\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?$`)
+	topLevelPattern     = regexp.MustCompile(`^(\p{L}[\p{L}\p{M}]+|xn--[a-zA-Z0-9-]{2,})$`)
+	linkSchemePattern   = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9+.-]*:`)
+	// a port, not a scheme, follows the colon of "example.com:8080"
+	hostPortPattern = regexp.MustCompile(`^[^/:]+\.[^/:]+:[0-9]+(/|$)`)
+)
 
-// ValidContactValue is whether the value suits a field of the type, an empty one always does
+// unsafeContactRune is a control character, or one that reorders the text around it
+func unsafeContactRune(r rune) bool {
+	return unicode.IsControl(r) || unicode.In(r, unicode.Bidi_Control) && r != '\u200e' && r != '\u200f' ||
+		r == '\u2028' || r == '\u2029'
+}
+
+// phoneRune writes digits of any script, and the punctuation that comes with them, in ASCII
+func phoneRune(r rune) rune {
+	switch {
+	case unicode.In(r, unicode.Bidi_Control):
+		return -1
+	case unicode.IsDigit(r):
+		// decimal digits are encoded in runs of ten starting at zero
+		for _, block := range unicode.Digit.R16 {
+			if r >= rune(block.Lo) && r <= rune(block.Hi) {
+				return '0' + (r-rune(block.Lo))%10
+			}
+		}
+		for _, block := range unicode.Digit.R32 {
+			if r >= rune(block.Lo) && r <= rune(block.Hi) {
+				return '0' + (r-rune(block.Lo))%10
+			}
+		}
+	case unicode.IsSpace(r):
+		return ' '
+	case unicode.Is(unicode.Dash, r) || r == '\u2212':
+		return '-'
+	case r >= '\uff01' && r <= '\uff5e':
+		// full width forms
+		return r - '\uff01' + '!'
+	}
+
+	return r
+}
+
+// NormalizeContactValue tidies a value as it is stored
+func NormalizeContactValue(fieldType string, value string) string {
+	value = strings.TrimSpace(value)
+	switch fieldType {
+	case ContactFieldPhone:
+		return strings.TrimSpace(strings.Map(phoneRune, value))
+	case ContactFieldLink:
+		if value != "" && (!linkSchemePattern.MatchString(value) || hostPortPattern.MatchString(value)) {
+			return "https://" + value
+		}
+	}
+
+	return value
+}
+
+// ValidContactValue is whether the normalized value suits a field of the type, an empty one always does
 func ValidContactValue(fieldType string, value string) bool {
 	if value == "" {
 		return true
 	}
-	if utf8.RuneCountInString(value) > ContactValueMaxLength || strings.IndexFunc(value, unicode.IsControl) >= 0 {
+	if utf8.RuneCountInString(value) > ContactValueMaxLength || strings.IndexFunc(value, unsafeContactRune) >= 0 {
 		return false
 	}
 	switch fieldType {
 	case ContactFieldEmail:
-		address, err := mail.ParseAddress(value)
-		return err == nil && address.Address == value
+		return validContactEmail(value)
 	case ContactFieldPhone:
-		return phonePattern.MatchString(value)
+		return validContactPhone(value)
 	case ContactFieldLink:
-		u, err := url.Parse(value)
-		return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
+		return validContactLink(value)
 	}
 
 	return true
+}
+
+func validContactPhone(value string) bool {
+	if !phonePattern.MatchString(value) || !phoneBracketPattern.MatchString(value) {
+		return false
+	}
+	number := phoneExtension.ReplaceAllString(value, "")
+	digits := strings.Map(func(r rune) rune {
+		if r >= '0' && r <= '9' {
+			return r
+		}
+		return -1
+	}, number)
+	// E.164 allows fifteen digits and no country code starts with zero. Without the + it may be an internal
+	// number, or one dialled with a 00 prefix.
+	if strings.HasPrefix(number, "+") {
+		return len(digits) >= 7 && len(digits) <= 15 && digits[0] != '0'
+	}
+
+	return len(digits) >= 3 && len(digits) <= 17
+}
+
+// validHost is whether the name has at least two well formed labels, the last one not a number
+func validHost(host string) bool {
+	labels := strings.Split(host, ".")
+	if len(labels) < 2 || len(host) > 253 {
+		return false
+	}
+	for _, label := range labels {
+		if !hostLabelPattern.MatchString(label) {
+			return false
+		}
+	}
+
+	return topLevelPattern.MatchString(labels[len(labels)-1])
+}
+
+func validContactEmail(value string) bool {
+	local, domain, found := strings.Cut(value, "@")
+
+	return found && len(value) <= 254 && len(local) <= 64 && emailLocalPattern.MatchString(local) && validHost(domain)
+}
+
+func validContactLink(value string) bool {
+	if strings.IndexFunc(value, unicode.IsSpace) >= 0 {
+		return false
+	}
+	u, err := url.Parse(value)
+	// a name before @ makes a link look like it goes somewhere else
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.User != nil {
+		return false
+	}
+	if port := u.Port(); port != "" {
+		if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
+			return false
+		}
+	}
+
+	return net.ParseIP(u.Hostname()) != nil || validHost(u.Hostname())
 }
 
 // ReservedContactFieldName is whether the CSV file already has a column by this name

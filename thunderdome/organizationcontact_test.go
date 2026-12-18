@@ -1,28 +1,34 @@
 package thunderdome
 
 import (
+	_ "embed"
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-func TestValidContactValue(t *testing.T) {
-	for _, tt := range []struct {
-		fieldType, value string
-		valid            bool
-	}{
-		{ContactFieldText, "", true},
-		{ContactFieldText, "9 to 5", true},
-		{ContactFieldText, "two\nlines", false},
-		{ContactFieldEmail, "ann@x.io", true},
-		{ContactFieldEmail, "Ann <ann@x.io>", false},
-		{ContactFieldPhone, "+1 (555) 010-2000 ext. 12", true},
-		{ContactFieldPhone, "call me", false},
-		{ContactFieldLink, "https://x.io/ann", true},
-		{ContactFieldLink, "javascript:alert(1)", false},
-	} {
-		assert.Equal(t, tt.valid, ValidContactValue(tt.fieldType, tt.value), "%s %q", tt.fieldType, tt.value)
+//go:embed testdata/contact_values.json
+var contactValueCases []byte
+
+func TestContactValues(t *testing.T) {
+	// each case is the field type, what was entered, and what is stored or null when it is refused
+	var cases [][]*string
+	require.NoError(t, json.Unmarshal(contactValueCases, &cases))
+	for _, c := range cases {
+		fieldType, input, want := *c[0], *c[1], c[2]
+		value := NormalizeContactValue(fieldType, input)
+		if want == nil {
+			assert.False(t, ValidContactValue(fieldType, value), "%s %q should be refused", fieldType, input)
+			continue
+		}
+		assert.True(t, ValidContactValue(fieldType, value), "%s %q should be accepted", fieldType, input)
+		assert.Equal(t, *want, value, "%s %q", fieldType, input)
 	}
+}
+
+func TestReservedContactFieldName(t *testing.T) {
 	assert.True(t, ReservedContactFieldName("External ID"))
 	assert.False(t, ReservedContactFieldName("Work email"))
 }

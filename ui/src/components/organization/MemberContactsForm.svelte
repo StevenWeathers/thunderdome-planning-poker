@@ -5,11 +5,12 @@
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { normalizeContactValue, validContactValue } from './contactValues';
   import { apiErrorCode } from '../workitem/itemLookups';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { MemberContacts } from '../../types/team';
+  import type { ContactFieldType, MemberContacts } from '../../types/team';
 
   interface Props {
     xfetch: ApiClient;
@@ -37,15 +38,39 @@
 
   let contacts = $state<MemberContacts>();
   let busy = $state(false);
+  // values as loaded, one that is left alone isn't checked
+  let loaded: Record<string, string> = {};
+  let errors = $state<Record<string, string>>({});
 
   const url = $derived(`${apiPrefix}/users/${userId}/contacts`);
   const inputTypes = { text: 'text', phone: 'tel', email: 'email', link: 'url' };
+
+  function invalidMessage(type: ContactFieldType) {
+    if (type === 'phone') return $LL.contactInvalidPhone();
+    if (type === 'email') return $LL.contactInvalidEmail();
+    if (type === 'link') return $LL.contactInvalidLink();
+    return $LL.contactInvalidValue();
+  }
+
+  /** tidies the field as it will be stored and notes whether it is acceptable */
+  function check(field: MemberContacts['fields'][number]) {
+    if (field.value !== loaded[field.id]) {
+      field.value = normalizeContactValue(field.type, field.value);
+      if (!validContactValue(field.type, field.value)) {
+        errors[field.id] = invalidMessage(field.type);
+        return false;
+      }
+    }
+    delete errors[field.id];
+    return true;
+  }
 
   onMount(() => {
     xfetch(url)
       .then(res => res.json())
       .then(result => {
         contacts = result.data;
+        loaded = Object.fromEntries(result.data.fields.map((f: { id: string; value: string }) => [f.id, f.value]));
       })
       .catch(() => {
         notifications.danger($LL.contactGetError());
@@ -62,6 +87,11 @@
   function save(event: Event) {
     event.preventDefault();
     if (!contacts) return;
+    const wrong = contacts.fields.filter(field => field.editable && !check(field));
+    if (wrong.length > 0) {
+      document.getElementById(`contact-${wrong[0].id}`)?.focus();
+      return;
+    }
     busy = true;
 
     const body = {
@@ -86,7 +116,8 @@
 </script>
 
 <Modal closeModal={toggleClose} ariaLabel={$LL.contactDetails()}>
-  <form class="space-y-4" onsubmit={save} data-testid="member-contacts-form">
+  <!-- the browser's own checks refuse addresses and links the server takes -->
+  <form class="space-y-4" novalidate onsubmit={save} data-testid="member-contacts-form">
     <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100">{$LL.contactDetails()}: {name}</h3>
 
     {#if contacts}
@@ -101,7 +132,18 @@
             bind:value={field.value}
             maxlength={256}
             disabled={!field.editable}
+            dir={field.type === 'text' ? 'auto' : 'ltr'}
+            placeholder={field.type === 'phone' && field.editable ? '+44 20 7946 0958' : ''}
+            aria-invalid={!!errors[field.id]}
+            aria-describedby={errors[field.id] ? `contact-error-${field.id}` : undefined}
+            oninput={() => delete errors[field.id]}
+            onchange={() => check(field)}
           />
+          {#if errors[field.id]}
+            <p id="contact-error-{field.id}" class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+              {errors[field.id]}
+            </p>
+          {/if}
           <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
             {#if !field.editable}
               <span>{$LL.contactReadOnly()}</span>
