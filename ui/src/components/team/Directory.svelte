@@ -6,6 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import DirectoryTree from './DirectoryTree.svelte';
+  import SkillMatrix from './SkillMatrix.svelte';
   import { contactLinks } from '../organization/contactLinks';
   import { loadOrgProfiles, orgProfilesEnabled } from '../organization/orgProfiles.svelte';
   import HollowButton from '../global/HollowButton.svelte';
@@ -34,11 +35,17 @@
   // reporting lines belong to an organization, teams outside one have no chart
   const orgPrefix = $derived(apiPrefix.match(/^\/api\/organizations\/[^/]+/)?.[0] ?? '');
   const hasChart = $derived(orgPrefix !== '' && orgStructureEnabled(orgPrefix));
-  let view = $state<'list' | 'chart'>('list');
+  let view = $state<'list' | 'matrix' | 'chart'>('list');
   let editing = $state<DirectoryEntry>();
 
   const hasProfiles = $derived(orgPrefix !== '' && orgProfilesEnabled(orgPrefix));
   const profileRoute = (userId: string) => `${appRoutes.organization}/${orgPrefix.split('/').pop()}/people/${userId}`;
+
+  const views = $derived([
+    { value: 'list' as const, label: $LL.orgChartList() },
+    ...(hasProfiles ? [{ value: 'matrix' as const, label: $LL.skillMatrix() }] : []),
+    ...(hasChart ? [{ value: 'chart' as const, label: $LL.orgChart() }] : []),
+  ]);
 
   let search = $state('');
   let skill = $state('');
@@ -185,16 +192,16 @@
 {/snippet}
 
 <div data-testid="directory">
-  {#if hasChart}
+  {#if views.length > 1}
     <div class="mb-4 inline-flex rounded-lg border border-gray-300 p-1 dark:border-gray-600" role="group">
-      {#each [{ value: 'list', label: $LL.orgChartList() }, { value: 'chart', label: $LL.orgChart() }] as option (option.value)}
+      {#each views as option (option.value)}
         <button
           type="button"
           class="rounded-md px-3 py-1 text-sm {view === option.value
             ? 'bg-indigo-500 text-white dark:bg-yellow-400 dark:text-gray-900'
             : 'text-gray-700 dark:text-gray-300'}"
           aria-pressed={view === option.value}
-          onclick={() => (view = option.value as 'list' | 'chart')}
+          onclick={() => (view = option.value)}
         >
           {option.label}
         </button>
@@ -204,6 +211,8 @@
 
   {#if view === 'chart' && hasChart}
     <DirectoryTree {xfetch} {notifications} {apiPrefix} />
+  {:else if view === 'matrix' && hasProfiles}
+    <SkillMatrix {xfetch} {notifications} {apiPrefix} />
   {:else}
   <div class="flex flex-wrap gap-4 mb-4">
     <div class="grow md:max-w-md">

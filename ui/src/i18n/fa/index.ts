@@ -6293,6 +6293,20 @@ const fa: Translation = {
   credentialExpiringMore: 'نمایش بیشتر',
   notificationOrgCredentialExpiring:
     '«{credential:string}» در نمایه شما در {name:string} در تاریخ {date:string} منقضی می‌شود',
+  skillMatrix: 'ماتریس مهارت‌ها',
+  skillMatrixPeople: 'افراد',
+  skillMatrixHelp:
+    'فقط مهارت‌های به‌اشتراک‌گذاشته‌شده. خواستن برای یادگیری هرگز به معنای داشتن مهارت نیست. وقتی {count:number} نفر یا بیشتر بخواهند آن را یاد بگیرند، پرطرفدار است.',
+  skillMatrixAllCategories: 'همه دسته‌ها',
+  skillMatrixFocus: 'نمایش مهارت‌ها',
+  skillMatrixAllSkills: 'همه مهارت‌ها',
+  skillMatrixSingle: 'فقط یک نفر',
+  skillMatrixWanted: 'خیلی‌ها می‌خواهند یاد بگیرند',
+  skillMatrixCounts: 'دارند: {holders:number} · در حال یادگیری: {learners:number}',
+  skillMatrixHas: 'دارد',
+  skillMatrixEmpty: 'مهارت به‌اشتراک‌گذاشته‌شده‌ای برای نمایش نیست.',
+  skillMatrixPrevious: 'قبلی',
+  skillMatrixNext: 'بعدی',
 };
 
 export default fa;

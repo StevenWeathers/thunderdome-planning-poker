@@ -320,6 +320,20 @@ export interface ExpiringCredential {
   verified: boolean;
 }
 
+export type SkillMatrixSkill = { id: string; name: string; category: string; holders: number; learners: number };
+
+export type SkillMatrixCell = { skillId: string; learning: boolean; level: string; mentor: boolean };
+
+export type SkillMatrix = {
+  skills: SkillMatrixSkill[];
+  people: { id: string; name: string; cells: SkillMatrixCell[] }[];
+  skillTotal: number;
+  peopleTotal: number;
+  categories: string[];
+  manyLearners: number;
+  canExport: boolean;
+};
+
 export type OrganizationCredential = { id: string; kind: CredentialKind; name: string; issuer: string };
 
 export type MemberCredential = {

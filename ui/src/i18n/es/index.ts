@@ -6400,6 +6400,20 @@ const es: Translation = {
   credentialExpiringNone: 'Nada ha caducado ni caduca pronto.',
   credentialExpiringMore: 'Mostrar más',
   notificationOrgCredentialExpiring: '«{credential:string}» de tu perfil en {name:string} caduca el {date:string}',
+  skillMatrix: 'Matriz de habilidades',
+  skillMatrixPeople: 'Personas',
+  skillMatrixHelp:
+    'Solo habilidades compartidas. Querer aprender una habilidad nunca cuenta como tenerla. Muchos quieren aprenderla cuando son {count:number} o más.',
+  skillMatrixAllCategories: 'Todas las categorías',
+  skillMatrixFocus: 'Mostrar habilidades',
+  skillMatrixAllSkills: 'Todas las habilidades',
+  skillMatrixSingle: 'Solo una persona',
+  skillMatrixWanted: 'Muchos quieren aprenderla',
+  skillMatrixCounts: 'La tienen: {holders:number} · Aprendiendo: {learners:number}',
+  skillMatrixHas: 'La tiene',
+  skillMatrixEmpty: 'No hay habilidades compartidas que mostrar.',
+  skillMatrixPrevious: 'Anterior',
+  skillMatrixNext: 'Siguiente',
 };
 
 export default es;

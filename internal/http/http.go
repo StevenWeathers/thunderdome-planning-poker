@@ -562,6 +562,15 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/tree", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/tree/path", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
 
+	// the skills matrix, exported by organization admins only
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}"+"/directory/matrix", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetSkillMatrix())))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}"+"/directory/matrix/export", a.userOnly(a.orgAdminOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleExportSkillMatrix())))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}"+"/directory/matrix", a.userOnly(a.departmentUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetSkillMatrix())))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}"+"/directory/matrix/export", a.userOnly(a.orgAdminOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleExportSkillMatrix())))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}"+"/directory/matrix", a.userOnly(a.teamUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetSkillMatrix())))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}"+"/directory/matrix/export", a.userOnly(a.orgAdminOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleExportSkillMatrix())))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}"+"/directory/matrix", a.userOnly(a.teamUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetSkillMatrix())))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}"+"/directory/matrix/export", a.userOnly(a.orgAdminOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleExportSkillMatrix())))))
 	// people directory
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory", a.userOnly(a.orgUserOnly(a.handleGetDirectory())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/skills", a.userOnly(a.orgUserOnly(a.handleGetDirectorySkills())))
