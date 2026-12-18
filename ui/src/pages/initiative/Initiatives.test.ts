@@ -260,6 +260,8 @@ describe('Initiatives', () => {
   });
 
   it('moves an initiative to another column by dragging it, and places an unplaced one', async () => {
+    // without styles the sidebar stacks above the board, and both ends of a drag have to be on screen
+    await page.viewport(1280, 2000);
     const { xfetch } = planSetup();
     await userEvent.click(page.getByTestId('initiative-view-plan'));
     const growth = page.getByRole('region', { name: 'Growth' });
