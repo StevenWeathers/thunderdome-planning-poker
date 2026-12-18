@@ -25892,6 +25892,126 @@ type RootTranslation = {
 	 * T​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​c​o​m​p​e​t​e​n​c​i​e​s​ ​a​s​ ​i​t​ ​c​a​n
 	 */
 	competencyLimit: string
+	/**
+	 * G​r​o​w​t​h
+	 */
+	growth: string
+	/**
+	 * W​h​e​r​e​ ​y​o​u​ ​s​t​a​n​d​ ​a​g​a​i​n​s​t​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​’​s​ ​c​o​m​p​e​t​e​n​c​i​e​s​,​ ​a​n​d​ ​w​h​a​t​ ​y​o​u​ ​p​l​a​n​ ​t​o​ ​w​o​r​k​ ​o​n​.
+	 */
+	growthHelp: string
+	/**
+	 * G​r​o​w​t​h​ ​i​s​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​.​ ​I​t​ ​n​e​e​d​s​ ​m​e​m​b​e​r​s​h​i​p​ ​o​f​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​w​i​t​h​ ​i​t​ ​t​u​r​n​e​d​ ​o​n​.
+	 */
+	growthUnavailable: string
+	/**
+	 * W​h​o​s​e​ ​g​r​o​w​t​h
+	 */
+	growthPerson: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​g​r​o​w​t​h
+	 */
+	growthLoadError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e
+	 */
+	growthSaveError: string
+	/**
+	 * R​a​t​i​n​g​s
+	 */
+	growthRatings: string
+	/**
+	 * C​o​m​p​a​r​e​ ​w​i​t​h​ ​r​o​l​e
+	 */
+	growthCompare: string
+	/**
+	 * N​o​ ​r​o​l​e
+	 */
+	growthNoRole: string
+	/**
+	 * c​u​r​r​e​n​t​ ​r​o​l​e
+	 */
+	growthCurrentRole: string
+	/**
+	 * E​x​p​e​c​t​e​d
+	 */
+	growthExpected: string
+	/**
+	 * M​y​ ​r​a​t​i​n​g
+	 */
+	growthSelfRating: string
+	/**
+	 * L​e​a​d​'​s​ ​r​a​t​i​n​g
+	 */
+	growthLeadRating: string
+	/**
+	 * N​o​t​ ​r​a​t​e​d
+	 */
+	growthNotRated: string
+	/**
+	 * L​e​v​e​l​ ​d​e​s​c​r​i​p​t​i​o​n​s
+	 */
+	growthLevels: string
+	/**
+	 * G​r​o​w​t​h​ ​p​l​a​n
+	 */
+	growthPlan: string
+	/**
+	 * N​o​t​h​i​n​g​ ​p​l​a​n​n​e​d​ ​y​e​t​.
+	 */
+	growthNoActions: string
+	/**
+	 * C​o​m​p​l​e​t​e​d
+	 */
+	growthCompleted: string
+	/**
+	 * D​o​n​e
+	 */
+	growthDone: string
+	/**
+	 * D​u​e
+	 */
+	growthDue: string
+	/**
+	 * D​u​e​ ​d​a​t​e
+	 */
+	growthDueDate: string
+	/**
+	 * N​e​w​ ​a​c​t​i​o​n
+	 */
+	growthNewAction: string
+	/**
+	 * C​o​m​p​e​t​e​n​c​y
+	 */
+	growthFor: string
+	/**
+	 * N​o​n​e
+	 */
+	growthNoCompetency: string
+	/**
+	 * N​o​t​e
+	 */
+	growthNote: string
+	/**
+	 * A​d​d​ ​a​c​t​i​o​n
+	 */
+	growthAddAction: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​a​c​t​i​o​n​?
+	 */
+	growthDeleteConfirm: string
+	/**
+	 * G​r​o​w​t​h​ ​a​c​t​i​o​n
+	 */
+	growthAction: string
+	/**
+	 * C​o​m​p​e​t​e​n​c​y​ ​r​a​t​i​n​g
+	 */
+	reviewAnswerCompetency: string
+	/**
+	 * A​d​d​ ​c​o​m​p​e​t​e​n​c​y​…
+	 */
+	reviewAddCompetency: string
 }
 
 export type TranslationFunctions = {
@@ -50897,6 +51017,126 @@ export type TranslationFunctions = {
 	 * The organization has as many competencies as it can
 	 */
 	competencyLimit: () => LocalizedString
+	/**
+	 * Growth
+	 */
+	growth: () => LocalizedString
+	/**
+	 * Where you stand against your organization’s competencies, and what you plan to work on.
+	 */
+	growthHelp: () => LocalizedString
+	/**
+	 * Growth is not available. It needs membership of an organization with it turned on.
+	 */
+	growthUnavailable: () => LocalizedString
+	/**
+	 * Whose growth
+	 */
+	growthPerson: () => LocalizedString
+	/**
+	 * Could not load growth
+	 */
+	growthLoadError: () => LocalizedString
+	/**
+	 * Could not save
+	 */
+	growthSaveError: () => LocalizedString
+	/**
+	 * Ratings
+	 */
+	growthRatings: () => LocalizedString
+	/**
+	 * Compare with role
+	 */
+	growthCompare: () => LocalizedString
+	/**
+	 * No role
+	 */
+	growthNoRole: () => LocalizedString
+	/**
+	 * current role
+	 */
+	growthCurrentRole: () => LocalizedString
+	/**
+	 * Expected
+	 */
+	growthExpected: () => LocalizedString
+	/**
+	 * My rating
+	 */
+	growthSelfRating: () => LocalizedString
+	/**
+	 * Lead's rating
+	 */
+	growthLeadRating: () => LocalizedString
+	/**
+	 * Not rated
+	 */
+	growthNotRated: () => LocalizedString
+	/**
+	 * Level descriptions
+	 */
+	growthLevels: () => LocalizedString
+	/**
+	 * Growth plan
+	 */
+	growthPlan: () => LocalizedString
+	/**
+	 * Nothing planned yet.
+	 */
+	growthNoActions: () => LocalizedString
+	/**
+	 * Completed
+	 */
+	growthCompleted: () => LocalizedString
+	/**
+	 * Done
+	 */
+	growthDone: () => LocalizedString
+	/**
+	 * Due
+	 */
+	growthDue: () => LocalizedString
+	/**
+	 * Due date
+	 */
+	growthDueDate: () => LocalizedString
+	/**
+	 * New action
+	 */
+	growthNewAction: () => LocalizedString
+	/**
+	 * Competency
+	 */
+	growthFor: () => LocalizedString
+	/**
+	 * None
+	 */
+	growthNoCompetency: () => LocalizedString
+	/**
+	 * Note
+	 */
+	growthNote: () => LocalizedString
+	/**
+	 * Add action
+	 */
+	growthAddAction: () => LocalizedString
+	/**
+	 * Delete this action?
+	 */
+	growthDeleteConfirm: () => LocalizedString
+	/**
+	 * Growth action
+	 */
+	growthAction: () => LocalizedString
+	/**
+	 * Competency rating
+	 */
+	reviewAnswerCompetency: () => LocalizedString
+	/**
+	 * Add competency…
+	 */
+	reviewAddCompetency: () => LocalizedString
 }
 
 export type Formatters = {}

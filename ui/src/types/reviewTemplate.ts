@@ -1,6 +1,6 @@
 export type ReviewType = 'self' | 'reporting' | 'peer' | 'upward' | 'project';
 
-export type ReviewAnswerType = 'text' | 'rating' | 'ratingText' | 'singleChoice' | 'multipleChoice';
+export type ReviewAnswerType = 'text' | 'rating' | 'ratingText' | 'singleChoice' | 'multipleChoice' | 'competency';
 
 export type ReviewQuestion = {
   /** none until saved */
@@ -10,6 +10,8 @@ export type ReviewQuestion = {
   example: string;
   answerType: ReviewAnswerType;
   choices: string[];
+  /** the competency a competency question was made from */
+  competencyId?: string;
   required: boolean;
   hiddenFromSubject: boolean;
   reviewTypes: ReviewType[];

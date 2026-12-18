@@ -28,8 +28,8 @@ type oneOnOneItemRequestBody struct {
 	Content string `json:"content"`
 	// AssigneeID is who an action is for, one of the two, empty for neither
 	AssigneeID string `json:"assigneeId" validate:"omitempty,uuid"`
-	// RefType and RefID bring a goal, shoutout or feedback that both can read
-	RefType string `json:"refType" validate:"omitempty,oneof=goal shoutout feedback"`
+	// RefType and RefID bring a goal, shoutout, feedback or growth action that both can read
+	RefType string `json:"refType" validate:"omitempty,oneof=goal shoutout feedback growth"`
 	RefID   string `json:"refId" validate:"omitempty,uuid"`
 }
 

@@ -1650,7 +1650,7 @@ weeks or monthly, or happens once.
   organization gets a request to accept.
 - **Meetings:** both add agenda topics and action items, and either can tick them. Marking a meeting **Held** plans the
   next one of a repeating 1:1. Unfinished actions carry over. Each person also has a private note nobody else reads.
-- **Talking points:** bring a goal, shoutout or piece of private feedback that both of you can already read. Feedback
+- **Talking points:** bring a goal, growth action, shoutout or piece of private feedback that both of you can already read. Feedback
   counts only once each of you has written or opened it.
 - **Privacy:** only the two people can read a 1:1. Admins and others up the reporting line cannot.
 - **Ending:** when a reporting link between you ends, even for a 1:1 you had agreed to, both can still read past meetings and neither can change them; a new lead
@@ -1677,6 +1677,27 @@ weeks or monthly, or happens once.
 ![Competencies](img/competencies.png)
 
 ![Competencies for an admin](img/competencies-admin.png)
+
+#### Growth
+
+**Growth** in the user menu shows where you stand against your organization's [competencies](#competencies), and your
+growth plan.
+
+- **Ratings:** rate yourself on each competency. Someone you report to, or are supported by, whose role allows writing
+  reviews can add theirs beside it.
+- **Compare:** pick any role to see the level it expects next to both ratings. Yours is picked to begin with.
+- **Growth plan:** actions with an optional competency, due date and note. You and those who can rate you can add and
+  tick them off; finished ones stay listed under **Completed**.
+- **Who sees it:** you, the people you report to, and anyone linked to you whose role allows reviews. Admins see
+  nothing. A new lead sees your plan and ratings; a former one loses access.
+- **Reviews:** a [review template](#review-templates) can ask about a competency. Those ratings stay with the review.
+- **1:1s:** growth actions can be added as talking points.
+- Growth is free. Each organization, department or team can turn **Growth** off. Ratings are also hidden while
+  Competencies are off.
+
+![Growth](img/growth.png)
+
+![A lead looking at a report's growth](img/growth-lead.png)
 
 #### Personal Goals
 
@@ -1989,7 +2010,7 @@ A team that only runs retros doesn't need to see Roadmaps, Services, Health Chec
 organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
 a checkbox each for **Poker Planning**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
 Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki**,
-**Projects**, **Shoutouts**, **Private feedback**, **Goals**, **1:1s** and **Competencies**.
+**Projects**, **Shoutouts**, **Private feedback**, **Goals**, **1:1s**, **Competencies** and **Growth**.
 
 - Everything shows until it is unchecked, so existing instances see no change.
 - A department inherits what its organization hides, and a team what its department and organization hide. Each level
@@ -1999,8 +2020,8 @@ Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Init
   shown again.
 - The API does not refuse a hidden feature. Its endpoints keep working, so API keys, integrations and the MCP server
   are not cut off by a choice about what people see. [Shoutouts](#shoutouts),
-  [Private Feedback](#private-feedback), [Goals](#personal-goals), [1:1s](#11s) and [Competencies](#competencies) are the
-  exceptions, and are turned off in the API too.
+  [Private Feedback](#private-feedback), [Goals](#personal-goals), [1:1s](#11s), [Competencies](#competencies) and [Growth](#growth)
+  are the exceptions, and are turned off in the API too.
 - A feature the instance has turned off, such as with `FEATURE_POKER=false`, stays off whatever is set here, and has no
   checkbox.
 
@@ -2008,7 +2029,7 @@ API clients use `GET` and `PUT` on `.../features` of an organization (`/api/orga
 department and team. `GET` returns `hidden`, what the level hides itself, and `inherited`, what it gets from above, and
 is for anyone in it. `PUT` takes `{"hidden": ["wiki", "objectives"]}`, with the names `poker`, `retro`, `storyboard`,
 `checkin`, `healthCheck`, `workingAgreement`, `directory`, `availability`, `roadmaps`, `services`, `initiatives`,
-`objectives`, `wiki`, `projects`, `shoutouts`, `privateFeedback`, `goals`, `oneOnOnes` and `competencies`, and is for
+`objectives`, `wiki`, `projects`, `shoutouts`, `privateFeedback`, `goals`, `oneOnOnes`, `competencies` and `growth`, and is for
 admins.
 
 ### People Directory

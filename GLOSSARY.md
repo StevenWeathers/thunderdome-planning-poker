@@ -62,6 +62,10 @@ Something an organization values, listed by its admins, which a **Shoutout** can
 The regular conversation between two people of an organization, readable only by those two.
 _Avoid_: One-on-one meeting room, check-in
 
+**Growth plan**:
+The actions a person of an organization means to work on; theirs, and those of the people who lead them.
+_Avoid_: Development goal, personal goal
+
 **Competency**:
 Something an organization expects of its people, described level by level; an organization role expects a level of it.
 _Avoid_: Skill, user skill

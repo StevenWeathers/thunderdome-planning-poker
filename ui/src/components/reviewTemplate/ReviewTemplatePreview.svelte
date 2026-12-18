@@ -68,6 +68,17 @@
           {/each}
         </fieldset>
       {/if}
+      {#if question.answerType === 'competency'}
+        <fieldset class="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+          <legend class="sr-only">{question.heading}</legend>
+          {#each question.choices as level, option (option)}
+            <label class="flex items-start gap-2">
+              <input type="radio" name="{id}-{index}" disabled />
+              <span>{$LL.competencyLevel()} {option + 1}: {level}</span>
+            </label>
+          {/each}
+        </fieldset>
+      {/if}
       {#if hasText(question.answerType)}
         {#if question.example}
           <p class="whitespace-pre-wrap break-words text-sm italic text-gray-500 dark:text-gray-400">

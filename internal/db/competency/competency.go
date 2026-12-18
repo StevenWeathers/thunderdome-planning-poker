@@ -71,7 +71,23 @@ func (s *Service) Library(ctx context.Context, userID string, orgID string) (*th
 		return nil, fmt.Errorf("competency library access error: %w", err)
 	}
 
-	rows, err := s.DB.QueryContext(ctx, `SELECT id, name, description, levels FROM thunderdome.competency
+	if library.Competencies, err = List(ctx, s.DB, orgID); err != nil {
+		return nil, err
+	}
+	if library.Roles, err = Roles(ctx, s.DB, userID, orgID); err != nil {
+		return nil, err
+	}
+	for _, r := range library.Roles {
+		r.CanManage = r.CanManage || library.CanManage
+	}
+
+	return library, nil
+}
+
+// List gets an organization's competencies, for a reader already allowed them
+func List(ctx context.Context, q *sql.DB, orgID string) ([]*thunderdome.Competency, error) {
+	found := make([]*thunderdome.Competency, 0)
+	rows, err := q.QueryContext(ctx, `SELECT id, name, description, levels FROM thunderdome.competency
 		WHERE organization_id = $1 ORDER BY lower(name), id`, orgID)
 	if err != nil {
 		return nil, fmt.Errorf("list competencies error: %w", err)
@@ -86,17 +102,20 @@ func (s *Service) Library(ctx context.Context, userID string, orgID string) (*th
 		if err := json.Unmarshal(levels, &c.Levels); err != nil {
 			return nil, fmt.Errorf("read competency levels error: %w", err)
 		}
-		library.Competencies = append(library.Competencies, c)
+		found = append(found, c)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list competencies error: %w", err)
 	}
 
-	return library, s.roles(ctx, userID, orgID, library)
+	return found, nil
 }
 
-func (s *Service) roles(ctx context.Context, userID string, orgID string, library *thunderdome.CompetencyLibrary) error {
-	rows, err := s.DB.QueryContext(ctx, `SELECT r.id, r.name, COALESCE(r.department_id::text, ''), COALESCE(d.name, ''),
+// Roles gets what an organization's roles expect, none while it has its structure switched off. Mine marks the roles of
+// the holder, and CanManage those of departments they administer.
+func Roles(ctx context.Context, q *sql.DB, holderID string, orgID string) ([]*thunderdome.CompetencyRole, error) {
+	found := make([]*thunderdome.CompetencyRole, 0)
+	rows, err := q.QueryContext(ctx, `SELECT r.id, r.name, COALESCE(r.department_id::text, ''), COALESCE(d.name, ''),
 			EXISTS (SELECT 1 FROM thunderdome.organization_user_role ur WHERE ur.role_id = r.id AND ur.user_id = $2::uuid),
 			EXISTS (SELECT 1 FROM thunderdome.department_user du
 				WHERE du.department_id = r.department_id AND du.user_id = $2::uuid AND du.role = 'ADMIN'),
@@ -106,31 +125,29 @@ func (s *Service) roles(ctx context.Context, userID string, orgID string, librar
 		JOIN thunderdome.organization o ON o.id = r.organization_id AND o.structure_enabled
 		LEFT JOIN thunderdome.organization_department d ON d.id = r.department_id
 		WHERE r.organization_id = $1::uuid
-		ORDER BY r.department_id IS NOT NULL, lower(d.name), r.position, lower(r.name)`, orgID, userID)
+		ORDER BY r.department_id IS NOT NULL, lower(d.name), r.position, lower(r.name)`, orgID, holderID)
 	if err != nil {
-		return fmt.Errorf("list competency roles error: %w", err)
+		return nil, fmt.Errorf("list competency roles error: %w", err)
 	}
 	defer rows.Close()
 
 	for rows.Next() {
 		r := &thunderdome.CompetencyRole{}
-		var departmentAdmin bool
 		var expected []byte
-		if err := rows.Scan(&r.ID, &r.Name, &r.DepartmentID, &r.DepartmentName, &r.Mine, &departmentAdmin,
+		if err := rows.Scan(&r.ID, &r.Name, &r.DepartmentID, &r.DepartmentName, &r.Mine, &r.CanManage,
 			&expected); err != nil {
-			return fmt.Errorf("scan competency role error: %w", err)
+			return nil, fmt.Errorf("scan competency role error: %w", err)
 		}
 		if err := json.Unmarshal(expected, &r.Expected); err != nil {
-			return fmt.Errorf("read competency expectations error: %w", err)
+			return nil, fmt.Errorf("read competency expectations error: %w", err)
 		}
-		r.CanManage = library.CanManage || departmentAdmin
-		library.Roles = append(library.Roles, r)
+		found = append(found, r)
 	}
 	if err := rows.Err(); err != nil {
-		return fmt.Errorf("list competency roles error: %w", err)
+		return nil, fmt.Errorf("list competency roles error: %w", err)
 	}
 
-	return nil
+	return found, nil
 }
 
 // change runs a change to an organization's competencies, one at a time for each organization

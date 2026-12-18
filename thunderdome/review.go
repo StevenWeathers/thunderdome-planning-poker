@@ -101,11 +101,16 @@ func (f *ReviewForm) NormalizeAnswers(answers ReviewAnswers, submit bool, clean 
 		if !ok || strings.ContainsRune(a.Text, 0) || utf8.RuneCountInString(a.Text) > ReviewAnswerTextMax {
 			return nil, ErrReviewAnswersInvalid
 		}
-		rated := q.AnswerType == ReviewAnswerRating || q.AnswerType == ReviewAnswerRatingText
-		written := q.AnswerType == ReviewAnswerText || q.AnswerType == ReviewAnswerRatingText
+		measured := q.AnswerType == ReviewAnswerCompetency
+		rated := measured || q.AnswerType == ReviewAnswerRating || q.AnswerType == ReviewAnswerRatingText
+		written := measured || q.AnswerType == ReviewAnswerText || q.AnswerType == ReviewAnswerRatingText
 		chosen := q.AnswerType == ReviewAnswerSingleChoice || q.AnswerType == ReviewAnswerMultipleChoice
 
-		if a.Rating != 0 && (!rated || a.Rating < 1 || a.Rating > len(f.RatingScale)) {
+		scale := len(f.RatingScale)
+		if measured {
+			scale = len(q.Choices)
+		}
+		if a.Rating != 0 && (!rated || a.Rating < 1 || a.Rating > scale) {
 			return nil, ErrReviewAnswersInvalid
 		}
 		if a.Text != "" && !written {
@@ -140,7 +145,7 @@ func (f *ReviewForm) NormalizeAnswers(answers ReviewAnswers, submit bool, clean 
 			switch q.AnswerType {
 			case ReviewAnswerText:
 				missing = a.Text == ""
-			case ReviewAnswerRating:
+			case ReviewAnswerRating, ReviewAnswerCompetency:
 				missing = a.Rating == 0
 			case ReviewAnswerRatingText:
 				missing = a.Rating == 0 || a.Text == ""

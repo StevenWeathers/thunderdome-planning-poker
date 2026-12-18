@@ -10,7 +10,7 @@ export const isChoice = (type: ReviewAnswerType) => type === 'singleChoice' || t
 
 export const isRating = (type: ReviewAnswerType) => type === 'rating' || type === 'ratingText';
 
-export const hasText = (type: ReviewAnswerType) => type === 'text' || type === 'ratingText';
+export const hasText = (type: ReviewAnswerType) => type === 'text' || type === 'ratingText' || type === 'competency';
 
 export const reviewTypeName = (LL: TranslationFunctions, type: ReviewType) =>
   ({
@@ -28,6 +28,7 @@ export const answerTypeName = (LL: TranslationFunctions, type: ReviewAnswerType)
     ratingText: LL.reviewAnswerRatingText(),
     singleChoice: LL.reviewAnswerSingleChoice(),
     multipleChoice: LL.reviewAnswerMultipleChoice(),
+    competency: LL.reviewAnswerCompetency(),
   })[type];
 
 export const newQuestion = (types: ReviewType[], fields: Partial<ReviewQuestion> = {}): ReviewQuestion => ({

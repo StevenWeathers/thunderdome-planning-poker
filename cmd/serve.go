@@ -12,6 +12,7 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/competency"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/growth"
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/privatefeedback"
@@ -605,6 +606,7 @@ func serve(embedUseOS bool) {
 		CatalogDataSvc:             catalogDataSvc,
 		ObjectiveDataSvc:           objectiveDataSvc,
 		GoalDataSvc:                objectiveDataSvc,
+		GrowthDataSvc:              &growth.Service{DB: d.DB, Logger: logger},
 		CompetencyDataSvc:          &competency.Service{DB: d.DB, Logger: logger},
 		OneOnOneDataSvc:            &oneonone.Service{DB: d.DB, Logger: logger},
 		InitiativeDataSvc:          objectiveDataSvc,

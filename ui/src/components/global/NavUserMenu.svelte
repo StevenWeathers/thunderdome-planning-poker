@@ -5,7 +5,7 @@
   import { user } from '../../stores';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { onMount } from 'svelte';
-  import { Lock, LogOut, PartyPopper, GraduationCap, MessageSquareLock, Target, User, Users, Vote } from '@lucide/svelte';
+  import { Lock, LogOut, PartyPopper, GraduationCap, MessageSquareLock, Sprout, Target, User, Users, Vote } from '@lucide/svelte';
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
 
@@ -56,6 +56,13 @@
     return () => {
       toggleSubmenu?.();
       router.route(appRoutes.competencies, true);
+    };
+  }
+
+  function goToGrowth(toggleSubmenu?: () => void) {
+    return () => {
+      toggleSubmenu?.();
+      router.route(appRoutes.growth, true);
     };
   }
 
@@ -170,6 +177,13 @@
         icon={GraduationCap}
         label={$LL.competencies()}
         active={currentPage === 'competencies'}
+      />
+      <SubMenuItem
+        onClickHandler={goToGrowth(toggleSubmenu)}
+        testId="growth-link"
+        icon={Sprout}
+        label={$LL.growth()}
+        active={currentPage === 'growth'}
       />
       <SubMenuItem
         onClickHandler={goToGoals(toggleSubmenu)}
