@@ -6146,6 +6146,7 @@ const es: Translation = {
   scopeFeaturesPrivateFeedbackHint: 'Sin marcar, desde aquí no se pueden enviar ni pedir nuevos comentarios.',
   notificationPrivateFeedbackReceived: '{actor:string} te envió comentarios privados',
   notificationPrivateFeedbackRequested: '{actor:string} te pidió comentarios',
+  privateFeedbackCantAnswer: 'Ya no puedes enviar comentarios a esta persona.',
 };
 
 export default es;

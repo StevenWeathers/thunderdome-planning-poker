@@ -38,15 +38,15 @@
   let mode = $state<'give' | 'ask'>('give');
   let recipient = $state('');
   let message = $state('');
-  /** the request being answered */
-  let answering = $state<{ id: string; prompt: string } | null>(null);
   let asked = $state<PrivateFeedbackUser[]>([]);
   let prompt = $state('');
   let saving = $state(false);
 
   let form: HTMLFormElement | undefined = $state();
 
-  const askable = $derived(people.filter(person => !asked.some(chosen => chosen.id === person.id)));
+  const askable = $derived(people.filter(person => person.canAsk && !asked.some(chosen => chosen.id === person.id)));
+  // what is sent to someone who has asked answers them, however they were chosen
+  const answering = $derived(requests.incoming.find(request => request.canAnswer && request.requester.id === recipient));
 
   const loadError = () => notifications.danger($LL.privateFeedbackLoadError());
   const saveError = () => notifications.danger($LL.privateFeedbackSaveError());
@@ -91,10 +91,9 @@
     else loadEntries();
   }
 
-  async function answer(request: { id: string; message: string; requester: PrivateFeedbackUser }) {
+  async function answer(request: { requester: PrivateFeedbackUser }) {
     mode = 'give';
     recipient = request.requester.id;
-    answering = { id: request.id, prompt: request.message };
     await tick();
     form?.querySelector('textarea')?.focus();
   }
@@ -112,7 +111,6 @@
     }).then(() => {
       recipient = '';
       message = '';
-      answering = null;
       notifications.success($LL.privateFeedbackSent());
     });
   }
@@ -168,10 +166,7 @@
 
   function removeRequest(requestId: string) {
     xfetch(`/api/private-feedback/requests/${requestId}`, { method: 'DELETE' })
-      .then(() => {
-        if (answering?.id === requestId) answering = null;
-        loadRequests();
-      })
+      .then(loadRequests)
       .catch(() => {
         saveError();
         loadRequests();
@@ -222,7 +217,7 @@
       {#if mode === 'give'}
         <div class={labelClass}>
           <label for="{id}-to">{$LL.privateFeedbackTo()}</label>
-          <select id="{id}-to" class={inputClass} bind:value={recipient} onchange={() => (answering = null)} required>
+          <select id="{id}-to" class={inputClass} bind:value={recipient} required>
             <option value="">{$LL.privateFeedbackChoosePerson()}</option>
             {#each people as person (person.id)}
               <option value={person.id}>{person.name}</option>
@@ -232,8 +227,8 @@
         {#if answering}
           <p class="mt-3 text-sm text-gray-600 dark:text-gray-300" data-testid="private-feedback-answering">
             {$LL.privateFeedbackAnswering()}
-            {#if answering.prompt}
-              <span class="block whitespace-pre-wrap break-words italic">{answering.prompt}</span>
+            {#if answering.message}
+              <span class="block whitespace-pre-wrap break-words italic">{answering.message}</span>
             {/if}
           </p>
         {/if}
@@ -309,9 +304,14 @@
           {#if request.message}
             <p class="mt-2 whitespace-pre-wrap break-words text-gray-800 dark:text-gray-200">{request.message}</p>
           {/if}
+          {#if !request.canAnswer}
+            <p class="mt-2 text-sm italic text-gray-500 dark:text-gray-400">{$LL.privateFeedbackCantAnswer()}</p>
+          {/if}
           <div class="mt-3 flex flex-wrap justify-end gap-2">
             <HollowButton onClick={() => removeRequest(request.id)}>{$LL.privateFeedbackDecline()}</HollowButton>
-            <SolidButton onClick={() => answer(request)}>{$LL.privateFeedbackWrite()}</SolidButton>
+            {#if request.canAnswer}
+              <SolidButton onClick={() => answer(request)}>{$LL.privateFeedbackWrite()}</SolidButton>
+            {/if}
           </div>
         </article>
       {/each}

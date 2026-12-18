@@ -6102,6 +6102,7 @@ const ru: Translation = {
   scopeFeaturesPrivateFeedbackHint: 'Если снять флажок, здесь нельзя отправлять и запрашивать новые отзывы.',
   notificationPrivateFeedbackReceived: '{actor:string} прислал(а) вам личный отзыв',
   notificationPrivateFeedbackRequested: '{actor:string} просит у вас отзыв',
+  privateFeedbackCantAnswer: 'Вы больше не можете отправлять отзывы этому человеку.',
 };
 
 export default ru;

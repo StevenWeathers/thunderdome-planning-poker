@@ -1519,7 +1519,8 @@ organization too.
   plain text. It always carries your name and can't be edited. No admin can read it.
 - Received feedback stays closed until you **Open** it. Until then its author can **Withdraw** it.
 - **Ask for feedback** about yourself from up to 10 people at once, saying what about if you like. Each of them can
-  answer or decline, and you can cancel. Asking someone again replaces your earlier request.
+  answer or decline, and you can cancel. Asking someone again replaces your earlier request, without telling them
+  again. Sending feedback to someone who asked for it answers their request.
 - Those concerned are told in their notifications, not by email.
 - [Viewers](#viewer-role) of a team, department or organization can't give or ask for feedback through it, though
   others can send it to them.

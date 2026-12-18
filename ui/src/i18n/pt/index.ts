@@ -6126,6 +6126,7 @@ const pt: Translation = {
   scopeFeaturesPrivateFeedbackHint: 'Desmarcado, não é possível enviar nem pedir novo feedback por aqui.',
   notificationPrivateFeedbackReceived: '{actor:string} enviou um feedback privado para você',
   notificationPrivateFeedbackRequested: '{actor:string} pediu o seu feedback',
+  privateFeedbackCantAnswer: 'Você não pode mais enviar feedback para esta pessoa.',
 };
 
 export default pt;

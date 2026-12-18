@@ -7,6 +7,7 @@ import PrivateFeedbackBoard from './PrivateFeedbackBoard.svelte';
 const person = (id: string, name: string) => ({ id, name, avatar: '', gravatarHash: '', pictureUrl: '' });
 const bob = person('bob', 'Bob');
 const me = person('me', 'Me');
+const askable = (id: string, name: string) => ({ ...person(id, name), canAsk: true });
 const unopened = {
   id: 'f1',
   author: bob,
@@ -17,18 +18,25 @@ const unopened = {
   read: false,
   createdDate: '2026-12-01T12:00:00Z',
 };
-const incoming = { id: 'r1', requester: bob, responder: me, message: 'My demo?', createdDate: '2026-12-01T12:00:00Z' };
+const incoming = {
+  id: 'r1',
+  requester: bob,
+  responder: me,
+  message: 'My demo?',
+  createdDate: '2026-12-01T12:00:00Z',
+  canAnswer: true,
+};
 
 function respond(data: unknown, meta?: unknown) {
   return Promise.resolve({ json: () => Promise.resolve({ data, meta }) } as Response);
 }
 
-function setup(props: Record<string, any> = {}, entries: any[] = [unopened], fail?: number) {
+function setup(props: Record<string, any> = {}, entries: any[] = [unopened], fail?: number, request = incoming) {
   const xfetch = vi.fn((url: string, config?: { method?: string; body?: any }) => {
-    if (url.endsWith('/people')) return respond([bob, person('cat', 'Cat')]);
+    if (url.endsWith('/people')) return respond([askable('bob', 'Bob'), askable('cat', 'Cat'), person('val', 'Val')]);
     if (url.endsWith('/read')) return respond({ ...unopened, read: true, message: 'Great <b>demo</b>' });
     if (url.startsWith('/api/private-feedback?')) return respond(entries, { count: entries.length });
-    if (url.endsWith('/requests') && !config) return respond({ incoming: [incoming], outgoing: [] });
+    if (url.endsWith('/requests') && !config) return respond({ incoming: [request], outgoing: [] });
     if (fail && config?.method) return Promise.reject([new Error('no'), { status: fail }]);
     return respond(null);
   });
@@ -52,14 +60,14 @@ describe('PrivateFeedbackBoard', () => {
   it('sends feedback', async () => {
     const { xfetch, notifications } = setup();
 
-    await userEvent.selectOptions(page.getByLabelText('To', { exact: true }), 'bob');
+    await userEvent.selectOptions(page.getByLabelText('To', { exact: true }), 'cat');
     await userEvent.fill(page.getByLabelText('Your feedback'), 'Nice work');
     await userEvent.click(page.getByRole('button', { name: 'Send feedback' }));
 
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
     expect(xfetch).toHaveBeenCalledWith('/api/private-feedback', {
       method: 'POST',
-      body: { recipientId: 'bob', message: 'Nice work', requestId: undefined },
+      body: { recipientId: 'cat', message: 'Nice work', requestId: undefined },
     });
   });
 
@@ -94,6 +102,21 @@ describe('PrivateFeedbackBoard', () => {
         body: { recipientId: 'bob', message: 'Loved it', requestId: 'r1' },
       }),
     );
+  });
+
+  it('answers a request of the one chosen', async () => {
+    setup();
+
+    await userEvent.selectOptions(page.getByLabelText('To', { exact: true }), 'bob');
+
+    await expect.element(page.getByTestId('private-feedback-answering')).toHaveTextContent('My demo?');
+  });
+
+  it('offers no answer to a request that can no longer be answered', async () => {
+    setup({ initialTab: 'requests' }, [], undefined, { ...incoming, canAnswer: false });
+
+    await expect.element(page.getByText('You can no longer send feedback to this person.')).toBeVisible();
+    expect(page.getByRole('button', { name: 'Write feedback' }).query()).toBeNull();
   });
 
   it('declines a request', async () => {

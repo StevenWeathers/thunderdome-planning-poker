@@ -6151,6 +6151,7 @@ const it: Translation = {
   scopeFeaturesPrivateFeedbackHint: 'Se deselezionato, da qui non si possono inviare né chiedere nuovi feedback.',
   notificationPrivateFeedbackReceived: '{actor:string} ti ha inviato un feedback privato',
   notificationPrivateFeedbackRequested: '{actor:string} ti ha chiesto un feedback',
+  privateFeedbackCantAnswer: 'Non puoi più inviare feedback a questa persona.',
 };
 
 export default it;

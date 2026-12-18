@@ -6185,6 +6185,7 @@ const fr: Translation = {
   scopeFeaturesPrivateFeedbackHint: 'Décoché, on ne peut plus y envoyer ni demander de nouveaux retours.',
   notificationPrivateFeedbackReceived: '{actor:string} vous a envoyé un retour privé',
   notificationPrivateFeedbackRequested: '{actor:string} vous demande un retour',
+  privateFeedbackCantAnswer: 'Vous ne pouvez plus envoyer de retour à cette personne.',
 };
 
 export default fr;

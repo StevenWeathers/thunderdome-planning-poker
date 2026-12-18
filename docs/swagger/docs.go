@@ -139919,6 +139919,10 @@ const docTemplate = `{
         "thunderdome.PrivateFeedbackRequest": {
             "type": "object",
             "properties": {
+                "canAnswer": {
+                    "description": "CanAnswer is false when the one asked can no longer send to the one asking",
+                    "type": "boolean"
+                },
                 "createdDate": {
                     "type": "string"
                 },
@@ -139958,6 +139962,10 @@ const docTemplate = `{
             "properties": {
                 "avatar": {
                     "type": "string"
+                },
+                "canAsk": {
+                    "description": "CanAsk is set in the list of people, false for those who couldn't answer a request, being only viewers",
+                    "type": "boolean"
                 },
                 "gravatarHash": {
                     "type": "string"

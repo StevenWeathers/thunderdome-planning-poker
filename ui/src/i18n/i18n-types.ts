@@ -23875,6 +23875,10 @@ type RootTranslation = {
 	 * @param {string} actor
 	 */
 	notificationPrivateFeedbackRequested: RequiredParams<'actor'>
+	/**
+	 * Y​o​u​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​s​e​n​d​ ​f​e​e​d​b​a​c​k​ ​t​o​ ​t​h​i​s​ ​p​e​r​s​o​n​.
+	 */
+	privateFeedbackCantAnswer: string
 }
 
 export type TranslationFunctions = {
@@ -46968,6 +46972,10 @@ export type TranslationFunctions = {
 	 * {actor} asked you for feedback
 	 */
 	notificationPrivateFeedbackRequested: (arg: { actor: string }) => LocalizedString
+	/**
+	 * You can no longer send feedback to this person.
+	 */
+	privateFeedbackCantAnswer: () => LocalizedString
 }
 
 export type Formatters = {}

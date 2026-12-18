@@ -6066,6 +6066,7 @@ const en: BaseTranslation = {
   scopeFeaturesPrivateFeedbackHint: 'Unchecked, people here can’t send or ask for new feedback through it.',
   notificationPrivateFeedbackReceived: '{actor:string} sent you private feedback',
   notificationPrivateFeedbackRequested: '{actor:string} asked you for feedback',
+  privateFeedbackCantAnswer: 'You can no longer send feedback to this person.',
 };
 
 export default en;

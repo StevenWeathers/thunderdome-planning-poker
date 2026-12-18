@@ -215,3 +215,41 @@ func TestPrivateFeedbackAccountDeletion(t *testing.T) {
 	assert.Nil(t, received[0].Author)
 	assert.Empty(t, f.list(t, f.bob, thunderdome.PrivateFeedbackSent))
 }
+
+// TestPrivateFeedbackNoDeadEnds checks that nobody is asked who couldn't answer, that a request which can no longer
+// be answered says so, and that asking again doesn't tell them again
+func TestPrivateFeedbackNoDeadEnds(t *testing.T) {
+	f := newPrivateFeedbackFixture(t)
+	ctx := context.Background()
+
+	require.NoError(t, f.fb.PrivateFeedbackRequestCreate(ctx, f.ann, []string{f.stranger}, "one"))
+	_, err := f.d.DB.Exec(`UPDATE thunderdome.notification SET read_date = NOW() WHERE user_id = $1`, f.stranger)
+	require.NoError(t, err)
+	require.NoError(t, f.fb.PrivateFeedbackRequestCreate(ctx, f.ann, []string{f.stranger}, "two"))
+	var unread int
+	require.NoError(t, f.d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.notification
+		WHERE user_id = $1 AND read_date IS NULL`, f.stranger).Scan(&unread))
+	assert.Zero(t, unread)
+
+	incoming := func() *thunderdome.PrivateFeedbackRequest {
+		requests, err := f.fb.PrivateFeedbackRequests(ctx, f.stranger)
+		require.NoError(t, err)
+		require.Len(t, requests.Incoming, 1)
+
+		return requests.Incoming[0]
+	}
+	assert.True(t, incoming().CanAnswer)
+
+	_, err = f.d.DB.Exec(`UPDATE thunderdome.team_user SET role = 'VIEWER' WHERE team_id = $1 AND user_id = $2`,
+		f.loose.ID, f.stranger)
+	require.NoError(t, err)
+	assert.False(t, incoming().CanAnswer)
+
+	people, err := f.fb.PrivateFeedbackPeople(ctx, f.ann)
+	require.NoError(t, err)
+	for _, person := range people {
+		assert.Equal(t, person.ID != f.stranger, person.CanAsk, person.Name)
+	}
+	assert.ErrorIs(t, f.fb.PrivateFeedbackRequestCreate(ctx, f.ann, []string{f.stranger}, ""),
+		thunderdome.ErrPrivateFeedbackRecipientInvalid)
+}

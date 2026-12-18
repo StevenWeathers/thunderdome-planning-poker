@@ -6041,6 +6041,7 @@ const fa: Translation = {
   scopeFeaturesPrivateFeedbackHint: 'بدون علامت، از اینجا نمی‌توان بازخورد تازه فرستاد یا درخواست کرد.',
   notificationPrivateFeedbackReceived: '{actor:string} برای شما بازخورد خصوصی فرستاد',
   notificationPrivateFeedbackRequested: '{actor:string} از شما بازخورد خواست',
+  privateFeedbackCantAnswer: 'دیگر نمی‌توانید برای این شخص بازخورد بفرستید.',
 };
 
 export default fa;

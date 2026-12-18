@@ -36,6 +36,8 @@ type PrivateFeedbackUser struct {
 	Avatar       string `json:"avatar"`
 	GravatarHash string `json:"gravatarHash"`
 	PictureURL   string `json:"pictureUrl"`
+	// CanAsk is set in the list of people, false for those who couldn't answer a request, being only viewers
+	CanAsk bool `json:"canAsk,omitempty"`
 }
 
 // PrivateFeedback is a private note from one user to another
@@ -60,6 +62,8 @@ type PrivateFeedbackRequest struct {
 	Responder   *PrivateFeedbackUser `json:"responder"`
 	Message     string               `json:"message"`
 	CreatedDate time.Time            `json:"createdDate"`
+	// CanAnswer is false when the one asked can no longer send to the one asking
+	CanAnswer bool `json:"canAnswer"`
 }
 
 // PrivateFeedbackRequests are those a user has been sent and has sent, that are still waiting

@@ -6188,6 +6188,7 @@ const de: Translation = {
   scopeFeaturesPrivateFeedbackHint: 'Ohne Häkchen kann hierüber kein neues Feedback gesendet oder angefragt werden.',
   notificationPrivateFeedbackReceived: '{actor:string} hat dir privates Feedback gesendet',
   notificationPrivateFeedbackRequested: '{actor:string} bittet dich um Feedback',
+  privateFeedbackCantAnswer: 'Du kannst dieser Person kein Feedback mehr senden.',
 };
 
 export default de;

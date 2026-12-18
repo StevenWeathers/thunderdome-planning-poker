@@ -4,6 +4,8 @@ export type PrivateFeedbackUser = {
   avatar: string;
   gravatarHash: string;
   pictureUrl: string;
+  /** in the list of people, unset for those who couldn't answer a request */
+  canAsk?: boolean;
 };
 
 export type PrivateFeedback = {
@@ -26,6 +28,8 @@ export type PrivateFeedbackRequest = {
   responder: PrivateFeedbackUser;
   message: string;
   createdDate: string;
+  /** false when the one asked can no longer send to the one asking */
+  canAnswer: boolean;
 };
 
 export type PrivateFeedbackRequests = {

@@ -23,22 +23,26 @@ type Service struct {
 	Logger *otelzap.Logger
 }
 
-// colleagues selects, as colleague(id), who the user $1 can send and ask for feedback: everyone else they share a
-// team, department or organization with that has feedback on, and that they aren't only a viewer of
+// colleagues selects, as colleague(id, can_ask), who the user $1 can send feedback to: everyone else they share a
+// team, department or organization with that has feedback on, and that they aren't only a viewer of. They can also
+// ask those who aren't only viewers of it themselves, and so can answer.
 var colleagues = func() string {
 	parts := []string{}
 	for _, rules := range db.FeatureAudiences(thunderdome.ScopeFeaturePrivateFeedback) {
-		parts = append(parts, `SELECT other.user_id AS id
+		admin := func(user string) string { return strings.ReplaceAll(rules.Admin, "{user}", user) }
+		otherViewer := strings.ReplaceAll(db.ViewerMember, "m.", "other.")
+		parts = append(parts, `SELECT other.user_id AS id,
+				NOT (COALESCE(`+otherViewer+`, FALSE) AND NOT `+admin("other.user_id")+`) AS can_ask
 			FROM thunderdome.`+rules.Table+` a
 			JOIN thunderdome.`+rules.Members+` m ON m.`+rules.Column+` = a.id AND m.user_id = $1
 			JOIN thunderdome.`+rules.Members+` other ON other.`+rules.Column+` = a.id AND other.user_id <> $1
-			WHERE `+rules.Enabled+` AND NOT (COALESCE(`+db.ViewerMember+`, FALSE) AND NOT `+
-			strings.ReplaceAll(rules.Admin, "{user}", "$1::uuid")+`)`)
+			WHERE `+rules.Enabled+` AND NOT (COALESCE(`+db.ViewerMember+`, FALSE) AND NOT `+admin("$1::uuid")+`)`)
 	}
 
-	return `(SELECT DISTINCT shared.id FROM (` + strings.Join(parts, " UNION ALL ") + `) shared
+	return `(SELECT shared.id, bool_or(shared.can_ask) AS can_ask FROM (` + strings.Join(parts, " UNION ALL ") + `) shared
 		JOIN thunderdome.users cu ON cu.id = shared.id
-		WHERE cu.type <> 'GUEST' AND cu.disabled IS NOT TRUE) colleague`
+		WHERE cu.type <> 'GUEST' AND cu.disabled IS NOT TRUE
+		GROUP BY shared.id) colleague`
 }()
 
 const userColumns = `u.id, COALESCE(u.name, ''), COALESCE(u.avatar, ''), COALESCE(u.email, ''), COALESCE(u.picture, '')`
@@ -66,7 +70,7 @@ func (u *nullUser) user() *thunderdome.PrivateFeedbackUser {
 
 // PrivateFeedbackPeople lists who the user can send and ask for feedback
 func (s *Service) PrivateFeedbackPeople(ctx context.Context, userID string) ([]*thunderdome.PrivateFeedbackUser, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT `+userColumns+` FROM `+colleagues+`
+	rows, err := s.DB.QueryContext(ctx, `SELECT `+userColumns+`, colleague.can_ask FROM `+colleagues+`
 		JOIN thunderdome.users u ON u.id = colleague.id
 		ORDER BY lower(u.name), u.id`, userID)
 	if err != nil {
@@ -77,10 +81,13 @@ func (s *Service) PrivateFeedbackPeople(ctx context.Context, userID string) ([]*
 	people := make([]*thunderdome.PrivateFeedbackUser, 0)
 	for rows.Next() {
 		person := &nullUser{}
-		if err := rows.Scan(person.fields()...); err != nil {
+		var canAsk bool
+		if err := rows.Scan(append(person.fields(), &canAsk)...); err != nil {
 			return nil, fmt.Errorf("feedback people scan error: %w", err)
 		}
-		people = append(people, person.user())
+		listed := person.user()
+		listed.CanAsk = canAsk
+		people = append(people, listed)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("feedback people rows error: %w", err)
@@ -89,16 +96,17 @@ func (s *Service) PrivateFeedbackPeople(ctx context.Context, userID string) ([]*
 	return people, nil
 }
 
-// areColleagues checks that the user can send or ask each of the others
-func areColleagues(ctx context.Context, tx *sql.Tx, userID string, others []string) error {
+// areColleagues checks that the user can send to each of the others, or with asking, ask each of them
+func areColleagues(ctx context.Context, tx *sql.Tx, userID string, others []string, asking bool) error {
 	for _, other := range others {
 		if uuid.Validate(other) != nil {
 			return thunderdome.ErrPrivateFeedbackRecipientInvalid
 		}
 	}
 	var found int
-	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM `+colleagues+` WHERE colleague.id = ANY($2::text[]::uuid[])`,
-		userID, others,
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM `+colleagues+` WHERE colleague.id = ANY($2::text[]::uuid[])
+		AND (colleague.can_ask OR NOT $3::boolean)`,
+		userID, others, asking,
 	).Scan(&found); err != nil {
 		return fmt.Errorf("feedback colleagues query error: %w", err)
 	}
@@ -142,7 +150,7 @@ func (s *Service) PrivateFeedbackSend(ctx context.Context, userID string, recipi
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if err := areColleagues(ctx, tx, userID, []string{recipientID}); err != nil {
+	if err := areColleagues(ctx, tx, userID, []string{recipientID}, false); err != nil {
 		return "", err
 	}
 
@@ -319,17 +327,22 @@ func (s *Service) PrivateFeedbackRequestCreate(ctx context.Context, userID strin
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if err := areColleagues(ctx, tx, userID, responders); err != nil {
+	if err := areColleagues(ctx, tx, userID, responders, true); err != nil {
 		return err
 	}
 	for _, responderID := range responders {
 		var id string
+		var first bool
 		if err := tx.QueryRowContext(ctx, `INSERT INTO thunderdome.private_feedback_request (requester_id, responder_id, message)
 			VALUES ($1, $2, $3)
 			ON CONFLICT (requester_id, responder_id) DO UPDATE SET message = EXCLUDED.message, created_date = NOW()
-			RETURNING id`, userID, responderID, message,
-		).Scan(&id); err != nil {
+			RETURNING id, xmax = 0`, userID, responderID, message,
+		).Scan(&id, &first); err != nil {
 			return fmt.Errorf("feedback request create error: %w", err)
+		}
+		// asking again doesn't tell them again, so that it can't be used to pester
+		if !first {
+			continue
 		}
 		if err := notify(ctx, tx, responderID, thunderdome.NotificationTypePrivateFeedbackRequested, id, userID); err != nil {
 			return err
@@ -345,7 +358,8 @@ func (s *Service) PrivateFeedbackRequestCreate(ctx context.Context, userID strin
 // PrivateFeedbackRequests lists the requests waiting on the user, and those of theirs waiting on others
 func (s *Service) PrivateFeedbackRequests(ctx context.Context, userID string) (*thunderdome.PrivateFeedbackRequests, error) {
 	rows, err := s.DB.QueryContext(ctx, `SELECT fr.id, fr.message, fr.created_date,
-			a.id, a.name, a.avatar, a.email, a.picture, r.id, r.name, r.avatar, r.email, r.picture
+			a.id, a.name, a.avatar, a.email, a.picture, r.id, r.name, r.avatar, r.email, r.picture,
+			fr.responder_id = $1 AND EXISTS (SELECT 1 FROM `+colleagues+` WHERE colleague.id = fr.requester_id)
 		FROM thunderdome.private_feedback_request fr
 		JOIN thunderdome.users a ON a.id = fr.requester_id
 		JOIN thunderdome.users r ON r.id = fr.responder_id
@@ -363,7 +377,7 @@ func (s *Service) PrivateFeedbackRequests(ctx context.Context, userID string) (*
 		request := &thunderdome.PrivateFeedbackRequest{}
 		requester, responder := &nullUser{}, &nullUser{}
 		fields := []any{&request.ID, &request.Message, &request.CreatedDate}
-		if err := rows.Scan(slices.Concat(fields, requester.fields(), responder.fields())...); err != nil {
+		if err := rows.Scan(slices.Concat(fields, requester.fields(), responder.fields(), []any{&request.CanAnswer})...); err != nil {
 			return nil, fmt.Errorf("feedback requests scan error: %w", err)
 		}
 		request.Requester, request.Responder = requester.user(), responder.user()
