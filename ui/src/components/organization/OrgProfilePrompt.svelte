@@ -1,7 +1,7 @@
 <script lang="ts">
   import { X } from '@lucide/svelte';
 
-  import { loadOrgProfiles, orgProfilePrompt } from './orgProfiles.svelte';
+  import { orgProfilePrompt } from './orgProfiles.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import { user } from '../../stores';
@@ -20,7 +20,6 @@
 
   $effect(() => {
     dismissed = localStorage.getItem(storageKey) !== null;
-    void loadOrgProfiles(orgPrefix);
   });
 
   function dismiss() {

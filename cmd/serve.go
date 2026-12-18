@@ -576,6 +576,7 @@ func serve(embedUseOS bool) {
 		UserTitleDataSvc:           organizationService,
 		OrganizationRoleDataSvc:    organizationService,
 		DirectoryDataSvc:           teamService,
+		SkillDataSvc:               teamService,
 		DigestDataSvc:              teamService,
 		AgreementDataSvc:           teamService,
 		OnboardingDataSvc:          teamService,

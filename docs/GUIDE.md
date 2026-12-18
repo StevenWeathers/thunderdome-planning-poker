@@ -1853,11 +1853,29 @@ contact details and local time, each as visible as it is elsewhere.
   is notified
 - Profiles are deleted when the person leaves the organization or deletes their account
 
-Under **Profiles** in the organization settings admins can switch profiles off, which keeps what was written, and see how
+Under **Profiles and skills** in the organization settings admins can switch profiles and the [skill catalog](#skill-catalog) off, which keeps what was written, and see how
 many members have filled theirs in. They can also have members reminded to review a profile left unchanged for 3, 6 or
 12 months; reminders are off by default.
 
 Your account's "Ask me about" is used by teams outside any organization, and only asked for when you're on one.
+
+#### Skill Catalog
+
+![Skill catalog](img/skill-catalog.png)
+
+Each organization has one catalog of skills, grouped in categories, on its **Skills** page. It is free, and only the
+organization's members can see it. Skill names are shown as typed and are unique in the organization, ignoring case.
+
+Members add skills that are missing. With **Open catalog** on, the default, these can be used at once and admins merge
+duplicates later. With it off, a new skill waits for approval, seen only by whoever suggested it and the admins.
+
+Only organization admins can:
+
+- Rename a skill, change its category, or rename a whole category
+- **Merge** a skill into another, which takes its place
+- **Retire** a skill, which stops new use and keeps it on people who already have it. It can be restored
+- **Approve** a suggested skill, merge it, or **Reject** it, which removes it and notifies whoever suggested it
+- **Add starter catalog**, a set of common skills. It is never added automatically and skips names already there
 
 #### Contact Details
 

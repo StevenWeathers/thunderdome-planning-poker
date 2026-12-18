@@ -2792,6 +2792,34 @@ definitions:
     required:
     - reaction
     type: object
+  http.skillCategoryRequestBody:
+    properties:
+      from:
+        type: string
+      to:
+        type: string
+    type: object
+  http.skillMergeRequestBody:
+    properties:
+      intoId:
+        type: string
+    required:
+    - intoId
+    type: object
+  http.skillRequestBody:
+    properties:
+      category:
+        type: string
+      name:
+        type: string
+    type: object
+  http.skillSettingsRequestBody:
+    properties:
+      openCatalog:
+        type: boolean
+    required:
+    - openCatalog
+    type: object
   http.sprintCompleteRequestBody:
     properties:
       statusId:
@@ -8570,6 +8598,32 @@ definitions:
         type: array
       members:
         type: integer
+    type: object
+  thunderdome.OrganizationSkill:
+    properties:
+      category:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      status:
+        type: string
+      suggestedByName:
+        description: SuggestedByName names who suggested a pending skill, for admins
+        type: string
+    type: object
+  thunderdome.OrganizationSkillCatalog:
+    properties:
+      isAdmin:
+        type: boolean
+      openCatalog:
+        description: OpenCatalog lets members' new skills be used without approval
+        type: boolean
+      skills:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationSkill'
+        type: array
     type: object
   thunderdome.OrganizationStructureLogEntry:
     properties:
@@ -42846,6 +42900,455 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /organizations/{orgId}/skill-categories:
+    put:
+      description: rename a category on every skill in it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the old and new names
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/http.skillCategoryRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rename Skill Category
+      tags:
+      - organization
+  /organizations/{orgId}/skill-settings:
+    put:
+      description: set whether members' new skills are used without approval
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.skillSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Skill Settings
+      tags:
+      - organization
+  /organizations/{orgId}/skills:
+    get:
+      description: get the organization's skills. Admins see all of them, members
+        those in use and their own pending ones
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationSkillCatalog'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Skill Catalog
+      tags:
+      - organization
+    post:
+      description: add a skill to the catalog. A member's skill waits for approval
+        unless the catalog is open
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill
+        in: body
+        name: skill
+        required: true
+        schema:
+          $ref: '#/definitions/http.skillRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationSkill'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Skill
+      tags:
+      - organization
+  /organizations/{orgId}/skills/{skillId}:
+    delete:
+      description: remove a pending skill and notify whoever suggested it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill ID
+        in: path
+        name: skillId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reject Skill
+      tags:
+      - organization
+    put:
+      description: rename a skill or move it to another category
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill ID
+        in: path
+        name: skillId
+        required: true
+        type: string
+      - description: the skill
+        in: body
+        name: skill
+        required: true
+        schema:
+          $ref: '#/definitions/http.skillRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Skill
+      tags:
+      - organization
+  /organizations/{orgId}/skills/{skillId}/approve:
+    post:
+      description: put a pending skill into use
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill ID
+        in: path
+        name: skillId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Approve Skill
+      tags:
+      - organization
+  /organizations/{orgId}/skills/{skillId}/merge:
+    post:
+      description: fold a skill into one in use
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill that goes away
+        in: path
+        name: skillId
+        required: true
+        type: string
+      - description: the skill that takes its place
+        in: body
+        name: merge
+        required: true
+        schema:
+          $ref: '#/definitions/http.skillMergeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Merge Skill
+      tags:
+      - organization
+  /organizations/{orgId}/skills/{skillId}/restore:
+    post:
+      description: put a retired skill back into use
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill ID
+        in: path
+        name: skillId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Skill
+      tags:
+      - organization
+  /organizations/{orgId}/skills/{skillId}/retire:
+    post:
+      description: stop new use of a skill, those who have it keep it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill ID
+        in: path
+        name: skillId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Retire Skill
+      tags:
+      - organization
+  /organizations/{orgId}/skills/starter:
+    post:
+      description: add a starter set of skills, leaving out names already in the catalog
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Starter Skills
+      tags:
+      - organization
   /organizations/{orgId}/sso:
     delete:
       description: |-
