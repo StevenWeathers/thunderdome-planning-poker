@@ -13,6 +13,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { Competency } from '../../types/competency';
   import type { ReviewStarter } from '../../types/reviewCycle';
   import type { ReviewTemplate, ReviewTemplateContent } from '../../types/reviewTemplate';
 
@@ -30,6 +31,7 @@
   const canSave = $derived(!AppConfig.SubscriptionsEnabled || subscribed || $user.rank === 'ADMIN');
 
   let templates = $state<ReviewTemplate[]>([]);
+  let competencies = $state.raw<Competency[]>([]);
   let starters = $state.raw<ReviewStarter[]>([]);
   let loaded = $state(false);
   let forbidden = $state(false);
@@ -94,6 +96,19 @@
   }
 
   onMount(() => {
+    // competencies belong to the organization, which a team outside one doesn't have
+    const organization = apiPrefix.match(/^.*\/organizations\/[^/]+/)?.[0];
+    if (!organization) return;
+    xfetch(`${organization}/competencies`)
+      .then(res => res.json())
+      .then(result => (competencies = result.data.competencies ?? []))
+      // with competencies turned off there are none to ask about
+      .catch(error => {
+        if (error?.[1]?.status !== 404) notifications.danger($LL.competencyLoadError());
+      });
+  });
+
+  onMount(() => {
     load();
     loadStarters();
   });
@@ -105,7 +120,13 @@
   {#if !canSave}
     <FeatureSubscribeBanner salesPitch={$LL.reviewTemplatesSubscribePitch()} />
   {/if}
-  <ReviewTemplateBuilder initial={editing.content} {canSave} onSave={save} onCancel={() => (editing = null)} />
+  <ReviewTemplateBuilder
+    initial={editing.content}
+    {competencies}
+    {canSave}
+    onSave={save}
+    onCancel={() => (editing = null)}
+  />
 {:else if previewing}
   <div class="mb-4">
     <HollowButton onClick={() => (previewing = null)}>{$LL.reviewBackToTemplates()}</HollowButton>

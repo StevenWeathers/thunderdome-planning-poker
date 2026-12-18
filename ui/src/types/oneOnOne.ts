@@ -22,7 +22,7 @@ export type OneOnOne = {
   nextDate: string;
 };
 
-export type OneOnOneTalkingPoint = { type: 'goal' | 'shoutout' | 'feedback'; id: string; title: string };
+export type OneOnOneTalkingPoint = { type: 'goal' | 'growth' | 'shoutout' | 'feedback'; id: string; title: string };
 
 export type OneOnOneItem = {
   id: string;

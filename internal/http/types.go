@@ -296,6 +296,7 @@ type Service struct {
 	CatalogDataSvc             CatalogDataSvc
 	ObjectiveDataSvc           ObjectiveDataSvc
 	GoalDataSvc                GoalDataSvc
+	GrowthDataSvc              GrowthDataSvc
 	CompetencyDataSvc          CompetencyDataSvc
 	OneOnOneDataSvc            OneOnOneDataSvc
 	InitiativeDataSvc          InitiativeDataSvc
@@ -1824,6 +1825,18 @@ type AvailabilityDataSvc interface {
 	ListHolidays(ctx context.Context, scope availability.Scope) ([]*thunderdome.Holiday, error)
 	CreateHoliday(ctx context.Context, scope availability.Scope, input thunderdome.HolidayInput) (*thunderdome.Holiday, error)
 	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
+}
+
+// GrowthDataSvc keeps ratings and growth plans, deciding who sees and changes each
+type GrowthDataSvc interface {
+	Organizations(ctx context.Context, userID string) ([]*thunderdome.GrowthOrganization, error)
+	People(ctx context.Context, readerID string, orgID string) ([]*thunderdome.GrowthPerson, error)
+	Profile(ctx context.Context, readerID string, orgID string, userID string) (*thunderdome.GrowthProfile, error)
+	Rate(ctx context.Context, actorID string, orgID string, userID string, competencyID string, level int) error
+	AddAction(ctx context.Context, actorID string, orgID string, userID string,
+		input thunderdome.GrowthActionInput) error
+	SetActionDone(ctx context.Context, actorID string, orgID string, userID string, actionID string, done bool) error
+	DeleteAction(ctx context.Context, actorID string, orgID string, userID string, actionID string) error
 }
 
 // CompetencyDataSvc keeps what organizations expect of the people in their roles

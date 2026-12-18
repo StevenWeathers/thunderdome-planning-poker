@@ -54,6 +54,7 @@
     goals: $LL.goals(),
     oneOnOnes: $LL.oneOnOnes(),
     competencies: $LL.competencies(),
+    growth: $LL.growth(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

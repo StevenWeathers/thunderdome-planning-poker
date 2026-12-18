@@ -33,6 +33,7 @@ const (
 	OneOnOneRefGoal     = "goal"
 	OneOnOneRefShoutout = "shoutout"
 	OneOnOneRefFeedback = "feedback"
+	OneOnOneRefGrowth   = "growth"
 )
 
 var (
@@ -158,7 +159,7 @@ type OneOnOneItemInput struct {
 // Normalize tidies and validates the input. A topic may be only what was brought to talk about.
 func (i *OneOnOneItemInput) Normalize() error {
 	i.Content = strings.TrimSpace(strings.ToValidUTF8(strings.ReplaceAll(i.Content, "\x00", ""), ""))
-	refs := []string{"", OneOnOneRefGoal, OneOnOneRefShoutout, OneOnOneRefFeedback}
+	refs := []string{"", OneOnOneRefGoal, OneOnOneRefShoutout, OneOnOneRefFeedback, OneOnOneRefGrowth}
 	if (i.Kind != OneOnOneTopic && i.Kind != OneOnOneAction) || !slices.Contains(refs, i.RefType) ||
 		(i.RefType == "") != (i.RefID == "") || (i.Content == "" && i.RefType == "") ||
 		utf8.RuneCountInString(i.Content) > OneOnOneContentMaxLength {

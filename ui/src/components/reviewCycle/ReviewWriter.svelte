@@ -64,6 +64,7 @@
 
   function unanswered(q: ReviewQuestion) {
     const a = answers[q.id];
+    if (q.answerType === 'competency') return !a.rating;
     const rated = q.answerType === 'rating' || q.answerType === 'ratingText';
     const written = q.answerType === 'text' || q.answerType === 'ratingText';
 
@@ -197,6 +198,17 @@
             </div>
           {/if}
 
+          {#if question.answerType === 'competency'}
+            <div class="mb-2 space-y-1">
+              {#each question.choices as level, i (i)}
+                <label class="flex items-start gap-2 text-gray-800 dark:text-gray-200">
+                  <input type="radio" name="rating-{question.id}" value={i + 1} bind:group={answers[question.id].rating} />
+                  <span>{$LL.competencyLevel()} {i + 1}: {level}</span>
+                </label>
+              {/each}
+            </div>
+          {/if}
+
           {#if question.answerType === 'singleChoice'}
             <div class="space-y-1">
               {#each question.choices as choice (choice)}
@@ -225,7 +237,7 @@
             </div>
           {/if}
 
-          {#if question.answerType === 'text' || question.answerType === 'ratingText'}
+          {#if question.answerType === 'text' || question.answerType === 'ratingText' || question.answerType === 'competency'}
             {#if locked}
               <RichText html={answers[question.id].text ?? ''} />
             {:else}

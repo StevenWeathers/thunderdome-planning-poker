@@ -9,11 +9,13 @@ export const frequencyKeys = {
   monthly: 'oneOnOneMonthly',
 } as const;
 
-export const pointKeys: Record<OneOnOneTalkingPoint['type'], 'goal' | 'shoutout' | 'privateFeedback'> = {
-  goal: 'goal',
-  shoutout: 'shoutout',
-  feedback: 'privateFeedback',
-};
+export const pointKeys: Record<OneOnOneTalkingPoint['type'], 'goal' | 'growthAction' | 'shoutout' | 'privateFeedback'> =
+  {
+    goal: 'goal',
+    growth: 'growthAction',
+    shoutout: 'shoutout',
+    feedback: 'privateFeedback',
+  };
 
 /** today as YYYY-MM-DD where the person is */
 export function today(): string {

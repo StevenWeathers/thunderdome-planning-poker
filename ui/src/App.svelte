@@ -213,6 +213,10 @@
     showPage(() => import('./pages/Competencies.svelte'), {}, 'competencies');
   });
 
+  router.on(appRoutes.growth, () => {
+    showPage(() => import('./pages/Growth.svelte'), {}, 'growth');
+  });
+
   router.on(appRoutes.goals, () => {
     showPage(() => import('./pages/Goals.svelte'), {}, 'goals');
   });

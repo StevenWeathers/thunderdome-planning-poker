@@ -74,9 +74,15 @@
   const byline = 'font-semibold text-gray-900 dark:text-white';
 </script>
 
-{#snippet answered(answer: ReviewAnswer)}
+{#snippet answered(answer: ReviewAnswer, question: ReviewQuestion)}
   <div class="text-gray-800 dark:text-gray-200">
-    {#if answer.rating}<p>{results!.ratingScale[answer.rating - 1]}</p>{/if}
+    {#if answer.rating}
+      <p>
+        {question.answerType === 'competency'
+          ? `${$LL.competencyLevel()} ${answer.rating}: ${question.choices[answer.rating - 1]}`
+          : results!.ratingScale[answer.rating - 1]}
+      </p>
+    {/if}
     {#if answer.choices?.length}<p>{answer.choices.join(', ')}</p>{/if}
     {#if answer.text}<RichText html={answer.text} />{/if}
   </div>
@@ -126,7 +132,7 @@
             {#each written as review, i (i)}
               <div data-testid="review-answer">
                 <h3 class={byline}>{reviewTypeName($LL, review.type)}: {writer(review.reviewer.name)}</h3>
-                {@render answered(review.answers[question.id])}
+                {@render answered(review.answers[question.id], question)}
               </div>
             {/each}
             {#each combined as group (group.type)}
@@ -141,7 +147,7 @@
                   </h3>
                   <ul class="list-disc space-y-1 ps-5">
                     {#each group.answers[question.id] ?? [] as answer, i (i)}
-                      <li>{@render answered(answer)}</li>
+                      <li>{@render answered(answer, question)}</li>
                     {/each}
                   </ul>
                 {/if}

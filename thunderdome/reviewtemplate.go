@@ -48,10 +48,13 @@ const (
 	ReviewAnswerRatingText     = "ratingText"
 	ReviewAnswerSingleChoice   = "singleChoice"
 	ReviewAnswerMultipleChoice = "multipleChoice"
+	// ReviewAnswerCompetency rates a competency, its levels being the choices, with room to say why
+	ReviewAnswerCompetency = "competency"
 )
 
 var reviewAnswerTypes = []string{
 	ReviewAnswerText, ReviewAnswerRating, ReviewAnswerRatingText, ReviewAnswerSingleChoice, ReviewAnswerMultipleChoice,
+	ReviewAnswerCompetency,
 }
 
 // ReviewQuestion is one question of a review template
@@ -62,10 +65,12 @@ type ReviewQuestion struct {
 	// Statement is shown above the answer
 	Statement  string `json:"statement"`
 	Example    string `json:"example"`
-	AnswerType string `json:"answerType" enums:"text,rating,ratingText,singleChoice,multipleChoice"`
-	// Choices are offered by the single and multiple choice answer types only
+	AnswerType string `json:"answerType" enums:"text,rating,ratingText,singleChoice,multipleChoice,competency"`
+	// Choices are offered by the single and multiple choice answer types, and are the levels of a competency
 	Choices  []string `json:"choices"`
 	Required bool     `json:"required"`
+	// CompetencyID is the competency a competency question was made from
+	CompetencyID string `json:"competencyId,omitempty"`
 	// HiddenFromSubject keeps the answer from the person reviewed
 	HiddenFromSubject bool     `json:"hiddenFromSubject"`
 	ReviewTypes       []string `json:"reviewTypes"`
@@ -166,6 +171,19 @@ func (q *ReviewQuestion) normalize(templateTypes []string) bool {
 	if q.ReviewTypes, ok = reviewTypes(q.ReviewTypes, templateTypes); !ok {
 		return false
 	}
+	if q.AnswerType == ReviewAnswerCompetency {
+		if _, err := uuid.Parse(q.CompetencyID); err != nil || len(q.Choices) == 0 || len(q.Choices) > CompetencyMaxLevels {
+			return false
+		}
+		for i := range q.Choices {
+			if !reviewText(&q.Choices[i], CompetencyTextMaxLength, true) {
+				return false
+			}
+		}
+
+		return true
+	}
+	q.CompetencyID = ""
 	if q.AnswerType != ReviewAnswerSingleChoice && q.AnswerType != ReviewAnswerMultipleChoice {
 		q.Choices = make([]string, 0)
 		return true

@@ -5,6 +5,7 @@
   import ReviewTemplatePreview from './ReviewTemplatePreview.svelte';
   import { answerTypeName, answerTypes, isChoice, newQuestion, reviewTypeName, reviewTypes } from './reviewTemplates';
 
+  import type { Competency } from '../../types/competency';
   import type { ReviewTemplateContent, ReviewType } from '../../types/reviewTemplate';
 
   interface Props {
@@ -12,9 +13,11 @@
     canSave: boolean;
     onSave: (content: ReviewTemplateContent) => Promise<void>;
     onCancel: () => void;
+    /** the organization's competencies, which can be asked about */
+    competencies?: Competency[];
   }
 
-  let { initial, canSave, onSave, onCancel }: Props = $props();
+  let { initial, canSave, onSave, onCancel, competencies = [] }: Props = $props();
 
   const id = $props.id();
   // a copy that is edited, later changes to what was passed are not read
@@ -64,6 +67,22 @@
     content.questions.push(newQuestion(content.reviewTypes));
   }
 
+  function addCompetency(select: HTMLSelectElement) {
+    const competency = competencies.find(c => c.id === select.value);
+    select.value = '';
+    if (!competency || content.questions.length >= 50) return;
+    keys.push(nextKey++);
+    content.questions.push(
+      newQuestion(content.reviewTypes, {
+        heading: competency.name,
+        statement: competency.description,
+        answerType: 'competency',
+        choices: [...competency.levels],
+        competencyId: competency.id,
+      }),
+    );
+  }
+
   function remove(index: number) {
     keys.splice(index, 1);
     content.questions.splice(index, 1);
@@ -74,7 +93,12 @@
     ...content,
     questions: content.questions.map(question => ({
       ...question,
-      choices: isChoice(question.answerType) ? question.choices.map(choice => choice.trim()).filter(Boolean) : [],
+      choices:
+        question.answerType === 'competency'
+          ? question.choices
+          : isChoice(question.answerType)
+            ? question.choices.map(choice => choice.trim()).filter(Boolean)
+            : [],
     })),
   });
 
@@ -182,14 +206,25 @@
           {$LL.reviewHeading()}
           <input class={inputClass} bind:value={question.heading} maxlength="200" />
         </label>
-        <label class={labelClass}>
-          {$LL.reviewAnswerTypeLabel()}
-          <select class={inputClass} bind:value={question.answerType}>
-            {#each answerTypes as type (type)}
-              <option value={type}>{answerTypeName($LL, type)}</option>
-            {/each}
-          </select>
-        </label>
+        {#if question.answerType === 'competency'}
+          <div>
+            <p class={labelClass}>{$LL.reviewAnswerCompetency()}</p>
+            <ol class="list-decimal ps-6 text-sm text-gray-600 dark:text-gray-400">
+              {#each question.choices as level, option (option)}
+                <li class="whitespace-pre-line break-words">{level}</li>
+              {/each}
+            </ol>
+          </div>
+        {:else}
+          <label class={labelClass}>
+            {$LL.reviewAnswerTypeLabel()}
+            <select class={inputClass} bind:value={question.answerType}>
+              {#each answerTypes as type (type)}
+                <option value={type}>{answerTypeName($LL, type)}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
         {#if isChoice(question.answerType)}
           <label class={labelClass}>
             {$LL.reviewChoices()}
@@ -239,6 +274,19 @@
       <HollowButton onClick={add} disabled={content.questions.length >= 50} testid="review-question-add">
         {$LL.reviewAddQuestion()}
       </HollowButton>
+      {#if competencies.length > 0}
+        <select
+          class="{inputClass} !w-auto"
+          aria-label={$LL.reviewAddCompetency()}
+          onchange={event => addCompetency(event.currentTarget)}
+          disabled={content.questions.length >= 50}
+        >
+          <option value="">{$LL.reviewAddCompetency()}</option>
+          {#each competencies as competency (competency.id)}
+            <option value={competency.id}>{competency.name}</option>
+          {/each}
+        </select>
+      {/if}
       <p id="{id}-problem" class="text-sm font-semibold text-red-600 dark:text-red-400" role="status">{problem}</p>
       <SolidButton type="submit" disabled={!canSave || saving} testid="review-template-save">
         {$LL.reviewSaveTemplate()}

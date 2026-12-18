@@ -27,6 +27,11 @@ func refSelect(kind string, a string, b string, theirs bool) string {
 		return ""
 	}
 	switch kind {
+	case thunderdome.OneOnOneRefGrowth:
+		readable := func(user string) string { return db.GrowthReadable("x.organization_id", "x.user_id", user) }
+
+		return `SELECT x.id, x.title FROM thunderdome.growth_action x
+			WHERE ` + part(`x.user_id IN (`+a+`, `+b+`)`) + readable(a) + ` AND ` + readable(b)
 	case thunderdome.OneOnOneRefGoal:
 		return `SELECT x.id, x.title FROM thunderdome.goal x
 			WHERE ` + part(`x.user_id IN (`+a+`, `+b+`)`) + db.GoalReadable("x", a) + ` AND ` + db.GoalReadable("x", b)
@@ -104,7 +109,7 @@ func talkingPoints(ctx context.Context, q queryer, userID string, id string, kin
 	return found, nil
 }
 
-// TalkingPoints lists what can be brought to a 1:1 of the user's: goals, shoutouts and feedback both can read
+// TalkingPoints lists what can be brought to a 1:1 of the user's: goals, growth actions, shoutouts and feedback both can read
 func (s *Service) TalkingPoints(ctx context.Context, userID string, id string,
 ) ([]*thunderdome.OneOnOneTalkingPoint, error) {
 	o, err := s.one(ctx, s.DB, userID, id)
@@ -116,7 +121,8 @@ func (s *Service) TalkingPoints(ctx context.Context, userID string, id string,
 		return found, nil
 	}
 	for _, kind := range []string{
-		thunderdome.OneOnOneRefGoal, thunderdome.OneOnOneRefShoutout, thunderdome.OneOnOneRefFeedback,
+		thunderdome.OneOnOneRefGoal, thunderdome.OneOnOneRefGrowth, thunderdome.OneOnOneRefShoutout,
+		thunderdome.OneOnOneRefFeedback,
 	} {
 		points, err := talkingPoints(ctx, s.DB, userID, id, kind, "")
 		if err != nil {

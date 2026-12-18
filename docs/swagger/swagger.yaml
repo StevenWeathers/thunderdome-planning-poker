@@ -787,6 +787,43 @@ definitions:
     - periodStart
     - title
     type: object
+  http.growthActionRequestBody:
+    properties:
+      competencyId:
+        type: string
+      dueDate:
+        type: string
+      note:
+        type: string
+      title:
+        type: string
+      userId:
+        type: string
+    required:
+    - title
+    type: object
+  http.growthDoneRequestBody:
+    properties:
+      done:
+        type: boolean
+      userId:
+        type: string
+    type: object
+  http.growthRatingRequestBody:
+    properties:
+      competencyId:
+        type: string
+      level:
+        description: Level is 0 to take a rating back
+        maximum: 10
+        minimum: 0
+        type: integer
+      userId:
+        description: UserID is whose rating, the person asking when left out
+        type: string
+    required:
+    - competencyId
+    type: object
   http.guestUserCreateRequestBody:
     properties:
       name:
@@ -1849,12 +1886,13 @@ definitions:
       refId:
         type: string
       refType:
-        description: RefType and RefID bring a goal, shoutout or feedback that both
-          can read
+        description: RefType and RefID bring a goal, shoutout, feedback or growth
+          action that both can read
         enum:
         - goal
         - shoutout
         - feedback
+        - growth
         type: string
     required:
     - kind
@@ -6319,6 +6357,91 @@ definitions:
       id:
         type: string
       name:
+        type: string
+    type: object
+  thunderdome.GrowthAction:
+    properties:
+      canDelete:
+        type: boolean
+      competencyId:
+        type: string
+      competencyName:
+        type: string
+      doneDate:
+        description: DoneDate is YYYY-MM-DD, empty while open
+        type: string
+      dueDate:
+        description: DueDate is YYYY-MM-DD, empty without one
+        type: string
+      id:
+        type: string
+      note:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.GrowthCompetency:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      lead:
+        type: integer
+      leadName:
+        description: LeadName is who gave the lead's rating, empty once their account
+          is deleted
+        type: string
+      levels:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      self:
+        type: integer
+    type: object
+  thunderdome.GrowthOrganization:
+    properties:
+      canWrite:
+        type: boolean
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.GrowthPerson:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.GrowthProfile:
+    properties:
+      actions:
+        items:
+          $ref: '#/definitions/thunderdome.GrowthAction'
+        type: array
+      canRate:
+        type: boolean
+      canWrite:
+        description: 'CanWrite adds to the plan, and CanRate gives a rating: one''s
+          own, or the lead''s'
+        type: boolean
+      competencies:
+        items:
+          $ref: '#/definitions/thunderdome.GrowthCompetency'
+        type: array
+      own:
+        type: boolean
+      roles:
+        items:
+          $ref: '#/definitions/thunderdome.CompetencyRole'
+        type: array
+      userId:
+        type: string
+      userName:
         type: string
     type: object
   thunderdome.HealthCheck:
@@ -11362,13 +11485,18 @@ definitions:
         - ratingText
         - singleChoice
         - multipleChoice
+        - competency
         type: string
       choices:
         description: Choices are offered by the single and multiple choice answer
-          types only
+          types, and are the levels of a competency
         items:
           type: string
         type: array
+      competencyId:
+        description: CompetencyID is the competency a competency question was made
+          from
+        type: string
       example:
         type: string
       heading:
@@ -19293,6 +19421,32 @@ paths:
       summary: Get Goal Organizations
       tags:
       - goal
+  /growth-organizations:
+    get:
+      description: the organizations the person has a growth plan in
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.GrowthOrganization'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Growth Organizations
+      tags:
+      - growth
   /integration-providers:
     get:
       description: list the tools that can be connected to
@@ -42650,6 +42804,292 @@ paths:
       summary: Check In On Personal Goal
       tags:
       - goal
+  /organizations/{orgId}/growth:
+    get:
+      description: 'a person''s competency ratings and growth plan: your own, or that
+        of someone who reports to you or whose reviews your role lets you write'
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: whose, the person asking when left out
+        in: query
+        name: userId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GrowthProfile'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Growth
+      tags:
+      - growth
+  /organizations/{orgId}/growth-people:
+    get:
+      description: those besides the person whose ratings and growth plan they can
+        see
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.GrowthPerson'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Growth People
+      tags:
+      - growth
+  /organizations/{orgId}/growth/actions:
+    post:
+      description: put something on your growth plan, or that of someone whose reviews
+        your role lets you write
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: action
+        in: body
+        name: action
+        required: true
+        schema:
+          $ref: '#/definitions/http.growthActionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GrowthProfile'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Growth Action
+      tags:
+      - growth
+  /organizations/{orgId}/growth/actions/{actionId}:
+    delete:
+      description: remove an action from a growth plan, which the person or whoever
+        added it can
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the action ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      - description: whose plan, the person asking when left out
+        in: query
+        name: userId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GrowthProfile'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Growth Action
+      tags:
+      - growth
+    put:
+      description: tick an action of a growth plan off, or open it again
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the action ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      - description: done
+        in: body
+        name: done
+        required: true
+        schema:
+          $ref: '#/definitions/http.growthDoneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GrowthProfile'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Growth Action Done
+      tags:
+      - growth
+  /organizations/{orgId}/growth/ratings:
+    put:
+      description: rate yourself on a competency, or someone whose reviews your role
+        lets you write
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: rating
+        in: body
+        name: rating
+        required: true
+        schema:
+          $ref: '#/definitions/http.growthRatingRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GrowthProfile'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rate Competency
+      tags:
+      - growth
   /organizations/{orgId}/health-check-templates:
     get:
       description: Gets organization health check templates
