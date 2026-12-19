@@ -25492,6 +25492,12 @@
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 },
                 "security": [
@@ -25546,6 +25552,12 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -32947,6 +32959,12 @@
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 },
                 "security": [
@@ -33008,6 +33026,12 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -62037,6 +62061,12 @@
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 },
                 "security": [
@@ -62091,6 +62121,12 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -69383,6 +69419,12 @@
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 },
                 "security": [
@@ -69437,6 +69479,12 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -123308,6 +123356,12 @@
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 },
                 "security": [
@@ -123362,6 +123416,12 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }

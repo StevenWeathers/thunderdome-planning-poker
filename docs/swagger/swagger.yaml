@@ -31793,6 +31793,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
       summary: Disable or Enable Team User
@@ -31829,6 +31833,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
@@ -36660,6 +36668,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
       summary: Disable or Enable Department User
@@ -36701,6 +36713,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
@@ -55234,6 +55250,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
       summary: Disable or Enable Team User
@@ -55270,6 +55290,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
@@ -60012,6 +60036,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
       summary: Disable or Enable Org User
@@ -60048,6 +60076,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
@@ -94638,6 +94670,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
       summary: Disable or Enable Team User
@@ -94674,6 +94710,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       security:

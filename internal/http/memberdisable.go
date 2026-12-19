@@ -67,6 +67,7 @@ func (s *Service) setUserDisabled(w http.ResponseWriter, r *http.Request, entity
 //	@Failure		400		object	standardJsonResponse{}
 //	@Failure		403		object	standardJsonResponse{}
 //	@Failure		404		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/users/{userId}/disabled [put]
 //	@Router			/organizations/{orgId}/users/{userId}/disabled [delete]
@@ -93,6 +94,7 @@ func (s *Service) handleOrganizationUserDisabled(disabled bool) http.HandlerFunc
 //	@Failure		400				object	standardJsonResponse{}
 //	@Failure		403				object	standardJsonResponse{}
 //	@Failure		404				object	standardJsonResponse{}
+//	@Failure		500				object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/departments/{departmentId}/users/{userId}/disabled [put]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/users/{userId}/disabled [delete]
@@ -118,6 +120,7 @@ func (s *Service) handleDepartmentUserDisabled(disabled bool) http.HandlerFunc {
 //	@Failure		400		object	standardJsonResponse{}
 //	@Failure		403		object	standardJsonResponse{}
 //	@Failure		404		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/users/{userId}/disabled [put]
 //	@Router			/teams/{teamId}/users/{userId}/disabled [delete]

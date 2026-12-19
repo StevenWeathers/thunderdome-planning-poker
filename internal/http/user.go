@@ -439,7 +439,7 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 				zap.Error(inviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", orgInvite.InviteID))
-			s.memberFailure(w, r, err)
+			s.memberFailure(w, r, inviteErr)
 			return
 		}
 
@@ -706,7 +706,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 				zap.Error(inviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", deptInvite.InviteID))
-			s.memberFailure(w, r, err)
+			s.memberFailure(w, r, inviteErr)
 			return
 		}
 
@@ -912,7 +912,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error adding invited user to team", zap.Error(inviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", teamInvite.InviteID))
-			s.memberFailure(w, r, err)
+			s.memberFailure(w, r, inviteErr)
 			return
 		}
 

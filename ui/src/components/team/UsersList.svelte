@@ -357,7 +357,7 @@
                       >
                         <UserCheck />
                       </button>
-                    {:else if canDisable && !user.disabled && user.id !== $sessionUser.id}
+                    {:else if canDisable && user.id !== $sessionUser.id}
                       <button
                         type="button"
                         class="hover:text-red-500"

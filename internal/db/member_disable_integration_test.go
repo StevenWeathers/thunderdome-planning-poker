@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -147,6 +148,32 @@ func TestMemberDisableAndEnable(t *testing.T) {
 			assert.ErrorIs(t, level.invite(level.id, email), thunderdome.ErrMemberDisabled, name)
 			assert.ErrorIs(t, level.add(level.id, member), thunderdome.ErrMemberDisabled, name)
 		}
+	})
+
+	t.Run("projects, resends and admins from above", func(t *testing.T) {
+		projects := &project.Service{DB: d.DB, Logger: d.Logger}
+		admin, member := insertUser(t, d), insertUser(t, d)
+		email := member + "@example.com"
+		exec(t, `UPDATE thunderdome.users SET email = $2 WHERE id = $1`, member, email)
+		exec(t, `INSERT INTO thunderdome.organization_user (organization_id, user_id, role)
+			VALUES ($1, $2, 'ADMIN'), ($1, $3, 'ADMIN')`, f.org, admin, member)
+		exec(t, `INSERT INTO thunderdome.department_user (department_id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+			f.dept, member)
+		inviteID, err := organizations.DepartmentInviteUser(ctx, f.dept, email, "MEMBER")
+		require.NoError(t, err)
+
+		require.NoError(t, organizations.DepartmentSetUserDisabled(ctx, admin, f.dept, member, true))
+		_, err = organizations.DepartmentInviteUser(ctx, f.dept, email, "MEMBER")
+		assert.ErrorIs(t, err, thunderdome.ErrMemberDisabled, "an organization admin disabled in the department")
+		_, err = organizations.DepartmentRenewUserInvite(ctx, f.dept, inviteID)
+		assert.ErrorIs(t, err, thunderdome.ErrMemberDisabled, "resend")
+		assert.NoError(t, projects.ProjectRefuseDisabled(ctx, f.teamProject, member, ""), "admins above keep theirs")
+
+		exec(t, `UPDATE thunderdome.organization_user SET role = 'MEMBER' WHERE organization_id = $1 AND user_id = $2`,
+			f.org, member)
+		assert.ErrorIs(t, projects.ProjectRefuseDisabled(ctx, f.teamProject, member, ""), thunderdome.ErrMemberDisabled)
+		assert.ErrorIs(t, projects.ProjectRefuseDisabled(ctx, f.teamProject, "", email), thunderdome.ErrMemberDisabled)
+		assert.NoError(t, projects.ProjectRefuseDisabled(ctx, f.teamProject, "", "someone@example.com"))
 	})
 
 	t.Run("lists say where someone is disabled", func(t *testing.T) {

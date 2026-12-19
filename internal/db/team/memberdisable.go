@@ -136,12 +136,12 @@ func setMemberDisabled(ctx context.Context, database *sql.DB, level memberLevel,
 
 // refuseDisabled returns ErrMemberDisabled when the person, matched by the condition on users u with the entity as $1
 // and them as $2, is disabled where they are being added or invited
-func refuseDisabled(ctx context.Context, database *sql.DB, person string, disabled string, entityID string,
-	value string) error {
+func refuseDisabled(ctx context.Context, database *sql.DB, matchSQL string, disabledSQL string, entityID string,
+	idOrEmail string) error {
 	var found bool
 	if err := database.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM thunderdome.users u WHERE `+person+` AND `+disabled+`);`,
-		entityID, value,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.users u WHERE `+matchSQL+` AND `+disabledSQL+`);`,
+		entityID, idOrEmail,
 	).Scan(&found); err != nil {
 		return fmt.Errorf("disabled member query error: %w", err)
 	}
@@ -164,7 +164,9 @@ func (d *OrganizationService) refuseDisabledInOrganization(ctx context.Context, 
 
 func (d *OrganizationService) refuseDisabledInDepartment(ctx context.Context, departmentID string, person string,
 	value string) error {
-	return refuseDisabled(ctx, d.DB, person, db.DisabledInDepartment("$1::uuid", "u.id"), departmentID, value)
+	return refuseDisabled(ctx, d.DB, person, `(`+db.DisabledInDepartment("$1::uuid", "u.id")+` OR EXISTS (
+		SELECT 1 FROM thunderdome.department_user du WHERE du.department_id = $1 AND du.user_id = u.id
+		AND du.disabled_date IS NOT NULL))`, departmentID, value)
 }
 
 func (d *Service) refuseDisabledInTeam(ctx context.Context, teamID string, person string, value string) error {

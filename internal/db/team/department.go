@@ -557,6 +557,11 @@ func (d *OrganizationService) DepartmentRenewUserInvite(
 	ctx context.Context, deptID string, inviteID string,
 ) (thunderdome.DepartmentUserInvite, error) {
 	var invite thunderdome.DepartmentUserInvite
+	if err := d.refuseDisabledInDepartment(ctx, deptID,
+		`LOWER(u.email) = (SELECT LOWER(i.email) FROM thunderdome.department_user_invite i
+		WHERE i.department_id = $1 AND i.invite_id = $2)`, inviteID); err != nil {
+		return invite, err
+	}
 	err := d.DB.QueryRowContext(ctx,
 		`WITH invite AS (
 			UPDATE thunderdome.department_user_invite SET expire_date = NOW() + INTERVAL '30 days'

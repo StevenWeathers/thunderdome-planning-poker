@@ -1414,6 +1414,7 @@ type ProjectDataSvc interface {
 	ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error
 	ProjectUpdateUser(ctx context.Context, projectID string, userID string, role string) error
 	ProjectRemoveUser(ctx context.Context, projectID string, userID string) error
+	ProjectRefuseDisabled(ctx context.Context, projectID string, userID string, email string) error
 	ProjectInviteUser(ctx context.Context, projectID string, email string, role string) (string, error)
 	ProjectGetUserInvites(ctx context.Context, projectID string) ([]thunderdome.ProjectUserInvite, error)
 	ProjectGetUserPendingInvites(ctx context.Context, email string) ([]thunderdome.ProjectUserInvite, error)

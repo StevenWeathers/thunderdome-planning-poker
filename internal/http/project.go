@@ -106,6 +106,8 @@ func (s *Service) pathIDs(w http.ResponseWriter, r *http.Request, names ...strin
 // projectFailure writes the response matching a project data service error, logging unexpected ones
 func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action string, err error, fields ...zap.Field) {
 	switch {
+	case errors.Is(err, thunderdome.ErrMemberDisabled):
+		s.memberFailure(w, r, err)
 	case errors.Is(err, thunderdome.ErrProjectNotFound):
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectNotFound.Error()))
 	case errors.Is(err, thunderdome.ErrProjectUserNotFound):

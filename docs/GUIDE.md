@@ -1487,16 +1487,18 @@ remove a member can disable and enable them, with the buttons beside them on an 
 **Users** page. You can't disable yourself, or the last admin.
 
 - Disabling in an organization covers its departments, teams and projects. In a department it covers its teams and
-  projects. In a team it covers that team only.
+  projects. In a team it covers that team and its projects.
 - Their membership, roles, profile, skills and project roles are kept, but give no access until they are enabled again.
   Enabling lifts the disable at that level. One set lower down stays.
-- Admins of a level above the one someone is disabled at keep their authority over it.
+- Admins of a level above the one someone is disabled at keep their authority over it, though they are still marked
+  disabled there and left out of its pickers and check-ins.
 - They lose the games, retrospectives and storyboards of what they are disabled in, including ones they joined before.
   **Boards without a join code stay open to anyone with the link**, so they can still watch those.
 - Reporting lines to and from them are kept but grant nothing: no reviews, shared private feedback or 1:1s.
 - They aren't offered in the directory, org chart, skills matrix, assignee pickers or mentions, aren't notified, and
   aren't waited on to check in. They are marked **Disabled** in member lists and where they are already assigned.
-- They can't be added or invited again while disabled. Enable them instead.
+- While disabled they can't be added or invited, to projects there either, and earlier invites can't be resent.
+  Enable them instead.
 - In an organization, disabling and enabling are recorded in the structure log on the **Reporting Lines** page.
 
 Through the API, `PUT` on a member's `/users/{userId}/disabled` path disables them and `DELETE` enables them.

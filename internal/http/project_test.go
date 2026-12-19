@@ -90,6 +90,10 @@ func (p *projectStub) ProjectAddUser(_ context.Context, _ string, userID string,
 	return nil
 }
 
+func (p *projectStub) ProjectRefuseDisabled(context.Context, string, string, string) error {
+	return nil
+}
+
 func (p *projectStub) ProjectInviteUser(_ context.Context, _ string, email string, _ string) (string, error) {
 	p.invited = append(p.invited, email)
 	return testEntityID, nil

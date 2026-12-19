@@ -116,6 +116,11 @@ func (d *Service) TeamGetUserInvites(ctx context.Context, teamID string) ([]thun
 // TeamRenewUserInvite gives a team's invite, expired or not, another 30 days and returns it
 func (d *Service) TeamRenewUserInvite(ctx context.Context, teamID string, inviteID string) (thunderdome.TeamUserInvite, error) {
 	var invite thunderdome.TeamUserInvite
+	if err := d.refuseDisabledInTeam(ctx, teamID,
+		`LOWER(u.email) = (SELECT LOWER(i.email) FROM thunderdome.team_user_invite i
+		WHERE i.team_id = $1 AND i.invite_id = $2)`, inviteID); err != nil {
+		return invite, err
+	}
 	err := d.DB.QueryRowContext(ctx,
 		`WITH invite AS (
 			UPDATE thunderdome.team_user_invite SET expire_date = NOW() + INTERVAL '30 days'

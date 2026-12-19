@@ -226,6 +226,25 @@ func (s *Service) ProjectRemoveUser(ctx context.Context, projectID string, userI
 		`DELETE FROM thunderdome.project_user WHERE project_id = $1 AND user_id = $2`, projectID, userID)
 }
 
+// ProjectRefuseDisabled returns ErrMemberDisabled when the person, known by ID or email, is disabled in what owns the
+// project, where adding or inviting them would give them nothing
+func (s *Service) ProjectRefuseDisabled(ctx context.Context, projectID string, userID string, email string) error {
+	var found bool
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.users u
+		WHERE (u.id = NULLIF($2, '')::uuid OR LOWER(u.email) = NULLIF(LOWER($3), ''))
+		AND `+db.DisabledInProject("$1::uuid", "u.id")+`);`,
+		projectID, userID, email,
+	).Scan(&found); err != nil {
+		return fmt.Errorf("disabled project member query error: %w", err)
+	}
+	if found {
+		return thunderdome.ErrMemberDisabled
+	}
+
+	return nil
+}
+
 // ProjectInviteUser creates an invite to join the project
 func (s *Service) ProjectInviteUser(ctx context.Context, projectID string, email string, role string) (string, error) {
 	var inviteID string

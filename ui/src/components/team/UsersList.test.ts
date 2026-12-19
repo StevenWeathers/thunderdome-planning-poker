@@ -48,7 +48,7 @@ describe('UsersList disabling members', () => {
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Member disabled.'));
   });
 
-  it('enables a member disabled here, and not one disabled above', async () => {
+  it('enables a member disabled here, and offers to disable one only disabled above', async () => {
     const { xfetch } = renderList([
       member('a', 'Ada', { disabled: true, disabledHere: true }),
       member('b', 'Bo', { disabled: true }),
@@ -56,7 +56,7 @@ describe('UsersList disabling members', () => {
 
     await expect.element(page.getByText('Disabled at a higher level')).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Enable: Bo' })).not.toBeInTheDocument();
-    await expect.element(page.getByRole('button', { name: 'Disable: Bo' })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Disable: Bo' })).toBeVisible();
     await page.getByRole('button', { name: 'Enable: Ada' }).click();
 
     expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/users/a/disabled', { method: 'DELETE' });
