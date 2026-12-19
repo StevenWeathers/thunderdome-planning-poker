@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/storyboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
@@ -23,6 +24,7 @@ func TestDisabledMembersAndSessions(t *testing.T) {
 	retros := &retro.Service{DB: d.DB, Logger: d.Logger}
 	storyboards := &storyboard.Service{DB: d.DB, Logger: d.Logger}
 	links := &wiki.Service{DB: d.DB, Logger: d.Logger}
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
 	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
 	exec := func(t *testing.T, query string, args ...any) {
 		t.Helper()
@@ -113,6 +115,18 @@ func TestDisabledMembersAndSessions(t *testing.T) {
 			}
 		}
 		mine := listed(t)
+		targets, err := storyboards.GetStoryboardTransferTargets(ctx, userID)
+		require.NoError(t, err)
+		var offered []string
+		for _, x := range targets {
+			offered = append(offered, x.ID)
+		}
+		linkable, _, err := projects.GetLinkableSessions(ctx, thunderdome.ProjectSessionStoryboard, f.teamProject,
+			userID, "", 50, 0)
+		require.NoError(t, err)
+		for _, x := range linkable {
+			offered = append(offered, x.ID)
+		}
 		for _, set := range [][]board{teamBoards, projectBoards, ownBoards, soloBoards} {
 			for _, b := range set {
 				scope, err := teams.ViewerSessionScope(ctx, sessionTypes[b.kind], b.id, userID)
@@ -121,6 +135,7 @@ func TestDisabledMembersAndSessions(t *testing.T) {
 				assert.Equal(t, !stopped[b.id], confirm[b.kind](b.id, userID) == nil, "%s facilitator", b.kind)
 				if stopped[b.id] {
 					assert.NotContains(t, mine, b.id, "%s list", b.kind)
+					assert.NotContains(t, offered, b.id, "%s offered", b.kind)
 				} else {
 					assert.Contains(t, mine, b.id, "%s list", b.kind)
 				}

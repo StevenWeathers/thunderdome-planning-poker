@@ -304,9 +304,7 @@ func (d *Service) RetroGetByUser(userID string, limit int, offset int) ([]*thund
 		),
 		retros AS (
 			SELECT s.id FROM thunderdome.retro s
-
 			WHERE s.id IN (SELECT id FROM user_retros UNION SELECT id FROM team_retros)
-
 				AND NOT `+db.SessionDisabled("retro", "s", "$1")+`
 		)
 		SELECT COUNT(*) FROM retros;
@@ -332,9 +330,7 @@ func (d *Service) RetroGetByUser(userID string, limit int, offset int) ([]*thund
 		),
 		retros AS (
 			SELECT s.id FROM thunderdome.retro s
-
 			WHERE s.id IN (SELECT id FROM user_retros UNION SELECT id FROM team_retros)
-
 				AND NOT `+db.SessionDisabled("retro", "s", "$1")+`
 		)
 		SELECT r.id, r.name, r.owner_id, COALESCE(r.team_id::TEXT, ''), r.phase, COALESCE((r.phase_time_limits->>'brainstorm')::int, 0), r.phase_auto_advance, r.template_id,

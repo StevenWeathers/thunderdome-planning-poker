@@ -51,8 +51,11 @@ func JoinHandler[R any](h *Hub, roomIDVar string, identity Identity, game Game[R
 		}
 
 		// those disabled where the room belongs aren't asked for its join code, nor let in if they had joined before
+		// viewers carry on, to watch
 		if err := h.ConfirmParticipant(ctx, roomID, user.ID); errors.Is(err, thunderdome.ErrMemberDisabled) {
 			return &AuthError{Code: 4004, Message: game.NotFound}
+		} else if err != nil && !errors.Is(err, thunderdome.ErrViewerReadOnly) {
+			return &AuthError{Code: 4005, Message: "internal error"}
 		}
 
 		userErr := game.ActiveStatus(roomID, user.ID)

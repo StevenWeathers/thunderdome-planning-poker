@@ -276,3 +276,36 @@ func TestStoryboardPokerSend(t *testing.T) {
 func (s *storyboardPokerGameStub) GetStories(string, string) []*thunderdome.Story {
 	return []*thunderdome.Story{}
 }
+
+// disabledGameStub is a user disabled where the game belongs, and not where the storyboard does
+type disabledGameStub struct{ TeamDataSvc }
+
+func (disabledGameStub) ViewerSessionScope(_ context.Context, sessionType thunderdome.SessionType, _ string,
+	_ string) (*thunderdome.SessionScope, error) {
+	if sessionType == thunderdome.SessionTypePoker {
+		return &thunderdome.SessionScope{Disabled: true}, nil
+	}
+
+	return nil, nil
+}
+
+func TestStoryboardPokerSendToDisabledGame(t *testing.T) {
+	board := &storyboardPokerBoardStub{facilitator: true}
+	handler := New(Service{
+		Config:            &Config{FeatureStoryboard: true, FeaturePoker: true},
+		Logger:            otelzap.New(zap.NewNop()),
+		Cookie:            routeCookieStub{},
+		AuthDataSvc:       routeAuthStub{},
+		AlertDataSvc:      routeAlertStub{},
+		PokerDataSvc:      &storyboardPokerGameStub{facilitators: []string{ownerUserID}},
+		RetroDataSvc:      routeRetroStub{},
+		StoryboardDataSvc: board,
+		ProjectDataSvc:    &storyboardPokerProjectStub{},
+		TeamDataSvc:       disabledGameStub{},
+	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+
+	rec := sendToPoker(handler, `{"storyIds":["`+pokerStoryID+`"],"gameId":"`+pokerGameID+`"}`)
+
+	assert.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
+	assert.Empty(t, board.addedTo)
+}

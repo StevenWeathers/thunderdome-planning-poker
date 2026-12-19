@@ -85,6 +85,10 @@ func (s *Service) handleStoryboardPokerSend(pokerSvc *poker.Service, sb *storybo
 				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrStoryboardPokerGameInvalid.Error()))
 				return
 			}
+			// being listed as a facilitator isn't enough for someone who may only watch the game
+			if !s.confirmParticipantRequest(w, r, thunderdome.SessionTypePoker, gameID) {
+				return
+			}
 			b.Name = game.Name
 		} else {
 			game, ok := s.createStoryboardPokerGame(w, r, storyboardID, sessionUserID, b.Name)

@@ -454,9 +454,7 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 		),
 		games AS (
 			SELECT s.id FROM thunderdome.poker s
-
 			WHERE s.id IN (SELECT id FROM user_games UNION SELECT id FROM team_games)
-
 				AND NOT `+db.SessionDisabled("poker", "s", "$1")+`
 		)
 		SELECT COUNT(*) FROM games;
@@ -482,9 +480,7 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 		),
 		games AS (
 			SELECT s.id FROM thunderdome.poker s
-
 			WHERE s.id IN (SELECT id FROM user_games UNION SELECT id FROM team_games)
-
 				AND NOT `+db.SessionDisabled("poker", "s", "$1")+`
 		),
 		stories AS (
