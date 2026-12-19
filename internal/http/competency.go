@@ -10,6 +10,13 @@ type competencyRequestBody struct {
 	Name        string   `json:"name" validate:"required"`
 	Description string   `json:"description"`
 	Levels      []string `json:"levels" validate:"required,min=1,max=10"`
+	// Skills are left as they are when left out
+	Skills *[]competencySkillRequest `json:"skills" validate:"omitempty,max=10,dive"`
+}
+
+type competencySkillRequest struct {
+	SkillID string `json:"skillId" validate:"required,uuid"`
+	Level   string `json:"level" validate:"omitempty,oneof=beginner intermediate advanced expert"`
 }
 
 type competencyExpectationRequest struct {
@@ -133,6 +140,13 @@ func (s *Service) handleSaveCompetency() http.HandlerFunc {
 			return
 		}
 		input := thunderdome.CompetencyInput{Name: body.Name, Description: body.Description, Levels: body.Levels}
+		if body.Skills != nil {
+			skills := make([]thunderdome.CompetencySkillInput, 0, len(*body.Skills))
+			for _, skill := range *body.Skills {
+				skills = append(skills, thunderdome.CompetencySkillInput{SkillID: skill.SkillID, Level: skill.Level})
+			}
+			input.Skills = &skills
+		}
 		if err := input.Normalize(); err != nil {
 			s.workItemFailure(w, r, "validate competency", err)
 			return

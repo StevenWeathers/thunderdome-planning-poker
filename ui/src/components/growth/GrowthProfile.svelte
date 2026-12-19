@@ -6,6 +6,8 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import { formatDay } from '../reviewCycle/reviewCycles';
+  import RelatedSkills from '../competency/RelatedSkills.svelte';
+  import { appRoutes } from '../../config';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -25,6 +27,7 @@
   let roleId = $state('');
   let title = $state('');
   let competencyId = $state('');
+  let skillId = $state('');
   let dueDate = $state('');
   let note = $state('');
   let removing = $state.raw<GrowthAction | null>(null);
@@ -53,6 +56,8 @@
 
   function show(found: GrowthProfile) {
     profile = found;
+    // one chosen for the next action may have been retired meanwhile
+    if (!found.skills?.some(skill => skill.id === skillId)) skillId = '';
     // their own role to begin with
     if (!chosen) {
       chosen = true;
@@ -91,8 +96,9 @@
     event.preventDefault();
     if (adding) return;
     adding = true;
-    send(`${path}/actions`, 'POST', { ...forThem(), title, note, competencyId, dueDate }).then(saved => {
-      if (saved) title = note = competencyId = dueDate = '';
+    const skill = skillId ? { skillId } : {};
+    send(`${path}/actions`, 'POST', { ...forThem(), title, note, competencyId, ...skill, dueDate }).then(saved => {
+      if (saved) title = note = competencyId = skillId = dueDate = '';
       adding = false;
     });
   }
@@ -153,6 +159,22 @@
           <div class:line-through={!!action.doneDate}>{action.title}</div>
           <div class={muted}>{about(action)}</div>
           {#if action.note}<p class="{muted} whitespace-pre-line">{action.note}</p>{/if}
+          {#if action.skillId}
+            <div class={muted} data-testid="growth-action-skill">
+              <span class="font-semibold"><bdi>{action.skillName}</bdi></span> ·
+              {#if action.mentors?.length}
+                {$LL.growthMentors()}
+                {#each action.mentors as mentor, i (mentor.id)}
+                  {i > 0 ? ', ' : ''}<a
+                    class="text-blue-600 hover:underline dark:text-sky-400"
+                    href="{appRoutes.organization}/{organizationId}/people/{mentor.id}"><bdi>{mentor.name}</bdi></a
+                  >
+                {/each}
+              {:else}
+                {$LL.growthNoMentors()}
+              {/if}
+            </div>
+          {/if}
         </div>
         {#if action.canDelete}
           <button
@@ -226,6 +248,7 @@
                 {/each}
               </ol>
             </details>
+            <RelatedSkills skills={competency.skills ?? []} />
           </li>
         {/each}
       </ul>
@@ -257,6 +280,17 @@
                 <option value="">{$LL.growthNoCompetency()}</option>
                 {#each profile.competencies as competency (competency.id)}
                   <option value={competency.id}>{competency.name}</option>
+                {/each}
+              </SelectInput>
+            </div>
+          {/if}
+          {#if profile.skills?.length}
+            <div>
+              <label class={labelClass} for="growthSkill">{$LL.growthSkill()}</label>
+              <SelectInput bind:value={skillId} id="growthSkill">
+                <option value="">{$LL.growthNoSkill()}</option>
+                {#each profile.skills as skill (skill.id)}
+                  <option value={skill.id}>{skill.name}</option>
                 {/each}
               </SelectInput>
             </div>

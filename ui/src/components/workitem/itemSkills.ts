@@ -1,3 +1,4 @@
+import { skillLevelName } from '../global/skillLevels';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { ItemSkill, ItemSkillHolder } from '../../types/workitem';
 
@@ -10,20 +11,13 @@ export function heldSkills(
   holders: ItemSkillHolder[],
   LL: TranslationFunctions,
 ): { id: string; name: string; level: string }[] {
-  const levels: Record<string, () => string> = {
-    beginner: LL.skillLevelBeginner,
-    intermediate: LL.skillLevelIntermediate,
-    advanced: LL.skillLevelAdvanced,
-    expert: LL.skillLevelExpert,
-  };
-
   return skills.flatMap(skill => {
     const holder = holders.find(entry => entry.userId === userId && entry.skillId === skill.id);
     if (!holder) {
       return [];
     }
-    const level = holder.learning ? LL.memberSkillWantsToLearn() : levels[holder.level]?.();
+    const level = holder.learning ? LL.memberSkillWantsToLearn() : skillLevelName(holder.level, LL);
 
-    return [{ id: skill.id, name: skill.name, level: level ?? '' }];
+    return [{ id: skill.id, name: skill.name, level }];
   });
 }

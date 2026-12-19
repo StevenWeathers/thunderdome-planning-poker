@@ -20,6 +20,7 @@ type growthActionRequestBody struct {
 	Title        string `json:"title" validate:"required"`
 	Note         string `json:"note"`
 	CompetencyID string `json:"competencyId"`
+	SkillID      string `json:"skillId"`
 	DueDate      string `json:"dueDate"`
 }
 
@@ -202,7 +203,8 @@ func (s *Service) handleAddGrowthAction() http.HandlerFunc {
 		s.growthChange(w, r, "add growth action", &body, func() string { return body.UserID },
 			func(ctx context.Context, actorID string, orgID string, userID string) error {
 				input := thunderdome.GrowthActionInput{Title: body.Title, Note: body.Note,
-					CompetencyID: body.CompetencyID, DueDate: body.DueDate}
+					CompetencyID: body.CompetencyID, SkillID: body.SkillID,
+					DueDate: body.DueDate}
 				if err := input.Normalize(); err != nil {
 					return err
 				}

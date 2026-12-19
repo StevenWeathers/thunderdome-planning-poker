@@ -271,6 +271,24 @@ func (d *Service) OrganizationSkillMerge(ctx context.Context, organizationID str
 			return fmt.Errorf("organization skill merge items query error: %w", err)
 		}
 
+		// competencies and growth plans follow too, a competency with both expecting the higher level
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.competency_skill AS kept (competency_id, skill_id, level)
+			SELECT k.competency_id, $3::uuid, k.level FROM thunderdome.competency_skill k
+			JOIN thunderdome.organization_skill s ON s.id = k.skill_id AND s.organization_id = $1
+			WHERE k.skill_id = $2
+			ON CONFLICT (competency_id, skill_id) DO UPDATE SET level = GREATEST(kept.level, EXCLUDED.level);`,
+			organizationID, skillID, intoID,
+		); err != nil {
+			return fmt.Errorf("organization skill merge competencies query error: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.growth_action SET skill_id = $3 WHERE organization_id = $1 AND skill_id = $2;`,
+			organizationID, skillID, intoID,
+		); err != nil {
+			return fmt.Errorf("organization skill merge growth query error: %w", err)
+		}
+
 		// records related to the one going away relate to the one taking its place
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.organization_member_credential_skill (member_credential_id, skill_id)

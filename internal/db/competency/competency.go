@@ -60,6 +60,7 @@ func (s *Service) Library(ctx context.Context, userID string, orgID string) (*th
 	library := &thunderdome.CompetencyLibrary{
 		Competencies: make([]*thunderdome.Competency, 0),
 		Roles:        make([]*thunderdome.CompetencyRole, 0),
+		Skills:       make([]*thunderdome.SkillChoice, 0),
 	}
 
 	err := s.DB.QueryRowContext(ctx, `SELECT m.role = 'ADMIN' FROM thunderdome.active_organization_user m
@@ -76,6 +77,11 @@ func (s *Service) Library(ctx context.Context, userID string, orgID string) (*th
 	}
 	if library.Roles, err = Roles(ctx, s.DB, userID, orgID); err != nil {
 		return nil, err
+	}
+	if library.CanManage {
+		if library.Skills, err = db.SkillChoices(ctx, s.DB, orgID); err != nil {
+			return nil, err
+		}
 	}
 	for _, r := range library.Roles {
 		r.CanManage = r.CanManage || library.CanManage
@@ -106,6 +112,10 @@ func List(ctx context.Context, q *sql.DB, orgID string) ([]*thunderdome.Competen
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list competencies error: %w", err)
+	}
+	_ = rows.Close()
+	if err := addSkills(ctx, q, orgID, found); err != nil {
+		return nil, err
 	}
 
 	return found, nil
@@ -195,10 +205,14 @@ func (s *Service) Save(ctx context.Context, actorID string, orgID string, compet
 			if count >= thunderdome.CompetencyMaxPerOrganization {
 				return thunderdome.ErrCompetencyLimit
 			}
-			_, err := tx.ExecContext(ctx, `INSERT INTO thunderdome.competency (organization_id, name, description, levels)
-				VALUES ($1, $2, $3, $4)`, orgID, input.Name, input.Description, string(levels))
+			var id string
+			if err := tx.QueryRowContext(ctx, `INSERT INTO thunderdome.competency (organization_id, name, description, levels)
+				VALUES ($1, $2, $3, $4) RETURNING id`, orgID, input.Name, input.Description, string(levels),
+			).Scan(&id); err != nil {
+				return writeError("create competency", err)
+			}
 
-			return writeError("create competency", err)
+			return setSkills(ctx, tx, orgID, id, input.Skills)
 		}
 
 		var inUse bool
@@ -217,8 +231,11 @@ func (s *Service) Save(ctx context.Context, actorID string, orgID string, compet
 		if err != nil {
 			return writeError("update competency", err)
 		}
+		if err := affected(result); err != nil {
+			return err
+		}
 
-		return affected(result)
+		return setSkills(ctx, tx, orgID, competencyID, input.Skills)
 	})
 }
 

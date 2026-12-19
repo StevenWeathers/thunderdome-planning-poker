@@ -1721,6 +1721,14 @@ weeks or monthly, or happens once.
   Organization admins can still manage them unless the organization turned them off. Role expectations are
   hidden while the organization has roles and reporting lines switched off.
 
+- **Related skills:** a competency can list up to 10 skills from the [Skill Catalog](#skill-catalog), each with an
+  expected level or none. It informs only, and changes no rating or profile. Pending and retired skills can't be added,
+  and those already listed stay. Merging catalog skills carries over, keeping the higher level. Hidden while profiles
+  are off. Through the API, send `skills` as a list of `skillId` and `level` when saving a competency; leaving it out
+  keeps them.
+
+  ![A competency with its related skills](img/competency-skills.png)
+
 ![Competencies](img/competencies.png)
 
 ![Competencies for an admin](img/competencies-admin.png)
@@ -1735,6 +1743,12 @@ growth plan.
 - **Compare:** pick any role to see the level it expects next to both ratings. Yours is picked to begin with.
 - **Growth plan:** actions with an optional competency, due date and note. You and those who can rate you can add and
   tick them off; finished ones stay listed under **Completed**.
+- **Skills:** an action can point at a catalog skill, and then shows who offers to mentor it: members who marked
+  that on their [profile](#skills-on-profiles) and share their skills. Merging catalog skills carries over. Hidden while
+  profiles are off. Through the API, send `skillId` when adding an action.
+
+  ![A growth action showing who offers to mentor its skill](img/growth-skill.png)
+
 - **Who sees it:** you, and anyone linked to you whose role allows reviews. Others you report to see your growth plan
   but not your ratings. Admins see nothing. A new lead sees your plan, past and present; a former one loses access.
 - **Reviews:** a [review template](#review-templates) can ask about a competency. Those ratings stay with the review.

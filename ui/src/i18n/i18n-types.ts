@@ -8231,6 +8231,35 @@ type RootTranslation = {
 	 */
 	skillGapsError: string
 	/**
+	 * R​e​l​a​t​e​d​ ​s​k​i​l​l​s
+	 */
+	competencySkills: string
+	/**
+	 * E​x​p​e​c​t​e​d​ ​l​e​v​e​l​ ​o​f​ ​{​s​k​i​l​l​}
+	 * @param {string} skill
+	 */
+	competencySkillLevel: RequiredParams<'skill'>
+	/**
+	 * A​n​y​ ​l​e​v​e​l
+	 */
+	competencySkillAnyLevel: string
+	/**
+	 * S​k​i​l​l
+	 */
+	growthSkill: string
+	/**
+	 * N​o​ ​s​k​i​l​l
+	 */
+	growthNoSkill: string
+	/**
+	 * O​f​f​e​r​i​n​g​ ​t​o​ ​m​e​n​t​o​r​:
+	 */
+	growthMentors: string
+	/**
+	 * N​o​b​o​d​y​ ​o​f​f​e​r​s​ ​t​o​ ​m​e​n​t​o​r​ ​i​t​ ​y​e​t​.
+	 */
+	growthNoMentors: string
+	/**
 	 * S​e​a​r​c​h​ ​k​e​y​,​ ​t​i​t​l​e​,​ ​r​e​f​e​r​e​n​c​e​ ​o​r​ ​t​e​x​t
 	 */
 	workItemSearch: string
@@ -34181,6 +34210,34 @@ export type TranslationFunctions = {
 	 * Couldn't load the skill gaps.
 	 */
 	skillGapsError: () => LocalizedString
+	/**
+	 * Related skills
+	 */
+	competencySkills: () => LocalizedString
+	/**
+	 * Expected level of {skill}
+	 */
+	competencySkillLevel: (arg: { skill: string }) => LocalizedString
+	/**
+	 * Any level
+	 */
+	competencySkillAnyLevel: () => LocalizedString
+	/**
+	 * Skill
+	 */
+	growthSkill: () => LocalizedString
+	/**
+	 * No skill
+	 */
+	growthNoSkill: () => LocalizedString
+	/**
+	 * Offering to mentor:
+	 */
+	growthMentors: () => LocalizedString
+	/**
+	 * Nobody offers to mentor it yet.
+	 */
+	growthNoMentors: () => LocalizedString
 	/**
 	 * Search key, title, reference or text
 	 */

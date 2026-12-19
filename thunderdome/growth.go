@@ -61,6 +61,11 @@ type GrowthAction struct {
 	Note           string `json:"note"`
 	CompetencyID   string `json:"competencyId"`
 	CompetencyName string `json:"competencyName"`
+	// SkillID is the catalog skill the action points at, empty without one or while profiles are off
+	SkillID   string `json:"skillId"`
+	SkillName string `json:"skillName"`
+	// Mentors offer to mentor that skill
+	Mentors []*SkillMentor `json:"mentors"`
 	// DueDate is YYYY-MM-DD, empty without one
 	DueDate string `json:"dueDate"`
 	// DoneDate is YYYY-MM-DD, empty while open
@@ -79,6 +84,8 @@ type GrowthProfile struct {
 	Competencies []*GrowthCompetency `json:"competencies"`
 	Roles        []*CompetencyRole   `json:"roles"`
 	Actions      []*GrowthAction     `json:"actions"`
+	// Skills are those an action can point at, for those who can add one
+	Skills []*SkillChoice `json:"skills"`
 }
 
 // GrowthActionInput is an action to add to a plan
@@ -86,6 +93,7 @@ type GrowthActionInput struct {
 	Title        string
 	Note         string
 	CompetencyID string
+	SkillID      string
 	DueDate      string
 }
 
@@ -100,6 +108,9 @@ func (a *GrowthActionInput) Normalize() error {
 		return ErrGrowthInvalid
 	}
 	if a.CompetencyID != "" && uuid.Validate(a.CompetencyID) != nil {
+		return ErrGrowthInvalid
+	}
+	if a.SkillID != "" && uuid.Validate(a.SkillID) != nil {
 		return ErrGrowthInvalid
 	}
 	if a.DueDate != "" {

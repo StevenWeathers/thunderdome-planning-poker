@@ -35,6 +35,8 @@ type Competency struct {
 	Name        string   `json:"name"`
 	Description string   `json:"description"`
 	Levels      []string `json:"levels"`
+	// Skills are related catalog skills, informing only. None while the organization has profiles off.
+	Skills []*CompetencySkill `json:"skills"`
 }
 
 // CompetencyExpectation is the level of a competency a role expects, counted from 1
@@ -61,6 +63,8 @@ type CompetencyLibrary struct {
 	CanManage    bool              `json:"canManage"`
 	Competencies []*Competency     `json:"competencies"`
 	Roles        []*CompetencyRole `json:"roles"`
+	// Skills are those that can be related to a competency, for those who define them
+	Skills []*SkillChoice `json:"skills"`
 }
 
 // CompetencyInput is a competency to add or change
@@ -68,6 +72,8 @@ type CompetencyInput struct {
 	Name        string
 	Description string
 	Levels      []string
+	// Skills are left as they are when nil
+	Skills *[]CompetencySkillInput
 }
 
 // Normalize trims the input and checks its lengths
@@ -80,6 +86,9 @@ func (c *CompetencyInput) Normalize() error {
 		utf8.RuneCountInString(c.Description) > CompetencyTextMaxLength ||
 		len(c.Levels) == 0 || len(c.Levels) > CompetencyMaxLevels {
 		return ErrCompetencyInvalid
+	}
+	if err := normalizeCompetencySkills(c.Skills); err != nil {
+		return err
 	}
 	for i := range c.Levels {
 		c.Levels[i] = clean(c.Levels[i])
