@@ -378,6 +378,44 @@ func itemLookupsAvailable(ctx context.Context, tx *sql.Tx, projectID string) err
 	return nil
 }
 
+// projectOrganization is the organization a project belongs to, itself or through its department or team, empty when
+// none or when there is no such project
+func projectOrganization(ctx context.Context, tx *sql.Tx, projectID string) (string, error) {
+	var organizationID string
+	err := tx.QueryRowContext(ctx,
+		`SELECT COALESCE(COALESCE(p.organization_id, d.organization_id, t.organization_id, td.organization_id)::text, '')
+		FROM thunderdome.project p
+		LEFT JOIN thunderdome.organization_department d ON d.id = p.department_id
+		LEFT JOIN thunderdome.team t ON t.id = p.team_id
+		LEFT JOIN thunderdome.organization_department td ON td.id = t.department_id
+		WHERE p.id = $1`,
+		projectID,
+	).Scan(&organizationID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("get project organization error: %w", err)
+	}
+
+	return organizationID, nil
+}
+
+// dropItemSkills forgets the skills of a project's work items, and their history, which are its old organization's
+func dropItemSkills(ctx context.Context, tx *sql.Tx, projectID string) error {
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_item_skill k USING thunderdome.project_item i
+		WHERE i.id = k.item_id AND i.project_id = $1`, projectID,
+	); err != nil {
+		return fmt.Errorf("drop project item skills error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_item_history h USING thunderdome.project_item i
+		WHERE i.id = h.item_id AND i.project_id = $1 AND h.field = 'skills'`, projectID,
+	); err != nil {
+		return fmt.Errorf("drop project item skill history error: %w", err)
+	}
+
+	return nil
+}
+
 // UpdateProject updates a project, including what it belongs to. The key can't be changed, it may be left empty.
 func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Project) error {
 	tx, err := s.DB.BeginTx(ctx, nil)
@@ -386,6 +424,10 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	organizationBefore, err := projectOrganization(ctx, tx, project.ID)
+	if err != nil {
+		return err
+	}
 	err = scanProject(tx.QueryRowContext(ctx,
 		`UPDATE thunderdome.project
 		SET name = $3, description = $4, organization_id = NULLIF($5, '')::uuid,
@@ -409,6 +451,15 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 	}
 	if err := itemLookupsAvailable(ctx, tx, project.ID); err != nil {
 		return err
+	}
+	organizationAfter, err := projectOrganization(ctx, tx, project.ID)
+	if err != nil {
+		return err
+	}
+	if organizationAfter != organizationBefore {
+		if err := dropItemSkills(ctx, tx, project.ID); err != nil {
+			return err
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit update project error: %w", err)

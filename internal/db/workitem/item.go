@@ -985,10 +985,8 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
 		return "", err
 	}
-	if input.SkillIDs != nil {
-		if err := setItemSkills(ctx, tx, projectID, itemID, *input.SkillIDs); err != nil {
-			return "", err
-		}
+	if err := setItemSkills(ctx, tx, projectID, itemID, input.SkillIDs); err != nil {
+		return "", err
 	}
 
 	// part of creating the item, so not a change for its history
@@ -1222,10 +1220,8 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
 		return err
 	}
-	if input.SkillIDs != nil {
-		if err := setItemSkills(ctx, tx, projectID, itemID, *input.SkillIDs); err != nil {
-			return err
-		}
+	if err := setItemSkills(ctx, tx, projectID, itemID, input.SkillIDs); err != nil {
+		return err
 	}
 	if err := refreshApprovalAfterSave(ctx, tx, projectID, itemID, content); err != nil {
 		return err

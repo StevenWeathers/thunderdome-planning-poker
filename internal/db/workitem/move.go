@@ -470,6 +470,14 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			}
 		}
 
+		from, err := projectChain(ctx, tx, projectID)
+		if err != nil {
+			return err
+		}
+		if from.organizationID != c.organizationID {
+			return forgetSkillHistory(ctx, tx, ids)
+		}
+
 		return nil
 	})
 	if err != nil {

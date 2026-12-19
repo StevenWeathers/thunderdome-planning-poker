@@ -287,9 +287,17 @@ func (s *Service) ListItemHistory(ctx context.Context, projectID string, itemID 
 		return nil, 0, err
 	}
 
+	// history names skills only where they are shown
+	organizationID, err := skillOrganization(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, 0, err
+	}
+	skills := organizationID != ""
+
 	var count int
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM thunderdome.project_item_history WHERE item_id = $1`, itemID,
+		`SELECT COUNT(*) FROM thunderdome.project_item_history WHERE item_id = $1 AND ($2 OR field <> 'skills')`,
+		itemID, skills,
 	).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("count item history error: %w", err)
 	}
@@ -299,8 +307,8 @@ func (s *Service) ListItemHistory(ctx context.Context, projectID string, itemID 
 			COALESCE(u.email, ''), COALESCE(u.avatar, ''), COALESCE(u.picture, ''), COALESCE(h.source, '')
 		FROM thunderdome.project_item_history h
 		LEFT JOIN thunderdome.users u ON u.id = h.user_id
-		WHERE h.item_id = $1 ORDER BY h.id DESC LIMIT $2 OFFSET $3`,
-		itemID, limit, offset,
+		WHERE h.item_id = $1 AND ($4 OR h.field <> 'skills') ORDER BY h.id DESC LIMIT $2 OFFSET $3`,
+		itemID, limit, offset, skills,
 	)
 	if err != nil {
 		return nil, 0, fmt.Errorf("list item history error: %w", err)

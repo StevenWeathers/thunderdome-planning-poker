@@ -29,11 +29,12 @@
     }
   }
 
-  let select = $state<HTMLSelectElement>();
+  let root = $state<HTMLElement>();
 
   function remove(skillId: string) {
-    // the button goes with the skill, so the focus is put somewhere that stays
-    select?.focus();
+    // the button goes with the skill, so the focus is put somewhere that stays, the list to add from can't be when
+    // it is full or empty
+    root?.focus();
     onChange(skills.filter(skill => skill.id !== skillId).map(skill => skill.id));
   }
 </script>
@@ -42,7 +43,7 @@
   <option class={optionClass} value={choice.id}>{choice.name}</option>
 {/snippet}
 
-<div data-testid="item-skills">
+<div bind:this={root} tabindex="-1" data-testid="item-skills">
   {#if skills.length}
     <ul class="flex flex-wrap gap-1 px-2 py-1">
       {#each skills as skill (skill.id)}
@@ -71,7 +72,7 @@
   {/if}
   {#if !readOnly}
     {#if skills.length < ITEM_MAX_SKILLS}
-      <select bind:this={select} {id} class={control} value="" onchange={add} disabled={!offered.length}>
+      <select {id} class={control} value="" onchange={add} disabled={!offered.length}>
         <option class={optionClass} value="">{$LL.workItemSkillAdd()}</option>
         {#each categories as category (category)}
           {#if category}

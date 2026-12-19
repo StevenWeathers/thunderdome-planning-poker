@@ -57,7 +57,7 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 	}
 	// the skills, entries and criteria come along, none of the last two done or met
 	if err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		if err := copyItemSkills(ctx, tx, source.ID, clone.ID); err != nil {
+		if err := copyItemSkills(ctx, tx, projectID, source.ID, clone.ID); err != nil {
 			return err
 		}
 		if source.ChecklistTotal > 0 {

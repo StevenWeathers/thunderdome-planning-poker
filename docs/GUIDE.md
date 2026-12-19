@@ -3035,8 +3035,9 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   list then shows, under each name, which of them the person has and at what level, or wants to learn. It never stops an
   assignment. Only skills the person shares on their [profile](#skills-on-profiles) are shown, and only to members of the
   organization; people from outside it can still be assigned. Skills waiting for approval and retired skills can't be
-  added, and those an item already has stay. Merging catalog skills carries over to items, and moving an item to another
-  organization drops them. Through the API, send `skillIds` when creating or changing an item, list the choices with
+  added, and those an item already has stay. Merging catalog skills carries over to items, and moving an item or
+  project to another organization drops them, along with their history. History does not show skills while profiles are
+  off. Through the API, send `skillIds` when creating or changing an item, list the choices with
   `GET /api/projects/{projectId}/item-skills` and who has them with
   `GET /api/projects/{projectId}/items/{itemId}/skill-holders`.
 

@@ -80,7 +80,8 @@
   $effect(() => {
     const needed = neededSkills;
     holders = [];
-    if (!needed || untrack(() => readOnly)) {
+    // an item can become editable while it is shown, as when restored
+    if (!needed || readOnly) {
       return;
     }
     let current = true;
@@ -178,6 +179,20 @@
     }
   }
 
+  $effect(() => {
+    if (readOnly) {
+      return;
+    }
+    untrack(() =>
+      xfetch(`${projectPrefix}/item-skills`)
+        .then(res => res.json())
+        .then(result => (skillCatalog = result.data))
+        .catch(() => {
+          notifications.danger($LL.workItemSkillsError());
+        }),
+    );
+  });
+
   onMount(() => {
     if (untrack(() => readOnly)) {
       return;
@@ -187,12 +202,6 @@
       .then(result => (labelSuggestions = result.data))
       .catch(() => {
         // typing a label works without suggestions
-      });
-    xfetch(`${projectPrefix}/item-skills`)
-      .then(res => res.json())
-      .then(result => (skillCatalog = result.data))
-      .catch(() => {
-        notifications.danger($LL.workItemSkillsError());
       });
   });
 

@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
@@ -216,6 +217,69 @@ func TestWorkItemSkills(t *testing.T) {
 		var stored int
 		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.project_item_skill WHERE item_id = $1`,
 			made.ID).Scan(&stored))
+		assert.Zero(t, stored)
+	})
+
+	skillHistory := func(projectID, itemID string) int {
+		entries, count, err := items.ListItemHistory(ctx, projectID, itemID, 100, 0)
+		require.NoError(t, err)
+		assert.Len(t, entries, count)
+		found := 0
+		for _, entry := range entries {
+			if entry.Field == thunderdome.ItemHistorySkills {
+				found++
+			}
+		}
+		return found
+	}
+
+	t.Run("with profiles off, history and clones say nothing about skills", func(t *testing.T) {
+		made, err := create(f.teamProject)
+		require.NoError(t, err)
+		_, err = patch(f.teamProject, made.ID, golang)
+		require.NoError(t, err)
+		assert.Equal(t, 1, skillHistory(f.teamProject, made.ID))
+
+		exec(`UPDATE thunderdome.organization SET profiles_enabled = FALSE WHERE id = $1`, f.org)
+		defer exec(`UPDATE thunderdome.organization SET profiles_enabled = TRUE WHERE id = $1`, f.org)
+		assert.Zero(t, skillHistory(f.teamProject, made.ID))
+		clone, err := items.CloneItem(ctx, f.teamProject, made.ID, actor, "")
+		require.NoError(t, err)
+		var stored int
+		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.project_item_skill WHERE item_id = $1`,
+			clone.ID).Scan(&stored))
+		assert.Zero(t, stored)
+	})
+
+	t.Run("an item or project that changes organization forgets its skills", func(t *testing.T) {
+		otherProject := insert(`INSERT INTO thunderdome.project (project_key, name, organization_id)
+			VALUES ('OTH', 'other', $1) RETURNING id`, otherOrg)
+
+		made, err := create(f.teamProject)
+		require.NoError(t, err)
+		_, err = patch(f.teamProject, made.ID, golang)
+		require.NoError(t, err)
+		_, err = items.MoveItemToProject(ctx, f.teamProject, made.ID, actor, otherProject,
+			thunderdome.ItemMoveMapping{}, false)
+		require.NoError(t, err)
+		assert.Zero(t, skillHistory(otherProject, made.ID), "another organization never reads the names")
+
+		reassigned := insert(`INSERT INTO thunderdome.project (project_key, name, organization_id)
+			VALUES ('RE', 'reassigned', $1) RETURNING id`, f.org)
+		kept, err := create(reassigned, golang)
+		require.NoError(t, err)
+		_, err = patch(reassigned, kept.ID)
+		require.NoError(t, err)
+		_, err = patch(reassigned, kept.ID, golang)
+		require.NoError(t, err)
+
+		projects := &project.Service{DB: d.DB, Logger: d.Logger}
+		require.NoError(t, projects.UpdateProject(ctx,
+			&thunderdome.Project{ID: reassigned, Name: "reassigned", OrganizationID: &otherOrg}))
+		assert.Zero(t, skillHistory(reassigned, kept.ID))
+		var stored int
+		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.project_item_skill WHERE item_id = $1`,
+			kept.ID).Scan(&stored))
 		assert.Zero(t, stored)
 	})
 

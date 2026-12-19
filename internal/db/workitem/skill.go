@@ -10,6 +10,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
+// offeredSkill is whether the skill `s` can be newly given to an item
+const offeredSkill = `s.status = 'active' AND NOT s.unlisted`
+
 // skillOrganization is the organization whose skills the project's items can need, empty when it has none or the
 // organization has profiles off
 func skillOrganization(ctx context.Context, q querier, projectID string) (string, error) {
@@ -90,7 +93,7 @@ func (s *Service) GetProjectItemSkillCatalog(ctx context.Context, projectID stri
 	}
 	catalog.Enabled = true
 	catalog.Skills, err = itemSkills(ctx, s.DB,
-		`thunderdome.organization_skill s WHERE s.organization_id = $1 AND s.status = 'active' AND NOT s.unlisted`,
+		`thunderdome.organization_skill s WHERE s.organization_id = $1 AND `+offeredSkill,
 		organizationID,
 	)
 
@@ -99,7 +102,11 @@ func (s *Service) GetProjectItemSkillCatalog(ctx context.Context, projectID stri
 
 // setItemSkills replaces the skills an item needs. Those it has may stay whatever became of them, new ones have to be
 // listed and in use. While skills are hidden for the project, what is stored is left alone.
-func setItemSkills(ctx context.Context, tx *sql.Tx, projectID string, itemID string, skillIDs []string) error {
+func setItemSkills(ctx context.Context, tx *sql.Tx, projectID string, itemID string, asked *[]string) error {
+	if asked == nil {
+		return nil
+	}
+	skillIDs := *asked
 	organizationID, err := skillOrganization(ctx, tx, projectID)
 	if err != nil {
 		return err
@@ -119,7 +126,7 @@ func setItemSkills(ctx context.Context, tx *sql.Tx, projectID string, itemID str
 		`SELECT COUNT(*) FROM unnest($3::text[]::uuid[]) AS asked(id)
 		WHERE NOT EXISTS (SELECT 1 FROM thunderdome.project_item_skill k WHERE k.item_id = $2 AND k.skill_id = asked.id)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_skill s
-				WHERE s.id = asked.id AND s.organization_id = $1 AND s.status = 'active' AND NOT s.unlisted)`,
+				WHERE s.id = asked.id AND s.organization_id = $1 AND `+offeredSkill+`)`,
 		organizationID, itemID, skillIDs,
 	).Scan(&refused); err != nil {
 		return fmt.Errorf("check item skills error: %w", err)
@@ -162,14 +169,30 @@ func dropForeignSkills(ctx context.Context, tx *sql.Tx, organizationID string, i
 	return nil
 }
 
-// copyItemSkills gives an item the skills of another that are still in use
-func copyItemSkills(ctx context.Context, tx *sql.Tx, sourceID string, itemID string) error {
+// forgetSkillHistory removes the skills from the items' history, which would name another organization's catalog
+func forgetSkillHistory(ctx context.Context, tx *sql.Tx, itemIDs []string) error {
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_item_history WHERE field = 'skills' AND item_id = ANY($1::text[]::uuid[])`,
+		itemIDs,
+	); err != nil {
+		return fmt.Errorf("forget item skill history error: %w", err)
+	}
+
+	return nil
+}
+
+// copyItemSkills gives an item the skills of another of the project that can still be added
+func copyItemSkills(ctx context.Context, tx *sql.Tx, projectID string, sourceID string, itemID string) error {
+	organizationID, err := skillOrganization(ctx, tx, projectID)
+	if err != nil || organizationID == "" {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.project_item_skill (item_id, skill_id)
 		SELECT $2, k.skill_id FROM thunderdome.project_item_skill k
-		JOIN thunderdome.organization_skill s ON s.id = k.skill_id AND s.status = 'active' AND NOT s.unlisted
+		JOIN thunderdome.organization_skill s ON s.id = k.skill_id AND s.organization_id = $3 AND `+offeredSkill+`
 		WHERE k.item_id = $1`,
-		sourceID, itemID,
+		sourceID, itemID, organizationID,
 	); err != nil {
 		return fmt.Errorf("copy item skills error: %w", err)
 	}
