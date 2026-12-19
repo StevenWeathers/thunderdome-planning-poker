@@ -121,6 +121,9 @@ var CheckinNotificationTypes = []string{
 	NotificationTypeCheckinMentioned, NotificationTypeCheckinReply, NotificationTypeCheckinParkingAssigned,
 }
 
+// ReviewReminderNotificationTypes are the reminders of reviews to write, whose reference ID names the cycle
+var ReviewReminderNotificationTypes = []string{NotificationTypeReviewDue, NotificationTypeReviewOverdue}
+
 // AgreementNotificationTypes are the notifications about a team's working agreement, whose reference ID names the team
 var AgreementNotificationTypes = []string{NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue}
 
@@ -153,7 +156,8 @@ const (
 func ItemEmailGroup(notificationType string) string {
 	switch notificationType {
 	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested,
-		NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue:
+		NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
+		NotificationTypeReviewOverdue:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
@@ -223,6 +227,8 @@ type QueuedItemEmail struct {
 	// CredentialName, CredentialExpiry and OrganizationName are of a certification about to expire, on the profile of
 	// ProfileUserID in the organization OwnerOrgID names
 	CredentialName, CredentialExpiry, OrganizationName, ProfileUserID string
+	// ReviewCycleName is of a reminder of reviews to write
+	ReviewCycleName string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

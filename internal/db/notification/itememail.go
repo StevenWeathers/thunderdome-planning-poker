@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -100,7 +101,7 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', ''),
 			COALESCE(wp.id::text, wq.id::text, ''), COALESCE(wp.title, wq.title, ''),
 			COALESCE(mc.name, ''), COALESCE(to_char(mc.expiry_date, 'YYYY-MM-DD'), ''), COALESCE(org.name, ''),
-			COALESCE(c.data->>'userId', '')
+			COALESCE(c.data->>'userId', ''), COALESCE(rc.name, '')
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
 		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type = ANY($10::text[])
@@ -117,6 +118,11 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.organization_member_credential mc ON mc.id = c.target_id AND c.type = $16
 			AND mc.user_id = c.user_id AND mc.reminded_days > 0
 		LEFT JOIN thunderdome.organization org ON org.id = mc.organization_id AND org.profiles_enabled
+		-- a reminder of reviews since submitted, or of a cycle since closed, is let go
+		LEFT JOIN thunderdome.review_cycle rc ON rc.id = c.reference_id AND c.type = ANY($17::text[])
+			AND rc.closed_date IS NULL AND EXISTS (SELECT 1 FROM thunderdome.review_pairing rp
+				WHERE rp.cycle_id = rc.id AND rp.reviewer_id = c.user_id AND rp.submitted_date IS NULL
+					AND CASE c.type WHEN $18 THEN rp.overdue_reminded_date ELSE rp.due_reminded_date END IS NOT NULL)
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
@@ -128,11 +134,13 @@ func (s *Service) ItemEmailClaim(
 				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (rc.id IS NOT NULL AND `+db.ReviewWriterCurrent("rc", "c.user_id")+`)
 				OR org.id IS NOT NULL)
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
-			thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes),
+			thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes,
+			thunderdome.ReviewReminderNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth,
 			thunderdome.NotificationTypeWikiMentioned, thunderdome.NotificationTypeWikiCommentMentioned,
 			thunderdome.NotificationTypeWikiCommentReply, thunderdome.NotificationTypeWikiPageUpdated,
@@ -146,7 +154,8 @@ func (s *Service) ItemEmailClaim(
 		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,
 		thunderdome.NotificationTypeWikiPageUpdated, wikiSaveQuietWindow, thunderdome.WikiQuestionNotificationTypes,
-		thunderdome.NotificationTypeOrgCredentialExpiring,
+		thunderdome.NotificationTypeOrgCredentialExpiring, thunderdome.ReviewReminderNotificationTypes,
+		thunderdome.NotificationTypeReviewOverdue,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -162,7 +171,7 @@ func (s *Service) ItemEmailClaim(
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
 			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
 			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle, &q.CredentialName, &q.CredentialExpiry,
-			&q.OrganizationName, &q.ProfileUserID,
+			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}
