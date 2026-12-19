@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
 
   import TableContainer from '../table/TableContainer.svelte';
+  import DisabledBadge from '../global/DisabledBadge.svelte';
   import TableNav from '../table/TableNav.svelte';
   import Table from '../table/Table.svelte';
   import HeadCol from '../table/HeadCol.svelte';
@@ -35,7 +36,7 @@
     handleChanged = () => {},
   }: Props = $props();
 
-  let members = $state<{ id: string; name: string }[]>([]);
+  let members = $state<{ id: string; name: string; disabled?: boolean }[]>([]);
   let memberRoles = $state<OrganizationUserRole[]>([]);
   let editing = $state<{ id: string; name: string } | null>(null);
 
@@ -76,7 +77,11 @@
       <tbody class={className}>
         {#each members as member, i (member.id)}
           <TableRow itemIndex={i}>
-            <RowCol><span class="font-medium text-gray-900 dark:text-gray-200">{member.name}</span></RowCol>
+            <RowCol><span class="font-medium text-gray-900 dark:text-gray-200">{member.name}</span>
+              {#if member.disabled}
+                <DisabledBadge />
+              {/if}
+            </RowCol>
             <RowCol>
               <span data-testid="department-member-roles">
                 {memberRoles

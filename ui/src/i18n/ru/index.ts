@@ -375,6 +375,7 @@ const ru: Translation = {
   importJiraXMLReadFileError: 'Error reading file',
   jiraLoadMore: 'Загрузить ещё истории',
   watchersTitle: 'Наблюдают ({count})',
+  memberDisabled: 'Отключён',
   viewOnlyNotice: 'У вас доступ только для просмотра: вы можете смотреть, но не вносить изменения.',
   incorrectPassCode: 'Incorrect passcode',
   inviteLinkCopyFailure: "Couldn't copy invite link to clipboard",

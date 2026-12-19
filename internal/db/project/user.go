@@ -156,7 +156,9 @@ func (s *Service) GetProjectUsers(ctx context.Context, projectID string, limit i
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT u.id, u.name, COALESCE(u.email, ''), pu.role, u.avatar, COALESCE(u.picture, '')
+		`SELECT u.id, u.name, COALESCE(u.email, ''), pu.role, u.avatar, COALESCE(u.picture, ''),
+			NOT EXISTS (SELECT 1 FROM thunderdome.active_project_user a
+				WHERE a.project_id = pu.project_id AND a.user_id = pu.user_id)
 		FROM thunderdome.project_user pu
 		JOIN thunderdome.users u ON u.id = pu.user_id
 		WHERE pu.project_id = $1
@@ -171,7 +173,7 @@ func (s *Service) GetProjectUsers(ctx context.Context, projectID string, limit i
 
 	for rows.Next() {
 		u := &thunderdome.ProjectUser{}
-		if err := rows.Scan(&u.ID, &u.Name, &u.Email, &u.Role, &u.Avatar, &u.PictureURL); err != nil {
+		if err := rows.Scan(&u.ID, &u.Name, &u.Email, &u.Role, &u.Avatar, &u.PictureURL, &u.Disabled); err != nil {
 			return nil, 0, fmt.Errorf("scan project user error: %w", err)
 		}
 		u.GravatarHash = db.CreateGravatarHash(u.Email)

@@ -97,7 +97,9 @@ func (d *Service) GetTeamRetroFollowThrough(ctx context.Context, teamID string,
 		`WITH `+followThroughActionsSQL+`
 		SELECT a.id, a.retro_id, a.retro_name, a.content, COALESCE(to_char(a.due_date, 'YYYY-MM-DD'), ''),
 			COALESCE(a.due_date < CURRENT_DATE, false), GREATEST(0, CURRENT_DATE - a.created_date::date), a.later,
-			COALESCE((SELECT json_agg(json_build_object('id', u.id, 'name', u.name, 'avatar', u.avatar) ORDER BY u.name, u.id)
+			COALESCE((SELECT json_agg(json_build_object('id', u.id, 'name', u.name, 'avatar', u.avatar,
+				'disabled', EXISTS (SELECT 1 FROM thunderdome.retro dr WHERE dr.id = a.retro_id
+					AND `+db.SessionDisabled("retro", "dr", "u.id")+`)) ORDER BY u.name, u.id)
 				FROM thunderdome.retro_action_assignee t JOIN thunderdome.users u ON u.id = t.user_id
 				WHERE t.action_id = a.id), '[]'),
 			COUNT(*) OVER ()

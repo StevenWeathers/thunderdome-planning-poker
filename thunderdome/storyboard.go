@@ -55,13 +55,15 @@ var ErrStoryboardEstimationScaleNotFound = errors.New("ESTIMATION_SCALE_NOT_FOUN
 
 // StoryboardUser aka user
 type StoryboardUser struct {
-	ID           string `json:"id"`
-	Name         string `json:"name"`
-	Active       bool   `json:"active"`
-	Avatar       string `json:"avatar"`
-	Abandoned    bool   `json:"abandoned"`
-	GravatarHash string `json:"gravatarHash"`
-	PictureURL   string `json:"pictureUrl"`
+	// MemberDisabled is set while the person is disabled where the session belongs
+	MemberDisabled bool   `json:"memberDisabled,omitempty"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Active         bool   `json:"active"`
+	Avatar         string `json:"avatar"`
+	Abandoned      bool   `json:"abandoned"`
+	GravatarHash   string `json:"gravatarHash"`
+	PictureURL     string `json:"pictureUrl"`
 }
 
 // Storyboard A story mapping board

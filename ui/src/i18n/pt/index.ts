@@ -375,6 +375,7 @@ const pt: Translation = {
   importJiraXMLReadFileError: 'Erro ao ler o arquivo',
   jiraLoadMore: 'Carregar mais histórias',
   watchersTitle: 'Assistindo ({count})',
+  memberDisabled: 'Desativado',
   viewOnlyNotice: 'Você tem acesso somente leitura aqui: pode ver, mas não fazer alterações.',
   incorrectPassCode: 'Código de acesso incorreto',
   inviteLinkCopyFailure: 'Não foi possível copiar o link do convite para a área de transferência',

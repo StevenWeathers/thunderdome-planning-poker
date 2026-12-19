@@ -147,6 +147,7 @@ export type StoryboardStory = {
 };
 
 export type StoryboardUser = {
+  memberDisabled?: boolean;
   abandoned: boolean;
   active: boolean;
   avatar: string;

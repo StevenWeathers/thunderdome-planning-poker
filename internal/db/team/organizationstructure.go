@@ -53,20 +53,58 @@ func (d *OrganizationService) OrganizationStructureSet(ctx context.Context, acto
 	})
 }
 
+// managesMembers is true of an admin of the organization or of one of its departments
+func managesMembers(ctx context.Context, db *sql.DB, organizationID string, userID string) (bool, error) {
+	var manages bool
+	if err := db.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.active_organization_user
+				WHERE organization_id = $1 AND user_id = $2 AND role = 'ADMIN')
+			OR EXISTS (SELECT 1 FROM thunderdome.active_department_user du
+				JOIN thunderdome.organization_department od ON od.id = du.department_id
+				WHERE od.organization_id = $1 AND du.user_id = $2 AND du.role = 'ADMIN');`,
+		organizationID, userID,
+	).Scan(&manages); err != nil {
+		return false, fmt.Errorf("manages members query error: %v", err)
+	}
+
+	return manages, nil
+}
+
 // OrganizationReportingList gets the links the viewer may see, each member's primary link first
 func (d *OrganizationService) OrganizationReportingList(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) ([]*thunderdome.OrganizationReportingLink, error) {
 	links, err := reportingLinks(ctx, d.DB, organizationID)
 	if err != nil {
 		return nil, err
 	}
-	viewable, err := structureViewable(ctx, d.DB, organizationID, viewerID, globalAdmin, links)
-	if err != nil || viewable == nil {
-		return links, err
+	viewable, err := structureViewable(ctx, d.DB, organizationID, viewerID, globalAdmin, activeLinks(links))
+	if err != nil {
+		return nil, err
+	}
+	admin := globalAdmin
+	if !admin {
+		if admin, err = managesMembers(ctx, d.DB, organizationID, viewerID); err != nil {
+			return nil, err
+		}
+	}
+	// who is disabled is for those who manage members, so that they can see who has a disabled lead
+	if !admin {
+		links = activeLinks(links)
+	}
+	if viewable == nil {
+		return links, nil
 	}
 
 	return slices.DeleteFunc(links, func(l *thunderdome.OrganizationReportingLink) bool {
-		return !viewable[l.UserID] || !viewable[l.LeadID]
+		// a disabled lead is no longer among a department admin's people
+		return !viewable[l.UserID] || (!viewable[l.LeadID] && !l.LeadDisabled)
 	}), nil
+}
+
+// activeLinks leaves out the links with a disabled end, which grant nothing and aren't shown to others
+func activeLinks(links []*thunderdome.OrganizationReportingLink) []*thunderdome.OrganizationReportingLink {
+	return slices.DeleteFunc(slices.Clone(links), func(l *thunderdome.OrganizationReportingLink) bool {
+		return l.UserDisabled || l.LeadDisabled
+	})
 }
 
 // reportingLinks gets the links in place, each member's primary link first
@@ -75,8 +113,9 @@ func reportingLinks(ctx context.Context, db *sql.DB, organizationID string) ([]*
 
 	rows, err := db.QueryContext(ctx,
 		`SELECT l.id, l.user_id, u.name, l.lead_id, lead.name, COALESCE(l.role_id::text, ''),
-			COALESCE(r.name, l.role_name), l.role_kind, l.is_primary, l.started_at, l.review_history
-		FROM thunderdome.organization_reporting_link l
+			COALESCE(r.name, l.role_name), l.role_kind, l.is_primary, l.started_at, l.review_history,
+			l.user_disabled, l.lead_disabled
+		FROM thunderdome.reporting_link_state l
 		JOIN thunderdome.users u ON u.id = l.user_id
 		JOIN thunderdome.users lead ON lead.id = l.lead_id
 		LEFT JOIN thunderdome.organization_role r ON r.id = l.role_id
@@ -92,7 +131,8 @@ func reportingLinks(ctx context.Context, db *sql.DB, organizationID string) ([]*
 	for rows.Next() {
 		l := &thunderdome.OrganizationReportingLink{}
 		if err := rows.Scan(&l.ID, &l.UserID, &l.UserName, &l.LeadID, &l.LeadName, &l.RoleID,
-			&l.RoleName, &l.RoleKind, &l.IsPrimary, &l.StartedAt, &l.ReviewHistory); err != nil {
+			&l.RoleName, &l.RoleKind, &l.IsPrimary, &l.StartedAt, &l.ReviewHistory,
+			&l.UserDisabled, &l.LeadDisabled); err != nil {
 			return nil, fmt.Errorf("organization reporting list scan error: %v", err)
 		}
 		links = append(links, l)

@@ -133,6 +133,7 @@ export type RetroTag = {
 };
 
 export type RetroUser = {
+  memberDisabled?: boolean;
   active: boolean;
   avatar: string;
   gravatarHash: string;
@@ -193,6 +194,7 @@ export type RetroFollowThroughPoint = {
 };
 
 export type RetroFollowThroughPerson = {
+  disabled?: boolean;
   id: string;
   name: string;
   avatar: string;

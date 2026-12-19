@@ -441,7 +441,8 @@
     xfetch(`${teamPrefix}/users?limit=1000&offset=0`)
       .then((res: Response) => res.json())
       .then(function (result: any) {
-        members = result.data;
+        // no one disabled is waited on to check in
+        members = result.data.filter((member: TeamUser) => !member.disabled);
         // viewers don't check in, so they aren't waited on
         users = result.data.filter((teamUser: TeamUser) => teamUser.role !== 'VIEWER');
         userCount = result.meta.count - (result.data.length - users.length);

@@ -14,6 +14,7 @@ export type Team = {
 };
 
 export type TeamUser = {
+  disabled?: boolean;
   avatar: string;
   email: string;
   gravatarHash: string;
@@ -262,6 +263,9 @@ export type OrganizationReportingLink = {
   startedAt: string;
   /** the lead reads reviews from before the line too */
   reviewHistory: boolean;
+  /** set while that end is disabled, and the line grants nothing; only given to those who manage members */
+  userDisabled?: boolean;
+  leadDisabled?: boolean;
 };
 
 export type OrganizationStructureLogEntry = {

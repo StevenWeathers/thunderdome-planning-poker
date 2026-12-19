@@ -70,7 +70,7 @@
     xfetch(`${teamApi}/users?limit=100&offset=0`)
       .then(res => res.json())
       .then(result => {
-        members = result.data ?? [];
+        members = (result.data ?? []).filter((member: TeamUser) => !member.disabled);
       })
       .catch(() => {
         notifications.danger($LL.onboardingMembersError());

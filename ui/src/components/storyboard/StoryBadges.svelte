@@ -68,7 +68,13 @@
 
 <div class="mt-1 flex max-h-11 shrink-0 flex-wrap items-center gap-1 overflow-hidden" data-testid="story-badges">
   {#if assignee}
-    <span title={$LL.storyboardAssignedTo({ name: assignee.name })} data-testid="story-assignee">
+    <span
+      title={$LL.storyboardAssignedTo({
+        name: assignee.memberDisabled ? `${assignee.name} (${$LL.memberDisabled()})` : assignee.name,
+      })}
+      class={assignee.memberDisabled ? 'opacity-50 grayscale' : ''}
+      data-testid="story-assignee"
+    >
       <UserAvatar
         warriorId={assignee.id}
         userName={assignee.name}

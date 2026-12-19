@@ -96,4 +96,29 @@ describe('ActionItemAssignees component', () => {
     await expect.element(page.getByRole('option', { name: 'Alex Doe' })).toBeInTheDocument();
     expect(xfetch).not.toHaveBeenCalled();
   });
+
+  it('marks a disabled assignee and does not offer disabled people', async () => {
+    const person = (id: string, name: string, memberDisabled = false) => ({
+      id,
+      name,
+      avatar: 'warrior',
+      gravatarHash: '',
+      active: true,
+      memberDisabled,
+    });
+
+    render(ActionItemAssignees, {
+      toggleAssignees: vi.fn(),
+      handleAssigneeAdd: vi.fn(),
+      handleAssigneeRemove: vi.fn(),
+      action: { ...baseAction, assignees: [person('a', 'Ada', true)] },
+      assignableUsers: [person('a', 'Ada', true), person('b', 'Bo')],
+      xfetch: vi.fn() as unknown as ApiClient,
+      notifications: createNotifications(),
+    });
+
+    await expect.element(page.getByTestId('member-disabled')).toBeVisible();
+    await expect.element(page.getByRole('option', { name: 'Bo' })).toBeInTheDocument();
+    await expect.element(page.getByRole('option', { name: 'Ada' })).not.toBeInTheDocument();
+  });
 });

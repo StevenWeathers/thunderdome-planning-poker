@@ -121,7 +121,9 @@ func (d *Service) TeamUserList(ctx context.Context, teamID string, limit int, of
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT u.id, u.name, COALESCE(u.email, ''), tu.role, u.avatar, COALESCE(u.picture, ''), tu.title, tu.notes,
 			COALESCE(NULLIF(du.title, ''), NULLIF(ou.title, ''), ''),
-			CASE WHEN du.title <> '' THEN 'department' WHEN ou.title <> '' THEN 'organization' ELSE '' END
+			CASE WHEN du.title <> '' THEN 'department' WHEN ou.title <> '' THEN 'organization' ELSE '' END,
+			NOT EXISTS (SELECT 1 FROM thunderdome.active_team_user a
+				WHERE a.team_id = tu.team_id AND a.user_id = tu.user_id)
         FROM thunderdome.team_user tu
         LEFT JOIN thunderdome.users u ON tu.user_id = u.id
         LEFT JOIN thunderdome.team t ON t.id = tu.team_id
@@ -154,6 +156,7 @@ func (d *Service) TeamUserList(ctx context.Context, teamID string, limit int, of
 				&usr.Notes,
 				&usr.InheritedTitle,
 				&usr.InheritedTitleSource,
+				&usr.Disabled,
 			); err != nil {
 				d.Logger.Ctx(ctx).Error("team_user_list query scan error", zap.Error(err))
 			} else {

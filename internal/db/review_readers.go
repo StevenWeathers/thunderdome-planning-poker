@@ -6,7 +6,7 @@ package db
 // reviewLinks selects the reporting and support links now in place in the cycle's organization, as l with their role
 // as r
 func reviewLinks(c string) string {
-	return `thunderdome.organization_reporting_link l
+	return `thunderdome.active_reporting_link l
 		JOIN thunderdome.organization o ON o.id = l.organization_id AND o.structure_enabled
 		JOIN thunderdome.organization_role r ON r.id = l.role_id
 		WHERE l.organization_id = ` + c + `.organization_id AND l.ended_at IS NULL`
@@ -59,7 +59,7 @@ func ReviewLinkedReader(c string, reader string, subject string) string {
 		OR EXISTS (WITH RECURSIVE above(person) AS (
 				SELECT l.lead_id FROM ` + reviewLinks(c) + primary + ` AND l.user_id = ` + subject + `
 				UNION
-				SELECT l.lead_id FROM above JOIN thunderdome.organization_reporting_link l ON l.user_id = above.person
+				SELECT l.lead_id FROM above JOIN thunderdome.active_reporting_link l ON l.user_id = above.person
 				WHERE l.organization_id = ` + c + `.organization_id AND l.ended_at IS NULL` + primary + `
 			)
 			SELECT 1 FROM above, ` + reviewLinks(c) + primary + ` AND l.user_id = above.person

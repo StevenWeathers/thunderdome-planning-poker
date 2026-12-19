@@ -144570,6 +144570,10 @@ const docTemplate = `{
                 "avatar": {
                     "type": "string"
                 },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled here",
+                    "type": "boolean"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -147443,6 +147447,10 @@ const docTemplate = `{
                 "avatar": {
                     "type": "string"
                 },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled in what owns the project",
+                    "type": "boolean"
+                },
                 "gravatarHash": {
                     "type": "string"
                 },
@@ -150113,6 +150121,9 @@ const docTemplate = `{
                 "isPrimary": {
                     "type": "boolean"
                 },
+                "leadDisabled": {
+                    "type": "boolean"
+                },
                 "leadId": {
                     "type": "string"
                 },
@@ -150134,6 +150145,10 @@ const docTemplate = `{
                 },
                 "startedAt": {
                     "type": "string"
+                },
+                "userDisabled": {
+                    "description": "UserDisabled and LeadDisabled are set while that end is disabled, and the link grants nothing. Only those who\nmanage members are given such links.",
+                    "type": "boolean"
                 },
                 "userId": {
                     "type": "string"
@@ -151347,6 +151362,10 @@ const docTemplate = `{
                 "avatar": {
                     "type": "string"
                 },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled here",
+                    "type": "boolean"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -151920,6 +151939,10 @@ const docTemplate = `{
                 "avatar": {
                     "type": "string"
                 },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled where the retro belongs",
+                    "type": "boolean"
+                },
                 "gravatarHash": {
                     "type": "string"
                 },
@@ -152429,6 +152452,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "memberDisabled": {
+                    "description": "MemberDisabled is set while the person is disabled where the session belongs",
+                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"
@@ -155465,6 +155492,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "memberDisabled": {
+                    "description": "MemberDisabled is set while the person is disabled where the session belongs",
+                    "type": "boolean"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -155858,6 +155889,10 @@ const docTemplate = `{
             "properties": {
                 "avatar": {
                     "type": "string"
+                },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled here",
+                    "type": "boolean"
                 },
                 "email": {
                     "type": "string"
@@ -156377,6 +156412,10 @@ const docTemplate = `{
                 },
                 "locale": {
                     "type": "string"
+                },
+                "memberDisabled": {
+                    "description": "MemberDisabled is set in a list of assignees while they are disabled where the record belongs",
+                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"

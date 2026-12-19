@@ -5491,6 +5491,9 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled here
+        type: boolean
       email:
         type: string
       gravatarHash:
@@ -7547,6 +7550,10 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled in what owns the
+          project
+        type: boolean
       gravatarHash:
         type: string
       id:
@@ -9472,6 +9479,8 @@ definitions:
         type: string
       isPrimary:
         type: boolean
+      leadDisabled:
+        type: boolean
       leadId:
         type: string
       leadName:
@@ -9488,6 +9497,11 @@ definitions:
         type: string
       startedAt:
         type: string
+      userDisabled:
+        description: |-
+          UserDisabled and LeadDisabled are set while that end is disabled, and the link grants nothing. Only those who
+          manage members are given such links.
+        type: boolean
       userId:
         type: string
       userName:
@@ -10330,6 +10344,9 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled here
+        type: boolean
       email:
         type: string
       gravatarHash:
@@ -10727,6 +10744,10 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled where the retro
+          belongs
+        type: boolean
       gravatarHash:
         type: string
       id:
@@ -11071,6 +11092,10 @@ definitions:
         type: string
       id:
         type: string
+      memberDisabled:
+        description: MemberDisabled is set while the person is disabled where the
+          session belongs
+        type: boolean
       name:
         type: string
       pictureUrl:
@@ -13226,6 +13251,10 @@ definitions:
         type: string
       id:
         type: string
+      memberDisabled:
+        description: MemberDisabled is set while the person is disabled where the
+          session belongs
+        type: boolean
       name:
         type: string
       pictureUrl:
@@ -13505,6 +13534,9 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled here
+        type: boolean
       email:
         type: string
       gravatarHash:
@@ -13864,6 +13896,10 @@ definitions:
         type: string
       locale:
         type: string
+      memberDisabled:
+        description: MemberDisabled is set in a list of assignees while they are disabled
+          where the record belongs
+        type: boolean
       name:
         type: string
       notificationsEnabled:

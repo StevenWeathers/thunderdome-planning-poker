@@ -31,7 +31,9 @@
       [$LL.workItemStatus(), lookupName('statuses', item.statusId)],
       [$LL.workItemType(), lookupName('types', item.typeId)],
       [$LL.workItemPriority(), lookupName('priorities', item.priorityId)],
-      [$LL.workItemAssignees(), item.assignees.map(person => person.name).join(', ')],
+      [$LL.workItemAssignees(), item.assignees
+        .map(person => (person.disabled ? `${person.name} (${$LL.memberDisabled()})` : person.name))
+        .join(', ')],
       [$LL.workItemReporter(), item.reporter?.name],
       [$LL.workItemParent(), item.parentKey],
       [$LL.workItemRelease(), item.releaseName],

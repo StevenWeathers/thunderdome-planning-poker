@@ -176,6 +176,8 @@ type ItemAssignee struct {
 	Avatar       string `json:"avatar"`
 	GravatarHash string `json:"gravatarHash"`
 	PictureURL   string `json:"pictureUrl"`
+	// Disabled is set while the person is disabled in what owns the project
+	Disabled bool `json:"disabled,omitempty"`
 }
 
 // EpicTimeline is what the project timeline draws on the epics of a project, by item ID

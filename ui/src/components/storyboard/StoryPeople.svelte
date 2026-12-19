@@ -40,8 +40,11 @@
     {#if unknownAssignee}
       <option value={unknownAssignee}>{$LL.storyboardAssigneeUnknown()}</option>
     {/if}
-    {#each data.assignees() as user (user.id)}
-      <option value={user.id}>{user.name}</option>
+    <!-- the disabled can't be given stories, one already theirs says so -->
+    {#each data.assignees().filter(user => !user.memberDisabled || user.id === story.assignee_id) as user (user.id)}
+      <option value={user.id}>
+        {user.memberDisabled ? `${user.name} (${$LL.memberDisabled()})` : user.name}
+      </option>
     {/each}
   </SelectInput>
 </div>
