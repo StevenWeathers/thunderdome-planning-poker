@@ -11,6 +11,7 @@
   import { provideSharedBoard } from '../../components/storyboard/sharedBoard';
   import { BoardView, provideBoardView, ZOOM_MAX, ZOOM_MIN } from '../../components/storyboard/boardView.svelte';
   import { searchHits } from '../../components/storyboard/filters';
+  import { colorSwatch } from '../../components/storyboard/storyLabels';
   import { provideStoryData, relationOf, storiesById, storyRefs } from '../../components/storyboard/storyData';
   import LL from '../../i18n/i18n-svelte';
 
@@ -56,20 +57,6 @@
       return story ? relationOf(storyMap.get(hovered), story) : null;
     },
   });
-
-  // whole class names, so that they are in the stylesheet
-  const swatch: Record<string, string> = {
-    gray: 'bg-gray-400',
-    red: 'bg-red-400',
-    orange: 'bg-orange-400',
-    yellow: 'bg-yellow-400',
-    green: 'bg-green-400',
-    teal: 'bg-teal-400',
-    blue: 'bg-blue-400',
-    indigo: 'bg-indigo-400',
-    purple: 'bg-purple-400',
-    pink: 'bg-pink-400',
-  };
 
   const releases = $derived(board?.releases ?? []);
   const personas = $derived(board?.personas ?? []);
@@ -261,7 +248,7 @@
             <ul class="flex flex-wrap gap-x-4 gap-y-1">
               {#each legend as entry (entry.color)}
                 <li class="inline-flex items-center gap-1.5 text-sm">
-                  <span class="h-4 w-4 rounded-full {swatch[entry.color] ?? 'bg-gray-400'}" aria-hidden="true"></span>
+                  <span class="h-4 w-4 rounded-full {colorSwatch[entry.color] ?? 'bg-gray-400'}" aria-hidden="true"></span>
                   {entry.legend}
                 </li>
               {/each}

@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 import Storyboard from './Storyboard.svelte';
 
 const socket = vi.hoisted(() => ({
@@ -176,5 +177,56 @@ describe('Storyboard watchers', () => {
     receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);
 
     await expect.element(page.getByTestId('watchers').getByText('Val Viewer')).toBeVisible();
+  });
+});
+
+describe('Storyboard view only link', () => {
+  beforeEach(() => {
+    AppConfig.FeatureStoryboardPublicLinks = true;
+    user.create({ id: 'facilitator', name: 'facilitator', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    AppConfig.FeatureStoryboardPublicLinks = false;
+  });
+
+  const show = (share: () => Promise<unknown>) => {
+    const xfetch = vi.fn((url: string) =>
+      url.endsWith('/share') ? share() : Promise.resolve({ json: () => Promise.resolve({ data: [] }) }),
+    );
+    render(Storyboard, {
+      storyboardId: 'storyboard-1',
+      notifications: { success: vi.fn(), danger: vi.fn(), warning: vi.fn() } as any,
+      router: { route: vi.fn() },
+      xfetch: xfetch as any,
+    });
+    receive('init', {
+      id: 'storyboard-1',
+      name: 'Board',
+      goals: goals(...allColumns),
+      users: [],
+      color_legend: [],
+      personas: [],
+      facilitators: ['facilitator'],
+    });
+
+    return xfetch;
+  };
+
+  it('is offered to those the server lets manage it', async () => {
+    show(() => Promise.resolve({ json: () => Promise.resolve({ data: { token: '', canCreate: true } }) }));
+
+    await page.getByTestId('storyboard-settings').click();
+
+    await expect.element(page.getByTestId('storyboard-share-open')).toBeVisible();
+  });
+
+  it('is not offered to a facilitator the server refuses', async () => {
+    const xfetch = show(() => Promise.reject([new Error('no'), { status: 403 }]));
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/storyboards/storyboard-1/share'));
+
+    await page.getByTestId('storyboard-settings').click();
+
+    expect(page.getByTestId('storyboard-share-open').query()).toBeNull();
   });
 });

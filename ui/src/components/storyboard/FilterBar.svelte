@@ -6,6 +6,7 @@
   import { UNSCHEDULED } from './releases';
   import { useStoryData } from './storyData';
   import { useSharedBoard } from './sharedBoard';
+  import { colorSwatch, storyStatusLabel } from './storyLabels';
   import { NO_PERSONA, UNASSIGNED, countFilters } from './filters';
   import type { ColorLegend, StoryboardPersona, StoryboardRelease, StoryboardStoryStatus } from '../../types/storyboard';
   import type { ClosedFilter, LinkFilter, PointsFilter } from './filters';
@@ -34,27 +35,6 @@
     searchInput?.focus();
     searchInput?.select();
   }
-
-  // whole class names, so that they are in the stylesheet
-  const swatch: Record<string, string> = {
-    gray: 'bg-gray-400',
-    red: 'bg-red-400',
-    orange: 'bg-orange-400',
-    yellow: 'bg-yellow-400',
-    green: 'bg-green-400',
-    teal: 'bg-teal-400',
-    blue: 'bg-blue-400',
-    indigo: 'bg-indigo-400',
-    purple: 'bg-purple-400',
-    pink: 'bg-pink-400',
-  };
-
-  const statusLabel = (status: StoryboardStoryStatus) =>
-    status === 'todo'
-      ? $LL.workItemStatusToDo()
-      : status === 'in_progress'
-        ? $LL.workItemStatusInProgress()
-        : $LL.workItemStatusDone();
 
   const filterCount = $derived(countFilters(view.filter));
   const activeIndex = $derived(view.activeHit ? hits.indexOf(view.activeHit) : -1);
@@ -189,7 +169,7 @@
           {@const on = view.filter.colors.includes(color.color)}
           <button
             type="button"
-            class="w-7 h-7 rounded-full {swatch[color.color] ?? 'bg-gray-400'} {on
+            class="w-7 h-7 rounded-full {colorSwatch[color.color] ?? 'bg-gray-400'} {on
               ? 'ring-2 ring-offset-2 ring-indigo-600 dark:ring-yellow-400 dark:ring-offset-gray-900'
               : ''}"
             aria-pressed={on}
@@ -216,7 +196,7 @@
             data-testid="filter-status"
             data-status={status}
           >
-            {statusLabel(status)}
+            {storyStatusLabel(status, $LL)}
           </button>
         {/each}
       </div>

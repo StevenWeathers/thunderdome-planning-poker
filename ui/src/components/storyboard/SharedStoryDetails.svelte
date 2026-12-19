@@ -3,6 +3,7 @@
   import Modal from '../global/Modal.svelte';
   import { itemLookupName } from '../workitem/itemLookups';
   import { formatDueDate, labelColorClass, useStoryData } from './storyData';
+  import { storyStatusLabel } from './storyLabels';
   import LL from '../../i18n/i18n-svelte';
   import type { StoryboardStory } from '../../types/storyboard';
   import type { ItemLookup } from '../../types/workitem';
@@ -23,11 +24,7 @@
           'statuses',
           $LL,
         )
-      : story.status === 'done'
-        ? $LL.workItemStatusDone()
-        : story.status === 'in_progress'
-          ? $LL.workItemStatusInProgress()
-          : $LL.workItemStatusToDo(),
+      : storyStatusLabel(story.status, $LL),
   );
   const release = $derived(data.releases().find(entry => entry.id === story.release_id));
   const labels = $derived(

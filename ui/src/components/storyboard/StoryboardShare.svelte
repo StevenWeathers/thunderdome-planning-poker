@@ -39,8 +39,10 @@
           notifications.success($LL.storyboardShareStopped());
         }
       })
-      .catch(() => {
-        notifications.danger($LL.storyboardShareError());
+      .catch(error => {
+        notifications.danger(
+          error?.[1]?.status === 403 ? $LL.storyboardShareForbidden() : $LL.storyboardShareError(),
+        );
       })
       .finally(() => {
         saving = false;

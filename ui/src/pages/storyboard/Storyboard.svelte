@@ -927,11 +927,28 @@
     });
   });
 
-  // whether to offer the view only link, which the server has the last word on
+  // only those who can do something with the view only link are offered it. Whether someone who might be able to
+  // does depends on their place in the team, which the server is asked about
   const publicLinks = AppConfig.FeatureStoryboardPublicLinks === true;
-  let canShare = $derived(
+  let mightShare = $derived(
     publicLinks && $user.rank !== 'GUEST' && (isFacilitator || moderatesComments || $user.rank === 'ADMIN'),
   );
+  let shareAccess = $state<{ canCreate: boolean; needsSubscription?: boolean } | null>(null);
+  let canShare = $derived(
+    mightShare &&
+      !!shareAccess &&
+      (shareAccess.canCreate || !!shareAccess.needsSubscription || !!storyboard.hasPublicLink),
+  );
+
+  $effect(() => {
+    if (!mightShare) {
+      return;
+    }
+    xfetch(`/api/storyboards/${storyboardId}/share`)
+      .then(res => res.json())
+      .then(result => (shareAccess = result.data))
+      .catch(() => (shareAccess = null));
+  });
 
   // falls back to the board if the user stops being a facilitator while reordering
   let showGoalOrder = $derived(goalOrderEditMode && isFacilitator);
