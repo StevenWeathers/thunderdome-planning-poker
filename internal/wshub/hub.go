@@ -392,9 +392,12 @@ func (h *Hub) isConnected(roomID string, userID string) bool {
 	return false
 }
 
-// Register adds a subscription to the room.
+// Register adds a subscription to the room. It returns once the room is followed on the bus, so that what is read
+// afterwards misses nothing another node sends.
 func (h *Hub) Register(sub Subscription) {
 	h.register <- sub
+	// Run takes this only once it has finished with the registration
+	h.RoomExists(sub.RoomID)
 }
 
 // Unregister removes a subscription from the room.
