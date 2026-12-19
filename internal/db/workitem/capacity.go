@@ -18,7 +18,7 @@ const capacityMembers = `SELECT tu.user_id FROM thunderdome.active_team_user tu
 	JOIN thunderdome.project_sprint sp ON sp.team_id = tu.team_id
 	WHERE sp.id = $2 AND sp.project_id = $1 AND tu.role <> 'VIEWER'
 	UNION
-	SELECT pu.user_id FROM thunderdome.project_user pu
+	SELECT pu.user_id FROM thunderdome.active_project_user pu
 	WHERE pu.project_id = $1 AND pu.role <> 'VIEWER'
 		AND EXISTS (SELECT 1 FROM thunderdome.project_sprint sp WHERE sp.id = $2 AND sp.team_id IS NULL)
 	UNION

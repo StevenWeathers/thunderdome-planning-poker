@@ -34,7 +34,7 @@ func (s *Service) Mentionable(ctx context.Context, scope thunderdome.WikiScope) 
 			UNION SELECT t.organization_id FROM teams JOIN thunderdome.team t ON t.id = teams.id
 			UNION SELECT od.organization_id FROM departments d JOIN thunderdome.organization_department od ON od.id = d.id
 		), candidates AS (
-			SELECT pu.user_id FROM r JOIN thunderdome.project_user pu ON pu.project_id = r.project_id
+			SELECT pu.user_id FROM r JOIN thunderdome.active_project_user pu ON pu.project_id = r.project_id
 			UNION SELECT tu.user_id FROM teams JOIN thunderdome.active_team_user tu ON tu.team_id = teams.id
 			UNION SELECT du.user_id FROM departments d JOIN thunderdome.active_department_user du ON du.department_id = d.id
 			UNION SELECT ou.user_id FROM organizations o

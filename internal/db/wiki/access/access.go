@@ -4,7 +4,7 @@ package access
 
 // OwnerAdmin is the condition that the user, named by an SQL expression, administers the owner of the wiki `r`
 func OwnerAdmin(user string) string {
-	return `(EXISTS (SELECT 1 FROM thunderdome.project_user pu
+	return `(EXISTS (SELECT 1 FROM thunderdome.active_project_user pu
 			WHERE pu.project_id = r.project_id AND pu.role = 'ADMIN' AND pu.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu
 			WHERE tu.team_id = r.team_id AND tu.role = 'ADMIN' AND tu.user_id = ` + user + `)

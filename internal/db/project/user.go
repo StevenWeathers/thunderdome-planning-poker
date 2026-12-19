@@ -36,7 +36,7 @@ func (s *Service) IsUserProjectMember(ctx context.Context, userID, projectID str
 		FROM thunderdome.project p
 		LEFT JOIN thunderdome.team t ON t.id = p.team_id
 		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
-		LEFT JOIN thunderdome.project_user pu ON pu.project_id = p.id AND pu.user_id = $1
+		LEFT JOIN thunderdome.active_project_user pu ON pu.project_id = p.id AND pu.user_id = $1
 		LEFT JOIN thunderdome.active_team_user tu ON tu.team_id = p.team_id AND tu.user_id = $1
 		LEFT JOIN thunderdome.active_department_user du
 			ON du.department_id = COALESCE(p.department_id, t.department_id) AND du.user_id = $1
@@ -86,7 +86,7 @@ func (s *Service) IsUserProjectMember(ctx context.Context, userID, projectID str
 // nearUser narrows to the projects a user has anything to do with, before the access rules are applied to each
 func nearUser(user string) string {
 	return strings.ReplaceAll(`project.id IN (
-			SELECT pu.project_id FROM thunderdome.project_user pu WHERE pu.user_id = ?
+			SELECT pu.project_id FROM thunderdome.active_project_user pu WHERE pu.user_id = ?
 			UNION SELECT pt.project_id FROM thunderdome.project_team pt
 				JOIN thunderdome.active_team_user tu ON tu.team_id = pt.team_id AND tu.user_id = ?
 			UNION SELECT p.id FROM thunderdome.project p
@@ -120,7 +120,7 @@ func (s *Service) GetUserProjects(ctx context.Context, userID string, limit int,
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT `+projectColumns+`, COALESCE((SELECT pu.role FROM thunderdome.project_user pu
+		`SELECT `+projectColumns+`, COALESCE((SELECT pu.role FROM thunderdome.active_project_user pu
 			WHERE pu.project_id = project.id AND pu.user_id = $1), ''), `+isFavorite("$1")+` AS is_favorite
 		`+from+` ORDER BY is_favorite DESC, project.name, project.id LIMIT $2 OFFSET $3`,
 		userID, limit, offset,

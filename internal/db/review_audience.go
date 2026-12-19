@@ -15,7 +15,7 @@ func ReviewsHidden(organization string, department string, team string) string {
 // reviews: its own users, its team, and the teams taking part in it. Viewers only look on.
 func ReviewProjectMember(project string, user string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.project pm WHERE pm.id = ` + project + ` AND (
-		EXISTS (SELECT 1 FROM thunderdome.project_user pu
+		EXISTS (SELECT 1 FROM thunderdome.active_project_user pu
 			WHERE pu.project_id = pm.id AND pu.user_id = ` + user + ` AND pu.role <> 'VIEWER')
 		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user pt
 			WHERE pt.team_id = pm.team_id AND pt.user_id = ` + user + ` AND pt.role <> 'VIEWER')
@@ -26,16 +26,32 @@ func ReviewProjectMember(project string, user string) string {
 }
 
 // ReviewMember is true while the user, named by an SQL expression, belongs to where the review cycle c is: a member of
-// its organization, or for a project outside any organization, still on the project. Viewers only look on.
+// its organization, or for a project outside any organization, still on the project. Those disabled in the department
+// or team it is of, or that owns its project, don't belong. Viewers only look on.
 func ReviewMember(c string, user string) string {
-	return `(EXISTS (SELECT 1 FROM thunderdome.active_organization_user wm
+	project := `FROM thunderdome.project p LEFT JOIN thunderdome.team t ON t.id = p.team_id
+		WHERE p.id = ` + c + `.project_id`
+	department := `COALESCE(` + c + `.department_id,
+		(SELECT department_id FROM thunderdome.team WHERE id = ` + c + `.team_id),
+		(SELECT COALESCE(p.department_id, t.department_id) ` + project + `))`
+	team := `COALESCE(` + c + `.team_id, (SELECT p.team_id ` + project + `))`
+	// a membership that isn't among the active ones
+	disabled := func(table string, active string, column string, id string) string {
+		return `EXISTS (SELECT 1 FROM ` + table + ` x WHERE x.` + column + ` = ` + id + ` AND x.user_id = ` + user + `
+			AND NOT EXISTS (SELECT 1 FROM ` + active + ` a WHERE a.` + column + ` = x.` + column + ` AND a.user_id = x.user_id))`
+	}
+
+	return `(NOT ` + disabled("thunderdome.department_user", "thunderdome.active_department_user",
+		"department_id", department) + `
+		AND NOT ` + disabled("thunderdome.team_user", "thunderdome.active_team_user", "team_id", team) + `
+		AND (EXISTS (SELECT 1 FROM thunderdome.active_organization_user wm
 			WHERE wm.organization_id = ` + c + `.organization_id AND wm.user_id = ` + user + ` AND wm.role <> 'VIEWER')
 		OR (` + c + `.organization_id IS NULL AND (
-			EXISTS (SELECT 1 FROM thunderdome.project_user ou
+			EXISTS (SELECT 1 FROM thunderdome.active_project_user ou
 				WHERE ou.project_id = ` + c + `.project_id AND ou.user_id = ` + user + ` AND ou.role <> 'VIEWER')
 			OR EXISTS (SELECT 1 FROM thunderdome.project op
 				JOIN thunderdome.active_team_user ot ON ot.team_id = op.team_id
-				WHERE op.id = ` + c + `.project_id AND ot.user_id = ` + user + ` AND ot.role <> 'VIEWER'))))`
+				WHERE op.id = ` + c + `.project_id AND ot.user_id = ` + user + ` AND ot.role <> 'VIEWER')))))`
 }
 
 // ReviewWriterCurrent is true while the user, named by an SQL expression, may take part in the review cycle c: still

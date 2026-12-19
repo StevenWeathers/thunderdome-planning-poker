@@ -26,7 +26,7 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT t.id, t.name, t.color, COALESCE(t.logo_version, 0), od.id, od.name, od.color, COALESCE(od.logo_version, 0),
 			o.id, o.name, o.color, COALESCE(o.logo_version, 0), tu.role, du.role, ou.role,
-			EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = p.id AND pu.user_id = $2),
+			EXISTS (SELECT 1 FROM thunderdome.active_project_user pu WHERE pu.project_id = p.id AND pu.user_id = $2),
 			p.archived_at, COALESCE((SELECT u.name FROM thunderdome.users u WHERE u.id = p.archived_by), '')
 		FROM thunderdome.project p
 		LEFT JOIN thunderdome.team t ON t.id = p.team_id

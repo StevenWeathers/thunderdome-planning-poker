@@ -22,7 +22,7 @@ type Service struct {
 }
 
 // roadmapAdmins selects who administers the owner of the roadmap `r`: those who can post its status updates
-const roadmapAdmins = `SELECT pu.user_id FROM thunderdome.project_user pu
+const roadmapAdmins = `SELECT pu.user_id FROM thunderdome.active_project_user pu
 		WHERE pu.project_id = r.project_id AND pu.role = 'ADMIN'
 	UNION SELECT tu.user_id FROM thunderdome.active_team_user tu
 		WHERE tu.team_id = r.team_id AND tu.role = 'ADMIN'
