@@ -9,8 +9,12 @@ export class GoalsPage {
     this.goals = page.getByTestId("personal-goal");
   }
 
-  async goto() {
+  async goto(organizationId: string) {
     await this.page.goto("/goals");
+    // the choice of organization is only there once they have loaded, and only with more than one
+    await this.page.getByTestId("personal-goals").waitFor();
+    const organization = this.page.locator("#goalOrganization");
+    if (await organization.isVisible()) await organization.selectOption(organizationId);
   }
 
   async add(title: string) {
