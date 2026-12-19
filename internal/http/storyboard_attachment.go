@@ -38,37 +38,13 @@ func (s *Service) storyboardAttachmentFailure(w http.ResponseWriter, r *http.Req
 }
 
 // canAttachToStoryboard reports whether new files may be attached to the stories of a storyboard, which is when the
-// feature is on and, where subscriptions are on, the person attaching is subscribed or so is the owner of the
-// storyboard, or the team it belongs to, which an organization's subscription covers. Global admins always may.
+// feature is on and storyboardIsSubscribed
 func (s *Service) canAttachToStoryboard(r *http.Request, storyboardID string) (bool, error) {
 	if !s.Config.FeatureStoryboardAttachments {
 		return false, nil
 	}
-	if !s.Config.SubscriptionsEnabled {
-		return true, nil
-	}
 
-	ctx := r.Context()
-	if userType, _ := ctx.Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
-		return true, nil
-	}
-	userID, _ := ctx.Value(contextKeyUserID).(string)
-	if s.SubscriptionDataSvc.CheckActiveSubscriber(ctx, userID) == nil {
-		return true, nil
-	}
-
-	ownerID, teamID, err := s.StoryboardDataSvc.GetStoryboardOwnership(ctx, storyboardID)
-	if err != nil {
-		return false, err
-	}
-	if ownerID != userID && s.SubscriptionDataSvc.CheckActiveSubscriber(ctx, ownerID) == nil {
-		return true, nil
-	}
-	if teamID != "" {
-		return s.TeamDataSvc.TeamIsSubscribed(ctx, teamID)
-	}
-
-	return false, nil
+	return s.storyboardIsSubscribed(r, storyboardID)
 }
 
 // handleGetStoryboardStoryAttachments gets a storyboard story's attachments

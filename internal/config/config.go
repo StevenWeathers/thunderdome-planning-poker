@@ -176,6 +176,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.poker", true)
 	viper.SetDefault("feature.retro", true)
 	viper.SetDefault("feature.storyboard", true)
+	viper.SetDefault("feature.storyboard_public_links", true)
 	viper.SetDefault("feature.project", true)
 	viper.SetDefault("feature.health_check", true)
 	viper.SetDefault("feature.mcp", true)

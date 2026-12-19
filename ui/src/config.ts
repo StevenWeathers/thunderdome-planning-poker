@@ -92,6 +92,7 @@ const appRoutes = {
   openSource: `${PathPrefix}/open-source`,
   invite: `${PathPrefix}/invite`,
   sharedRoadmap: `${PathPrefix}/shared/roadmaps`,
+  sharedStoryboard: `${PathPrefix}/shared/storyboards`,
   sharedWikiPage: `${PathPrefix}/shared/wiki`,
   feedbackPortal: `${PathPrefix}/feedback`,
   feedbackUnsubscribe: `${PathPrefix}/feedback/unsubscribe`,

@@ -224,6 +224,12 @@ func storyIDsOf(eventValue string) ([]string, error) {
 	return input.StoryIDs, nil
 }
 
+// ShareLinkChanged tells everyone on the storyboard whether anyone with its share link can read it
+func (s *Service) ShareLinkChanged(storyboardID string, enabled bool) {
+	value, _ := json.Marshal(map[string]bool{"enabled": enabled})
+	s.hub.Broadcast(wshub.Message{Data: wshub.CreateSocketEvent("share_link_changed", string(value), ""), Room: storyboardID})
+}
+
 // BoardRestored gives everyone the storyboard as a restored snapshot has it
 func (s *Service) BoardRestored(ctx context.Context, storyboardID string) error {
 	board, err := s.StoryboardService.GetStoryboardByID(storyboardID, "")

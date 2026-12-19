@@ -2,6 +2,7 @@
   import HollowButton from './global/HollowButton.svelte';
   import LL from '../i18n/i18n-svelte';
   import { user } from '../stores';
+  import { AppConfig } from '../config';
   import { Crown } from '@lucide/svelte';
   import EndStatusBadge from './global/EndStatusBadge.svelte';
   import Badge from './global/Badge.svelte';
@@ -62,6 +63,9 @@
           {/if}
         {/if}
         <span data-testid="{itemType}-name">{item.name}</span>
+        {#if item.hasPublicLink && AppConfig.FeatureStoryboardPublicLinks}
+          <Badge label={$LL.storyboardPublicLinkOn()} color="yellow" testId="{itemType}-public-link" class="ms-2 text-sm" />
+        {/if}
         {#if item.votingMode === 'async'}
           <Badge label={$LL.votingModeAsync()} color="indigo" testId="{itemType}-async" class="ms-2 text-sm" />
         {/if}

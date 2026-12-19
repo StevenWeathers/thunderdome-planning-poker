@@ -10,6 +10,7 @@
   import ExportStoryboard from '../../components/storyboard/ExportStoryboard.svelte';
   import ImportStoryboard from '../../components/storyboard/ImportStoryboard.svelte';
   import DuplicateStoryboard from '../../components/storyboard/DuplicateStoryboard.svelte';
+  import StoryboardShare from '../../components/storyboard/StoryboardShare.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
@@ -23,6 +24,7 @@
     Copy,
     CalendarRange,
     Tag,
+    Globe,
     GoalIcon,
     KanbanIcon,
     Keyboard,
@@ -205,6 +207,7 @@
   let showExportStoryboard = $state(false);
   let showImportStoryboard = $state(false);
   let showDuplicateStoryboard = $state(false);
+  let showShare = $state(false);
   let activeUserCount = $state(0);
   let columnOrderEditMode = $state(false);
   let goalOrderEditMode = $state(false);
@@ -383,6 +386,9 @@
       }
       case 'journey_updated':
         storyboard.journey = JSON.parse(parsedEvent.value);
+        break;
+      case 'share_link_changed':
+        storyboard.hasPublicLink = JSON.parse(parsedEvent.value).enabled;
         break;
       case 'story_template_updated':
         storyboard.storyTemplate = JSON.parse(parsedEvent.value).enabled;
@@ -636,6 +642,13 @@
   const toggleDuplicateStoryboard = (toggleSubmenu?: () => void) => {
     return () => {
       showDuplicateStoryboard = !showDuplicateStoryboard;
+      toggleSubmenu?.();
+    };
+  };
+
+  const toggleShare = (toggleSubmenu?: () => void) => {
+    return () => {
+      showShare = !showShare;
       toggleSubmenu?.();
     };
   };
@@ -914,6 +927,12 @@
     });
   });
 
+  // whether to offer the view only link, which the server has the last word on
+  const publicLinks = AppConfig.FeatureStoryboardPublicLinks === true;
+  let canShare = $derived(
+    publicLinks && $user.rank !== 'GUEST' && (isFacilitator || moderatesComments || $user.rank === 'ADMIN'),
+  );
+
   // falls back to the board if the user stops being a facilitator while reordering
   let showGoalOrder = $derived(goalOrderEditMode && isFacilitator);
 
@@ -1123,6 +1142,19 @@
         {storyboard.name}
       </h1>
       <SessionWorkItemProgress />
+      {#if publicLinks && storyboard.hasPublicLink}
+        {@const badge =
+          'inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100'}
+        {#if canShare}
+          <button type="button" class={badge} onclick={toggleShare()} data-testid="public-link-on">
+            <Globe class="h-4 w-4" aria-hidden="true" />{$LL.storyboardPublicLinkOn()}
+          </button>
+        {:else}
+          <span class={badge} title={$LL.storyboardShareHint()} data-testid="public-link-on">
+            <Globe class="h-4 w-4" aria-hidden="true" />{$LL.storyboardPublicLinkOn()}
+          </span>
+        {/if}
+      {/if}
     </div>
     <div class="flex justify-end gap-2">
       {#if showGoalOrder}
@@ -1308,6 +1340,14 @@
               icon={Keyboard}
               label={$LL.storyboardShortcuts()}
             />
+            {#if canShare}
+              <SubMenuItem
+                onClickHandler={toggleShare(toggleSubmenu)}
+                testId="storyboard-share-open"
+                icon={Globe}
+                label={$LL.storyboardShareLink()}
+              />
+            {/if}
             <SubMenuItem
               onClickHandler={toggleExportStoryboard(toggleSubmenu)}
               testId="storyboard-export"
@@ -1630,6 +1670,10 @@
     {router}
     closeModal={toggleDuplicateStoryboard()}
   />
+{/if}
+
+{#if showShare}
+  <StoryboardShare {storyboardId} {xfetch} {notifications} toggleClose={toggleShare()} />
 {/if}
 
 {#if showImportStoryboard}

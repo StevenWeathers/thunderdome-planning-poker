@@ -5,6 +5,7 @@
   import { STORY_STATUSES } from './filters';
   import { UNSCHEDULED } from './releases';
   import { useStoryData } from './storyData';
+  import { useSharedBoard } from './sharedBoard';
   import { NO_PERSONA, UNASSIGNED, countFilters } from './filters';
   import type { ColorLegend, StoryboardPersona, StoryboardRelease, StoryboardStoryStatus } from '../../types/storyboard';
   import type { ClosedFilter, LinkFilter, PointsFilter } from './filters';
@@ -24,6 +25,8 @@
 
   const view = useBoardView();
   const data = useStoryData();
+  // a shared storyboard has no story links, and nothing to drag
+  const shared = useSharedBoard();
 
   let searchInput: HTMLInputElement | undefined = $state();
 
@@ -165,9 +168,11 @@
     <button type="button" class={barButton} onclick={() => view.clearFilter()} data-testid="filters-clear">
       <X class="w-4 h-4" />{$LL.storyboardFilterClear()}
     </button>
-    <span class="text-sm text-gray-600 dark:text-gray-400" data-testid="filter-drag-notice">
-      {$LL.storyboardFilterDragOff()}
-    </span>
+    {#if !shared}
+      <span class="text-sm text-gray-600 dark:text-gray-400" data-testid="filter-drag-notice">
+        {$LL.storyboardFilterDragOff()}
+      </span>
+    {/if}
   {/if}
 </div>
 
@@ -262,21 +267,24 @@
       </select>
     </div>
 
-    <div class="flex flex-col gap-1">
-      <label for="filter-link" class="text-sm font-semibold text-gray-700 dark:text-gray-300">
-        {$LL.storyboardStoryLink()}
-      </label>
-      <select
-        id="filter-link"
-        class={selectClasses}
-        value={view.filter.link}
-        onchange={e => view.setFilter({ ...view.filter, link: e.currentTarget.value as LinkFilter })}
-      >
-        <option value="any">{$LL.storyboardFilterAny()}</option>
-        <option value="linked">{$LL.storyboardFilterLinked()}</option>
-        <option value="unlinked">{$LL.storyboardFilterUnlinked()}</option>
-      </select>
-    </div>
+    {#if !shared}
+      <div class="flex flex-col gap-1">
+        <label for="filter-link" class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+          {$LL.storyboardStoryLink()}
+        </label>
+        <select
+          id="filter-link"
+          class={selectClasses}
+          value={view.filter.link}
+          onchange={e => view.setFilter({ ...view.filter, link: e.currentTarget.value as LinkFilter })}
+        >
+          <option value="any">{$LL.storyboardFilterAny()}</option>
+          <option value="linked">{$LL.storyboardFilterLinked()}</option>
+          <option value="unlinked">{$LL.storyboardFilterUnlinked()}</option>
+        </select>
+      </div>
+
+    {/if}
 
     <div class="flex flex-col gap-1">
       <label for="filter-closed" class="text-sm font-semibold text-gray-700 dark:text-gray-300">
