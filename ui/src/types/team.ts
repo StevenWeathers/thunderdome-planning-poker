@@ -14,6 +14,8 @@ export type Team = {
 };
 
 export type TeamUser = {
+  /** disabled at this level, rather than only above it */
+  disabledHere?: boolean;
   disabled?: boolean;
   avatar: string;
   email: string;

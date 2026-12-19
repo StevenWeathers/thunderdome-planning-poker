@@ -5494,6 +5494,10 @@ definitions:
       disabled:
         description: Disabled is set while the person is disabled here
         type: boolean
+      disabledHere:
+        description: DisabledHere is set when they are disabled at this level, rather
+          than only above it
+        type: boolean
       email:
         type: string
       gravatarHash:
@@ -12085,16 +12089,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
+    - project
     - organization
     - department
     - team
-    - project
     type: string
     x-enum-varnames:
+    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
-    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -13546,6 +13550,10 @@ definitions:
         type: string
       disabled:
         description: Disabled is set while the person is disabled here
+        type: boolean
+      disabledHere:
+        description: DisabledHere is set when they are disabled at this level, rather
+          than only above it
         type: boolean
       email:
         type: string
@@ -31751,6 +31759,83 @@ paths:
       summary: Set Team Member Availability
       tags:
       - team
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/disabled:
+    delete:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: team id
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Team User
+      tags:
+      - team
+    put:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: team id
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Team User
+      tags:
+      - team
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/time-off:
     post:
       consumes:
@@ -36534,6 +36619,93 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Department User
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/users/{userId}/disabled:
+    delete:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: department id
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Department User
+      tags:
+      - organization
+    put:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: department id
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Department User
       tags:
       - organization
   /organizations/{orgId}/departments/{departmentId}/users/{userId}/roles:
@@ -55028,6 +55200,83 @@ paths:
       summary: Set Team Member Availability
       tags:
       - team
+  /organizations/{orgId}/teams/{teamId}/users/{userId}/disabled:
+    delete:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: team id
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Team User
+      tags:
+      - team
+    put:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: team id
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Team User
+      tags:
+      - team
   /organizations/{orgId}/teams/{teamId}/users/{userId}/time-off:
     post:
       consumes:
@@ -59727,6 +59976,83 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Member Contact Details
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/disabled:
+    delete:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Org User
+      tags:
+      - organization
+    put:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Org User
       tags:
       - organization
   /organizations/{orgId}/users/{userId}/profile:
@@ -94278,6 +94604,83 @@ paths:
       summary: Create Poker Game
       tags:
       - poker
+  /teams/{teamId}/users/{userId}/disabled:
+    delete:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: team id
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Team User
+      tags:
+      - team
+    put:
+      description: PUT disables a member, keeping what they have, and DELETE enables
+        them again
+      parameters:
+      - description: team id
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disable or Enable Team User
+      tags:
+      - team
   /teams/{teamId}/users/{userId}/retros:
     post:
       description: Create a retro associated to the user

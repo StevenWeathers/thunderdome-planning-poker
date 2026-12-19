@@ -234,6 +234,7 @@ func (d *OrganizationService) OrganizationUserList(ctx context.Context, orgID st
 			); err != nil {
 				d.Logger.Ctx(ctx).Error("organization_user_list query scan error", zap.Error(err))
 			} else {
+				usr.DisabledHere = usr.Disabled
 				usr.GravatarHash = db.CreateGravatarHash(usr.Email)
 				users = append(users, &usr)
 			}
@@ -247,6 +248,10 @@ func (d *OrganizationService) OrganizationUserList(ctx context.Context, orgID st
 
 // OrganizationAddUser adds a user to an organization
 func (d *OrganizationService) OrganizationAddUser(ctx context.Context, orgID string, userID string, role string) (string, error) {
+	if err := d.refuseDisabledInOrganization(ctx, orgID, personByID, userID); err != nil {
+		return "", err
+	}
+
 	_, err := d.DB.ExecContext(ctx,
 		`INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, $3);`,
 		orgID,
@@ -319,6 +324,10 @@ func (d *OrganizationService) OrganizationRemoveUser(ctx context.Context, orgID 
 
 // OrganizationInviteUser invites a user to an organization
 func (d *OrganizationService) OrganizationInviteUser(ctx context.Context, orgID string, email string, role string) (string, error) {
+	if err := d.refuseDisabledInOrganization(ctx, orgID, personByEmail, email); err != nil {
+		return "", err
+	}
+
 	var inviteID string
 	// a new invite replaces any earlier one to the same address, expired or not
 	err := d.DB.QueryRowContext(ctx,

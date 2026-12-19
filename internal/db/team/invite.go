@@ -12,6 +12,10 @@ import (
 
 // TeamInviteUser invites a user to a team
 func (d *Service) TeamInviteUser(ctx context.Context, teamID string, email string, role string) (string, error) {
+	if err := d.refuseDisabledInTeam(ctx, teamID, personByEmail, email); err != nil {
+		return "", err
+	}
+
 	var inviteID string
 	// a new invite replaces any earlier one to the same address, expired or not
 	err := d.DB.QueryRowContext(ctx,

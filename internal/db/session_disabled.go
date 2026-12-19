@@ -47,6 +47,19 @@ func DisabledInTeam(team string, user string) string {
 		"COALESCE(dt.organization_id, dod.organization_id)") + `)`)
 }
 
+// DisabledInOrganization is SQL matching when the user is disabled in the organization
+func DisabledInOrganization(organization string, user string) string {
+	return strings.NewReplacer("{user}", user).Replace(disabledIn("NULL::uuid", "NULL::uuid", organization))
+}
+
+// DisabledInDepartment is SQL matching when the user is disabled in the department or its organization, with the
+// same exceptions for admins of a level above as SessionDisabled
+func DisabledInDepartment(department string, user string) string {
+	return strings.NewReplacer("{department}", department, "{user}", user).Replace(`EXISTS (
+		SELECT 1 FROM thunderdome.organization_department dd
+		WHERE dd.id = {department} AND ` + disabledIn("NULL::uuid", "dd.id", "dd.organization_id") + `)`)
+}
+
 // disabledIn is SQL matching when {user} is disabled in the team, or in the department or organization above it
 func disabledIn(team string, department string, organization string) string {
 	return strings.NewReplacer("{team}", team, "{department}", department, "{organization}", organization).Replace(`(

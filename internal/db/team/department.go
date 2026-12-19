@@ -273,7 +273,7 @@ func (d *OrganizationService) DepartmentUserList(ctx context.Context, department
 			COALESCE(ou.title, ''),
 			CASE WHEN ou.title <> '' THEN 'organization' ELSE '' END,
 			NOT EXISTS (SELECT 1 FROM thunderdome.active_department_user a
-				WHERE a.department_id = du.department_id AND a.user_id = du.user_id)
+				WHERE a.department_id = du.department_id AND a.user_id = du.user_id), du.disabled_date IS NOT NULL
         FROM thunderdome.department_user du
         LEFT JOIN thunderdome.users u ON du.user_id = u.id
         LEFT JOIN thunderdome.organization_department od ON od.id = du.department_id
@@ -305,6 +305,7 @@ func (d *OrganizationService) DepartmentUserList(ctx context.Context, department
 				&usr.InheritedTitle,
 				&usr.InheritedTitleSource,
 				&usr.Disabled,
+				&usr.DisabledHere,
 			); err != nil {
 				d.Logger.Ctx(ctx).Error("department_user_list query scan error", zap.Error(err))
 			} else {
@@ -321,6 +322,10 @@ func (d *OrganizationService) DepartmentUserList(ctx context.Context, department
 
 // DepartmentAddUser adds a member of the department's organization to the department
 func (d *OrganizationService) DepartmentAddUser(ctx context.Context, departmentID string, userID string, role string) (string, error) {
+	if err := d.refuseDisabledInDepartment(ctx, departmentID, personByID, userID); err != nil {
+		return "", err
+	}
+
 	result, err := d.DB.ExecContext(ctx,
 		`INSERT INTO thunderdome.department_user (department_id, user_id, role)
 		SELECT od.id, ou.user_id, $3::text
@@ -446,6 +451,10 @@ func (d *OrganizationService) DepartmentDelete(ctx context.Context, departmentID
 
 // DepartmentInviteUser invites a user to an organization
 func (d *OrganizationService) DepartmentInviteUser(ctx context.Context, deptID string, email string, role string) (string, error) {
+	if err := d.refuseDisabledInDepartment(ctx, deptID, personByEmail, email); err != nil {
+		return "", err
+	}
+
 	var inviteID string
 	// a new invite replaces any earlier one to the same address, expired or not
 	err := d.DB.QueryRowContext(ctx,

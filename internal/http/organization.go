@@ -427,7 +427,7 @@ func (s *Service) handleOrganizationInviteUser() http.HandlerFunc {
 						"handleOrganizationInviteUser error", zap.Error(err), zap.String("user_id", user.ID),
 						zap.String("session_user_id", sessionUserID), zap.String("organization_id", orgID),
 						zap.String("user_role", u.Role))
-					s.Failure(w, r, http.StatusInternalServerError, err)
+					s.memberFailure(w, r, err)
 					return
 				}
 				s.Success(w, r, http.StatusOK, nil, userAddMeta{Invited: false, Added: true})
@@ -445,7 +445,7 @@ func (s *Service) handleOrganizationInviteUser() http.HandlerFunc {
 		if inviteErr != nil {
 			s.Logger.Ctx(ctx).Error("handleOrganizationInviteUser error", zap.Error(inviteErr),
 				zap.String("organization_id", orgID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, inviteErr)
+			s.memberFailure(w, r, inviteErr)
 			return
 		}
 		org, orgErr := s.OrganizationDataSvc.OrganizationGetByID(ctx, orgID)
@@ -757,7 +757,7 @@ func (s *Service) handleOrganizationTeamAddUser() http.HandlerFunc {
 				"handleOrganizationTeamAddUser error", zap.Error(err), zap.String("organization_id", orgID),
 				zap.String("session_user_id", sessionUserID), zap.String("organization_role", orgRole),
 				zap.String("team_role", u.Role), zap.String("team_id", teamID), zap.String("user_id", u.UserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			s.memberFailure(w, r, err)
 			return
 		}
 		s.notifyAddedToTeam(ctx, teamID, u.UserID)

@@ -1471,6 +1471,50 @@ type RootTranslation = {
 	 */
 	memberDisabled: string
 	/**
+	 * D​i​s​a​b​l​e
+	 */
+	memberDisable: string
+	/**
+	 * E​n​a​b​l​e
+	 */
+	memberEnable: string
+	/**
+	 * D​i​s​a​b​l​e​ ​t​h​i​s​ ​m​e​m​b​e​r​?​ ​T​h​e​y​ ​l​o​s​e​ ​a​c​c​e​s​s​ ​h​e​r​e​ ​a​n​d​ ​t​o​ ​e​v​e​r​y​t​h​i​n​g​ ​b​e​l​o​w​,​ ​a​n​d​ ​t​h​e​i​r​ ​d​a​t​a​ ​i​s​ ​k​e​p​t​.​ ​B​o​a​r​d​s​ ​w​i​t​h​o​u​t​ ​a​ ​j​o​i​n​ ​c​o​d​e​ ​s​t​a​y​ ​o​p​e​n​ ​t​o​ ​a​n​y​o​n​e​ ​w​i​t​h​ ​t​h​e​ ​l​i​n​k​.
+	 */
+	memberDisableConfirm: string
+	/**
+	 * M​e​m​b​e​r​ ​d​i​s​a​b​l​e​d​.
+	 */
+	memberDisableSuccess: string
+	/**
+	 * M​e​m​b​e​r​ ​e​n​a​b​l​e​d​.
+	 */
+	memberEnableSuccess: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​m​e​m​b​e​r​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	memberDisableError: string
+	/**
+	 * T​h​e​ ​l​a​s​t​ ​a​d​m​i​n​ ​c​a​n​'​t​ ​b​e​ ​d​i​s​a​b​l​e​d​.
+	 */
+	memberDisableLastAdmin: string
+	/**
+	 * D​i​s​a​b​l​e​d​ ​a​t​ ​a​ ​h​i​g​h​e​r​ ​l​e​v​e​l
+	 */
+	memberDisabledAbove: string
+	/**
+	 * T​h​a​t​ ​p​e​r​s​o​n​ ​i​s​ ​d​i​s​a​b​l​e​d​.​ ​E​n​a​b​l​e​ ​t​h​e​m​ ​i​n​s​t​e​a​d​.
+	 */
+	memberDisabledRefused: string
+	/**
+	 * M​e​m​b​e​r​ ​d​i​s​a​b​l​e​d
+	 */
+	orgLogMemberDisabled: string
+	/**
+	 * M​e​m​b​e​r​ ​e​n​a​b​l​e​d
+	 */
+	orgLogMemberEnabled: string
+	/**
 	 * Y​o​u​ ​h​a​v​e​ ​v​i​e​w​ ​o​n​l​y​ ​a​c​c​e​s​s​ ​h​e​r​e​,​ ​s​o​ ​y​o​u​ ​c​a​n​ ​l​o​o​k​ ​b​u​t​ ​n​o​t​ ​m​a​k​e​ ​c​h​a​n​g​e​s​.
 	 */
 	viewOnlyNotice: string
@@ -27550,6 +27594,50 @@ export type TranslationFunctions = {
 	 * Disabled
 	 */
 	memberDisabled: () => LocalizedString
+	/**
+	 * Disable
+	 */
+	memberDisable: () => LocalizedString
+	/**
+	 * Enable
+	 */
+	memberEnable: () => LocalizedString
+	/**
+	 * Disable this member? They lose access here and to everything below, and their data is kept. Boards without a join code stay open to anyone with the link.
+	 */
+	memberDisableConfirm: () => LocalizedString
+	/**
+	 * Member disabled.
+	 */
+	memberDisableSuccess: () => LocalizedString
+	/**
+	 * Member enabled.
+	 */
+	memberEnableSuccess: () => LocalizedString
+	/**
+	 * Couldn't change the member. Please try again.
+	 */
+	memberDisableError: () => LocalizedString
+	/**
+	 * The last admin can't be disabled.
+	 */
+	memberDisableLastAdmin: () => LocalizedString
+	/**
+	 * Disabled at a higher level
+	 */
+	memberDisabledAbove: () => LocalizedString
+	/**
+	 * That person is disabled. Enable them instead.
+	 */
+	memberDisabledRefused: () => LocalizedString
+	/**
+	 * Member disabled
+	 */
+	orgLogMemberDisabled: () => LocalizedString
+	/**
+	 * Member enabled
+	 */
+	orgLogMemberEnabled: () => LocalizedString
 	/**
 	 * You have view only access here, so you can look but not make changes.
 	 */
