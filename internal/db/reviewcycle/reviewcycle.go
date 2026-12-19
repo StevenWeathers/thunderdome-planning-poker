@@ -70,7 +70,7 @@ func candidates(kind thunderdome.ScopeFeatureKind) string {
 		SELECT ou.user_id FROM thunderdome.active_organization_user ou
 		JOIN thunderdome.users u ON u.id = ou.user_id AND u.type <> 'GUEST'
 		WHERE ou.organization_id = $1 AND ou.role <> 'VIEWER'
-			AND NOT EXISTS (SELECT 1 FROM thunderdome.active_department_user du
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.department_user du
 				JOIN thunderdome.organization_department od ON od.id = du.department_id AND od.organization_id = $1
 				JOIN thunderdome.department_hidden_feature h ON h.department_id = od.id AND h.feature = 'reviews'
 				WHERE du.user_id = ou.user_id)

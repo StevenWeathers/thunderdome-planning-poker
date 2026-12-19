@@ -74,6 +74,11 @@ func (m *MockTeamDataSvc) TeamUserList(ctx context.Context, TeamID string, Limit
 	panic("implement me")
 }
 
+func (m *MockTeamDataSvc) TeamActiveUserList(ctx context.Context, TeamID string, Limit int) ([]*thunderdome.TeamUser, error) {
+	//TODO implement me
+	panic("implement me")
+}
+
 func (m *MockTeamDataSvc) TeamUpdateUser(ctx context.Context, TeamID string, UserID string, Role string, Title *string, Notes *string) (string, error) {
 	//TODO implement me
 	panic("implement me")

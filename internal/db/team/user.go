@@ -168,6 +168,38 @@ func (d *Service) TeamUserList(ctx context.Context, teamID string, limit int, of
 	return users, userCount, nil
 }
 
+// TeamActiveUserList gets the names and emails of the team's active members, those added first coming first
+func (d *Service) TeamActiveUserList(ctx context.Context, teamID string, limit int) ([]*thunderdome.TeamUser, error) {
+	users := make([]*thunderdome.TeamUser, 0)
+
+	rows, err := d.DB.QueryContext(ctx,
+		`SELECT u.id, u.name, COALESCE(u.email, '')
+		FROM thunderdome.active_team_user tu
+		JOIN thunderdome.users u ON u.id = tu.user_id
+		WHERE tu.team_id = $1
+		ORDER BY tu.created_date
+		LIMIT $2;`,
+		teamID, limit,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("team active user list query error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		user := &thunderdome.TeamUser{}
+		if err := rows.Scan(&user.ID, &user.Name, &user.Email); err != nil {
+			return nil, fmt.Errorf("team active user list scan error: %w", err)
+		}
+		users = append(users, user)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("team active user list rows error: %w", err)
+	}
+
+	return users, nil
+}
+
 // TeamAddUser adds a user to a team
 func (d *Service) TeamAddUser(ctx context.Context, teamID string, userID string, role string) (string, error) {
 	_, err := d.DB.ExecContext(ctx,

@@ -95,7 +95,8 @@ go tool goose -dir internal/db/migrations create <short_description> sql
   stored procedures.
 - Scope writes by owner and record (`WHERE organization_id = $1 AND id = $2`).
 - Read membership from the `active_organization_user`, `active_department_user` and `active_team_user` views, so
-  disabled members get nothing. Only member management reads the tables; list why in `internal/db/membership_reads_test.go`.
+  disabled members get nothing. Reads of the tables, such as for member management or restrictions that must outlast a
+  disable, need a reason listed in `internal/db/membership_reads_test.go`.
 - Map `sql.ErrNoRows` and Postgres `23505` to domain errors; wrap other errors with the action name.
 - Return empty lists as `make([]*T, 0)`, and check `rows.Err()`.
 - Sanitize user supplied HTML with the injected `HTMLSanitizerPolicy` before storing it.

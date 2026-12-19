@@ -46,7 +46,7 @@ func ReviewWriterCurrent(c string, user string) string {
 
 	return `(` + ReviewMember(c, user) + `
 		AND NOT ` + ReviewsHidden(c+".organization_id", department, c+".team_id") + `
-		AND NOT EXISTS (SELECT 1 FROM thunderdome.active_department_user wd
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.department_user wd
 			JOIN thunderdome.organization_department wo ON wo.id = wd.department_id
 				AND wo.organization_id = ` + c + `.organization_id
 			JOIN thunderdome.department_hidden_feature wh ON wh.department_id = wo.id AND wh.feature = 'reviews'

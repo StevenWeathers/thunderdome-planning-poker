@@ -16,7 +16,7 @@ import (
 )
 
 // Who is a member is read from the views active_organization_user, active_department_user and active_team_user, so
-// that a disabled membership grants nothing. Anything reading the tables behind them is listed here with why.
+// that a disabled membership grants nothing. It does not lift restrictions either. Anything reading the tables behind them is listed here with why.
 
 // membershipName matches the name of a membership table, and what comes before it when it is being written to
 var membershipName = regexp.MustCompile(
@@ -28,15 +28,19 @@ type directReads struct {
 }
 
 const (
-	listsMembers  = "lists or counts every member for those who manage them, disabled ones included"
-	managesMember = "an admin looks up the member they are changing, who may be disabled"
-	movesMembers  = "imports and exports cover every member, disabled ones included"
-	showsHistory  = "a department admin sees what changed about their people, including who was disabled"
-	showsMember   = "the profile being looked at, not who may look"
+	listsMembers     = "lists or counts every member for those who manage them, disabled ones included"
+	managesMember    = "the member being changed, by themselves or an admin, may be disabled; routes decide who may ask"
+	movesMembers     = "imports and exports cover every member, disabled ones included"
+	showsHistory     = "a department admin sees what changed about their people, including who was disabled"
+	showsMember      = "the profile being looked at, not who may look"
+	keepsRestriction = "a feature turned off where someone is disabled stays off for them"
 )
 
 // keyed by the file, from the root of the repository, and the function or declaration reading the tables
 var allowedDirectReads = map[string]directReads{
+	"internal/db/member_feature.go:MemberHasFeature":                         {2, keepsRestriction},
+	"internal/db/review_audience.go:ReviewWriterCurrent":                     {1, keepsRestriction},
+	"internal/db/reviewcycle/reviewcycle.go:candidates":                      {1, keepsRestriction},
 	"internal/db/team/organization.go:OrganizationUserList":                  {1, listsMembers},
 	"internal/db/team/department.go:DepartmentUserList":                      {2, listsMembers},
 	"internal/db/team/user.go:TeamUserList":                                  {4, listsMembers},

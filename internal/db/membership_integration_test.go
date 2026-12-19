@@ -9,7 +9,10 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
+
+var membershipTables = []string{"organization_user", "department_user", "team_user"}
 
 func TestDisabledMembershipGrantsNothing(t *testing.T) {
 	d := testDB(t)
@@ -87,15 +90,31 @@ func TestDisabledMembershipGrantsNothing(t *testing.T) {
 		_, err := teams.TeamUserRoleByUserID(ctx, userID, teamID)
 		assert.Error(t, err)
 		assert.Empty(t, teams.TeamListByUser(ctx, userID, 10, 0))
+		invited, err := teams.TeamActiveUserList(ctx, teamID, 10)
+		require.NoError(t, err)
+		assert.Empty(t, invited, "no email for those disabled")
 		members, count, err := teams.TeamUserList(ctx, teamID, 10, 0)
 		require.NoError(t, err)
 		assert.Len(t, members, 1)
 		assert.Equal(t, 1, count)
 	})
 
+	t.Run("a feature hidden where they are disabled stays hidden", func(t *testing.T) {
+		_, err := d.DB.Exec(`INSERT INTO thunderdome.team_hidden_feature (team_id, feature) VALUES ($1, $2)`,
+			teamID, thunderdome.ScopeFeatureGoals)
+		require.NoError(t, err)
+		setDisabled(t, "team_user", true)
+		defer setDisabled(t, "team_user", false)
+
+		var has bool
+		require.NoError(t, d.DB.QueryRow(`SELECT `+db.MemberHasFeature(thunderdome.ScopeFeatureGoals, "$1::uuid", "$2::uuid"),
+			userID, orgID).Scan(&has))
+		assert.False(t, has)
+	})
+
 	t.Run("every level", func(t *testing.T) {
 		assert.True(t, teamAdmin(t))
-		for _, table := range []string{"organization_user", "department_user", "team_user"} {
+		for _, table := range membershipTables {
 			setDisabled(t, table, true)
 		}
 
@@ -110,7 +129,7 @@ func TestActiveMembershipViews(t *testing.T) {
 	d := testDB(t)
 
 	// a column added to a membership table is added to its view too
-	for _, table := range []string{"organization_user", "department_user", "team_user"} {
+	for _, table := range membershipTables {
 		var missing string
 		require.NoError(t, d.DB.QueryRow(`SELECT COALESCE(string_agg(t.column_name, ', '), '')
 			FROM information_schema.columns t
@@ -121,7 +140,7 @@ func TestActiveMembershipViews(t *testing.T) {
 	}
 }
 
-// what the database itself reads the membership tables with, as the Go source is checked for its own queries
+// database functions and views must use the active_ views too, as the queries in the Go source do
 func TestDatabaseReadsMembershipThroughActiveViews(t *testing.T) {
 	d := testDB(t)
 
@@ -137,7 +156,8 @@ func TestDatabaseReadsMembershipThroughActiveViews(t *testing.T) {
 	}
 
 	rows, err := d.DB.Query(`WITH definitions AS (
-			SELECT p.proname::text AS name, p.prosrc AS source FROM pg_proc p
+			SELECT p.proname::text AS name,
+				p.prosrc || COALESCE(pg_get_function_sqlbody(p.oid), '') AS source FROM pg_proc p
 			JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('thunderdome', 'public')
 			UNION ALL SELECT viewname::text, definition FROM pg_views WHERE schemaname IN ('thunderdome', 'public')
 			UNION ALL SELECT matviewname::text, definition FROM pg_matviews

@@ -1,5 +1,5 @@
 -- +goose Up
--- A disabled member keeps their membership but it grants nothing. Nothing disables anyone yet.
+-- A disabled member keeps their membership but it grants nothing.
 ALTER TABLE thunderdome.organization_user ADD COLUMN disabled_date TIMESTAMPTZ;
 ALTER TABLE thunderdome.department_user ADD COLUMN disabled_date TIMESTAMPTZ;
 ALTER TABLE thunderdome.team_user ADD COLUMN disabled_date TIMESTAMPTZ;

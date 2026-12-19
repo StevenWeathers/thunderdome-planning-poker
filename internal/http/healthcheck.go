@@ -308,7 +308,7 @@ func (s *Service) sendHealthCheckInvites(r *http.Request, hc *thunderdome.Health
 		s.Logger.Ctx(ctx).Error("sendHealthCheckInvites team error", zap.Error(err), zap.String("team_id", hc.TeamID))
 		return
 	}
-	users, _, err := s.TeamDataSvc.TeamUserList(ctx, hc.TeamID, healthCheckInviteLimit, 0)
+	users, err := s.TeamDataSvc.TeamActiveUserList(ctx, hc.TeamID, healthCheckInviteLimit)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("sendHealthCheckInvites users error", zap.Error(err), zap.String("team_id", hc.TeamID))
 		return
