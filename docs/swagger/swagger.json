@@ -84372,6 +84372,64 @@
                 ]
             }
         },
+        "/projects/{projectId}/item-skills": {
+            "get": {
+                "description": "get the skills of the organization's catalog that the project's work items can be given. Not enabled\nfor projects without an organization, or with profiles off",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Item Skills",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemSkillCatalog"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/item-sprint": {
             "put": {
                 "description": "puts work items into a sprint that isn't completed, or sends them to the backlog, optionally ranking one",
@@ -89609,6 +89667,80 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/skill-holders": {
+            "get": {
+                "description": "get what those who can be, or are, assigned to the item share about the skills it needs. Only members\nof the organization see them, others get an empty list",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Work Item Skill Holders",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ItemSkillHolder"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -139433,6 +139565,13 @@
                 "reporterId": {
                     "type": "string"
                 },
+                "skillIds": {
+                    "description": "SkillIDs replaces the skills the item needs, up to 10 of the organization's catalog",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "sprintId": {
                     "type": "string"
                 },
@@ -139623,6 +139762,13 @@
                 "reporterId": {
                     "description": "ReporterID may be left empty to name whoever creates the item, or keep the current reporter",
                     "type": "string"
+                },
+                "skillIds": {
+                    "description": "SkillIDs are up to 10 skills of the organization's catalog that the item needs, left out to keep those it has",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "sprintId": {
                     "description": "SprintID is kept, inherited or cleared as ReleaseID is",
@@ -144954,6 +145100,13 @@
                     "description": "Score is what the project's scoring model gives the item, empty when the project has no model or the item lacks\nan input of it",
                     "type": "number"
                 },
+                "skills": {
+                    "description": "Skills are the catalog skills the item needs, only given for a single item",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemSkill"
+                    }
+                },
                 "sprintId": {
                     "description": "SprintID is the sprint the item is in, nil when in none",
                     "type": "string"
@@ -147901,6 +148054,13 @@
                     "description": "Score is what the project's scoring model gives the item, empty when the project has no model or the item lacks\nan input of it",
                     "type": "number"
                 },
+                "skills": {
+                    "description": "Skills are the catalog skills the item needs, only given for a single item",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemSkill"
+                    }
+                },
                 "sprintId": {
                     "description": "SprintID is the sprint the item is in, nil when in none",
                     "type": "string"
@@ -148799,6 +148959,57 @@
                     "$ref": "#/definitions/thunderdome.LookupSummary"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemSkill": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "retired": {
+                    "description": "Retired skills take no new use, items that have one keep it",
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.ItemSkillCatalog": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "description": "Enabled is false for projects without an organization, or whose organization has profiles off",
+                    "type": "boolean"
+                },
+                "skills": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemSkill"
+                    }
+                }
+            }
+        },
+        "thunderdome.ItemSkillHolder": {
+            "type": "object",
+            "properties": {
+                "learning": {
+                    "type": "boolean"
+                },
+                "level": {
+                    "description": "Level is empty when not given, and for those learning",
+                    "type": "string"
+                },
+                "skillId": {
+                    "type": "string"
+                },
+                "userId": {
                     "type": "string"
                 }
             }

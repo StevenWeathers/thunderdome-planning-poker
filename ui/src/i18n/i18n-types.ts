@@ -8182,6 +8182,31 @@ type RootTranslation = {
 	 */
 	workItemAssignees: string
 	/**
+	 * S​k​i​l​l​s​ ​n​e​e​d​e​d
+	 */
+	workItemSkills: string
+	/**
+	 * A​d​d​ ​a​ ​s​k​i​l​l
+	 */
+	workItemSkillAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​{​s​k​i​l​l​}
+	 * @param {string} skill
+	 */
+	workItemSkillRemove: RequiredParams<'skill'>
+	/**
+	 * r​e​t​i​r​e​d
+	 */
+	workItemSkillRetired: string
+	/**
+	 * T​h​a​t​ ​s​k​i​l​l​ ​c​a​n​’​t​ ​b​e​ ​a​d​d​e​d​ ​t​o​ ​t​h​i​s​ ​i​t​e​m​.
+	 */
+	workItemSkillInvalid: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​s​k​i​l​l​s​.
+	 */
+	workItemSkillsError: string
+	/**
 	 * S​e​a​r​c​h​ ​k​e​y​,​ ​t​i​t​l​e​,​ ​r​e​f​e​r​e​n​c​e​ ​o​r​ ​t​e​x​t
 	 */
 	workItemSearch: string
@@ -34084,6 +34109,30 @@ export type TranslationFunctions = {
 	 * Assignees
 	 */
 	workItemAssignees: () => LocalizedString
+	/**
+	 * Skills needed
+	 */
+	workItemSkills: () => LocalizedString
+	/**
+	 * Add a skill
+	 */
+	workItemSkillAdd: () => LocalizedString
+	/**
+	 * Remove {skill}
+	 */
+	workItemSkillRemove: (arg: { skill: string }) => LocalizedString
+	/**
+	 * retired
+	 */
+	workItemSkillRetired: () => LocalizedString
+	/**
+	 * That skill can’t be added to this item.
+	 */
+	workItemSkillInvalid: () => LocalizedString
+	/**
+	 * Couldn't load the skills.
+	 */
+	workItemSkillsError: () => LocalizedString
 	/**
 	 * Search key, title, reference or text
 	 */

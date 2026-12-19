@@ -146,6 +146,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemParentInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemChildrenInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemAssigneeInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemSkillInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemRankInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemLabelInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrProjectLabelNotFound, http.StatusNotFound, ENOTFOUND},

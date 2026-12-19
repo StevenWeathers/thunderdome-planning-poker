@@ -1259,6 +1259,8 @@ type WorkItemDataSvc interface {
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
 
 	ListItemLabels(ctx context.Context, projectID string) ([]string, error)
+	GetProjectItemSkillCatalog(ctx context.Context, projectID string) (*thunderdome.ItemSkillCatalog, error)
+	GetItemSkillHolders(ctx context.Context, projectID string, itemID string, viewerID string, globalAdmin bool) ([]*thunderdome.ItemSkillHolder, error)
 	ListProjectLabels(ctx context.Context, projectID string) ([]*thunderdome.ProjectLabel, error)
 	CreateProjectLabel(ctx context.Context, projectID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)
 	UpdateProjectLabel(ctx context.Context, projectID string, labelID string, userID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)

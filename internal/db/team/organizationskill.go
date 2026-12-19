@@ -259,6 +259,18 @@ func (d *Service) OrganizationSkillMerge(ctx context.Context, organizationID str
 			return fmt.Errorf("organization skill merge move query error: %w", err)
 		}
 
+		// work items that need the one going away need the one taking its place
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_skill (item_id, skill_id)
+			SELECT k.item_id, $3::uuid FROM thunderdome.project_item_skill k
+			JOIN thunderdome.organization_skill s ON s.id = k.skill_id AND s.organization_id = $1
+			WHERE k.skill_id = $2
+			ON CONFLICT DO NOTHING;`,
+			organizationID, skillID, intoID,
+		); err != nil {
+			return fmt.Errorf("organization skill merge items query error: %w", err)
+		}
+
 		// records related to the one going away relate to the one taking its place
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.organization_member_credential_skill (member_credential_id, skill_id)

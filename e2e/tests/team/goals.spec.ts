@@ -35,9 +35,7 @@ test.describe("Personal goals", { tag: ["@organization", "@registered"] }, () =>
 
     const title = `E2E speak at a conference ${orgId}`;
     const mine = new GoalsPage(report.page);
-    await mine.goto();
-    const organization = report.page.locator("#goalOrganization");
-    if (await organization.isVisible()) await organization.selectOption(orgId);
+    await mine.goto(orgId);
     await mine.add(title);
     await mine.open(title);
     await mine.addKeyResult("Talks given", "4");

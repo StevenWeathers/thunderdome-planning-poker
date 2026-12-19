@@ -19,6 +19,7 @@ var historyFields = []string{
 	thunderdome.ItemHistoryTitle, thunderdome.ItemHistoryDescription, thunderdome.ItemHistoryParent,
 	thunderdome.ItemHistoryRelease, thunderdome.ItemHistorySprint,
 	thunderdome.ItemHistoryAssignees, thunderdome.ItemHistoryReporter, thunderdome.ItemHistoryLabels,
+	thunderdome.ItemHistorySkills,
 	thunderdome.ItemHistoryStoryPoints, thunderdome.ItemHistoryOriginalEstimate, thunderdome.ItemHistoryTechDebt,
 	thunderdome.ItemHistoryDebtImpact, thunderdome.ItemHistoryDebtEffort, thunderdome.ItemHistoryStartDate,
 	thunderdome.ItemHistoryEndDate,
@@ -60,6 +61,10 @@ var itemStateQuery = `SELECT jsonb_build_object(
 			ELSE jsonb_build_array(jsonb_build_object('id', i.reporter_id)) END,
 		'labels', (SELECT COALESCE(jsonb_agg(jsonb_build_object('name', label) ORDER BY lower(label)), '[]'::jsonb)
 			FROM unnest(i.labels) AS label),
+		'skills', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', os.id, 'name', os.name) ORDER BY lower(os.name), os.id),
+				'[]'::jsonb)
+			FROM thunderdome.project_item_skill k JOIN thunderdome.organization_skill os ON os.id = k.skill_id
+			WHERE k.item_id = i.id),
 		'storyPoints', ` + textValue("i.story_points") + `,
 		'originalEstimate', ` + textValue("NULLIF(trim_scale(i.original_estimate_hours), 0)::text") + `,
 		'techDebt', ` + textValue("CASE WHEN i.tech_debt THEN 'yes' END") + `,
@@ -282,9 +287,17 @@ func (s *Service) ListItemHistory(ctx context.Context, projectID string, itemID 
 		return nil, 0, err
 	}
 
+	// history names skills only where they are shown
+	organizationID, err := skillOrganization(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, 0, err
+	}
+	skills := organizationID != ""
+
 	var count int
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM thunderdome.project_item_history WHERE item_id = $1`, itemID,
+		`SELECT COUNT(*) FROM thunderdome.project_item_history WHERE item_id = $1 AND ($2 OR field <> 'skills')`,
+		itemID, skills,
 	).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("count item history error: %w", err)
 	}
@@ -294,8 +307,8 @@ func (s *Service) ListItemHistory(ctx context.Context, projectID string, itemID 
 			COALESCE(u.email, ''), COALESCE(u.avatar, ''), COALESCE(u.picture, ''), COALESCE(h.source, '')
 		FROM thunderdome.project_item_history h
 		LEFT JOIN thunderdome.users u ON u.id = h.user_id
-		WHERE h.item_id = $1 ORDER BY h.id DESC LIMIT $2 OFFSET $3`,
-		itemID, limit, offset,
+		WHERE h.item_id = $1 AND ($4 OR h.field <> 'skills') ORDER BY h.id DESC LIMIT $2 OFFSET $3`,
+		itemID, limit, offset, skills,
 	)
 	if err != nil {
 		return nil, 0, fmt.Errorf("list item history error: %w", err)

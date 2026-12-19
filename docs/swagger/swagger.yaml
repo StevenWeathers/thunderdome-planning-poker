@@ -1349,6 +1349,12 @@ definitions:
         type: string
       reporterId:
         type: string
+      skillIds:
+        description: SkillIDs replaces the skills the item needs, up to 10 of the
+          organization's catalog
+        items:
+          type: string
+        type: array
       sprintId:
         type: string
       startDate:
@@ -1491,6 +1497,12 @@ definitions:
         description: ReporterID may be left empty to name whoever creates the item,
           or keep the current reporter
         type: string
+      skillIds:
+        description: SkillIDs are up to 10 skills of the organization's catalog that
+          the item needs, left out to keep those it has
+        items:
+          type: string
+        type: array
       sprintId:
         description: SprintID is kept, inherited or cleared as ReleaseID is
         type: string
@@ -5299,6 +5311,12 @@ definitions:
           Score is what the project's scoring model gives the item, empty when the project has no model or the item lacks
           an input of it
         type: number
+      skills:
+        description: Skills are the catalog skills the item needs, only given for
+          a single item
+        items:
+          $ref: '#/definitions/thunderdome.ItemSkill'
+        type: array
       sprintId:
         description: SprintID is the sprint the item is in, nil when in none
         type: string
@@ -7412,6 +7430,12 @@ definitions:
           Score is what the project's scoring model gives the item, empty when the project has no model or the item lacks
           an input of it
         type: number
+      skills:
+        description: Skills are the catalog skills the item needs, only given for
+          a single item
+        items:
+          $ref: '#/definitions/thunderdome.ItemSkill'
+        type: array
       sprintId:
         description: SprintID is the sprint the item is in, nil when in none
         type: string
@@ -8068,6 +8092,41 @@ definitions:
       type:
         $ref: '#/definitions/thunderdome.LookupSummary'
       updatedAt:
+        type: string
+    type: object
+  thunderdome.ItemSkill:
+    properties:
+      category:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      retired:
+        description: Retired skills take no new use, items that have one keep it
+        type: boolean
+    type: object
+  thunderdome.ItemSkillCatalog:
+    properties:
+      enabled:
+        description: Enabled is false for projects without an organization, or whose
+          organization has profiles off
+        type: boolean
+      skills:
+        items:
+          $ref: '#/definitions/thunderdome.ItemSkill'
+        type: array
+    type: object
+  thunderdome.ItemSkillHolder:
+    properties:
+      learning:
+        type: boolean
+      level:
+        description: Level is empty when not given, and for those learning
+        type: string
+      skillId:
+        type: string
+      userId:
         type: string
     type: object
   thunderdome.ItemTemplate:
@@ -69740,6 +69799,42 @@ paths:
       summary: Set Project Item Release
       tags:
       - release
+  /projects/{projectId}/item-skills:
+    get:
+      description: |-
+        get the skills of the organization's catalog that the project's work items can be given. Not enabled
+        for projects without an organization, or with profiles off
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemSkillCatalog'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Skills
+      tags:
+      - workItem
   /projects/{projectId}/item-sprint:
     put:
       description: puts work items into a sprint that isn't completed, or sends them
@@ -73159,6 +73254,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/skill-holders:
+    get:
+      description: |-
+        get what those who can be, or are, assigned to the item share about the skills it needs. Only members
+        of the organization see them, others get an empty list
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemSkillHolder'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Skill Holders
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/watch:

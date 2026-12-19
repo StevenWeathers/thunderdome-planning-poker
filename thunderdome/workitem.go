@@ -225,6 +225,8 @@ type Item struct {
 	ExternalReferenceID   string          `json:"externalReferenceId"`
 	ExternalReferenceLink string          `json:"externalReferenceLink"`
 	Assignees             []*ItemAssignee `json:"assignees"`
+	// Skills are the catalog skills the item needs, only given for a single item
+	Skills []*ItemSkill `json:"skills,omitempty"`
 	// Reporter is who raised the item, nil when their account is gone
 	Reporter *ItemAssignee `json:"reporter"`
 	// ImportedReporter and ImportedAssignee are the names written on the issue an item was imported from, for people
@@ -297,6 +299,8 @@ type ItemInput struct {
 	ExternalReferenceID   string
 	ExternalReferenceLink string
 	AssigneeIDs           []string
+	// SkillIDs are the catalog skills the item needs, nil to keep those it has
+	SkillIDs *[]string
 	// ReporterID may be empty to name whoever creates the item, or keep the current reporter when updating
 	ReporterID string
 	Labels     []string
@@ -325,7 +329,7 @@ type ItemPatch struct {
 	ParentID, Title, Description, TypeID, StatusID, PriorityID, StoryPoints *string
 	StartDate, EndDate, ExternalReferenceID, ExternalReferenceLink          *string
 	ReporterID, ReleaseID, SprintID                                         *string
-	AssigneeIDs, Labels                                                     *[]string
+	AssigneeIDs, Labels, SkillIDs                                           *[]string
 	// OriginalEstimateHours is 0 to clear the estimate
 	OriginalEstimateHours *float64
 	// TechDebt, DebtImpact and DebtEffort are as in ItemInput
@@ -372,6 +376,9 @@ func (p ItemPatch) Apply(in *ItemInput) {
 	}
 	if p.AssigneeIDs != nil {
 		in.AssigneeIDs = *p.AssigneeIDs
+	}
+	if p.SkillIDs != nil {
+		in.SkillIDs = p.SkillIDs
 	}
 	if p.Labels != nil {
 		in.Labels = *p.Labels
@@ -610,6 +617,10 @@ func (i *ItemInput) Normalize() error {
 		return err
 	}
 	i.Labels = labels
+
+	if err := normalizeItemSkills(i.SkillIDs); err != nil {
+		return err
+	}
 
 	slices.Sort(i.AssigneeIDs)
 	i.AssigneeIDs = slices.Compact(i.AssigneeIDs)
