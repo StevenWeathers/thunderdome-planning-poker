@@ -156,6 +156,7 @@ func TestDatabaseReadsMembershipThroughActiveViews(t *testing.T) {
 		"active_department_user":   "the shared definition",
 		"active_team_user":         "the shared definition",
 		"active_project_user":      "the shared definition",
+		"reporting_link_state":     "says which end of a link is disabled",
 		"organization_create":      "adds the first member",
 		"team_create":              "adds the first member",
 		"organization_user_remove": "removes memberships, disabled ones included",

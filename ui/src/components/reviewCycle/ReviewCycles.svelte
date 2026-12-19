@@ -176,8 +176,8 @@
     // only an organization's admins name HR reviewers
     if (scope === 'organization') {
       get(`${apiPrefix}/users?limit=1000&offset=0`)
-        .then((users: (ReviewPerson & { role: string })[]) => {
-          members = users.filter(u => u.role !== 'VIEWER');
+        .then((users: (ReviewPerson & { role: string; disabled?: boolean })[]) => {
+          members = users.filter(u => u.role !== 'VIEWER' && !u.disabled);
         })
         .catch(() => {});
     }

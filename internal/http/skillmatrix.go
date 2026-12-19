@@ -52,17 +52,17 @@ func (s *Service) skillMatrixFailure(w http.ResponseWriter, r *http.Request, act
 //	@Description	how many have and want to learn each. Members who hide their skills are left out altogether.
 //	@Tags			organization
 //	@Produce		json
-//	@Param			orgId			path	string	true	"the organization ID"
-//	@Param			category		query	string	false	"only skills of this category, empty for those without one"
-//	@Param			focus			query	string	false	"only skills one person has, or many want to learn"	Enums(single, wanted)
-//	@Param			limit			query	int		false	"most people to return, 50 by default and at most"
-//	@Param			offset			query	int		false	"people to skip"
-//	@Param			skillLimit		query	int		false	"most skills to return, 20 by default and at most"
-//	@Param			skillOffset		query	int		false	"skills to skip"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.SkillMatrix}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Param			orgId		path	string	true	"the organization ID"
+//	@Param			category	query	string	false	"only skills of this category, empty for those without one"
+//	@Param			focus		query	string	false	"only skills one person has, or many want to learn"	Enums(single, wanted)
+//	@Param			limit		query	int		false	"most people to return, 50 by default and at most"
+//	@Param			offset		query	int		false	"people to skip"
+//	@Param			skillLimit	query	int		false	"most skills to return, 20 by default and at most"
+//	@Param			skillOffset	query	int		false	"skills to skip"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.SkillMatrix}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		403			object	standardJsonResponse{}
+//	@Failure		500			object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/directory/matrix [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/directory/matrix [get]

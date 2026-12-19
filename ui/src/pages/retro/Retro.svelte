@@ -1307,7 +1307,9 @@
                   onsubmit={handleActionItem}
                   draft={actionDraft}
                   groups={groupedItems.filter(g => g.items?.length > 0)}
-                  users={[...retro.users].sort((a, b) => Number(!!b.active) - Number(!!a.active))}
+                  users={retro.users
+                    .filter(u => !u.memberDisabled)
+                    .sort((a, b) => Number(!!b.active) - Number(!!a.active))}
                 />
               {/if}
               {#each retro.actionItems as item, i}

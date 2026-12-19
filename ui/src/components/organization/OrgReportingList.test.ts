@@ -74,6 +74,24 @@ describe('OrgReportingList', () => {
     );
   });
 
+  it('marks a disabled lead', async () => {
+    renderList(true, [
+      {
+        id: 'l1',
+        userId: 'b',
+        userName: 'Bo',
+        leadId: 'a',
+        leadName: 'Ada',
+        roleKind: 'reporting',
+        isPrimary: true,
+        startedAt: '2027-01-01T00:00:00Z',
+        leadDisabled: true,
+      },
+    ]);
+
+    await expect.element(page.getByTestId('org-reporting-link').getByTestId('member-disabled')).toBeVisible();
+  });
+
   it('offers no changes to members', async () => {
     renderList(false);
 

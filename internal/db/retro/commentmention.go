@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -19,6 +20,7 @@ func (d *Service) GetRetroMentionable(ctx context.Context, retroID string) ([]*t
 				SELECT 1 FROM thunderdome.retro r
 				JOIN thunderdome.active_team_user tu ON tu.team_id = r.team_id
 				WHERE r.id = $1 AND tu.user_id = u.id))
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.retro dr WHERE dr.id = $1 AND `+db.SessionDisabled("retro", "dr", "u.id")+`)
 		ORDER BY u.name, u.id LIMIT 500;`,
 		retroID,
 	)

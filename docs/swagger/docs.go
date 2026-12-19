@@ -144723,6 +144723,10 @@ const docTemplate = `{
                 "avatar": {
                     "type": "string"
                 },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled here",
+                    "type": "boolean"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -146649,6 +146653,10 @@ const docTemplate = `{
                 "itemId": {
                     "type": "string"
                 },
+                "leadDisabled": {
+                    "description": "LeadDisabled is set while they are disabled where the project belongs",
+                    "type": "boolean"
+                },
                 "leadId": {
                     "description": "LeadID is who leads the response, nil when nobody does or their account is gone",
                     "type": "string"
@@ -147602,6 +147610,10 @@ const docTemplate = `{
             "properties": {
                 "avatar": {
                     "type": "string"
+                },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled in what owns the project",
+                    "type": "boolean"
                 },
                 "gravatarHash": {
                     "type": "string"
@@ -149128,6 +149140,9 @@ const docTemplate = `{
         "thunderdome.MemberProfileReport": {
             "type": "object",
             "properties": {
+                "disabled": {
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -150324,6 +150339,9 @@ const docTemplate = `{
                 "isPrimary": {
                     "type": "boolean"
                 },
+                "leadDisabled": {
+                    "type": "boolean"
+                },
                 "leadId": {
                     "type": "string"
                 },
@@ -150345,6 +150363,10 @@ const docTemplate = `{
                 },
                 "startedAt": {
                     "type": "string"
+                },
+                "userDisabled": {
+                    "description": "UserDisabled and LeadDisabled are set while that end is disabled, and the link grants nothing. Only those who\nmanage members are given such links.",
+                    "type": "boolean"
                 },
                 "userId": {
                     "type": "string"
@@ -150558,6 +150580,10 @@ const docTemplate = `{
         "thunderdome.OrganizationTreeLead": {
             "type": "object",
             "properties": {
+                "disabled": {
+                    "description": "Disabled is only set for those who manage members, as others aren't shown the line",
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -151558,6 +151584,10 @@ const docTemplate = `{
                 "avatar": {
                     "type": "string"
                 },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled here",
+                    "type": "boolean"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -152131,6 +152161,10 @@ const docTemplate = `{
                 "avatar": {
                     "type": "string"
                 },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled where the retro belongs",
+                    "type": "boolean"
+                },
                 "gravatarHash": {
                     "type": "string"
                 },
@@ -152640,6 +152674,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "memberDisabled": {
+                    "description": "MemberDisabled is set while the person is disabled where the session belongs",
+                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"
@@ -154003,16 +154041,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
-                "project",
                 "organization",
                 "department",
-                "team"
+                "team",
+                "project"
             ],
             "x-enum-varnames": [
-                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam"
+                "ScopeFeatureTeam",
+                "ReviewScopeProject"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {
@@ -155676,6 +155714,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "memberDisabled": {
+                    "description": "MemberDisabled is set while the person is disabled where the session belongs",
+                    "type": "boolean"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -156069,6 +156111,10 @@ const docTemplate = `{
             "properties": {
                 "avatar": {
                     "type": "string"
+                },
+                "disabled": {
+                    "description": "Disabled is set while the person is disabled here",
+                    "type": "boolean"
                 },
                 "email": {
                     "type": "string"
@@ -156588,6 +156634,10 @@ const docTemplate = `{
                 },
                 "locale": {
                     "type": "string"
+                },
+                "memberDisabled": {
+                    "description": "MemberDisabled is set in a list of assignees while they are disabled where the record belongs",
+                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"

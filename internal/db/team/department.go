@@ -271,7 +271,9 @@ func (d *OrganizationService) DepartmentUserList(ctx context.Context, department
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT u.id, u.name, COALESCE(u.email, ''), du.role, u.avatar, COALESCE(u.picture, ''), du.title, du.notes,
 			COALESCE(ou.title, ''),
-			CASE WHEN ou.title <> '' THEN 'organization' ELSE '' END
+			CASE WHEN ou.title <> '' THEN 'organization' ELSE '' END,
+			NOT EXISTS (SELECT 1 FROM thunderdome.active_department_user a
+				WHERE a.department_id = du.department_id AND a.user_id = du.user_id)
         FROM thunderdome.department_user du
         LEFT JOIN thunderdome.users u ON du.user_id = u.id
         LEFT JOIN thunderdome.organization_department od ON od.id = du.department_id
@@ -302,6 +304,7 @@ func (d *OrganizationService) DepartmentUserList(ctx context.Context, department
 				&usr.Notes,
 				&usr.InheritedTitle,
 				&usr.InheritedTitleSource,
+				&usr.Disabled,
 			); err != nil {
 				d.Logger.Ctx(ctx).Error("department_user_list query scan error", zap.Error(err))
 			} else {

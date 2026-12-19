@@ -49,7 +49,7 @@
   let showCreateForm = $state(false);
   let kudosToCreate = $state<PendingKudo[]>([{ targetUserId: '', comment: '' }]);
 
-  const availableKudoUsers = $derived(users.filter((teamUser: TeamUser) => teamUser.id !== currentUserId));
+  const availableKudoUsers = $derived(users.filter((teamUser: TeamUser) => teamUser.id !== currentUserId && !teamUser.disabled));
 
   function canManageKudo(kudo: TeamKudo): boolean {
     return !viewOnly() && (isAdmin || kudo.user.id === currentUserId);

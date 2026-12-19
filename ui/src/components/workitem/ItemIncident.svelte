@@ -263,6 +263,12 @@
             onchange={(event: Event) => save({ leadId: (event.target as HTMLSelectElement).value })}
           >
             <option value="">{$LL.incidentNoLead()}</option>
+            <!-- a lead who can no longer be picked is still who leads it -->
+            {#if incident.leadId && !people.some(person => person.id === incident?.leadId)}
+              <option value={incident.leadId}>
+                {incident.leadDisabled ? `${incident.leadName} (${$LL.memberDisabled()})` : incident.leadName}
+              </option>
+            {/if}
             {#each people as person (person.id)}
               <option value={person.id}>{person.name}</option>
             {/each}

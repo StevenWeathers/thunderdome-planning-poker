@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/catalog"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -119,14 +120,14 @@ func readIncident(ctx context.Context, q querier, projectID string, itemID strin
 	var leadID, pageID, pageTitle sql.NullString
 	err := q.QueryRowContext(ctx,
 		`SELECT t.is_incident, `+incidentSeverity+`, `+incidentStarted+`, `+incidentDetected+`, `+incidentResolved+`,
-			n.lead_id, COALESCE(u.name, ''), pp.id, pp.title
+			n.lead_id, COALESCE(u.name, ''), pp.id, pp.title, `+db.DisabledInProject("i.project_id", "n.lead_id")+`
 		`+incidentFromAny+`
 		LEFT JOIN thunderdome.users u ON u.id = n.lead_id
 		LEFT JOIN thunderdome.wiki_page pp ON pp.id = n.postmortem_page_id AND pp.deleted_at IS NULL
 			AND `+access.Can("pp", false, "NULLIF($3::text, '')::uuid", "FALSE")+`
 		WHERE i.project_id = $1 AND i.id = $2`, projectID, itemID, viewerParam(viewer),
 	).Scan(&isIncident, &incident.Severity, &incident.StartedAt, &incident.DetectedAt, &incident.ResolvedAt,
-		&leadID, &incident.LeadName, &pageID, &pageTitle)
+		&leadID, &incident.LeadName, &pageID, &pageTitle, &incident.LeadDisabled)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrItemNotFound
 	}

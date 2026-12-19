@@ -118,6 +118,8 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.organization_member_credential mc ON mc.id = c.target_id AND c.type = $16
 			AND mc.user_id = c.user_id AND mc.reminded_days > 0
 		LEFT JOIN thunderdome.organization org ON org.id = mc.organization_id AND org.profiles_enabled
+			AND EXISTS (SELECT 1 FROM thunderdome.active_organization_user a
+				WHERE a.organization_id = mc.organization_id AND a.user_id = c.user_id)
 		-- a reminder of reviews since submitted, or of a cycle since closed, is let go
 		LEFT JOIN thunderdome.review_cycle rc ON rc.id = c.reference_id AND c.type = ANY($17::text[])
 			AND rc.closed_date IS NULL AND EXISTS (SELECT 1 FROM thunderdome.review_pairing rp

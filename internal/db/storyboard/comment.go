@@ -110,6 +110,7 @@ func (d *Service) GetStoryboardMentionable(ctx context.Context, storyboardID str
 						SELECT 1 FROM thunderdome.project_storyboard ps
 						JOIN thunderdome.active_project_user pu ON pu.project_id = ps.project_id
 						WHERE ps.storyboard_id = s.id AND pu.user_id = u.id))))
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.storyboard dr WHERE dr.id = $1 AND `+db.SessionDisabled("storyboard", "dr", "u.id")+`)
 		ORDER BY u.name, u.id LIMIT 500;`,
 		storyboardID,
 	)

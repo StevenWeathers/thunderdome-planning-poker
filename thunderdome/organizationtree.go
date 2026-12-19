@@ -22,6 +22,8 @@ type OrganizationTreeLead struct {
 	// RoleKind is reporting or support
 	RoleKind  string `json:"roleKind"`
 	IsPrimary bool   `json:"isPrimary"`
+	// Disabled is only set for those who manage members, as others aren't shown the line
+	Disabled bool `json:"disabled,omitempty"`
 }
 
 // OrganizationTreeNode is a person in the org chart

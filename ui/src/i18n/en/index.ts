@@ -374,6 +374,7 @@ const en: BaseTranslation = {
   importJiraXMLReadFileError: 'Error reading file',
   jiraLoadMore: 'Load more stories',
   watchersTitle: 'Watching ({count})',
+  memberDisabled: 'Disabled',
   viewOnlyNotice: 'You have view only access here, so you can look but not make changes.',
   incorrectPassCode: 'Incorrect passcode',
   inviteLinkCopyFailure: "Couldn't copy invite link to clipboard",

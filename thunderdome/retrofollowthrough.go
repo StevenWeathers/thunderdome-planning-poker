@@ -54,6 +54,8 @@ type RetroFollowThroughPerson struct {
 	Name         string `json:"name"`
 	Avatar       string `json:"avatar"`
 	GravatarHash string `json:"gravatarHash"`
+	// Disabled is set while the person is disabled where the retro belongs
+	Disabled bool `json:"disabled,omitempty"`
 }
 
 // RetroFollowThroughRetro is a retro that has open actions

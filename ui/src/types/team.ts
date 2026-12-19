@@ -14,6 +14,7 @@ export type Team = {
 };
 
 export type TeamUser = {
+  disabled?: boolean;
   avatar: string;
   email: string;
   gravatarHash: string;
@@ -138,7 +139,14 @@ export type MemberContacts = {
 export type OrganizationTreeNode = DirectoryEntry & {
   /** org role names, the primary one first */
   roles: string[];
-  leads: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind; isPrimary: boolean }[];
+  leads: {
+    id: string;
+    name: string;
+    roleName: string;
+    roleKind: OrganizationRoleKind;
+    isPrimary: boolean;
+    disabled?: boolean;
+  }[];
   reportCount: number;
   /** listed under a lead who isn't their primary one */
   secondary: boolean;
@@ -262,6 +270,9 @@ export type OrganizationReportingLink = {
   startedAt: string;
   /** the lead reads reviews from before the line too */
   reviewHistory: boolean;
+  /** set while that end is disabled, and the line grants nothing; only given to those who manage members */
+  userDisabled?: boolean;
+  leadDisabled?: boolean;
 };
 
 export type OrganizationStructureLogEntry = {
@@ -292,7 +303,7 @@ export type MemberProfile = DirectoryEntry & {
   updatedAt: string | null;
   roles: string[];
   leads: OrganizationTreeNode['leads'];
-  reports: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind }[];
+  reports: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind; disabled?: boolean }[];
   isSelf: boolean;
   isAdmin: boolean;
   accountAskMeAbout: string;

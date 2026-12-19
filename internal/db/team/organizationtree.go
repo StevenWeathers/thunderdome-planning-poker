@@ -195,6 +195,7 @@ func (d *Service) orgChart(ctx context.Context, scope thunderdome.DirectoryScope
 	if err != nil {
 		return nil, err
 	}
+	links = activeLinks(links)
 	viewable, err := structureViewable(ctx, d.DB, scope.OrganizationID, viewerID, globalAdmin, links)
 	if err != nil {
 		return nil, err

@@ -195,20 +195,20 @@ func directoryPage(r *http.Request, most int) (int, int) {
 //	@Description	Lists the members of an organization with what they chose to share, searchable by name, title and skill
 //	@Tags			organization
 //	@Produce		json
-//	@Param			orgId	path	string	true	"the organization ID"
-//	@Param			search	query	string	false	"matches name and shared title, skills and ask me about"
-//	@Param			skill	query	string	false	"matches people who share exactly this skill"
-//	@Param			team	query	string	false	"matches people on this team ID"
-//	@Param			department	query	string	false	"matches people in this department ID or its teams"
-//	@Param			role	query	string	false	"matches people with this organization role ID"
-//	@Param			level	query	string	false	"beginner, intermediate, advanced or expert: that level or higher, in skill when given"
-//	@Param			mentor	query	bool	false	"matches people happy to mentor, in skill when given"
+//	@Param			orgId			path	string	true	"the organization ID"
+//	@Param			search			query	string	false	"matches name and shared title, skills and ask me about"
+//	@Param			skill			query	string	false	"matches people who share exactly this skill"
+//	@Param			team			query	string	false	"matches people on this team ID"
+//	@Param			department		query	string	false	"matches people in this department ID or its teams"
+//	@Param			role			query	string	false	"matches people with this organization role ID"
+//	@Param			level			query	string	false	"beginner, intermediate, advanced or expert: that level or higher, in skill when given"
+//	@Param			mentor			query	bool	false	"matches people happy to mentor, in skill when given"
 //	@Param			certification	query	string	false	"matches people with an unexpired certification of this name"
-//	@Param			limit	query	int		false	"most people to return, 1000 by default and at most"
-//	@Param			offset	query	int		false	"people to skip"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.DirectoryEntry}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			limit			query	int		false	"most people to return, 1000 by default and at most"
+//	@Param			offset			query	int		false	"people to skip"
+//	@Success		200				object	standardJsonResponse{data=[]thunderdome.DirectoryEntry}
+//	@Failure		400				object	standardJsonResponse{}
+//	@Failure		500				object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/directory [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/directory [get]

@@ -5509,6 +5509,9 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled here
+        type: boolean
       email:
         type: string
       gravatarHash:
@@ -6869,6 +6872,10 @@ definitions:
         type: string
       itemId:
         type: string
+      leadDisabled:
+        description: LeadDisabled is set while they are disabled where the project
+          belongs
+        type: boolean
       leadId:
         description: LeadID is who leads the response, nil when nobody does or their
           account is gone
@@ -7571,6 +7578,10 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled in what owns the
+          project
+        type: boolean
       gravatarHash:
         type: string
       id:
@@ -8673,6 +8684,8 @@ definitions:
     type: object
   thunderdome.MemberProfileReport:
     properties:
+      disabled:
+        type: boolean
       id:
         type: string
       name:
@@ -9531,6 +9544,8 @@ definitions:
         type: string
       isPrimary:
         type: boolean
+      leadDisabled:
+        type: boolean
       leadId:
         type: string
       leadName:
@@ -9547,6 +9562,11 @@ definitions:
         type: string
       startedAt:
         type: string
+      userDisabled:
+        description: |-
+          UserDisabled and LeadDisabled are set while that end is disabled, and the link grants nothing. Only those who
+          manage members are given such links.
+        type: boolean
       userId:
         type: string
       userName:
@@ -9691,6 +9711,10 @@ definitions:
     type: object
   thunderdome.OrganizationTreeLead:
     properties:
+      disabled:
+        description: Disabled is only set for those who manage members, as others
+          aren't shown the line
+        type: boolean
       id:
         type: string
       isPrimary:
@@ -10389,6 +10413,9 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled here
+        type: boolean
       email:
         type: string
       gravatarHash:
@@ -10786,6 +10813,10 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled where the retro
+          belongs
+        type: boolean
       gravatarHash:
         type: string
       id:
@@ -11130,6 +11161,10 @@ definitions:
         type: string
       id:
         type: string
+      memberDisabled:
+        description: MemberDisabled is set while the person is disabled where the
+          session belongs
+        type: boolean
       name:
         type: string
       pictureUrl:
@@ -12109,16 +12144,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
-    - project
     - organization
     - department
     - team
+    - project
     type: string
     x-enum-varnames:
-    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
+    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -13285,6 +13320,10 @@ definitions:
         type: string
       id:
         type: string
+      memberDisabled:
+        description: MemberDisabled is set while the person is disabled where the
+          session belongs
+        type: boolean
       name:
         type: string
       pictureUrl:
@@ -13564,6 +13603,9 @@ definitions:
     properties:
       avatar:
         type: string
+      disabled:
+        description: Disabled is set while the person is disabled here
+        type: boolean
       email:
         type: string
       gravatarHash:
@@ -13923,6 +13965,10 @@ definitions:
         type: string
       locale:
         type: string
+      memberDisabled:
+        description: MemberDisabled is set in a list of assignees while they are disabled
+          where the record belongs
+        type: boolean
       name:
         type: string
       notificationsEnabled:

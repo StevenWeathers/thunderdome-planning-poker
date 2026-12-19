@@ -17,7 +17,9 @@ func (d *Service) RetroGetUsers(retroID string) []*thunderdome.RetroUser {
 	var users = make([]*thunderdome.RetroUser, 0)
 	rows, err := d.DB.Query(
 		`SELECT
-			u.id, u.name, su.active, u.avatar, COALESCE(u.email, ''), COALESCE(u.picture, '')
+			u.id, u.name, su.active, u.avatar, COALESCE(u.email, ''), COALESCE(u.picture, ''),
+			EXISTS (SELECT 1 FROM thunderdome.retro dr
+				WHERE dr.id = $1 AND `+db.SessionDisabled("retro", "dr", "u.id")+`)
 		FROM thunderdome.retro_user su
 		LEFT JOIN thunderdome.users u ON su.user_id = u.id
 		WHERE su.retro_id = $1
@@ -28,7 +30,7 @@ func (d *Service) RetroGetUsers(retroID string) []*thunderdome.RetroUser {
 		defer rows.Close()
 		for rows.Next() {
 			var ru thunderdome.RetroUser
-			if err := rows.Scan(&ru.ID, &ru.Name, &ru.Active, &ru.Avatar, &ru.Email, &ru.PictureURL); err != nil {
+			if err := rows.Scan(&ru.ID, &ru.Name, &ru.Active, &ru.Avatar, &ru.Email, &ru.PictureURL, &ru.MemberDisabled); err != nil {
 				d.Logger.Error("get retro users error", zap.Error(err))
 			} else {
 				if ru.Email != "" {
@@ -54,6 +56,8 @@ func (d *Service) RetroGetCompletedEmailUsers(ctx context.Context, retroID strin
 		JOIN thunderdome.users u ON su.user_id = u.id
 		LEFT JOIN thunderdome.user_item_email_preference p ON p.user_id = u.id
 		WHERE su.retro_id = $1 AND COALESCE(u.email, '') <> '' AND COALESCE(p.retros, true)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.retro dr WHERE dr.id = $1
+				AND `+db.SessionDisabled("retro", "dr", "u.id")+`)
 		ORDER BY u.name;`,
 		retroID,
 	)

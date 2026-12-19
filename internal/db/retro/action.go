@@ -33,16 +33,22 @@ const retroActionDetailSQL = `COALESCE(to_char(ra.due_date, 'YYYY-MM-DD'), ''), 
 
 const retroActionGroupJoinSQL = `LEFT JOIN thunderdome.retro_group rg ON rg.id = ra.group_id`
 
+// retroAssigneesSQL is the assignees u of the action ra, saying who is disabled where its retro belongs
+var retroAssigneesSQL = `COALESCE(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', COALESCE(u.email, ''),
+		'avatar', u.avatar, 'memberDisabled', EXISTS (SELECT 1 FROM thunderdome.retro dr
+			WHERE dr.id = ra.retro_id AND ` + db.SessionDisabled("retro", "dr", "u.id") + `)))
+	FILTER (WHERE u.id IS NOT NULL), '[]') AS assignees`
+
 // retroActionAssigneeAddSQL gives an action to a user, if they could take part in the retro: $1 is the action, $2 the
 // user and $3 the retro
-const retroActionAssigneeAddSQL = `INSERT INTO thunderdome.retro_action_assignee (action_id, user_id)
+var retroActionAssigneeAddSQL = `INSERT INTO thunderdome.retro_action_assignee (action_id, user_id)
 		SELECT a.id, $2::uuid FROM thunderdome.retro_action a
 		JOIN thunderdome.retro r ON r.id = a.retro_id
 		WHERE a.id = $1 AND a.retro_id = $3 AND (
 			r.owner_id = $2::uuid
 			OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = r.id AND ru.user_id = $2::uuid)
 			OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = $2::uuid)
-		);`
+		) AND NOT ` + db.SessionDisabled("retro", "r", "$2::uuid") + `;`
 
 // CreateRetroAction adds a new action to the retro, optionally due on a date (YYYY-MM-DD), from one of its groups and
 // given to assignees, who are skipped unless they could be assigned to it afterwards
@@ -139,8 +145,7 @@ func (d *Service) GetRetroActions(retroID string) []*thunderdome.RetroAction {
 	actionRows, actionsErr := d.DB.Query(
 		`SELECT ra.id, ra.content, ra.completed, `+retroActionDetailSQL+`,
 		`+retroActionCommentsSQL+` AS comments,
- 		COALESCE(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', COALESCE(u.email, ''), 'avatar', u.avatar))
- 		 FILTER (WHERE u.id IS NOT NULL), '[]') AS assignees
+ 		`+retroAssigneesSQL+`
 		FROM thunderdome.retro_action ra
 		`+retroActionGroupJoinSQL+`
 		LEFT JOIN thunderdome.retro_action_assignee as t ON t.action_id = ra.id
@@ -207,8 +212,7 @@ func (d *Service) GetTeamRetroActions(teamID string, limit int, offset int, comp
 	actionRows, err := d.DB.Query(
 		`SELECT ra.id, ra.content, ra.completed, ra.retro_id, `+retroActionDetailSQL+`,
 				`+retroActionCommentsSQL+` AS comments,
-				COALESCE(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', COALESCE(u.email, ''), 'avatar', u.avatar))
- 		 			FILTER (WHERE u.id IS NOT NULL), '[]') AS assignees
+				`+retroAssigneesSQL+`
 				FROM thunderdome.retro_action ra
 				`+retroActionGroupJoinSQL+`
 				LEFT JOIN thunderdome.retro_action_assignee as t ON t.action_id = ra.id
@@ -308,8 +312,7 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 			)
 			SELECT ra.id, ra.content, ra.completed, ra.retro_id, `+retroActionDetailSQL+`, r.team_id, ft.name,
 				`+retroActionCommentsSQL+` AS comments,
-				COALESCE(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', COALESCE(u.email, ''), 'avatar', u.avatar))
-		 			FILTER (WHERE u.id IS NOT NULL), '[]') AS assignees
+				`+retroAssigneesSQL+`
 			FROM thunderdome.retro_action ra
 			JOIN thunderdome.retro r ON r.id = ra.retro_id
 			`+retroActionGroupJoinSQL+`

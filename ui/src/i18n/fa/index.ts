@@ -370,6 +370,7 @@ const fa: Translation = {
   importJiraXMLReadFileError: 'خطا در خواندن فایل',
   jiraLoadMore: 'بارگذاری داستان‌های بیشتر',
   watchersTitle: 'در حال تماشا ({count})',
+  memberDisabled: 'غیرفعال',
   viewOnlyNotice: 'دسترسی شما در اینجا فقط برای مشاهده است و نمی‌توانید تغییری ایجاد کنید.',
   incorrectPassCode: 'کد عبور نادرست',
   inviteLinkCopyFailure: 'کپی لینک دعوت در کلیپ‌بورد ناموفق بود',

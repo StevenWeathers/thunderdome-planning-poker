@@ -76,14 +76,15 @@ func (d *Service) canBeAssigned(ctx context.Context, storyboardID string, userID
 	}
 	var found bool
 	if err := d.DB.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM thunderdome.storyboard_user WHERE storyboard_id = $1 AND user_id = $2)
+		`SELECT (EXISTS (SELECT 1 FROM thunderdome.storyboard_user WHERE storyboard_id = $1 AND user_id = $2)
 		OR EXISTS (
 			SELECT 1 FROM thunderdome.active_project_user pu
 			WHERE pu.user_id = $2 AND pu.project_id = (
 				SELECT min(project_id::text)::uuid FROM thunderdome.project_storyboard WHERE storyboard_id = $1
 				HAVING count(*) = 1
 			)
-		)`,
+		)) AND NOT EXISTS (SELECT 1 FROM thunderdome.storyboard dr
+			WHERE dr.id = $1 AND `+db.SessionDisabled("storyboard", "dr", "$2")+`)`,
 		storyboardID, userID,
 	).Scan(&found); err != nil {
 		return false, fmt.Errorf("get storyboard assignee error: %w", err)

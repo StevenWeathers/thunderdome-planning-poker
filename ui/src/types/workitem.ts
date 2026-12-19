@@ -31,6 +31,7 @@ export type ItemLookup = {
 export type ItemLookups = Record<ItemLookupKind, ItemLookup[]>;
 
 export type ItemAssignee = {
+  disabled?: boolean;
   id: string;
   name: string;
   avatar: string;

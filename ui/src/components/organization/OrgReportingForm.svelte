@@ -12,7 +12,7 @@
     xfetch: ApiClient;
     notifications: NotificationService;
     apiPrefix: string;
-    members: { id: string; name: string }[];
+    members: { id: string; name: string; disabled?: boolean }[];
     memberRoles: OrganizationUserRole[];
     roles: OrganizationRole[];
     userIds: string[];
@@ -41,7 +41,8 @@
   let saving = $state(false);
 
   // people are led by those who hold a role, never by themselves
-  const leads = $derived(members.filter(m => !userIds.includes(m.id) && memberRoles.some(r => r.userId === m.id)));
+  const leads = $derived(members.filter(m => !m.disabled && !userIds.includes(m.id) && memberRoles.some(r => r.userId === m.id)),
+  );
   const leadRoles = $derived(memberRoles.filter(r => r.userId === leadId));
   const roleId = $derived(
     leadRoles.some(r => r.roleId === chosenRoleId) ? chosenRoleId : (leadRoles[0]?.roleId ?? ''),

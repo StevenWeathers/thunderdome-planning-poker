@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DisabledBadge from '../global/DisabledBadge.svelte';
   import { fieldEnabled, useProjectFeatures } from '../project/projectFeatures';
   import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/svelte';
   import ItemBadge from './ItemBadge.svelte';
@@ -233,6 +234,9 @@
                 <ItemAssignees assignees={item.assignees} />
               {:else if column === 'reporter'}
                 {item.reporter?.name ?? item.importedReporter ?? ''}
+                {#if item.reporter?.disabled}
+                  <DisabledBadge />
+                {/if}
               {:else if column === 'sprint'}
                 {item.sprintName ?? ''}
               {:else if column === 'release'}
