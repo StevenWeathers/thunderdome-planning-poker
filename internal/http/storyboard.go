@@ -253,6 +253,10 @@ func (s *Service) handleStoryboardGet() http.HandlerFunc {
 		sessionUserID := r.Context().Value(contextKeyUserID).(string)
 		userType := r.Context().Value(contextKeyUserType).(string)
 
+		if !s.confirmSessionReader(w, r, thunderdome.SessionTypeStoryboard, storyboardID) {
+			return
+		}
+
 		sb, err := s.StoryboardDataSvc.GetStoryboardByID(storyboardID, sessionUserID)
 		if err != nil {
 			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "STORYBOARD_NOT_FOUND"))

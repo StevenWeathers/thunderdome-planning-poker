@@ -50,6 +50,11 @@ func JoinHandler[R any](h *Hub, roomIDVar string, identity Identity, game Game[R
 			return &AuthError{Code: 4004, Message: game.NotFound}
 		}
 
+		// those disabled where the room belongs aren't asked for its join code, nor let in if they had joined before
+		if err := h.ConfirmParticipant(ctx, roomID, user.ID); errors.Is(err, thunderdome.ErrMemberDisabled) {
+			return &AuthError{Code: 4004, Message: game.NotFound}
+		}
+
 		userErr := game.ActiveStatus(roomID, user.ID)
 		allowed := userErr == nil || (errors.Is(userErr, sql.ErrNoRows) && joinCode == "")
 		if userErr != nil && !errors.Is(userErr, sql.ErrNoRows) {

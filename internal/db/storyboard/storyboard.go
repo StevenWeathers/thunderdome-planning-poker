@@ -335,7 +335,11 @@ func (d *Service) GetStoryboardsByUser(userID string, limit int, offset int) ([]
 			WHERE u.user_id = $1 AND u.abandoned = false
 		),
 		storyboards AS (
-			SELECT id from user_storyboards UNION SELECT id FROM team_storyboards
+			SELECT s.id FROM thunderdome.storyboard s
+
+			WHERE s.id IN (SELECT id FROM user_storyboards UNION SELECT id FROM team_storyboards)
+
+				AND NOT `+db.SessionDisabled("storyboard", "s", "$1")+`
 		)
 		SELECT COUNT(*) FROM storyboards;
 	`, userID).Scan(
@@ -359,7 +363,11 @@ func (d *Service) GetStoryboardsByUser(userID string, limit int, offset int) ([]
 			WHERE u.user_id = $1 AND u.abandoned = false
 		),
 		storyboards AS (
-			SELECT id from user_storyboards UNION SELECT id FROM team_storyboards
+			SELECT s.id FROM thunderdome.storyboard s
+
+			WHERE s.id IN (SELECT id FROM user_storyboards UNION SELECT id FROM team_storyboards)
+
+				AND NOT `+db.SessionDisabled("storyboard", "s", "$1")+`
 		)
 		SELECT s.id, s.name, s.owner_id, COALESCE(s.team_id::TEXT, ''), s.created_date, s.updated_date,
 		  min(COALESCE(t.name, '')) as team_name

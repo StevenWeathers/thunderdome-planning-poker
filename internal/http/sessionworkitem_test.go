@@ -212,6 +212,7 @@ func TestSessionWorkItemRoutes(t *testing.T) {
 			AlertDataSvc:      routeAlertStub{},
 			PokerDataSvc:      routePokerStub{},
 			RetroDataSvc:      sessionRetroStub{},
+			TeamDataSvc:       &viewerTeamStub{},
 			StoryboardDataSvc: routeStoryboardStub{},
 			ProjectDataSvc:    routeProjectStub{member: true},
 			WorkItemDataSvc:   &sessionWorkItemStub{},

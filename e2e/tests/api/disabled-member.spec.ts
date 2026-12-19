@@ -73,4 +73,52 @@ test.describe("Disabled members", { tag: ["@api", "@team", "@organization", "@pr
     await setDisabled("team_user", "team_id", team.id, false);
     expect(await open()).toEqual(all);
   });
+
+  test("only read boards of their team that have no join code", async ({
+    registeredApiUser,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const userId = registeredApiUser.user.id;
+    const owner = await seeder.createUser("Board Owner", `board-owner-${Date.now()}@example.com`);
+    const team = await seeder.createOrgTeam(`Board Team ${Date.now()}`);
+    await seeder.addUserToTeam(userId, team.id);
+    await seeder.addUserToTeam(owner.id, team.id);
+
+    const createRetro = async (joinCode: string) => {
+      const response = await registeredApiUser.context.post(
+        `teams/${team.id}/users/${userId}/retros`,
+        {
+          data: { retroName: "board", joinCode, brainstormVisibility: "visible", maxVotes: 3 },
+        },
+      );
+      expect(response.ok()).toBeTruthy();
+      return (await response.json()).data.id as string;
+    };
+    const open = await createRetro("");
+    const coded = await createRetro("secret");
+    const status = async () => ({
+      open: (await registeredApiUser.context.get(`retros/${open}`)).status(),
+      coded: (await registeredApiUser.context.get(`retros/${coded}`)).status(),
+    });
+    const listed = async () => {
+      const response = await registeredApiUser.context.get(`users/${userId}/retros`);
+      return (await response.json()).data.map((retro: { id: string }) => retro.id);
+    };
+
+    expect(await status()).toEqual({ open: 200, coded: 200 });
+    expect(await listed()).toEqual(expect.arrayContaining([open, coded]));
+
+    await pool.query(
+      "UPDATE thunderdome.team_user SET disabled_date = NOW() WHERE team_id = $1 AND user_id = $2",
+      [team.id, userId],
+    );
+    expect(await status()).toEqual({ open: 200, coded: 403 });
+    expect(await listed()).not.toContain(open);
+    expect(await listed()).not.toContain(coded);
+
+    // nor can they change the one they can read
+    const response = await registeredApiUser.context.delete(`retros/${open}`);
+    expect(response.ok()).toBeFalsy();
+  });
 });

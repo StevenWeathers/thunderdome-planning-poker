@@ -214,6 +214,10 @@ func (s *Service) handleRetroGet() http.HandlerFunc {
 		sessionUserID := r.Context().Value(contextKeyUserID).(string)
 		userType := r.Context().Value(contextKeyUserType).(string)
 
+		if !s.confirmSessionReader(w, r, thunderdome.SessionTypeRetro, retroID) {
+			return
+		}
+
 		re, err := s.RetroDataSvc.RetroGetByID(retroID, sessionUserID)
 
 		if err != nil {

@@ -41,7 +41,8 @@ func (d *Service) RetroConfirmFacilitator(retroID string, userID string) error {
 	}
 
 	err = d.DB.QueryRow(
-		"SELECT user_id FROM thunderdome.retro_facilitator WHERE retro_id = $1 AND user_id = $2",
+		`SELECT user_id FROM thunderdome.retro_facilitator WHERE retro_id = $1 AND user_id = $2
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.retro s WHERE s.id = $1 AND `+db.SessionDisabled("retro", "s", "$2")+`)`,
 		retroID, userID).Scan(&facilitatorID)
 	if err != nil && role != thunderdome.AdminUserType {
 		return fmt.Errorf("get retro facilitator error: %v", err)

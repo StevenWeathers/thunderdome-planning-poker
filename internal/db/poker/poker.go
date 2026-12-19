@@ -453,7 +453,11 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 			WHERE u.user_id = $1 AND u.abandoned = false
 		),
 		games AS (
-			SELECT id from user_games UNION SELECT id FROM team_games
+			SELECT s.id FROM thunderdome.poker s
+
+			WHERE s.id IN (SELECT id FROM user_games UNION SELECT id FROM team_games)
+
+				AND NOT `+db.SessionDisabled("poker", "s", "$1")+`
 		)
 		SELECT COUNT(*) FROM games;
 	`, userID).Scan(
@@ -477,7 +481,11 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 			WHERE u.user_id = $1 AND u.abandoned = false
 		),
 		games AS (
-			SELECT id from user_games UNION SELECT id FROM team_games
+			SELECT s.id FROM thunderdome.poker s
+
+			WHERE s.id IN (SELECT id FROM user_games UNION SELECT id FROM team_games)
+
+				AND NOT `+db.SessionDisabled("poker", "s", "$1")+`
 		),
 		stories AS (
 			SELECT poker_id, points FROM thunderdome.poker_story WHERE poker_id IN (SELECT poker_id FROM games)

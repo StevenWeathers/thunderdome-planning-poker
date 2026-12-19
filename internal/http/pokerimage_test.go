@@ -61,7 +61,7 @@ func TestHandleGetPokerImage(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{PokerDataSvc: tt.games, Logger: otelzap.New(zap.NewNop())}
+			s := &Service{PokerDataSvc: tt.games, TeamDataSvc: &viewerTeamStub{}, Logger: otelzap.New(zap.NewNop())}
 			req := httptest.NewRequest(http.MethodGet, "/", nil)
 			req.SetPathValue("battleId", childID)
 			req.SetPathValue("imageId", ownerUserID)

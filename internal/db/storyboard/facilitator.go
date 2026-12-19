@@ -17,7 +17,8 @@ func (d *Service) ConfirmStoryboardFacilitator(storyboardID string, userID strin
 	}
 
 	err = d.DB.QueryRow(
-		`SELECT user_id FROM thunderdome.storyboard_facilitator WHERE storyboard_id = $1 AND user_id = $2;`,
+		`SELECT user_id FROM thunderdome.storyboard_facilitator WHERE storyboard_id = $1 AND user_id = $2
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.storyboard s WHERE s.id = $1 AND `+db.SessionDisabled("storyboard", "s", "$2")+`);`,
 		storyboardID, userID).Scan(&facilitatorID)
 	if err != nil && role != thunderdome.AdminUserType {
 		return fmt.Errorf("confirm storyboard facilitator query error:%v", err)

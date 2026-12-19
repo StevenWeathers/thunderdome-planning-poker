@@ -130,7 +130,8 @@ func (d *Service) ConfirmFacilitator(pokerID string, userID string) error {
 	}
 
 	e := d.DB.QueryRow(
-		"SELECT user_id FROM thunderdome.poker_facilitator WHERE poker_id = $1 AND user_id = $2",
+		`SELECT user_id FROM thunderdome.poker_facilitator WHERE poker_id = $1 AND user_id = $2
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.poker s WHERE s.id = $1 AND `+db.SessionDisabled("poker", "s", "$2")+`)`,
 		pokerID, userID,
 	).Scan(&facilitatorID)
 	if e != nil && role != thunderdome.AdminUserType {
