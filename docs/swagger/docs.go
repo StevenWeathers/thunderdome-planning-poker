@@ -154699,16 +154699,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
-                "project",
                 "organization",
                 "department",
-                "team"
+                "team",
+                "project"
             ],
             "x-enum-varnames": [
-                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam"
+                "ScopeFeatureTeam",
+                "ReviewScopeProject"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {

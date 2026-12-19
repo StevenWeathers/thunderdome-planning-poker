@@ -12148,16 +12148,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
-    - project
     - organization
     - department
     - team
+    - project
     type: string
     x-enum-varnames:
-    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
+    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
