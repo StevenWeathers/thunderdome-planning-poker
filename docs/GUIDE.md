@@ -307,7 +307,8 @@ A connection you haven't used for 30 days ends by itself. Resetting your passwor
 An agent can also answer questions about the people of your organizations, such as who knows Kubernetes, who could
 mentor in it, or who reports to someone. It can find people by skill or role and show a person's title, roles, leads,
 reports and skills. It sees what you see in the app: what people hid stays hidden, disabled members are left out, and
-no contact details or email addresses are passed on. It can't change anything about people.
+no contact details or email addresses are passed on. Where the organization limits who sees the org chart, the agent
+gets only the reporting lines you can see. It can't change anything about people.
 
 On the hosted service this needs a subscription of your own, whether or not your organization has one. See [MCP server](CONFIGURATION.md#mcp-server) for the tools and for
 what to keep in mind before connecting an agent.

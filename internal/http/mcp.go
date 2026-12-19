@@ -74,6 +74,8 @@ func mcpInstructionsFor(config *Config) string {
 // mcpMaxResponseBytes is the most a tool call returns to the agent
 const mcpMaxResponseBytes = 1 << 20
 
+var errMCPTooLarge = errors.New("RESPONSE_TOO_LARGE, ask for fewer items")
+
 // mcpResponse holds a REST response in memory, dropping what is written past its limit
 type mcpResponse struct {
 	header http.Header
@@ -267,7 +269,7 @@ func (c *mcpCaller) callUpTo(
 		return "", fmt.Errorf("%s (HTTP %d)", failure.Error, rec.code)
 	}
 	if rec.tooLong {
-		return "", errors.New("RESPONSE_TOO_LARGE, ask for fewer items")
+		return "", errMCPTooLarge
 	}
 
 	return string(response), nil

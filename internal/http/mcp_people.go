@@ -64,6 +64,9 @@ type mcpPersonSkill struct {
 	Mentor   bool   `json:"mentor"`
 	// Learning is a skill they want to learn rather than one they have
 	Learning bool `json:"learning"`
+	// Pending awaits an admin's approval, Retired is no longer in the catalog
+	Pending bool `json:"pending,omitempty"`
+	Retired bool `json:"retired,omitempty"`
 }
 
 type mcpPersonDetail struct {
@@ -75,7 +78,8 @@ type mcpPersonDetail struct {
 	Roles   *[]string        `json:"roles,omitempty"`
 	Leads   *[]mcpPersonLink `json:"leads,omitempty"`
 	Reports *[]mcpPersonLink `json:"reports,omitempty"`
-	// Skills is left out while the organization has profiles switched off
+	// Skills is left out while the organization has profiles switched off, and for someone on one of its teams who
+	// doesn't belong to it
 	Skills *[]mcpPersonSkill `json:"skills,omitempty"`
 }
 
@@ -96,15 +100,15 @@ func (c *mcpCaller) getData(ctx context.Context, path string, query url.Values, 
 	return envelope.Meta, nil
 }
 
-// mcpSwitchedOff reports whether a route refused because the organization has its feature switched off
-func mcpSwitchedOff(err error, code string) bool {
-	return err != nil && strings.HasPrefix(err.Error(), code+" ")
+// mcpRefused reports whether a route refused with this error code
+func mcpRefused(err error, code error) bool {
+	return err != nil && strings.HasPrefix(err.Error(), code.Error()+" ")
 }
 
 func mcpJSON(value any) (*mcp.CallToolResult, any, error) {
 	response, err := json.Marshal(value)
 	if err == nil && len(response) > mcpMaxResponseBytes {
-		err = errors.New("RESPONSE_TOO_LARGE, ask for fewer items")
+		err = errMCPTooLarge
 	}
 
 	return mcpText(string(response), err)
@@ -166,7 +170,7 @@ func (c *mcpCaller) getPerson(ctx context.Context, in mcpPersonInput) (*mcp.Call
 	var links []*thunderdome.OrganizationReportingLink
 	_, err := c.getData(ctx, orgPath+"/reporting-links", nil, &links)
 	switch {
-	case mcpSwitchedOff(err, "ORGANIZATION_STRUCTURE_DISABLED"):
+	case mcpRefused(err, thunderdome.ErrOrganizationStructureDisabled):
 	case err != nil:
 		return nil, nil, err
 	default:
@@ -208,7 +212,8 @@ func (c *mcpCaller) getPerson(ctx context.Context, in mcpPersonInput) (*mcp.Call
 	var profile thunderdome.MemberProfile
 	_, err = c.getData(ctx, orgPath+"/users/"+url.PathEscape(in.UserID)+"/profile", nil, &profile)
 	switch {
-	case mcpSwitchedOff(err, "ORGANIZATION_PROFILES_DISABLED"):
+	case mcpRefused(err, thunderdome.ErrOrganizationProfilesDisabled),
+		mcpRefused(err, thunderdome.ErrOrganizationMemberNotFound):
 	case err != nil:
 		return nil, nil, err
 	default:
@@ -216,12 +221,26 @@ func (c *mcpCaller) getPerson(ctx context.Context, in mcpPersonInput) (*mcp.Call
 		for _, s := range profile.SkillEntries {
 			skills = append(skills, mcpPersonSkill{
 				Name: s.Name, Category: s.Category, Level: s.Level, Mentor: s.Mentor, Learning: s.Learning,
+				Pending: s.Pending, Retired: s.Retired,
 			})
 		}
 		person.Skills = &skills
 	}
 
 	return mcpJSON(person)
+}
+
+// getPeopleFilters passes on what find_people can be narrowed by, not the certifications the app also filters by
+func (c *mcpCaller) getPeopleFilters(ctx context.Context, in mcpOrganizationInput) (*mcp.CallToolResult, any, error) {
+	var options thunderdome.DirectoryFilterOptions
+	path := "/organizations/" + url.PathEscape(in.OrganizationID) + "/directory/filters"
+	if _, err := c.getData(ctx, path, nil, &options); err != nil {
+		return nil, nil, err
+	}
+
+	return mcpJSON(map[string][]thunderdome.DirectoryTeam{
+		"roles": options.Roles, "departments": options.Departments, "teams": options.Teams,
+	})
 }
 
 // addPeopleTools adds the read only tools for the people of an organization
@@ -233,8 +252,7 @@ func (c *mcpCaller) addPeopleTools(server *mcp.Server) {
 		Description: "Get an organization's roles, departments and teams with their IDs, to narrow find_people by",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpOrganizationInput) (*mcp.CallToolResult, any, error) {
-		return mcpText(c.call(ctx, http.MethodGet,
-			"/organizations/"+url.PathEscape(in.OrganizationID)+"/directory/filters", nil, nil))
+		return c.getPeopleFilters(ctx, in)
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
@@ -249,7 +267,8 @@ func (c *mcpCaller) addPeopleTools(server *mcp.Server) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "get_person",
 		Description: "Get one person of an organization: title, roles, who leads them, who reports to them and their " +
-			"skills",
+			"skills. The organization may limit whose reporting lines the person can see, so an empty list doesn't " +
+			"mean there are none",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpPersonInput) (*mcp.CallToolResult, any, error) {
 		return c.getPerson(ctx, in)

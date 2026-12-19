@@ -37,7 +37,7 @@ func (s *Service) orgStructureEnabled(h http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !settings.Enabled {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_STRUCTURE_DISABLED"))
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrOrganizationStructureDisabled.Error()))
 			return
 		}
 

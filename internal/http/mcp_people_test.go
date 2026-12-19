@@ -91,6 +91,23 @@ func TestMCPFindPeople(t *testing.T) {
 		mcpText0(t, result))
 }
 
+func TestMCPPeopleFiltersAndUnapprovedSkills(t *testing.T) {
+	org := "/api/organizations/" + mcpPeopleOrgID
+	routes := mcpPeopleRoutes()
+	routes.responses[org+"/directory/filters"] = `{"success":true,"data":{"teams":[],"departments":[],
+		"roles":[{"id":"r","name":"Manager"}],"certifications":["CKA"]}}`
+	routes.responses[org+"/users/"+mcpPersonID+"/profile"] = `{"success":true,"data":{"skillEntries":[
+		{"name":"Zig","pending":true},{"name":"COBOL","retired":true}]}}`
+
+	filters := mcpPeopleCall(t, routes, "get_people_filters", map[string]any{"organizationId": mcpPeopleOrgID})
+	person := mcpPeopleCall(t, routes, "get_person",
+		map[string]any{"organizationId": mcpPeopleOrgID, "userId": mcpPersonID})
+
+	assert.JSONEq(t, `{"teams":[],"departments":[],"roles":[{"id":"r","name":"Manager"}]}`, mcpText0(t, filters))
+	assert.Contains(t, mcpText0(t, person), `{"name":"Zig","mentor":false,"learning":false,"pending":true}`)
+	assert.Contains(t, mcpText0(t, person), `{"name":"COBOL","mentor":false,"learning":false,"retired":true}`)
+}
+
 func TestMCPGetPerson(t *testing.T) {
 	org := "/api/organizations/" + mcpPeopleOrgID
 	const base = `"userId":"` + mcpPersonID + `","name":"Ada","title":"Engineer","teams":[{"id":"t1","name":"Platform"}]`
@@ -109,6 +126,11 @@ func TestMCPGetPerson(t *testing.T) {
 			name:    "roles and reporting lines switched off",
 			refused: map[string]string{org + "/reporting-links": "ORGANIZATION_STRUCTURE_DISABLED"},
 			want:    "{" + base + "," + skills + "}",
+		},
+		{
+			name:    "on a team of the organization without belonging to it",
+			refused: map[string]string{org + "/users/" + mcpPersonID + "/profile": "ORGANIZATION_MEMBER_NOT_FOUND"},
+			want:    "{" + base + "," + structure + "}",
 		},
 		{
 			name:    "profiles switched off",

@@ -124,6 +124,11 @@ func TestHandleGetDirectory(t *testing.T) {
 				Level: 3, Mentor: true, RoleID: orgID, DepartmentID: orgID, Limit: 30, Offset: 60,
 			},
 		},
+		{
+			name: "one person", target: "/?user=" + orgID, wantStatus: http.StatusOK,
+			wantFilter: thunderdome.DirectoryFilter{IDs: []string{orgID}, Limit: 1000},
+		},
+		{name: "user must be an id", target: "/?user=nope", wantStatus: http.StatusBadRequest},
 		{name: "a level must be known", target: "/?level=wizard", wantStatus: http.StatusBadRequest},
 		{name: "role must be an id", target: "/?role=nope", wantStatus: http.StatusBadRequest},
 		{name: "team must be an id", target: "/?team=nope", wantStatus: http.StatusBadRequest},
