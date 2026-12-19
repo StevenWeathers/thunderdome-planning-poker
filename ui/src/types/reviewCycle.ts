@@ -49,6 +49,8 @@ export type ReviewCycleDetail = ReviewCycle & {
   peerPending: ReviewPairing[];
   /** who has been given their results, once released */
   sharing: ReviewSharing[];
+  /** null while reviews are off */
+  completion: ReviewCompletion | null;
 };
 
 export type ReviewSharing = {
@@ -126,7 +128,36 @@ export type ReviewResultCycle = {
   /** YYYY-MM-DD, the days the cycle looks back over */
   periodStart: string;
   periodEnd: string;
+  /** one is its HR reviewer */
+  canReport: boolean;
   people: ReviewResultRow[];
+};
+
+/** of upward reviews only total and submitted are told */
+export type ReviewCompletion = {
+  types: {
+    type: ReviewType;
+    total: number;
+    submitted: number;
+    inProgress: number;
+    notStarted: number;
+    overdue: number;
+  }[];
+  waiting: (ReviewPerson & { count: number; overdue: number })[];
+};
+
+export type ReviewRatings = {
+  cycleName: string;
+  minimum: number;
+  groups: {
+    questionId: string;
+    heading: string;
+    type: ReviewType;
+    withheld: boolean;
+    people: number;
+    labels: string[];
+    counts: number[];
+  }[];
 };
 
 /** one's own results of a cycle, to keep a copy of */

@@ -6577,6 +6577,18 @@ const fa: Translation = {
   reviewExportQuestion: 'پرسش',
   reviewExportRating: 'امتیاز',
   reviewExportAnswer: 'پاسخ',
+  reviewCompletion: 'پیشرفت',
+  reviewCompletionSubmitted: 'ارسال‌شده',
+  reviewCompletionDraft: 'در حال انجام',
+  reviewCompletionNotStarted: 'آغاز نشده',
+  reviewCompletionWaiting: 'هنوز نوشته نشده',
+  reviewRatings: 'پراکندگی امتیازها',
+  reviewRatingsAbout:
+    'امتیازهای کل دوره، ویژه بازبینان منابع انسانی. ارزیابی‌های خود بازبینان منابع انسانی کنار گذاشته می‌شود و گروه‌های کمتر از {minimum} نفر نمایش داده نمی‌شوند.',
+  reviewRatingsWithheld: 'کمتر از {minimum} نفر امتیاز گرفته‌اند، بنابراین نمایش داده نمی‌شود.',
+  reviewRatingsPeople: '{count} نفر امتیاز گرفتند',
+  reviewRatingsNone: 'پرسش امتیازی برای گزارش وجود ندارد.',
+  reviewRatingsLoadError: 'بارگذاری پراکندگی امتیازها ممکن نشد',
 };
 
 export default fa;

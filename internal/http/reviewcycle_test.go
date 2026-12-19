@@ -100,6 +100,10 @@ func (s *reviewCycleStub) ReviewExport(_ context.Context, userID string) ([]*thu
 	return []*thunderdome.ReviewExport{}, s.record("export", userID)
 }
 
+func (s *reviewCycleStub) ReviewRatings(_ context.Context, readerID string, cycleID string) (*thunderdome.ReviewRatings, error) {
+	return &thunderdome.ReviewRatings{}, s.record("ratings", readerID, cycleID)
+}
+
 func (s *reviewCycleStub) ReviewResults(_ context.Context, readerID string, cycleID string, subjectID string) (*thunderdome.ReviewResults, error) {
 	return &thunderdome.ReviewResults{}, s.record("read", readerID, cycleID, subjectID)
 }
@@ -256,6 +260,8 @@ func TestReviewCycleRoutes(t *testing.T) {
 		calls  []any
 	}{
 		{name: "starters", method: "GET", path: "/api/review-starters?locale=de", status: 200},
+		{name: "a cycle's ratings", method: "GET", path: "/api/my-review-results/" + childID + "/ratings", status: 200,
+			calls: []any{"ratings", ownerUserID, childID}},
 		{name: "one's own export", method: "GET", path: "/api/my-review-results/export", status: 200,
 			calls: []any{"export", ownerUserID}},
 		{name: "one's own", method: "GET", path: "/api/my-review-cycles", status: 200, calls: []any{"mine", ownerUserID}},

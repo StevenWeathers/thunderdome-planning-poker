@@ -26064,6 +26064,53 @@ type RootTranslation = {
 	 * A​n​s​w​e​r
 	 */
 	reviewExportAnswer: string
+	/**
+	 * C​o​m​p​l​e​t​i​o​n
+	 */
+	reviewCompletion: string
+	/**
+	 * S​u​b​m​i​t​t​e​d
+	 */
+	reviewCompletionSubmitted: string
+	/**
+	 * I​n​ ​p​r​o​g​r​e​s​s
+	 */
+	reviewCompletionDraft: string
+	/**
+	 * N​o​t​ ​s​t​a​r​t​e​d
+	 */
+	reviewCompletionNotStarted: string
+	/**
+	 * S​t​i​l​l​ ​t​o​ ​w​r​i​t​e
+	 */
+	reviewCompletionWaiting: string
+	/**
+	 * R​a​t​i​n​g​ ​s​p​r​e​a​d
+	 */
+	reviewRatings: string
+	/**
+	 * R​a​t​i​n​g​s​ ​a​c​r​o​s​s​ ​t​h​e​ ​c​y​c​l​e​,​ ​f​o​r​ ​H​R​ ​r​e​v​i​e​w​e​r​s​.​ ​R​e​v​i​e​w​s​ ​o​f​ ​H​R​ ​r​e​v​i​e​w​e​r​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​,​ ​a​n​d​ ​g​r​o​u​p​s​ ​o​f​ ​f​e​w​e​r​ ​t​h​a​n​ ​{​m​i​n​i​m​u​m​}​ ​p​e​o​p​l​e​ ​a​r​e​ ​n​o​t​ ​s​h​o​w​n​.
+	 * @param {unknown} minimum
+	 */
+	reviewRatingsAbout: RequiredParams<'minimum'>
+	/**
+	 * F​e​w​e​r​ ​t​h​a​n​ ​{​m​i​n​i​m​u​m​}​ ​p​e​o​p​l​e​ ​r​a​t​e​d​,​ ​s​o​ ​t​h​i​s​ ​i​s​ ​n​o​t​ ​s​h​o​w​n​.
+	 * @param {unknown} minimum
+	 */
+	reviewRatingsWithheld: RequiredParams<'minimum'>
+	/**
+	 * {​c​o​u​n​t​}​ ​p​e​o​p​l​e​ ​r​a​t​e​d
+	 * @param {unknown} count
+	 */
+	reviewRatingsPeople: RequiredParams<'count'>
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​r​a​t​i​n​g​ ​q​u​e​s​t​i​o​n​s​ ​t​o​ ​r​e​p​o​r​t​ ​o​n​.
+	 */
+	reviewRatingsNone: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​r​a​t​i​n​g​ ​s​p​r​e​a​d
+	 */
+	reviewRatingsLoadError: string
 }
 
 export type TranslationFunctions = {
@@ -51241,6 +51288,50 @@ export type TranslationFunctions = {
 	 * Answer
 	 */
 	reviewExportAnswer: () => LocalizedString
+	/**
+	 * Completion
+	 */
+	reviewCompletion: () => LocalizedString
+	/**
+	 * Submitted
+	 */
+	reviewCompletionSubmitted: () => LocalizedString
+	/**
+	 * In progress
+	 */
+	reviewCompletionDraft: () => LocalizedString
+	/**
+	 * Not started
+	 */
+	reviewCompletionNotStarted: () => LocalizedString
+	/**
+	 * Still to write
+	 */
+	reviewCompletionWaiting: () => LocalizedString
+	/**
+	 * Rating spread
+	 */
+	reviewRatings: () => LocalizedString
+	/**
+	 * Ratings across the cycle, for HR reviewers. Reviews of HR reviewers are left out, and groups of fewer than {minimum} people are not shown.
+	 */
+	reviewRatingsAbout: (arg: { minimum: unknown }) => LocalizedString
+	/**
+	 * Fewer than {minimum} people rated, so this is not shown.
+	 */
+	reviewRatingsWithheld: (arg: { minimum: unknown }) => LocalizedString
+	/**
+	 * {count} people rated
+	 */
+	reviewRatingsPeople: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * There are no rating questions to report on.
+	 */
+	reviewRatingsNone: () => LocalizedString
+	/**
+	 * Could not load the rating spread
+	 */
+	reviewRatingsLoadError: () => LocalizedString
 }
 
 export type Formatters = {}

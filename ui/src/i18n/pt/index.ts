@@ -6663,6 +6663,18 @@ const pt: Translation = {
   reviewExportQuestion: 'Pergunta',
   reviewExportRating: 'Nota',
   reviewExportAnswer: 'Resposta',
+  reviewCompletion: 'Andamento',
+  reviewCompletionSubmitted: 'Enviadas',
+  reviewCompletionDraft: 'Em andamento',
+  reviewCompletionNotStarted: 'Não iniciadas',
+  reviewCompletionWaiting: 'Ainda por escrever',
+  reviewRatings: 'Distribuição das notas',
+  reviewRatingsAbout:
+    'Notas de todo o ciclo, para avaliadores de RH. As avaliações dos avaliadores de RH ficam de fora, e grupos com menos de {minimum} pessoas não são exibidos.',
+  reviewRatingsWithheld: 'Menos de {minimum} pessoas avaliadas, portanto não é exibido.',
+  reviewRatingsPeople: '{count} pessoas avaliadas',
+  reviewRatingsNone: 'Não há perguntas com nota para relatar.',
+  reviewRatingsLoadError: 'Não foi possível carregar a distribuição',
 };
 
 export default pt;

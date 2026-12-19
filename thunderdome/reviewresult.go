@@ -32,9 +32,11 @@ type ReviewResultCycle struct {
 	Name             string `json:"name"`
 	OrganizationName string `json:"organizationName"`
 	// PeriodStart and PeriodEnd are the days, YYYY-MM-DD, the cycle looks back over
-	PeriodStart string             `json:"periodStart"`
-	PeriodEnd   string             `json:"periodEnd"`
-	People      []*ReviewResultRow `json:"people"`
+	PeriodStart string `json:"periodStart"`
+	PeriodEnd   string `json:"periodEnd"`
+	// CanReport is set where one is its HR reviewer, who can see how its ratings spread
+	CanReport bool               `json:"canReport"`
+	People    []*ReviewResultRow `json:"people"`
 }
 
 // ReviewExport is one's own results of a cycle, to keep a copy of

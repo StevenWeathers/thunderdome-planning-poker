@@ -822,6 +822,35 @@ func (s *Service) handleExportMyReviews() http.HandlerFunc {
 	}
 }
 
+// handleGetReviewRatings get review ratings
+//
+//	@Summary		Get Review Rating Spread
+//	@Description	gets how a cycle's ratings spread by question and kind of review. Its HR reviewers only: their own reviews are left out, groups of fewer than 3 people are withheld, and the reading is logged.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			cycleId	path		string	true	"the cycle ID"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.ReviewRatings}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-results/{cycleId}/ratings [get]
+func (s *Service) handleGetReviewRatings() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId")
+		if !ok {
+			return
+		}
+
+		found, err := s.ReviewCycleDataSvc.ReviewRatings(r.Context(), sessionUserID(r), ids[0])
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleGetReviewRatings", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, found, nil)
+	}
+}
+
 // handleGetReviewResults get review results
 //
 //	@Summary		Get Review Results
@@ -1016,6 +1045,7 @@ func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string
 	for route, h := range map[string]http.HandlerFunc{
 		"GET /api/my-review-results":                              s.handleGetMyReviewResults(),
 		"GET /api/my-review-results/export":                       s.handleExportMyReviews(),
+		"GET /api/my-review-results/{cycleId}/ratings":            s.handleGetReviewRatings(),
 		"GET /api/my-review-results/{cycleId}/{subjectId}":        s.handleGetReviewResults(),
 		"POST /api/my-review-results/{cycleId}/{subjectId}/share": s.handleShareReviewResults(),
 		"POST /api/my-review-results/{cycleId}/acknowledge":       s.handleAcknowledgeReviewResults(),

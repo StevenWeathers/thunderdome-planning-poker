@@ -143,6 +143,69 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     expect(csv).toContain("Led the release");
   });
 
+  test("an HR reviewer sees how ratings spread, and no group under three", async ({
+    registeredPage,
+  }) => {
+    const pool = setupDB();
+    const insert = async (sql: string, values: string[]) =>
+      (await pool.query(sql, values)).rows[0]?.id as string;
+    const orgId = await insert(
+      `INSERT INTO thunderdome.organization (name) VALUES ($1) RETURNING id`,
+      [`E2E RATINGS ORG ${Date.now()}`],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+      [orgId, registeredPage.user.id],
+    );
+    const question = "8a4c1e2b-5f6d-4c3a-9b1e-2d7f8a9c0b1e";
+    const content = {
+      name: "Ratings",
+      reviewTypes: ["self", "reporting"],
+      ratingScale: ["Below", "Meets", "Above"],
+      questions: [
+        {
+          id: question,
+          heading: "Delivery",
+          answerType: "rating",
+          reviewTypes: ["self", "reporting"],
+        },
+      ],
+    };
+    const cycleId = await insert(
+      `INSERT INTO thunderdome.review_cycle (organization_id, scope, name, period_kind, start_date, end_date, due_dates, content)
+        VALUES ($1, 'organization', 'E2E Ratings', 'custom', '2027-01-01', '2027-03-31', '{"self":"2027-04-09"}', $2) RETURNING id`,
+      [orgId, JSON.stringify(content)],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.review_cycle_hr_reviewer (cycle_id, user_id) VALUES ($1, $2)`,
+      [cycleId, registeredPage.user.id],
+    );
+    for (const rating of [1, 2, 2]) {
+      const person = await insert(
+        `INSERT INTO thunderdome.users (name, type) VALUES ('Rated', 'REGISTERED') RETURNING id`,
+        [],
+      );
+      await pool.query(
+        `INSERT INTO thunderdome.review_pairing (cycle_id, review_type, reviewer_id, subject_id, answers, submitted_date)
+          VALUES ($1, 'self', $2, $2, $3, NOW())`,
+        [cycleId, person, JSON.stringify({ [question]: { rating } })],
+      );
+    }
+    await pool.end();
+
+    const page = registeredPage.page;
+    await page.goto("/my-work");
+    await page
+      .getByTestId("review-result-cycle")
+      .filter({ hasText: "E2E Ratings" })
+      .getByTestId("review-ratings")
+      .click();
+    await expect(page.getByTestId("review-rating-group").first()).toContainText("3 people rated");
+    await expect(page.getByTestId("review-rating-group").nth(1)).toContainText(
+      "Fewer than 3 people",
+    );
+  });
+
   test("a project's members review each other", async ({ registeredPage }) => {
     const pool = setupDB();
     const insert = async (sql: string, values: string[]) =>

@@ -11123,6 +11123,50 @@ definitions:
           whose they are
         type: boolean
     type: object
+  thunderdome.ReviewCompletion:
+    properties:
+      types:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewCompletionType'
+        type: array
+      waiting:
+        description: Waiting are those with reviews still to write, upward reviews
+          aside as who has written one isn't told
+        items:
+          $ref: '#/definitions/thunderdome.ReviewCompletionWaiting'
+        type: array
+    type: object
+  thunderdome.ReviewCompletionType:
+    properties:
+      inProgress:
+        type: integer
+      notStarted:
+        type: integer
+      overdue:
+        type: integer
+      submitted:
+        type: integer
+      total:
+        type: integer
+      type:
+        enum:
+        - self
+        - reporting
+        - peer
+        - upward
+        type: string
+    type: object
+  thunderdome.ReviewCompletionWaiting:
+    properties:
+      count:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      overdue:
+        type: integer
+    type: object
   thunderdome.ReviewCycle:
     properties:
       anonymous:
@@ -11201,6 +11245,11 @@ definitions:
         type: array
       closedDate:
         type: string
+      completion:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ReviewCompletion'
+        description: Completion is how far the reviews have got, null while reviews
+          are off
       createdDate:
         type: string
       dueDates:
@@ -11581,8 +11630,53 @@ definitions:
         description: Statement is shown above the answer
         type: string
     type: object
+  thunderdome.ReviewRatingSpread:
+    properties:
+      counts:
+        items:
+          type: integer
+        type: array
+      heading:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      people:
+        description: People is how many were rated, and Counts how many ratings chose
+          each of Labels, lowest first
+        type: integer
+      questionId:
+        type: string
+      type:
+        enum:
+        - self
+        - reporting
+        - peer
+        - upward
+        type: string
+      withheld:
+        description: Withheld is set where too few people were rated to show anything
+          of it
+        type: boolean
+    type: object
+  thunderdome.ReviewRatings:
+    properties:
+      cycleName:
+        type: string
+      groups:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewRatingSpread'
+        type: array
+      minimum:
+        type: integer
+    type: object
   thunderdome.ReviewResultCycle:
     properties:
+      canReport:
+        description: CanReport is set where one is its HR reviewer, who can see how
+          its ratings spread
+        type: boolean
       id:
         type: string
       name:
@@ -11956,16 +12050,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
+    - project
     - organization
     - department
     - team
-    - project
     type: string
     x-enum-varnames:
+    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
-    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -20073,6 +20167,42 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Acknowledge Review Results
+      tags:
+      - review-cycles
+  /my-review-results/{cycleId}/ratings:
+    get:
+      description: 'gets how a cycle''s ratings spread by question and kind of review.
+        Its HR reviewers only: their own reviews are left out, groups of fewer than
+        3 people are withheld, and the reading is logged.'
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReviewRatings'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Review Rating Spread
       tags:
       - review-cycles
   /my-review-results/export:

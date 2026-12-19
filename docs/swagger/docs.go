@@ -7123,6 +7123,64 @@ const docTemplate = `{
                 ]
             }
         },
+        "/my-review-results/{cycleId}/ratings": {
+            "get": {
+                "description": "gets how a cycle's ratings spread by question and kind of review. Its HR reviewers only: their own reviews are left out, groups of fewer than 3 people are withheld, and the reading is logged.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Review Rating Spread",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReviewRatings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/my-review-results/{cycleId}/{subjectId}": {
             "get": {
                 "description": "gets what was written about someone in a cycle, as far as one may see it. Being an admin or cycle owner shows nothing. Peers are put together without names for all but their direct reporting lead and HR reviewers, upward reviews for everyone, from 3 responses up. An HR reviewer's reading is logged.",
@@ -152447,6 +152505,70 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ReviewCompletion": {
+            "type": "object",
+            "properties": {
+                "types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewCompletionType"
+                    }
+                },
+                "waiting": {
+                    "description": "Waiting are those with reviews still to write, upward reviews aside as who has written one isn't told",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewCompletionWaiting"
+                    }
+                }
+            }
+        },
+        "thunderdome.ReviewCompletionType": {
+            "type": "object",
+            "properties": {
+                "inProgress": {
+                    "type": "integer"
+                },
+                "notStarted": {
+                    "type": "integer"
+                },
+                "overdue": {
+                    "type": "integer"
+                },
+                "submitted": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "self",
+                        "reporting",
+                        "peer",
+                        "upward"
+                    ]
+                }
+            }
+        },
+        "thunderdome.ReviewCompletionWaiting": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "overdue": {
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.ReviewCycle": {
             "type": "object",
             "properties": {
@@ -152550,6 +152672,14 @@ const docTemplate = `{
                 },
                 "closedDate": {
                     "type": "string"
+                },
+                "completion": {
+                    "description": "Completion is how far the reviews have got, null while reviews are off",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ReviewCompletion"
+                        }
+                    ]
                 },
                 "createdDate": {
                     "type": "string"
@@ -153072,9 +153202,70 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ReviewRatingSpread": {
+            "type": "object",
+            "properties": {
+                "counts": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "heading": {
+                    "type": "string"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "people": {
+                    "description": "People is how many were rated, and Counts how many ratings chose each of Labels, lowest first",
+                    "type": "integer"
+                },
+                "questionId": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "self",
+                        "reporting",
+                        "peer",
+                        "upward"
+                    ]
+                },
+                "withheld": {
+                    "description": "Withheld is set where too few people were rated to show anything of it",
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.ReviewRatings": {
+            "type": "object",
+            "properties": {
+                "cycleName": {
+                    "type": "string"
+                },
+                "groups": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewRatingSpread"
+                    }
+                },
+                "minimum": {
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.ReviewResultCycle": {
             "type": "object",
             "properties": {
+                "canReport": {
+                    "description": "CanReport is set where one is its HR reviewer, who can see how its ratings spread",
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -153601,16 +153792,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
+                "project",
                 "organization",
                 "department",
-                "team",
-                "project"
+                "team"
             ],
             "x-enum-varnames": [
+                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam",
-                "ReviewScopeProject"
+                "ScopeFeatureTeam"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {

@@ -170,7 +170,9 @@ func (s *Service) ReviewResultsList(ctx context.Context, userID string) ([]*thun
 	rows, err := tx.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), su.id, su.name, su.id = $1,
 			sh.subject_id IS NOT NULL, sh.acknowledged_date IS NOT NULL,
 			sh.subject_id IS NULL AND `+db.ReviewSharer("c", "$1", "su.id")+`,
-			to_char(c.start_date, 'YYYY-MM-DD'), to_char(c.end_date, 'YYYY-MM-DD')
+			to_char(c.start_date, 'YYYY-MM-DD'), to_char(c.end_date, 'YYYY-MM-DD'),
+			`+db.ReviewWriterCurrent("c", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.review_cycle_hr_reviewer h
+				WHERE h.cycle_id = c.id AND h.user_id = $1)
 		FROM thunderdome.review_cycle c
 		LEFT JOIN thunderdome.organization o ON o.id = c.organization_id
 		LEFT JOIN thunderdome.project pj ON pj.id = c.project_id
@@ -193,7 +195,8 @@ func (s *Service) ReviewResultsList(ctx context.Context, userID string) ([]*thun
 		row := &thunderdome.ReviewResultRow{}
 		if err := rows.Scan(&cycle.ID, &cycle.Name, &cycle.OrganizationName, &row.ID, &row.Name, &row.Own,
 			&row.Shared, &row.Acknowledged, &row.CanShare,
-			&cycle.PeriodStart, &cycle.PeriodEnd); err != nil {
+			&cycle.PeriodStart, &cycle.PeriodEnd,
+			&cycle.CanReport); err != nil {
 			return nil, fmt.Errorf("list review results scan error: %w", err)
 		}
 		if last == nil || last.ID != cycle.ID {
@@ -303,9 +306,8 @@ func (s *Service) ReviewResults(ctx context.Context, readerID string, cycleID st
 		return nil, err
 	}
 	if hr {
-		if _, err := s.DB.ExecContext(ctx, `INSERT INTO thunderdome.review_read_log (cycle_id, subject_id, reader_id)
-			VALUES ($1, $2, $3)`, cycleID, subjectID, readerID); err != nil {
-			return nil, fmt.Errorf("log review read error: %w", err)
+		if err := s.logRead(ctx, cycleID, subjectID, readerID); err != nil {
+			return nil, err
 		}
 	}
 

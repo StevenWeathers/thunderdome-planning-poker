@@ -8,6 +8,7 @@
   import { downloadText } from '../poker/gameExport';
   import { localDay, reportCsv } from '../report/reportCsv';
   import { reviewExportRows } from './reviewExport';
+  import RatingSpread from './RatingSpread.svelte';
   import { formatDay } from './reviewCycles';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -25,6 +26,8 @@
   /** whose history is shown, everyone's when empty */
   let personId = $state('');
   let exporting = $state(false);
+  /** the cycle whose rating spread is open */
+  let reportId = $state('');
 
   const people = $derived(
     [...new Map(cycles.flatMap(c => c.people).map(p => [p.id, p])).values()].sort(
@@ -118,6 +121,21 @@
               </li>
             {/each}
           </ul>
+          {#if cycle.canReport}
+            <div class="mt-2">
+              <HollowButton
+                size="small"
+                onClick={() => (reportId = reportId === cycle.id ? '' : cycle.id)}
+                options={{ 'aria-expanded': reportId === cycle.id }}
+                testid="review-ratings"
+              >
+                {$LL.reviewRatings()}
+              </HollowButton>
+            </div>
+            {#if reportId === cycle.id}
+              <RatingSpread {xfetch} {notifications} cycleId={cycle.id} />
+            {/if}
+          {/if}
         </li>
       {/each}
     </ul>
