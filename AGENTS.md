@@ -94,7 +94,8 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 - Use `database/sql` with parameterized SQL against `thunderdome.<table>`. Put new logic in queries and Go, not new
   stored procedures.
 - Scope writes by owner and record (`WHERE organization_id = $1 AND id = $2`).
-- Read membership from the `active_organization_user`, `active_department_user`, `active_team_user` and `active_project_user` views, so
+- Read membership from the `active_organization_user`, `active_department_user`, `active_team_user` and
+  `active_project_user` views, so
   disabled members get nothing. Reads of the tables, such as for member management or restrictions that must outlast a
   disable, need a reason listed in `internal/db/membership_reads_test.go`.
 - Map `sql.ErrNoRows` and Postgres `23505` to domain errors; wrap other errors with the action name.

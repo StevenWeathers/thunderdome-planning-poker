@@ -62,10 +62,10 @@ func TestDisablingCoversWhatIsBelow(t *testing.T) {
 
 		var active []string
 		for _, id := range []string{f.team, orgTeam, f.soloTeam} {
-			var is bool
+			var found bool
 			require.NoError(t, d.DB.QueryRow(`SELECT EXISTS (SELECT 1 FROM thunderdome.active_team_user
-				WHERE team_id = $1 AND user_id = $2)`, id, userID).Scan(&is))
-			if is {
+				WHERE team_id = $1 AND user_id = $2)`, id, userID).Scan(&found))
+			if found {
 				active = append(active, id)
 			}
 		}
@@ -172,31 +172,34 @@ func TestDisabledMembersDoNotTakePart(t *testing.T) {
 	deptCycle := cycle("department", f.dept, "")
 	teamCycle := cycle("team", "", f.team)
 
-	writes := func(t *testing.T, cycleID string) bool {
+	allows := func(t *testing.T, condition func(string, string) string, cycleID string) bool {
 		t.Helper()
-		var is bool
-		require.NoError(t, d.DB.QueryRow(`SELECT `+db.ReviewWriterCurrent("c", "$2::uuid")+`
-			FROM thunderdome.review_cycle c WHERE c.id = $1`, cycleID, userID).Scan(&is))
-		return is
+		var allowed bool
+		require.NoError(t, d.DB.QueryRow(`SELECT `+condition("c", "$2::uuid")+`
+			FROM thunderdome.review_cycle c WHERE c.id = $1`, cycleID, userID).Scan(&allowed))
+		return allowed
 	}
 	check := func(t *testing.T, onboarding int, org, dept, team bool) {
 		t.Helper()
 		list, err := teams.OnboardingListForUser(ctx, userID)
 		require.NoError(t, err)
 		assert.Len(t, list, onboarding, "onboarding checklists")
-		assert.Equal(t, []bool{org, dept, team}, []bool{writes(t, orgCycle), writes(t, deptCycle), writes(t, teamCycle)},
-			"reviews of the organization, department and team")
+		for name, condition := range map[string]func(string, string) string{"belongs": db.ReviewMember, "writes": db.ReviewWriterCurrent} {
+			assert.Equal(t, []bool{org, dept, team}, []bool{
+				allows(t, condition, orgCycle), allows(t, condition, deptCycle), allows(t, condition, teamCycle),
+			}, "%s in the reviews of the organization, department and team", name)
+		}
 	}
-	disabled := func(t *testing.T, table string, check func()) {
+	whileDisabled := func(t *testing.T, table string, assertions func()) {
 		t.Helper()
 		exec(t, `UPDATE thunderdome.`+table+` SET disabled_date = NOW() WHERE user_id = $1`, userID)
-		check()
+		assertions()
 		exec(t, `UPDATE thunderdome.`+table+` SET disabled_date = NULL WHERE user_id = $1`, userID)
 	}
 
 	check(t, 1, true, true, true)
-	disabled(t, "team_user", func() { check(t, 0, true, true, false) })
-	disabled(t, "department_user", func() { check(t, 0, true, false, false) })
-	disabled(t, "organization_user", func() { check(t, 0, false, false, false) })
+	whileDisabled(t, "team_user", func() { check(t, 0, true, true, false) })
+	whileDisabled(t, "department_user", func() { check(t, 0, true, false, false) })
+	whileDisabled(t, "organization_user", func() { check(t, 0, false, false, false) })
 	check(t, 1, true, true, true)
 }

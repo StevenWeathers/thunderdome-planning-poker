@@ -16,8 +16,8 @@ import (
 )
 
 // Who is a member is read from the views active_organization_user, active_department_user, active_team_user and
-// active_project_user, so
-// that a disabled membership grants nothing. It does not lift restrictions either. Anything reading the tables behind them is listed here with why.
+// active_project_user, so that a disabled membership grants
+// nothing. It does not lift restrictions either. Anything reading the tables behind them is listed here with why.
 
 // membershipName matches the name of a membership table, and what comes before it when it is being written to
 var membershipName = regexp.MustCompile(
@@ -39,11 +39,12 @@ const (
 
 // keyed by the file, from the root of the repository, and the function or declaration reading the tables
 var allowedDirectReads = map[string]directReads{
+	"internal/db/review_audience.go:ReviewMember":                            {2, keepsRestriction},
 	"internal/db/workitem/projectexport.go:exportQueries":                    {2, movesMembers},
 	"internal/db/project/user.go:GetProjectUsers":                            {2, listsMembers},
 	"internal/db/project/team.go:GetProjectAvailableUsers":                   {1, listsMembers},
 	"internal/db/member_feature.go:MemberHasFeature":                         {2, keepsRestriction},
-	"internal/db/review_audience.go:ReviewWriterCurrent":                     {3, keepsRestriction},
+	"internal/db/review_audience.go:ReviewWriterCurrent":                     {1, keepsRestriction},
 	"internal/db/reviewcycle/reviewcycle.go:candidates":                      {1, keepsRestriction},
 	"internal/db/team/organization.go:OrganizationUserList":                  {1, listsMembers},
 	"internal/db/team/department.go:DepartmentUserList":                      {2, listsMembers},
