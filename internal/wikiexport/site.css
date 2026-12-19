@@ -1,0 +1,338 @@
+/* the style of a wiki exported as a static site, which works offline: no fonts, images or imports from elsewhere */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  margin: 0;
+  color: #1f2937;
+  background: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: #1d4ed8;
+}
+
+.tree {
+  flex: 0 0 18rem;
+  min-height: 100vh;
+  padding: 1rem;
+  border-inline-end: 1px solid #d1d5db;
+  background: #f9fafb;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.tree ul {
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.tree ul ul {
+  padding-inline-start: 1rem;
+}
+
+.tree a[aria-current='page'] {
+  font-weight: 700;
+  color: #111827;
+}
+
+.site-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  max-width: 60rem;
+  padding: 1.5rem 2rem;
+  overflow-wrap: break-word;
+}
+
+.index .tree {
+  min-height: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  padding: 0;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.breadcrumbs li + li::before {
+  content: '/';
+  margin: 0 0.5rem;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+table {
+  display: block;
+  max-width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  overflow-x: auto;
+}
+
+th,
+td {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #d1d5db;
+  text-align: start;
+  vertical-align: top;
+}
+
+th {
+  background: #f3f4f6;
+}
+
+.properties {
+  font-size: 0.9rem;
+}
+
+pre {
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+  background: #f3f4f6;
+  overflow-x: auto;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+blockquote {
+  margin: 1rem 0;
+  padding: 0 1rem;
+  border-inline-start: 4px solid #d1d5db;
+}
+
+blockquote[data-callout] {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+
+blockquote[data-callout]::before {
+  display: block;
+  padding-top: 0.5rem;
+  font-weight: 700;
+  content: 'Note';
+}
+
+blockquote[data-callout='tip']::before {
+  content: 'Tip';
+}
+
+blockquote[data-callout='important']::before {
+  content: 'Important';
+}
+
+blockquote[data-callout='warning']::before {
+  content: 'Warning';
+}
+
+blockquote[data-callout='caution']::before {
+  content: 'Caution';
+}
+
+li.task {
+  list-style: none;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.column {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.toc,
+.item-card {
+  padding: 0.5rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+}
+
+.toc ul {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.include {
+  margin: 1rem 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 4px solid #d1d5db;
+}
+
+.include-title {
+  font-weight: 700;
+}
+
+.muted {
+  color: #6b7280;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border-radius: 0.25rem;
+  background: #e5e7eb;
+  font-size: 0.875em;
+}
+
+.status-blue {
+  background: #dbeafe;
+}
+
+.status-green {
+  background: #dcfce7;
+}
+
+.status-yellow {
+  background: #fef9c3;
+}
+
+.status-red {
+  background: #fee2e2;
+}
+
+.status-purple {
+  background: #f3e8ff;
+}
+
+/* the classes of the editor */
+.ql-align-center {
+  text-align: center;
+}
+
+.ql-align-right {
+  text-align: right;
+}
+
+.ql-align-justify {
+  text-align: justify;
+}
+
+.ql-direction-rtl {
+  direction: rtl;
+}
+
+.ql-indent-1 {
+  padding-inline-start: 40px;
+}
+
+.ql-indent-2 {
+  padding-inline-start: 80px;
+}
+
+.ql-indent-3 {
+  padding-inline-start: 120px;
+}
+
+.ql-indent-4 {
+  padding-inline-start: 160px;
+}
+
+.ql-indent-5 {
+  padding-inline-start: 200px;
+}
+
+.ql-indent-6 {
+  padding-inline-start: 240px;
+}
+
+.ql-indent-7 {
+  padding-inline-start: 280px;
+}
+
+.ql-indent-8 {
+  padding-inline-start: 320px;
+}
+
+@media (max-width: 48rem) {
+  body {
+    flex-direction: column;
+  }
+
+  .tree {
+    flex-basis: auto;
+    min-height: 0;
+    border-inline-end: 0;
+    border-bottom: 1px solid #d1d5db;
+  }
+
+  main {
+    padding: 1rem;
+  }
+}
+
+@media print {
+  body {
+    display: block;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body > .tree,
+  .breadcrumbs {
+    display: none;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  table {
+    display: table;
+    overflow: visible;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    overflow: visible;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid;
+  }
+
+  img,
+  pre,
+  blockquote,
+  tr {
+    break-inside: avoid;
+  }
+}

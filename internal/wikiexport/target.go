@@ -33,12 +33,12 @@ const ConfluenceSummaryTitle = "Export summary"
 
 // ValidTarget says whether a wiki can be exported for it
 func ValidTarget(target string) bool {
-	return target == TargetMarkdown || target == TargetNotion || target == TargetConfluence
+	return target == TargetMarkdown || target == TargetNotion || target == TargetConfluence || target == TargetHTML
 }
 
 // Ext is what the files of pages end in
 func Ext(target string) string {
-	if target == TargetConfluence {
+	if target == TargetConfluence || target == TargetHTML {
 		return ".html"
 	}
 

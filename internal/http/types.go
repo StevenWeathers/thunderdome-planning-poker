@@ -217,6 +217,8 @@ type Service struct {
 	reauthLimiter *ipLimiter
 	// passwordChangeLimiter bounds guesses of the current password made with a session, by user, set by New
 	passwordChangeLimiter *ipLimiter
+	// wikiSiteExportLimiter bounds how often a person renders a wiki as a static site, by user, set by New
+	wikiSiteExportLimiter *ipLimiter
 	// verifyResendLimiter bounds the public requests for a verification email, by client address, set by New
 	verifyResendLimiter *ipLimiter
 	// orgSSOPublicLimiter bounds the public requests of organization SSO sign ins, by client address, set by New

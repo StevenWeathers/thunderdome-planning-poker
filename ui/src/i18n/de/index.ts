@@ -2393,6 +2393,8 @@ const de: Translation = {
   wikiExportConfluence: 'Wiki für Confluence exportieren',
   wikiExportPageNotion: 'Seite für Notion exportieren',
   wikiExportPageConfluence: 'Seite für Confluence exportieren',
+  wikiExportSite: 'Wiki als HTML-Website exportieren',
+  wikiExportPageSite: 'Seite und Unterseiten als HTML-Website exportieren',
   wikiOrganize: 'Anordnen',
   wikiMore: 'Weitere Aktionen',
   wikiImportExport: 'Import & Export',

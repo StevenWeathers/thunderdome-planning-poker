@@ -2360,6 +2360,8 @@ const ru: Translation = {
   wikiExportConfluence: 'Экспортировать вики для Confluence',
   wikiExportPageNotion: 'Экспортировать страницу для Notion',
   wikiExportPageConfluence: 'Экспортировать страницу для Confluence',
+  wikiExportSite: 'Экспортировать вики как HTML-сайт',
+  wikiExportPageSite: 'Экспортировать страницу и подстраницы как HTML-сайт',
   wikiOrganize: 'Упорядочить',
   wikiMore: 'Другие действия',
   wikiImportExport: 'Импорт и экспорт',

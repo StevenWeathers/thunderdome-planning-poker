@@ -508,6 +508,20 @@ describe('Wiki and Markdown', () => {
     ]);
   });
 
+  it('exports a page as an HTML site for readers, and the whole wiki for admins', async () => {
+    const found = downloads();
+    setup({ pageId: 'a', isAdmin: true });
+
+    await choose('wiki-more', 'wiki-export-page-site');
+    await userEvent.click(page.getByTestId('wiki-import-export'));
+    await userEvent.click(page.getByTestId('wiki-export-site'));
+
+    expect(found).toEqual([
+      '/api/projects/p/wiki/export?pageId=a&format=html',
+      '/api/projects/p/wiki/export?format=html',
+    ]);
+  });
+
   it('exports the whole wiki for Notion or Confluence for admins', async () => {
     const found = downloads();
     setup({ isAdmin: true });
@@ -543,6 +557,7 @@ describe('Wiki and Markdown', () => {
     expect(page.getByTestId('wiki-export').query()).toBeNull();
     expect(page.getByTestId('wiki-export-notion').query()).toBeNull();
     expect(page.getByTestId('wiki-export-confluence').query()).toBeNull();
+    expect(page.getByTestId('wiki-export-site').query()).toBeNull();
     expect(page.getByTestId('wiki-import-confluence').query()).toBeNull();
   });
 });

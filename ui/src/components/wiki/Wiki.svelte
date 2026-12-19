@@ -1094,6 +1094,12 @@
             testId: 'wiki-export-confluence',
             onclick: () => download(`${apiPrefix}/wiki/export?format=confluence`),
           },
+          {
+            label: $LL.wikiExportSite(),
+            icon: Download,
+            testId: 'wiki-export-site',
+            onclick: () => download(`${apiPrefix}/wiki/export?format=html`),
+          },
         ]
       : []),
   ]);
@@ -1227,6 +1233,12 @@
       icon: FileArchive,
       testId: 'wiki-export-page-confluence',
       onclick: () => download(`${apiPrefix}/wiki/export?pageId=${page?.id}&format=confluence`),
+    },
+    {
+      label: $LL.wikiExportPageSite(),
+      icon: FileArchive,
+      testId: 'wiki-export-page-site',
+      onclick: () => download(`${apiPrefix}/wiki/export?pageId=${page?.id}&format=html`),
     },
     ...(canDelete
       ? [

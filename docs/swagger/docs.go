@@ -26248,7 +26248,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -26284,7 +26284,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -26319,6 +26320,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -34039,7 +34046,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -34069,7 +34076,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -34104,6 +34112,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -62775,7 +62789,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -62805,7 +62819,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -62840,6 +62855,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -71211,7 +71232,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -71235,7 +71256,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -71270,6 +71292,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -98868,7 +98896,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -98892,7 +98920,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -98927,6 +98956,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -124783,7 +124818,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -124807,7 +124842,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -124842,6 +124878,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }

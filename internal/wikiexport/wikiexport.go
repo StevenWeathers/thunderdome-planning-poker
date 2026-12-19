@@ -71,6 +71,11 @@ func Layout(pages []*thunderdome.WikiPageSummary, rootID string) []Entry {
 
 // LayoutAs is Layout with the files named with the extension, which is .md or .html
 func LayoutAs(pages []*thunderdome.WikiPageSummary, rootID string, ext string) []Entry {
+	return layout(pages, rootID, ext)
+}
+
+// layout is LayoutAs, keeping the reserved names, without their extension, from the top pages
+func layout(pages []*thunderdome.WikiPageSummary, rootID string, ext string, reserved ...string) []Entry {
 	children := make(map[string][]*thunderdome.WikiPageSummary)
 	byID := make(map[string]*thunderdome.WikiPageSummary, len(pages))
 	var tops []*thunderdome.WikiPageSummary
@@ -107,7 +112,11 @@ func LayoutAs(pages []*thunderdome.WikiPageSummary, rootID string, ext string) [
 		}
 	}
 	// the images and files have the folder the top pages would otherwise be able to take, and the summary its file
-	place(tops, "", map[string]bool{strings.ToLower(AssetsDir): true, summaryName: true})
+	taken := map[string]bool{strings.ToLower(AssetsDir): true, summaryName: true}
+	for _, kept := range reserved {
+		taken[kept] = true
+	}
+	place(tops, "", taken)
 
 	return entries
 }
