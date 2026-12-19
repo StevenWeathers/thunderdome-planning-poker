@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -86,6 +87,11 @@ func exportStub() *wikiExportStub {
 func serveExport(stub *wikiExportStub, role string, query string) *httptest.ResponseRecorder {
 	s := wikiService(stub.wikiStub)
 	s.WikiDataSvc = stub
+
+	return serveExportWith(s, role, query)
+}
+
+func serveExportWith(s *Service, role string, query string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(http.MethodGet, "/?"+query, nil)
 	req.SetPathValue("projectId", testProjectID)
 	ctx := context.WithValue(req.Context(), contextKeyUserID, testUserID)
@@ -232,5 +238,71 @@ func TestWikiExportForTools(t *testing.T) {
 		big := exportStub()
 		big.files[0].Size = thunderdome.WikiExportMaxBytes
 		assert.Equal(t, http.StatusRequestEntityTooLarge, serveExport(big, "ADMIN", "format=notion").Code)
+	})
+}
+
+func (s *wikiExportStub) EmbeddedItems(_ context.Context, _ string, viewerID string,
+	query thunderdome.WikiEmbedQuery,
+) ([]*thunderdome.WikiEmbeddedItem, error) {
+	return []*thunderdome.WikiEmbeddedItem{{Key: query.Project + "-1", Title: "for " + viewerID + " " + query.UserID}}, nil
+}
+
+func TestWikiExportSite(t *testing.T) {
+	t.Run("an admin gets the whole wiki as a site that needs no app", func(t *testing.T) {
+		stub := exportStub()
+		stub.bodies = map[string]string{
+			exportPageA: `<p><a href="/projects/p/wiki/` + exportPageB + `">more</a></p>` +
+				`<p><img src="/api/projects/p/wiki/files/` + exportImage + `"> ` +
+				`<a href="/api/projects/p/wiki/attachments/` + exportFile + `">plan</a></p>`,
+		}
+		rec := serveExport(stub, "ADMIN", "format=html")
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Header().Get("Content-Disposition"), "wiki-html.zip")
+		files := zipFiles(t, rec)
+		assert.Equal(t, []string{
+			"Handbook.html", "Handbook/Onboarding.html", "_assets/files/" + exportFile + "/Plan v2.pdf",
+			"_assets/images/" + exportImage + ".png", "_assets/style.css", "index.html",
+		}, names(files))
+		assert.Contains(t, files["Handbook.html"], `<a href="Handbook/Onboarding.html">more</a>`)
+		assert.Contains(t, files["Handbook.html"], `<img src="_assets/images/`+exportImage+`.png"/>`)
+		assert.Contains(t, files["Handbook.html"], `<a href="_assets/files/`+exportFile+`/Plan%20v2.pdf">plan</a>`)
+		assert.Contains(t, files["Handbook/Onboarding.html"], "<p>rich</p>")
+		assert.Equal(t, "pixels", files["_assets/images/"+exportImage+".png"])
+	})
+
+	t.Run("blocks are read as the person asking, and a page's subtree is named after it", func(t *testing.T) {
+		stub := exportStub()
+		stub.bodies = map[string]string{exportPageA: `<pre data-language="work-items">project: TD</pre>`}
+		s := wikiService(stub.wikiStub)
+		s.WikiDataSvc = stub
+		s.Config.FeatureProject = true
+		rec := serveExportWith(s, "MEMBER", "format=html&pageId="+exportPageA)
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Header().Get("Content-Disposition"), "Handbook-html.zip")
+		assert.Contains(t, zipFiles(t, rec)["Handbook.html"], "<td>TD-1</td><td>for "+testUserID+" "+testUserID+"</td>")
+	})
+
+	t.Run("is held to the access, size and rate of an export", func(t *testing.T) {
+		assert.Equal(t, http.StatusForbidden, serveExport(exportStub(), "MEMBER", "format=html").Code)
+		assert.Equal(t, http.StatusNotFound,
+			serveExport(exportStub(), "ADMIN", "format=html&pageId=99999999-9999-4999-8999-999999999999").Code)
+
+		big := exportStub()
+		big.files[0].Size = thunderdome.WikiExportMaxBytes
+		big.bodies = map[string]string{exportPageA: `<img src="/api/projects/p/wiki/files/` + exportImage + `">`}
+		assert.Equal(t, http.StatusRequestEntityTooLarge, serveExport(big, "ADMIN", "format=html").Code)
+
+		stub := exportStub()
+		s := wikiService(stub.wikiStub)
+		s.WikiDataSvc = stub
+		s.wikiSiteExportLimiter = newIPLimiter(1, time.Hour)
+		assert.Equal(t, http.StatusOK, serveExportWith(s, "ADMIN", "format=html").Code)
+		rec := serveExportWith(s, "ADMIN", "format=html")
+		assert.Equal(t, http.StatusTooManyRequests, rec.Code)
+		assert.Contains(t, rec.Body.String(), "RATE_LIMITED")
+		// only the site is limited
+		assert.Equal(t, http.StatusOK, serveExportWith(s, "ADMIN", "").Code)
 	})
 }

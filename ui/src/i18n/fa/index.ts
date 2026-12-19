@@ -2358,6 +2358,8 @@ const fa: Translation = {
   wikiExportConfluence: 'صدور ویکی برای Confluence',
   wikiExportPageNotion: 'صدور صفحه برای Notion',
   wikiExportPageConfluence: 'صدور صفحه برای Confluence',
+  wikiExportSite: 'صدور ویکی به‌صورت وب‌سایت HTML',
+  wikiExportPageSite: 'صدور صفحه و زیرصفحه‌ها به‌صورت وب‌سایت HTML',
   wikiOrganize: 'سازمان‌دهی',
   wikiMore: 'اقدام‌های بیشتر',
   wikiImportExport: 'درون‌ریزی و برون‌بری',

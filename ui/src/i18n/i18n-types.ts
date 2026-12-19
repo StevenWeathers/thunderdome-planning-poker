@@ -9407,6 +9407,14 @@ type RootTranslation = {
 	 */
 	wikiExportPageConfluence: string
 	/**
+	 * E​x​p​o​r​t​ ​w​i​k​i​ ​a​s​ ​H​T​M​L​ ​s​i​t​e
+	 */
+	wikiExportSite: string
+	/**
+	 * E​x​p​o​r​t​ ​p​a​g​e​ ​a​n​d​ ​s​u​b​p​a​g​e​s​ ​a​s​ ​H​T​M​L​ ​s​i​t​e
+	 */
+	wikiExportPageSite: string
+	/**
 	 * O​r​g​a​n​i​z​e
 	 */
 	wikiOrganize: string
@@ -35400,6 +35408,14 @@ export type TranslationFunctions = {
 	 * Export page for Confluence
 	 */
 	wikiExportPageConfluence: () => LocalizedString
+	/**
+	 * Export wiki as HTML site
+	 */
+	wikiExportSite: () => LocalizedString
+	/**
+	 * Export page and subpages as HTML site
+	 */
+	wikiExportPageSite: () => LocalizedString
 	/**
 	 * Organize
 	 */

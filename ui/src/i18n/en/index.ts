@@ -2369,6 +2369,8 @@ const en: BaseTranslation = {
   wikiExportConfluence: 'Export wiki for Confluence',
   wikiExportPageNotion: 'Export page for Notion',
   wikiExportPageConfluence: 'Export page for Confluence',
+  wikiExportSite: 'Export wiki as HTML site',
+  wikiExportPageSite: 'Export page and subpages as HTML site',
   wikiOrganize: 'Organize',
   wikiMore: 'More actions',
   wikiImportExport: 'Import & export',

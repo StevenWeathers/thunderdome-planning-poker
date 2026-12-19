@@ -1,5 +1,7 @@
-import { readFileSync } from "node:fs";
-import { crc32 } from "node:zlib";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { crc32, inflateRawSync } from "node:zlib";
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
@@ -11,6 +13,26 @@ const pixel = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
   "base64",
 );
+
+// writes the files of a zip into a folder, read from its central directory, which has the sizes a streamed zip lacks
+// beside each file
+function unzip(zip: Buffer, dir: string) {
+  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  let at = zip.readUInt32LE(end + 16);
+  for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
+    const method = zip.readUInt16LE(at + 10);
+    const size = zip.readUInt32LE(at + 20);
+    const nameLength = zip.readUInt16LE(at + 28);
+    const name = zip.toString("utf8", at + 46, at + 46 + nameLength);
+    const local = zip.readUInt32LE(at + 42);
+    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+    const data = zip.subarray(start, start + size);
+    const path = join(dir, name);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, method === 0 ? data : inflateRawSync(data));
+    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+}
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -202,6 +224,74 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     const download = page.waitForEvent("download");
     await wiki.exportPageConfluenceLink.click();
     expect((await download).suggestedFilename()).toBe("Handbook-confluence.zip");
+  });
+  test("a page tree is exported as a static HTML site that works without the app", async ({
+    page,
+    testDatabase,
+  }, testInfo) => {
+    const { seeder, pool } = testDatabase;
+    const run = `h${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WH ${run}`, `wiki-site-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Site Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WHT', $1, $2) RETURNING id`,
+      [`Wiki Site ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Handbook", "How we work");
+    await wiki.editButton.click();
+    await page.getByRole("button", { name: "Insert image" }).click();
+    await page
+      .getByLabel("Image file")
+      .setInputFiles({ name: "pixel.png", mimeType: "image/png", buffer: pixel });
+    await expect(page.getByRole("img", { name: "pixel" })).toHaveAttribute(
+      "src",
+      /\/wiki\/files\//,
+    );
+    await wiki.saveButton.click();
+    await expect(wiki.body.getByRole("img", { name: "pixel" })).toBeVisible();
+    await wiki.addSubpageButton.click();
+    await wiki.write("Onboarding", "Your first day");
+
+    const whole = await page.request.get(`/api/projects/${projectId}/wiki/export?format=html`);
+    expect(whole.status()).toBe(200);
+    expect(whole.headers()["content-disposition"]).toContain("wiki-html.zip");
+
+    await wiki.link("Handbook").click();
+    await wiki.moreMenu.click();
+    const download = page.waitForEvent("download");
+    await wiki.exportPageSiteLink.click();
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe("Handbook-html.zip");
+
+    // the site is read from disk, as someone without the app would, and asks nothing of any server
+    const site = testInfo.outputPath("site");
+    unzip(readFileSync((await saved.path()) as string), site);
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(request.url()));
+    await page.goto(pathToFileURL(join(site, "index.html")).href);
+    await expect(page.locator("body")).toHaveCSS("display", "flex");
+    await page.getByRole("link", { name: "Handbook" }).click();
+    await expect(page.getByRole("img", { name: "pixel" })).toHaveJSProperty("naturalWidth", 1);
+    await page.getByRole("link", { name: "Onboarding" }).click();
+    await expect(page.getByRole("heading", { name: "Onboarding" })).toBeVisible();
+    await expect(page.getByText("Your first day")).toBeVisible();
+    await page
+      .getByRole("navigation", { name: "Breadcrumbs" })
+      .getByRole("link", { name: "Handbook" })
+      .click();
+    await expect(page.getByText("How we work")).toBeVisible();
+    expect(requests.filter((url) => !url.startsWith("file:"))).toEqual([]);
   });
 
   test("a page is cloned to the wiki of its team, then moved there", async ({

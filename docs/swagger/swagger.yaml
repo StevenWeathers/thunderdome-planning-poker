@@ -32482,6 +32482,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -32506,6 +32510,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -32530,6 +32535,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -37569,6 +37578,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -37589,6 +37602,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -37613,6 +37627,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -55919,6 +55937,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -55939,6 +55961,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -55963,6 +55986,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -61413,6 +61440,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -61429,6 +61460,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -61453,6 +61485,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -79262,6 +79298,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -79278,6 +79318,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -79302,6 +79343,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -95797,6 +95842,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -95813,6 +95862,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -95837,6 +95887,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":

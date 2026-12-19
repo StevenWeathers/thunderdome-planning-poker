@@ -58,6 +58,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.passkeyLoginLimiter = newIPLimiter(30, time.Minute)
 	a.reauthLimiter = newIPLimiter(5, 15*time.Minute)
 	a.passwordChangeLimiter = newIPLimiter(5, 15*time.Minute)
+	a.wikiSiteExportLimiter = newIPLimiter(10, 15*time.Minute)
 	a.verifyResendLimiter = newIPLimiter(10, 15*time.Minute)
 	a.orgSSOPublicLimiter = newIPLimiter(30, time.Minute)
 	a.orgSSOAdminLimiter = newIPLimiter(20, 15*time.Minute)

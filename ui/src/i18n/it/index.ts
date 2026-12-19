@@ -2391,6 +2391,8 @@ const it: Translation = {
   wikiExportConfluence: 'Esporta il wiki per Confluence',
   wikiExportPageNotion: 'Esporta la pagina per Notion',
   wikiExportPageConfluence: 'Esporta la pagina per Confluence',
+  wikiExportSite: 'Esporta il wiki come sito HTML',
+  wikiExportPageSite: 'Esporta la pagina e le sottopagine come sito HTML',
   wikiOrganize: 'Organizza',
   wikiMore: 'Altre azioni',
   wikiImportExport: 'Importa ed esporta',
