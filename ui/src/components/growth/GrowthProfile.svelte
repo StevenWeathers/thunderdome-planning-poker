@@ -56,6 +56,8 @@
 
   function show(found: GrowthProfile) {
     profile = found;
+    // one chosen for the next action may have been retired meanwhile
+    if (!found.skills?.some(skill => skill.id === skillId)) skillId = '';
     // their own role to begin with
     if (!chosen) {
       chosen = true;
@@ -94,7 +96,8 @@
     event.preventDefault();
     if (adding) return;
     adding = true;
-    send(`${path}/actions`, 'POST', { ...forThem(), title, note, competencyId, ...(skillId ? { skillId } : {}), dueDate }).then(saved => {
+    const skill = skillId ? { skillId } : {};
+    send(`${path}/actions`, 'POST', { ...forThem(), title, note, competencyId, ...skill, dueDate }).then(saved => {
       if (saved) title = note = competencyId = skillId = dueDate = '';
       adding = false;
     });

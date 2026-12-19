@@ -28,7 +28,7 @@
   let levels = $state<string[]>(competency ? [...competency.levels] : ['', '']);
 
   // svelte-ignore state_referenced_locally
-  let skills = $state((competency?.skills ?? []).map(({ id, name, level }) => ({ id, name, level })));
+  let skills = $state((competency?.skills ?? []).map(({ id, name, retired, level }) => ({ id, name, retired, level })));
   const offered = $derived(choices.filter(choice => !skills.some(skill => skill.id === choice.id)));
   // without skills to show or offer they are left as they are
   // svelte-ignore state_referenced_locally
@@ -39,7 +39,10 @@
     const select = event.target as HTMLSelectElement;
     const choice = offered.find(entry => entry.id === select.value);
     select.value = '';
-    if (choice) skills.push({ id: choice.id, name: choice.name, level: '' });
+    if (!choice) return;
+    skills.push({ id: choice.id, name: choice.name, retired: false, level: '' });
+    // the list goes with the last choice, so the focus is put somewhere that stays
+    if (skills.length >= 10 || offered.length === 0) skillsGroup?.focus();
   }
 
   function removeSkill(id: string) {
@@ -94,7 +97,10 @@
         <legend class={labelClass}>{$LL.competencySkills()}</legend>
         {#each skills as skill (skill.id)}
           <div class="flex flex-wrap items-center gap-2" data-testid="competency-skill">
-            <bdi class="min-w-0 grow break-words text-gray-800 dark:text-gray-200">{skill.name}</bdi>
+            <span class="min-w-0 grow break-words text-gray-800 dark:text-gray-200">
+              <bdi>{skill.name}</bdi>
+              {#if skill.retired}({$LL.workItemSkillRetired()}){/if}
+            </span>
             <div class="w-44">
               <SelectInput bind:value={skill.level} aria-label={$LL.competencySkillLevel({ skill: skill.name })}>
                 <option value="">{$LL.competencySkillAnyLevel()}</option>
@@ -111,12 +117,12 @@
           </div>
         {/each}
         {#if skills.length < 10 && offered.length > 0}
-          <select class={fieldClass} aria-label={$LL.workItemSkillAdd()} value="" onchange={addSkill}>
+          <SelectInput aria-label={$LL.workItemSkillAdd()} value="" onchange={addSkill}>
             <option value="">{$LL.workItemSkillAdd()}</option>
             {#each offered as choice (choice.id)}
               <option value={choice.id}>{choice.name}</option>
             {/each}
-          </select>
+          </SelectInput>
         {/if}
       </fieldset>
     {/if}
