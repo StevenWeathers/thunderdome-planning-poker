@@ -8377,6 +8377,56 @@ type RootTranslation = {
 	 */
 	queryViewsNoValue: string
 	/**
+	 * P​r​o​j​e​c​t​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	queryViewsBulkProjects: RequiredParams<'count'>
+	/**
+	 * E​a​c​h​ ​p​r​o​j​e​c​t​ ​a​p​p​l​i​e​s​ ​t​h​e​ ​c​h​a​n​g​e​ ​b​y​ ​i​t​s​ ​o​w​n​ ​r​u​l​e​s​.​ ​T​y​p​e​s​,​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​p​r​i​o​r​i​t​i​e​s​ ​a​r​e​ ​m​a​t​c​h​e​d​ ​b​y​ ​n​a​m​e​.
+	 */
+	queryViewsBulkIntro: string
+	/**
+	 * {​c​h​a​n​g​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​w​o​r​k​ ​i​t​e​m​s​ ​c​h​a​n​g​e​d
+	 * @param {number} changed
+	 * @param {number} total
+	 */
+	queryViewsBulkResult: RequiredParams<'changed' | 'total'>
+	/**
+	 * N​o​ ​s​t​a​t​u​s​ ​i​s​ ​n​a​m​e​d​ ​{​n​a​m​e​}​ ​h​e​r​e​.
+	 * @param {string} name
+	 */
+	queryViewsBulkNoStatus: RequiredParams<'name'>
+	/**
+	 * N​o​ ​t​y​p​e​ ​i​s​ ​n​a​m​e​d​ ​{​n​a​m​e​}​ ​h​e​r​e​.
+	 * @param {string} name
+	 */
+	queryViewsBulkNoType: RequiredParams<'name'>
+	/**
+	 * N​o​ ​p​r​i​o​r​i​t​y​ ​i​s​ ​n​a​m​e​d​ ​{​n​a​m​e​}​ ​h​e​r​e​.
+	 * @param {string} name
+	 */
+	queryViewsBulkNoPriority: RequiredParams<'name'>
+	/**
+	 * Y​o​u​ ​c​a​n​ ​o​n​l​y​ ​r​e​a​d​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 */
+	queryViewsBulkReadOnly: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​ ​i​s​ ​a​r​c​h​i​v​e​d​.
+	 */
+	queryViewsBulkProjectArchived: string
+	/**
+	 * T​h​e​ ​i​t​e​m​ ​i​s​ ​a​r​c​h​i​v​e​d​.
+	 */
+	queryViewsBulkItemArchived: string
+	/**
+	 * T​h​e​ ​t​y​p​e​ ​d​o​e​s​n​'​t​ ​f​i​t​ ​w​h​e​r​e​ ​t​h​e​ ​i​t​e​m​ ​s​i​t​s​ ​i​n​ ​t​h​e​ ​h​i​e​r​a​r​c​h​y​.
+	 */
+	queryViewsBulkHierarchy: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​b​e​ ​c​h​a​n​g​e​d​.
+	 */
+	queryViewsBulkFailed: string
+	/**
 	 * A​l​l​ ​t​y​p​e​s
 	 */
 	workItemFilterType: string
@@ -34354,6 +34404,50 @@ export type TranslationFunctions = {
 	 * None
 	 */
 	queryViewsNoValue: () => LocalizedString
+	/**
+	 * Projects: {count}
+	 */
+	queryViewsBulkProjects: (arg: { count: number }) => LocalizedString
+	/**
+	 * Each project applies the change by its own rules. Types, statuses and priorities are matched by name.
+	 */
+	queryViewsBulkIntro: () => LocalizedString
+	/**
+	 * {changed} of {total} work items changed
+	 */
+	queryViewsBulkResult: (arg: { changed: number, total: number }) => LocalizedString
+	/**
+	 * No status is named {name} here.
+	 */
+	queryViewsBulkNoStatus: (arg: { name: string }) => LocalizedString
+	/**
+	 * No type is named {name} here.
+	 */
+	queryViewsBulkNoType: (arg: { name: string }) => LocalizedString
+	/**
+	 * No priority is named {name} here.
+	 */
+	queryViewsBulkNoPriority: (arg: { name: string }) => LocalizedString
+	/**
+	 * You can only read this project.
+	 */
+	queryViewsBulkReadOnly: () => LocalizedString
+	/**
+	 * The project is archived.
+	 */
+	queryViewsBulkProjectArchived: () => LocalizedString
+	/**
+	 * The item is archived.
+	 */
+	queryViewsBulkItemArchived: () => LocalizedString
+	/**
+	 * The type doesn't fit where the item sits in the hierarchy.
+	 */
+	queryViewsBulkHierarchy: () => LocalizedString
+	/**
+	 * Couldn't be changed.
+	 */
+	queryViewsBulkFailed: () => LocalizedString
 	/**
 	 * All types
 	 */

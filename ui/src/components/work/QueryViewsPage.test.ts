@@ -31,10 +31,14 @@ function setup(responses: Record<string, any> = {}) {
   user.create({ id: 'u1', name: 'Ada', rank: 'REGISTERED' } as any);
   const xfetch = vi.fn((path: string, options?: any) => {
     const key = Object.keys(responses).find(k => path.includes(k));
+    if (path.endsWith('/item-bulk') && !key) return Promise.resolve({ json: () => Promise.resolve({}) });
     if (key && responses[key] instanceof Error)
       return Promise.reject([
         responses[key],
-        { status: 400, json: () => Promise.resolve({ error: responses[key].message }) },
+        {
+          status: responses[key].message === 'VIEWER_READ_ONLY' ? 403 : 400,
+          json: () => Promise.resolve({ error: responses[key].message }),
+        },
       ]);
     const body = key ? responses[key] : { data: [] };
     return Promise.resolve({ json: () => Promise.resolve(body), options });
@@ -98,5 +102,50 @@ describe('QueryViews', () => {
     await expect.element(page.getByTestId('query-view-select')).toBeVisible();
     expect(page.getByTestId('query-view-delete').query()).toBeNull();
     expect(page.getByTestId('query-view-update').query()).toBeNull();
+  });
+});
+
+describe('QueryViews bulk edit', () => {
+  const lookup = (id: string, key: string, name: string) => ({ id, key, name, isGlobal: true });
+  const responses = {
+    'item-query-views': { data: system },
+    'item-query?': { data: [found('a', 'APP'), found('b', 'WEB')], meta: { count: 2 } },
+    'item-options': {
+      data: { types: [], priorities: [], statuses: [lookup('s1', 'to-do', 'To Do')] },
+    },
+  };
+
+  it('edits the chosen items, project by project, and starts the selection over', async () => {
+    const { xfetch, notifications } = setup(responses);
+    await expect.element(page.getByText('Item a')).toBeVisible();
+    expect(page.getByTestId('query-view-bulk-edit').query()).toBeNull();
+
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select all' }));
+    await userEvent.click(page.getByTestId('query-view-bulk-edit'));
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Status' }), 'To Do');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    const sent = xfetch.mock.calls.filter(c => c[1]?.method === 'PUT').map(c => c[0]);
+    expect(sent).toEqual(['/api/projects/p-APP/item-bulk', '/api/projects/p-WEB/item-bulk']);
+    expect(page.getByTestId('query-view-bulk-edit').query()).toBeNull();
+    expect(page.getByTestId('query-view-bulk-failures').query()).toBeNull();
+  });
+
+  it('lists what could not be changed and why', async () => {
+    const { notifications } = setup({ ...responses, 'p-WEB/item-bulk': new Error('VIEWER_READ_ONLY') });
+    await expect.element(page.getByText('Item a')).toBeVisible();
+
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select all' }));
+    await userEvent.click(page.getByTestId('query-view-bulk-edit'));
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Status' }), 'To Do');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    const failures = page.getByTestId('query-view-bulk-failures');
+    await expect.element(failures).toHaveTextContent('1 of 2 work items changed');
+    await expect.element(failures).toHaveTextContent('WEB');
+    await expect.element(failures).toHaveTextContent('WEB-1');
+    await expect.element(failures).toHaveTextContent('You can only read this project.');
+    expect(notifications.success).not.toHaveBeenCalled();
   });
 });

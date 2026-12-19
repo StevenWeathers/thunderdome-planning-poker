@@ -8,7 +8,8 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
-  import { apiErrorCode, itemLookupName } from '../workitem/itemLookups';
+  import CrossBulkEdit from './CrossBulkEdit.svelte';
+  import { apiErrorCode, itemLookupName, workflowErrorMessage } from '../workitem/itemLookups';
   import { crossItemsCsv, downloadCsv, groupOf } from './crossItems';
   import { user } from '../../stores';
   import { appRoutes } from '../../config';
@@ -17,6 +18,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { CrossItem, QueryView, QueryViewGroup } from '../../types/workitem';
+  import type { CrossChange, CrossFailure, CrossResult } from './crossBulk';
 
   interface Props {
     xfetch: ApiClient;
@@ -46,8 +48,17 @@
   let saving = $state(false);
   let removing = $state(false);
   let exporting = $state(false);
+  let chosenIds = $state<string[]>([]);
+  let editing = $state(false);
+  // the last bulk change that left some items as they were
+  let outcome = $state.raw<(CrossResult & { total: number; change: CrossChange }) | null>(null);
   // a slower, older response must not replace a newer one
   let request = 0;
+
+  const chosen = $derived(items.filter(item => chosenIds.includes(item.id)));
+  // archived items can't be changed
+  const choosable = $derived(items.filter(item => !item.archivedAt));
+  const allChosen = $derived(choosable.length > 0 && choosable.every(item => chosenIds.includes(item.id)));
 
   const url = $derived(`/api/users/${$user.id}/item-query-views`);
   const current = $derived(views.find(view => view.id === currentId));
@@ -83,8 +94,46 @@
       release: $LL.workItemRelease(),
     })[group];
 
+  const choose = (id: string, checked: boolean) => {
+    chosenIds = checked ? [...chosenIds, id] : chosenIds.filter(have => have !== id);
+  };
+
+  function failureReason(failure: CrossFailure, change: CrossChange) {
+    if (failure.missing) {
+      const name = change[failure.missing] ?? '';
+      return {
+        status: $LL.queryViewsBulkNoStatus,
+        type: $LL.queryViewsBulkNoType,
+        priority: $LL.queryViewsBulkNoPriority,
+      }[failure.missing]({ name });
+    }
+    const reasons: Record<string, () => string> = {
+      VIEWER_READ_ONLY: $LL.queryViewsBulkReadOnly,
+      PROJECT_ARCHIVED: $LL.queryViewsBulkProjectArchived,
+      ITEM_ARCHIVED: $LL.queryViewsBulkItemArchived,
+      ITEM_PARENT_INVALID: $LL.queryViewsBulkHierarchy,
+      ITEM_CHILDREN_INVALID: $LL.queryViewsBulkHierarchy,
+      ITEM_ASSIGNEE_INVALID: $LL.workItemAssigneeInvalid,
+      ITEM_DATES_INVALID: $LL.workItemDatesInvalid,
+      ITEM_LABEL_INVALID: $LL.workItemLabelInvalid,
+    };
+
+    return reasons[failure.code]?.() ?? (workflowErrorMessage(failure.code, $LL) || $LL.queryViewsBulkFailed());
+  }
+
+  // what was chosen is out of date once changed, so the selection starts over
+  function handleBulkDone(result: CrossResult, change: CrossChange) {
+    editing = false;
+    const total = chosen.length;
+    outcome = result.failures.length ? { ...result, total, change } : null;
+    if (!result.failures.length) notifications.success($LL.workItemsBulkSaved());
+    getItems(0);
+  }
+
   function getItems(offset: number) {
     const current = ++request;
+    // a different list starts with nothing chosen
+    if (!offset) chosenIds = [];
     const params = new URLSearchParams({
       query,
       limit: String(pageLimit),
@@ -125,6 +174,7 @@
   }
 
   function run(next: string) {
+    outcome = null;
     query = next;
     detach();
     getItems(0);
@@ -133,6 +183,7 @@
   function open(view: QueryView | undefined) {
     currentId = view?.id ?? '';
     if (!view) return;
+    outcome = null;
     query = view.query;
     groupBy = view.groupBy;
     archivedProjects = view.includeArchivedProjects;
@@ -365,6 +416,36 @@
     </p>
   {/if}
 
+  {#if outcome}
+    <div
+      class="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-100"
+      role="status"
+      data-testid="query-view-bulk-failures"
+    >
+      <p class="font-semibold">{$LL.queryViewsBulkResult({ changed: outcome.changed, total: outcome.total })}</p>
+      <ul class="my-2 space-y-1">
+        {#each outcome.failures as failure (`${failure.projectId}:${failure.missing ?? failure.code}`)}
+          <li>
+            <span class="font-semibold">{failure.projectName}:</span>
+            {failureReason(failure, outcome.change)}
+            <span class="font-mono text-xs" dir="ltr">{failure.itemKeys.join(', ')}</span>
+          </li>
+        {/each}
+      </ul>
+      <button type="button" class="underline" onclick={() => (outcome = null)}>{$LL.dismiss()}</button>
+    </div>
+  {/if}
+
+  {#if chosen.length}
+    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+      <span>{$LL.workItemsSelected({ count: chosen.length })}</span>
+      <SolidButton onClick={() => (editing = true)} testid="query-view-bulk-edit">
+        {$LL.workItemsBulkEdit()}
+      </SolidButton>
+      <HollowButton onClick={() => (chosenIds = [])}>{$LL.workItemsSelectNone()}</HollowButton>
+    </div>
+  {/if}
+
   {#if loaded && items.length === 0}
     <p class="py-6 text-center text-slate-600 dark:text-slate-400">{$LL.queryViewsEmpty()}</p>
   {:else if items.length}
@@ -372,6 +453,17 @@
       <table class="w-full text-start text-sm" data-testid="query-view-table">
         <thead class="bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
           <tr>
+            <th class="w-10 px-3 py-2">
+              <input
+                type="checkbox"
+                class="h-4 w-4 cursor-pointer"
+                aria-label={$LL.workItemsSelectAll()}
+                checked={allChosen}
+                indeterminate={!allChosen && chosen.length > 0}
+                disabled={choosable.length === 0}
+                onchange={event => (chosenIds = event.currentTarget.checked ? choosable.map(item => item.id) : [])}
+              />
+            </th>
             <th class="px-3 py-2 text-start">{$LL.queryViewsItem()}</th>
             <th class="px-3 py-2 text-start">{$LL.project()}</th>
             <th class="px-3 py-2 text-start">{$LL.workItemType()}</th>
@@ -381,17 +473,27 @@
             <th class="px-3 py-2 text-start">{$LL.queryViewsUpdated()}</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+        <tbody class="divide-y divide-slate-200 text-slate-800 dark:divide-slate-700 dark:text-slate-200">
           {#each items as item, index (item.id)}
             {@const group = groupOf(item, groupBy)}
             {#if groupBy && (index === 0 || groupOf(items[index - 1], groupBy) !== group)}
               <tr class="bg-slate-100 dark:bg-slate-800" data-testid="query-view-group-row">
-                <th colspan="7" class="px-3 py-1.5 text-start font-semibold text-slate-800 dark:text-slate-200">
+                <th colspan="8" class="px-3 py-1.5 text-start font-semibold text-slate-800 dark:text-slate-200">
                   {groupLabel(item) || $LL.queryViewsNoValue()}
                 </th>
               </tr>
             {/if}
             <tr data-testid="query-view-row">
+              <td class="px-3 py-2">
+                <input
+                  type="checkbox"
+                  class="h-4 w-4 cursor-pointer"
+                  aria-label={$LL.workItemSelect({ key: item.itemKey })}
+                  checked={chosenIds.includes(item.id)}
+                  disabled={Boolean(item.archivedAt)}
+                  onchange={event => choose(item.id, event.currentTarget.checked)}
+                />
+              </td>
               <td class="px-3 py-2">
                 <a
                   class="font-medium text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
@@ -423,6 +525,10 @@
     {/if}
   {/if}
 </section>
+
+{#if editing}
+  <CrossBulkEdit items={chosen} toggleClose={() => (editing = false)} handleDone={handleBulkDone} {xfetch} />
+{/if}
 
 {#if removing && current}
   <DeleteConfirmation
