@@ -62,6 +62,11 @@ func mcpInstructionsFor(config *Config) string {
 			"get_wiki_page. Ask the person before adding or changing a page with create_wiki_page or update_wiki_page."
 	}
 
+	if config.OrganizationsEnabled {
+		instructions += " To find who has a skill or role in an organization, or who reports to whom, use find_people " +
+			"and get_person."
+	}
+
 	return instructions + " Of teams' " + strings.Join(sessions, ", ") + " you can only read, as taking part is for " +
 		"people. Find a team's ID with list_teams."
 }
@@ -300,6 +305,9 @@ func (c *mcpCaller) mcpServer() *mcp.Server {
 		c.addDeliveryTools(server)
 	}
 	c.addCollaborationTools(server)
+	if c.config.OrganizationsEnabled {
+		c.addPeopleTools(server)
+	}
 	if c.config.FeatureWiki {
 		c.addWikiTools(server)
 	}
@@ -491,7 +499,7 @@ func isMCPRequest(r *http.Request, prefix string) bool {
 //
 //	@Summary		MCP Server
 //	@Description	Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
-//	@Description	projects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features
+//	@Description	projects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features
 //	@Description	on, poker games, retros, storyboards, health checks and wikis, create and update project work items, and
 //	@Description	create and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth
 //	@Description	access token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active

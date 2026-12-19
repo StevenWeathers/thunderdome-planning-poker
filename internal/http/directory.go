@@ -201,6 +201,7 @@ func directoryPage(r *http.Request, most int) (int, int) {
 //	@Param			team			query	string	false	"matches people on this team ID"
 //	@Param			department		query	string	false	"matches people in this department ID or its teams"
 //	@Param			role			query	string	false	"matches people with this organization role ID"
+//	@Param			user			query	string	false	"only the person with this ID"
 //	@Param			level			query	string	false	"beginner, intermediate, advanced or expert: that level or higher, in skill when given"
 //	@Param			mentor			query	bool	false	"matches people happy to mentor, in skill when given"
 //	@Param			certification	query	string	false	"matches people with an unexpired certification of this name"
@@ -229,7 +230,11 @@ func (s *Service) handleGetDirectory() http.HandlerFunc {
 		}
 		filter.DepartmentID = strings.TrimSpace(query.Get("department"))
 		filter.RoleID = strings.TrimSpace(query.Get("role"))
-		for _, id := range []string{filter.TeamID, filter.DepartmentID, filter.RoleID} {
+		person := strings.TrimSpace(query.Get("user"))
+		if person != "" {
+			filter.IDs = []string{person}
+		}
+		for _, id := range []string{filter.TeamID, filter.DepartmentID, filter.RoleID, person} {
 			if id == "" {
 				continue
 			}
