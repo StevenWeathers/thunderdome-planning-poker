@@ -306,7 +306,7 @@ func (s *Service) ReviewCycleReassign(ctx context.Context, kind thunderdome.Scop
 }
 
 // ReviewNotifyDue reminds authors of reviews due soon, and once of those overdue, with one notification for each
-// cycle. It gives how many were sent.
+// cycle. It gives how many were sent. The email sender sends each to those who want it, once for each due date.
 func (s *Service) ReviewNotifyDue(ctx context.Context) (int, error) {
 	total := 0
 	for _, reminder := range []struct{ kind, column, when string }{
@@ -320,12 +320,23 @@ func (s *Service) ReviewNotifyDue(ctx context.Context) (int, error) {
 				FROM thunderdome.review_cycle c
 				WHERE c.id = p.cycle_id AND c.closed_date IS NULL AND p.submitted_date IS NULL
 					AND p.`+reminder.column+` IS NULL AND `+reminder.when+` AND `+db.ReviewWriterCurrent("c", "p.reviewer_id")+`
-				RETURNING p.reviewer_id AS user_id, c.id AS cycle_id, c.name
+				RETURNING p.reviewer_id AS user_id, c.id AS cycle_id, c.name, `+dueOf+` AS due_date
 			)
-			INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
-			SELECT DISTINCT user_id, $1::text, cycle_id, jsonb_build_object('name', name) FROM due
-			ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
-				expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
+			INSERT INTO thunderdome.notification AS n (user_id, type, reference_id, data, email_pending)
+			SELECT told.user_id, $1::text, told.cycle_id,
+				jsonb_build_object('name', told.name, 'dueDate', told.due_date),
+				COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
+					SELECT p.assigned FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), TRUE)
+			FROM (SELECT user_id, cycle_id, name, MAX(due_date) AS due_date FROM due GROUP BY user_id, cycle_id, name) told
+			JOIN thunderdome.users u ON u.id = told.user_id
+			ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id,
+				data = jsonb_set(EXCLUDED.data, '{dueDate}',
+					to_jsonb(GREATEST(n.data->>'dueDate', EXCLUDED.data->>'dueDate'))),
+				expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
+				-- emailed again only for a later due date than the last
+				email_pending = CASE WHEN EXCLUDED.data->>'dueDate' > COALESCE(n.data->>'dueDate', '')
+					THEN EXCLUDED.email_pending ELSE n.email_pending END,
+				email_attempts = 0, email_last_attempt_date = NULL, email_last_error = ''`,
 			reminder.kind)
 		if err != nil {
 			return total, fmt.Errorf("review reminder error: %w", err)

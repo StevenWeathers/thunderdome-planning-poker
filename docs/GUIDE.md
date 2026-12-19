@@ -1552,6 +1552,9 @@ approve them, or add a peer reviewer to a cycle directly, past both limits.
 - **Submit** needs every required question answered, and locks the review.
 - Late reviews are accepted until the cycle is closed. Nothing else in the app is blocked.
 - You are reminded by notification 3 days before a review is due, and once when it is overdue.
+- The reminders are also emailed, one for each cycle and due date however many reviews you have, under **When I am
+  assigned to a work item**. Email needs SMTP and `config.item_email_notifications`, and goes only to verified
+  addresses. The email names the cycle and links to **My work**, and says nothing of whom you review.
 - When an account is deleted, its submitted reviews of others are kept without the author's name, and its
   unfinished ones are removed or left empty to be reassigned.
 

@@ -268,6 +268,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	if slices.Contains(thunderdome.AgreementNotificationTypes, n.Type) {
 		return s.sendAgreementNotification(n)
 	}
+	if slices.Contains(thunderdome.ReviewReminderNotificationTypes, n.Type) {
+		return s.sendReviewReminder(n)
+	}
 	if slices.Contains(thunderdome.RetroNotificationTypes, n.Type) {
 		return s.sendRetroNotification(n)
 	}
