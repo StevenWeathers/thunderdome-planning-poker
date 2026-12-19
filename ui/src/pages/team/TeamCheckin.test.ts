@@ -16,11 +16,15 @@ vi.mock('../../lib/sockette', () => ({
 // a zone the test browser is unlikely to be in
 const teamTimezone = 'Pacific/Chatham';
 
-function renderPage(teamRole: string, checkinTimezone?: string) {
+function renderPage(teamRole: string, checkinTimezone?: string, members: unknown[] = []) {
   const xfetch = vi.fn().mockImplementation((url: string) => {
     let body: any = { data: [], meta: { count: 0 } };
     if (url === '/api/teams/team-1') {
       body = { data: { team: { id: 'team-1', name: 'Squad', checkinTimezone }, teamRole } };
+    }
+
+    if (url.startsWith('/api/teams/team-1/users')) {
+      body = { data: members, meta: { count: members.length } };
     }
 
     return Promise.resolve(new Response(JSON.stringify(body)));
@@ -79,5 +83,19 @@ describe('TeamCheckin page time zone', () => {
     });
     await vi.waitFor(() => expect(page.getByTestId('team-timezone').query()).toBeNull());
     expect(notifications.success).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('TeamCheckin page disabled members', () => {
+  beforeEach(() => {
+    user.create({ id: 'user-1', name: 'Thor', rank: 'REGISTERED' } as any);
+  });
+
+  it('does not wait on them to check in', async () => {
+    const member = (id: string, disabled?: boolean) => ({ id, name: id, role: 'MEMBER', disabled });
+
+    renderPage('MEMBER', undefined, [member('user-1'), member('gone', true)]);
+
+    await expect.element(page.getByText('0 / 1').first()).toBeVisible();
   });
 });
