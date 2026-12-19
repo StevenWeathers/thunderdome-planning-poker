@@ -18,7 +18,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { CrossItem, QueryView, QueryViewGroup } from '../../types/workitem';
-  import type { CrossChange, CrossFailure, CrossResult } from './crossBulk';
+  import type { CrossFailure, CrossResult, Named } from './crossBulk';
 
   interface Props {
     xfetch: ApiClient;
@@ -51,7 +51,7 @@
   let chosenIds = $state<string[]>([]);
   let editing = $state(false);
   // the last bulk change that left some items as they were
-  let outcome = $state.raw<(CrossResult & { total: number; change: CrossChange }) | null>(null);
+  let outcome = $state.raw<(CrossResult & { total: number; names: Partial<Record<Named, string>> }) | null>(null);
   // a slower, older response must not replace a newer one
   let request = 0;
 
@@ -98,9 +98,9 @@
     chosenIds = checked ? [...chosenIds, id] : chosenIds.filter(have => have !== id);
   };
 
-  function failureReason(failure: CrossFailure, change: CrossChange) {
+  function failureReason(failure: CrossFailure, names: Partial<Record<Named, string>>) {
     if (failure.missing) {
-      const name = change[failure.missing] ?? '';
+      const name = names[failure.missing] ?? '';
       return {
         status: $LL.queryViewsBulkNoStatus,
         type: $LL.queryViewsBulkNoType,
@@ -122,10 +122,11 @@
   }
 
   // what was chosen is out of date once changed, so the selection starts over
-  function handleBulkDone(result: CrossResult, change: CrossChange) {
+  function handleBulkDone(result: CrossResult, names: Partial<Record<Named, string>>) {
     editing = false;
-    const total = chosen.length;
-    outcome = result.failures.length ? { ...result, total, change } : null;
+    // counted from the result, as the selection can change while it is being saved
+    const total = result.failures.reduce((sum, failure) => sum + failure.itemKeys.length, result.changed);
+    outcome = result.failures.length ? { ...result, total, names } : null;
     if (!result.failures.length) notifications.success($LL.workItemsBulkSaved());
     getItems(0);
   }
@@ -427,7 +428,7 @@
         {#each outcome.failures as failure (`${failure.projectId}:${failure.missing ?? failure.code}`)}
           <li>
             <span class="font-semibold">{failure.projectName}:</span>
-            {failureReason(failure, outcome.change)}
+            {failureReason(failure, outcome.names)}
             <span class="font-mono text-xs" dir="ltr">{failure.itemKeys.join(', ')}</span>
           </li>
         {/each}

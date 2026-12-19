@@ -46,10 +46,7 @@ test.describe("Views bulk edit", { tag: ["@project"] }, () => {
       [doc, "Onboarding guide"],
     ] as const) {
       await items.goto(project.id);
-      await items.createButton.click();
-      await items.dialog.getByLabel("Title").fill(title);
-      await items.dialog.getByTestId("item-save").click();
-      await items.dialog.waitFor({ state: "detached" });
+      await items.create(title);
     }
     // only able to read the third project from here on
     await pool.query(

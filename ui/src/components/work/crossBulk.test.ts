@@ -46,6 +46,33 @@ describe('cross-project bulk change', () => {
     expect(lookupChoices(projects, 'statuses').map(s => s.name)).toEqual(['Done', 'In QA']);
   });
 
+  it('matches names as the query does, whatever the spaces, hyphens and case', async () => {
+    const xfetch: any = vi.fn((path: string) => {
+      if (path.endsWith('/assignable-users')) return answer([]);
+      if (!path.endsWith('/item-options')) return answer(null);
+      const own = path.includes('p1');
+      return answer({
+        types: [],
+        priorities: [],
+        statuses: [entry(path, own ? 'in-progress' : 'custom', own ? 'in_progress' : 'In Progress', own)],
+      });
+    });
+    const projects = await loadCrossProjects(xfetch, two as any);
+
+    expect(lookupChoices(projects, 'statuses')).toHaveLength(1);
+    const result = await applyCrossChange(xfetch, two as any, projects, { status: 'in_progress' });
+    expect(result).toEqual({ changed: 3, failures: [] });
+  });
+
+  it('does not try each item when an assignee has no access to the project', async () => {
+    const { xfetch, sent } = setup(projectId => (projectId === 'p1' ? [400, 'ITEM_ASSIGNEE_INVALID'] : undefined));
+    const projects = await loadCrossProjects(xfetch, two as any);
+
+    await applyCrossChange(xfetch, two as any, projects, { assigneeIds: ['u1'] });
+
+    expect(sent()).toHaveLength(2);
+  });
+
   it('changes each project on its own, resolving names there', async () => {
     const { xfetch, sent } = setup();
     const projects = await loadCrossProjects(xfetch, two as any);

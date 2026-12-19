@@ -11,13 +11,14 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { CrossItem, ItemAssignee } from '../../types/workitem';
-  import type { CrossChange, CrossProject, CrossResult } from './crossBulk';
+  import type { CrossChange, CrossProject, CrossResult, Named } from './crossBulk';
 
   interface Props {
     /** the items to change, from any number of projects */
     items: CrossItem[];
     toggleClose: () => void;
-    handleDone: (result: CrossResult, change: CrossChange) => void;
+    /** `chosen` is what the type, status and priority picked are called on screen */
+    handleDone: (result: CrossResult, chosen: Partial<Record<Named, string>>) => void;
     xfetch: ApiClient;
   }
 
@@ -72,7 +73,17 @@
     if (!projects || !changing) return;
     saving = true;
     const made = $state.snapshot(change);
-    handleDone(await applyCrossChange(xfetch, items, projects, made), made);
+    const label = (kind: 'statuses' | 'types' | 'priorities', name: string | undefined) => {
+      const entry = lookupChoices(projects ?? {}, kind).find(choice => choice.name === name);
+
+      return entry && itemLookupName(entry, kind, $LL);
+    };
+    const chosen = {
+      status: label('statuses', made.status),
+      type: label('types', made.type),
+      priority: label('priorities', made.priority),
+    };
+    handleDone(await applyCrossChange(xfetch, items, projects, made), chosen);
   }
 
   onMount(async () => {

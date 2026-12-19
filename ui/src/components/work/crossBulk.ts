@@ -23,7 +23,7 @@ export type CrossChange = {
   removeLabels?: string[];
 };
 
-type Named = 'status' | 'type' | 'priority';
+export type Named = 'status' | 'type' | 'priority';
 
 const named: [Named, keyof ItemLookups, string][] = [
   ['status', 'statuses', 'statusId'],
@@ -74,7 +74,9 @@ export async function loadCrossProjects(xfetch: ApiClient, items: CrossItem[]): 
   return Object.fromEntries(loaded);
 }
 
-const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+// as the query compares names: standard entries are named in_progress and sub-task but shown as In progress and Sub-task
+const lookupWord = (name: string) => name.trim().toLowerCase().replace(/[ -]/g, '_');
+const same = (a: string, b: string) => lookupWord(a) === lookupWord(b);
 
 // by name or key, as the query matches them
 const findEntry = (entries: ItemLookup[], name: string) =>
@@ -85,7 +87,7 @@ export function lookupChoices(projects: Record<string, CrossProject>, kind: keyo
   const choices = new Map<string, ItemLookup>();
   for (const { lookups } of Object.values(projects)) {
     for (const entry of (lookups ?? emptyLookups())[kind]) {
-      const key = entry.name.toLowerCase();
+      const key = lookupWord(entry.name);
       if (!entry.hidden && !choices.has(key)) choices.set(key, entry);
     }
   }
@@ -94,7 +96,8 @@ export function lookupChoices(projects: Record<string, CrossProject>, kind: keyo
 }
 
 // errors that are about the project or the request as a whole, which trying item by item would only repeat
-const wholeProject = (status: number, code: string) => status === 403 || status >= 500 || code === 'PROJECT_ARCHIVED';
+const wholeProject = (status: number, code: string) =>
+  status === 403 || status >= 500 || code === 'PROJECT_ARCHIVED' || code === 'ITEM_ASSIGNEE_INVALID';
 
 /**
  * Makes the changes project by project, each by that project's own rules. What can't be changed is reported and holds
@@ -116,8 +119,8 @@ export async function applyCrossChange(
     else result.failures.push({ projectId, projectName, itemKeys, code, ...(missing ? { missing } : {}) });
   };
 
-  for (const mine of byProject(items)) {
-    const { projectId } = mine[0];
+  for (const projectItems of byProject(items)) {
+    const { projectId } = projectItems[0];
     const { status, type, priority, ...rest } = change;
     const names = { status, type, priority };
     const body: Record<string, unknown> = {};
@@ -138,7 +141,7 @@ export async function applyCrossChange(
       }
     }
     if (unread || missing) {
-      fail(mine, '', missing);
+      fail(projectItems, '', missing);
       continue;
     }
 
@@ -150,13 +153,14 @@ export async function applyCrossChange(
         });
         result.changed += chosen.length;
         return null;
-      } catch (error: any) {
-        return { status: error?.[1]?.status ?? 500, code: await apiErrorCode(error) };
+      } catch (error: unknown) {
+        const response = (error as [unknown, Response?] | undefined)?.[1];
+        return { status: response?.status ?? 500, code: await apiErrorCode(error) };
       }
     };
 
-    for (let start = 0; start < mine.length; start += bulkMaxItems) {
-      const chunk = mine.slice(start, start + bulkMaxItems);
+    for (let start = 0; start < projectItems.length; start += bulkMaxItems) {
+      const chunk = projectItems.slice(start, start + bulkMaxItems);
       const rejected = await send(chunk);
       if (!rejected) continue;
       if (chunk.length === 1 || wholeProject(rejected.status, rejected.code)) {

@@ -30,7 +30,9 @@ const found = (id: string, project: string) => ({
 function setup(responses: Record<string, any> = {}) {
   user.create({ id: 'u1', name: 'Ada', rank: 'REGISTERED' } as any);
   const xfetch = vi.fn((path: string, options?: any) => {
-    const key = Object.keys(responses).find(k => path.includes(k));
+    const key = Object.keys(responses)
+      .sort((a, b) => b.length - a.length)
+      .find(k => path.includes(k));
     if (path.endsWith('/item-bulk') && !key) return Promise.resolve({ json: () => Promise.resolve({}) });
     if (key && responses[key] instanceof Error)
       return Promise.reject([
@@ -130,6 +132,26 @@ describe('QueryViews bulk edit', () => {
     expect(sent).toEqual(['/api/projects/p-APP/item-bulk', '/api/projects/p-WEB/item-bulk']);
     expect(page.getByTestId('query-view-bulk-edit').query()).toBeNull();
     expect(page.getByTestId('query-view-bulk-failures').query()).toBeNull();
+  });
+
+  it('names what a project is missing as it was chosen', async () => {
+    setup({
+      ...responses,
+      'p-APP/item-options': {
+        data: { types: [], priorities: [], statuses: [lookup('s2', 'in-progress', 'in_progress')] },
+      },
+      'p-WEB/item-options': { data: { types: [], priorities: [], statuses: [] } },
+    });
+    await expect.element(page.getByText('Item a')).toBeVisible();
+
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select all' }));
+    await userEvent.click(page.getByTestId('query-view-bulk-edit'));
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Status' }), 'In progress');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    await expect
+      .element(page.getByTestId('query-view-bulk-failures'))
+      .toHaveTextContent('No status is named In progress here.');
   });
 
   it('lists what could not be changed and why', async () => {
