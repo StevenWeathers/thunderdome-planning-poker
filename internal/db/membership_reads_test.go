@@ -73,6 +73,7 @@ var allowedDirectReads = map[string]directReads{
 	"internal/db/team/organizationimport.go:matchRows":                       {1, movesMembers},
 	"internal/db/team/organizationimport.go:OrganizationReportingExport":     {1, movesMembers},
 	"internal/db/team/organizationstructure.go:OrganizationStructureLog":     {2, showsHistory},
+	"internal/db/orgwebhook/changes.go:membersSQL":                           {1, listsMembers},
 }
 
 func TestMembershipIsReadThroughActiveViews(t *testing.T) {

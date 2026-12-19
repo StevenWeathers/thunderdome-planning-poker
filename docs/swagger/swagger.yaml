@@ -45813,6 +45813,370 @@ paths:
       summary: Update Onboarding Template
       tags:
       - onboarding
+  /organizations/{orgId}/outbound-webhooks:
+    get:
+      description: |-
+        gets the addresses an organization tells of changes to its people, never their secrets.
+        Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectWebhook'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Outbound Webhooks
+      tags:
+      - organization
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an address that an organization tells of changes to its people, signing what it sends with a
+        secret that is in the response only and can't be read again. Events are member.roles_changed,
+        member.reporting_line_changed, member.joined, member.left, member.disabled and member.enabled, which
+        carry IDs and what changed only. An organization has at most 10. Organization admins only, and the
+        organization must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the address and events
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Organization Outbound Webhook
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}:
+    delete:
+      description: removes an outbound webhook and what was waiting to be sent to
+        it. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization Outbound Webhook
+      tags:
+      - organization
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes where an outbound webhook is sent, what, and whether it is on. Organization admins only, and
+        the organization must be subscribed when subscriptions are on to turn one on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the address, events and whether it is on
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Organization Outbound Webhook
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}/deliveries:
+    get:
+      description: |-
+        gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30
+        days. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WebhookDelivery'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Outbound Webhook Deliveries
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver:
+    post:
+      description: |-
+        queues what was sent in a delivery to be sent again, as a new delivery. Organization admins only, and
+        the organization must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the delivery ID
+        in: path
+        name: deliveryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Redeliver Organization Outbound Webhook Delivery
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}/ping:
+    post:
+      description: |-
+        queues a ping event for an outbound webhook, to try its address and secret. Organization admins only,
+        and the organization must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Organization Outbound Webhook
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}/secret:
+    post:
+      description: |-
+        replaces the secret an outbound webhook is signed with, so that the old one stops working. The new
+        secret is in the response only. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Organization Outbound Webhook Secret
+      tags:
+      - organization
   /organizations/{orgId}/persona-templates:
     get:
       description: get list of persona templates for an organization

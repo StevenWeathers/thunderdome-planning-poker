@@ -17218,6 +17218,50 @@ type RootTranslation = {
 	 */
 	projectWebhooksLimit: string
 	/**
+	 * O​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s
+	 */
+	organizationWebhooksTitle: string
+	/**
+	 * T​e​l​l​ ​a​n​o​t​h​e​r​ ​s​y​s​t​e​m​ ​w​h​e​n​ ​m​e​m​b​e​r​s​,​ ​t​h​e​i​r​ ​r​o​l​e​s​ ​o​r​ ​t​h​e​i​r​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​c​h​a​n​g​e​.​ ​O​n​l​y​ ​I​D​s​ ​a​n​d​ ​w​h​a​t​ ​c​h​a​n​g​e​d​ ​a​r​e​ ​s​e​n​t​,​ ​s​i​g​n​e​d​ ​w​i​t​h​ ​t​h​e​ ​s​e​c​r​e​t​ ​s​h​o​w​n​ ​w​h​e​n​ ​a​ ​w​e​b​h​o​o​k​ ​i​s​ ​m​a​d​e​.
+	 */
+	organizationWebhooksDescription: string
+	/**
+	 * O​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​a​r​e​ ​f​o​r​ ​s​u​b​s​c​r​i​b​e​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​.
+	 */
+	organizationWebhooksSubscribe: string
+	/**
+	 * T​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​a​s​ ​n​o​ ​o​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​y​e​t​.
+	 */
+	organizationWebhooksNone: string
+	/**
+	 * A​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​c​a​n​ ​h​a​v​e​ ​1​0​ ​w​e​b​h​o​o​k​s​.
+	 */
+	organizationWebhooksLimit: string
+	/**
+	 * M​e​m​b​e​r​ ​r​o​l​e​s​ ​c​h​a​n​g​e​d
+	 */
+	webhookEventMemberRolesChanged: string
+	/**
+	 * M​e​m​b​e​r​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​ ​c​h​a​n​g​e​d
+	 */
+	webhookEventMemberReportingLineChanged: string
+	/**
+	 * M​e​m​b​e​r​ ​j​o​i​n​e​d
+	 */
+	webhookEventMemberJoined: string
+	/**
+	 * M​e​m​b​e​r​ ​l​e​f​t
+	 */
+	webhookEventMemberLeft: string
+	/**
+	 * M​e​m​b​e​r​ ​d​i​s​a​b​l​e​d
+	 */
+	webhookEventMemberDisabled: string
+	/**
+	 * M​e​m​b​e​r​ ​e​n​a​b​l​e​d
+	 */
+	webhookEventMemberEnabled: string
+	/**
 	 * W​o​r​k​ ​i​t​e​m​ ​c​r​e​a​t​e​d
 	 */
 	projectWebhookEventItemCreated: string
@@ -42854,6 +42898,50 @@ export type TranslationFunctions = {
 	 * A project can have 10 webhooks.
 	 */
 	projectWebhooksLimit: () => LocalizedString
+	/**
+	 * Outbound webhooks
+	 */
+	organizationWebhooksTitle: () => LocalizedString
+	/**
+	 * Tell another system when members, their roles or their reporting lines change. Only IDs and what changed are sent, signed with the secret shown when a webhook is made.
+	 */
+	organizationWebhooksDescription: () => LocalizedString
+	/**
+	 * Outbound webhooks are for subscribed organizations.
+	 */
+	organizationWebhooksSubscribe: () => LocalizedString
+	/**
+	 * This organization has no outbound webhooks yet.
+	 */
+	organizationWebhooksNone: () => LocalizedString
+	/**
+	 * An organization can have 10 webhooks.
+	 */
+	organizationWebhooksLimit: () => LocalizedString
+	/**
+	 * Member roles changed
+	 */
+	webhookEventMemberRolesChanged: () => LocalizedString
+	/**
+	 * Member reporting line changed
+	 */
+	webhookEventMemberReportingLineChanged: () => LocalizedString
+	/**
+	 * Member joined
+	 */
+	webhookEventMemberJoined: () => LocalizedString
+	/**
+	 * Member left
+	 */
+	webhookEventMemberLeft: () => LocalizedString
+	/**
+	 * Member disabled
+	 */
+	webhookEventMemberDisabled: () => LocalizedString
+	/**
+	 * Member enabled
+	 */
+	webhookEventMemberEnabled: () => LocalizedString
 	/**
 	 * Work item created
 	 */

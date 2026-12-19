@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OrganizationSettings from './OrganizationSettings.svelte';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 
 function setup(role: string) {
   const xfetch = vi.fn((url: string, config?: any) => {
@@ -22,7 +23,10 @@ function setup(role: string) {
 }
 
 describe('OrganizationSettings', () => {
-  beforeEach(() => user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any));
+  beforeEach(() => {
+    AppConfig.FeatureProjectWebhooks = true;
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
   afterEach(() => user.delete());
 
   it('lets an admin rename the organization', async () => {
@@ -53,6 +57,28 @@ describe('OrganizationSettings', () => {
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1', { method: 'DELETE' }));
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Organization deleted successfully.'));
     expect(router.route).toHaveBeenCalledWith('/teams');
+  });
+
+  it('lets an admin add a webhook for changes to people', async () => {
+    const { xfetch } = setup('ADMIN');
+    await page.getByTestId('webhook-add').click();
+    await userEvent.fill(page.getByTestId('webhook-url'), 'https://example.com/hook');
+    await expect.element(page.getByRole('checkbox', { name: 'Member reporting line changed' })).not.toBeChecked();
+    await page.getByTestId('webhook-save').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/outbound-webhooks', {
+        method: 'POST',
+        body: { url: 'https://example.com/hook', events: ['member.joined', 'member.left'] },
+      }),
+    );
+  });
+
+  it('offers no webhooks to a member', async () => {
+    setup('MEMBER');
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Acme');
+
+    expect(page.getByTestId('project-webhooks').query()).toBeNull();
   });
 
   it('offers no delete to a member', async () => {

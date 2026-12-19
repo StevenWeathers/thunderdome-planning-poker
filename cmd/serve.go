@@ -57,6 +57,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/objective"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/oneonone"
 	orgSSOData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgsso"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgwebhook"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retrotemplate"
@@ -431,6 +432,7 @@ func serve(embedUseOS bool) {
 	}
 
 	uiHTTPFilesystem, uiFilesystem := ui.New(embedUseOS)
+	orgWebhookService := &orgwebhook.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	wikiService := &wiki.Service{
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs, AppURL: appURL,
 		AESHashKey: d.Config.AESHashkey,
@@ -597,6 +599,7 @@ func serve(embedUseOS bool) {
 		ReviewTemplateDataSvc:      &reviewtemplate.Service{DB: d.DB, Logger: logger},
 		ReviewCycleDataSvc:         reviewCycleService,
 		WikiDataSvc:                wikiService,
+		OrganizationWebhookDataSvc: orgWebhookService,
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,
 		InviteCodeDataSvc:          inviteCodeDataSvc,
@@ -723,7 +726,7 @@ func serve(embedUseOS bool) {
 	// tells the addresses projects set up of what happens in them, and keeps trying those that fail
 	if c.Feature.ProjectOutboundWebhooks {
 		webhookSender := &projectwebhooksender.Sender{
-			Queue: workItemDataSvc, Logger: logger,
+			Queue: workItemDataSvc, Collect: orgWebhookService.Collect, Logger: logger,
 			Client:      projectwebhooksender.NewClient(c.Config.IntegrationsBlockPrivateAddresses),
 			MaxAttempts: 8, RetryDelay: time.Minute, BatchSize: 50, Keep: 30 * 24 * time.Hour,
 		}

@@ -17,6 +17,8 @@
   import OrgStructureSettings from '../../components/organization/OrgStructureSettings.svelte';
   import OrgCompanyValues from '../../components/organization/OrgCompanyValues.svelte';
   import OrgProfileSettings from '../../components/organization/OrgProfileSettings.svelte';
+  import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
+  import { organizationWebhookEvents } from '../../components/project/projectWebhookEvents';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -154,6 +156,24 @@
     apiPrefix={orgPrefix}
     {organizationId}
   />
+
+  {#if isAdmin && AppConfig.FeatureProjectWebhooks && organization.id}
+    <div class="mt-8">
+      <ProjectWebhooks
+        {xfetch}
+        {notifications}
+        apiPrefix={orgPrefix}
+        eventChoices={organizationWebhookEvents}
+        defaultEvents={['member.joined', 'member.left']}
+        title={$LL.organizationWebhooksTitle()}
+        description={$LL.organizationWebhooksDescription()}
+        subscribe={$LL.organizationWebhooksSubscribe()}
+        none={$LL.organizationWebhooksNone()}
+        limitMessage={$LL.organizationWebhooksLimit()}
+        paid={!AppConfig.SubscriptionsEnabled || organization.subscribed}
+      />
+    </div>
+  {/if}
 
   {#if isAdmin && AppConfig.OrgSSOEnabled && organization.id}
     {#if orgSSOAvailable}

@@ -23,3 +23,13 @@ export type WebhookEvent = (typeof webhookEvents)[number];
 
 /** the events the webhooks of a team, department or organization can choose, which are those of its wiki */
 export const wikiWebhookEvents = webhookEvents.filter(event => event.startsWith('wiki.'));
+
+/** the events the webhooks of an organization can choose, which are about its people */
+export const organizationWebhookEvents = [
+  'member.roles_changed',
+  'member.reporting_line_changed',
+  'member.joined',
+  'member.left',
+  'member.disabled',
+  'member.enabled',
+] as const;

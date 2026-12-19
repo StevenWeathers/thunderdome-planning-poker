@@ -476,6 +476,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 	router.Handle("GET "+prefix+"/api/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 
+	// outbound webhooks telling of an organization's people, which are a paid feature
+	if a.Config.FeatureProjectWebhooks && a.Config.OrganizationsEnabled {
+		a.organizationWebhookRoutes(router, prefix+"/api/organizations/{orgId}",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
+	}
+
 	// organization roles
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationRoles()))))
 	router.Handle("POST "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleCreate()))))

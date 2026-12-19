@@ -24,6 +24,8 @@
     defaultEvents?: string[];
     /** the webhook being changed, a new one is made when left out */
     webhook?: ProjectWebhook;
+    /** what is said when there are as many webhooks as there can be, that of a project when left out */
+    limitMessage?: string;
     onSaved: (webhook: ProjectWebhook) => void;
     onClose: () => void;
   }
@@ -36,6 +38,7 @@
     eventChoices: choices = webhookEvents,
     defaultEvents = ['item.created', 'item.status_changed'],
     webhook,
+    limitMessage,
     onSaved,
     onClose,
   }: Props = $props();
@@ -71,6 +74,12 @@
     'item.approval_decided': () => $LL.projectWebhookEventItemApprovalDecided(),
     'wiki.approval_requested': () => $LL.projectWebhookEventWikiApprovalRequested(),
     'wiki.approval_decided': () => $LL.projectWebhookEventWikiApprovalDecided(),
+    'member.roles_changed': () => $LL.webhookEventMemberRolesChanged(),
+    'member.reporting_line_changed': () => $LL.webhookEventMemberReportingLineChanged(),
+    'member.joined': () => $LL.webhookEventMemberJoined(),
+    'member.left': () => $LL.webhookEventMemberLeft(),
+    'member.disabled': () => $LL.webhookEventMemberDisabled(),
+    'member.enabled': () => $LL.webhookEventMemberEnabled(),
   };
 
   async function failed(error: unknown) {
@@ -79,7 +88,7 @@
       code === 'OUTBOUND_WEBHOOK_INVALID'
         ? $LL.projectWebhooksInvalid()
         : code === 'OUTBOUND_WEBHOOK_LIMIT_REACHED'
-          ? $LL.projectWebhooksLimit()
+          ? (limitMessage ?? $LL.projectWebhooksLimit())
           : $LL.projectWebhooksSaveError(),
     );
   }
