@@ -17,7 +17,7 @@ func (d *Service) TeamUserRoleByUserID(ctx context.Context, userID string, teamI
 
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT tu.role
-        FROM thunderdome.team_user tu
+        FROM thunderdome.active_team_user tu
         WHERE tu.team_id = $2 AND tu.user_id = $1;`,
 		userID,
 		teamID,
@@ -58,11 +58,11 @@ user_roles AS (
     FROM
         team_info ti
     LEFT JOIN
-        thunderdome.team_user tu ON ti.team_id = tu.team_id AND tu.user_id = $1
+        thunderdome.active_team_user tu ON ti.team_id = tu.team_id AND tu.user_id = $1
     LEFT JOIN
-        thunderdome.department_user du ON ti.department_id = du.department_id AND du.user_id = $1
+        thunderdome.active_department_user du ON ti.department_id = du.department_id AND du.user_id = $1
     LEFT JOIN
-        thunderdome.organization_user ou ON ti.organization_id = ou.organization_id AND ou.user_id = $1
+        thunderdome.active_organization_user ou ON ti.organization_id = ou.organization_id AND ou.user_id = $1
 )
 SELECT
     user_id,

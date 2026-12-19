@@ -34,7 +34,7 @@ func scanAssignee(row interface{ Scan(dest ...any) error }, a *thunderdome.ItemA
 func (s *Service) ListTeamAvailability(ctx context.Context, teamID string) ([]*thunderdome.TeamMemberAvailability, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT `+assigneeColumns+`, COALESCE(a.working_days, 62), COALESCE(a.focus_percent, 100)
-		FROM thunderdome.team_user tu
+		FROM thunderdome.active_team_user tu
 		JOIN thunderdome.users u ON u.id = tu.user_id
 		LEFT JOIN thunderdome.user_availability a ON a.user_id = u.id
 		WHERE tu.team_id = $1
@@ -68,7 +68,7 @@ func (s *Service) SetTeamMemberAvailability(ctx context.Context, teamID string, 
 ) error {
 	res, err := s.DB.ExecContext(ctx,
 		`INSERT INTO thunderdome.user_availability (user_id, working_days, focus_percent)
-		SELECT tu.user_id, $3, $4 FROM thunderdome.team_user tu WHERE tu.team_id = $1 AND tu.user_id = $2
+		SELECT tu.user_id, $3, $4 FROM thunderdome.active_team_user tu WHERE tu.team_id = $1 AND tu.user_id = $2
 		ON CONFLICT (user_id) DO UPDATE SET working_days = EXCLUDED.working_days,
 			focus_percent = EXCLUDED.focus_percent, updated_at = CURRENT_TIMESTAMP`,
 		teamID, userID, thunderdome.WorkingDaysMask(input.WorkingDays), input.FocusPercent)
@@ -89,7 +89,7 @@ func (s *Service) ListTeamTimeOff(ctx context.Context, teamID string, from strin
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT `+assigneeColumns+`, o.id, to_char(o.start_date, 'YYYY-MM-DD'), to_char(o.end_date, 'YYYY-MM-DD')
 		FROM thunderdome.user_time_off o
-		JOIN thunderdome.team_user tu ON tu.user_id = o.user_id AND tu.team_id = $1
+		JOIN thunderdome.active_team_user tu ON tu.user_id = o.user_id AND tu.team_id = $1
 		JOIN thunderdome.users u ON u.id = o.user_id
 		WHERE ($2 = '' OR o.end_date >= NULLIF($2, '')::date) AND ($3 = '' OR o.start_date <= NULLIF($3, '')::date)
 		ORDER BY o.start_date, o.end_date, lower(u.name), o.id`, teamID, from, to)
@@ -120,7 +120,7 @@ func (s *Service) CreateTeamTimeOff(ctx context.Context, teamID string, userID s
 	var id string
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.user_time_off (user_id, start_date, end_date)
-		SELECT tu.user_id, $3::date, $4::date FROM thunderdome.team_user tu WHERE tu.team_id = $1 AND tu.user_id = $2
+		SELECT tu.user_id, $3::date, $4::date FROM thunderdome.active_team_user tu WHERE tu.team_id = $1 AND tu.user_id = $2
 		RETURNING id`, teamID, userID, input.Start, input.End).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", thunderdome.ErrAvailabilityNotTeamMember
@@ -137,7 +137,7 @@ func (s *Service) TeamTimeOffUser(ctx context.Context, teamID string, timeOffID 
 	var userID string
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT o.user_id FROM thunderdome.user_time_off o
-		JOIN thunderdome.team_user tu ON tu.user_id = o.user_id AND tu.team_id = $1
+		JOIN thunderdome.active_team_user tu ON tu.user_id = o.user_id AND tu.team_id = $1
 		WHERE o.id = $2`, teamID, timeOffID).Scan(&userID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", thunderdome.ErrTimeOffNotFound
@@ -153,7 +153,7 @@ func (s *Service) TeamTimeOffUser(ctx context.Context, teamID string, timeOffID 
 func (s *Service) DeleteTeamTimeOff(ctx context.Context, teamID string, timeOffID string) error {
 	res, err := s.DB.ExecContext(ctx,
 		`DELETE FROM thunderdome.user_time_off o
-		WHERE o.id = $2 AND EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.user_id = o.user_id AND tu.team_id = $1)`,
+		WHERE o.id = $2 AND EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.user_id = o.user_id AND tu.team_id = $1)`,
 		teamID, timeOffID)
 	if err != nil {
 		return fmt.Errorf("delete time off error: %w", err)

@@ -153,17 +153,17 @@ func visibleTo(param string) string {
 
 	return `(` + param + `::text = ''
 		OR EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = project.id AND pu.user_id = ` + viewer + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = project.team_id AND tu.user_id = ` + viewer + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = project.team_id AND tu.user_id = ` + viewer + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.project_team pt
 			JOIN thunderdome.team at ON at.id = pt.team_id
-			JOIN thunderdome.team_user atu ON atu.team_id = pt.team_id AND atu.user_id = ` + viewer + `
+			JOIN thunderdome.active_team_user atu ON atu.team_id = pt.team_id AND atu.user_id = ` + viewer + `
 			WHERE pt.project_id = project.id AND ` + teamEligible("project", "at") + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.department_user du
+		OR EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 			WHERE du.user_id = ` + viewer + `
 			AND du.department_id = COALESCE(project.department_id,
 				(SELECT department_id FROM thunderdome.team WHERE id = project.team_id))
 			AND (du.role = 'ADMIN' OR (project.is_public AND project.team_id IS NULL)))
-		OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+		OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 			WHERE ou.user_id = ` + viewer + `
 			AND ou.organization_id = COALESCE(project.organization_id,
 				(SELECT COALESCE(t.organization_id, od.organization_id) FROM thunderdome.team t

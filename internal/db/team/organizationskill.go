@@ -17,7 +17,7 @@ import (
 func (d *Service) OrganizationSkillCatalog(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) (*thunderdome.OrganizationSkillCatalog, error) {
 	c := &thunderdome.OrganizationSkillCatalog{Skills: make([]*thunderdome.OrganizationSkill, 0)}
 	if err := d.DB.QueryRowContext(ctx,
-		`SELECT o.skills_open_catalog, EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+		`SELECT o.skills_open_catalog, EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 			WHERE ou.organization_id = o.id AND ou.user_id = $2 AND ou.role = 'ADMIN')
 		FROM thunderdome.organization o WHERE o.id = $1;`,
 		organizationID, viewerID,
@@ -82,7 +82,7 @@ func (d *Service) OrganizationSkillCreate(ctx context.Context, organizationID st
 		var total, pending int
 		if err := tx.QueryRowContext(ctx,
 			`SELECT o.skills_open_catalog,
-				EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+				EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 					WHERE ou.organization_id = o.id AND ou.user_id = $2 AND ou.role = 'ADMIN'),
 				(SELECT count(*) FROM thunderdome.organization_skill s WHERE s.organization_id = o.id),
 				(SELECT count(*) FROM thunderdome.organization_skill s

@@ -27,7 +27,7 @@ func (d *Service) CopyGame(ctx context.Context, sourceID string, userID string, 
 			 hide_voter_identity, team_id, voting_mode, async_phase, vote_time_limit_sec, vote_time_auto_end)
 		SELECT $2, $3, p.estimation_scale_id, p.point_values_allowed, p.auto_finish_voting, p.point_average_rounding,
 			p.hide_voter_identity,
-			(SELECT tu.team_id FROM thunderdome.team_user tu WHERE tu.team_id = p.team_id AND tu.user_id = $2),
+			(SELECT tu.team_id FROM thunderdome.active_team_user tu WHERE tu.team_id = p.team_id AND tu.user_id = $2),
 			p.voting_mode, CASE WHEN p.voting_mode = $4 THEN $5 END, p.vote_time_limit_sec, p.vote_time_auto_end
 		FROM thunderdome.poker p WHERE p.id = $1
 		RETURNING id`,

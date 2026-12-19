@@ -138,7 +138,7 @@ func (d *OrganizationService) OrganizationReportingAdd(ctx context.Context, acto
 			var outside bool
 			if err := tx.QueryRowContext(ctx,
 				`SELECT EXISTS (SELECT 1 FROM unnest($2::text[]::uuid[]) AS people(id)
-					WHERE NOT EXISTS (SELECT 1 FROM thunderdome.department_user du
+					WHERE NOT EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 						WHERE du.department_id = $1 AND du.user_id = people.id));`,
 				departmentID, append([]string{leadID}, userIDs...),
 			).Scan(&outside); err != nil {
@@ -151,7 +151,7 @@ func (d *OrganizationService) OrganizationReportingAdd(ctx context.Context, acto
 
 		var members int
 		if err := tx.QueryRowContext(ctx,
-			`SELECT count(*) FROM thunderdome.organization_user
+			`SELECT count(*) FROM thunderdome.active_organization_user
 			WHERE organization_id = $1 AND user_id = ANY($2::text[]::uuid[]);`,
 			organizationID, userIDs,
 		).Scan(&members); err != nil {
@@ -446,7 +446,7 @@ func notifyStructure(ctx context.Context, tx *sql.Tx, organizationID string, act
 		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
 		SELECT u.id, $3::text, o.id, jsonb_build_object('name', o.name)
 		FROM thunderdome.organization o
-		JOIN thunderdome.organization_user ou ON ou.organization_id = o.id
+		JOIN thunderdome.active_organization_user ou ON ou.organization_id = o.id
 		JOIN thunderdome.users u ON u.id = ou.user_id
 		WHERE o.id = $1 AND o.structure_enabled AND u.id = ANY($4::text[]::uuid[]) AND u.type <> 'GUEST'
 			AND u.id IS DISTINCT FROM NULLIF($2::text, '')::uuid
@@ -487,7 +487,7 @@ func endMemberLinks(ctx context.Context, tx *sql.Tx, organizationID string, user
 
 	var admins []string
 	rows, err := tx.QueryContext(ctx,
-		`SELECT user_id FROM thunderdome.organization_user
+		`SELECT user_id FROM thunderdome.active_organization_user
 		WHERE organization_id = $1 AND role = 'ADMIN' AND user_id <> $2;`,
 		organizationID, userID,
 	)
@@ -534,7 +534,7 @@ func (d *OrganizationService) OrganizationStructureLog(ctx context.Context, orga
 	rows, err := d.DB.QueryContext(ctx,
 		`WITH departments AS (
 			SELECT d.id FROM thunderdome.organization_department d
-			JOIN thunderdome.department_user du ON du.department_id = d.id
+			JOIN thunderdome.active_department_user du ON du.department_id = d.id
 			WHERE d.organization_id = $1 AND du.user_id = $2 AND du.role = 'ADMIN'
 		), people AS (
 			SELECT user_id FROM thunderdome.department_user WHERE department_id IN (SELECT id FROM departments)

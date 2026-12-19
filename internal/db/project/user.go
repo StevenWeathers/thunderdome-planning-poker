@@ -30,17 +30,17 @@ func (s *Service) IsUserProjectMember(ctx context.Context, userID, projectID str
 			(
 				SELECT BOOL_OR(atu.role <> 'VIEWER') FROM thunderdome.project_team pt
 				JOIN thunderdome.team at ON at.id = pt.team_id
-				JOIN thunderdome.team_user atu ON atu.team_id = pt.team_id AND atu.user_id = $1
+				JOIN thunderdome.active_team_user atu ON atu.team_id = pt.team_id AND atu.user_id = $1
 				WHERE pt.project_id = p.id AND `+teamEligible("p", "at")+`
 			)
 		FROM thunderdome.project p
 		LEFT JOIN thunderdome.team t ON t.id = p.team_id
 		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
 		LEFT JOIN thunderdome.project_user pu ON pu.project_id = p.id AND pu.user_id = $1
-		LEFT JOIN thunderdome.team_user tu ON tu.team_id = p.team_id AND tu.user_id = $1
-		LEFT JOIN thunderdome.department_user du
+		LEFT JOIN thunderdome.active_team_user tu ON tu.team_id = p.team_id AND tu.user_id = $1
+		LEFT JOIN thunderdome.active_department_user du
 			ON du.department_id = COALESCE(p.department_id, t.department_id) AND du.user_id = $1
-		LEFT JOIN thunderdome.organization_user ou
+		LEFT JOIN thunderdome.active_organization_user ou
 			ON ou.organization_id = COALESCE(p.organization_id, t.organization_id, od.organization_id)
 			AND ou.user_id = $1
 		WHERE p.id = $2`,
@@ -88,19 +88,19 @@ func nearUser(user string) string {
 	return strings.ReplaceAll(`project.id IN (
 			SELECT pu.project_id FROM thunderdome.project_user pu WHERE pu.user_id = ?
 			UNION SELECT pt.project_id FROM thunderdome.project_team pt
-				JOIN thunderdome.team_user tu ON tu.team_id = pt.team_id AND tu.user_id = ?
+				JOIN thunderdome.active_team_user tu ON tu.team_id = pt.team_id AND tu.user_id = ?
 			UNION SELECT p.id FROM thunderdome.project p
-				WHERE p.team_id IN (SELECT team_id FROM thunderdome.team_user WHERE user_id = ?)
-					OR p.department_id IN (SELECT department_id FROM thunderdome.department_user WHERE user_id = ?)
-					OR p.organization_id IN (SELECT organization_id FROM thunderdome.organization_user WHERE user_id = ?)
+				WHERE p.team_id IN (SELECT team_id FROM thunderdome.active_team_user WHERE user_id = ?)
+					OR p.department_id IN (SELECT department_id FROM thunderdome.active_department_user WHERE user_id = ?)
+					OR p.organization_id IN (SELECT organization_id FROM thunderdome.active_organization_user WHERE user_id = ?)
 					OR p.department_id IN (SELECT od.id FROM thunderdome.organization_department od
-						JOIN thunderdome.organization_user ou
+						JOIN thunderdome.active_organization_user ou
 							ON ou.organization_id = od.organization_id AND ou.user_id = ?)
 					OR p.team_id IN (SELECT t.id FROM thunderdome.team t
 						LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
-						WHERE t.department_id IN (SELECT department_id FROM thunderdome.department_user WHERE user_id = ?)
+						WHERE t.department_id IN (SELECT department_id FROM thunderdome.active_department_user WHERE user_id = ?)
 							OR COALESCE(t.organization_id, od.organization_id)
-								IN (SELECT organization_id FROM thunderdome.organization_user WHERE user_id = ?))
+								IN (SELECT organization_id FROM thunderdome.active_organization_user WHERE user_id = ?))
 		)`, "?", user)
 }
 

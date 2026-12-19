@@ -424,11 +424,11 @@ func ServiceVisibleTo(alias string, viewer string) string {
 	member := `NULLIF(` + viewer + `::text, '')::uuid`
 
 	return `(` + viewer + `::text = '' OR EXISTS (
-			SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = ` + s + `.team_id AND tu.user_id = ` + member + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.department_user du WHERE du.user_id = ` + member + `
+			SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = ` + s + `.team_id AND tu.user_id = ` + member + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.active_department_user du WHERE du.user_id = ` + member + `
 			AND (du.department_id = ` + s + `.department_id
 				OR (du.role = 'ADMIN' AND du.department_id = (SELECT department_id FROM thunderdome.team WHERE id = ` + s + `.team_id))))
-		OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou WHERE ou.user_id = ` + member + `
+		OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou WHERE ou.user_id = ` + member + `
 			AND (ou.organization_id = ` + s + `.organization_id
 				OR (ou.role = 'ADMIN' AND ou.organization_id = COALESCE(
 					(SELECT COALESCE(t.organization_id, od.organization_id) FROM thunderdome.team t

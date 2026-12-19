@@ -105,7 +105,7 @@ func (d *Service) GetStoryboardMentionable(ctx context.Context, storyboardID str
 			OR EXISTS (
 				SELECT 1 FROM thunderdome.storyboard s
 				WHERE s.id = $1 AND COALESCE(s.join_code, '') = '' AND (
-					EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = s.team_id AND tu.user_id = u.id)
+					EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = s.team_id AND tu.user_id = u.id)
 					OR EXISTS (
 						SELECT 1 FROM thunderdome.project_storyboard ps
 						JOIN thunderdome.project_user pu ON pu.project_id = ps.project_id

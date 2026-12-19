@@ -24,7 +24,7 @@ type Service struct {
 // managing them when only a department or team of theirs turned them off.
 func readable(user string, org string) string {
 	return `(` + db.MemberHasFeature(thunderdome.ScopeFeatureCompetencies, user, org) + `
-		OR (EXISTS (SELECT 1 FROM thunderdome.organization_user ca
+		OR (EXISTS (SELECT 1 FROM thunderdome.active_organization_user ca
 				WHERE ca.organization_id = ` + org + ` AND ca.user_id = ` + user + ` AND ca.role = 'ADMIN')
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_hidden_feature ch
 				WHERE ch.organization_id = ` + org + ` AND ch.feature = '` + thunderdome.ScopeFeatureCompetencies + `')))`
@@ -62,7 +62,7 @@ func (s *Service) Library(ctx context.Context, userID string, orgID string) (*th
 		Roles:        make([]*thunderdome.CompetencyRole, 0),
 	}
 
-	err := s.DB.QueryRowContext(ctx, `SELECT m.role = 'ADMIN' FROM thunderdome.organization_user m
+	err := s.DB.QueryRowContext(ctx, `SELECT m.role = 'ADMIN' FROM thunderdome.active_organization_user m
 		WHERE m.organization_id = $2::uuid AND m.user_id = $1::uuid AND `+readable("$1::uuid", "$2::uuid"),
 		userID, orgID).Scan(&library.CanManage)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -117,7 +117,7 @@ func Roles(ctx context.Context, q *sql.DB, holderID string, orgID string) ([]*th
 	found := make([]*thunderdome.CompetencyRole, 0)
 	rows, err := q.QueryContext(ctx, `SELECT r.id, r.name, COALESCE(r.department_id::text, ''), COALESCE(d.name, ''),
 			EXISTS (SELECT 1 FROM thunderdome.organization_user_role ur WHERE ur.role_id = r.id AND ur.user_id = $2::uuid),
-			EXISTS (SELECT 1 FROM thunderdome.department_user du
+			EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 				WHERE du.department_id = r.department_id AND du.user_id = $2::uuid AND du.role = 'ADMIN'),
 			COALESCE((SELECT jsonb_agg(jsonb_build_object('competencyId', e.competency_id, 'level', e.level))
 				FROM thunderdome.organization_role_competency e WHERE e.role_id = r.id), '[]')

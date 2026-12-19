@@ -33,9 +33,9 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
 		LEFT JOIN thunderdome.organization o
 			ON o.id = COALESCE(p.organization_id, t.organization_id, od.organization_id)
-		LEFT JOIN thunderdome.team_user tu ON tu.team_id = t.id AND tu.user_id = $2
-		LEFT JOIN thunderdome.department_user du ON du.department_id = od.id AND du.user_id = $2
-		LEFT JOIN thunderdome.organization_user ou ON ou.organization_id = o.id AND ou.user_id = $2
+		LEFT JOIN thunderdome.active_team_user tu ON tu.team_id = t.id AND tu.user_id = $2
+		LEFT JOIN thunderdome.active_department_user du ON du.department_id = od.id AND du.user_id = $2
+		LEFT JOIN thunderdome.active_organization_user ou ON ou.organization_id = o.id AND ou.user_id = $2
 		WHERE p.id = $1`,
 		projectID, userID,
 	).Scan(&teamID, &teamName, &teamColor, &teamLogo, &departmentID, &departmentName, &departmentColor,

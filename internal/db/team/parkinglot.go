@@ -188,7 +188,7 @@ func (d *CheckinService) requireParkingLotLinks(
 	if in.OwnerID != "" {
 		var isMember bool
 		if err := d.DB.QueryRowContext(ctx,
-			`SELECT EXISTS (SELECT 1 FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2)`,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.active_team_user WHERE team_id = $1 AND user_id = $2)`,
 			teamID, in.OwnerID,
 		).Scan(&isMember); err != nil {
 			return fmt.Errorf("parking lot owner query error: %w", err)

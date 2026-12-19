@@ -17,6 +17,16 @@ _Avoid_: Plan
 A person using Thunderdome, registered or guest.
 _Avoid_: Warrior
 
+### Membership
+
+**Disabled member**:
+A member of an organization, department or team who keeps their membership and data, but gets no access from it.
+Not the same as a disabled **User** account.
+_Avoid_: Suspended, deactivated
+
+**Active member**:
+A member who is not a **Disabled member**.
+
 ### Live collaboration
 
 **Claim**:

@@ -120,11 +120,11 @@ func (s *Service) ProjectUpdateAudience(ctx context.Context, projectID string, a
 		SELECT w.user_id::text FROM thunderdome.project_watcher w WHERE w.project_id = $1
 		UNION SELECT pu.user_id::text FROM thunderdome.project_user pu
 			WHERE $2::boolean AND pu.project_id = $1 AND pu.role = 'ADMIN'
-		UNION SELECT tu.user_id::text FROM owner JOIN thunderdome.team_user tu ON tu.team_id = owner.team_id
+		UNION SELECT tu.user_id::text FROM owner JOIN thunderdome.active_team_user tu ON tu.team_id = owner.team_id
 			WHERE $2::boolean AND tu.role = 'ADMIN'
-		UNION SELECT du.user_id::text FROM owner JOIN thunderdome.department_user du ON du.department_id = owner.department_id
+		UNION SELECT du.user_id::text FROM owner JOIN thunderdome.active_department_user du ON du.department_id = owner.department_id
 			WHERE $2::boolean AND du.role = 'ADMIN'
-		UNION SELECT ou.user_id::text FROM owner JOIN thunderdome.organization_user ou ON ou.organization_id = owner.organization_id
+		UNION SELECT ou.user_id::text FROM owner JOIN thunderdome.active_organization_user ou ON ou.organization_id = owner.organization_id
 			WHERE $2::boolean AND ou.role = 'ADMIN'`, projectID, admins)
 	if err != nil {
 		return nil, fmt.Errorf("get project update audience error: %w", err)

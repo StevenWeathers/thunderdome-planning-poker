@@ -14,7 +14,7 @@ func growthLink(org string, subject string, reader string, condition string) str
 
 // growthRole is true of a role that may write reviews of the subject, a department's reaching only its department
 func growthRole(subject string) string {
-	return `(ro.can_write_reviews AND (ro.department_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.department_user rd
+	return `(ro.can_write_reviews AND (ro.department_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.active_department_user rd
 		WHERE rd.department_id = ro.department_id AND rd.user_id = ` + subject + `)))`
 }
 

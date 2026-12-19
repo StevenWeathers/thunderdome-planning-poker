@@ -64,7 +64,7 @@ func (d *Service) AgreementGet(ctx context.Context, teamID string) (*thunderdome
 
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT `+parkingLotUser("u")+`, COALESCE(m.acknowledged_version = a.version, FALSE), m.acknowledged_at
-		FROM thunderdome.team_user tu
+		FROM thunderdome.active_team_user tu
 		JOIN thunderdome.users u ON u.id = tu.user_id
 		JOIN thunderdome.team_agreement a ON a.team_id = tu.team_id
 		LEFT JOIN thunderdome.team_agreement_member m ON m.team_id = tu.team_id AND m.user_id = tu.user_id
@@ -235,7 +235,7 @@ func acknowledgeAgreement(ctx context.Context, tx *sql.Tx, teamID string, userID
 		`INSERT INTO thunderdome.team_agreement_member
 			(team_id, user_id, acknowledged_version, acknowledged_at, notified_version)
 		SELECT tu.team_id, tu.user_id, $3::int, CURRENT_TIMESTAMP, $3::int
-		FROM thunderdome.team_user tu WHERE tu.team_id = $1 AND tu.user_id = $2 AND `+agreementAsked+`
+		FROM thunderdome.active_team_user tu WHERE tu.team_id = $1 AND tu.user_id = $2 AND `+agreementAsked+`
 		ON CONFLICT (team_id, user_id) DO UPDATE SET acknowledged_version = EXCLUDED.acknowledged_version,
 			acknowledged_at = EXCLUDED.acknowledged_at, notified_version = EXCLUDED.notified_version`,
 		teamID, userID, version)
@@ -345,7 +345,7 @@ func (d *Service) notifyAgreementMembers(ctx context.Context, teamID string) (in
 	}, `SELECT tu.team_id, tu.user_id, a.version
 		FROM thunderdome.team_agreement a
 		JOIN thunderdome.team_agreement_version v ON v.team_id = a.team_id AND v.version = a.version
-		JOIN thunderdome.team_user tu ON tu.team_id = a.team_id
+		JOIN thunderdome.active_team_user tu ON tu.team_id = a.team_id
 		LEFT JOIN thunderdome.team_agreement_member m ON m.team_id = tu.team_id AND m.user_id = tu.user_id
 		WHERE ($1::text = '' OR a.team_id = NULLIF($1::text, '')::uuid) AND jsonb_array_length(v.items) > 0
 			AND `+agreementAsked+`
@@ -369,7 +369,7 @@ func (d *Service) notifyAgreementMembers(ctx context.Context, teamID string) (in
 		if _, err := d.DB.ExecContext(ctx,
 			// someone who left since has no row to keep
 			`INSERT INTO thunderdome.team_agreement_member (team_id, user_id, notified_version)
-			SELECT tu.team_id, tu.user_id, $3::int FROM thunderdome.team_user tu
+			SELECT tu.team_id, tu.user_id, $3::int FROM thunderdome.active_team_user tu
 			WHERE tu.team_id = $1 AND tu.user_id = ANY($2::text[]::uuid[])
 			ON CONFLICT (team_id, user_id) DO UPDATE SET notified_version = EXCLUDED.notified_version`,
 			team, users, version,
@@ -407,7 +407,7 @@ func (d *Service) AgreementNotifyReviews(ctx context.Context) (int, error) {
 			err := rows.Scan(&id)
 
 			return id, err
-		}, `SELECT tu.user_id FROM thunderdome.team_user tu WHERE tu.team_id = $1 AND `+agreementAsked, team.teamID)
+		}, `SELECT tu.user_id FROM thunderdome.active_team_user tu WHERE tu.team_id = $1 AND `+agreementAsked, team.teamID)
 		if err != nil {
 			return told, fmt.Errorf("team agreement reviewers query error: %w", err)
 		}

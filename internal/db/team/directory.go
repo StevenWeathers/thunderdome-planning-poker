@@ -93,11 +93,11 @@ WITH scope AS (
 	END
 ), members AS (
 	SELECT tu.user_id, st.id AS team_id, st.name AS team_name, tu.title, 1 AS rank
-	FROM thunderdome.team_user tu
+	FROM thunderdome.active_team_user tu
 	JOIN scope_teams st ON st.id = tu.team_id
 	UNION ALL
 	SELECT du.user_id, NULL::uuid, NULL::text, du.title, 2
-	FROM thunderdome.department_user du
+	FROM thunderdome.active_department_user du
 	JOIN thunderdome.organization_department od ON od.id = du.department_id
 	CROSS JOIN scope s
 	WHERE s.team_id IS NULL AND CASE
@@ -106,7 +106,7 @@ WITH scope AS (
 	END
 	UNION ALL
 	SELECT ou.user_id, NULL::uuid, NULL::text, ou.title, 3
-	FROM thunderdome.organization_user ou
+	FROM thunderdome.active_organization_user ou
 	CROSS JOIN scope s
 	WHERE s.team_id IS NULL AND s.department_id IS NULL AND ou.organization_id = s.organization_id
 ), entries AS (
@@ -150,7 +150,7 @@ WITH scope AS (
 	LEFT JOIN thunderdome.user_directory_profile p ON p.user_id = u.id
 	CROSS JOIN scope_organization so
 	-- someone on an organization's team without belonging to it shows only their name and avatar
-	LEFT JOIN thunderdome.organization_user om ON om.organization_id = so.id AND om.user_id = u.id
+	LEFT JOIN thunderdome.active_organization_user om ON om.organization_id = so.id AND om.user_id = u.id
 	LEFT JOIN thunderdome.organization o ON o.id = om.organization_id
 	LEFT JOIN thunderdome.organization_member_profile mp
 		ON mp.organization_id = om.organization_id AND mp.user_id = om.user_id
@@ -164,7 +164,7 @@ const directoryCredentialsSQL = `
 	WHERE c.organization_id = e.organization_id AND c.user_id = e.id AND e.profiles_on
 		AND (c.expiry_date IS NULL OR c.expiry_date >= CURRENT_DATE)
 		AND (e.credentials_shown OR c.user_id = NULLIF($%[1]d::text, '')::uuid OR (c.admin_record AND ($%[2]d::boolean
-			OR EXISTS (SELECT 1 FROM thunderdome.organization_user a WHERE a.organization_id = c.organization_id
+			OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user a WHERE a.organization_id = c.organization_id
 				AND a.user_id = NULLIF($%[1]d::text, '')::uuid AND a.role = 'ADMIN'))))`
 
 // escapeLike escapes LIKE wildcards so a search term matches literally
@@ -214,8 +214,8 @@ func (d *Service) DirectoryPage(ctx context.Context, scope thunderdome.Directory
 			AND ($12::text = '' OR EXISTS (
 				SELECT 1 FROM thunderdome.organization_department od
 				WHERE od.id = NULLIF($12, '')::uuid AND od.organization_id = e.organization_id AND (
-					EXISTS (SELECT 1 FROM thunderdome.department_user du WHERE du.department_id = od.id AND du.user_id = e.id)
-					OR EXISTS (SELECT 1 FROM thunderdome.team_user tu JOIN thunderdome.team t ON t.id = tu.team_id
+					EXISTS (SELECT 1 FROM thunderdome.active_department_user du WHERE du.department_id = od.id AND du.user_id = e.id)
+					OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu JOIN thunderdome.team t ON t.id = tu.team_id
 						WHERE t.department_id = od.id AND tu.user_id = e.id))))
 			AND ($14::text = '' OR EXISTS (SELECT 1 FROM `+fmt.Sprintf(directoryCredentialsSQL, 15, 16)+`
 				AND lower(c.name) = lower($14)))

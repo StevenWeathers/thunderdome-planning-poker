@@ -58,19 +58,19 @@ var participants = map[thunderdome.ScopeFeatureKind]string{
 	thunderdome.ScopeFeatureOrganization: `SELECT m.user_id FROM members m
 		WHERE $2::uuid IS NULL`,
 	thunderdome.ScopeFeatureDepartment: `SELECT m.user_id FROM members m
-		JOIN thunderdome.department_user du ON du.user_id = m.user_id AND du.department_id = $2 AND du.role <> 'VIEWER'`,
+		JOIN thunderdome.active_department_user du ON du.user_id = m.user_id AND du.department_id = $2 AND du.role <> 'VIEWER'`,
 	thunderdome.ScopeFeatureTeam: `SELECT m.user_id FROM members m
-		JOIN thunderdome.team_user tu ON tu.user_id = m.user_id AND tu.team_id = $2 AND tu.role <> 'VIEWER'`,
+		JOIN thunderdome.active_team_user tu ON tu.user_id = m.user_id AND tu.team_id = $2 AND tu.role <> 'VIEWER'`,
 }
 
 // candidates is every pairing the reporting lines allow now, as candidate(review_type, reviewer_id, subject_id).
 // $3 lists the kinds of review and $4 is how many reports upward reviews need.
 func candidates(kind thunderdome.ScopeFeatureKind) string {
 	return fmt.Sprintf(`WITH members AS (
-		SELECT ou.user_id FROM thunderdome.organization_user ou
+		SELECT ou.user_id FROM thunderdome.active_organization_user ou
 		JOIN thunderdome.users u ON u.id = ou.user_id AND u.type <> 'GUEST'
 		WHERE ou.organization_id = $1 AND ou.role <> 'VIEWER'
-			AND NOT EXISTS (SELECT 1 FROM thunderdome.department_user du
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 				JOIN thunderdome.organization_department od ON od.id = du.department_id AND od.organization_id = $1
 				JOIN thunderdome.department_hidden_feature h ON h.department_id = od.id AND h.feature = 'reviews'
 				WHERE du.user_id = ou.user_id)
@@ -177,7 +177,7 @@ func (s *Service) addHRReviewers(ctx context.Context, cycles ...*thunderdome.Rev
 		FROM thunderdome.review_cycle_hr_reviewer h
 		JOIN thunderdome.users u ON u.id = h.user_id
 		JOIN thunderdome.review_cycle c ON c.id = h.cycle_id
-		JOIN thunderdome.organization_user ou ON ou.organization_id = c.organization_id AND ou.user_id = h.user_id
+		JOIN thunderdome.active_organization_user ou ON ou.organization_id = c.organization_id AND ou.user_id = h.user_id
 			AND ou.role <> 'VIEWER'
 		WHERE h.cycle_id = ANY($1::text[]::uuid[]) ORDER BY lower(u.name), u.id`, ids)
 	if err != nil {
@@ -719,7 +719,7 @@ func (s *Service) ReviewCycleSetHRReviewers(ctx context.Context, organizationID 
 	for _, userID := range userIDs {
 		var member bool
 		if err := tx.QueryRowContext(ctx, `WITH member AS (
-				SELECT ou.user_id FROM thunderdome.organization_user ou
+				SELECT ou.user_id FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.users u ON u.id = ou.user_id AND u.type <> 'GUEST'
 				WHERE ou.organization_id = $1 AND ou.user_id = $3 AND ou.role <> 'VIEWER'
 			), added AS (

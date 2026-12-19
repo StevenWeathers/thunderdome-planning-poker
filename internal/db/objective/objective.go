@@ -97,19 +97,19 @@ func access(team string, department string, organization string, user string, ad
 	}
 
 	return `(` + all + `
-		EXISTS (SELECT 1 FROM thunderdome.team_user x WHERE x.team_id = ` + team + ` AND x.user_id = ` + viewer + role + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.department_user x WHERE x.department_id = ` + department + `
+		EXISTS (SELECT 1 FROM thunderdome.active_team_user x WHERE x.team_id = ` + team + ` AND x.user_id = ` + viewer + role + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.active_department_user x WHERE x.department_id = ` + department + `
 			AND x.user_id = ` + viewer + role + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.organization_user x WHERE x.organization_id = ` + organization + `
+		OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user x WHERE x.organization_id = ` + organization + `
 			AND x.user_id = ` + viewer + role + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.team tt WHERE tt.id = ` + team + ` AND (
-			EXISTS (SELECT 1 FROM thunderdome.department_user x WHERE x.department_id = tt.department_id
+			EXISTS (SELECT 1 FROM thunderdome.active_department_user x WHERE x.department_id = tt.department_id
 				AND x.user_id = ` + viewer + ` AND x.role = 'ADMIN')
-			OR EXISTS (SELECT 1 FROM thunderdome.organization_user x WHERE x.user_id = ` + viewer + ` AND x.role = 'ADMIN'
+			OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user x WHERE x.user_id = ` + viewer + ` AND x.role = 'ADMIN'
 				AND x.organization_id = COALESCE(tt.organization_id,
 					(SELECT organization_id FROM thunderdome.organization_department WHERE id = tt.department_id)))))
 		OR EXISTS (SELECT 1 FROM thunderdome.organization_department dd WHERE dd.id = ` + department + `
-			AND EXISTS (SELECT 1 FROM thunderdome.organization_user x WHERE x.organization_id = dd.organization_id
+			AND EXISTS (SELECT 1 FROM thunderdome.active_organization_user x WHERE x.organization_id = dd.organization_id
 				AND x.user_id = ` + viewer + ` AND x.role = 'ADMIN')))`
 }
 
@@ -120,12 +120,12 @@ func readable(alias string, viewer string) string {
 	user := `NULLIF(` + viewer + `::text, '')::uuid`
 
 	return `(` + access(alias+`.team_id`, alias+`.department_id`, alias+`.organization_id`, viewer, false, true) + `
-		OR EXISTS (SELECT 1 FROM thunderdome.team_user x JOIN thunderdome.team tt ON tt.id = x.team_id
+		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user x JOIN thunderdome.team tt ON tt.id = x.team_id
 			WHERE x.user_id = ` + user + ` AND (tt.department_id = ` + alias + `.department_id
 				OR tt.organization_id = ` + alias + `.organization_id
 				OR tt.department_id IN (SELECT id FROM thunderdome.organization_department
 					WHERE organization_id = ` + alias + `.organization_id)))
-		OR EXISTS (SELECT 1 FROM thunderdome.department_user x
+		OR EXISTS (SELECT 1 FROM thunderdome.active_department_user x
 			JOIN thunderdome.organization_department dd ON dd.id = x.department_id
 			WHERE x.user_id = ` + user + ` AND dd.organization_id = ` + alias + `.organization_id))`
 }

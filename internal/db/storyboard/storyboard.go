@@ -323,7 +323,7 @@ func (d *Service) GetStoryboardsByUser(userID string, limit int, offset int) ([]
 
 	e := d.DB.QueryRow(`
 		WITH user_teams AS (
-			SELECT t.id FROM thunderdome.team_user tu
+			SELECT t.id FROM thunderdome.active_team_user tu
 			LEFT JOIN thunderdome.team t ON t.id = tu.team_id
 			WHERE tu.user_id = $1
 		),
@@ -347,7 +347,7 @@ func (d *Service) GetStoryboardsByUser(userID string, limit int, offset int) ([]
 
 	storyboardRows, storyboardsErr := d.DB.Query(`
 		WITH user_teams AS (
-			SELECT t.id, t.name FROM thunderdome.team_user tu
+			SELECT t.id, t.name FROM thunderdome.active_team_user tu
 			LEFT JOIN thunderdome.team t ON t.id = tu.team_id
 			WHERE tu.user_id = $1
 		),

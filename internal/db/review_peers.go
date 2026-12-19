@@ -9,9 +9,9 @@ func ReviewPeerEligible(c string, user string) string {
 // ReviewPeerSubject is true while the user is reviewed by peers in the review cycle c, being one of those it covers
 func ReviewPeerSubject(c string, user string) string {
 	return `(` + c + `.due_dates ? 'peer' AND ` + ReviewPeerEligible(c, user) + ` AND (` + c + `.scope = 'organization'
-		OR (` + c + `.scope = 'department' AND EXISTS (SELECT 1 FROM thunderdome.department_user s
+		OR (` + c + `.scope = 'department' AND EXISTS (SELECT 1 FROM thunderdome.active_department_user s
 			WHERE s.department_id = ` + c + `.department_id AND s.user_id = ` + user + ` AND s.role <> 'VIEWER'))
-		OR (` + c + `.scope = 'team' AND EXISTS (SELECT 1 FROM thunderdome.team_user s
+		OR (` + c + `.scope = 'team' AND EXISTS (SELECT 1 FROM thunderdome.active_team_user s
 			WHERE s.team_id = ` + c + `.team_id AND s.user_id = ` + user + ` AND s.role <> 'VIEWER'))))`
 }
 

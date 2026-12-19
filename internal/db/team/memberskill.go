@@ -61,7 +61,7 @@ func lockMemberSkills(ctx context.Context, tx *sql.Tx, organizationID string, us
 	}
 	err := tx.QueryRowContext(ctx,
 		`SELECT o.skills_open_catalog, ou.role = 'ADMIN', COALESCE(p.show_skills, TRUE)
-		FROM thunderdome.organization_user ou
+		FROM thunderdome.active_organization_user ou
 		JOIN thunderdome.organization o ON o.id = ou.organization_id
 		LEFT JOIN thunderdome.organization_member_profile p
 			ON p.organization_id = ou.organization_id AND p.user_id = ou.user_id
@@ -196,7 +196,7 @@ func touchMemberProfile(ctx context.Context, tx *sql.Tx, organizationID string, 
 func publishMemberSkills(ctx context.Context, tx *sql.Tx, organizationID string, userID string) error {
 	if _, err := tx.ExecContext(ctx,
 		`UPDATE thunderdome.organization_skill s SET status = 'pending', unlisted = FALSE, suggested_by = $2
-		FROM thunderdome.organization o, thunderdome.organization_user ou
+		FROM thunderdome.organization o, thunderdome.active_organization_user ou
 		WHERE o.id = s.organization_id AND ou.organization_id = o.id AND ou.user_id = $2
 			AND s.organization_id = $1 AND NOT o.skills_open_catalog AND ou.role <> 'ADMIN'
 			AND s.unlisted AND s.status = 'active' AND s.suggested_by = $2
@@ -242,7 +242,7 @@ func (d *Service) MemberSkillRemove(ctx context.Context, organizationID string, 
 		if !self && !globalAdmin {
 			var admin bool
 			if err := tx.QueryRowContext(ctx,
-				`SELECT EXISTS (SELECT 1 FROM thunderdome.organization_user
+				`SELECT EXISTS (SELECT 1 FROM thunderdome.active_organization_user
 				WHERE organization_id = $1 AND user_id = $2 AND role = 'ADMIN');`,
 				organizationID, actorID,
 			).Scan(&admin); err != nil {

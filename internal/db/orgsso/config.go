@@ -279,7 +279,7 @@ func (d *Service) SetStatus(ctx context.Context, orgID string, actorID string, e
 		}
 		var valid bool
 		if err := tx.QueryRowContext(ctx,
-			`SELECT EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.auth_credential c ON c.user_id = ou.user_id
 				JOIN thunderdome.users u ON u.id = ou.user_id
 				WHERE ou.organization_id = $1 AND ou.user_id = $2 AND ou.role = 'ADMIN'

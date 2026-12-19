@@ -15,7 +15,7 @@ func (d *Service) OrganizationProfileSettings(ctx context.Context, organizationI
 	settings := &thunderdome.OrganizationProfileSettings{}
 	if err := d.DB.QueryRowContext(ctx,
 		`SELECT o.profiles_enabled, o.profile_review_months,
-			o.profiles_enabled AND EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+			o.profiles_enabled AND EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.users u ON u.id = ou.user_id
 				LEFT JOIN thunderdome.organization_member_profile p
 					ON p.organization_id = ou.organization_id AND p.user_id = ou.user_id
@@ -48,7 +48,7 @@ func (d *Service) OrganizationProfileCompletion(ctx context.Context, organizatio
 	if err := d.DB.QueryRowContext(ctx,
 		`SELECT count(*), count(p.updated_at), count(*) FILTER (WHERE p.bio <> ''),
 			count(*) FILTER (WHERE p.ask_me_about <> '')
-		FROM thunderdome.organization_user ou
+		FROM thunderdome.active_organization_user ou
 		JOIN thunderdome.users u ON u.id = ou.user_id AND u.type <> 'GUEST'
 		LEFT JOIN thunderdome.organization_member_profile p
 			ON p.organization_id = ou.organization_id AND p.user_id = ou.user_id
@@ -77,9 +77,9 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 		`SELECT COALESCE(p.bio, ''), COALESCE(p.ask_me_about, ''), COALESCE(to_char(p.start_date, 'YYYY-MM-DD'), ''),
 			COALESCE(p.show_bio, TRUE), COALESCE(p.show_ask_me_about, TRUE), p.updated_at,
 			COALESCE(a.ask_me_about, ''), COALESCE(p.show_skills, TRUE), COALESCE(to_jsonb(a.skills), '[]'::jsonb),
-			EXISTS (SELECT 1 FROM thunderdome.organization_user v JOIN thunderdome.users vu ON vu.id = v.user_id
+			EXISTS (SELECT 1 FROM thunderdome.active_organization_user v JOIN thunderdome.users vu ON vu.id = v.user_id
 				WHERE v.organization_id = ou.organization_id AND v.user_id = $3 AND vu.type <> 'GUEST'),
-			EXISTS (SELECT 1 FROM thunderdome.organization_user v
+			EXISTS (SELECT 1 FROM thunderdome.active_organization_user v
 				WHERE v.organization_id = ou.organization_id AND v.user_id = $3 AND v.role = 'ADMIN'),
 			COALESCE(p.show_credentials, TRUE)
 		FROM thunderdome.organization_user ou
@@ -169,7 +169,7 @@ func (d *Service) MemberProfileSave(ctx context.Context, organizationID string, 
 			`INSERT INTO thunderdome.organization_member_profile
 				(organization_id, user_id, bio, ask_me_about, show_bio, show_ask_me_about, show_skills, show_credentials,
 				updated_at)
-			SELECT organization_id, user_id, $3, $4, $5, $6, COALESCE($7, TRUE), COALESCE($8, TRUE), NOW() FROM thunderdome.organization_user
+			SELECT organization_id, user_id, $3, $4, $5, $6, COALESCE($7, TRUE), COALESCE($8, TRUE), NOW() FROM thunderdome.active_organization_user
 			WHERE organization_id = $1 AND user_id = $2
 			ON CONFLICT (organization_id, user_id) DO UPDATE SET
 				bio = EXCLUDED.bio, ask_me_about = EXCLUDED.ask_me_about, show_bio = EXCLUDED.show_bio,
@@ -209,7 +209,7 @@ func (d *Service) MemberProfileCopyAccount(ctx context.Context, organizationID s
 			`INSERT INTO thunderdome.organization_member_profile
 				(organization_id, user_id, ask_me_about, show_ask_me_about, updated_at)
 			SELECT ou.organization_id, ou.user_id, a.ask_me_about, a.show_ask_me_about, NOW()
-			FROM thunderdome.organization_user ou
+			FROM thunderdome.active_organization_user ou
 			JOIN thunderdome.user_directory_profile a ON a.user_id = ou.user_id AND a.ask_me_about <> ''
 			WHERE ou.organization_id = $1 AND ou.user_id = $2
 			ON CONFLICT (organization_id, user_id) DO UPDATE SET
@@ -315,7 +315,7 @@ func (d *Service) MemberProfileNotifyReviews(ctx context.Context) (int, error) {
 func (d *Service) DirectoryProfileContext(ctx context.Context, userID string) (*thunderdome.DirectoryProfileContext, error) {
 	c := &thunderdome.DirectoryProfileContext{Organizations: make([]thunderdome.DirectoryTeam, 0)}
 	if err := d.DB.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM thunderdome.team_user tu JOIN thunderdome.team t ON t.id = tu.team_id
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.active_team_user tu JOIN thunderdome.team t ON t.id = tu.team_id
 			WHERE tu.user_id = $1 AND t.organization_id IS NULL AND t.department_id IS NULL);`,
 		userID,
 	).Scan(&c.HasOutsideOrgTeam); err != nil {
@@ -323,7 +323,7 @@ func (d *Service) DirectoryProfileContext(ctx context.Context, userID string) (*
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT o.id, o.name FROM thunderdome.organization_user ou
+		`SELECT o.id, o.name FROM thunderdome.active_organization_user ou
 		JOIN thunderdome.organization o ON o.id = ou.organization_id
 		WHERE ou.user_id = $1 AND o.profiles_enabled ORDER BY lower(o.name), o.id;`,
 		userID,

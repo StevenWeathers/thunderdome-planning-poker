@@ -19,10 +19,10 @@ func (s *Service) CheckActiveSubscriber(ctx context.Context, userID string) erro
 	err := s.DB.QueryRowContext(ctx,
 		`
 				WITH user_teams AS (
-					SELECT team_id FROM thunderdome.team_user WHERE user_id = $1
+					SELECT team_id FROM thunderdome.active_team_user WHERE user_id = $1
 				),
 				user_organizations AS (
-					SELECT organization_id FROM thunderdome.organization_user WHERE user_id = $1
+					SELECT organization_id FROM thunderdome.active_organization_user WHERE user_id = $1
 				)
 				SELECT count(id)
  				FROM thunderdome.subscription

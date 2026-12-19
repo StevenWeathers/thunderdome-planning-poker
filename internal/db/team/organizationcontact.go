@@ -314,7 +314,7 @@ func addDirectoryContacts(ctx context.Context, db *sql.DB, scope thunderdome.Dir
 			EXISTS (SELECT 1 FROM thunderdome.organization_contact_field f
 				WHERE f.organization_id = o.id AND f.member_editable AND f.section = 'about')
 		FROM thunderdome.organization o
-		LEFT JOIN thunderdome.organization_user ou ON ou.organization_id = o.id AND ou.user_id = $3
+		LEFT JOIN thunderdome.active_organization_user ou ON ou.organization_id = o.id AND ou.user_id = $3
 		LEFT JOIN thunderdome.users u ON u.id = ou.user_id
 		WHERE o.id = CASE WHEN $2::text = '' THEN NULLIF($1::text, '')::uuid ELSE (
 			SELECT COALESCE(t.organization_id, od.organization_id)
@@ -341,7 +341,7 @@ func addDirectoryContacts(ctx context.Context, db *sql.DB, scope thunderdome.Dir
 	rows, err := db.QueryContext(ctx,
 		`SELECT ou.user_id, COALESCE(f.id::text, ''), COALESCE(f.name, ''), COALESCE(f.type, ''), COALESCE(c.value, ''),
 			COALESCE(f.section, '')
-		FROM thunderdome.organization_user ou
+		FROM thunderdome.active_organization_user ou
 		LEFT JOIN thunderdome.organization_user_contact c ON c.organization_id = ou.organization_id
 			AND c.user_id = ou.user_id AND c.value <> ''
 		LEFT JOIN thunderdome.organization_contact_field f ON f.id = c.field_id

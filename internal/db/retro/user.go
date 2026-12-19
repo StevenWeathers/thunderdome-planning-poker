@@ -85,7 +85,7 @@ func (d *Service) CanUserAccessRetro(ctx context.Context, retroID string, userID
 		SELECT COALESCE(r.owner_id = $2, FALSE)
 			OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = r.id AND ru.user_id = $2)
 			OR EXISTS (SELECT 1 FROM thunderdome.retro_facilitator rf WHERE rf.retro_id = r.id AND rf.user_id = $2)
-			OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = $2)
+			OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = $2)
 			OR `+db.TeamAdminCondition("r.team_id", "$2")+`
 		FROM thunderdome.retro r
 		WHERE r.id = $1;`,

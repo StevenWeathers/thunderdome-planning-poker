@@ -21,7 +21,7 @@ type Service struct {
 
 // writer is true of a member of the organization who does more than look on
 func writer(user string, org string) string {
-	return `EXISTS (SELECT 1 FROM thunderdome.organization_user gw
+	return `EXISTS (SELECT 1 FROM thunderdome.active_organization_user gw
 		WHERE gw.organization_id = ` + org + ` AND gw.user_id = ` + user + ` AND gw.role <> 'VIEWER')`
 }
 
@@ -53,7 +53,7 @@ func (s *Service) Organizations(ctx context.Context, userID string) ([]*thunderd
 
 // People lists those besides the reader whose growth they can see
 func (s *Service) People(ctx context.Context, readerID string, orgID string) ([]*thunderdome.GrowthPerson, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT u.id, u.name FROM thunderdome.organization_user m
+	rows, err := s.DB.QueryContext(ctx, `SELECT u.id, u.name FROM thunderdome.active_organization_user m
 		JOIN thunderdome.users u ON u.id = m.user_id
 		WHERE m.organization_id = $2::uuid AND u.id <> $1::uuid AND `+
 		db.GrowthReadable("$2::uuid", "u.id", "$1::uuid")+`

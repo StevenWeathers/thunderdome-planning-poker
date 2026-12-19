@@ -18,7 +18,7 @@ func (d *Service) GetTeamRetroTrends(ctx context.Context, teamID string, limit i
 	}
 
 	if err := d.DB.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM thunderdome.team_user WHERE team_id = $1;`, teamID,
+		`SELECT COUNT(*) FROM thunderdome.active_team_user WHERE team_id = $1;`, teamID,
 	).Scan(&trends.TeamMembers); err != nil {
 		return trends, fmt.Errorf("get team retro trends members error: %v", err)
 	}

@@ -44,7 +44,7 @@ func goalSelect() string {
 	return `SELECT g.id, g.organization_id, g.user_id, COALESCE(u.name, ''), g.title, g.description,
 		CASE WHEN ` + opens + ` THEN po.id::text ELSE '' END, CASE WHEN ` + opens + ` THEN po.title ELSE '' END,
 		g.period_kind, to_char(g.period_start, 'YYYY-MM-DD'), to_char(g.period_end, 'YYYY-MM-DD'), g.status,
-		g.status_note, g.visibility, g.user_id = $1::uuid AND EXISTS (SELECT 1 FROM thunderdome.organization_user gw
+		g.status_note, g.visibility, g.user_id = $1::uuid AND EXISTS (SELECT 1 FROM thunderdome.active_organization_user gw
 			WHERE gw.organization_id = g.organization_id AND gw.user_id = g.user_id AND gw.role <> 'VIEWER')
 	FROM thunderdome.goal g
 	JOIN thunderdome.users u ON u.id = g.user_id
@@ -119,7 +119,7 @@ func goalKeyResults(ctx context.Context, q queryer, goalIDs []string) ([]*thunde
 // GoalOrganizations lists the organizations the user can keep goals in
 func (s *Service) GoalOrganizations(ctx context.Context, userID string) ([]*thunderdome.GoalOrganization, error) {
 	rows, err := s.DB.QueryContext(ctx, `SELECT o.id, COALESCE(o.name, ''), m.role <> 'VIEWER' FROM thunderdome.organization o
-		JOIN thunderdome.organization_user m ON m.organization_id = o.id AND m.user_id = $1
+		JOIN thunderdome.active_organization_user m ON m.organization_id = o.id AND m.user_id = $1
 		WHERE `+db.MemberHasFeature(thunderdome.ScopeFeatureGoals, "$1::uuid", "o.id")+` ORDER BY lower(o.name), o.id`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list goal organizations error: %w", err)
@@ -259,7 +259,7 @@ func (s *Service) GoalObjectives(ctx context.Context, userID string, orgID strin
 // goals turned off
 func keepsGoals(ctx context.Context, q queryer, userID string, orgID string) error {
 	var keeps bool
-	if err := q.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM thunderdome.organization_user
+	if err := q.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM thunderdome.active_organization_user
 			WHERE organization_id = $2 AND user_id = $1 AND role <> 'VIEWER') AND `+db.MemberHasFeature(thunderdome.ScopeFeatureGoals, "$1::uuid", "$2::uuid"),
 		userID, orgID).Scan(&keeps); err != nil {
 		return fmt.Errorf("check goal keeper error: %w", err)
@@ -380,7 +380,7 @@ func (s *Service) UpdateGoal(ctx context.Context, userID string, orgID string, g
 // DeleteGoal removes a goal of the user's, which they keep the right to with goals turned off
 func (s *Service) DeleteGoal(ctx context.Context, userID string, orgID string, goalID string) error {
 	result, err := s.DB.ExecContext(ctx, `DELETE FROM thunderdome.goal g WHERE g.id = $1 AND g.organization_id = $2
-		AND g.user_id = $3 AND EXISTS (SELECT 1 FROM thunderdome.organization_user m
+		AND g.user_id = $3 AND EXISTS (SELECT 1 FROM thunderdome.active_organization_user m
 			WHERE m.organization_id = g.organization_id AND m.user_id = g.user_id AND m.role <> 'VIEWER')`,
 		goalID, orgID, userID)
 	if err != nil {
