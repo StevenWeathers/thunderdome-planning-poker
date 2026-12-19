@@ -3159,6 +3159,13 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   up to 50. **Assigned**, **Reported** and **Watching**, which are the lists of **My work**, are views everyone has and
   can't be changed or deleted. The API is `GET /api/users/{userId}/item-query`, and `/item-query-views` for the
   saved ones, which also takes `scope` `department`.
+  - **Editing several:** tick items (or the box in the header for all that are listed) and choose **Edit selected** to
+    change status, type, priority, assignees, start and end dates and labels together. Types, statuses and priorities
+    are offered by name across the chosen projects and matched by name or key in each. Each project applies the change
+    by its own permissions and workflow, through `PUT /api/projects/{projectId}/item-bulk`. A project without the
+    name, one you can only read or an archived one is left unchanged and listed with the reason; where a project
+    rejects the change because of some of its items, the others are still changed. Sprint, release, parent, custom
+    fields, estimates, tech debt and archiving are changed in a single project's work item list.
 - The work item list has two layouts, **List** and **Table**. The list is in rank order, and dragging an item
   changes its place. The table shows one row per item and a choice of columns: key, title, type, status, priority,
   story points, original estimate, assignees, reporter, sprint, release, parent, labels, dates, created and updated. **Columns** picks
