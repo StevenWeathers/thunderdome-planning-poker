@@ -8207,6 +8207,30 @@ type RootTranslation = {
 	 */
 	workItemSkillsError: string
 	/**
+	 * S​k​i​l​l​ ​g​a​p​s
+	 */
+	skillGaps: string
+	/**
+	 * A​t​ ​l​e​a​s​t​ ​t​w​o​ ​p​e​o​p​l​e​ ​h​a​v​e​ ​e​v​e​r​y​ ​s​k​i​l​l​ ​t​h​e​ ​u​n​f​i​n​i​s​h​e​d​ ​w​o​r​k​ ​n​e​e​d​s​.
+	 */
+	skillGapsNone: string
+	/**
+	 * N​o​b​o​d​y​ ​h​a​s​ ​i​t
+	 */
+	skillGapNobody: string
+	/**
+	 * O​n​l​y​ ​l​e​a​r​n​e​r​s
+	 */
+	skillGapLearners: string
+	/**
+	 * O​n​e​ ​p​e​r​s​o​n​ ​h​a​s​ ​i​t
+	 */
+	skillGapOne: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​s​k​i​l​l​ ​g​a​p​s​.
+	 */
+	skillGapsError: string
+	/**
 	 * S​e​a​r​c​h​ ​k​e​y​,​ ​t​i​t​l​e​,​ ​r​e​f​e​r​e​n​c​e​ ​o​r​ ​t​e​x​t
 	 */
 	workItemSearch: string
@@ -34133,6 +34157,30 @@ export type TranslationFunctions = {
 	 * Couldn't load the skills.
 	 */
 	workItemSkillsError: () => LocalizedString
+	/**
+	 * Skill gaps
+	 */
+	skillGaps: () => LocalizedString
+	/**
+	 * At least two people have every skill the unfinished work needs.
+	 */
+	skillGapsNone: () => LocalizedString
+	/**
+	 * Nobody has it
+	 */
+	skillGapNobody: () => LocalizedString
+	/**
+	 * Only learners
+	 */
+	skillGapLearners: () => LocalizedString
+	/**
+	 * One person has it
+	 */
+	skillGapOne: () => LocalizedString
+	/**
+	 * Couldn't load the skill gaps.
+	 */
+	skillGapsError: () => LocalizedString
 	/**
 	 * Search key, title, reference or text
 	 */

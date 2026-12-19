@@ -8,6 +8,7 @@
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ReleaseForm from '../../components/release/ReleaseForm.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
+  import SkillGaps from '../../components/workitem/SkillGaps.svelte';
   import ReleaseState from '../../components/release/ReleaseState.svelte';
   import ShipRelease, { type Unfinished } from '../../components/release/ShipRelease.svelte';
   import AddReleaseItems from '../../components/release/AddReleaseItems.svelte';
@@ -244,6 +245,10 @@
         <p class="mb-4 whitespace-pre-wrap break-words">{release.description}</p>
       {/if}
       <div class="mb-6"><ProgressBar progress={release.progress} /></div>
+
+      {#if !release.releasedAt}
+        <SkillGaps {xfetch} {notifications} {projectId} path="{projectPrefix}/releases/{releaseId}" revision={items} />
+      {/if}
 
       {#if release.releasedAt && isAdmin}
         <p class="mb-4">

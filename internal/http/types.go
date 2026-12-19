@@ -1230,6 +1230,8 @@ type WorkItemDataSvc interface {
 	GetSprintDropPreview(ctx context.Context, projectID string, sprintID string) (*thunderdome.SprintDropPreview, error)
 	ListSprintReport(ctx context.Context, projectID string, sprintID string) ([]*thunderdome.SprintReportItem, error)
 	ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error
+	GetSprintSkillGaps(ctx context.Context, projectID string, sprintID string, viewerID string, globalAdmin bool) (*thunderdome.SkillGaps, error)
+	GetReleaseSkillGaps(ctx context.Context, projectID string, releaseID string, viewerID string, globalAdmin bool) (*thunderdome.SkillGaps, error)
 	GetSprintCapacity(ctx context.Context, projectID string, sprintID string) (*thunderdome.SprintCapacity, error)
 	GetWorkload(ctx context.Context, owner thunderdome.ProjectOwnerFilter, viewerID string, r *thunderdome.WorkloadRange) (*thunderdome.Workload, error)
 	SetSprintCapacity(ctx context.Context, projectID string, sprintID string, userID string, input thunderdome.SprintCapacityInput) error

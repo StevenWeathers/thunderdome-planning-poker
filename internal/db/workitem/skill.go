@@ -200,6 +200,20 @@ func copyItemSkills(ctx context.Context, tx *sql.Tx, projectID string, sourceID 
 	return nil
 }
 
+// assignableUserIDs are those whose skills count towards the project's work
+func assignableUserIDs(ctx context.Context, q querier, projectID string) ([]string, error) {
+	users, err := assignableUsers(ctx, q, projectID, nil)
+	if err != nil {
+		return nil, err
+	}
+	ids := make([]string, len(users))
+	for i, user := range users {
+		ids[i] = user.ID
+	}
+
+	return ids, nil
+}
+
 // GetItemSkillHolders gets what the people who can be, or are, assigned to an item share about the skills it needs.
 // Only members of the organization see profiles, so anyone else gets none.
 func (s *Service) GetItemSkillHolders(ctx context.Context, projectID string, itemID string, viewerID string,
@@ -222,13 +236,9 @@ func (s *Service) GetItemSkillHolders(ctx context.Context, projectID string, ite
 		return holders, err
 	}
 
-	users, err := assignableUsers(ctx, s.DB, projectID, nil)
+	userIDs, err := assignableUserIDs(ctx, s.DB, projectID)
 	if err != nil {
 		return nil, err
-	}
-	userIDs := make([]string, len(users))
-	for i, user := range users {
-		userIDs[i] = user.ID
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
