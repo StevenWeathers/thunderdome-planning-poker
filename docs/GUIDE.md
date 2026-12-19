@@ -1294,6 +1294,34 @@ Teams can be simple, or they can be within Organizations and Departments.
 
 - Name
 
+#### Organization webhooks
+
+An organization can tell another system, such as an HR tool or your own service, when its people change. Admins add a
+webhook on the organization's settings page, under **Outbound webhooks**: enter the address (http or https), tick the
+events and copy the signing secret, which is shown once.
+
+![Organization webhooks](img/organization-webhooks.png)
+
+| Event | Sent when | Also carries |
+|---|---|---|
+| `member.joined` | Someone becomes a member of the organization | |
+| `member.left` | A member leaves, is removed or deletes their account | |
+| `member.disabled`, `member.enabled` | A member is disabled or enabled in the organization. Disabling someone in one department or team only sends nothing | |
+| `member.roles_changed` | The roles a member holds, or which one is primary, change | `roles`, with `from` and `to` lists of `roleId` and `primary` |
+| `member.reporting_line_changed` | Who a member reports to, or is supported by, changes | `leads`, with `from` and `to` lists of `leadId`, `roleId` (left out once the role is removed), `kind` (`reporting` or `support`) and `primary` |
+
+The body is JSON with the `event`, when it was noticed (`createdAt`), the `organization` and the `member`, both by ID
+only. No names, contact details or review data are sent; look them up with the API. Someone who joins with roles or a
+lead already set also sends the events for those, with an empty `from`.
+
+The server looks for changes every ten seconds, however they were made, so a change that is undone before it looks sends
+nothing. Changes made while an organization has no webhook turned on are never sent.
+
+Signing, headers, retries, the delivery log, **Send test** and turning off a failing address work as for
+[outbound webhooks](#outbound-webhooks) of projects, with up to 10 per organization. They need the organization's
+subscription when subscriptions are on, and `feature.project_outbound_webhooks` on. The API is
+`/api/organizations/{orgId}/outbound-webhooks`.
+
 #### Organization SSO
 
 Organization admins can let members sign in through the organization's own identity provider (OpenID Connect) from

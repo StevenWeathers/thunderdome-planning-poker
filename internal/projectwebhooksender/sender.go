@@ -45,6 +45,8 @@ type Queue interface {
 // Sender sends the queued deliveries
 type Sender struct {
 	Queue Queue
+	// Collect queues what has to be found by looking rather than was queued as it happened, before each batch is taken
+	Collect func(ctx context.Context) error
 	// Client sends them, it should not follow redirects since a signed event is meant for the address that was typed
 	Client *http.Client
 	Logger *otelzap.Logger
@@ -91,6 +93,12 @@ func (s *Sender) RunOnce(ctx context.Context) {
 		s.lastPrune = time.Now()
 		if err := s.Queue.WebhookDeliveryPrune(ctx, s.Keep); err != nil {
 			s.Logger.Ctx(ctx).Error("project webhook sender prune error", zap.Error(err))
+		}
+	}
+
+	if s.Collect != nil {
+		if err := s.Collect(ctx); err != nil {
+			s.Logger.Ctx(ctx).Error("project webhook sender collect error", zap.Error(err))
 		}
 	}
 

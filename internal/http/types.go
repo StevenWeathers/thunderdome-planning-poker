@@ -289,6 +289,7 @@ type Service struct {
 	SubscriptionSvc            *subscription.Service
 	ProjectDataSvc             ProjectDataSvc
 	WikiDataSvc                WikiDataSvc
+	OrganizationWebhookDataSvc OrganizationWebhookDataSvc
 	HealthCheckDataSvc         HealthCheckDataSvc
 	NotificationDataSvc        NotificationDataSvc
 	InviteCodeDataSvc          InviteCodeDataSvc
@@ -1569,6 +1570,17 @@ type RoadmapDataSvc interface {
 	ListRoadmapViews(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) ([]*thunderdome.RoadmapSavedView, error)
 	CreateRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapSavedViewInput) (*thunderdome.RoadmapSavedView, error)
 	DeleteRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewID string) error
+}
+
+type OrganizationWebhookDataSvc interface {
+	ListOrganizationWebhooks(ctx context.Context, organizationID string) ([]*thunderdome.ProjectWebhook, error)
+	CreateOrganizationWebhook(ctx context.Context, organizationID string, userID string, url string, events []string) (*thunderdome.ProjectWebhook, error)
+	UpdateOrganizationWebhook(ctx context.Context, organizationID string, webhookID string, url string, events []string, active bool) (*thunderdome.ProjectWebhook, error)
+	DeleteOrganizationWebhook(ctx context.Context, organizationID string, webhookID string) error
+	RotateOrganizationWebhookSecret(ctx context.Context, organizationID string, webhookID string) (*thunderdome.ProjectWebhook, error)
+	PingOrganizationWebhook(ctx context.Context, organizationID string, webhookID string) error
+	ListOrganizationWebhookDeliveries(ctx context.Context, organizationID string, webhookID string, limit int, offset int) ([]*thunderdome.WebhookDelivery, int, error)
+	RedeliverOrganizationWebhook(ctx context.Context, organizationID string, webhookID string, deliveryID string) error
 }
 
 type WikiDataSvc interface {

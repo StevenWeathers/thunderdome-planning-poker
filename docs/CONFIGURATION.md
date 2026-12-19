@@ -770,7 +770,7 @@ needs.
 | `feature.mcp_oauth` | FEATURE_MCP_OAUTH | Let apps [sign in to MCP with OAuth](#oauth-sign-in-for-mcp) rather than an API key. Needs `feature.mcp` | false |
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items and added to wiki pages. For work items it needs `feature.project`. Needs a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.storyboard_attachments`      | FEATURE_STORYBOARD_ATTACHMENTS      | Allow files to be attached to storyboard stories. Needs a `filesystem` or `s3` [file storage](#file-storage), and a subscription of the user, the storyboard's owner or its team when subscriptions are on, see [Storyboard attachments](#storyboard-attachments) | false |
-| `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow projects to tell addresses of what happens in them, such as work items created or moved. Needs `feature.project`. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | true |
+| `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow outbound webhooks: projects, which need `feature.project`, wikis and organizations tell addresses of what happens in them. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | true |
 | `feature.wiki`                          | FEATURE_WIKI                          | Give organizations, departments, teams and projects a wiki. A project's also needs `feature.project` | true |
 | `feature.wiki_public_links`             | FEATURE_WIKI_PUBLIC_LINKS             | Let admins of a wiki give a page a link that anyone who has it reads without signing in. Needs `feature.wiki`. Turning it off stops every link | true |
 | `feature.wiki_embeds`                   | FEATURE_WIKI_EMBEDS                   | Let wiki pages embed videos, designs and boards of the services below, see [Wiki embeds](#wiki-embeds). Needs `feature.wiki`. Turning it off shows every embed as a link and stops the app allowing any other origin to be framed | true |
@@ -806,7 +806,7 @@ Pages can embed content of other services, see [Embeds](GUIDE.md#wiki). They are
 ### Outbound webhooks
 
 With `feature.project_outbound_webhooks` on, project admins can have a project tell addresses of what happens in it, see
-[Outbound webhooks](GUIDE.md#outbound-webhooks) in the guide. With `feature.wiki` on too, admins of a team, department or organization can have its wiki tell addresses of what happens in it. When subscriptions are enabled, a project needs a
+[Outbound webhooks](GUIDE.md#outbound-webhooks) in the guide. With `feature.wiki` on too, admins of a team, department or organization can have its wiki tell addresses of what happens in it. With `config.organizations_enabled` on, organization admins can have their organization tell addresses of changes to its people, see [Organization webhooks](GUIDE.md#organization-webhooks). When subscriptions are enabled, a project needs a
 subscription to add webhooks, send tests or send deliveries again. Without one, what was queued waits, and is sent when
 there is a subscription again or dropped after 30 days.
 
