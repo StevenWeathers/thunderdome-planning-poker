@@ -143,6 +143,7 @@ export type ItemHistoryBuiltInField =
   | 'assignees'
   | 'reporter'
   | 'labels'
+  | 'skills'
   | 'externalReferenceId'
   | 'externalReferenceLink';
 
@@ -209,8 +210,33 @@ export type ItemSearchResult = FoundItem & {
 
 export type WorkView = 'assigned' | 'reported' | 'watching';
 
+/** a catalog skill a work item needs */
+export type ItemSkill = {
+  id: string;
+  name: string;
+  category: string;
+  /** takes no new use, items that have it keep it */
+  retired: boolean;
+};
+
+export type ItemSkillCatalog = {
+  /** false without an organization, or with profiles off */
+  enabled: boolean;
+  skills: ItemSkill[];
+};
+
+/** what someone shares about one of the skills an item needs */
+export type ItemSkillHolder = {
+  userId: string;
+  skillId: string;
+  learning: boolean;
+  level: string;
+};
+
 export type WorkItem = {
   id: string;
+  /** only given for a single item */
+  skills?: ItemSkill[];
   projectId: string;
   parentId: string | null;
   parentKey: string;

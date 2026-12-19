@@ -11,8 +11,7 @@ import (
 )
 
 // memberSkillShown is whether the holder m of a skill shows their skills
-const memberSkillShown = `NOT EXISTS (SELECT 1 FROM thunderdome.organization_member_profile hp
-	WHERE hp.organization_id = m.organization_id AND hp.user_id = m.user_id AND NOT hp.show_skills)`
+const memberSkillShown = db.MemberSkillShown
 
 // memberSkills gets the skills on a member's profile, those waiting for approval only when asked for
 func (d *Service) memberSkills(ctx context.Context, organizationID string, userID string, withPending bool) ([]*thunderdome.MemberSkill, error) {

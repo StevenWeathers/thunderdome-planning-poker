@@ -55,6 +55,8 @@ type itemRequestBody struct {
 	TemplateID string `json:"templateId" validate:"omitempty,uuid"`
 	// CustomFields are the values of the project's custom fields for a new item, by field ID. Updating ignores them.
 	CustomFields map[string]any `json:"customFields" validate:"max=50"`
+	// SkillIDs are up to 10 skills of the organization's catalog that the item needs, left out to keep those it has
+	SkillIDs *[]string `json:"skillIds"`
 }
 
 // itemPatchRequestBody holds the fields of a work item to change, those left out stay as they are
@@ -81,6 +83,8 @@ type itemPatchRequestBody struct {
 	AssigneeIDs           *[]string `json:"assigneeIds"`
 	ReporterID            *string   `json:"reporterId"`
 	Labels                *[]string `json:"labels"`
+	// SkillIDs replaces the skills the item needs, up to 10 of the organization's catalog
+	SkillIDs *[]string `json:"skillIds"`
 	// ReleaseID and SprintID are empty to take the item out of its release or sprint
 	ReleaseID *string `json:"releaseId"`
 	SprintID  *string `json:"sprintId"`
@@ -121,6 +125,9 @@ func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome
 	if body.AssigneeIDs != nil {
 		errs = append(errs, validate.Var(*body.AssigneeIDs, "dive,uuid"))
 	}
+	if body.SkillIDs != nil {
+		errs = append(errs, validate.Var(*body.SkillIDs, "dive,uuid"))
+	}
 	if err := errors.Join(errs...); err != nil {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 		return patch, false
@@ -132,8 +139,8 @@ func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID, SprintID: body.SprintID,
-		OriginalEstimateHours: body.OriginalEstimateHours,
-		TechDebt:              body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
+		OriginalEstimateHours: body.OriginalEstimateHours, SkillIDs: body.SkillIDs,
+		TechDebt: body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
 	}
 	patch.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
@@ -211,6 +218,12 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		return input, false
 	}
 
+	if body.SkillIDs != nil {
+		if err := validate.Var(*body.SkillIDs, "dive,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return input, false
+		}
+	}
 	for _, id := range []*string{body.ReleaseID, body.SprintID} {
 		if id == nil {
 			continue
@@ -229,7 +242,7 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID,
 		SprintID: body.SprintID, TemplateID: body.TemplateID, OriginalEstimateHours: body.OriginalEstimateHours,
 		TechDebt: body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
-		CustomFields: body.CustomFields,
+		CustomFields: body.CustomFields, SkillIDs: body.SkillIDs,
 	}
 	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)

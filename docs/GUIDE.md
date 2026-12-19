@@ -3030,6 +3030,19 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   Two people editing the same field: the later save wins.
 - Each item has a key made from the project key and a number, such as `APP-12`. Numbers are never reused.
 - Epics contain stories, bugs, tasks, spikes and custom types, which in turn contain sub-tasks. A parent is optional.
+- **Skills needed.** In a project that belongs to an organization with profiles on, anyone who can edit an item can give
+  it up to 10 skills from the organization's [Skill Catalog](#skill-catalog) on the item's page or dialog. The assignee
+  list then shows, under each name, which of them the person has and at what level, or wants to learn. It never stops an
+  assignment. Only skills the person shares on their [profile](#skills-on-profiles) are shown, and only to members of the
+  organization; people from outside it can still be assigned. Skills waiting for approval and retired skills can't be
+  added, and those an item already has stay. Merging catalog skills carries over to items, and moving an item or
+  project to another organization drops them, along with their history. History does not show skills while profiles are
+  off. Through the API, send `skillIds` when creating or changing an item, list the choices with
+  `GET /api/projects/{projectId}/item-skills` and who has them with
+  `GET /api/projects/{projectId}/items/{itemId}/skill-holders`.
+
+  ![The assignee list showing who has the skills a work item needs](img/work-item-skills-assignees.png)
+
 - Drag items to reorder them. Reordering is off while the list is filtered.
 - **Who is dragging.** On the work item list, the board and the backlog, an item someone is dragging stays in place for
   everyone else, dimmed and marked with their name, and no one else can move it until they drop it. A move made meanwhile
@@ -3037,14 +3050,14 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   is kept in memory, never saved, and is let go of when the item is dropped, when the person leaves, or when they stop
   renewing it for 10 seconds. Viewers can't hold items.
 - **Clone** makes a copy of an item, named "Clone of" and its title, and opens it. The copy has the original's
-  description, type, priority, story points, labels, assignees and parent. You are its reporter, it takes the first
+  description, type, priority, story points, labels, assignees, skills still in use and parent. You are its reporter, it takes the first
   status offered and goes to the end of the order. Its checklist and acceptance criteria are copied with none checked or met. Sub-items, comments, attachments, links, sprint, release
   and dates are not copied. An archived item can be cloned, and its copy is active.
 - **Move to project** (project admins) moves an item and its sub-items to another project you work in. They get the next
   keys of that project, and their old keys and links still lead to them (a link to the old project redirects, and
   searching an old key finds the item). Comments, links, attachments, web links, logged work, history, images and
   watchers go along.
-  The item's own parent stays behind, sprint and release are cleared, and people who can't open the new project are no
+  The item's own parent stays behind, sprint and release are cleared, as are the skills of another organization, and people who can't open the new project are no
   longer assigned or watching. Types, statuses and priorities the new project lacks under the same key are matched
   by you in the dialog, or copied into the project's owner if you manage it. When subscriptions are enabled the source
   or the target project must be subscribed.

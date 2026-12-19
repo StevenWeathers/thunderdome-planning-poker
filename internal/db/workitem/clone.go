@@ -13,7 +13,7 @@ import (
 const cloneTitlePrefix = "Clone of "
 
 // CloneItem makes a new item from another's title, description, type, priority, story points, labels, assignees and
-// parent, as if the person cloning had created it: they report it, it takes the first status offered and goes to the
+// skills still in use and parent, as if the person cloning had created it: they report it, it takes the first status offered and goes to the
 // end of the project's order. Its checklist and acceptance criteria are copied, with none checked or met. Its sub-items, comments, files, links, history, sprint, release and dates aren't copied.
 // An archived item can be cloned. Without a title the clone is called "Clone of" and the original's title.
 func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string, userID string, title string,
@@ -52,11 +52,14 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 	if err != nil {
 		return nil, err
 	}
-	if source.ChecklistTotal == 0 && source.AcceptanceTotal == 0 {
+	if source.ChecklistTotal == 0 && source.AcceptanceTotal == 0 && len(source.Skills) == 0 {
 		return clone, nil
 	}
-	// the entries and criteria come along, none of them done or met
+	// the skills, entries and criteria come along, none of the last two done or met
 	if err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := copyItemSkills(ctx, tx, projectID, source.ID, clone.ID); err != nil {
+			return err
+		}
 		if source.ChecklistTotal > 0 {
 			if err := copyChecklist(ctx, tx, projectID, source.ID, clone.ID); err != nil {
 				return err
