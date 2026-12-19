@@ -110,4 +110,11 @@ type OrganizationMetrics struct {
 	UserCount            int    `json:"user_count"`
 	EstimationScaleCount int    `json:"estimation_scale_count"`
 	RetroTemplateCount   int    `json:"retro_template_count"`
+	// ProjectCount leaves out archived projects
+	ProjectCount int `json:"project_count"`
+	// the recent counts are of what was started, or checked in, in the last 30 days
+	RecentPokerCount       int `json:"recent_poker_count"`
+	RecentRetroCount       int `json:"recent_retro_count"`
+	RecentStoryboardCount  int `json:"recent_storyboard_count"`
+	RecentTeamCheckinCount int `json:"recent_team_checkin_count"`
 }

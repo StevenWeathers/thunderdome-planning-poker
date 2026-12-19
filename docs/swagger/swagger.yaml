@@ -9593,6 +9593,19 @@ definitions:
         type: string
       poker_count:
         type: integer
+      project_count:
+        description: ProjectCount leaves out archived projects
+        type: integer
+      recent_poker_count:
+        description: the recent counts are of what was started, or checked in, in
+          the last 30 days
+        type: integer
+      recent_retro_count:
+        type: integer
+      recent_storyboard_count:
+        type: integer
+      recent_team_checkin_count:
+        type: integer
       retro_count:
         type: integer
       retro_template_count:
@@ -12236,16 +12249,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
-    - project
     - organization
     - department
     - team
+    - project
     type: string
     x-enum-varnames:
-    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
+    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -45229,8 +45242,8 @@ paths:
       - workItem
   /organizations/{orgId}/metrics:
     get:
-      description: Get metrics for a specific organization such as user count, team
-        count, etc.
+      description: 'Get metrics for a specific organization: lifetime counts, and
+        the recent_ counts of the last 30 days'
       parameters:
       - description: Organization ID
         in: path
