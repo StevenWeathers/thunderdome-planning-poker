@@ -19,6 +19,7 @@ var historyFields = []string{
 	thunderdome.ItemHistoryTitle, thunderdome.ItemHistoryDescription, thunderdome.ItemHistoryParent,
 	thunderdome.ItemHistoryRelease, thunderdome.ItemHistorySprint,
 	thunderdome.ItemHistoryAssignees, thunderdome.ItemHistoryReporter, thunderdome.ItemHistoryLabels,
+	thunderdome.ItemHistorySkills,
 	thunderdome.ItemHistoryStoryPoints, thunderdome.ItemHistoryOriginalEstimate, thunderdome.ItemHistoryTechDebt,
 	thunderdome.ItemHistoryDebtImpact, thunderdome.ItemHistoryDebtEffort, thunderdome.ItemHistoryStartDate,
 	thunderdome.ItemHistoryEndDate,
@@ -60,6 +61,10 @@ var itemStateQuery = `SELECT jsonb_build_object(
 			ELSE jsonb_build_array(jsonb_build_object('id', i.reporter_id)) END,
 		'labels', (SELECT COALESCE(jsonb_agg(jsonb_build_object('name', label) ORDER BY lower(label)), '[]'::jsonb)
 			FROM unnest(i.labels) AS label),
+		'skills', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', os.id, 'name', os.name) ORDER BY lower(os.name), os.id),
+				'[]'::jsonb)
+			FROM thunderdome.project_item_skill k JOIN thunderdome.organization_skill os ON os.id = k.skill_id
+			WHERE k.item_id = i.id),
 		'storyPoints', ` + textValue("i.story_points") + `,
 		'originalEstimate', ` + textValue("NULLIF(trim_scale(i.original_estimate_hours), 0)::text") + `,
 		'techDebt', ` + textValue("CASE WHEN i.tech_debt THEN 'yes' END") + `,

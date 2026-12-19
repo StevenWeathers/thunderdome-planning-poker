@@ -127,6 +127,7 @@
     assignees: $LL.workItemAssignees(),
     reporter: $LL.workItemReporter(),
     labels: $LL.workItemLabels(),
+    skills: $LL.workItemSkills(),
     externalReferenceId: $LL.workItemReferenceId(),
     externalReferenceLink: $LL.workItemReferenceLink(),
   });
@@ -293,7 +294,7 @@
                   {$LL.workItemHistoryDescription()}
                 {:else}
                   <span class="font-semibold text-gray-600 dark:text-gray-400">{fieldName(entry.field)}:</span>
-                  {#if entry.field === 'assignees' || entry.field === 'labels'}
+                  {#if entry.field === 'assignees' || entry.field === 'labels' || entry.field === 'skills'}
                     {@const added = without(entry.to, entry.from)}
                     {@const removed = without(entry.from, entry.to)}
                     {#if added.length}

@@ -6,6 +6,7 @@
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemCustomFields from './ItemCustomFields.svelte';
   import ItemLabels from './ItemLabels.svelte';
+  import ItemSkills from './ItemSkills.svelte';
   import LabelInput from './LabelInput.svelte';
   import ParentSelect from './ParentSelect.svelte';
   import ReporterSelect from './ReporterSelect.svelte';
@@ -23,7 +24,15 @@
   import type { NotificationService } from '../../types/notifications';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookupKind, ItemLookups, ItemWorkflow, WorkItem } from '../../types/workitem';
+  import type {
+    ItemAssignee,
+    ItemLookupKind,
+    ItemLookups,
+    ItemSkillCatalog,
+    ItemSkillHolder,
+    ItemWorkflow,
+    WorkItem,
+  } from '../../types/workitem';
 
   interface Props {
     item: WorkItem;
@@ -62,6 +71,34 @@
   }: Props = $props();
 
   let labelSuggestions = $state<string[]>([]);
+  let skillCatalog = $state<ItemSkillCatalog | null>(null);
+  let holders = $state<ItemSkillHolder[]>([]);
+  const skills = $derived(item.skills ?? []);
+  // who has the skills is read again only when what is needed changes
+  const neededSkills = $derived(skills.length ? `${item.id}:${skills.map(skill => skill.id).join()}` : '');
+
+  $effect(() => {
+    const needed = neededSkills;
+    holders = [];
+    if (!needed || untrack(() => readOnly)) {
+      return;
+    }
+    let current = true;
+    untrack(() =>
+      xfetch(`${projectPrefix}/items/${item.id}/skill-holders`)
+        .then(res => res.json())
+        .then(result => {
+          if (current) {
+            holders = result.data ?? [];
+          }
+        })
+        .catch(() => {
+          // assigning works without them
+        }),
+    );
+
+    return () => (current = false);
+  });
   // a refused value must not stay in its box looking saved
   let attempt = $state(0);
 
@@ -151,6 +188,12 @@
       .catch(() => {
         // typing a label works without suggestions
       });
+    xfetch(`${projectPrefix}/item-skills`)
+      .then(res => res.json())
+      .then(result => (skillCatalog = result.data))
+      .catch(() => {
+        notifications.danger($LL.workItemSkillsError());
+      });
   });
 
   // the shared text inputs, made as quiet as the other controls here
@@ -201,6 +244,8 @@
               id="fieldAssignees"
               assignees={item.assignees}
               {users}
+              {skills}
+              {holders}
               onChange={assigneeIds => save({ assigneeIds })}
             />
           {/if}
@@ -211,6 +256,23 @@
           {/if}
         </dd>
       </div>
+
+      {#if skills.length || (!readOnly && skillCatalog?.enabled)}
+        <div class={rowClass}>
+          <dt class={termClass}>
+            {#if readOnly}{$LL.workItemSkills()}{:else}<label for="fieldSkills">{$LL.workItemSkills()}</label>{/if}
+          </dt>
+          <dd>
+            <ItemSkills
+              id="fieldSkills"
+              {skills}
+              choices={skillCatalog?.skills ?? []}
+              {readOnly}
+              onChange={skillIds => save({ skillIds })}
+            />
+          </dd>
+        </div>
+      {/if}
 
       <div class={rowClass}>
         <dt class={termClass}><label for="fieldPriority">{$LL.workItemPriority()}</label></dt>

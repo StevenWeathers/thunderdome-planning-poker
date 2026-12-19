@@ -243,7 +243,7 @@ func (c *imageCopier) rewrite(ctx context.Context, text string) (string, error) 
 // MoveItemToProject moves an item and its sub-items to another project. They take the next keys of the target, which
 // they are ranked last in, and keep their old keys as ways to find them. Their comments, links, attachments, history
 // and watchers go with them. A type, status or priority the target doesn't offer under the same key is replaced as the
-// mapping says, which may make a copy of it there when allowCreate. Sprint and release are cleared, and people who
+// mapping says, which may make a copy of it there when allowCreate. Sprint and release are cleared, as are the skills of another organization, and people who
 // can't open the target are no longer assigned or watching. The item's own parent stays behind.
 func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemID string, userID string,
 	targetProjectID string, mapping thunderdome.ItemMoveMapping, allowCreate bool,
@@ -432,6 +432,11 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			); err != nil {
 				return fmt.Errorf("move %s error: %w", table, err)
 			}
+		}
+
+		// skills belong to an organization, so those of another are left behind
+		if err := dropForeignSkills(ctx, tx, c.organizationID, ids); err != nil {
+			return err
 		}
 
 		// those who can't open the target neither work on the items nor follow them

@@ -530,6 +530,9 @@ func (s *Service) GetItem(ctx context.Context, projectID string, itemID string) 
 	if err := s.addAssignees(ctx, []*thunderdome.Item{item}); err != nil {
 		return nil, err
 	}
+	if err := s.addItemSkills(ctx, item); err != nil {
+		return nil, err
+	}
 
 	return item, nil
 }
@@ -982,6 +985,11 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
 		return "", err
 	}
+	if input.SkillIDs != nil {
+		if err := setItemSkills(ctx, tx, projectID, itemID, *input.SkillIDs); err != nil {
+			return "", err
+		}
+	}
 
 	// part of creating the item, so not a change for its history
 	customFields, err := s.normalizeCustomFields(ctx, tx, projectID, input.TypeID, input.CustomFields)
@@ -1213,6 +1221,11 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 
 	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
 		return err
+	}
+	if input.SkillIDs != nil {
+		if err := setItemSkills(ctx, tx, projectID, itemID, *input.SkillIDs); err != nil {
+			return err
+		}
 	}
 	if err := refreshApprovalAfterSave(ctx, tx, projectID, itemID, content); err != nil {
 		return err

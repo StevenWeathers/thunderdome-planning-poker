@@ -1,18 +1,23 @@
 <script lang="ts">
   import ItemAssignees from './ItemAssignees.svelte';
+  import { heldSkills } from './itemSkills';
   import LL from '../../i18n/i18n-svelte';
-  import type { ItemAssignee } from '../../types/workitem';
+  import type { ItemAssignee, ItemSkill, ItemSkillHolder } from '../../types/workitem';
 
   interface Props {
     assignees: ItemAssignee[];
     /** who can be assigned */
     users: ItemAssignee[];
     id: string;
+    /** the skills the item needs */
+    skills?: ItemSkill[];
+    /** who has them, which only informs the choice */
+    holders?: ItemSkillHolder[];
     /** after the list is closed with a different choice */
     onChange: (userIds: string[]) => void;
   }
 
-  let { assignees, users, id, onChange }: Props = $props();
+  let { assignees, users, id, skills = [], holders = [], onChange }: Props = $props();
 
   let open = $state(false);
   let chosen = $state<string[]>([]);
@@ -74,16 +79,31 @@
   {#if open}
     <!-- keeps the focus inside while a name's row is clicked, which would otherwise close the list -->
     <div
-      class="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-gray-300 bg-white p-2 shadow-lg dark:border-gray-600 dark:bg-gray-800"
+      class="absolute z-20 mt-1 {skills.length ? 'max-h-80' : 'max-h-60'} w-full overflow-y-auto rounded-lg border border-gray-300 bg-white p-2 shadow-lg dark:border-gray-600 dark:bg-gray-800"
       role="group"
       aria-label={$LL.workItemAssignees()}
       tabindex="-1"
     >
       {#each choices as person (person.id)}
+        {@const held = heldSkills(person.id, skills, holders, $LL)}
         <label class="flex cursor-pointer items-center gap-2 rounded px-2 py-1">
-          <input type="checkbox" value={person.id} bind:group={chosen} />
+          <input
+            type="checkbox"
+            value={person.id}
+            bind:group={chosen}
+            aria-describedby={held.length ? `${id}-skills-${person.id}` : undefined}
+          />
           {person.name}
         </label>
+        {#if held.length}
+          <!-- outside the label, so that the checkbox is still named for the person alone -->
+          <p id="{id}-skills-{person.id}" class="mb-1 ps-7 pe-2 text-sm text-gray-600 dark:text-gray-400">
+            {#each held as skill, index (skill.id)}
+              <!-- each part has its own direction, so that a left to right name doesn't reorder the level -->
+              {index ? ' · ' : ''}<bdi>{skill.name}</bdi>{#if skill.level}: <bdi>{skill.level}</bdi>{/if}
+            {/each}
+          </p>
+        {/if}
       {/each}
     </div>
   {/if}
