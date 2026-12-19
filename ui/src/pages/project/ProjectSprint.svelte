@@ -3,6 +3,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
+  import SkillGaps from '../../components/workitem/SkillGaps.svelte';
   import SprintReport from '../../components/sprint/SprintReport.svelte';
   import SprintCapacity from '../../components/sprint/SprintCapacity.svelte';
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
@@ -149,6 +150,10 @@
       <div class="mb-6"><ProgressBar progress={sprint.progress} /></div>
 
       <SprintCapacity {xfetch} {notifications} {projectPrefix} {sprint} canManage={meta.canManage} />
+
+      {#if sprint.state !== 'completed'}
+        <SkillGaps {xfetch} {notifications} {projectId} path="{projectPrefix}/sprints/{sprintId}" revision={items} />
+      {/if}
 
       {#if sprint.state !== 'planned'}
         <section

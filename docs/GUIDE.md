@@ -3182,6 +3182,16 @@ complete sprints. Deleting one is limited to project admins.
   completed.
 - Points are counted once: an item's own are skipped when items under it in the same sprint have points. Values that
   aren't numbers don't count.
+- **Skill gaps.** The page of a sprint that isn't completed lists what its unfinished items
+  [need](#work-items) that is thinly held: a skill nobody has, one only people learning it have, or one a single person
+  has, with the items that need it. A team's sprint counts that team; a sprint of the whole project counts every member
+  of the organization who can be assigned. A holder at any level counts, and only skills people share. People outside
+  the organization and disabled members don't count. Only members of the organization see the list, and it is hidden in
+  projects without an organization or with profiles off. It doesn't consider availability or capacity. Through the API,
+  use `GET /api/projects/{projectId}/sprints/{sprintId}/skill-gaps`.
+
+  ![The skills a sprint's unfinished items need that are thinly held](img/sprint-skill-gaps.png)
+
 - **Complete sprint** asks whether unfinished items go to a planned sprint, back to the backlog, or are dropped. Done
   items stay.
 - **Drop** closes unfinished work you've decided not to do. Pick the status it gets, from those that close work
@@ -3772,6 +3782,9 @@ and delete releases. Everyone who can open the project can put items in upcoming
 - Progress counts the items by status. Where story points are numbers it adds them up, and says how many items have
   none. Archived items aren't counted, nor are items closed
   [without being delivered](#closed-without-being-delivered).
+- **Skill gaps.** The page of an upcoming release lists the skills its unfinished items need that are thinly held,
+  as a [sprint's page does](#sprints-and-the-backlog), counting every member of the organization who can be assigned.
+  Through the API, use `GET /api/projects/{projectId}/releases/{releaseId}/skill-gaps`.
 - **Release** marks it released. Choose whether unfinished items move to another upcoming release, leave it, or stay.
 - A released release takes no new items until an admin chooses **Reopen**. Only project admins can take items out of it,
   including by moving them to another release.

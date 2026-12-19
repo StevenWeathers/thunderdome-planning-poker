@@ -64,3 +64,71 @@ func (s *Service) handleGetItemSkillHolders() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, holders, nil)
 	}
 }
+
+// handleGetProjectSprintSkillGaps gets the skills a sprint's unfinished work needs that are thinly held
+//
+//	@Summary		Get Project Sprint Skill Gaps
+//	@Description	get the skills needed by the sprint's unfinished items that nobody, only learners or one person has,
+//	@Description	counted in the sprint's team, or among everyone assignable for a sprint of the whole project. Not enabled for projects
+//	@Description	without an organization, with profiles off, or for those outside the organization
+//	@Tags			sprint
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			sprintId	path		string	true	"the sprint ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.SkillGaps}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sprints/{sprintId}/skill-gaps [get]
+func (s *Service) handleGetProjectSprintSkillGaps() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "sprintId")
+		if !ok {
+			return
+		}
+
+		gaps, err := s.WorkItemDataSvc.GetSprintSkillGaps(r.Context(), ids[0], ids[1], requestActorID(r),
+			requestIsGlobalAdmin(r))
+		if err != nil {
+			s.workItemFailure(w, r, "get sprint skill gaps", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, gaps, nil)
+	}
+}
+
+// handleGetProjectReleaseSkillGaps gets the skills a release's unfinished work needs that are thinly held
+//
+//	@Summary		Get Project Release Skill Gaps
+//	@Description	get the skills needed by the release's unfinished items that nobody, only learners or one person has,
+//	@Description	counted among everyone the items can be assigned to. Not enabled for projects
+//	@Description	without an organization, with profiles off, or for those outside the organization
+//	@Tags			release
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			releaseId	path		string	true	"the release ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.SkillGaps}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/releases/{releaseId}/skill-gaps [get]
+func (s *Service) handleGetProjectReleaseSkillGaps() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "releaseId")
+		if !ok {
+			return
+		}
+
+		gaps, err := s.WorkItemDataSvc.GetReleaseSkillGaps(r.Context(), ids[0], ids[1], requestActorID(r),
+			requestIsGlobalAdmin(r))
+		if err != nil {
+			s.workItemFailure(w, r, "get release skill gaps", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, gaps, nil)
+	}
+}

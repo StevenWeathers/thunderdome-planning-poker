@@ -37,6 +37,20 @@ func (s *itemSkillStub) GetItemSkillHolders(_ context.Context, _ string, _ strin
 	return []*thunderdome.ItemSkillHolder{{Level: "expert"}}, s.err
 }
 
+func (s *itemSkillStub) GetSprintSkillGaps(_ context.Context, _ string, sprintID string, viewerID string,
+	_ bool,
+) (*thunderdome.SkillGaps, error) {
+	s.projectID, s.viewer = sprintID, viewerID
+	return &thunderdome.SkillGaps{Enabled: true}, s.err
+}
+
+func (s *itemSkillStub) GetReleaseSkillGaps(_ context.Context, _ string, releaseID string, viewerID string,
+	_ bool,
+) (*thunderdome.SkillGaps, error) {
+	s.projectID, s.viewer = releaseID, viewerID
+	return &thunderdome.SkillGaps{Enabled: true}, s.err
+}
+
 func (s *itemSkillStub) PatchItem(_ context.Context, _ string, _ string, patch thunderdome.ItemPatch,
 ) (*thunderdome.Item, error) {
 	s.patch = patch
@@ -53,6 +67,8 @@ func TestItemSkillHandlers(t *testing.T) {
 		req := sessionRequest(method, body, thunderdome.RegisteredUserType)
 		req.SetPathValue("projectId", sessionTestProject)
 		req.SetPathValue("itemId", sessionTestActionID)
+		req.SetPathValue("sprintId", sessionTestActionID)
+		req.SetPathValue("releaseId", sessionTestActionID)
 		rec := httptest.NewRecorder()
 		handler(s)(rec, req)
 		return rec
@@ -64,6 +80,22 @@ func TestItemSkillHandlers(t *testing.T) {
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Equal(t, sessionTestProject, stub.projectID)
 		assert.Contains(t, rec.Body.String(), `"enabled":true`)
+	})
+
+	t.Run("skill gaps of a sprint and a release", func(t *testing.T) {
+		for _, handler := range []func(*Service) http.HandlerFunc{
+			(*Service).handleGetProjectSprintSkillGaps, (*Service).handleGetProjectReleaseSkillGaps,
+		} {
+			stub := &itemSkillStub{}
+			rec := call(stub, handler, http.MethodGet, "")
+			assert.Equal(t, http.StatusOK, rec.Code)
+			assert.Equal(t, sessionTestActionID, stub.projectID)
+			assert.Equal(t, sessionTestUser, stub.viewer)
+		}
+
+		missing := call(&itemSkillStub{err: thunderdome.ErrSprintNotFound},
+			(*Service).handleGetProjectSprintSkillGaps, http.MethodGet, "")
+		assert.Equal(t, http.StatusNotFound, missing.Code)
 	})
 
 	t.Run("holders are read as the person asking may see them", func(t *testing.T) {

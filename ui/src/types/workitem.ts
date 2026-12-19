@@ -717,3 +717,16 @@ export type QueryView = {
   system: boolean;
   canEdit: boolean;
 };
+
+/** a skill needed by unfinished work that nobody, only learners or one person has */
+export type SkillGap = ItemSkill & {
+  coverage: 'none' | 'learners' | 'one';
+  items: { id: string; itemKey: string; title: string }[];
+};
+
+export type SkillGaps = {
+  enabled: boolean;
+  /** how many different skills the unfinished items need */
+  needed: number;
+  gaps: SkillGap[];
+};

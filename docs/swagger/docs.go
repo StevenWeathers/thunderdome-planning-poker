@@ -92087,6 +92087,77 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/releases/{releaseId}/skill-gaps": {
+            "get": {
+                "description": "get the skills needed by the release's unfinished items that nobody, only learners or one person has,\ncounted among everyone the items can be assigned to. Not enabled for projects\nwithout an organization, with profiles off, or for those outside the organization",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "release"
+                ],
+                "summary": "Get Project Release Skill Gaps",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release ID",
+                        "name": "releaseId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SkillGaps"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/reporter-candidates": {
             "get": {
                 "description": "search by name who can be named reporter: people with access to the project, and for members of its\norganization everyone in the organization (the team, for a project without one)",
@@ -95879,6 +95950,77 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprints/{sprintId}/skill-gaps": {
+            "get": {
+                "description": "get the skills needed by the sprint's unfinished items that nobody, only learners or one person has,\ncounted in the sprint's team, or among everyone assignable for a sprint of the whole project. Not enabled for projects\nwithout an organization, with profiles off, or for those outside the organization",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Get Project Sprint Skill Gaps",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SkillGaps"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -154041,16 +154183,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
+                "project",
                 "organization",
                 "department",
-                "team",
-                "project"
+                "team"
             ],
             "x-enum-varnames": [
+                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam",
-                "ReviewScopeProject"
+                "ScopeFeatureTeam"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {
@@ -154368,6 +154510,67 @@ const docTemplate = `{
                 },
                 "pictureUrl": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.SkillGap": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "coverage": {
+                    "description": "Coverage is none, learners or one",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "items": {
+                    "description": "Items are the unfinished ones that need the skill",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SkillGapItem"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "retired": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.SkillGapItem": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SkillGaps": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "description": "Enabled is false for projects without an organization or whose organization has profiles off, and for those\noutside the organization",
+                    "type": "boolean"
+                },
+                "gaps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SkillGap"
+                    }
+                },
+                "needed": {
+                    "description": "Needed is how many different skills the unfinished items need",
+                    "type": "integer"
                 }
             }
         },

@@ -12144,16 +12144,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
+    - project
     - organization
     - department
     - team
-    - project
     type: string
     x-enum-varnames:
+    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
-    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -12385,6 +12385,49 @@ definitions:
         type: string
       pictureUrl:
         type: string
+    type: object
+  thunderdome.SkillGap:
+    properties:
+      category:
+        type: string
+      coverage:
+        description: Coverage is none, learners or one
+        type: string
+      id:
+        type: string
+      items:
+        description: Items are the unfinished ones that need the skill
+        items:
+          $ref: '#/definitions/thunderdome.SkillGapItem'
+        type: array
+      name:
+        type: string
+      retired:
+        type: boolean
+    type: object
+  thunderdome.SkillGapItem:
+    properties:
+      id:
+        type: string
+      itemKey:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.SkillGaps:
+    properties:
+      enabled:
+        description: |-
+          Enabled is false for projects without an organization or whose organization has profiles off, and for those
+          outside the organization
+        type: boolean
+      gaps:
+        items:
+          $ref: '#/definitions/thunderdome.SkillGap'
+        type: array
+      needed:
+        description: Needed is how many different skills the unfinished items need
+        type: integer
     type: object
   thunderdome.SkillMatrix:
     properties:
@@ -74758,6 +74801,52 @@ paths:
       summary: Reopen Project Release
       tags:
       - release
+  /projects/{projectId}/releases/{releaseId}/skill-gaps:
+    get:
+      description: |-
+        get the skills needed by the release's unfinished items that nobody, only learners or one person has,
+        counted among everyone the items can be assigned to. Not enabled for projects
+        without an organization, with profiles off, or for those outside the organization
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SkillGaps'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Release Skill Gaps
+      tags:
+      - release
   /projects/{projectId}/reporter-candidates:
     get:
       description: |-
@@ -77173,6 +77262,52 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project Sprint Report
+      tags:
+      - sprint
+  /projects/{projectId}/sprints/{sprintId}/skill-gaps:
+    get:
+      description: |-
+        get the skills needed by the sprint's unfinished items that nobody, only learners or one person has,
+        counted in the sprint's team, or among everyone assignable for a sprint of the whole project. Not enabled for projects
+        without an organization, with profiles off, or for those outside the organization
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SkillGaps'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Sprint Skill Gaps
       tags:
       - sprint
   /projects/{projectId}/sprints/{sprintId}/start:
