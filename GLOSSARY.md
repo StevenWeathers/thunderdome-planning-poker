@@ -21,7 +21,8 @@ _Avoid_: Warrior
 
 **Disabled member**:
 A member of an organization, department or team who keeps their membership and data, but gets no access from it.
-Not the same as a disabled **User** account.
+Disabling at an organization covers its departments, teams and projects, and at a department its teams and
+projects. Not the same as a disabled **User** account.
 _Avoid_: Suspended, deactivated
 
 **Active member**:

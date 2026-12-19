@@ -108,7 +108,7 @@ func (d *Service) GetStoryboardMentionable(ctx context.Context, storyboardID str
 					EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = s.team_id AND tu.user_id = u.id)
 					OR EXISTS (
 						SELECT 1 FROM thunderdome.project_storyboard ps
-						JOIN thunderdome.project_user pu ON pu.project_id = ps.project_id
+						JOIN thunderdome.active_project_user pu ON pu.project_id = ps.project_id
 						WHERE ps.storyboard_id = s.id AND pu.user_id = u.id))))
 		ORDER BY u.name, u.id LIMIT 500;`,
 		storyboardID,

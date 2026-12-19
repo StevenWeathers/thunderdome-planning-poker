@@ -15,7 +15,7 @@ func ReviewsHidden(organization string, department string, team string) string {
 // reviews: its own users, its team, and the teams taking part in it. Viewers only look on.
 func ReviewProjectMember(project string, user string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.project pm WHERE pm.id = ` + project + ` AND (
-		EXISTS (SELECT 1 FROM thunderdome.project_user pu
+		EXISTS (SELECT 1 FROM thunderdome.active_project_user pu
 			WHERE pu.project_id = pm.id AND pu.user_id = ` + user + ` AND pu.role <> 'VIEWER')
 		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user pt
 			WHERE pt.team_id = pm.team_id AND pt.user_id = ` + user + ` AND pt.role <> 'VIEWER')
@@ -31,7 +31,7 @@ func ReviewMember(c string, user string) string {
 	return `(EXISTS (SELECT 1 FROM thunderdome.active_organization_user wm
 			WHERE wm.organization_id = ` + c + `.organization_id AND wm.user_id = ` + user + ` AND wm.role <> 'VIEWER')
 		OR (` + c + `.organization_id IS NULL AND (
-			EXISTS (SELECT 1 FROM thunderdome.project_user ou
+			EXISTS (SELECT 1 FROM thunderdome.active_project_user ou
 				WHERE ou.project_id = ` + c + `.project_id AND ou.user_id = ` + user + ` AND ou.role <> 'VIEWER')
 			OR EXISTS (SELECT 1 FROM thunderdome.project op
 				JOIN thunderdome.active_team_user ot ON ot.team_id = op.team_id
@@ -39,12 +39,24 @@ func ReviewMember(c string, user string) string {
 }
 
 // ReviewWriterCurrent is true while the user, named by an SQL expression, may take part in the review cycle c: still
-// belonging there, with reviews on where it runs and in the departments they belong to
+// belonging there and not disabled in the department or team it is of, or that owns its project, with reviews on
+// where it runs and in the departments they belong to
 func ReviewWriterCurrent(c string, user string) string {
 	department := `COALESCE(` + c + `.department_id,
-		(SELECT department_id FROM thunderdome.team WHERE id = ` + c + `.team_id))`
+		(SELECT department_id FROM thunderdome.team WHERE id = ` + c + `.team_id),
+		(SELECT COALESCE(p.department_id, t.department_id) FROM thunderdome.project p
+			LEFT JOIN thunderdome.team t ON t.id = p.team_id WHERE p.id = ` + c + `.project_id))`
+	team := `COALESCE(` + c + `.team_id, (SELECT team_id FROM thunderdome.project WHERE id = ` + c + `.project_id))`
 
 	return `(` + ReviewMember(c, user) + `
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.department_user x
+			WHERE x.department_id = ` + department + ` AND x.user_id = ` + user + `
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.active_department_user a
+					WHERE a.department_id = x.department_id AND a.user_id = x.user_id))
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.team_user x
+			WHERE x.team_id = ` + team + ` AND x.user_id = ` + user + `
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.active_team_user a
+					WHERE a.team_id = x.team_id AND a.user_id = x.user_id))
 		AND NOT ` + ReviewsHidden(c+".organization_id", department, c+".team_id") + `
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.department_user wd
 			JOIN thunderdome.organization_department wo ON wo.id = wd.department_id

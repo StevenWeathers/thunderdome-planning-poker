@@ -152,7 +152,7 @@ func visibleTo(param string) string {
 	viewer := "NULLIF(" + param + "::text, '')::uuid"
 
 	return `(` + param + `::text = ''
-		OR EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = project.id AND pu.user_id = ` + viewer + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.active_project_user pu WHERE pu.project_id = project.id AND pu.user_id = ` + viewer + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = project.team_id AND tu.user_id = ` + viewer + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.project_team pt
 			JOIN thunderdome.team at ON at.id = pt.team_id

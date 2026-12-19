@@ -78,7 +78,7 @@ func (d *Service) canBeAssigned(ctx context.Context, storyboardID string, userID
 	if err := d.DB.QueryRowContext(ctx,
 		`SELECT EXISTS (SELECT 1 FROM thunderdome.storyboard_user WHERE storyboard_id = $1 AND user_id = $2)
 		OR EXISTS (
-			SELECT 1 FROM thunderdome.project_user pu
+			SELECT 1 FROM thunderdome.active_project_user pu
 			WHERE pu.user_id = $2 AND pu.project_id = (
 				SELECT min(project_id::text)::uuid FROM thunderdome.project_storyboard WHERE storyboard_id = $1
 				HAVING count(*) = 1
@@ -142,7 +142,7 @@ func (d *Service) GetStoryboardProjectUsers(ctx context.Context, storyboardID st
 	users := make([]*thunderdome.StoryboardUser, 0)
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT u.id, u.name, COALESCE(u.avatar, ''), COALESCE(u.email, ''), COALESCE(u.picture, '')
-		FROM thunderdome.project_user pu
+		FROM thunderdome.active_project_user pu
 		JOIN thunderdome.users u ON u.id = pu.user_id
 		WHERE pu.project_id = (
 			SELECT min(project_id::text)::uuid FROM thunderdome.project_storyboard WHERE storyboard_id = $1

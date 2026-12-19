@@ -1492,7 +1492,7 @@ var assignableFrom = `
 		LEFT JOIN thunderdome.organization_department od
 			ON od.id = COALESCE(project.department_id, owner.department_id)
 		JOIN thunderdome.users u ON u.id IN (
-			SELECT pu.user_id FROM thunderdome.project_user pu WHERE pu.project_id = project.id
+			SELECT pu.user_id FROM thunderdome.active_project_user pu WHERE pu.project_id = project.id
 			UNION SELECT tu.user_id FROM thunderdome.active_team_user tu WHERE tu.team_id = project.team_id
 			UNION SELECT tu.user_id FROM thunderdome.project_team pt
 				JOIN thunderdome.active_team_user tu ON tu.team_id = pt.team_id WHERE pt.project_id = project.id

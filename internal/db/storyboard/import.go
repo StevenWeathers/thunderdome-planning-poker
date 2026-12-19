@@ -201,7 +201,7 @@ func (d *Service) loadImportState(ctx context.Context, tx *sql.Tx, storyboardID 
 	rows, err = tx.QueryContext(ctx,
 		`SELECT u.id, u.name FROM thunderdome.users u WHERE EXISTS (
 			SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = $1 AND su.user_id = u.id)
-		OR u.id IN (SELECT pu.user_id FROM thunderdome.project_user pu WHERE pu.project_id = (
+		OR u.id IN (SELECT pu.user_id FROM thunderdome.active_project_user pu WHERE pu.project_id = (
 			SELECT min(project_id::text)::uuid FROM thunderdome.project_storyboard WHERE storyboard_id = $1
 			HAVING count(*) = 1))`, storyboardID)
 	if err != nil {

@@ -118,7 +118,7 @@ func (s *Service) ProjectUpdateAudience(ctx context.Context, projectID string, a
 			WHERE p.id = $1
 		)
 		SELECT w.user_id::text FROM thunderdome.project_watcher w WHERE w.project_id = $1
-		UNION SELECT pu.user_id::text FROM thunderdome.project_user pu
+		UNION SELECT pu.user_id::text FROM thunderdome.active_project_user pu
 			WHERE $2::boolean AND pu.project_id = $1 AND pu.role = 'ADMIN'
 		UNION SELECT tu.user_id::text FROM owner JOIN thunderdome.active_team_user tu ON tu.team_id = owner.team_id
 			WHERE $2::boolean AND tu.role = 'ADMIN'

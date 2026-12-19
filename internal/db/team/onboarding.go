@@ -308,7 +308,9 @@ func (d *Service) OnboardingList(ctx context.Context, teamID string, userID stri
 // OnboardingListForUser gets the checklists in progress of a person across teams, as the member or as the buddy
 func (d *Service) OnboardingListForUser(ctx context.Context, userID string) ([]*thunderdome.Onboarding, error) {
 	return d.queryOnboardings(ctx, true,
-		`WHERE o.completed_at IS NULL AND (o.user_id = $1 OR o.buddy_id = $1) ORDER BY o.started_at, o.id`, userID)
+		`WHERE o.completed_at IS NULL AND (o.user_id = $1 OR o.buddy_id = $1)
+			AND EXISTS (SELECT 1 FROM thunderdome.active_team_user m WHERE m.team_id = o.team_id AND m.user_id = $1)
+		ORDER BY o.started_at, o.id`, userID)
 }
 
 // OnboardingGet gets a checklist of a team with its steps

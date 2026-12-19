@@ -14,6 +14,9 @@ import (
 
 var membershipTables = []string{"organization_user", "department_user", "team_user"}
 
+// those with an active_ view
+var viewedTables = append([]string{"project_user"}, membershipTables...)
+
 func TestDisabledMembershipGrantsNothing(t *testing.T) {
 	d := testDB(t)
 	ctx := context.Background()
@@ -66,7 +69,7 @@ func TestDisabledMembershipGrantsNothing(t *testing.T) {
 		defer setDisabled(t, "organization_user", false)
 
 		orgRole, departmentRole, teamRole := roles(t)
-		assert.Equal(t, []string{"", "ADMIN", "ADMIN"}, []string{orgRole, departmentRole, teamRole})
+		assert.Equal(t, []string{"", "", ""}, []string{orgRole, departmentRole, teamRole}, "covers what is below")
 		_, err := orgs.OrganizationUserRole(ctx, userID, orgID)
 		assert.Error(t, err)
 		assert.Empty(t, orgs.OrganizationListByUser(ctx, userID, 10, 0))
@@ -121,6 +124,10 @@ func TestDisabledMembershipGrantsNothing(t *testing.T) {
 		assert.False(t, teamAdmin(t))
 
 		setDisabled(t, "team_user", false)
+		assert.False(t, teamAdmin(t), "still disabled above")
+		for _, table := range []string{"organization_user", "department_user"} {
+			setDisabled(t, table, false)
+		}
 		assert.True(t, teamAdmin(t), "enabling restores what the membership gave")
 	})
 }
@@ -129,7 +136,7 @@ func TestActiveMembershipViews(t *testing.T) {
 	d := testDB(t)
 
 	// a column added to a membership table is added to its view too
-	for _, table := range membershipTables {
+	for _, table := range viewedTables {
 		var missing string
 		require.NoError(t, d.DB.QueryRow(`SELECT COALESCE(string_agg(t.column_name, ', '), '')
 			FROM information_schema.columns t
@@ -148,6 +155,7 @@ func TestDatabaseReadsMembershipThroughActiveViews(t *testing.T) {
 		"active_organization_user": "the shared definition",
 		"active_department_user":   "the shared definition",
 		"active_team_user":         "the shared definition",
+		"active_project_user":      "the shared definition",
 		"organization_create":      "adds the first member",
 		"team_create":              "adds the first member",
 		"organization_user_remove": "removes memberships, disabled ones included",
@@ -162,7 +170,7 @@ func TestDatabaseReadsMembershipThroughActiveViews(t *testing.T) {
 			UNION ALL SELECT viewname::text, definition FROM pg_views WHERE schemaname IN ('thunderdome', 'public')
 			UNION ALL SELECT matviewname::text, definition FROM pg_matviews
 		)
-		SELECT name FROM definitions WHERE source ~* '\y(organization|department|team)_user\y'`)
+		SELECT name FROM definitions WHERE source ~* '\y(organization|department|team|project)_user\y'`)
 	require.NoError(t, err)
 	defer rows.Close()
 
