@@ -334,6 +334,21 @@ func importLinks(ctx context.Context, tx *sql.Tx, actorID string, organizationID
 		if linkID.Valid && (!primary || linkPrimary.Bool) {
 			continue
 		}
+		// no line is started with someone disabled, one already there is left as it is
+		if !linkID.Valid {
+			var active int
+			if err := tx.QueryRowContext(ctx,
+				`SELECT count(*) FROM thunderdome.active_organization_user
+				WHERE organization_id = $1 AND user_id = ANY($2::text[]::uuid[]);`,
+				organizationID, []string{member.id, lead.id},
+			).Scan(&active); err != nil {
+				return nil, fmt.Errorf("organization import member query error: %v", err)
+			}
+			if active != 2 {
+				fail(row.Row, thunderdome.ImportUnknownPerson, row.LeadEmail)
+				continue
+			}
+		}
 		if reporting && !linkID.Valid {
 			loop, err := reportsTo(ctx, tx, organizationID, lead.id, member.id)
 			if err != nil {

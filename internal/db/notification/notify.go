@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
@@ -43,7 +44,8 @@ func retroAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.retro rt WHERE rt.id = ` + ref + ` AND (` + users + `.type = 'ADMIN'
 		OR rt.owner_id = ` + userID + `
 		OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = rt.id AND ru.user_id = ` + userID + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = ` + userID + `)))`
+		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = ` + userID + `))
+		AND NOT ` + db.SessionDisabled("retro", "rt", userID) + `)`
 }
 
 // storyboardAudience is everyone who can open the storyboard: anyone when it has no join code, otherwise those who
@@ -51,7 +53,8 @@ func retroAudience(users string, userID string, ref string) string {
 func storyboardAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.storyboard sb WHERE sb.id = ` + ref + ` AND (` + users + `.type = 'ADMIN'
 		OR COALESCE(sb.join_code, '') = ''
-		OR EXISTS (SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = sb.id AND su.user_id = ` + userID + `)))`
+		OR EXISTS (SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = sb.id AND su.user_id = ` + userID + `))
+		AND NOT ` + db.SessionDisabled("storyboard", "sb", userID) + `)`
 }
 
 // checkinAudience is the members of the team

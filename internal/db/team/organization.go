@@ -203,7 +203,8 @@ func (d *OrganizationService) OrganizationUpdate(ctx context.Context, orgID stri
 func (d *OrganizationService) OrganizationUserList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.OrganizationUser {
 	var users = make([]*thunderdome.OrganizationUser, 0)
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT u.id, u.name, COALESCE(u.email, ''), ou.role, u.avatar, COALESCE(u.picture, ''), ou.title, ou.notes
+		`SELECT u.id, u.name, COALESCE(u.email, ''), ou.role, u.avatar, COALESCE(u.picture, ''), ou.title, ou.notes,
+			ou.disabled_date IS NOT NULL
         FROM thunderdome.organization_user ou
         LEFT JOIN thunderdome.users u ON ou.user_id = u.id
         WHERE ou.organization_id = $1
@@ -229,6 +230,7 @@ func (d *OrganizationService) OrganizationUserList(ctx context.Context, orgID st
 				&usr.PictureURL,
 				&usr.Title,
 				&usr.Notes,
+				&usr.Disabled,
 			); err != nil {
 				d.Logger.Ctx(ctx).Error("organization_user_list query scan error", zap.Error(err))
 			} else {

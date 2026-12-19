@@ -103,6 +103,8 @@ type Incident struct {
 	// LeadID is who leads the response, nil when nobody does or their account is gone
 	LeadID   *string `json:"leadId"`
 	LeadName string  `json:"leadName"`
+	// LeadDisabled is set while they are disabled where the project belongs
+	LeadDisabled bool `json:"leadDisabled,omitempty"`
 	// Services are the services of the catalog the incident affects
 	Services []IncidentService `json:"services"`
 	// Runbooks are the runbooks used to respond to the incident, those the viewer can read

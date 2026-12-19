@@ -132,6 +132,8 @@ type ProjectUser struct {
 	Avatar       string `json:"avatar"`
 	GravatarHash string `json:"gravatarHash"`
 	PictureURL   string `json:"pictureUrl"`
+	// Disabled is set while the person is disabled here
+	Disabled bool `json:"disabled,omitempty"`
 }
 
 // ProjectUserInvite is a pending invite to join a project

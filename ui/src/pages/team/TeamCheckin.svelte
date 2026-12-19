@@ -441,7 +441,8 @@
     xfetch(`${teamPrefix}/users?limit=1000&offset=0`)
       .then((res: Response) => res.json())
       .then(function (result: any) {
-        members = result.data;
+        // no one disabled is waited on to check in
+        members = result.data.filter((member: TeamUser) => !member.disabled);
         // viewers don't check in, so they aren't waited on
         users = result.data.filter((teamUser: TeamUser) => teamUser.role !== 'VIEWER');
         userCount = result.meta.count - (result.data.length - users.length);
@@ -721,6 +722,12 @@
     );
   };
 
+  // no one disabled is waited on, though a check-in they made on the day still counts
+  const isExpected = (teamUser: TeamUser, checkedIn: Map<string, TeamCheckin>) =>
+    !teamUser.disabled || checkedIn.has(teamUser.id);
+  const countExpected = (checkedIn: Map<string, TeamCheckin>) =>
+    userCount - users.filter(teamUser => !isExpected(teamUser, checkedIn)).length;
+
   function calculateCheckinStats() {
     const uniqueCheckins = getUniqueCheckinsByUser(checkins);
 
@@ -737,7 +744,7 @@
     });
     stats.participants = uniqueCheckins.size;
 
-    stats.pPerc = Math.round((100 * stats.participants) / (userCount || 1));
+    stats.pPerc = Math.round((100 * stats.participants) / (countExpected(uniqueCheckins) || 1));
     stats.gPerc = Math.round((100 * stats.goals) / (stats.participants || 1));
     stats.bPerc = Math.round((100 * stats.blocked) / (stats.participants || 1));
 
@@ -762,15 +769,17 @@
 
   const discussionCheckinCount = $derived(checkins.filter(checkin => hasDiscussionItems(checkin)).length);
   const uniqueCheckinsByUser = $derived(getUniqueCheckinsByUser(checkins));
+  const expected = $derived(users.filter(teamUser => isExpected(teamUser, uniqueCheckinsByUser)));
+  const mentionable = $derived(users.filter(teamUser => !teamUser.disabled).map(({ id, name }) => ({ id, name })));
   const participationGaugeDetails = $derived(
-    buildGaugeDetails(users, uniqueCheckinsByUser, checkin => checkin !== undefined),
+    buildGaugeDetails(expected, uniqueCheckinsByUser, checkin => checkin !== undefined),
   );
   const goalsGaugeDetails = $derived(
-    buildGaugeDetails(users, uniqueCheckinsByUser, checkin => checkin?.goalsMet === true, false, true),
+    buildGaugeDetails(expected, uniqueCheckinsByUser, checkin => checkin?.goalsMet === true, false, true),
   );
   const blockedGaugeDetails = $derived(
     buildGaugeDetails(
-      users,
+      expected,
       uniqueCheckinsByUser,
       checkin => (checkin?.blockers || '') !== '',
       true,
@@ -794,7 +803,7 @@
     text: $LL.participation(),
     percentage: stats.pPerc,
     stat: stats.pPerc,
-    count: `${stats.participants} / ${userCount}`,
+    count: `${stats.participants} / ${countExpected(uniqueCheckinsByUser)}`,
     details: participationGaugeDetails,
   });
   let goalsGaugeProps: any = $derived({
@@ -1095,7 +1104,7 @@
     {#if selectedCheckin}
       <Checkin
         userId={$user.id}
-        people={[...userMap.values()].map(person => ({ id: person.id, name: person.name }))}
+        people={mentionable}
         checkinId={selectedCheckin.id}
         yesterday={selectedCheckin.yesterday}
         today={selectedCheckin.today}
@@ -1115,7 +1124,7 @@
     {:else}
       <Checkin
         userId={$user.id}
-        people={[...userMap.values()].map(person => ({ id: person.id, name: person.name }))}
+        people={mentionable}
         {toggleCheckin}
         {handleCheckin}
         {handleCheckinEdit}

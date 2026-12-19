@@ -60,6 +60,7 @@ var ErrOrganizationProfilesDisabled = errors.New("ORGANIZATION_PROFILES_DISABLED
 
 // MemberProfileReport is someone who reports to, or is supported by, the person of a profile
 type MemberProfileReport struct {
+	Disabled bool   `json:"disabled,omitempty"`
 	ID       string `json:"id"`
 	Name     string `json:"name"`
 	RoleName string `json:"roleName"`

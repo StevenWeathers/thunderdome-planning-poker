@@ -24,7 +24,7 @@ func ReviewPeerApprover(c string, lead string, subject string) string {
 
 	return `(` + ReviewWriterCurrent(c, lead) + ` AND (
 		EXISTS (` + writer + ` AND w.reviewer_id = ` + lead + `)
-		OR (NOT EXISTS (` + writer + `) AND EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link l
+		OR (NOT EXISTS (` + writer + `) AND EXISTS (SELECT 1 FROM thunderdome.active_reporting_link l
 			JOIN thunderdome.organization o ON o.id = l.organization_id AND o.structure_enabled
 			JOIN thunderdome.organization_role r ON r.id = l.role_id AND r.can_write_reviews
 			WHERE l.organization_id = ` + c + `.organization_id AND l.ended_at IS NULL AND l.role_kind = 'reporting'

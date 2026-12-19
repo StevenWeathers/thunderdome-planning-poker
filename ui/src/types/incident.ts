@@ -36,6 +36,7 @@ export type Incident = {
   runbooks: IncidentRunbook[];
   leadId: string | null;
   leadName: string;
+  leadDisabled?: boolean;
   services: IncidentService[];
   postmortem: { id: string; title: string } | null;
   timeToDetectSeconds: number;

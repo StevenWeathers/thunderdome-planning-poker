@@ -77,7 +77,7 @@ func candidates(kind thunderdome.ScopeFeatureKind) string {
 	), participants AS (%s),
 	links AS (
 		SELECT l.user_id, l.lead_id, l.role_kind, COALESCE(r.can_write_reviews, FALSE) AS writes
-		FROM thunderdome.organization_reporting_link l
+		FROM thunderdome.active_reporting_link l
 		JOIN thunderdome.organization o ON o.id = l.organization_id AND o.structure_enabled
 		LEFT JOIN thunderdome.organization_role r ON r.id = l.role_id
 		WHERE l.organization_id = $1 AND l.ended_at IS NULL

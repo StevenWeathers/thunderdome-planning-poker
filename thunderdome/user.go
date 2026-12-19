@@ -48,4 +48,6 @@ type User struct {
 	// SSOOrganizationID is the organization whose SSO the session or API key in use came through, set only by
 	// session and API key lookups, so that keys made with it carry the same origin
 	SSOOrganizationID string `json:"-"`
+	// MemberDisabled is set in a list of assignees while they are disabled where the record belongs
+	MemberDisabled bool `json:"memberDisabled,omitempty"`
 }

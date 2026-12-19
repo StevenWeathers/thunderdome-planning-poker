@@ -55,6 +55,10 @@ type OrganizationReportingLink struct {
 	StartedAt time.Time `json:"startedAt"`
 	// ReviewHistory lets the lead read the reviews of cycles set up before the link
 	ReviewHistory bool `json:"reviewHistory"`
+	// UserDisabled and LeadDisabled are set while that end is disabled, and the link grants nothing. Only those who
+	// manage members are given such links.
+	UserDisabled bool `json:"userDisabled"`
+	LeadDisabled bool `json:"leadDisabled"`
 }
 
 // OrganizationStructureLogEntry is a change to an organization's roles or reporting lines

@@ -6,6 +6,7 @@
 
   import LL from '../../i18n/i18n-svelte';
   import UserAvatar from '../../components/user/UserAvatar.svelte';
+  import DisabledBadge from '../global/DisabledBadge.svelte';
   import CountryFlag from '../../components/user/CountryFlag.svelte';
   import AddUser from '../../components/team/AddUser.svelte';
   import UpdateUser from '../../components/team/UpdateUser.svelte';
@@ -249,6 +250,9 @@
                   <div class="ms-4">
                     <div class="font-medium text-gray-900 dark:text-gray-200">
                       <span data-testid="user-name">{user.name}</span>
+                      {#if user.disabled}
+                        <DisabledBadge />
+                      {/if}
                       {#if user.country}
                         &nbsp;
                         <CountryFlag country={user.country} additionalClass="inline-block" width="32" height="24" />

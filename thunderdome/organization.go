@@ -37,6 +37,8 @@ type OrganizationUser struct {
 	PictureURL   string `json:"pictureUrl"`
 	Title        string `json:"title,omitempty"`
 	Notes        string `json:"notes,omitempty"`
+	// Disabled is set while the person is disabled here
+	Disabled bool `json:"disabled,omitempty"`
 }
 
 type OrganizationUserInvite struct {
@@ -75,6 +77,8 @@ type DepartmentUser struct {
 	Notes                string `json:"notes,omitempty"`
 	InheritedTitle       string `json:"inheritedTitle,omitempty"`
 	InheritedTitleSource string `json:"inheritedTitleSource,omitempty"`
+	// Disabled is set while the person is disabled here
+	Disabled bool `json:"disabled,omitempty"`
 }
 
 type DepartmentUserInvite struct {

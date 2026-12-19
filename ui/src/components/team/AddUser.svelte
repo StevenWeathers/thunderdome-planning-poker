@@ -102,7 +102,7 @@
       xfetch(`/api/organizations/${orgId}/users?limit=${9999}&offset=${0}`)
         .then(res => res.json())
         .then(function (result) {
-          organizationUsers = result.data;
+          organizationUsers = result.data.filter((u: { disabled?: boolean }) => !u.disabled);
         })
         .catch(function () {
           notifications.danger($LL.teamGetUsersError());
@@ -115,7 +115,7 @@
       xfetch(`/api/organizations/${orgId}/departments/${deptId}/users?limit=${9999}&offset=${0}`)
         .then(res => res.json())
         .then(function (result) {
-          departmentUsers = result.data;
+          departmentUsers = result.data.filter((u: { disabled?: boolean }) => !u.disabled);
         })
         .catch(function () {
           notifications.danger($LL.teamGetUsersError());

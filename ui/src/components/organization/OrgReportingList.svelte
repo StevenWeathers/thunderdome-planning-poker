@@ -9,6 +9,7 @@
   import TableRow from '../table/TableRow.svelte';
   import RowCol from '../table/RowCol.svelte';
   import SolidButton from '../global/SolidButton.svelte';
+  import DisabledBadge from '../global/DisabledBadge.svelte';
   import OrgReportingForm from './OrgReportingForm.svelte';
   import OrgReportingImport from './OrgReportingImport.svelte';
   import OrgReportingSuggestions from './OrgReportingSuggestions.svelte';
@@ -38,7 +39,7 @@
 
   let { xfetch, notifications, apiPrefix, canManage = false, departmentId = '' }: Props = $props();
 
-  let members = $state<{ id: string; name: string }[]>([]);
+  let members = $state<{ id: string; name: string; disabled?: boolean }[]>([]);
   let links = $state<OrganizationReportingLink[]>([]);
   let memberRoles = $state<OrganizationUserRole[]>([]);
   let roles = $state<OrganizationRole[]>([]);
@@ -137,6 +138,9 @@
   <div class="flex flex-wrap items-center gap-2 whitespace-normal" data-testid="org-reporting-link">
     <span title={$LL.orgReportingSince({ date: formatDate(link.startedAt) })}>
       <span class="font-medium text-gray-900 dark:text-gray-200">{link.leadName}</span>
+      {#if link.leadDisabled}
+        <DisabledBadge />
+      {/if}
       <span class="text-gray-500 dark:text-gray-400">({link.roleName})</span>
     </span>
     {#if link.isPrimary}
@@ -244,6 +248,9 @@
                     <input type="checkbox" value={member.id} bind:group={selected} class="rounded border-indigo-400" />
                   {/if}
                   {member.name}
+                  {#if member.disabled}
+                    <DisabledBadge />
+                  {/if}
                 </label>
               </RowCol>
               <RowCol>

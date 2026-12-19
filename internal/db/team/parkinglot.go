@@ -36,8 +36,13 @@ const parkingLotSelect = `SELECT p.id, p.team_id, p.title, p.description,
 	LEFT JOIN thunderdome.team_checkin c ON c.id = p.checkin_id AND c.team_id = p.team_id`
 
 func parkingLotQuery() string {
-	return strings.NewReplacer("{reporter}", parkingLotUser("rep"), "{owner}", parkingLotUser("own"),
-		"{resolver}", parkingLotUser("res")).Replace(parkingLotSelect)
+	// each person is followed by whether they are disabled here
+	person := func(alias string) string {
+		return parkingLotUser(alias) + ", " + db.DisabledInTeam("p.team_id", alias+".id")
+	}
+
+	return strings.NewReplacer("{reporter}", person("rep"), "{owner}", person("own"),
+		"{resolver}", person("res")).Replace(parkingLotSelect)
 }
 
 type parkingLotScanner interface {
@@ -51,10 +56,10 @@ func scanParkingLotItem(scanner parkingLotScanner) (*thunderdome.ParkingLotItem,
 
 	if err := scanner.Scan(
 		&item.ID, &item.TeamID, &item.Title, &item.Description,
-		&reporter.ID, &reporter.Name, &reporter.GravatarHash, &reporter.Avatar, &reporter.PictureURL,
-		&owner.ID, &owner.Name, &owner.GravatarHash, &owner.Avatar, &owner.PictureURL,
+		&reporter.ID, &reporter.Name, &reporter.GravatarHash, &reporter.Avatar, &reporter.PictureURL, &reporter.Disabled,
+		&owner.ID, &owner.Name, &owner.GravatarHash, &owner.Avatar, &owner.PictureURL, &owner.Disabled,
 		&item.Severity, &item.Status, &item.Resolution,
-		&resolver.ID, &resolver.Name, &resolver.GravatarHash, &resolver.Avatar, &resolver.PictureURL,
+		&resolver.ID, &resolver.Name, &resolver.GravatarHash, &resolver.Avatar, &resolver.PictureURL, &resolver.Disabled,
 		&resolvedDate, &checkinID, &checkinDate, &workItemID,
 		&item.DaysParked, &item.CreatedDate, &item.UpdatedDate,
 	); err != nil {

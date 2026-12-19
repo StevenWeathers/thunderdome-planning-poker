@@ -379,6 +379,7 @@ const de: Translation = {
   importJiraXMLReadFileError: 'Fehler beim Lesen der Datei',
   jiraLoadMore: 'Weitere Storys laden',
   watchersTitle: 'Zuschauer ({count})',
+  memberDisabled: 'Deaktiviert',
   viewOnlyNotice: 'Du hast hier nur Lesezugriff: Du kannst alles ansehen, aber nichts ändern.',
   incorrectPassCode: 'Falscher Passcode',
   inviteLinkCopyFailure: 'Einladungslink konnte nicht in die Zwischenablage kopiert werden',

@@ -4,6 +4,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
+  import DisabledBadge from '../global/DisabledBadge.svelte';
   import { Trash2 } from '@lucide/svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -16,6 +17,8 @@
     avatar?: string;
     gravatarHash?: string;
     pictureUrl?: string;
+    disabled?: boolean;
+    memberDisabled?: boolean;
   };
 
   interface Props {
@@ -78,7 +81,10 @@
       });
   });
 
-  const availableAssignableUsers = $derived(assignableUsers.length > 0 ? assignableUsers : fallbackUsers);
+  // the disabled can't be given actions
+  const availableAssignableUsers = $derived(
+    (assignableUsers.length > 0 ? assignableUsers : fallbackUsers).filter(u => !u.disabled && !u.memberDisabled),
+  );
 
   const addAssignee = () => {
     handleAssigneeAdd(resolvedAction.retroId, resolvedAction.id, selectedAssignee);
@@ -128,7 +134,12 @@
                 class="inline-block me-2"
               />
             </div>
-            <div class="w-2/4 text-lg">{assignee.name}</div>
+            <div class="w-2/4 text-lg">
+              {assignee.name}
+              {#if assignee.memberDisabled}
+                <DisabledBadge />
+              {/if}
+            </div>
             <div class="w-1/4 text-right">
               <HollowButton
                 color="red"

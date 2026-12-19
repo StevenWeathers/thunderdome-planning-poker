@@ -89,13 +89,15 @@ type Color struct {
 
 // RetroUser aka user
 type RetroUser struct {
-	ID           string `json:"id"`
-	Name         string `json:"name"`
-	Email        string `json:"email"`
-	Active       bool   `json:"active"`
-	Avatar       string `json:"avatar"`
-	GravatarHash string `json:"gravatarHash"`
-	PictureURL   string `json:"pictureUrl"`
+	// MemberDisabled is set while the person is disabled where the session belongs
+	MemberDisabled bool   `json:"memberDisabled,omitempty"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Email          string `json:"email"`
+	Active         bool   `json:"active"`
+	Avatar         string `json:"avatar"`
+	GravatarHash   string `json:"gravatarHash"`
+	PictureURL     string `json:"pictureUrl"`
 }
 
 // Retro A story mapping board

@@ -4,6 +4,7 @@
   import { CalendarDays, Hourglass } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
+  import DisabledBadge from '../global/DisabledBadge.svelte';
   import { shortDate } from '../report/figures';
   import { formatDueDate } from './actionDueDate';
 
@@ -198,6 +199,10 @@
                     userName={assignee.name}
                     width={24}
                   />
+                  {#if assignee.disabled}
+                    <span class="sr-only">{assignee.name}</span>
+                    <DisabledBadge />
+                  {/if}
                 {:else}
                   <span class="text-sm text-gray-500">{$LL.retroFollowThroughUnassigned()}</span>
                 {/each}

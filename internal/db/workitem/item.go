@@ -160,7 +160,33 @@ func scanAssignee(row interface{ Scan(dest ...any) error }, a *thunderdome.ItemA
 
 const assigneeColumns = `u.id, u.name, COALESCE(u.email, ''), u.avatar, COALESCE(u.picture, '')`
 
-// addAssignees fills in the assignees of the items
+// markDisabledReporters marks the reporters of the items who are disabled where the project belongs
+func (s *Service) markDisabledReporters(ctx context.Context, byID map[string]*thunderdome.Item, ids []string) error {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT i.id FROM thunderdome.project_item i
+		WHERE i.id = ANY($1::text[]::uuid[]) AND i.reporter_id IS NOT NULL
+		AND `+db.DisabledInProject("i.project_id", "i.reporter_id"),
+		ids,
+	)
+	if err != nil {
+		return fmt.Errorf("list disabled reporters error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var itemID string
+		if err := rows.Scan(&itemID); err != nil {
+			return fmt.Errorf("scan disabled reporter error: %w", err)
+		}
+		if item := byID[itemID]; item != nil && item.Reporter != nil {
+			item.Reporter.Disabled = true
+		}
+	}
+
+	return rows.Err()
+}
+
+// addAssignees fills in the assignees of the items, and marks a disabled reporter
 func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) error {
 	if len(items) == 0 {
 		return nil
@@ -171,11 +197,15 @@ func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) e
 		byID[item.ID] = item
 		ids = append(ids, item.ID)
 	}
+	if err := s.markDisabledReporters(ctx, byID, ids); err != nil {
+		return err
+	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT `+assigneeColumns+`, a.item_id
+		`SELECT `+assigneeColumns+`, a.item_id, `+db.DisabledInProject("i.project_id", "u.id")+`
 		FROM thunderdome.project_item_assignee a
 		JOIN thunderdome.users u ON u.id = a.user_id
+		JOIN thunderdome.project_item i ON i.id = a.item_id
 		WHERE a.item_id = ANY($1::text[]::uuid[])
 		ORDER BY u.name, u.id`,
 		ids,
@@ -188,7 +218,7 @@ func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) e
 	for rows.Next() {
 		a := &thunderdome.ItemAssignee{}
 		var itemID string
-		if err := scanAssignee(rows, a, &itemID); err != nil {
+		if err := scanAssignee(rows, a, &itemID, &a.Disabled); err != nil {
 			return fmt.Errorf("scan item assignee error: %w", err)
 		}
 		if item := byID[itemID]; item != nil {

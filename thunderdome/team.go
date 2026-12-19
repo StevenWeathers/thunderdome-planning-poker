@@ -38,6 +38,8 @@ type TeamUser struct {
 	// InheritedTitle is the nearest higher level title (department, then organization), shown when Title is empty
 	InheritedTitle       string `json:"inheritedTitle,omitempty"`
 	InheritedTitleSource string `json:"inheritedTitleSource,omitempty"`
+	// Disabled is set while the person is disabled here
+	Disabled bool `json:"disabled,omitempty"`
 }
 
 type TeamUserInvite struct {
