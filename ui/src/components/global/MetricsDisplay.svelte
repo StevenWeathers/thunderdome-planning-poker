@@ -1,12 +1,11 @@
 <script module lang="ts">
-  import type { Component } from 'svelte';
-  import type { IconProps } from '@lucide/svelte';
+  import type { LucideIcon } from '@lucide/svelte';
 
   export type MetricItem = {
     key: string;
     name: string;
     value: number;
-    icon: Component<IconProps>;
+    icon: LucideIcon;
   };
 </script>
 

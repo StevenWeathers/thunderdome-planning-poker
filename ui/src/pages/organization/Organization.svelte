@@ -5,7 +5,7 @@
   import LL from '../../i18n/i18n-svelte';
   import EntityTile from '../../components/global/EntityTile.svelte';
   import { logoSrc } from '../../components/global/entityColor';
-  import { AppConfig, appRoutes } from '../../config';
+  import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import {
     CheckSquare,
@@ -23,6 +23,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { OrganizationMetrics } from '../../types/organization';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
 
   interface Props {
@@ -44,7 +45,7 @@
     subscribed: false,
   });
   let role = $state('MEMBER');
-  let metrics: Record<string, number> | undefined = $state();
+  let metrics: OrganizationMetrics | undefined = $state();
 
   const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId }));
 
@@ -76,7 +77,7 @@
   }
 
   // a metric is left out when its feature is disabled for the instance or hidden by the organization
-  function shownMetrics(items: (Omit<MetricItem, 'value'> & { shown?: boolean })[]): MetricItem[] {
+  function shownMetrics(items: (Omit<MetricItem, 'key' | 'value'> & { key: keyof OrganizationMetrics; shown?: boolean })[]): MetricItem[] {
     return items
       .filter(({ shown = true }) => shown)
       .map(({ key, name, icon }) => ({ key, name, icon, value: metrics?.[key] ?? 0 }));
@@ -97,19 +98,19 @@
         key: 'recent_poker_count',
         name: $LL.organizationMetricsPokerGames(),
         icon: Vote,
-        shown: AppConfig.FeaturePoker && visible('poker'),
+        shown: visible('poker'),
       },
       {
         key: 'recent_retro_count',
         name: $LL.retros(),
         icon: RefreshCcw,
-        shown: AppConfig.FeatureRetro && visible('retro'),
+        shown: visible('retro'),
       },
       {
         key: 'recent_storyboard_count',
         name: $LL.storyboards(),
         icon: LayoutDashboard,
-        shown: AppConfig.FeatureStoryboard && visible('storyboard'),
+        shown: visible('storyboard'),
       },
       { key: 'recent_team_checkin_count', name: $LL.teamCheckins(), icon: CheckSquare, shown: visible('checkin') },
     ]),
