@@ -26,7 +26,7 @@ const membersSQL = `
 			WHERE ur.organization_id = ou.organization_id AND ur.user_id = ou.user_id),
 		'leads', (SELECT COALESCE(jsonb_agg(jsonb_build_object('leadId', l.lead_id, 'roleId', l.role_id,
 				'kind', l.role_kind, 'primary', l.is_primary)
-				ORDER BY l.lead_id, l.role_kind, l.role_id), '[]'::jsonb)
+				ORDER BY l.lead_id, l.role_kind, l.role_id, l.is_primary), '[]'::jsonb)
 			FROM thunderdome.organization_reporting_link l
 			WHERE l.organization_id = ou.organization_id AND l.user_id = ou.user_id AND l.ended_at IS NULL)
 	)), '{}'::jsonb)
@@ -40,7 +40,7 @@ type memberRole struct {
 type memberLead struct {
 	LeadID string `json:"leadId"`
 	// RoleID is empty once the role the line was under is removed
-	RoleID  string `json:"roleId"`
+	RoleID  string `json:"roleId,omitempty"`
 	Kind    string `json:"kind"`
 	Primary bool   `json:"primary"`
 }
@@ -109,16 +109,11 @@ func compare(before, after map[string]member) []change {
 
 // Collect queues what happened to the people of each organization that has an endpoint on since it was last called
 func (s *Service) Collect(ctx context.Context) error {
-	// a sender turns endpoints off, which leaves no one to tell
-	if _, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.organization_webhook_snapshot s WHERE NOT EXISTS (
-			SELECT 1 FROM thunderdome.project_webhook w
-			WHERE w.people_organization_id = s.organization_id AND w.active)`); err != nil {
-		return fmt.Errorf("drop organization webhook snapshots error: %w", err)
-	}
-
+	// also those whose snapshot and endpoints disagree, as when a sender turns the last one off
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT organization_id FROM thunderdome.organization_webhook_snapshot ORDER BY organization_id`)
+		`SELECT organization_id FROM thunderdome.organization_webhook_snapshot
+		UNION SELECT people_organization_id FROM thunderdome.project_webhook
+		WHERE people_organization_id IS NOT NULL AND active`)
 	if err != nil {
 		return fmt.Errorf("list organization webhook snapshots error: %w", err)
 	}
@@ -150,7 +145,7 @@ func (s *Service) Collect(ctx context.Context) error {
 func (s *Service) collect(ctx context.Context, organizationID string) error {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return err
+		return fmt.Errorf("begin organization webhook collect error: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 
@@ -158,7 +153,15 @@ func (s *Service) collect(ctx context.Context, organizationID string) error {
 	var locked bool
 	if err := tx.QueryRowContext(ctx,
 		`SELECT pg_try_advisory_xact_lock(hashtext($1))`, s.owned(organizationID).LockName(),
-	).Scan(&locked); err != nil || !locked {
+	).Scan(&locked); err != nil {
+		return fmt.Errorf("lock organization webhook collect error: %w", err)
+	}
+	if !locked {
+		return nil
+	}
+
+	// under the lock, as endpoints are saved, so the two can't end up disagreeing
+	if err := keepSnapshot(organizationID)(ctx, tx); err != nil {
 		return err
 	}
 
@@ -169,7 +172,7 @@ func (s *Service) collect(ctx context.Context, organizationID string) error {
 		WHERE s.organization_id = $1::uuid AND s.members IS DISTINCT FROM c.members`, organizationID,
 	).Scan(&was, &is)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil
+		return commit(tx)
 	}
 	if err != nil {
 		return fmt.Errorf("read organization members error: %w", err)
@@ -213,5 +216,13 @@ func (s *Service) collect(ctx context.Context, organizationID string) error {
 		return fmt.Errorf("save organization webhook snapshot error: %w", err)
 	}
 
-	return tx.Commit()
+	return commit(tx)
+}
+
+func commit(tx *sql.Tx) error {
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit organization webhook collect error: %w", err)
+	}
+
+	return nil
 }

@@ -150,6 +150,15 @@ func TestOrganizationWebhooks(t *testing.T) {
 		assert.Equal(t, []string{"member.enabled " + lead}, queued(hook.ID))
 	})
 
+	t.Run("a snapshot that went missing is taken again", func(t *testing.T) {
+		exec(`DELETE FROM thunderdome.organization_webhook_snapshot WHERE organization_id = $1`, f.org)
+		assert.Empty(t, queued(hook.ID))
+		require.NoError(t, organizations.OrganizationSetUserDisabled(ctx, admin, f.org, lead, true))
+		assert.Equal(t, []string{"member.disabled " + lead}, queued(hook.ID))
+		require.NoError(t, organizations.OrganizationSetUserDisabled(ctx, admin, f.org, lead, false))
+		queued(hook.ID)
+	})
+
 	t.Run("an unsubscribed organization's deliveries wait on the hosted service", func(t *testing.T) {
 		require.NoError(t, svc.PingOrganizationWebhook(ctx, f.org, hook.ID))
 		sender := &workitem.Service{DB: d.DB, Logger: d.Logger, AESHashKey: "test-aes-key", SubscriptionsEnabled: true}

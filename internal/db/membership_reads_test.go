@@ -30,6 +30,7 @@ type directReads struct {
 
 const (
 	listsMembers     = "lists or counts every member for those who manage them, disabled ones included"
+	tellsChanges     = "compares every member with an earlier look, so being disabled or enabled is seen"
 	managesMember    = "the member being changed, by themselves or an admin, may be disabled; routes decide who may ask"
 	movesMembers     = "imports and exports cover every member, disabled ones included"
 	showsHistory     = "a department admin sees what changed about their people, including who was disabled"
@@ -73,7 +74,7 @@ var allowedDirectReads = map[string]directReads{
 	"internal/db/team/organizationimport.go:matchRows":                       {1, movesMembers},
 	"internal/db/team/organizationimport.go:OrganizationReportingExport":     {1, movesMembers},
 	"internal/db/team/organizationstructure.go:OrganizationStructureLog":     {2, showsHistory},
-	"internal/db/orgwebhook/changes.go:membersSQL":                           {1, listsMembers},
+	"internal/db/orgwebhook/changes.go:membersSQL":                           {1, tellsChanges},
 }
 
 func TestMembershipIsReadThroughActiveViews(t *testing.T) {

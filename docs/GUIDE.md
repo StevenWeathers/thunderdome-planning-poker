@@ -1308,7 +1308,7 @@ events and copy the signing secret, which is shown once.
 | `member.left` | A member leaves, is removed or deletes their account | |
 | `member.disabled`, `member.enabled` | A member is disabled or enabled in the organization. Disabling someone in one department or team only sends nothing | |
 | `member.roles_changed` | The roles a member holds, or which one is primary, change | `roles`, with `from` and `to` lists of `roleId` and `primary` |
-| `member.reporting_line_changed` | Who a member reports to, or is supported by, changes | `leads`, with `from` and `to` lists of `leadId`, `roleId`, `kind` (`reporting` or `support`) and `primary` |
+| `member.reporting_line_changed` | Who a member reports to, or is supported by, changes | `leads`, with `from` and `to` lists of `leadId`, `roleId` (left out once the role is removed), `kind` (`reporting` or `support`) and `primary` |
 
 The body is JSON with the `event`, when it was noticed (`createdAt`), the `organization` and the `member`, both by ID
 only. No names, contact details or review data are sent; look them up with the API. Someone who joins with roles or a
