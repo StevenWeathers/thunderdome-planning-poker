@@ -51,7 +51,7 @@ describe('SkillGaps', () => {
     show(xfetch);
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalled());
-    await expect.element(page.getByTestId('skill-gaps')).not.toBeInTheDocument();
+    expect(page.getByTestId('skill-gaps').query()).toBeNull();
   });
 
   it('reads them again when the work changes, and reports a failure', async () => {

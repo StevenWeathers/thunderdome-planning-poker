@@ -63,13 +63,9 @@ func (s *Service) skillGaps(ctx context.Context, projectID string, column string
 	}
 	result.Enabled = true
 
-	users, err := assignableUsers(ctx, s.DB, projectID, nil)
+	userIDs, err := assignableUserIDs(ctx, s.DB, projectID)
 	if err != nil {
 		return nil, err
-	}
-	userIDs := make([]string, len(users))
-	for i, user := range users {
-		userIDs[i] = user.ID
 	}
 
 	rows, err := s.DB.QueryContext(ctx,

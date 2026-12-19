@@ -154537,6 +154537,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "retired": {
+                    "description": "Retired skills take no new use, items that have one keep it",
                     "type": "boolean"
                 }
             }

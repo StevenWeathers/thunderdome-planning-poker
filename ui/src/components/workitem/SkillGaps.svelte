@@ -33,7 +33,9 @@
         .then(result => {
           if (request === latest) report = result.data;
         })
-        .catch(() => notifications.danger($LL.skillGapsError())),
+        .catch(() => {
+          if (request === latest) notifications.danger($LL.skillGapsError());
+        }),
     );
   });
 

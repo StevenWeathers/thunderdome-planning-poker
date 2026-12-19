@@ -36,10 +36,7 @@ type SkillGaps struct {
 
 // SkillGap is a needed skill held by nobody, by learners only or by one person
 type SkillGap struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Category string `json:"category"`
-	Retired  bool   `json:"retired"`
+	ItemSkill
 	// Coverage is none, learners or one
 	Coverage string `json:"coverage"`
 	// Items are the unfinished ones that need the skill
