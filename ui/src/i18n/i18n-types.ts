@@ -2056,6 +2056,26 @@ type RootTranslation = {
 	 */
 	organizationGetError: string
 	/**
+	 * T​o​t​a​l​s
+	 */
+	organizationMetricsTotals: string
+	/**
+	 * L​a​s​t​ ​3​0​ ​d​a​y​s
+	 */
+	organizationMetricsLast30Days: string
+	/**
+	 * P​e​o​p​l​e
+	 */
+	organizationMetricsPeople: string
+	/**
+	 * P​o​k​e​r​ ​P​l​a​n​n​i​n​g​ ​g​a​m​e​s
+	 */
+	organizationMetricsPokerGames: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​m​e​t​r​i​c​s
+	 */
+	organizationMetricsError: string
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​e​a​m​s
 	 */
 	organizationGetTeamsError: string
@@ -28294,6 +28314,26 @@ export type TranslationFunctions = {
 	 * Error getting organization
 	 */
 	organizationGetError: () => LocalizedString
+	/**
+	 * Totals
+	 */
+	organizationMetricsTotals: () => LocalizedString
+	/**
+	 * Last 30 days
+	 */
+	organizationMetricsLast30Days: () => LocalizedString
+	/**
+	 * People
+	 */
+	organizationMetricsPeople: () => LocalizedString
+	/**
+	 * Poker Planning games
+	 */
+	organizationMetricsPokerGames: () => LocalizedString
+	/**
+	 * Failed to get organization metrics
+	 */
+	organizationMetricsError: () => LocalizedString
 	/**
 	 * Error getting organization teams
 	 */

@@ -45611,7 +45611,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/metrics": {
             "get": {
-                "description": "Get metrics for a specific organization such as user count, team count, etc.",
+                "description": "Get metrics for a specific organization: lifetime counts, and the recent_ counts of the last 30 days",
                 "produces": [
                     "application/json"
                 ],
@@ -151196,6 +151196,23 @@ const docTemplate = `{
                 "poker_count": {
                     "type": "integer"
                 },
+                "project_count": {
+                    "description": "ProjectCount leaves out archived projects",
+                    "type": "integer"
+                },
+                "recent_poker_count": {
+                    "description": "the recent counts are of what was started, or checked in, in the last 30 days",
+                    "type": "integer"
+                },
+                "recent_retro_count": {
+                    "type": "integer"
+                },
+                "recent_storyboard_count": {
+                    "type": "integer"
+                },
+                "recent_team_checkin_count": {
+                    "type": "integer"
+                },
                 "retro_count": {
                     "type": "integer"
                 },
@@ -154960,16 +154977,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
-                "project",
                 "organization",
                 "department",
-                "team"
+                "team",
+                "project"
             ],
             "x-enum-varnames": [
-                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam"
+                "ScopeFeatureTeam",
+                "ReviewScopeProject"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {

@@ -5,23 +5,21 @@
   import LL from '../../i18n/i18n-svelte';
   import EntityTile from '../../components/global/EntityTile.svelte';
   import { logoSrc } from '../../components/global/entityColor';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import {
-    ChartNoAxesColumn,
     CheckSquare,
     ChevronRight,
     LayoutDashboard,
     Network,
+    Package,
     RefreshCcw,
-    SquareDashedKanban,
     User,
     Users,
     Vote,
-    type IconProps,
   } from '@lucide/svelte';
-  import MetricsDisplay from '../../components/global/MetricsDisplay.svelte';
-  import { fetchAndUpdateMetrics, type MetricItem } from '../../components/team/metrics';
+  import MetricsDisplay, { type MetricItem } from '../../components/global/MetricsDisplay.svelte';
+  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -46,6 +44,9 @@
     subscribed: false,
   });
   let role = $state('MEMBER');
+  let metrics: Record<string, number> | undefined = $state();
+
+  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId }));
 
   $effect(() => {
     organization.id = organizationId;
@@ -63,58 +64,66 @@
       });
   }
 
-  let organizationMetrics: MetricItem[] = $state([
-    {
-      key: 'department_count',
-      name: 'Departments',
-      value: 0,
-      icon: Network,
-    },
-    { key: 'team_count', name: 'Team Count', value: 0, icon: Users },
-    {
-      key: 'team_checkin_count',
-      name: 'Team Check-ins',
-      value: 0,
-      icon: CheckSquare,
-    },
-    { key: 'user_count', name: 'Users', value: 0, icon: User },
-    { key: 'poker_count', name: 'Poker Games', value: 0, icon: Vote },
-    { key: 'retro_count', name: 'Retros', value: 0, icon: RefreshCcw },
-    {
-      key: 'storyboard_count',
-      name: 'Storyboards',
-      value: 0,
-      icon: LayoutDashboard,
-    },
-    {
-      key: 'estimation_scale_count',
-      name: 'Custom Estimation Scales',
-      value: 0,
-      icon: ChartNoAxesColumn,
-    },
-    {
-      key: 'retro_template_count',
-      name: 'Retro Templates',
-      value: 0,
-      icon: SquareDashedKanban,
-    },
-  ]);
+  function getMetrics() {
+    xfetch(`${orgPrefix}/metrics`)
+      .then(res => res.json())
+      .then(function (result) {
+        metrics = result.data;
+      })
+      .catch(function () {
+        notifications.danger($LL.organizationMetricsError());
+      });
+  }
 
-  onMount(async () => {
+  // a metric is left out when its feature is disabled for the instance or hidden by the organization
+  function shownMetrics(items: (Omit<MetricItem, 'value'> & { shown?: boolean })[]): MetricItem[] {
+    return items
+      .filter(({ shown = true }) => shown)
+      .map(({ key, name, icon }) => ({ key, name, icon, value: metrics?.[key] ?? 0 }));
+  }
+
+  let totals = $derived(
+    shownMetrics([
+      { key: 'user_count', name: $LL.organizationMetricsPeople(), icon: User },
+      { key: 'department_count', name: $LL.departments(), icon: Network },
+      { key: 'team_count', name: $LL.teams(), icon: Users },
+      { key: 'project_count', name: $LL.projects(), icon: Package, shown: visible('projects') },
+    ]),
+  );
+
+  let recentActivity = $derived(
+    shownMetrics([
+      {
+        key: 'recent_poker_count',
+        name: $LL.organizationMetricsPokerGames(),
+        icon: Vote,
+        shown: AppConfig.FeaturePoker && visible('poker'),
+      },
+      {
+        key: 'recent_retro_count',
+        name: $LL.retros(),
+        icon: RefreshCcw,
+        shown: AppConfig.FeatureRetro && visible('retro'),
+      },
+      {
+        key: 'recent_storyboard_count',
+        name: $LL.storyboards(),
+        icon: LayoutDashboard,
+        shown: AppConfig.FeatureStoryboard && visible('storyboard'),
+      },
+      { key: 'recent_team_checkin_count', name: $LL.teamCheckins(), icon: CheckSquare, shown: visible('checkin') },
+    ]),
+  );
+
+  onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
       router.route(appRoutes.login);
       return;
     }
 
     getOrganization();
-    try {
-      organizationMetrics = await fetchAndUpdateMetrics(orgPrefix, organizationMetrics);
-    } catch (e) {
-      notifications.danger('Failed to get organization metrics');
-    }
+    getMetrics();
   });
-
-  let isAdmin = $derived(role === 'ADMIN');
 </script>
 
 <svelte:head>
@@ -128,8 +137,21 @@
     <EntityTile name={organization.name} color={organization.color} logo={logoSrc(`/api/organizations/${organization.id}`, organization.logoVersion)} size="2xl" class="align-middle me-2" />{organization.name}
   </h1>
 
-  <div class="mb-8">
-    <MetricsDisplay metrics={organizationMetrics} />
-  </div>
+  {#if metrics}
+    <section class="mb-8" aria-labelledby="organization-totals">
+      <h2 id="organization-totals" class="mb-3 text-xl font-semibold font-rajdhani uppercase dark:text-white">
+        {$LL.organizationMetricsTotals()}
+      </h2>
+      <MetricsDisplay metrics={totals} />
+    </section>
 
+    {#if recentActivity.length}
+      <section class="mb-8" aria-labelledby="organization-recent-activity">
+        <h2 id="organization-recent-activity" class="mb-3 text-xl font-semibold font-rajdhani uppercase dark:text-white">
+          {$LL.organizationMetricsLast30Days()}
+        </h2>
+        <MetricsDisplay metrics={recentActivity} />
+      </section>
+    {/if}
+  {/if}
 </OrgPageLayout>

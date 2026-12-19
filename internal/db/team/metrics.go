@@ -12,66 +12,72 @@ import (
 func (d *OrganizationService) GetOrganizationMetrics(ctx context.Context, organizationID string) (*thunderdome.OrganizationMetrics, error) {
 	var metrics thunderdome.OrganizationMetrics
 
+	// each count is taken on its own, so that joining them can't multiply the rows
 	err := d.DB.QueryRowContext(ctx, `
-		WITH org_metrics AS (
-			SELECT
-				o.id AS organization_id,
-				o.name AS organization_name,
-				COUNT(DISTINCT od.id) AS department_count,
-				COUNT(DISTINCT t.id) AS team_count,
-				COUNT(DISTINCT r.id) AS retro_count,
-				COUNT(DISTINCT p.id) AS poker_count,
-				COUNT(DISTINCT s.id) AS storyboard_count,
-				COUNT(DISTINCT tc.id) AS team_checkin_count,
-				COUNT(DISTINCT ou.user_id) AS user_count
-			FROM
-				thunderdome.organization o
-			LEFT JOIN thunderdome.organization_department od ON o.id = od.organization_id
-			LEFT JOIN thunderdome.team t ON (o.id = t.organization_id OR od.id = t.department_id)
-			LEFT JOIN thunderdome.retro r ON t.id = r.team_id
-			LEFT JOIN thunderdome.poker p ON t.id = p.team_id
-			LEFT JOIN thunderdome.storyboard s ON t.id = s.team_id
-			LEFT JOIN thunderdome.team_checkin tc ON t.id = tc.team_id
-			LEFT JOIN thunderdome.organization_user ou ON o.id = ou.organization_id
-			WHERE o.id = $1
-			GROUP BY o.id, o.name
+		WITH org_department AS (
+			SELECT id FROM thunderdome.organization_department WHERE organization_id = $1
+		),
+		org_team AS (
+			SELECT id FROM thunderdome.team
+			WHERE organization_id = $1 OR department_id IN (SELECT id FROM org_department)
 		)
 		SELECT
-			om.organization_id,
-			om.organization_name,
-			om.department_count,
-			om.team_count,
-			om.retro_count,
-			om.poker_count,
-			om.storyboard_count,
-			om.team_checkin_count,
-			om.user_count,
-			COUNT(DISTINCT es.id) AS estimation_scale_count,
-			COUNT(DISTINCT rt.id) AS retro_template_count
-		FROM
-			org_metrics om
-		LEFT JOIN thunderdome.estimation_scale es ON om.organization_id = es.organization_id
-		LEFT JOIN thunderdome.retro_template rt ON om.organization_id = rt.organization_id
-		GROUP BY
-			om.organization_id,
-			om.organization_name,
-			om.department_count,
-			om.team_count,
-			om.retro_count,
-			om.poker_count,
-			om.storyboard_count,
-			om.team_checkin_count,
-			om.user_count
+			o.id,
+			o.name,
+			(SELECT COUNT(*) FROM org_department),
+			(SELECT COUNT(*) FROM org_team),
+			(SELECT COUNT(*) FROM thunderdome.organization_user WHERE organization_id = o.id),
+			(SELECT COUNT(*) FROM thunderdome.project
+				WHERE archived_at IS NULL AND (organization_id = o.id
+					OR department_id IN (SELECT id FROM org_department)
+					OR team_id IN (SELECT id FROM org_team))),
+			poker.total,
+			poker.recent,
+			retro.total,
+			retro.recent,
+			storyboard.total,
+			storyboard.recent,
+			checkin.total,
+			checkin.recent,
+			(SELECT COUNT(*) FROM thunderdome.estimation_scale WHERE organization_id = o.id),
+			(SELECT COUNT(*) FROM thunderdome.retro_template WHERE organization_id = o.id)
+		FROM thunderdome.organization o
+		CROSS JOIN (
+			SELECT COUNT(*) AS total,
+				COUNT(*) FILTER (WHERE created_date > NOW() - INTERVAL '30 days') AS recent
+			FROM thunderdome.poker WHERE team_id IN (SELECT id FROM org_team)
+		) poker
+		CROSS JOIN (
+			SELECT COUNT(*) AS total,
+				COUNT(*) FILTER (WHERE created_date > NOW() - INTERVAL '30 days') AS recent
+			FROM thunderdome.retro WHERE team_id IN (SELECT id FROM org_team)
+		) retro
+		CROSS JOIN (
+			SELECT COUNT(*) AS total,
+				COUNT(*) FILTER (WHERE created_date > NOW() - INTERVAL '30 days') AS recent
+			FROM thunderdome.storyboard WHERE team_id IN (SELECT id FROM org_team)
+		) storyboard
+		CROSS JOIN (
+			SELECT COUNT(*) AS total,
+				COUNT(*) FILTER (WHERE checkin_date > NOW() - INTERVAL '30 days') AS recent
+			FROM thunderdome.team_checkin WHERE team_id IN (SELECT id FROM org_team)
+		) checkin
+		WHERE o.id = $1
 	`, organizationID).Scan(
 		&metrics.OrganizationID,
 		&metrics.OrganizationName,
 		&metrics.DepartmentCount,
 		&metrics.TeamCount,
-		&metrics.RetroCount,
-		&metrics.PokerCount,
-		&metrics.StoryboardCount,
-		&metrics.TeamCheckinCount,
 		&metrics.UserCount,
+		&metrics.ProjectCount,
+		&metrics.PokerCount,
+		&metrics.RecentPokerCount,
+		&metrics.RetroCount,
+		&metrics.RecentRetroCount,
+		&metrics.StoryboardCount,
+		&metrics.RecentStoryboardCount,
+		&metrics.TeamCheckinCount,
+		&metrics.RecentTeamCheckinCount,
 		&metrics.EstimationScaleCount,
 		&metrics.RetroTemplateCount,
 	)
