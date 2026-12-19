@@ -18,6 +18,7 @@ func TestReviewReminderEmail(t *testing.T) {
 	} {
 		n := thunderdome.QueuedItemEmail{Type: kind, ReviewCycleName: "Q1", UserName: "Ann", UserEmail: "ann@example.com"}
 		assert.Equal(t, want, reviewReminderSummary(n))
+		assert.Equal(t, "https://example.com/my-work", s.reviewReminderBody(n).Actions[0].Button.Link)
 		assert.NoError(t, s.SendItemNotification(n), "nothing is sent without SMTP")
 	}
 }
