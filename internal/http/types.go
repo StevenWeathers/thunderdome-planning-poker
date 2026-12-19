@@ -487,6 +487,8 @@ type OrganizationDataSvc interface {
 	OrganizationUpdate(ctx context.Context, orgID string, orgName string, color string) (*thunderdome.Organization, error)
 	OrganizationUserList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.OrganizationUser
 	OrganizationAddUser(ctx context.Context, orgID string, userID string, Role string) (string, error)
+	OrganizationSetUserDisabled(ctx context.Context, actorID string, orgID string, userID string, disabled bool) error
+	DepartmentSetUserDisabled(ctx context.Context, actorID string, departmentID string, userID string, disabled bool) error
 	OrganizationUpsertUser(ctx context.Context, orgID string, userID string, Role string) (string, error)
 	OrganizationUpdateUser(ctx context.Context, orgID string, userID string, Role string, title *string, notes *string) (string, error)
 	OrganizationRemoveUser(ctx context.Context, organizationID string, userID string) error
@@ -543,6 +545,7 @@ type TeamDataSvc interface {
 	TeamUserList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.TeamUser, int, error)
 	TeamActiveUserList(ctx context.Context, teamID string, limit int) ([]*thunderdome.TeamUser, error)
 	TeamUpdateUser(ctx context.Context, teamID string, userID string, role string, title *string, notes *string) (string, error)
+	TeamSetUserDisabled(ctx context.Context, actorID string, teamID string, userID string, disabled bool) error
 	TeamRemoveUser(ctx context.Context, teamID string, userID string) error
 	TeamInviteUser(ctx context.Context, teamID string, Email string, role string) (string, error)
 	TeamUserGetInviteByID(ctx context.Context, inviteID string) (thunderdome.TeamUserInvite, error)
@@ -1413,6 +1416,7 @@ type ProjectDataSvc interface {
 	ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error
 	ProjectUpdateUser(ctx context.Context, projectID string, userID string, role string) error
 	ProjectRemoveUser(ctx context.Context, projectID string, userID string) error
+	ProjectRefuseDisabled(ctx context.Context, projectID string, userID string, email string) error
 	ProjectInviteUser(ctx context.Context, projectID string, email string, role string) (string, error)
 	ProjectGetUserInvites(ctx context.Context, projectID string) ([]thunderdome.ProjectUserInvite, error)
 	ProjectGetUserPendingInvites(ctx context.Context, email string) ([]thunderdome.ProjectUserInvite, error)

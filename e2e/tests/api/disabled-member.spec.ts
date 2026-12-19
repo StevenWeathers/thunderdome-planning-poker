@@ -121,4 +121,31 @@ test.describe("Disabled members", { tag: ["@api", "@team", "@organization", "@pr
     const response = await registeredApiUser.context.delete(`retros/${open}`);
     expect(response.ok()).toBeFalsy();
   });
+
+  test("are disabled and enabled by an admin, and not invited meanwhile", async ({
+    registeredApiUser,
+    testDatabase,
+  }) => {
+    const { seeder } = testDatabase;
+    const adminId = registeredApiUser.user.id;
+    const email = `disable-target-${Date.now()}@example.com`;
+    const member = await seeder.createUser("Disable Target", email);
+    const team = await seeder.createOrgTeam(`Disable Api Team ${Date.now()}`);
+    await seeder.addUserToTeam(adminId, team.id, "ADMIN");
+    await seeder.addUserToTeam(member.id, team.id);
+    const path = `teams/${team.id}/users`;
+    const context = registeredApiUser.context;
+
+    const self = await context.put(`${path}/${adminId}/disabled`);
+    expect((await self.json()).error).toBe("MEMBER_DISABLE_SELF");
+
+    expect((await context.put(`${path}/${member.id}/disabled`)).status()).toBe(200);
+    const invite = await context.post(`teams/${team.id}/invites`, {
+      data: { email, role: "MEMBER" },
+    });
+    expect(invite.status()).toBe(409);
+    expect((await invite.json()).error).toBe("MEMBER_DISABLED");
+
+    expect((await context.delete(`${path}/${member.id}/disabled`)).status()).toBe(200);
+  });
 });

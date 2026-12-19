@@ -26,6 +26,8 @@ type UserTeam struct {
 }
 
 type TeamUser struct {
+	// DisabledHere is set when they are disabled at this level, rather than only above it
+	DisabledHere bool   `json:"disabledHere,omitempty"`
 	ID           string `json:"id"`
 	Name         string `json:"name"`
 	Email        string `json:"email"`

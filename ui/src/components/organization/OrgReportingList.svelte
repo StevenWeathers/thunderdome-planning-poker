@@ -73,6 +73,8 @@
     ROLE_REMOVED: $LL.orgLogRoleRemoved(),
     ROLES_REORDERED: $LL.orgLogRolesReordered(),
     MEMBER_ROLES_CHANGED: $LL.orgLogMemberRolesChanged(),
+    MEMBER_DISABLED: $LL.orgLogMemberDisabled(),
+    MEMBER_ENABLED: $LL.orgLogMemberEnabled(),
     LINK_ADDED: $LL.orgLogLinkAdded(),
     LINK_ENDED: $LL.orgLogLinkEnded(),
     LINK_PRIMARY: $LL.orgLogLinkPrimary(),

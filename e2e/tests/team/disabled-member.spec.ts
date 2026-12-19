@@ -45,3 +45,26 @@ test.describe("Disabled members", { tag: ["@organization", "@registered"] }, () 
     ).toBeVisible();
   });
 });
+
+test.describe("Disabling members", { tag: ["@organization", "@registered"] }, () => {
+  test("an admin disables a member and enables them again", async ({
+    registeredPage,
+    testDatabase,
+  }) => {
+    const { seeder } = testDatabase;
+    const org = await registeredPage.createOrg(`Disable Members ${Date.now()}`);
+    const member = await seeder.createUser("Away Member", `away-member-${Date.now()}@example.com`);
+    await seeder.addUserToOrg(member.id, org.id);
+
+    const page = registeredPage.page;
+    await page.goto(`/organization/${org.id}/users`);
+    const row = page.getByRole("row").filter({ hasText: "Away Member" });
+    await row.getByRole("button", { name: "Disable: Away Member" }).click();
+    await expect(page.getByText("Boards without a join code stay open")).toBeVisible();
+    await page.getByTestId("confirm-confirm").click();
+    await expect(row.getByTestId("member-disabled")).toBeVisible();
+
+    await row.getByRole("button", { name: "Enable: Away Member" }).click();
+    await expect(row.getByTestId("member-disabled")).toHaveCount(0);
+  });
+});

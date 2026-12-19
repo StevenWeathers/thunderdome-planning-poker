@@ -20,6 +20,8 @@ const (
 	StructureRoleRemoved        = "ROLE_REMOVED"
 	StructureRolesReordered     = "ROLES_REORDERED"
 	StructureMemberRolesChanged = "MEMBER_ROLES_CHANGED"
+	StructureMemberDisabled     = "MEMBER_DISABLED"
+	StructureMemberEnabled      = "MEMBER_ENABLED"
 	StructureLinkAdded          = "LINK_ADDED"
 	StructureLinkEnded          = "LINK_ENDED"
 	StructureLinkPrimary        = "LINK_PRIMARY"

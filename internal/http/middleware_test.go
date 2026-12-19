@@ -2601,3 +2601,15 @@ func TestUserOnlyAPIKeyVerification(t *testing.T) {
 		})
 	}
 }
+
+func (m *MockTeamDataSvc) TeamSetUserDisabled(context.Context, string, string, string, bool) error {
+	return nil
+}
+
+func (m *MockOrganizationDataService) OrganizationSetUserDisabled(context.Context, string, string, string, bool) error {
+	return nil
+}
+
+func (m *MockOrganizationDataService) DepartmentSetUserDisabled(context.Context, string, string, string, bool) error {
+	return nil
+}

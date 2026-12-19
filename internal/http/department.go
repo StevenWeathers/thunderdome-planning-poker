@@ -448,7 +448,7 @@ func (s *Service) handleDepartmentAddUser() http.HandlerFunc {
 				"handleDepartmentAddUser error", zap.Error(err), zap.String("session_user_id", sessionUserID),
 				zap.String("organization_id", orgID), zap.String("department_id", departmentID),
 				zap.String("user_id", u.UserID), zap.String("user_role", u.Role))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			s.memberFailure(w, r, err)
 			return
 		}
 
@@ -656,7 +656,7 @@ func (s *Service) handleDepartmentTeamAddUser() http.HandlerFunc {
 				"handleDepartmentTeamAddUser error", zap.Error(err), zap.String("session_user_id", sessionUserID),
 				zap.String("organization_id", orgID), zap.String("department_id", departmentID),
 				zap.String("team_id", teamID), zap.String("user_id", u.UserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			s.memberFailure(w, r, err)
 			return
 		}
 		s.notifyAddedToTeam(ctx, teamID, u.UserID)
@@ -964,7 +964,7 @@ func (s *Service) handleDepartmentInviteUser() http.HandlerFunc {
 				zap.String("session_user_id", sessionUserID),
 				zap.String("user_email", userEmail),
 			)
-			s.Failure(w, r, http.StatusInternalServerError, inviteErr)
+			s.memberFailure(w, r, inviteErr)
 			return
 		}
 

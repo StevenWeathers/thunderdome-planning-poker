@@ -175,6 +175,10 @@ func (s *Service) handleProjectAddUser() http.HandlerFunc {
 			return
 		}
 
+		if err := s.ProjectDataSvc.ProjectRefuseDisabled(ctx, projectID, body.UserID, ""); err != nil {
+			s.projectFailure(w, r, "add project user", err, zap.String("project_id", projectID))
+			return
+		}
 		if !s.userInProjectOwner(ctx, scope, body.UserID) {
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "USER_MUST_BE_INVITED"))
 			return
@@ -321,6 +325,10 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 			fail(userErr)
 			return
 		}
+		if err := s.ProjectDataSvc.ProjectRefuseDisabled(ctx, projectID, "", email); err != nil {
+			fail(err)
+			return
+		}
 		if userErr == nil && s.userInProjectOwner(ctx, scope, user.ID) {
 			if err := s.ProjectDataSvc.ProjectAddUser(ctx, projectID, user.ID, body.Role); err != nil {
 				fail(err)
@@ -398,6 +406,10 @@ func (s *Service) handleResendProjectUserInvite() http.HandlerFunc {
 		for _, pending := range invites {
 			if pending.InviteID != ids[1] {
 				continue
+			}
+			if err := s.ProjectDataSvc.ProjectRefuseDisabled(ctx, projectID, "", pending.Email); err != nil {
+				fail(err)
+				return
 			}
 			user, userErr := s.UserDataSvc.GetUserByEmail(ctx, pending.Email)
 			if userErr != nil && !errors.Is(userErr, sql.ErrNoRows) {

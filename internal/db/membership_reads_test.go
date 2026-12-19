@@ -39,6 +39,11 @@ const (
 
 // keyed by the file, from the root of the repository, and the function or declaration reading the tables
 var allowedDirectReads = map[string]directReads{
+	"internal/db/team/memberdisable.go:organizationMembers":                  {1, managesMember},
+	"internal/db/team/memberdisable.go:departmentMembers":                    {1, managesMember},
+	"internal/db/team/memberdisable.go:teamMembers":                          {1, managesMember},
+	"internal/db/team/memberdisable.go:refuseDisabledInDepartment":           {1, keepsRestriction},
+	"internal/db/team/memberdisable.go:refuseDisabledInTeam":                 {1, keepsRestriction},
 	"internal/db/session_disabled.go:disabledIn":                             {3, keepsRestriction},
 	"internal/db/review_audience.go:ReviewMember":                            {2, keepsRestriction},
 	"internal/db/workitem/projectexport.go:exportQueries":                    {2, movesMembers},

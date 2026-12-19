@@ -123,7 +123,7 @@ func (d *Service) TeamUserList(ctx context.Context, teamID string, limit int, of
 			COALESCE(NULLIF(du.title, ''), NULLIF(ou.title, ''), ''),
 			CASE WHEN du.title <> '' THEN 'department' WHEN ou.title <> '' THEN 'organization' ELSE '' END,
 			NOT EXISTS (SELECT 1 FROM thunderdome.active_team_user a
-				WHERE a.team_id = tu.team_id AND a.user_id = tu.user_id)
+				WHERE a.team_id = tu.team_id AND a.user_id = tu.user_id), tu.disabled_date IS NOT NULL
         FROM thunderdome.team_user tu
         LEFT JOIN thunderdome.users u ON tu.user_id = u.id
         LEFT JOIN thunderdome.team t ON t.id = tu.team_id
@@ -157,6 +157,7 @@ func (d *Service) TeamUserList(ctx context.Context, teamID string, limit int, of
 				&usr.InheritedTitle,
 				&usr.InheritedTitleSource,
 				&usr.Disabled,
+				&usr.DisabledHere,
 			); err != nil {
 				d.Logger.Ctx(ctx).Error("team_user_list query scan error", zap.Error(err))
 			} else {
@@ -205,6 +206,10 @@ func (d *Service) TeamActiveUserList(ctx context.Context, teamID string, limit i
 
 // TeamAddUser adds a user to a team
 func (d *Service) TeamAddUser(ctx context.Context, teamID string, userID string, role string) (string, error) {
+	if err := d.refuseDisabledInTeam(ctx, teamID, personByID, userID); err != nil {
+		return "", err
+	}
+
 	_, err := d.DB.ExecContext(ctx,
 		`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, $3);`,
 		teamID,

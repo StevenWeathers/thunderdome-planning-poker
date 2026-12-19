@@ -431,7 +431,7 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 					s.Logger.Ctx(ctx).Error("handleTeamInviteUser error", zap.Error(err), zap.String("team_id", teamID),
 						zap.String("user_id", user.ID), zap.String("team_role", u.Role),
 						zap.String("session_user_id", sessionUserID))
-					s.Failure(w, r, http.StatusInternalServerError, err)
+					s.memberFailure(w, r, err)
 					return
 				}
 				s.notifyAddedToTeam(ctx, teamID, user.ID)
@@ -450,7 +450,7 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 		if inviteErr != nil {
 			s.Logger.Ctx(ctx).Error("handleTeamInviteUser error", zap.Error(inviteErr),
 				zap.String("team_id", teamID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, inviteErr)
+			s.memberFailure(w, r, inviteErr)
 			return
 		}
 		team, teamErr := s.TeamDataSvc.TeamGetByID(ctx, teamID)

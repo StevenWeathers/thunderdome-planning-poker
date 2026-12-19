@@ -17,7 +17,8 @@
   import OrgMemberRolesForm from '../organization/OrgMemberRolesForm.svelte';
   import { loadOrgStructure, orgStructureEnabled } from '../organization/orgStructure.svelte';
   import { createEventDispatcher, onMount } from 'svelte';
-  import { BadgeCheck } from '@lucide/svelte';
+  import { BadgeCheck, UserCheck, UserX } from '@lucide/svelte';
+  import { user as sessionUser } from '../../stores';
   import { apiErrorCode } from '../workitem/itemLookups';
 
   import type { AddUserRequest, InviteUserRequest, OrganizationUserRole, UserTitle } from '../../types/team';
@@ -58,6 +59,10 @@
   let removeUserId = $state<string | null>(null);
   let memberRoles = $state<OrganizationUserRole[]>([]);
   let rolesUser = $state<any>(null);
+
+  let disableUser = $state<{ id: string; name: string } | null>(null);
+  // projects have no members of their own to disable
+  const canDisable = $derived(pageType !== 'project');
 
   // org roles are held by members of the organization, so only its own list shows them
   const showOrgRoles = $derived(pageType === 'organization' && orgStructureEnabled(teamPrefix));
@@ -100,8 +105,9 @@
         notifications.success($LL.userAddSuccess());
         getUsers();
       })
-      .catch(function () {
-        notifications.danger($LL.userAddError());
+      .catch(async function (error) {
+        notifications.danger(await refusal(error, $LL.userAddError()));
+        getUsers();
       });
   }
 
@@ -125,11 +131,7 @@
         getUsers();
       })
       .catch(async function (error) {
-        // projects only take people from outside their organization or team with a subscription
-        const code = await apiErrorCode(error);
-        notifications.danger(
-          code.includes('SUBSCRIPTION_REQUIRED') ? $LL.projectOutsideInviteSubscribe() : $LL.userAddError(),
-        );
+        notifications.danger(await refusal(error, $LL.userAddError()));
         getUsers();
       });
   }
@@ -161,6 +163,31 @@
       .catch(function () {
         notifications.danger($LL.userRemoveError());
       });
+  }
+
+  /** why someone couldn't be added or invited */
+  async function refusal(error: any, otherwise: string) {
+    const code = await apiErrorCode(error);
+    if (code.includes('MEMBER_DISABLED')) {
+      return $LL.memberDisabledRefused();
+    }
+    // projects only take people from outside their organization or team with a subscription
+    return code.includes('SUBSCRIPTION_REQUIRED') ? $LL.projectOutsideInviteSubscribe() : otherwise;
+  }
+
+  function setDisabled(userId: string, disabled: boolean) {
+    xfetch(`${teamPrefix}/users/${userId}/disabled`, { method: disabled ? 'PUT' : 'DELETE' })
+      .then(function () {
+        notifications.success(disabled ? $LL.memberDisableSuccess() : $LL.memberEnableSuccess());
+        getUsers();
+      })
+      .catch(async function (error) {
+        const code = await apiErrorCode(error);
+        notifications.danger(
+          code.includes('MEMBER_DISABLE_LAST_ADMIN') ? $LL.memberDisableLastAdmin() : $LL.memberDisableError(),
+        );
+      })
+      .finally(() => (disableUser = null));
   }
 
   function toggleAddUser() {
@@ -252,6 +279,11 @@
                       <span data-testid="user-name">{user.name}</span>
                       {#if user.disabled}
                         <DisabledBadge />
+                        {#if canDisable && !user.disabledHere}
+                          <span class="text-xs font-normal text-gray-500 dark:text-gray-400">
+                            {$LL.memberDisabledAbove()}
+                          </span>
+                        {/if}
                       {/if}
                       {#if user.country}
                         &nbsp;
@@ -314,6 +346,29 @@
                     editBtnClickHandler={() => openUpdateUser(user)}
                     deleteBtnClickHandler={toggleRemoveUser(user.id)}
                   >
+                    {#if canDisable && user.disabledHere}
+                      <button
+                        type="button"
+                        class="hover:text-green-500"
+                        onclick={() => setDisabled(user.id, false)}
+                        title={$LL.memberEnable()}
+                        aria-label="{$LL.memberEnable()}: {user.name}"
+                        data-testid="member-enable"
+                      >
+                        <UserCheck />
+                      </button>
+                    {:else if canDisable && user.id !== $sessionUser.id}
+                      <button
+                        type="button"
+                        class="hover:text-red-500"
+                        onclick={() => (disableUser = user)}
+                        title={$LL.memberDisable()}
+                        aria-label="{$LL.memberDisable()}: {user.name}"
+                        data-testid="member-disable"
+                      >
+                        <UserX />
+                      </button>
+                    {/if}
                     {#if showOrgRoles}
                       <button
                         type="button"
@@ -379,6 +434,17 @@
         getMemberRoles();
         getUsers();
       }}
+    />
+  {/if}
+
+  {#if disableUser}
+    <DeleteConfirmation
+      toggleDelete={() => (disableUser = null)}
+      handleDelete={() => disableUser && setDisabled(disableUser.id, true)}
+      permanent={false}
+      confirmText={$LL.memberDisableConfirm()}
+      confirmBtnText={$LL.memberDisable()}
+      ariaLabel="{$LL.memberDisable()}: {disableUser.name}"
     />
   {/if}
 

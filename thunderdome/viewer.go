@@ -8,7 +8,8 @@ const EntityViewerUserType = "VIEWER"
 // ErrViewerReadOnly is returned when a viewer tries to change or take part in something
 var ErrViewerReadOnly = errors.New("VIEWER_READ_ONLY")
 
-// ErrMemberDisabled is returned when someone disabled where a session belongs tries to open one with a join code
+// ErrMemberDisabled is returned when someone disabled where a session belongs tries to open one with a join code, and
+// when a disabled person is added or invited
 var ErrMemberDisabled = errors.New("MEMBER_DISABLED")
 
 // Watcher is a viewer who has a session open without taking part in it

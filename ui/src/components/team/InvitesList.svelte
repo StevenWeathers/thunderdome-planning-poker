@@ -44,6 +44,10 @@
       })
       .catch(async function (error) {
         const code = await apiErrorCode(error);
+        if (code.includes('MEMBER_DISABLED')) {
+          notifications.danger($LL.memberDisabledRefused());
+          return;
+        }
         notifications.danger(
           code.includes('SUBSCRIPTION_REQUIRED') ? $LL.projectOutsideInviteSubscribe() : $LL.inviteResendError(),
         );

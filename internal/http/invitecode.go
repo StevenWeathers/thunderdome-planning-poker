@@ -109,7 +109,7 @@ func (s *Service) resendFailure(w http.ResponseWriter, r *http.Request, name str
 	}
 
 	s.Logger.Ctx(r.Context()).Error(name+" error", append(fields, zap.Error(err))...)
-	s.Failure(w, r, http.StatusInternalServerError, err)
+	s.memberFailure(w, r, err)
 }
 
 // handleResendTeamUserInvite renews a team invite and emails it again
