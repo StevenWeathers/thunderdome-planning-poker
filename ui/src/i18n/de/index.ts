@@ -6741,7 +6741,7 @@ const de: Translation = {
   reviewCompletionWaiting: 'Noch zu schreiben',
   reviewRatings: 'Bewertungsverteilung',
   reviewRatingsAbout:
-    'Bewertungen des gesamten Zyklus für HR-Prüfer. Deine eigenen Beurteilungen bleiben außen vor, und Gruppen mit weniger als {minimum} Personen werden nicht angezeigt.',
+    'Bewertungen des gesamten Zyklus für HR-Prüfer. Beurteilungen der HR-Prüfer bleiben außen vor, und Gruppen mit weniger als {minimum} Personen werden nicht angezeigt.',
   reviewRatingsWithheld: 'Weniger als {minimum} Personen wurden bewertet, daher wird dies nicht angezeigt.',
   reviewRatingsPeople: '{count} Personen bewertet',
   reviewRatingsNone: 'Es gibt keine Bewertungsfragen für einen Bericht.',

@@ -20,8 +20,18 @@ func (s *Service) completion(ctx context.Context, cycleID string, readerID strin
 		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
 		LEFT JOIN thunderdome.users rv ON rv.id = p.reviewer_id
 		WHERE p.cycle_id = $1 AND NOT (p.review_type IN ('upward', 'peer') AND p.subject_id = $2)`
+	var hidden bool
+	if err := s.DB.QueryRowContext(ctx, `SELECT `+db.ReviewsHidden("c.organization_id",
+		"COALESCE(c.department_id, (SELECT department_id FROM thunderdome.team WHERE id = c.team_id))", "c.team_id")+`
+		FROM thunderdome.review_cycle c WHERE c.id = $1`, cycleID).Scan(&hidden); err != nil {
+		return nil, fmt.Errorf("review completion feature error: %w", err)
+	}
+	if hidden {
+		return nil, nil
+	}
 	found := &thunderdome.ReviewCompletion{
-		Types: []*thunderdome.ReviewCompletionType{}, Waiting: []*thunderdome.ReviewCompletionWaiting{},
+		Types:   make([]*thunderdome.ReviewCompletionType, 0),
+		Waiting: make([]*thunderdome.ReviewCompletionWaiting, 0),
 	}
 
 	rows, err := s.DB.QueryContext(ctx, `SELECT p.review_type, COUNT(*),
@@ -68,12 +78,22 @@ func (s *Service) completion(ctx context.Context, cycleID string, readerID strin
 	return found, nil
 }
 
-// ReviewRatings is how the cycle's ratings spread. Only its HR reviewers find it, their own reviews are left out, and
-// each subject counted is logged as read.
+// logRead records that an HR reviewer read what was written about the subject
+func (s *Service) logRead(ctx context.Context, cycleID string, subjectID string, readerID string) error {
+	if _, err := s.DB.ExecContext(ctx, `INSERT INTO thunderdome.review_read_log (cycle_id, subject_id, reader_id)
+		VALUES ($1, $2, $3)`, cycleID, subjectID, readerID); err != nil {
+		return fmt.Errorf("log review read error: %w", err)
+	}
+
+	return nil
+}
+
+// ReviewRatings is how the cycle's ratings spread. Only its HR reviewers find it, and each subject counted is logged as
+// read. No HR reviewer's own reviews are counted, so that two of them can't tell each other's by comparing.
 func (s *Service) ReviewRatings(ctx context.Context, readerID string, cycleID string,
 ) (*thunderdome.ReviewRatings, error) {
 	report := &thunderdome.ReviewRatings{
-		Minimum: thunderdome.ReviewRatingMinimum, Groups: []*thunderdome.ReviewRatingSpread{},
+		Minimum: thunderdome.ReviewRatingMinimum, Groups: make([]*thunderdome.ReviewRatingSpread, 0),
 	}
 	var content []byte
 	err := s.DB.QueryRowContext(ctx, `SELECT c.name, c.content FROM thunderdome.review_cycle c
@@ -97,7 +117,13 @@ func (s *Service) ReviewRatings(ctx context.Context, readerID string, cycleID st
 				WHEN p.submitted_date IS NOT NULL THEN p.answers END
 		FROM thunderdome.review_pairing p
 		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
-		WHERE p.cycle_id = $1 AND `+db.ReviewHRReader("c", "$2", "p.subject_id"), cycleID, readerID)
+		WHERE p.cycle_id = $1 AND `+db.ReviewHRReader("c", "$2", "p.subject_id")+`
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.review_cycle_hr_reviewer own
+				WHERE own.cycle_id = c.id AND own.user_id = p.subject_id)
+			-- upward answers about someone count only where their results would show them
+			AND (p.review_type <> 'upward' OR (SELECT COUNT(*) FROM thunderdome.review_pairing u
+				WHERE u.cycle_id = c.id AND u.subject_id = p.subject_id AND u.review_type = 'upward'
+					AND u.released_answers IS NOT NULL) >= $3)`, cycleID, readerID, thunderdome.ReviewAnonymousMinimum)
 	if err != nil {
 		return nil, fmt.Errorf("review ratings error: %w", err)
 	}
@@ -170,9 +196,8 @@ func (s *Service) ReviewRatings(ctx context.Context, readerID string, cycleID st
 	}
 
 	for subject := range read {
-		if _, err := s.DB.ExecContext(ctx, `INSERT INTO thunderdome.review_read_log (cycle_id, subject_id, reader_id)
-			VALUES ($1, $2, $3)`, cycleID, subject, readerID); err != nil {
-			return nil, fmt.Errorf("log review read error: %w", err)
+		if err := s.logRead(ctx, cycleID, subject, readerID); err != nil {
+			return nil, err
 		}
 	}
 

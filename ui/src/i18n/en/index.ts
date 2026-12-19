@@ -6608,7 +6608,7 @@ const en: BaseTranslation = {
   reviewCompletionWaiting: 'Still to write',
   reviewRatings: 'Rating spread',
   reviewRatingsAbout:
-    'Ratings across the cycle, for HR reviewers. Your own reviews are left out, and groups of fewer than {minimum} people are not shown.',
+    'Ratings across the cycle, for HR reviewers. Reviews of HR reviewers are left out, and groups of fewer than {minimum} people are not shown.',
   reviewRatingsWithheld: 'Fewer than {minimum} people rated, so this is not shown.',
   reviewRatingsPeople: '{count} people rated',
   reviewRatingsNone: 'There are no rating questions to report on.',

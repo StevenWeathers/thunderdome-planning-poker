@@ -49,7 +49,8 @@ export type ReviewCycleDetail = ReviewCycle & {
   peerPending: ReviewPairing[];
   /** who has been given their results, once released */
   sharing: ReviewSharing[];
-  completion: ReviewCompletion;
+  /** null while reviews are off */
+  completion: ReviewCompletion | null;
 };
 
 export type ReviewSharing = {

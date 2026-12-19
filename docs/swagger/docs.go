@@ -152674,7 +152674,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "completion": {
-                    "description": "Completion is how far the reviews have got",
+                    "description": "Completion is how far the reviews have got, null while reviews are off",
                     "allOf": [
                         {
                             "$ref": "#/definitions/thunderdome.ReviewCompletion"
@@ -153792,16 +153792,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
+                "project",
                 "organization",
                 "department",
-                "team",
-                "project"
+                "team"
             ],
             "x-enum-varnames": [
+                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam",
-                "ReviewScopeProject"
+                "ScopeFeatureTeam"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {

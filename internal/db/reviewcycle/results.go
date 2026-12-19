@@ -306,9 +306,8 @@ func (s *Service) ReviewResults(ctx context.Context, readerID string, cycleID st
 		return nil, err
 	}
 	if hr {
-		if _, err := s.DB.ExecContext(ctx, `INSERT INTO thunderdome.review_read_log (cycle_id, subject_id, reader_id)
-			VALUES ($1, $2, $3)`, cycleID, subjectID, readerID); err != nil {
-			return nil, fmt.Errorf("log review read error: %w", err)
+		if err := s.logRead(ctx, cycleID, subjectID, readerID); err != nil {
+			return nil, err
 		}
 	}
 

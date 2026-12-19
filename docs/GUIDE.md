@@ -1628,7 +1628,8 @@ or running a cycle shows no content.
   upward reviews only the number submitted is shown.
 - **Rating spread:** a cycle's HR reviewers, and no one else, open it from the cycle under **Review results**. It counts
   the ratings of each rating and competency question, by kind of review. A group with fewer than 3 people rated is not
-  shown, their own reviews are left out, upward ratings appear only after release, and the reading is logged.
+  shown, and reviews of any of the cycle's HR reviewers are left out. Upward ratings appear only after release, and only
+  those about people with at least 3 responses. The reading is logged.
 - Both are free. Turning **Reviews** off ends them.
 
 ![Completion report](img/review-completion.png)

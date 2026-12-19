@@ -235,6 +235,6 @@ type ReviewCycleDetail struct {
 	PeerPending []*ReviewPairing `json:"peerPending"`
 	// Sharing is who has been given their results, once released
 	Sharing []*ReviewSharing `json:"sharing"`
-	// Completion is how far the reviews have got
+	// Completion is how far the reviews have got, null while reviews are off
 	Completion *ReviewCompletion `json:"completion"`
 }

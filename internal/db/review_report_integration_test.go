@@ -83,6 +83,32 @@ func TestReviewCompletionAndRatingReports(t *testing.T) {
 	}
 	assert.True(t, group(ratings("cat"), "upward").Withheld, "one lead is too few to show")
 
+	// three leads with one response each would give each away, with three each their results show them anyway
+	answers := `{"` + rating + `":{"rating":3}}`
+	add := func(subject string) {
+		f.exec(`INSERT INTO thunderdome.review_pairing (cycle_id, review_type, subject_id, released_answers)
+			VALUES ($1, 'upward', $2, $3)`, id, f.ids[subject], answers)
+	}
+	leads := []string{"bob", "dan", "eve"}
+	for _, lead := range leads {
+		add(lead)
+	}
+	assert.True(t, group(ratings("cat"), "upward").Withheld)
+	for _, lead := range leads {
+		add(lead)
+		add(lead)
+	}
+	upward := group(ratings("cat"), "upward")
+	assert.False(t, upward.Withheld)
+	assert.Equal(t, []int{0, 0, 9}, upward.Counts)
+
+	// another HR reviewer's own is left out for everyone
+	require.Equal(t, 3, group(ratings("cat"), "self").People)
+	f.exec(`INSERT INTO thunderdome.review_cycle_hr_reviewer (cycle_id, user_id) VALUES ($1, $2)`, id, f.ids["dan"])
+	assert.True(t, group(ratings("cat"), "self").Withheld)
+	f.exec(`DELETE FROM thunderdome.review_cycle_hr_reviewer WHERE user_id = $1`, f.ids["dan"])
+	f.exec(`DELETE FROM thunderdome.review_pairing WHERE cycle_id = $1 AND reviewer_id IS NULL`, id)
+
 	listed, err := f.s.ReviewResultsList(ctx, f.ids["cat"])
 	require.NoError(t, err)
 	require.Len(t, listed, 1)
@@ -110,4 +136,5 @@ func TestReviewCompletionAndRatingReports(t *testing.T) {
 		f.org)
 	_, err = f.s.ReviewRatings(ctx, f.ids["cat"], id)
 	assert.ErrorIs(t, err, thunderdome.ErrReviewNotFound, "nothing while reviews are off")
+	assert.Nil(t, f.detail(orgScope, f.org, id).Completion)
 }

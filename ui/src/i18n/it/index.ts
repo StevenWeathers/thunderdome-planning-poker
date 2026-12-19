@@ -6701,7 +6701,7 @@ const it: Translation = {
   reviewCompletionWaiting: 'Ancora da scrivere',
   reviewRatings: 'Distribuzione dei punteggi',
   reviewRatingsAbout:
-    'Punteggi dell’intero ciclo, per i revisori HR. Le tue valutazioni sono escluse e i gruppi con meno di {minimum} persone non vengono mostrati.',
+    'Punteggi dell’intero ciclo, per i revisori HR. Le valutazioni dei revisori HR sono escluse e i gruppi con meno di {minimum} persone non vengono mostrati.',
   reviewRatingsWithheld: 'Valutate meno di {minimum} persone, quindi non viene mostrato.',
   reviewRatingsPeople: '{count} persone valutate',
   reviewRatingsNone: 'Non ci sono domande con punteggio da riportare.',

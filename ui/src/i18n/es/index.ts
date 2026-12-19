@@ -6695,7 +6695,7 @@ const es: Translation = {
   reviewCompletionWaiting: 'Pendientes de escribir',
   reviewRatings: 'Distribución de puntuaciones',
   reviewRatingsAbout:
-    'Puntuaciones de todo el ciclo, para revisores de RR. HH. Se excluyen tus evaluaciones y no se muestran grupos de menos de {minimum} personas.',
+    'Puntuaciones de todo el ciclo, para revisores de RR. HH. Se excluyen las evaluaciones de los revisores de RR. HH. y no se muestran grupos de menos de {minimum} personas.',
   reviewRatingsWithheld: 'Se valoró a menos de {minimum} personas, por lo que no se muestra.',
   reviewRatingsPeople: '{count} personas valoradas',
   reviewRatingsNone: 'No hay preguntas de puntuación sobre las que informar.',

@@ -26089,7 +26089,7 @@ type RootTranslation = {
 	 */
 	reviewRatings: string
 	/**
-	 * R​a​t​i​n​g​s​ ​a​c​r​o​s​s​ ​t​h​e​ ​c​y​c​l​e​,​ ​f​o​r​ ​H​R​ ​r​e​v​i​e​w​e​r​s​.​ ​Y​o​u​r​ ​o​w​n​ ​r​e​v​i​e​w​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​,​ ​a​n​d​ ​g​r​o​u​p​s​ ​o​f​ ​f​e​w​e​r​ ​t​h​a​n​ ​{​m​i​n​i​m​u​m​}​ ​p​e​o​p​l​e​ ​a​r​e​ ​n​o​t​ ​s​h​o​w​n​.
+	 * R​a​t​i​n​g​s​ ​a​c​r​o​s​s​ ​t​h​e​ ​c​y​c​l​e​,​ ​f​o​r​ ​H​R​ ​r​e​v​i​e​w​e​r​s​.​ ​R​e​v​i​e​w​s​ ​o​f​ ​H​R​ ​r​e​v​i​e​w​e​r​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​,​ ​a​n​d​ ​g​r​o​u​p​s​ ​o​f​ ​f​e​w​e​r​ ​t​h​a​n​ ​{​m​i​n​i​m​u​m​}​ ​p​e​o​p​l​e​ ​a​r​e​ ​n​o​t​ ​s​h​o​w​n​.
 	 * @param {unknown} minimum
 	 */
 	reviewRatingsAbout: RequiredParams<'minimum'>
@@ -51313,7 +51313,7 @@ export type TranslationFunctions = {
 	 */
 	reviewRatings: () => LocalizedString
 	/**
-	 * Ratings across the cycle, for HR reviewers. Your own reviews are left out, and groups of fewer than {minimum} people are not shown.
+	 * Ratings across the cycle, for HR reviewers. Reviews of HR reviewers are left out, and groups of fewer than {minimum} people are not shown.
 	 */
 	reviewRatingsAbout: (arg: { minimum: unknown }) => LocalizedString
 	/**

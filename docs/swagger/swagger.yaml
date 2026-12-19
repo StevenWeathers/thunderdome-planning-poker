@@ -11248,7 +11248,8 @@ definitions:
       completion:
         allOf:
         - $ref: '#/definitions/thunderdome.ReviewCompletion'
-        description: Completion is how far the reviews have got
+        description: Completion is how far the reviews have got, null while reviews
+          are off
       createdDate:
         type: string
       dueDates:
@@ -12049,16 +12050,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
+    - project
     - organization
     - department
     - team
-    - project
     type: string
     x-enum-varnames:
+    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
-    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
