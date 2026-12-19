@@ -26,13 +26,22 @@ func invitedParentRole(invitedRole string) string {
 }
 
 // confirmSessionParticipant returns thunderdome.ErrViewerReadOnly when the user may only watch the session: they are
-// a viewer of its team or of a project it belongs to, and nothing else about it lets them take part.
+// a viewer of its team or of a project it belongs to, and nothing else about it lets them take part, or they are
+// disabled where it belongs. A disabled user can't even watch a session with a join code, which is
+// thunderdome.ErrMemberDisabled.
 func (s *Service) confirmSessionParticipant(ctx context.Context, sessionType thunderdome.SessionType,
 	sessionID string, userID string,
 ) error {
 	scope, err := s.TeamDataSvc.ViewerSessionScope(ctx, sessionType, sessionID, userID)
 	if err != nil || scope == nil {
 		return err
+	}
+
+	if scope.Disabled {
+		if scope.Private {
+			return thunderdome.ErrMemberDisabled
+		}
+		return thunderdome.ErrViewerReadOnly
 	}
 
 	viewer := false
@@ -80,7 +89,7 @@ func (s *Service) sessionParticipantCheck(sessionType thunderdome.SessionType,
 ) func(ctx context.Context, sessionID string, userID string) error {
 	return func(ctx context.Context, sessionID string, userID string) error {
 		err := s.confirmSessionParticipant(ctx, sessionType, sessionID, userID)
-		if err != nil && !errors.Is(err, thunderdome.ErrViewerReadOnly) {
+		if err != nil && !errors.Is(err, thunderdome.ErrViewerReadOnly) && !errors.Is(err, thunderdome.ErrMemberDisabled) {
 			s.Logger.Ctx(ctx).Error("confirm session participant error", zap.Error(err),
 				zap.String("session_type", string(sessionType)), zap.String("session_id", sessionID),
 				zap.String("session_user_id", userID))
@@ -90,19 +99,32 @@ func (s *Service) sessionParticipantCheck(sessionType thunderdome.SessionType,
 	}
 }
 
-// confirmParticipantRequest rejects requests that change a session the user may only watch. It writes the failure
-// response.
+// confirmParticipantRequest rejects requests that change a session the user may only watch, and any request for one
+// they may not open at all. It writes the failure response.
 func (s *Service) confirmParticipantRequest(w http.ResponseWriter, r *http.Request,
 	sessionType thunderdome.SessionType, sessionID string,
 ) bool {
-	if isReadRequest(r) {
-		return true
-	}
+	return s.confirmSessionRequest(w, r, sessionType, sessionID, isReadRequest(r))
+}
 
+// confirmSessionReader rejects requests from those who may not open the session at all, whatever the request does
+// besides reading it. It writes the failure response.
+func (s *Service) confirmSessionReader(w http.ResponseWriter, r *http.Request,
+	sessionType thunderdome.SessionType, sessionID string,
+) bool {
+	return s.confirmSessionRequest(w, r, sessionType, sessionID, true)
+}
+
+func (s *Service) confirmSessionRequest(w http.ResponseWriter, r *http.Request,
+	sessionType thunderdome.SessionType, sessionID string, reading bool,
+) bool {
 	ctx := r.Context()
 	userID := ctx.Value(contextKeyUserID).(string)
 	err := s.sessionParticipantCheck(sessionType)(ctx, sessionID, userID)
-	if errors.Is(err, thunderdome.ErrViewerReadOnly) {
+	if reading && errors.Is(err, thunderdome.ErrViewerReadOnly) {
+		return true
+	}
+	if errors.Is(err, thunderdome.ErrViewerReadOnly) || errors.Is(err, thunderdome.ErrMemberDisabled) {
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
 		return false
 	} else if err != nil {

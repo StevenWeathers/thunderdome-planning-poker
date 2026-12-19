@@ -362,6 +362,7 @@ func TestHandleRetroGetJoinCode(t *testing.T) {
 			s := &Service{
 				Logger:       otelzap.New(zap.NewNop()),
 				RetroDataSvc: retroGetStub{joinCode: tt.joinCode, statusErr: tt.err},
+				TeamDataSvc:  &viewerTeamStub{},
 			}
 			r := accessRequest(tt.userType, "", nil)
 			r.SetPathValue("retroId", scopeProjectID)

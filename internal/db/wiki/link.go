@@ -13,7 +13,8 @@ import (
 
 // sessionReader is the condition that the viewer, an SQL expression that is empty for a global admin, may open a
 // retro, storyboard or poker game queried as `e`, which is by being in it, owning it or running it, or being on its
-// team. A storyboard or game without a join code is open to anyone, as it is to those who follow its address.
+// team. A storyboard or game without a join code is open to anyone, as it is to those who follow its address. One
+// with a join code is closed to those disabled where it belongs.
 func sessionReader(kind string, viewer string) string {
 	user := "NULLIF(" + viewer + "::text, '')::uuid"
 	table, joined, open := kind, kind+"_user", ""
@@ -21,11 +22,12 @@ func sessionReader(kind string, viewer string) string {
 		open = "COALESCE(e.join_code, '') = '' OR "
 	}
 
-	return `(` + viewer + `::text = '' OR ` + open + `e.owner_id = ` + user + `
+	return `(` + viewer + `::text = '' OR ` + open + `(NOT (COALESCE(e.join_code, '') <> ''
+			AND ` + db.SessionDisabled(kind, "e", user) + `) AND (e.owner_id = ` + user + `
 		OR EXISTS (SELECT 1 FROM thunderdome.` + joined + ` j WHERE j.` + table + `_id = e.id AND j.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.` + kind + `_facilitator f WHERE f.` + table + `_id = e.id AND f.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = e.team_id AND tu.user_id = ` + user + `)
-		OR COALESCE(` + db.TeamAdminCondition("e.team_id", user) + `, FALSE))`
+		OR COALESCE(` + db.TeamAdminCondition("e.team_id", user) + `, FALSE))))`
 }
 
 // sessionTables are the tables of the kinds of session, which are the retros, storyboards and poker games

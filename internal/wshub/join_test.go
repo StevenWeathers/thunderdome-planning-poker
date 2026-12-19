@@ -34,6 +34,17 @@ func joinServer(t *testing.T, added *[]string) *httptest.Server {
 func joinServerWith(t *testing.T, added *[]string, config Config) *httptest.Server {
 	t.Helper()
 	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: config})
+	// ann is disabled where "disabled" belongs
+	hub.confirmParticipant = func(_ context.Context, roomID string, userID string) error {
+		if roomID == "unchecked" {
+			return errors.New("database down")
+		}
+		if roomID == "disabled" && userID == "ann" {
+			return thunderdome.ErrMemberDisabled
+		}
+
+		return nil
+	}
 	go hub.Run()
 	identity := Identity{
 		SessionCookie: func(_ http.ResponseWriter, r *http.Request) (string, error) {
@@ -49,7 +60,7 @@ func joinServerWith(t *testing.T, added *[]string, config Config) *httptest.Serv
 			switch roomID {
 			case "open", "duplicate", "broken":
 				return joinRoom{}, "", nil
-			case "coded":
+			case "coded", "disabled", "unchecked":
 				return joinRoom{code: "letmein"}, "letmein", nil
 			}
 
@@ -122,6 +133,17 @@ func TestJoinHandler(t *testing.T) {
 		code, text := closeCode(t, dialJoin(t, server, "broken", "s1"))
 		assert.Equal(t, 4005, code)
 		assert.Equal(t, "internal error", text)
+	})
+
+	t.Run("someone disabled where the room belongs isn't asked for its join code", func(t *testing.T) {
+		code, text := closeCode(t, dialJoin(t, server, "disabled", "s1"))
+		assert.Equal(t, 4004, code)
+		assert.Equal(t, "game not found", text)
+	})
+
+	t.Run("a failed check of who may take part closes with 4005", func(t *testing.T) {
+		code, _ := closeCode(t, dialJoin(t, server, "unchecked", "s2"))
+		assert.Equal(t, 4005, code)
 	})
 
 	t.Run("an unknown person closes with 4001 before the room is looked at", func(t *testing.T) {

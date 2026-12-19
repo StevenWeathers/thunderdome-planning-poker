@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/fracdex"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -253,6 +254,7 @@ func (d *Service) GetStoryboardTransferTargets(ctx context.Context, userID strin
 			FROM thunderdome.storyboard_goal g WHERE g.storyboard_id = s.id), '[]'::json)
 		FROM thunderdome.storyboard s
 		JOIN thunderdome.storyboard_facilitator f ON f.storyboard_id = s.id AND f.user_id = $1
+		WHERE NOT `+db.SessionDisabled("storyboard", "s", "$1")+`
 		ORDER BY s.updated_date DESC, s.name
 		LIMIT $2`,
 		userID, thunderdome.StoryboardTransferTargetsLimit)

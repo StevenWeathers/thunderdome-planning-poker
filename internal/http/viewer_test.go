@@ -246,3 +246,33 @@ func TestViewerCannotLinkSessionToProject(t *testing.T) {
 func (s *viewerProjectStub) IsProjectArchived(context.Context, string) (bool, error) {
 	return false, nil
 }
+
+func TestDisabledMemberSessionAccess(t *testing.T) {
+	open := &thunderdome.SessionScope{TeamID: viewerTestEntityID, Disabled: true}
+	private := &thunderdome.SessionScope{TeamID: viewerTestEntityID, Disabled: true, Private: true}
+
+	tests := []struct {
+		name   string
+		scope  *thunderdome.SessionScope
+		method string
+		want   int
+	}{
+		{name: "reads a session without a join code", scope: open, method: http.MethodGet, want: http.StatusOK},
+		{name: "cannot change it", scope: open, method: http.MethodPost, want: http.StatusForbidden},
+		{name: "cannot read one with a join code", scope: private, method: http.MethodGet, want: http.StatusForbidden},
+		{name: "cannot change one", scope: private, method: http.MethodDelete, want: http.StatusForbidden},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := &Service{TeamDataSvc: &viewerTeamStub{scope: tt.scope}, Logger: otelzap.New(zap.NewNop())}
+			req, rec := viewerRequest(tt.method, "retroId")
+
+			if s.confirmParticipantRequest(rec, req, thunderdome.SessionTypeRetro, viewerTestEntityID) {
+				rec.WriteHeader(http.StatusOK)
+			}
+
+			assert.Equal(t, tt.want, rec.Code)
+		})
+	}
+}

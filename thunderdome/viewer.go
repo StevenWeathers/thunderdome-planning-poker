@@ -8,6 +8,9 @@ const EntityViewerUserType = "VIEWER"
 // ErrViewerReadOnly is returned when a viewer tries to change or take part in something
 var ErrViewerReadOnly = errors.New("VIEWER_READ_ONLY")
 
+// ErrMemberDisabled is returned when someone disabled where a session belongs tries to open one with a join code
+var ErrMemberDisabled = errors.New("MEMBER_DISABLED")
+
 // Watcher is a viewer who has a session open without taking part in it
 type Watcher struct {
 	ID           string `json:"id"`
@@ -28,6 +31,10 @@ const (
 
 // SessionScope is what decides whether a user may take part in a session
 type SessionScope struct {
+	// Disabled is set when the user is disabled in what the session belongs to
+	Disabled bool
+	// Private is set when the session has a join code
+	Private    bool
 	TeamID     string
 	ProjectIDs []string
 	// OwnsSession is set when the user owns or facilitates the session

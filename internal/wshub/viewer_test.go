@@ -20,6 +20,7 @@ func TestRequireParticipant(t *testing.T) {
 	}{
 		{name: "participant", handled: true},
 		{name: "viewer", confirm: thunderdome.ErrViewerReadOnly, watching: true},
+		{name: "disabled member", confirm: thunderdome.ErrMemberDisabled, failed: true},
 		{name: "check failure", confirm: errors.New("boom"), failed: true},
 	}
 

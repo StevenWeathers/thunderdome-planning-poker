@@ -33,6 +33,10 @@ func (s *Service) handleGetPokerImage() http.HandlerFunc {
 		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
 		userType, _ := ctx.Value(contextKeyUserType).(string)
 
+		if !s.confirmSessionReader(w, r, thunderdome.SessionTypePoker, gameID) {
+			return
+		}
+
 		// whoever can read the game can read its images, which are part of what it shows
 		game, err := s.PokerDataSvc.GetGameByID(gameID, sessionUserID)
 		if err != nil {

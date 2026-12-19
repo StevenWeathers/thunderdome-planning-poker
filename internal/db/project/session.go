@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -50,7 +51,8 @@ func (s *Service) GetLinkableSessions(ctx context.Context, kind thunderdome.Proj
 		JOIN thunderdome.%[1]s_facilitator f ON f.%[1]s_id = s.id AND f.user_id = $2
 		WHERE NOT EXISTS (
 			SELECT 1 FROM thunderdome.project_%[1]s l WHERE l.%[1]s_id = s.id AND l.project_id = $1
-		) AND ($3::text = '' OR STRPOS(LOWER(s.name), LOWER($3::text)) > 0)`, kind)
+		) AND ($3::text = '' OR STRPOS(LOWER(s.name), LOWER($3::text)) > 0)
+		AND NOT `, kind) + db.SessionDisabled(string(kind), "s", "$2")
 
 	sessions := make([]*thunderdome.ProjectSession, 0)
 	var count int
