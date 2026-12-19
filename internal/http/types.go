@@ -627,6 +627,7 @@ type ReviewCycleDataSvc interface {
 	ReviewPeersApprove(ctx context.Context, userID string, cycleID string, subjectID string, peerIDs []string) error
 	ReviewPeerWithdraw(ctx context.Context, userID string, cycleID string, subjectID string, peerID string) error
 	ReviewResultsList(ctx context.Context, userID string) ([]*thunderdome.ReviewResultCycle, error)
+	ReviewExport(ctx context.Context, userID string) ([]*thunderdome.ReviewExport, error)
 	ReviewResults(ctx context.Context, readerID string, cycleID string, subjectID string) (*thunderdome.ReviewResults, error)
 	ReviewShare(ctx context.Context, userID string, cycleID string, subjectID string) error
 	ReviewAcknowledge(ctx context.Context, userID string, cycleID string, response string) error

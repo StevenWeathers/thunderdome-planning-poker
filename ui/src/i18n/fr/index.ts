@@ -6719,6 +6719,19 @@ const fr: Translation = {
   growthAction: 'Action de progression',
   reviewAnswerCompetency: 'Évaluation de compétence',
   reviewAddCompetency: 'Ajouter une compétence…',
+  reviewHistoryPerson: 'Historique des évaluations de',
+  reviewHistoryEveryone: 'Tout le monde',
+  reviewExport: 'Exporter mes évaluations',
+  reviewExportError: 'Impossible d’exporter vos évaluations',
+  reviewExportCycle: 'Cycle',
+  reviewExportScope: 'Organisation ou projet',
+  reviewExportFrom: 'Du',
+  reviewExportTo: 'Au',
+  reviewExportType: 'Type d’évaluation',
+  reviewExportReviewer: 'Évaluateur',
+  reviewExportQuestion: 'Question',
+  reviewExportRating: 'Note',
+  reviewExportAnswer: 'Réponse',
 };
 
 export default fr;

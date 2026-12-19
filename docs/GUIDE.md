@@ -1595,6 +1595,10 @@ or running a cycle shows no content.
 - Whoever runs a cycle chooses **Release results**, which can't be undone. Reporting leads can then share their own
   people's results, one person at a time, and the cycle shows who hasn't. People with no reporting lead get theirs at
   once.
+- **History:** choose a name in **Review history for** to see one person's reviews, newest period first. It lists only
+  what you can open.
+- **Export my reviews** saves your shared results as a CSV file, as you see them on screen. Do it while you are still a
+  member: leaving ends your access.
 - **Review results** under **My work** lists whose results you can open. Who can:
   - **The person reviewed**, once their results are shared. They see their self and reporting line reviews, without
     questions marked as hidden from them, and peer and upward reviews without names.
@@ -1614,6 +1618,8 @@ or running a cycle shows no content.
   themselves, and the choice is logged. A former lead keeps only the reviews they wrote.
 - Reviews stay with the organization. Someone who leaves can no longer read them, and deleting an account takes its
   name off what it wrote about others.
+
+![One person's review history](img/review-history.png)
 
 #### Project Peer Reviews
 

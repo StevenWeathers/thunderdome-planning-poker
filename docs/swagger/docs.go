@@ -7013,6 +7013,52 @@ const docTemplate = `{
                 ]
             }
         },
+        "/my-review-results/export": {
+            "get": {
+                "description": "gets everything one can read about oneself, to keep a copy of, while still a member of what ran the cycles",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Export My Reviews",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ReviewExport"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/my-review-results/{cycleId}/acknowledge": {
             "post": {
                 "description": "says that one has read one's own shared results, which isn't agreeing with them, with an optional response kept with the review. Only once.",
@@ -145742,13 +145788,6 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
-                "lead": {
-                    "type": "integer"
-                },
-                "leadName": {
-                    "description": "LeadName is who gave the lead's rating, empty once their account is deleted",
-                    "type": "string"
-                },
                 "levels": {
                     "type": "array",
                     "items": {
@@ -145758,7 +145797,15 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "ratings": {
+                    "description": "Ratings are those of the people who may review them, one each",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.GrowthRating"
+                    }
+                },
                 "self": {
+                    "description": "Self is their own rating, 0 where not rated",
                     "type": "integer"
                 }
             }
@@ -145823,6 +145870,22 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "userName": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.GrowthRating": {
+            "type": "object",
+            "properties": {
+                "level": {
+                    "type": "integer"
+                },
+                "mine": {
+                    "description": "Mine is the reader's own",
+                    "type": "boolean"
+                },
+                "raterName": {
+                    "description": "RaterName is empty once their account is deleted",
                     "type": "string"
                 }
             }
@@ -152598,6 +152661,82 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ReviewExport": {
+            "type": "object",
+            "properties": {
+                "acknowledgedDate": {
+                    "type": "string"
+                },
+                "canAcknowledge": {
+                    "type": "boolean"
+                },
+                "canRead": {
+                    "description": "CanRead is false for a lead whose role only lets them share",
+                    "type": "boolean"
+                },
+                "canShare": {
+                    "description": "CanShare and CanAcknowledge say what the reader may do",
+                    "type": "boolean"
+                },
+                "combined": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewCombined"
+                    }
+                },
+                "cycleName": {
+                    "type": "string"
+                },
+                "minimum": {
+                    "description": "Minimum is how many responses are needed before they are shown without names",
+                    "type": "integer"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "own": {
+                    "type": "boolean"
+                },
+                "periodEnd": {
+                    "type": "string"
+                },
+                "periodStart": {
+                    "type": "string"
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewQuestion"
+                    }
+                },
+                "ratingScale": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "released": {
+                    "type": "boolean"
+                },
+                "response": {
+                    "description": "Response is what the subject attached on acknowledging",
+                    "type": "string"
+                },
+                "reviews": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewWritten"
+                    }
+                },
+                "shared": {
+                    "description": "Shared is set once the subject has been given the results",
+                    "type": "boolean"
+                },
+                "subject": {
+                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                }
+            }
+        },
         "thunderdome.ReviewForm": {
             "type": "object",
             "properties": {
@@ -152950,6 +153089,13 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.ReviewResultRow"
                     }
+                },
+                "periodEnd": {
+                    "type": "string"
+                },
+                "periodStart": {
+                    "description": "PeriodStart and PeriodEnd are the days, YYYY-MM-DD, the cycle looks back over",
+                    "type": "string"
                 }
             }
         },

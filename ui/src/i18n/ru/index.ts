@@ -6627,6 +6627,19 @@ const ru: Translation = {
   growthAction: 'Действие по развитию',
   reviewAnswerCompetency: 'Оценка компетенции',
   reviewAddCompetency: 'Добавить компетенцию…',
+  reviewHistoryPerson: 'История отзывов',
+  reviewHistoryEveryone: 'Все',
+  reviewExport: 'Экспортировать мои отзывы',
+  reviewExportError: 'Не удалось экспортировать ваши отзывы',
+  reviewExportCycle: 'Цикл',
+  reviewExportScope: 'Организация или проект',
+  reviewExportFrom: 'С',
+  reviewExportTo: 'По',
+  reviewExportType: 'Тип отзыва',
+  reviewExportReviewer: 'Рецензент',
+  reviewExportQuestion: 'Вопрос',
+  reviewExportRating: 'Оценка',
+  reviewExportAnswer: 'Ответ',
 };
 
 export default ru;

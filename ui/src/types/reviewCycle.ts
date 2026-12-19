@@ -123,8 +123,14 @@ export type ReviewResultCycle = {
   id: string;
   name: string;
   organizationName: string;
+  /** YYYY-MM-DD, the days the cycle looks back over */
+  periodStart: string;
+  periodEnd: string;
   people: ReviewResultRow[];
 };
+
+/** one's own results of a cycle, to keep a copy of */
+export type ReviewExport = ReviewResults & { organizationName: string; periodStart: string; periodEnd: string };
 
 export type ReviewWritten = { type: ReviewType; reviewer: ReviewPerson; answers: Record<string, ReviewAnswer> };
 

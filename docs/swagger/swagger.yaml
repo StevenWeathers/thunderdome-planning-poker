@@ -6386,19 +6386,19 @@ definitions:
         type: string
       id:
         type: string
-      lead:
-        type: integer
-      leadName:
-        description: LeadName is who gave the lead's rating, empty once their account
-          is deleted
-        type: string
       levels:
         items:
           type: string
         type: array
       name:
         type: string
+      ratings:
+        description: Ratings are those of the people who may review them, one each
+        items:
+          $ref: '#/definitions/thunderdome.GrowthRating'
+        type: array
       self:
+        description: Self is their own rating, 0 where not rated
         type: integer
     type: object
   thunderdome.GrowthOrganization:
@@ -6442,6 +6442,17 @@ definitions:
       userId:
         type: string
       userName:
+        type: string
+    type: object
+  thunderdome.GrowthRating:
+    properties:
+      level:
+        type: integer
+      mine:
+        description: Mine is the reader's own
+        type: boolean
+      raterName:
+        description: RaterName is empty once their account is deleted
         type: string
     type: object
   thunderdome.HealthCheck:
@@ -11274,6 +11285,59 @@ definitions:
           it was set up
         type: string
     type: object
+  thunderdome.ReviewExport:
+    properties:
+      acknowledgedDate:
+        type: string
+      canAcknowledge:
+        type: boolean
+      canRead:
+        description: CanRead is false for a lead whose role only lets them share
+        type: boolean
+      canShare:
+        description: CanShare and CanAcknowledge say what the reader may do
+        type: boolean
+      combined:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewCombined'
+        type: array
+      cycleName:
+        type: string
+      minimum:
+        description: Minimum is how many responses are needed before they are shown
+          without names
+        type: integer
+      organizationName:
+        type: string
+      own:
+        type: boolean
+      periodEnd:
+        type: string
+      periodStart:
+        type: string
+      questions:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewQuestion'
+        type: array
+      ratingScale:
+        items:
+          type: string
+        type: array
+      released:
+        type: boolean
+      response:
+        description: Response is what the subject attached on acknowledging
+        type: string
+      reviews:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewWritten'
+        type: array
+      shared:
+        description: Shared is set once the subject has been given the results
+        type: boolean
+      subject:
+        $ref: '#/definitions/thunderdome.ReviewPerson'
+    type: object
   thunderdome.ReviewForm:
     properties:
       anonymous:
@@ -11529,6 +11593,12 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ReviewResultRow'
         type: array
+      periodEnd:
+        type: string
+      periodStart:
+        description: PeriodStart and PeriodEnd are the days, YYYY-MM-DD, the cycle
+          looks back over
+        type: string
     type: object
   thunderdome.ReviewResultRow:
     properties:
@@ -20003,6 +20073,33 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Acknowledge Review Results
+      tags:
+      - review-cycles
+  /my-review-results/export:
+    get:
+      description: gets everything one can read about oneself, to keep a copy of,
+        while still a member of what ran the cycles
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ReviewExport'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export My Reviews
       tags:
       - review-cycles
   /my-reviews/{pairingId}:
