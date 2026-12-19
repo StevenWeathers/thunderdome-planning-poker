@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DisabledBadge from '../global/DisabledBadge.svelte';
   import { untrack } from 'svelte';
   import { CircleParking, ChevronDown, ChevronUp, History, Pencil, Trash2 } from '@lucide/svelte';
 
@@ -337,6 +338,9 @@
                           options={{ class: 'h-4 w-4 rounded-full' }}
                         />
                         {$LL.parkingLotReporter({ name: item.reporter.name })}
+                        {#if item.reporter.disabled}
+                          <DisabledBadge />
+                        {/if}
                       {:else}
                         {$LL.parkingLotReporterGone()}
                       {/if}
@@ -402,6 +406,11 @@
                           change(item, { ownerId: (event.currentTarget as HTMLSelectElement).value })}
                       >
                         <option value="">{$LL.parkingLotNoOwner()}</option>
+                        {#if item.owner && !members.some(member => member.id === item.owner?.id)}
+                          <option value={item.owner.id}>
+                            {item.owner.disabled ? `${item.owner.name} (${$LL.memberDisabled()})` : item.owner.name}
+                          </option>
+                        {/if}
                         {#each members as member (member.id)}
                           <option value={member.id}>{member.name}</option>
                         {/each}
@@ -419,6 +428,9 @@
                         options={{ class: 'h-5 w-5 rounded-full' }}
                       />
                       {item.owner.name}
+                      {#if item.owner.disabled}
+                        <DisabledBadge />
+                      {/if}
                     </span>
                   {/if}
                 </div>

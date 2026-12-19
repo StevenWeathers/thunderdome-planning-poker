@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -59,6 +60,9 @@ func TestDisabledMembersInReportingLinesAndLists(t *testing.T) {
 		RETURNING id`, admin, f.team)
 	exec(t, `INSERT INTO thunderdome.storyboard_user (storyboard_id, user_id) VALUES ($1, $2)`, boardID, lead)
 
+	exec(t, `INSERT INTO thunderdome.organization_user_role (organization_id, user_id, role_id) VALUES ($1, $2, $3)`,
+		f.org, lead, role)
+
 	// an item the lead reported and was given
 	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
 	lookups, err := items.GetProjectItemLookups(ctx, f.teamProject)
@@ -70,7 +74,30 @@ func TestDisabledMembersInReportingLinesAndLists(t *testing.T) {
 	item, err := items.CreateItem(ctx, f.teamProject, lead, input)
 	require.NoError(t, err)
 
+	parked, err := (&team.CheckinService{DB: d.DB, Logger: d.Logger}).ParkingLotCreate(ctx, f.team, admin,
+		thunderdome.ParkingLotItemInput{Title: "parked", OwnerID: lead, Severity: "low"})
+	require.NoError(t, err)
+
 	check := func(t *testing.T, disabled bool) {
+		require.NoError(t, d.DB.QueryRow(`SELECT `+db.DisabledInTeam("$1::uuid", "$2::uuid"), f.team, lead).Scan(new(bool)))
+		lot, _, err := (&team.CheckinService{DB: d.DB, Logger: d.Logger}).ParkingLotList(ctx, f.team, false, 20, 0)
+		require.NoError(t, err)
+		require.Len(t, lot, 1)
+		assert.Equal(t, parked.ID, lot[0].ID)
+		require.NotNil(t, lot[0].Owner)
+		assert.Equal(t, disabled, lot[0].Owner.Disabled, "parking lot owner")
+
+		reporters, err := items.SearchItemReporters(ctx, f.teamProject, admin, true, "")
+		require.NoError(t, err)
+		assert.Equal(t, !disabled, slices.ContainsFunc(reporters, func(p *thunderdome.ItemAssignee) bool {
+			return p.ID == lead
+		}), "offered as reporter")
+
+		if disabled {
+			assert.Error(t, organizations.OrganizationReportingAdd(ctx, f.org, admin, []string{admin}, lead, role, false),
+				"disabled lead assigned")
+		}
+
 		t.Helper()
 
 		var linked bool

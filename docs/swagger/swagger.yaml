@@ -6854,6 +6854,10 @@ definitions:
         type: string
       itemId:
         type: string
+      leadDisabled:
+        description: LeadDisabled is set while they are disabled where the project
+          belongs
+        type: boolean
       leadId:
         description: LeadID is who leads the response, nil when nobody does or their
           account is gone
@@ -8621,6 +8625,8 @@ definitions:
     type: object
   thunderdome.MemberProfileReport:
     properties:
+      disabled:
+        type: boolean
       id:
         type: string
       name:
@@ -9646,6 +9652,10 @@ definitions:
     type: object
   thunderdome.OrganizationTreeLead:
     properties:
+      disabled:
+        description: Disabled is only set for those who manage members, as others
+          aren't shown the line
+        type: boolean
       id:
         type: string
       isPrimary:
@@ -12075,16 +12085,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
-    - project
     - organization
     - department
     - team
+    - project
     type: string
     x-enum-varnames:
-    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
+    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:

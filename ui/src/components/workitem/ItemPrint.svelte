@@ -34,7 +34,10 @@
       [$LL.workItemAssignees(), item.assignees
         .map(person => (person.disabled ? `${person.name} (${$LL.memberDisabled()})` : person.name))
         .join(', ')],
-      [$LL.workItemReporter(), item.reporter?.name],
+      [
+        $LL.workItemReporter(),
+        item.reporter?.disabled ? `${item.reporter.name} (${$LL.memberDisabled()})` : item.reporter?.name,
+      ],
       [$LL.workItemParent(), item.parentKey],
       [$LL.workItemRelease(), item.releaseName],
       [$LL.workItemSprint(), item.sprintName],

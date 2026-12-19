@@ -308,7 +308,9 @@
           <option value="">{$LL.storyboardFilterAny()}</option>
           <option value={UNASSIGNED}>{$LL.storyboardUnassigned()}</option>
           {#each data.assignees() as person (person.id)}
-            <option value={person.id}>{person.name}</option>
+            <option value={person.id}>
+              {person.memberDisabled ? `${person.name} (${$LL.memberDisabled()})` : person.name}
+            </option>
           {/each}
         </select>
       </div>

@@ -193,11 +193,11 @@ func (d *OrganizationService) OrganizationReportingAdd(ctx context.Context, acto
 		if err := tx.QueryRowContext(ctx,
 			`SELECT count(*) FROM thunderdome.active_organization_user
 			WHERE organization_id = $1 AND user_id = ANY($2::text[]::uuid[]);`,
-			organizationID, userIDs,
+			organizationID, append([]string{leadID}, userIDs...),
 		).Scan(&members); err != nil {
 			return fmt.Errorf("organization reporting member query error: %v", err)
 		}
-		if members != len(userIDs) {
+		if members != len(userIDs)+1 {
 			return thunderdome.ErrOrganizationMemberNotFound
 		}
 

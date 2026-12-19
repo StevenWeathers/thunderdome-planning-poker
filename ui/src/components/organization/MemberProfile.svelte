@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DisabledBadge from '../global/DisabledBadge.svelte';
   import { onMount } from 'svelte';
   import { Clock, Download } from '@lucide/svelte';
 
@@ -253,6 +254,9 @@
       {#each list as person (person.id + person.roleName)}
         <dd>
           <a class="text-blue-600 hover:underline dark:text-sky-400" href={personRoute(person.id)}>{person.name}</a>
+          {#if person.disabled}
+            <DisabledBadge />
+          {/if}
           <span class="text-gray-500 dark:text-gray-400">({person.roleName})</span>
         </dd>
       {/each}

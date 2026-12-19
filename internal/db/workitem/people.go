@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -38,6 +39,7 @@ func reporterCandidates(ctx context.Context, q querier, projectID string, viewer
 					AND u.id IN (SELECT user_id FROM owner_users)
 				OR EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = $1 AND `+project.VisibleTo("u.id")+`)
 			)
+			AND NOT `+db.DisabledInProject("$1::uuid", "u.id")+`
 			-- strpos has no wildcards for the search to trip over, and only names are searched
 			AND ($4::text = '' OR strpos(lower(u.name), lower($4::text)) > 0)
 			AND ($5::text = '' OR u.id = NULLIF($5::text, '')::uuid)

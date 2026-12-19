@@ -146500,6 +146500,10 @@ const docTemplate = `{
                 "itemId": {
                     "type": "string"
                 },
+                "leadDisabled": {
+                    "description": "LeadDisabled is set while they are disabled where the project belongs",
+                    "type": "boolean"
+                },
                 "leadId": {
                     "description": "LeadID is who leads the response, nil when nobody does or their account is gone",
                     "type": "string"
@@ -148925,6 +148929,9 @@ const docTemplate = `{
         "thunderdome.MemberProfileReport": {
             "type": "object",
             "properties": {
+                "disabled": {
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -150362,6 +150369,10 @@ const docTemplate = `{
         "thunderdome.OrganizationTreeLead": {
             "type": "object",
             "properties": {
+                "disabled": {
+                    "description": "Disabled is only set for those who manage members, as others aren't shown the line",
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -153819,16 +153830,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
-                "project",
                 "organization",
                 "department",
-                "team"
+                "team",
+                "project"
             ],
             "x-enum-varnames": [
-                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam"
+                "ScopeFeatureTeam",
+                "ReviewScopeProject"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {

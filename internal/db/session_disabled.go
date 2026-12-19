@@ -38,6 +38,15 @@ func DisabledInProject(project string, user string) string {
 		"COALESCE(dp.organization_id, dod.organization_id, dt.organization_id)") + `)`)
 }
 
+// DisabledInTeam is SQL matching when the user is disabled in the team or above it, with the same exceptions for admins
+// of a level above as SessionDisabled
+func DisabledInTeam(team string, user string) string {
+	return strings.NewReplacer("{team}", team, "{user}", user).Replace(`EXISTS (SELECT 1 FROM thunderdome.team dt
+		LEFT JOIN thunderdome.organization_department dod ON dod.id = dt.department_id
+		WHERE dt.id = {team} AND ` + disabledIn("dt.id", "dt.department_id",
+		"COALESCE(dt.organization_id, dod.organization_id)") + `)`)
+}
+
 // disabledIn is SQL matching when {user} is disabled in the team, or in the department or organization above it
 func disabledIn(team string, department string, organization string) string {
 	return strings.NewReplacer("{team}", team, "{department}", department, "{organization}", organization).Replace(`(

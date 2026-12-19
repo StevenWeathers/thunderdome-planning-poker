@@ -139,7 +139,14 @@ export type MemberContacts = {
 export type OrganizationTreeNode = DirectoryEntry & {
   /** org role names, the primary one first */
   roles: string[];
-  leads: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind; isPrimary: boolean }[];
+  leads: {
+    id: string;
+    name: string;
+    roleName: string;
+    roleKind: OrganizationRoleKind;
+    isPrimary: boolean;
+    disabled?: boolean;
+  }[];
   reportCount: number;
   /** listed under a lead who isn't their primary one */
   secondary: boolean;
@@ -296,7 +303,7 @@ export type MemberProfile = DirectoryEntry & {
   updatedAt: string | null;
   roles: string[];
   leads: OrganizationTreeNode['leads'];
-  reports: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind }[];
+  reports: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind; disabled?: boolean }[];
   isSelf: boolean;
   isAdmin: boolean;
   accountAskMeAbout: string;

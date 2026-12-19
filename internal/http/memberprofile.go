@@ -207,10 +207,11 @@ func (s *Service) handleGetMemberProfile() http.HandlerFunc {
 				case l.UserID:
 					profile.Leads = append(profile.Leads, thunderdome.OrganizationTreeLead{
 						ID: l.LeadID, Name: l.LeadName, RoleName: l.RoleName, RoleKind: l.RoleKind, IsPrimary: l.IsPrimary,
+						Disabled: l.LeadDisabled,
 					})
 				case l.LeadID:
 					profile.Reports = append(profile.Reports, thunderdome.MemberProfileReport{
-						ID: l.UserID, Name: l.UserName, RoleName: l.RoleName, RoleKind: l.RoleKind,
+						ID: l.UserID, Name: l.UserName, RoleName: l.RoleName, RoleKind: l.RoleKind, Disabled: l.UserDisabled,
 					})
 				}
 			}
