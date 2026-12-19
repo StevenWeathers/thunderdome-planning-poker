@@ -84,6 +84,50 @@ img {
   height: auto;
 }
 
+.cover {
+  display: block;
+  width: 100%;
+  height: 10rem;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.cover-blue {
+  background: linear-gradient(120deg, #2563eb, #38bdf8);
+}
+
+.cover-green {
+  background: linear-gradient(120deg, #15803d, #4ade80);
+}
+
+.cover-purple {
+  background: linear-gradient(120deg, #7e22ce, #c084fc);
+}
+
+.cover-amber {
+  background: linear-gradient(120deg, #b45309, #fbbf24);
+}
+
+.cover-red {
+  background: linear-gradient(120deg, #b91c1c, #fb7185);
+}
+
+.cover-gray {
+  background: linear-gradient(120deg, #374151, #9ca3af);
+}
+
+.image-figure {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.image-caption {
+  display: block;
+  font-size: 0.85rem;
+  color: #6b7280;
+  text-align: center;
+}
+
 table {
   display: block;
   max-width: 100%;

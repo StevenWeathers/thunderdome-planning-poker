@@ -31,6 +31,10 @@ const (
 	workItemsLanguage = "work-items"
 	maxColumns        = 3
 	unavailable       = "This content isn't available"
+	// maxReadingBlocks is the most blocks of one page that read the wiki or its projects. Each is a query, and an
+	// included page may be large, so a page of them repeated would otherwise take any amount of memory.
+	maxReadingBlocks = 50
+	dateLayout       = "Jan 2, 2006"
 )
 
 var (
@@ -66,7 +70,18 @@ type pageRender struct {
 	data  BlockData
 	// included is set for the body of a page shown within another, whose blocks that read are left out
 	included bool
+	// read counts the blocks of the page that have read
+	read int
 }
+
+// mayRead counts a block that reads, and says whether the page may still have it
+func (r *pageRender) mayRead() bool {
+	r.read++
+
+	return r.read <= maxReadingBlocks
+}
+
+func tooMany() *xhtml.Node { return note("This page has too many live blocks to show them all") }
 
 func parseBody(body string) (*xhtml.Node, error) {
 	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", DataAtom: atom.Body}
@@ -154,6 +169,8 @@ func marker(n *xhtml.Node) string {
 func (r *pageRender) layout(root *xhtml.Node) {
 	// links come first, as those the blocks make already point into the zip
 	r.links(root)
+	// before the blocks, so that the titles they bring in are left as they are
+	chips(root)
 	columns(root)
 	headings := r.headings(root)
 	if !r.included {
@@ -164,8 +181,8 @@ func (r *pageRender) layout(root *xhtml.Node) {
 			replace(paragraph, block...)
 		}
 	}
-	chips(root)
 	plainParts(root)
+	captions(root)
 }
 
 // block is what stands for a paragraph that is a block, nil for any other paragraph
@@ -173,35 +190,35 @@ func (r *pageRender) block(written string, headings []*xhtml.Node) []*xhtml.Node
 	if !strings.HasPrefix(written, "{{") || !strings.HasSuffix(written, "}}") {
 		return nil
 	}
-	name, args, _ := strings.Cut(written[2:len(written)-2], ":")
-	switch {
-	case written == "{{toc}}":
+	name, args, colon := strings.Cut(written[2:len(written)-2], ":")
+	switch written {
+	case "{{toc}}":
 		return contents(headings)
-	case written == "{{children}}":
+	case "{{children}}":
 		return r.subpages()
-	case written == "{{properties}}":
-		if r.included {
-			return []*xhtml.Node{}
-		}
-		return r.properties()
-	case written == "{{decisions}}" || name == "decisions":
-		if r.included {
-			return []*xhtml.Node{}
-		}
-		return r.decisions(pairs(args))
-	case name == "report":
-		if r.included {
-			return []*xhtml.Node{}
-		}
-		return r.report(pairs(args))
-	case name == "include":
-		if r.included {
-			return []*xhtml.Node{}
-		}
-		return r.include(strings.TrimSpace(args))
 	}
 
-	return nil
+	var read func() []*xhtml.Node
+	switch {
+	case written == "{{properties}}":
+		read = r.properties
+	case name == "decisions":
+		read = func() []*xhtml.Node { return r.decisions(pairs(args)) }
+	case name == "report" && colon:
+		read = func() []*xhtml.Node { return r.report(pairs(args)) }
+	case name == "include" && colon:
+		read = func() []*xhtml.Node { return r.include(strings.TrimSpace(args)) }
+	default:
+		return nil
+	}
+	switch {
+	case r.included:
+		return []*xhtml.Node{}
+	case name != "properties" && !r.mayRead():
+		return []*xhtml.Node{tooMany()}
+	}
+
+	return read()
 }
 
 // pairs reads name=value pairs between semicolons
@@ -251,7 +268,19 @@ func date(written string) string {
 		return written
 	}
 
-	return day.Format("Jan 2, 2006")
+	return day.Format(dateLayout)
+}
+
+// reviewText is the day a page is to be reviewed by, as it is shown in a table
+func reviewText(by string, overdue bool) string {
+	if by == "" {
+		return "—"
+	}
+	if overdue {
+		return date(by) + " (overdue)"
+	}
+
+	return date(by)
 }
 
 // pageName is a page as a link to it in the zip, or as its name when it isn't in it
@@ -330,16 +359,9 @@ func (r *pageRender) properties() []*xhtml.Node {
 	for _, found := range r.page.Labels {
 		names = append(names, found.Name)
 	}
-	review := "—"
-	if r.page.ReviewBy != "" {
-		review = date(r.page.ReviewBy)
-		if r.page.ReviewOverdue {
-			review += " (overdue)"
-		}
-	}
 	rows := element("tbody")
 	for _, row := range [][2]string{
-		{"Labels", orDash(strings.Join(names, ", "))}, {"Owner", orDash(r.page.OwnerName)}, {"Review by", review},
+		{"Labels", orDash(strings.Join(names, ", "))}, {"Owner", orDash(r.page.OwnerName)}, {"Review by", reviewText(r.page.ReviewBy, r.page.ReviewOverdue)},
 	} {
 		rows.AppendChild(with(element("tr"), textIn("th", row[0]), textIn("td", row[1])))
 	}
@@ -359,15 +381,8 @@ func (r *pageRender) report(query map[string]string) []*xhtml.Node {
 	}
 	rows := make([][]*xhtml.Node, 0, len(found))
 	for _, row := range found {
-		review := "—"
-		if row.ReviewBy != "" {
-			review = date(row.ReviewBy)
-			if row.ReviewOverdue {
-				review += " (overdue)"
-			}
-		}
 		rows = append(rows, []*xhtml.Node{
-			r.pageName(row.ID, row.Icon, row.Title), text(orDash(row.OwnerName)), text(review),
+			r.pageName(row.ID, row.Icon, row.Title), text(orDash(row.OwnerName)), text(reviewText(row.ReviewBy, row.ReviewOverdue)),
 			text(strings.Join(row.Labels, ", ")),
 		})
 	}
@@ -505,8 +520,13 @@ func (r *pageRender) workItems(root *xhtml.Node) {
 	for _, block := range elements(root, func(n *xhtml.Node) bool {
 		return n.DataAtom == atom.Pre && attr(n, "data-language") == workItemsLanguage
 	}) {
-		if query, columns, ok := itemTable(textOf(block)); ok {
+		query, columns, ok := itemTable(textOf(block))
+		switch {
+		case !ok:
+		case r.mayRead():
 			replace(block, r.itemRows(query, columns))
+		default:
+			replace(block, tooMany())
 		}
 	}
 
@@ -610,7 +630,7 @@ func chipFor(kind string, value string) *xhtml.Node {
 			return nil
 		}
 
-		return textIn("time", day.Format("Jan 2, 2006"), "datetime", day.Format(time.DateOnly), "class", "chip")
+		return textIn("time", day.Format(dateLayout), "datetime", day.Format(time.DateOnly), "class", "chip")
 	}
 	color, name, _ := strings.Cut(value, ":")
 	if name = strings.TrimSpace(name); name == "" || !slices.Contains(statusColors, color) {
@@ -629,10 +649,12 @@ func (r *pageRender) links(root *xhtml.Node) {
 			to, inZip = r.site.Paths.Files[found[2]]
 		} else if found := pageHref.FindStringSubmatch(href); found != nil {
 			to, inZip = r.site.Paths.Pages[found[1]]
-		} else if parsed, err := url.Parse(href); strings.HasPrefix(href, "#") || (err == nil && parsed.Scheme != "") {
-			continue
 		}
 		if !inZip {
+			// an address in full is a link wherever it is read, such as a page of another wiki
+			if parsed, err := url.Parse(href); strings.HasPrefix(href, "#") || (err == nil && parsed.Scheme != "") {
+				continue
+			}
 			unwrapNode(anchor)
 			continue
 		}
@@ -664,6 +686,18 @@ func (r *pageRender) links(root *xhtml.Node) {
 			continue
 		}
 		replace(image, text(shown))
+	}
+}
+
+// captions puts an image's caption, which is its title, under it
+func captions(root *xhtml.Node) {
+	for _, image := range elements(root, func(n *xhtml.Node) bool { return n.DataAtom == atom.Img }) {
+		if caption := attr(image, "title"); caption != "" {
+			frame := element("span", "class", "image-figure")
+			image.Parent.InsertBefore(frame, image)
+			image.Parent.RemoveChild(image)
+			with(frame, image, textIn("span", caption, "class", "image-caption"))
+		}
 	}
 }
 

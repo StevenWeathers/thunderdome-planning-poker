@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	xhtml "golang.org/x/net/html"
 	"golang.org/x/text/collate"
 	"golang.org/x/text/language"
 
@@ -224,9 +225,20 @@ func (s *Site) Document(entry Entry, page *thunderdome.WikiPage, data BlockData)
 		return "", fmt.Errorf("render wiki page error: %w", err)
 	}
 
+	// the app lists the pages under a page below it when asked to, unless the page places the list itself
+	if page.ShowChildren && !strings.Contains(page.BodyHTML, "{{children}}") {
+		if below := (&pageRender{site: s, entry: entry, page: page}).subpages(); len(below) > 0 {
+			var list strings.Builder
+			if err := xhtml.Render(&list, below[0]); err != nil {
+				return "", fmt.Errorf("render wiki subpages error: %w", err)
+			}
+			body += list.String() + "\n"
+		}
+	}
+
 	var out strings.Builder
 	out.WriteString(s.Nav(entry))
-	out.WriteString("\n<main>\n" + s.breadcrumbs(entry) + "\n<article>\n<h1>")
+	out.WriteString("\n<main>\n" + s.breadcrumbs(entry) + "\n<article>\n" + s.cover(entry, page.Cover) + "<h1>")
 	if page.Icon != "" {
 		out.WriteString(`<span aria-hidden="true">` + html.EscapeString(page.Icon) + `</span> `)
 	}
@@ -237,9 +249,23 @@ func (s *Site) Document(entry Entry, page *thunderdome.WikiPage, data BlockData)
 	return document(entry.Path, page.Title, out.String()), nil
 }
 
+// cover is what is across the top of a page: a colour, or an image of the wiki
+func (s *Site) cover(entry Entry, cover string) string {
+	if color, found := strings.CutPrefix(cover, "color:"); found {
+		return `<div class="cover cover-` + html.EscapeString(color) + `"></div>` + "\n"
+	}
+	if found := fileSrc.FindStringSubmatch(cover); found != nil {
+		if to, ok := s.Paths.Files[found[2]]; ok {
+			return `<img class="cover" alt="" src="` + html.EscapeString(relative(entry.Path, to)) + `">` + "\n"
+		}
+	}
+
+	return ""
+}
+
 // writeProperties writes what a page says about itself apart from its body
 func writeProperties(out *strings.Builder, page *thunderdome.WikiPage) {
-	props := Properties{Owner: page.OwnerName, ReviewBy: page.ReviewBy, Verification: page.Verification.Status}
+	props := Properties{Owner: page.OwnerName, ReviewBy: date(page.ReviewBy), Verification: page.Verification.Status}
 	for _, wikiLabel := range page.Labels {
 		props.Labels = append(props.Labels, wikiLabel.Name)
 	}
@@ -248,7 +274,7 @@ func writeProperties(out *strings.Builder, page *thunderdome.WikiPage) {
 		rows = append(rows, [2]string{"Decision", fmt.Sprintf("ADR-%d", decision.Number)},
 			[2]string{"Decision status", capitalized(decision.Status)})
 		if decision.DecidedOn != "" {
-			rows = append(rows, [2]string{"Decided on", decision.DecidedOn})
+			rows = append(rows, [2]string{"Decided on", date(decision.DecidedOn)})
 		}
 	}
 	if len(rows) == 0 {

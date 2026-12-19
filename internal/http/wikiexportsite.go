@@ -115,6 +115,7 @@ func (s *Service) exportWikiSite(w http.ResponseWriter, r *http.Request, wikiID 
 		}
 		total += int64(len(page.BodyHTML) + len(site.Nav(entry)))
 		refs(page.BodyHTML)
+		refs(page.Cover)
 		// a page shown within another brings its images, whether or not it is exported itself
 		for _, id := range wikiexport.IncludedPages(page.BodyHTML) {
 			if included[id] {
@@ -165,6 +166,8 @@ func (s *Service) writeWikiSite(w io.Writer, data wikiSiteData, site *wikiexport
 		return err
 	}
 
+	// what the blocks of pages bring isn't known until they are written, so it is held to the limit here too
+	written := 0
 	for _, entry := range site.Entries {
 		page, err := data.page(entry.Page.ID)
 		if err != nil {
@@ -173,6 +176,9 @@ func (s *Service) writeWikiSite(w io.Writer, data wikiSiteData, site *wikiexport
 		document, err := site.Document(entry, page, data)
 		if err != nil {
 			return err
+		}
+		if written += len(document); written > thunderdome.WikiExportMaxBytes {
+			return thunderdome.ErrWikiExportTooLarge
 		}
 		if err := write(entry.Path, []byte(document)); err != nil {
 			return err

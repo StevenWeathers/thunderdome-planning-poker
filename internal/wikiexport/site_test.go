@@ -226,3 +226,45 @@ func TestSiteContent(t *testing.T) {
 		assert.Equal(t, 2, strings.Count(out, "This content isn&#39;t available"))
 	})
 }
+
+func TestSitePageExtras(t *testing.T) {
+	t.Run("has the cover, captions and the list of child pages", func(t *testing.T) {
+		out := render(t, pageA, `<p><img src="data:image/png;base64,AA==" title="The office"></p>`, &blockStub{},
+			func(_ *Site, page *thunderdome.WikiPage) { page.Cover, page.ShowChildren = "color:blue", true })
+
+		assert.Contains(t, out, `<div class="cover cover-blue"></div>`)
+		assert.Contains(t, out, `<span class="image-caption">The office</span>`)
+		assert.Contains(t, out, `<ul class="subpages">`)
+
+		out = render(t, pageA, "", &blockStub{}, func(site *Site, page *thunderdome.WikiPage) {
+			site.Paths.Files[file1] = "_assets/images/" + file1 + ".png"
+			page.Cover = "/api/projects/p/wiki/files/" + file1
+		})
+		assert.Contains(t, out, `<img class="cover" alt="" src="_assets/images/`+file1+`.png">`)
+	})
+
+	t.Run("keeps a link to another wiki, and the words of titles a block brings", func(t *testing.T) {
+		data := &blockStub{items: []*thunderdome.WikiEmbeddedItem{{Title: "{{status:red:x}}"}}}
+		out := render(t, pageA, `<p><a href="https://other.test/w/wiki/`+file2+`">there</a></p>`+
+			`<pre data-language="work-items">project: TD</pre><p>{{report}}</p>`, data)
+
+		assert.Contains(t, out, `<a href="https://other.test/w/wiki/`+file2+`">there</a>`)
+		assert.Contains(t, out, "<td>{{status:red:x}}</td>")
+		assert.Contains(t, out, "<p>{{report}}</p>")
+	})
+
+	t.Run("reads only so many blocks of a page", func(t *testing.T) {
+		data := &blockStub{}
+		out := render(t, pageA, strings.Repeat(`<pre data-language="work-items">project: TD</pre>`, maxReadingBlocks)+
+			`<p>{{include:`+file2+`}}</p>`, data)
+
+		assert.Len(t, data.asked, maxReadingBlocks)
+		assert.Contains(t, out, "too many live blocks")
+	})
+
+	t.Run("keeps the extension of a long file name", func(t *testing.T) {
+		got := FilePath(&thunderdome.WikiExportFile{ID: file1, Name: strings.Repeat("a", 120) + ".pdf"})
+
+		assert.Equal(t, AssetsDir+"/files/"+file1+"/"+strings.Repeat("a", maxNameRunes-4)+".pdf", got)
+	})
+}

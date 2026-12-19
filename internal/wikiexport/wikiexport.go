@@ -19,6 +19,7 @@ const (
 	uuidPattern = `[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`
 	// maxNameRunes keeps the names of folders and files short enough for the tools that open the zip
 	maxNameRunes = 80
+	maxExtRunes  = 16
 )
 
 var (
@@ -141,7 +142,19 @@ func FilePath(file *thunderdome.WikiExportFile) string {
 		return AssetsDir + "/images/" + file.ID + ext
 	}
 
-	return AssetsDir + "/files/" + file.ID + "/" + name(file.Name)
+	return AssetsDir + "/files/" + file.ID + "/" + fileName(file.Name)
+}
+
+// fileName is name for a file, which keeps its extension when it is cut short, as what opens it goes by that
+func fileName(original string) string {
+	ext := unsafeName.ReplaceAllString(path.Ext(original), "-")
+	length := len([]rune(ext))
+	if length < 2 || length > maxExtRunes || len([]rune(original)) <= maxNameRunes {
+		return name(original)
+	}
+	base := []rune(strings.TrimSuffix(original, path.Ext(original)))
+
+	return name(string(base[:min(len(base), maxNameRunes-length)])) + ext
 }
 
 // relative is how a file of the zip is reached from another, as a link has it

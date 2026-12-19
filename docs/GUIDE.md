@@ -2647,12 +2647,12 @@ organization, department, team and project has one of its own. It is on unless t
   breadcrumbs and working links between pages. Images, files and the stylesheet are in `_assets`, and the pages ask
   nothing of any other server, so an image from another site becomes a link to it. In a wiki of more than 250 pages,
   each page's navigation shows the top pages and its own branch, and `index.html` lists every page.
-  - Each page shows its icon, owner, labels, review date, verification and decision record. Tables, task lists, code
+  - Each page shows its cover, icon, image captions, owner, labels, review date, verification and decision record. Tables, task lists, code
     blocks, callouts, columns, toggles (open, so that they print) and the other blocks are laid out, and printing a page
     leaves out the navigation.
   - Blocks that read live, such as work item tables and cards, reports, decision logs, child pages and included pages,
-    are a snapshot of what the person exporting can see at that moment.
-  - Pages the person can't read are left out, as are comments, history and covers. Links to pages that aren't in the
+    are a snapshot of what the person exporting can see at that moment. A page's first 50 are shown.
+  - Pages the person can't read are left out, as are comments and history. Links to pages that aren't in the
     zip, and to other places in the app, are left as their text. Equations and diagrams stay as they are written.
   - The text the export adds, such as property names, is in English.
   - The size limit is that of the Markdown export, and each person can make 10 HTML sites in 15 minutes. It is free.
