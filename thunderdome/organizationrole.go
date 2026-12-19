@@ -35,6 +35,8 @@ var (
 	ErrOrganizationRoleInvalid    = errors.New("ORGANIZATION_ROLE_INVALID")
 	ErrOrganizationRoleLimit      = errors.New("ORGANIZATION_ROLE_LIMIT")
 	ErrOrganizationMemberNotFound = errors.New("ORGANIZATION_MEMBER_NOT_FOUND")
+	// ErrOrganizationStructureDisabled is returned while an organization has roles and reporting lines switched off
+	ErrOrganizationStructureDisabled = errors.New("ORGANIZATION_STRUCTURE_DISABLED")
 	// ErrOrganizationRoleUsedByDepartment is returned when an organization role would take a department role's name
 	ErrOrganizationRoleUsedByDepartment = errors.New("ORGANIZATION_ROLE_USED_BY_DEPARTMENT")
 	// ErrOrganizationNotInDepartment is returned when a department role would reach someone outside the department

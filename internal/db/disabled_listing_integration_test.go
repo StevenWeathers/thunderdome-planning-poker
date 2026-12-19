@@ -172,6 +172,12 @@ func TestDisabledMembersInReportingLinesAndLists(t *testing.T) {
 				WHERE ` + column + ` = $1 AND user_id = $2`
 			exec(t, set, id, lead, true)
 			check(t, true)
+			// one person looked up in the directory, which settles who the MCP people tools show: disabled in the
+			// organization they are left out, even for an admin, while a department's disable leaves them in it
+			entries, err := teams.DirectoryList(ctx, thunderdome.DirectoryScope{OrganizationID: f.org},
+				thunderdome.DirectoryFilter{IDs: []string{lead}, ViewerID: admin})
+			require.NoError(t, err)
+			assert.Len(t, entries, map[bool]int{true: 0, false: 1}[table == "organization_user"])
 			exec(t, set, id, lead, false)
 			check(t, false)
 		})

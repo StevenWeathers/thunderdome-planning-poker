@@ -843,6 +843,9 @@ others get `REQUIRES_SUBSCRIBED_USER`.
   `update_wiki_page` are marked as destructive for this).
 - What the tools return, such as retro items, check-ins, work item comments and history, goes to the AI service the agent uses, so only connect
   agents that the people who wrote it would be fine with seeing it.
+- The people tools show what the same person sees in the app: the organization's switches for roles, reporting lines
+  and profiles, who may see the reporting lines, and the profile parts people hid all apply, and disabled members are
+  left out. They return no contact details or email addresses.
 - A request carrying several calls at once (a JSON-RPC batch) is refused.
 - A request is at most 64 KB, or 1 MB when `feature.wiki` is on, so that a whole wiki page fits.
 
@@ -851,6 +854,7 @@ Which tools there are follows the features that are on:
 | Tools                                                                                                          | Needs                 |
 | -------------------------------------------------------------------------------------------------------------- | --------------------- |
 | `list_organizations`, `list_departments`, `list_teams` (the person's, or an organization's, or a department's) | always                |
+| `get_people_filters` (an organization's roles, departments and teams), `find_people` (by name, skill, level, mentor or role), `get_person` (title, roles, leads, reports and skills), all read only | `config.organizations_enabled` |
 | `get_team_checkins` (a day, today when none is given)                                                          | always                |
 | `get_team_report` (`metrics`, or `retro_trends` when retros are on)                                              | always                |
 | `list_projects`, `get_project` (with its members, assignable users, labels), `list_project_updates`, `get_project_options`, `list_work_items` (or only the blocked), `get_work_item` (by ID or key, with its comments, links, acceptance criteria, objectives and initiatives), `get_work_item_history`, `find_work_items` (search, or the person's own), `get_sprints`, `get_releases`, `create_work_item`, `update_work_item`, `add_acceptance_criterion`, `update_acceptance_criterion` | `feature.project` |
