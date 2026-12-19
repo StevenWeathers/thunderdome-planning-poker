@@ -140,6 +140,8 @@ type Config struct {
 	FeatureProjectWebhooks bool
 	// FeatureWiki gives projects a wiki
 	FeatureWiki bool
+	// FeatureStoryboardPublicLinks lets facilitators give storyboards links that are read without signing in
+	FeatureStoryboardPublicLinks bool
 	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in
 	FeatureWikiPublicLinks bool
 	// WikiEmbeds is what pages may embed, nothing when it is nil
@@ -228,9 +230,10 @@ type Service struct {
 	orgSSOAdminLimiter *ipLimiter
 	// feedbackPostLimiter, feedbackVoteLimiter and feedbackReadLimiter bound what the public sends to feedback portals,
 	// by client address, set by New
-	feedbackPostLimiter *ipLimiter
-	feedbackVoteLimiter *ipLimiter
-	feedbackReadLimiter *ipLimiter
+	feedbackPostLimiter    *ipLimiter
+	feedbackVoteLimiter    *ipLimiter
+	feedbackReadLimiter    *ipLimiter
+	storyboardShareLimiter *ipLimiter
 	// feedbackVoterLimiter counts votes by who casts them, feedbackDuplicates remembers what clients posted
 	feedbackVoterLimiter *ipLimiter
 	feedbackDuplicates   *duplicateGuard
@@ -996,6 +999,10 @@ type ColorLegendTemplateDataSvc interface {
 }
 
 type StoryboardDataSvc interface {
+	GetStoryboardShare(ctx context.Context, storyboardID string) (string, error)
+	CreateStoryboardShare(ctx context.Context, storyboardID string) (token string, replaced bool, err error)
+	DeleteStoryboardShare(ctx context.Context, storyboardID string) (bool, error)
+	GetSharedStoryboard(ctx context.Context, token string) (*thunderdome.SharedStoryboard, error)
 	CreateStoryboard(ctx context.Context, ownerID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID string, colorLegend []*thunderdome.Color) (*thunderdome.Storyboard, error)
 	TeamCreateStoryboard(ctx context.Context, TeamID string, ownerID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID string, colorLegend []*thunderdome.Color) (*thunderdome.Storyboard, error)
 	EditStoryboard(storyboardID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID *string) error

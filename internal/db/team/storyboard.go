@@ -25,7 +25,7 @@ func (d *Service) TeamStoryboardList(ctx context.Context, teamID string, limit i
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT s.id, s.name
+		`SELECT s.id, s.name, s.share_token IS NOT NULL
         FROM thunderdome.storyboard s
         WHERE s.team_id = $1
         ORDER BY s.created_date DESC
@@ -44,6 +44,7 @@ func (d *Service) TeamStoryboardList(ctx context.Context, teamID string, limit i
 			if err := rows.Scan(
 				&tb.ID,
 				&tb.Name,
+				&tb.HasPublicLink,
 			); err != nil {
 				d.Logger.Ctx(ctx).Error("team_storyboard_list query scan error", zap.Error(err))
 			} else {

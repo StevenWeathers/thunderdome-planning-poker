@@ -19,6 +19,7 @@
   import { useBoardView } from './boardView.svelte';
   import { highlightParts, matchesSearch } from './filters';
   import { takeStoryFocus } from './focusStory';
+  import { useSharedBoard } from './sharedBoard';
   import type { StoryMove } from './focusStory';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
@@ -75,6 +76,8 @@
 
   const view = useBoardView();
   const viewOnly = useViewOnly();
+  // a shared storyboard has no comments to count
+  const shared = useSharedBoard();
   const workshop = useWorkshop();
 
   let card: HTMLElement | undefined = $state();
@@ -278,7 +281,7 @@
           <!-- one line, so the move button never pushes the other icons out of the card footer -->
           <div class="flex flex-1 min-w-0 items-center gap-2 flex-nowrap text-gray-600 dark:text-gray-300">
             <!-- blank cards stay uncluttered, but comments must be reachable even without a name -->
-            {#if story.name.length > 0 || story.comments.length > 0}
+            {#if !shared && (story.name.length > 0 || story.comments.length > 0)}
               <button
                 class="shrink-0 whitespace-nowrap hover:text-blue-600 dark:hover:text-cyan-400 transition-all duration-200"
                 data-testid="story-comments"

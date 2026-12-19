@@ -4,6 +4,8 @@
   import { useWorkshop } from './workshop.svelte';
   import StoryCommentPreview from './StoryCommentPreview.svelte';
   import StoryForm from './StoryForm.svelte';
+  import SharedStoryDetails from './SharedStoryDetails.svelte';
+  import { useSharedBoard } from './sharedBoard';
   import MoveStoryModal from './MoveStoryModal.svelte';
   import { useBoardView } from './boardView.svelte';
   import { requestStoryFocus } from './focusStory';
@@ -56,6 +58,8 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  // a shared storyboard opens its stories to be read
+  const shared = useSharedBoard();
   const view = useBoardView();
 
   // the stories the filter lets through, which can not be dragged as they are only some of the column
@@ -284,7 +288,9 @@
   />
 {/if}
 
-{#if activeStory}
+{#if activeStory && shared}
+  <SharedStoryDetails story={activeStory} closeModal={toggleStoryForm(null)} />
+{:else if activeStory}
   <StoryForm
     toggleStoryForm={toggleStoryForm(null)}
     story={activeStory}

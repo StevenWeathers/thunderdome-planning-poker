@@ -5,6 +5,8 @@
 
   import StoryCard from './StoryCard.svelte';
   import StoryForm from './StoryForm.svelte';
+  import SharedStoryDetails from './SharedStoryDetails.svelte';
+  import { useSharedBoard } from './sharedBoard';
   import StoryRollup from './StoryRollup.svelte';
   import { useWorkshop } from './workshop.svelte';
   import StoryProgress from './StoryProgress.svelte';
@@ -51,6 +53,8 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  // a shared storyboard opens its stories to be read
+  const shared = useSharedBoard();
   const sendToPoker = useSendToPoker();
   const view = useBoardView();
 
@@ -304,7 +308,9 @@
   {/each}
 </div>
 
-{#if activeStory}
+{#if activeStory && shared}
+  <SharedStoryDetails story={activeStory} closeModal={toggleStoryForm(null)} />
+{:else if activeStory}
   <StoryForm
     toggleStoryForm={toggleStoryForm(null)}
     story={activeStory}

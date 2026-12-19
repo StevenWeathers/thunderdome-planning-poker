@@ -740,6 +740,13 @@
     router.on(`${appRoutes.sharedWikiPage}/:token/:pageId`, params => {
       showPage(() => import('./pages/wiki/SharedWikiPage.svelte'), params, 'shared-wiki');
     });
+    // a storyboard shared by its view only link, which anyone with the link can read
+    if (FeatureStoryboard) {
+      router.on(`${appRoutes.sharedStoryboard}/:token`, params => {
+        showPage(() => import('./pages/storyboard/SharedStoryboard.svelte'), params, 'shared-storyboard');
+      });
+    }
+
     // a roadmap shared by link, which anyone with the link can read
     router.on(`${appRoutes.sharedRoadmap}/:token`, params => {
       showPage(() => import('./pages/roadmap/SharedRoadmap.svelte'), params, 'shared-roadmap');

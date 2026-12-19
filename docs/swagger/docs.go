@@ -107827,6 +107827,65 @@ const docTemplate = `{
                 }
             }
         },
+        "/shared/storyboards/{token}": {
+            "get": {
+                "description": "gets a storyboard shared by a view only link. No authentication; rate limited by client address.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Get Shared Storyboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Share token",
+                        "name": "token",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SharedStoryboard"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/shared/wiki-pages/{token}": {
             "get": {
                 "description": "gets a page by the token of its public link, for anyone who has it. Links into the app become their\ntext, and nothing says who wrote the page. For a link that covers sub pages it also lists the pages\nbelow it, and links to those lead to them.",
@@ -109924,6 +109983,200 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/share": {
+            "get": {
+                "description": "gets the token of a storyboard's view only link, empty when it isn't shared. For those who can\ncreate or remove it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Get Storyboard Share",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.storyboardShareResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "gives a storyboard a view only link that anyone who has it can read, without signing in. A new link\nreplaces the old one. For registered facilitators, who on a team storyboard are also members or admins\nof the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Share Storyboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.storyboardShareResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a storyboard's view only link, which stops working at once. For those who can create one and,\non a team storyboard, the admins of the team.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Stop Sharing Storyboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -143201,6 +143454,23 @@ const docTemplate = `{
                 }
             }
         },
+        "http.storyboardShareResponse": {
+            "type": "object",
+            "properties": {
+                "canCreate": {
+                    "description": "CanCreate is whether the user may create a link, or replace the one there is",
+                    "type": "boolean"
+                },
+                "needsSubscription": {
+                    "description": "NeedsSubscription is set when the user could create a link if someone subscribed",
+                    "type": "boolean"
+                },
+                "token": {
+                    "description": "Token is empty when the storyboard isn't shared. The link is the app's /shared/storyboards/{token} page.",
+                    "type": "string"
+                }
+            }
+        },
         "http.storyboardSnapshotRequestBody": {
             "type": "object",
             "required": [
@@ -155706,6 +155976,278 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.SharedStoryboard": {
+            "type": "object",
+            "properties": {
+                "color_legend": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardColor"
+                    }
+                },
+                "goals": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardGoal"
+                    }
+                },
+                "journey": {
+                    "description": "Journey is left out while the journey rows are off",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.SharedStoryboardJourney"
+                        }
+                    ]
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardLabel"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "personas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardPersona"
+                    }
+                },
+                "releases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardRelease"
+                    }
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardColor": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "legend": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardColumn": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "personas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardPersona"
+                    }
+                },
+                "sort_order": {
+                    "type": "string"
+                },
+                "stories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardStory"
+                    }
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardCriterion": {
+            "type": "object",
+            "properties": {
+                "done": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardGoal": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardColumn"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "personas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardPersona"
+                    }
+                },
+                "sort_order": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardJourney": {
+            "type": "object",
+            "properties": {
+                "cells": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardJourneyCell"
+                    }
+                },
+                "enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardJourneyCell": {
+            "type": "object",
+            "properties": {
+                "columnId": {
+                    "type": "string"
+                },
+                "emotion": {
+                    "type": "integer"
+                },
+                "personaId": {
+                    "type": "string"
+                },
+                "row": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardLabel": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardPersona": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardRelease": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "sortOrder": {
+                    "type": "string"
+                },
+                "targetDate": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardStory": {
+            "type": "object",
+            "properties": {
+                "closed": {
+                    "type": "boolean"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "criteria": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardCriterion"
+                    }
+                },
+                "depends_on": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "due_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "label_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "points": {
+                    "type": "string"
+                },
+                "release_id": {
+                    "type": "string"
+                },
+                "sort_order": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "status_key": {
+                    "description": "StatusKey is set for a global project status, which is shown translated",
+                    "type": "string"
+                },
+                "status_name": {
+                    "description": "StatusName is the name of the project status the story was given, empty for the default statuses",
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.SharedWikiPage": {
             "type": "object",
             "properties": {
@@ -156577,6 +157119,10 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.StoryboardGoal"
                     }
+                },
+                "hasPublicLink": {
+                    "description": "HasPublicLink is set while anyone with the storyboard's share link can read it",
+                    "type": "boolean"
                 },
                 "id": {
                     "type": "string"

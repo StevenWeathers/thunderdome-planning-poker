@@ -287,8 +287,8 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 	}
 	b.Journey = journey
 	if err := d.DB.QueryRowContext(context.Background(),
-		`SELECT story_template FROM thunderdome.storyboard WHERE id = $1`, storyboardID,
-	).Scan(&b.StoryTemplate); err != nil {
+		`SELECT story_template, share_token IS NOT NULL FROM thunderdome.storyboard WHERE id = $1`, storyboardID,
+	).Scan(&b.StoryTemplate, &b.HasPublicLink); err != nil {
 		return nil, fmt.Errorf("get storyboard story template error: %v", err)
 	}
 	// stories a brainstorm hides are blank for everyone but their author. With no viewer the storyboard is for

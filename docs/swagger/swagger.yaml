@@ -3418,6 +3418,21 @@ definitions:
     required:
     - name
     type: object
+  http.storyboardShareResponse:
+    properties:
+      canCreate:
+        description: CanCreate is whether the user may create a link, or replace the
+          one there is
+        type: boolean
+      needsSubscription:
+        description: NeedsSubscription is set when the user could create a link if
+          someone subscribed
+        type: boolean
+      token:
+        description: Token is empty when the storyboard isn't shared. The link is
+          the app's /shared/storyboards/{token} page.
+        type: string
+    type: object
   http.storyboardSnapshotRequestBody:
     properties:
       name:
@@ -12329,6 +12344,185 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.SharedStoryboard:
+    properties:
+      color_legend:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardColor'
+        type: array
+      goals:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardGoal'
+        type: array
+      journey:
+        allOf:
+        - $ref: '#/definitions/thunderdome.SharedStoryboardJourney'
+        description: Journey is left out while the journey rows are off
+      labels:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardLabel'
+        type: array
+      name:
+        type: string
+      personas:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardPersona'
+        type: array
+      releases:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardRelease'
+        type: array
+    type: object
+  thunderdome.SharedStoryboardColor:
+    properties:
+      color:
+        type: string
+      legend:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardColumn:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      personas:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardPersona'
+        type: array
+      sort_order:
+        type: string
+      stories:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardStory'
+        type: array
+    type: object
+  thunderdome.SharedStoryboardCriterion:
+    properties:
+      done:
+        type: boolean
+      id:
+        type: string
+      text:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardGoal:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardColumn'
+        type: array
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      personas:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardPersona'
+        type: array
+      sort_order:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardJourney:
+    properties:
+      cells:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardJourneyCell'
+        type: array
+      enabled:
+        type: boolean
+    type: object
+  thunderdome.SharedStoryboardJourneyCell:
+    properties:
+      columnId:
+        type: string
+      emotion:
+        type: integer
+      personaId:
+        type: string
+      row:
+        type: string
+      text:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardLabel:
+    properties:
+      color:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardPersona:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      role:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardRelease:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      sortOrder:
+        type: string
+      targetDate:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardStory:
+    properties:
+      closed:
+        type: boolean
+      color:
+        type: string
+      content:
+        type: string
+      criteria:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardCriterion'
+        type: array
+      depends_on:
+        items:
+          type: string
+        type: array
+      due_date:
+        type: string
+      id:
+        type: string
+      label_ids:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      points:
+        type: string
+      release_id:
+        type: string
+      sort_order:
+        type: string
+      status:
+        type: string
+      status_key:
+        description: StatusKey is set for a global project status, which is shown
+          translated
+        type: string
+      status_name:
+        description: StatusName is the name of the project status the story was given,
+          empty for the default statuses
+        type: string
+    type: object
   thunderdome.SharedWikiPage:
     properties:
       bodyHtml:
@@ -12953,6 +13147,10 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.StoryboardGoal'
         type: array
+      hasPublicLink:
+        description: HasPublicLink is set while anyone with the storyboard's share
+          link can read it
+        type: boolean
       id:
         type: string
       joinCode:
@@ -85097,6 +85295,43 @@ paths:
       summary: Get Shared Roadmap
       tags:
       - roadmap
+  /shared/storyboards/{token}:
+    get:
+      description: gets a storyboard shared by a view only link. No authentication;
+        rate limited by client address.
+      parameters:
+      - description: Share token
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SharedStoryboard'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Storyboard
+      tags:
+      - storyboard
   /shared/wiki-pages/{token}:
     get:
       description: |-
@@ -86442,6 +86677,132 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Storyboard Release Update
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/share:
+    delete:
+      description: |-
+        removes a storyboard's view only link, which stops working at once. For those who can create one and,
+        on a team storyboard, the admins of the team.
+      parameters:
+      - description: Storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Storyboard
+      tags:
+      - storyboard
+    get:
+      description: |-
+        gets the token of a storyboard's view only link, empty when it isn't shared. For those who can
+        create or remove it.
+      parameters:
+      - description: Storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.storyboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storyboard Share
+      tags:
+      - storyboard
+    post:
+      description: |-
+        gives a storyboard a view only link that anyone who has it can read, without signing in. A new link
+        replaces the old one. For registered facilitators, who on a team storyboard are also members or admins
+        of the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.
+      parameters:
+      - description: Storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.storyboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Storyboard
       tags:
       - storyboard
   /storyboards/{storyboardId}/snapshots:

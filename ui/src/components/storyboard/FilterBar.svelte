@@ -5,6 +5,8 @@
   import { STORY_STATUSES } from './filters';
   import { UNSCHEDULED } from './releases';
   import { useStoryData } from './storyData';
+  import { useSharedBoard } from './sharedBoard';
+  import { colorSwatch, storyStatusLabel } from './storyLabels';
   import { NO_PERSONA, UNASSIGNED, countFilters } from './filters';
   import type { ColorLegend, StoryboardPersona, StoryboardRelease, StoryboardStoryStatus } from '../../types/storyboard';
   import type { ClosedFilter, LinkFilter, PointsFilter } from './filters';
@@ -24,6 +26,8 @@
 
   const view = useBoardView();
   const data = useStoryData();
+  // a shared storyboard has no story links, and nothing to drag
+  const shared = useSharedBoard();
 
   let searchInput: HTMLInputElement | undefined = $state();
 
@@ -31,27 +35,6 @@
     searchInput?.focus();
     searchInput?.select();
   }
-
-  // whole class names, so that they are in the stylesheet
-  const swatch: Record<string, string> = {
-    gray: 'bg-gray-400',
-    red: 'bg-red-400',
-    orange: 'bg-orange-400',
-    yellow: 'bg-yellow-400',
-    green: 'bg-green-400',
-    teal: 'bg-teal-400',
-    blue: 'bg-blue-400',
-    indigo: 'bg-indigo-400',
-    purple: 'bg-purple-400',
-    pink: 'bg-pink-400',
-  };
-
-  const statusLabel = (status: StoryboardStoryStatus) =>
-    status === 'todo'
-      ? $LL.workItemStatusToDo()
-      : status === 'in_progress'
-        ? $LL.workItemStatusInProgress()
-        : $LL.workItemStatusDone();
 
   const filterCount = $derived(countFilters(view.filter));
   const activeIndex = $derived(view.activeHit ? hits.indexOf(view.activeHit) : -1);
@@ -165,9 +148,11 @@
     <button type="button" class={barButton} onclick={() => view.clearFilter()} data-testid="filters-clear">
       <X class="w-4 h-4" />{$LL.storyboardFilterClear()}
     </button>
-    <span class="text-sm text-gray-600 dark:text-gray-400" data-testid="filter-drag-notice">
-      {$LL.storyboardFilterDragOff()}
-    </span>
+    {#if !shared}
+      <span class="text-sm text-gray-600 dark:text-gray-400" data-testid="filter-drag-notice">
+        {$LL.storyboardFilterDragOff()}
+      </span>
+    {/if}
   {/if}
 </div>
 
@@ -184,7 +169,7 @@
           {@const on = view.filter.colors.includes(color.color)}
           <button
             type="button"
-            class="w-7 h-7 rounded-full {swatch[color.color] ?? 'bg-gray-400'} {on
+            class="w-7 h-7 rounded-full {colorSwatch[color.color] ?? 'bg-gray-400'} {on
               ? 'ring-2 ring-offset-2 ring-indigo-600 dark:ring-yellow-400 dark:ring-offset-gray-900'
               : ''}"
             aria-pressed={on}
@@ -211,7 +196,7 @@
             data-testid="filter-status"
             data-status={status}
           >
-            {statusLabel(status)}
+            {storyStatusLabel(status, $LL)}
           </button>
         {/each}
       </div>
@@ -262,21 +247,24 @@
       </select>
     </div>
 
-    <div class="flex flex-col gap-1">
-      <label for="filter-link" class="text-sm font-semibold text-gray-700 dark:text-gray-300">
-        {$LL.storyboardStoryLink()}
-      </label>
-      <select
-        id="filter-link"
-        class={selectClasses}
-        value={view.filter.link}
-        onchange={e => view.setFilter({ ...view.filter, link: e.currentTarget.value as LinkFilter })}
-      >
-        <option value="any">{$LL.storyboardFilterAny()}</option>
-        <option value="linked">{$LL.storyboardFilterLinked()}</option>
-        <option value="unlinked">{$LL.storyboardFilterUnlinked()}</option>
-      </select>
-    </div>
+    {#if !shared}
+      <div class="flex flex-col gap-1">
+        <label for="filter-link" class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+          {$LL.storyboardStoryLink()}
+        </label>
+        <select
+          id="filter-link"
+          class={selectClasses}
+          value={view.filter.link}
+          onchange={e => view.setFilter({ ...view.filter, link: e.currentTarget.value as LinkFilter })}
+        >
+          <option value="any">{$LL.storyboardFilterAny()}</option>
+          <option value="linked">{$LL.storyboardFilterLinked()}</option>
+          <option value="unlinked">{$LL.storyboardFilterUnlinked()}</option>
+        </select>
+      </div>
+
+    {/if}
 
     <div class="flex flex-col gap-1">
       <label for="filter-closed" class="text-sm font-semibold text-gray-700 dark:text-gray-300">
