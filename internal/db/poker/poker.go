@@ -441,7 +441,7 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 
 	e := d.DB.QueryRow(`
 		WITH user_teams AS (
-			SELECT t.id FROM thunderdome.team_user tu
+			SELECT t.id FROM thunderdome.active_team_user tu
 			LEFT JOIN thunderdome.team t ON t.id = tu.team_id
 			WHERE tu.user_id = $1
 		),
@@ -465,7 +465,7 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 
 	gameRows, gamesErr := d.DB.Query(`
 		WITH user_teams AS (
-			SELECT t.id, t.name FROM thunderdome.team_user tu
+			SELECT t.id, t.name FROM thunderdome.active_team_user tu
 			LEFT JOIN thunderdome.team t ON t.id = tu.team_id
 			WHERE tu.user_id = $1
 		),
@@ -753,7 +753,7 @@ func (d *Service) EndGame(ctx context.Context, pokerID string, endReason string)
 // is empty. Both the current and the new team require membership; keeping the team unchanged is always allowed.
 func (d *Service) ConfirmTeamChange(pokerID string, userID string, teamID string) error {
 	member := func(team string) string {
-		return `(EXISTS (SELECT 1 FROM thunderdome.team_user mtu WHERE mtu.team_id = ` + team + ` AND mtu.user_id = $2
+		return `(EXISTS (SELECT 1 FROM thunderdome.active_team_user mtu WHERE mtu.team_id = ` + team + ` AND mtu.user_id = $2
 			AND mtu.role <> 'VIEWER')
 			OR ` + db.TeamAdminCondition(team, "$2") + `)`
 	}

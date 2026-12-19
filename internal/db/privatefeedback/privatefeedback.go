@@ -104,16 +104,16 @@ func (s *Service) PrivateFeedbackPeople(ctx context.Context, userID string) ([]*
 // inLinkScope is true when the user, named by an SQL expression, is in the organization of the link l, and in the
 // department of its role if it is a department's
 func inLinkScope(user string) string {
-	return `EXISTS (SELECT 1 FROM thunderdome.organization_user su
+	return `EXISTS (SELECT 1 FROM thunderdome.active_organization_user su
 			WHERE su.organization_id = l.organization_id AND su.user_id = ` + user + `)
-		AND (ro.department_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.department_user sd
+		AND (ro.department_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.active_department_user sd
 			WHERE sd.department_id = ro.department_id AND sd.user_id = ` + user + `))`
 }
 
 // shareable is true of the links of FeedbackLinks that the user $1 can share feedback along: those saying who someone
 // else reports to, in an organization of theirs
 var shareable = db.FeedbackLinkCurrent + ` AND l.role_kind = 'reporting' AND l.lead_id <> $1 AND l.user_id <> $1
-	AND EXISTS (SELECT 1 FROM thunderdome.organization_user mine
+	AND EXISTS (SELECT 1 FROM thunderdome.active_organization_user mine
 		WHERE mine.organization_id = l.organization_id AND mine.user_id = $1
 			AND (mine.role = 'ADMIN' OR NOT lo.structure_tree_admins_only))`
 
@@ -404,7 +404,7 @@ func (s *Service) addSharedWith(ctx context.Context, userID string, entries []*t
 		JOIN thunderdome.private_feedback f ON f.id = sh.feedback_id
 		JOIN thunderdome.users u ON u.id = sh.user_id
 		WHERE sh.feedback_id = ANY($1::text[]::uuid[])
-			AND (f.author_id = $2 OR f.recipient_id = $2 OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+			AND (f.author_id = $2 OR f.recipient_id = $2 OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 				WHERE ou.organization_id = sh.organization_id AND ou.user_id = $2))
 		ORDER BY lower(u.name), u.id`, ids, userID)
 	if err != nil {

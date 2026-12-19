@@ -17,24 +17,24 @@ func ReviewProjectMember(project string, user string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.project pm WHERE pm.id = ` + project + ` AND (
 		EXISTS (SELECT 1 FROM thunderdome.project_user pu
 			WHERE pu.project_id = pm.id AND pu.user_id = ` + user + ` AND pu.role <> 'VIEWER')
-		OR EXISTS (SELECT 1 FROM thunderdome.team_user pt
+		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user pt
 			WHERE pt.team_id = pm.team_id AND pt.user_id = ` + user + ` AND pt.role <> 'VIEWER')
 		OR EXISTS (SELECT 1 FROM thunderdome.project_team jt
 			JOIN thunderdome.team jm ON jm.id = jt.team_id AND ` + ProjectTeamEligible("pm", "jm") + `
-			JOIN thunderdome.team_user ju ON ju.team_id = jt.team_id AND ju.user_id = ` + user + ` AND ju.role <> 'VIEWER'
+			JOIN thunderdome.active_team_user ju ON ju.team_id = jt.team_id AND ju.user_id = ` + user + ` AND ju.role <> 'VIEWER'
 			WHERE jt.project_id = pm.id)))`
 }
 
 // ReviewMember is true while the user, named by an SQL expression, belongs to where the review cycle c is: a member of
 // its organization, or for a project outside any organization, still on the project. Viewers only look on.
 func ReviewMember(c string, user string) string {
-	return `(EXISTS (SELECT 1 FROM thunderdome.organization_user wm
+	return `(EXISTS (SELECT 1 FROM thunderdome.active_organization_user wm
 			WHERE wm.organization_id = ` + c + `.organization_id AND wm.user_id = ` + user + ` AND wm.role <> 'VIEWER')
 		OR (` + c + `.organization_id IS NULL AND (
 			EXISTS (SELECT 1 FROM thunderdome.project_user ou
 				WHERE ou.project_id = ` + c + `.project_id AND ou.user_id = ` + user + ` AND ou.role <> 'VIEWER')
 			OR EXISTS (SELECT 1 FROM thunderdome.project op
-				JOIN thunderdome.team_user ot ON ot.team_id = op.team_id
+				JOIN thunderdome.active_team_user ot ON ot.team_id = op.team_id
 				WHERE op.id = ` + c + `.project_id AND ot.user_id = ` + user + ` AND ot.role <> 'VIEWER'))))`
 }
 

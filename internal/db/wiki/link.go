@@ -24,7 +24,7 @@ func sessionReader(kind string, viewer string) string {
 	return `(` + viewer + `::text = '' OR ` + open + `e.owner_id = ` + user + `
 		OR EXISTS (SELECT 1 FROM thunderdome.` + joined + ` j WHERE j.` + table + `_id = e.id AND j.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.` + kind + `_facilitator f WHERE f.` + table + `_id = e.id AND f.user_id = ` + user + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = e.team_id AND tu.user_id = ` + user + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = e.team_id AND tu.user_id = ` + user + `)
 		OR COALESCE(` + db.TeamAdminCondition("e.team_id", user) + `, FALSE))`
 }
 

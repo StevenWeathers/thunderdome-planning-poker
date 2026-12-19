@@ -55,7 +55,7 @@ func (d *OrganizationService) OrganizationUserRole(ctx context.Context, UserID s
 
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT ou.role
-    FROM thunderdome.organization_user ou
+    FROM thunderdome.active_organization_user ou
     WHERE ou.organization_id = $2 AND ou.user_id = $1;`,
 		UserID,
 		orgID,
@@ -113,7 +113,7 @@ func (d *OrganizationService) OrganizationListByUser(ctx context.Context, userID
 	var organizations = make([]*thunderdome.UserOrganization, 0)
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT o.id, o.name, o.color, o.logo_version, o.created_date, o.updated_date, ou.role
-        FROM thunderdome.organization_user ou
+        FROM thunderdome.active_organization_user ou
         LEFT JOIN thunderdome.organization o ON ou.organization_id = o.id
         WHERE ou.user_id = $1
         ORDER BY created_date
@@ -538,7 +538,7 @@ func (d *OrganizationService) OrganizationTeamListByUser(ctx context.Context, or
 	return d.queryTeams(ctx, "OrganizationTeamListByUser",
 		`SELECT t.id, t.name, t.color, t.logo_version, t.created_date, t.updated_date
         FROM thunderdome.team t
-        JOIN thunderdome.team_user tu ON tu.team_id = t.id AND tu.user_id = $2
+        JOIN thunderdome.active_team_user tu ON tu.team_id = t.id AND tu.user_id = $2
         WHERE t.organization_id = $1
         ORDER BY t.created_date
 		LIMIT $3
@@ -609,8 +609,8 @@ func (d *OrganizationService) OrganizationTeamUserRole(ctx context.Context, user
 
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT ou.role AS orgRole, COALESCE(tu.role, '') AS teamRole
-        FROM thunderdome.organization_user ou
-        LEFT JOIN thunderdome.team_user tu ON tu.user_id = $1 AND tu.team_id = $3
+        FROM thunderdome.active_organization_user ou
+        LEFT JOIN thunderdome.active_team_user tu ON tu.user_id = $1 AND tu.team_id = $3
         WHERE ou.organization_id = $2 AND ou.user_id = $1;`,
 		userID,
 		orgID,

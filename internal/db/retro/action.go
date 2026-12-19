@@ -41,7 +41,7 @@ const retroActionAssigneeAddSQL = `INSERT INTO thunderdome.retro_action_assignee
 		WHERE a.id = $1 AND a.retro_id = $3 AND (
 			r.owner_id = $2::uuid
 			OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = r.id AND ru.user_id = $2::uuid)
-			OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = $2::uuid)
+			OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = $2::uuid)
 		);`
 
 // CreateRetroAction adds a new action to the retro, optionally due on a date (YYYY-MM-DD), from one of its groups and
@@ -269,7 +269,7 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 	e := d.DB.QueryRow(
 		`WITH user_teams AS (
 				SELECT t.id
-				FROM thunderdome.team_user tu
+				FROM thunderdome.active_team_user tu
 				JOIN thunderdome.team t ON t.id = tu.team_id
 				WHERE tu.user_id = $1
 			),
@@ -297,7 +297,7 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 	actionRows, err := d.DB.Query(
 		`WITH user_teams AS (
 				SELECT t.id, t.name
-				FROM thunderdome.team_user tu
+				FROM thunderdome.active_team_user tu
 				JOIN thunderdome.team t ON t.id = tu.team_id
 				WHERE tu.user_id = $1
 			),

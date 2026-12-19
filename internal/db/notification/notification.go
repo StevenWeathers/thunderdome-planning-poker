@@ -24,32 +24,32 @@ type Service struct {
 // roadmapAdmins selects who administers the owner of the roadmap `r`: those who can post its status updates
 const roadmapAdmins = `SELECT pu.user_id FROM thunderdome.project_user pu
 		WHERE pu.project_id = r.project_id AND pu.role = 'ADMIN'
-	UNION SELECT tu.user_id FROM thunderdome.team_user tu
+	UNION SELECT tu.user_id FROM thunderdome.active_team_user tu
 		WHERE tu.team_id = r.team_id AND tu.role = 'ADMIN'
-	UNION SELECT du.user_id FROM thunderdome.department_user du
+	UNION SELECT du.user_id FROM thunderdome.active_department_user du
 		WHERE du.department_id = r.department_id AND du.role = 'ADMIN'
-	UNION SELECT ou.user_id FROM thunderdome.organization_user ou
+	UNION SELECT ou.user_id FROM thunderdome.active_organization_user ou
 		WHERE ou.organization_id = r.organization_id AND ou.role = 'ADMIN'`
 
 // OwnerReader is the condition that the user, named by an SQL expression, can see the owner of `r`: a roadmap or a
 // wiki, or anything else with the owner ID columns of those
 func OwnerReader(user string) string {
 	return `(EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.VisibleTo(user) + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = ` + user + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.team t
 			LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
 			WHERE t.id = r.team_id AND (
-				EXISTS (SELECT 1 FROM thunderdome.department_user du
+				EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 					WHERE du.department_id = t.department_id AND du.role = 'ADMIN' AND du.user_id = ` + user + `)
-				OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+				OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 					WHERE ou.organization_id = COALESCE(t.organization_id, od.organization_id) AND ou.role = 'ADMIN'
 						AND ou.user_id = ` + user + `)))
-		OR EXISTS (SELECT 1 FROM thunderdome.department_user du
+		OR EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 			WHERE du.department_id = r.department_id AND du.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.organization_department od
-			JOIN thunderdome.organization_user ou ON ou.organization_id = od.organization_id AND ou.role = 'ADMIN'
+			JOIN thunderdome.active_organization_user ou ON ou.organization_id = od.organization_id AND ou.role = 'ADMIN'
 			WHERE od.id = r.department_id AND ou.user_id = ` + user + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+		OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 			WHERE ou.organization_id = r.organization_id AND ou.user_id = ` + user + `))`
 }
 
@@ -136,7 +136,7 @@ func (s *Service) GetUserNotifications(
 					WHERE wq.id = n.reference_id AND w.project_id IS NOT NULL))
 				AND `+wikiQuestionAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($22::text[]) THEN EXISTS (
-				SELECT 1 FROM thunderdome.organization_user ou
+				SELECT 1 FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.organization o ON o.id = ou.organization_id
 				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.profiles_enabled)
 			-- a reminder of reviews lasts while there is one in the cycle left to write
@@ -175,7 +175,7 @@ func (s *Service) GetUserNotifications(
 				SELECT 1 FROM thunderdome.project_user_invite i
 				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
 			WHEN $9 THEN EXISTS (
-				SELECT 1 FROM thunderdome.team_user tu
+				SELECT 1 FROM thunderdome.active_team_user tu
 				WHERE tu.team_id = n.reference_id AND tu.user_id = n.user_id)
 			WHEN $10 THEN u.type = 'ADMIN' AND EXISTS (
 				SELECT 1 FROM thunderdome.support_ticket st
@@ -188,11 +188,11 @@ func (s *Service) GetUserNotifications(
 				WHERE r.id = n.reference_id AND (u.type = 'ADMIN' OR n.user_id IN (`+roadmapAdmins+`)
 					OR `+OwnerReader("n.user_id")+`))
 			WHEN $20 THEN EXISTS (
-				SELECT 1 FROM thunderdome.organization_user ou
+				SELECT 1 FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.organization o ON o.id = ou.organization_id
 				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.structure_enabled)
 			WHEN $21 THEN EXISTS (
-				SELECT 1 FROM thunderdome.organization_user ou
+				SELECT 1 FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.organization o ON o.id = ou.organization_id
 				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.structure_enabled
 					AND ou.role = 'ADMIN')
@@ -312,7 +312,7 @@ func (s *Service) NotifyAddedToTeam(ctx context.Context, teamID string, userID s
 			'name', t.name,
 			'organizationId', COALESCE(t.organization_id, d.organization_id),
 			'departmentId', t.department_id))
-		FROM thunderdome.team_user tu
+		FROM thunderdome.active_team_user tu
 		JOIN thunderdome.team t ON t.id = tu.team_id
 		LEFT JOIN thunderdome.organization_department d ON d.id = t.department_id
 		WHERE tu.team_id = $1 AND tu.user_id = $2 AND COALESCE(t.organization_id, d.organization_id) IS NOT NULL

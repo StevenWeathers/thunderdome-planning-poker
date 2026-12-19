@@ -145,7 +145,7 @@ func isOrganizationAdmin(ctx context.Context, q rowQuerier, organizationID strin
 	}
 	var admin bool
 	if err := q.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM thunderdome.organization_user
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.active_organization_user
 		WHERE organization_id = $1 AND user_id = $2 AND role = 'ADMIN');`,
 		organizationID, userID,
 	).Scan(&admin); err != nil {
@@ -409,7 +409,7 @@ func (d *Service) MemberCredentialUpdate(ctx context.Context, organizationID str
 				SELECT a.user_id, $3::text, o.id, $4::uuid,
 					jsonb_build_object('name', o.name, 'userId', $2::text, 'userName', u.name, 'credential', $5::text)
 				FROM thunderdome.organization o
-				JOIN thunderdome.organization_user a ON a.organization_id = o.id AND a.role = 'ADMIN'
+				JOIN thunderdome.active_organization_user a ON a.organization_id = o.id AND a.role = 'ADMIN'
 				JOIN thunderdome.users u ON u.id = $2::uuid
 				WHERE o.id = $1 AND a.user_id <> $2::uuid
 				ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id,

@@ -237,7 +237,7 @@ func (d *CheckinService) KudoDelete(ctx context.Context, teamID string, userID s
 func (d *CheckinService) requireTeamUser(ctx context.Context, teamID string, userID string, queryErr string) error {
 	var userCount int
 	err := d.DB.QueryRowContext(ctx,
-		`SELECT count(user_id) FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2;`,
+		`SELECT count(user_id) FROM thunderdome.active_team_user WHERE team_id = $1 AND user_id = $2;`,
 		teamID,
 		userID,
 	).Scan(&userCount)

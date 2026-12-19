@@ -96,7 +96,7 @@ func (d *Service) TeamListByUser(ctx context.Context, userID string, limit int, 
     t.updated_date,
     tu.role,
     sub_check.is_subscribed
-FROM thunderdome.team_user tu
+FROM thunderdome.active_team_user tu
 JOIN thunderdome.team t ON tu.team_id = t.id
 LEFT JOIN LATERAL (
     SELECT
@@ -179,7 +179,7 @@ func (d *Service) TeamListByUserNonOrg(ctx context.Context, userID string, limit
     t.updated_date,
     tu.role,
     sub_check.is_subscribed
-FROM thunderdome.team_user tu
+FROM thunderdome.active_team_user tu
 LEFT JOIN thunderdome.team t ON tu.team_id = t.id
 LEFT JOIN LATERAL (
     SELECT

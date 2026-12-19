@@ -17,7 +17,7 @@ func (d *Service) GetRetroMentionable(ctx context.Context, retroID string) ([]*t
 			OR EXISTS (SELECT 1 FROM thunderdome.retro r WHERE r.id = $1 AND r.owner_id = u.id)
 			OR EXISTS (
 				SELECT 1 FROM thunderdome.retro r
-				JOIN thunderdome.team_user tu ON tu.team_id = r.team_id
+				JOIN thunderdome.active_team_user tu ON tu.team_id = r.team_id
 				WHERE r.id = $1 AND tu.user_id = u.id))
 		ORDER BY u.name, u.id LIMIT 500;`,
 		retroID,

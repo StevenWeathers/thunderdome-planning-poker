@@ -128,7 +128,7 @@ func queryIDs(ctx context.Context, db *sql.DB, query string, args ...any) (map[s
 func structureViewable(ctx context.Context, db *sql.DB, organizationID string, viewerID string, globalAdmin bool, links []*thunderdome.OrganizationReportingLink) (map[string]bool, error) {
 	var limited, admin bool
 	if err := db.QueryRowContext(ctx,
-		`SELECT o.structure_tree_admins_only, EXISTS (SELECT 1 FROM thunderdome.organization_user
+		`SELECT o.structure_tree_admins_only, EXISTS (SELECT 1 FROM thunderdome.active_organization_user
 			WHERE organization_id = o.id AND user_id = $2 AND role = 'ADMIN')
 		FROM thunderdome.organization o WHERE o.id = $1;`,
 		organizationID, viewerID,
@@ -142,12 +142,12 @@ func structureViewable(ctx context.Context, db *sql.DB, organizationID string, v
 	department, err := queryIDs(ctx, db,
 		`WITH departments AS (
 			SELECT d.id FROM thunderdome.organization_department d
-			JOIN thunderdome.department_user du ON du.department_id = d.id
+			JOIN thunderdome.active_department_user du ON du.department_id = d.id
 			WHERE d.organization_id = $1 AND du.user_id = $2 AND du.role = 'ADMIN'
 		)
-		SELECT user_id FROM thunderdome.department_user WHERE department_id IN (SELECT id FROM departments)
+		SELECT user_id FROM thunderdome.active_department_user WHERE department_id IN (SELECT id FROM departments)
 		UNION
-		SELECT tu.user_id FROM thunderdome.team_user tu
+		SELECT tu.user_id FROM thunderdome.active_team_user tu
 		JOIN thunderdome.team t ON t.id = tu.team_id
 		WHERE t.department_id IN (SELECT id FROM departments);`,
 		organizationID, viewerID,
@@ -203,16 +203,16 @@ func (d *Service) orgChart(ctx context.Context, scope thunderdome.DirectoryScope
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT u.id, u.name,
 			CASE
-				WHEN NULLIF($3::text, '') IS NOT NULL THEN EXISTS (SELECT 1 FROM thunderdome.team_user tu
+				WHEN NULLIF($3::text, '') IS NOT NULL THEN EXISTS (SELECT 1 FROM thunderdome.active_team_user tu
 					WHERE tu.team_id = NULLIF($3, '')::uuid AND tu.user_id = u.id)
-				WHEN NULLIF($2::text, '') IS NOT NULL THEN EXISTS (SELECT 1 FROM thunderdome.department_user du
+				WHEN NULLIF($2::text, '') IS NOT NULL THEN EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 						WHERE du.department_id = NULLIF($2, '')::uuid AND du.user_id = u.id)
-					OR EXISTS (SELECT 1 FROM thunderdome.team_user tu
+					OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu
 						JOIN thunderdome.team t ON t.id = tu.team_id
 						WHERE t.department_id = NULLIF($2, '')::uuid AND tu.user_id = u.id)
 				ELSE TRUE
 			END
-		FROM thunderdome.organization_user ou
+		FROM thunderdome.active_organization_user ou
 		JOIN thunderdome.users u ON u.id = ou.user_id
 		WHERE ou.organization_id = $1;`,
 		scope.OrganizationID, scope.DepartmentID, scope.TeamID,

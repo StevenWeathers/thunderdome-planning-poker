@@ -146,7 +146,7 @@ func (d *Service) DigestRecipients(ctx context.Context, teamID string, now time.
 
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT u.id, u.name, u.email, m.last_sent_at
-		FROM thunderdome.team_user tu
+		FROM thunderdome.active_team_user tu
 		JOIN thunderdome.users u ON u.id = tu.user_id
 		LEFT JOIN thunderdome.team_digest_member m ON m.team_id = tu.team_id AND m.user_id = tu.user_id
 		LEFT JOIN thunderdome.user_digest_preference p ON p.user_id = u.id

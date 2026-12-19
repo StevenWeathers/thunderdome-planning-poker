@@ -48,7 +48,7 @@ func ReviewHasLead(c string, subject string) string {
 // linked to them directly, or of everyone below them along primary reporting links. A department's role reaches only
 // its department.
 func ReviewLinkedReader(c string, reader string, subject string) string {
-	department := `(r.department_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.department_user rd
+	department := `(r.department_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.active_department_user rd
 		WHERE rd.department_id = r.department_id AND rd.user_id = ` + subject + `))`
 	primary := ` AND l.role_kind = 'reporting' AND l.is_primary AND ` + reviewHistory(c)
 

@@ -36,7 +36,7 @@ func on(user string, org string) string {
 
 // writer is true while the user has 1:1s in the organization and is more than a viewer of it
 func writer(user string, org string) string {
-	return `(` + on(user, org) + ` AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_user vw
+	return `(` + on(user, org) + ` AND NOT EXISTS (SELECT 1 FROM thunderdome.active_organization_user vw
 		WHERE vw.organization_id = ` + org + ` AND vw.user_id = ` + user + ` AND vw.role = 'VIEWER'))`
 }
 
@@ -74,7 +74,7 @@ func mine(o string) string {
 func (s *Service) Organizations(ctx context.Context, userID string) ([]*thunderdome.OneOnOneOrganization, error) {
 	rows, err := s.DB.QueryContext(ctx, `SELECT o.id, COALESCE(o.name, ''), m.role <> 'VIEWER'
 		FROM thunderdome.organization o
-		JOIN thunderdome.organization_user m ON m.organization_id = o.id AND m.user_id = $1
+		JOIN thunderdome.active_organization_user m ON m.organization_id = o.id AND m.user_id = $1
 		WHERE `+on("$1::uuid", "o.id")+` ORDER BY lower(o.name), o.id`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list one on one organizations error: %w", err)
@@ -99,7 +99,7 @@ func (s *Service) Organizations(ctx context.Context, userID string) ([]*thunderd
 // People lists who the user can start a 1:1 with in the organization
 func (s *Service) People(ctx context.Context, userID string, orgID string) ([]*thunderdome.OneOnOnePerson, error) {
 	rows, err := s.DB.QueryContext(ctx, `SELECT u.id, COALESCE(u.name, ''), `+linked("$2::uuid", "$1::uuid", "u.id")+`
-		FROM thunderdome.organization_user m JOIN thunderdome.users u ON u.id = m.user_id
+		FROM thunderdome.active_organization_user m JOIN thunderdome.users u ON u.id = m.user_id
 		WHERE m.organization_id = $2::uuid AND m.user_id <> $1::uuid AND u.disabled IS NOT TRUE
 			AND `+writer("m.user_id", "$2::uuid")+` AND `+writer("$1::uuid", "$2::uuid")+`
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.one_on_one e WHERE e.organization_id = $2::uuid

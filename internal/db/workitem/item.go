@@ -1493,11 +1493,11 @@ var assignableFrom = `
 			ON od.id = COALESCE(project.department_id, owner.department_id)
 		JOIN thunderdome.users u ON u.id IN (
 			SELECT pu.user_id FROM thunderdome.project_user pu WHERE pu.project_id = project.id
-			UNION SELECT tu.user_id FROM thunderdome.team_user tu WHERE tu.team_id = project.team_id
+			UNION SELECT tu.user_id FROM thunderdome.active_team_user tu WHERE tu.team_id = project.team_id
 			UNION SELECT tu.user_id FROM thunderdome.project_team pt
-				JOIN thunderdome.team_user tu ON tu.team_id = pt.team_id WHERE pt.project_id = project.id
-			UNION SELECT du.user_id FROM thunderdome.department_user du WHERE du.department_id = od.id
-			UNION SELECT ou.user_id FROM thunderdome.organization_user ou
+				JOIN thunderdome.active_team_user tu ON tu.team_id = pt.team_id WHERE pt.project_id = project.id
+			UNION SELECT du.user_id FROM thunderdome.active_department_user du WHERE du.department_id = od.id
+			UNION SELECT ou.user_id FROM thunderdome.active_organization_user ou
 				WHERE ou.organization_id = COALESCE(project.organization_id, owner.organization_id, od.organization_id)
 		)
 		WHERE project.id = $1 AND ` + project.VisibleTo("u.id")

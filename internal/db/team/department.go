@@ -20,8 +20,8 @@ func (d *OrganizationService) DepartmentUserRole(ctx context.Context, userID str
 
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT ou.role AS orgRole, COALESCE(du.role, '') AS departmentRole
-        FROM thunderdome.organization_user ou
-        LEFT JOIN thunderdome.department_user du ON du.user_id = $1 AND du.department_id = $3
+        FROM thunderdome.active_organization_user ou
+        LEFT JOIN thunderdome.active_department_user du ON du.user_id = $1 AND du.department_id = $3
         WHERE ou.organization_id = $2 AND ou.user_id = $1;`,
 		userID,
 		orgID,
@@ -109,7 +109,7 @@ func (d *OrganizationService) OrganizationDepartmentListByUser(ctx context.Conte
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT d.id, d.name, d.color, d.logo_version, d.organization_id, d.created_date, d.updated_date
         FROM thunderdome.organization_department d
-        JOIN thunderdome.department_user du ON du.department_id = d.id AND du.user_id = $2
+        JOIN thunderdome.active_department_user du ON du.department_id = d.id AND du.user_id = $2
         WHERE d.organization_id = $1
         ORDER BY d.created_date
 		LIMIT $3
@@ -234,7 +234,7 @@ func (d *OrganizationService) DepartmentTeamListByUser(ctx context.Context, depa
 	return d.queryTeams(ctx, "DepartmentTeamListByUser",
 		`SELECT t.id, t.name, t.color, t.logo_version, t.created_date, t.updated_date
         FROM thunderdome.team t
-        JOIN thunderdome.team_user tu ON tu.team_id = t.id AND tu.user_id = $2
+        JOIN thunderdome.active_team_user tu ON tu.team_id = t.id AND tu.user_id = $2
         WHERE t.department_id = $1
         ORDER BY t.created_date
 		LIMIT $3
@@ -322,7 +322,7 @@ func (d *OrganizationService) DepartmentAddUser(ctx context.Context, departmentI
 		`INSERT INTO thunderdome.department_user (department_id, user_id, role)
 		SELECT od.id, ou.user_id, $3::text
 		FROM thunderdome.organization_department od
-		JOIN thunderdome.organization_user ou ON ou.organization_id = od.organization_id AND ou.user_id = $2
+		JOIN thunderdome.active_organization_user ou ON ou.organization_id = od.organization_id AND ou.user_id = $2
 		WHERE od.id = $1;`,
 		departmentID,
 		userID,
@@ -408,9 +408,9 @@ func (d *OrganizationService) DepartmentTeamUserRole(ctx context.Context, userID
 
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT ou.role AS orgRole, COALESCE(du.role, '') AS departmentRole, COALESCE(tu.role, '') AS teamRole
-        FROM thunderdome.organization_user ou
-        LEFT JOIN thunderdome.department_user du ON du.user_id = $1 AND du.department_id = $3
-        LEFT JOIN thunderdome.team_user tu ON tu.user_id = $1 AND tu.team_id = $4
+        FROM thunderdome.active_organization_user ou
+        LEFT JOIN thunderdome.active_department_user du ON du.user_id = $1 AND du.department_id = $3
+        LEFT JOIN thunderdome.active_team_user tu ON tu.user_id = $1 AND tu.team_id = $4
         WHERE ou.organization_id = $2 AND ou.user_id = $1;`,
 		userID,
 		orgID,

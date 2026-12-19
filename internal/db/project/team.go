@@ -43,11 +43,11 @@ func (s *Service) listTeams(ctx context.Context, query string, args ...any) ([]*
 func (s *Service) GetProjectTeams(ctx context.Context, projectID string, userID string) ([]*thunderdome.ProjectTeam, error) {
 	return s.listTeams(ctx,
 		`SELECT t.id, t.name, t.color, t.logo_version, d.id, COALESCE(d.name, ''),
-			EXISTS (SELECT 1 FROM thunderdome.team_user tu
+			EXISTS (SELECT 1 FROM thunderdome.active_team_user tu
 				WHERE tu.team_id = t.id AND tu.user_id = $2 AND tu.role <> 'VIEWER')
-			OR EXISTS (SELECT 1 FROM thunderdome.department_user du
+			OR EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 				WHERE du.department_id = t.department_id AND du.user_id = $2 AND du.role = 'ADMIN')
-			OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+			OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 				WHERE ou.organization_id = COALESCE(t.organization_id, d.organization_id)
 				AND ou.user_id = $2 AND ou.role = 'ADMIN')
 		FROM thunderdome.project p
@@ -118,9 +118,9 @@ func (s *Service) GetProjectAvailableUsers(ctx context.Context, projectID string
 		SELECT u.id, u.name, COALESCE(u.email, '')
 		FROM scope s
 		JOIN thunderdome.users u ON u.id IN (
-			SELECT ou.user_id FROM thunderdome.organization_user ou WHERE ou.organization_id = s.organization_id
+			SELECT ou.user_id FROM thunderdome.active_organization_user ou WHERE ou.organization_id = s.organization_id
 			UNION
-			SELECT tu.user_id FROM thunderdome.team_user tu
+			SELECT tu.user_id FROM thunderdome.active_team_user tu
 			WHERE s.organization_id IS NULL AND tu.team_id = s.team_id
 		)
 		WHERE NOT EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = s.id AND pu.user_id = u.id)

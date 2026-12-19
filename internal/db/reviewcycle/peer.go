@@ -33,7 +33,7 @@ func choosable(subject string) string {
 }
 
 const members = ` FROM thunderdome.review_cycle c
-	JOIN thunderdome.organization_user ou ON ou.organization_id = c.organization_id
+	JOIN thunderdome.active_organization_user ou ON ou.organization_id = c.organization_id
 	JOIN thunderdome.users u ON u.id = ou.user_id`
 
 func peers(ctx context.Context, q querier, query string, args ...any) ([]*thunderdome.ReviewPeer, error) {

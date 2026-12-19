@@ -25,7 +25,7 @@ func (d *CheckinService) comments() *comment.Thread {
 		On:        "checkin_id",
 		Targets:   "thunderdome.team_checkin",
 		InScope:   "t.team_id = {scope}",
-		MayWrite: `EXISTS (SELECT 1 FROM thunderdome.team_user wtu
+		MayWrite: `EXISTS (SELECT 1 FROM thunderdome.active_team_user wtu
 			WHERE wtu.team_id = {scope} AND wtu.user_id = {user} AND wtu.role <> 'VIEWER')`,
 		Moderates: db.TeamAdminCondition("{scope}", "{user}"),
 		Mentioned: thunderdome.NotificationTypeCheckinMentioned,

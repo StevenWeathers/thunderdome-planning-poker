@@ -201,7 +201,7 @@ func (d *CheckinService) CheckinCreate(
 ) error {
 	var userCount int
 	// target user must be on team to check in
-	usrErr := d.DB.QueryRowContext(ctx, `SELECT count(user_id) FROM thunderdome.team_user
+	usrErr := d.DB.QueryRowContext(ctx, `SELECT count(user_id) FROM thunderdome.active_team_user
 		WHERE team_id = $1 AND user_id = $2 AND role <> 'VIEWER';`,
 		teamID,
 		userID,

@@ -604,10 +604,10 @@ func (d *OrganizationService) OrganizationReportingSuggestions(ctx context.Conte
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT m.user_id, mu.name, a.user_id, au.name, min(t.name)
 		FROM thunderdome.team t
-		JOIN thunderdome.team_user a ON a.team_id = t.id AND a.role = 'ADMIN'
-		JOIN thunderdome.team_user m ON m.team_id = t.id AND m.role <> 'ADMIN'
-		JOIN thunderdome.organization_user ao ON ao.organization_id = $1 AND ao.user_id = a.user_id
-		JOIN thunderdome.organization_user mo ON mo.organization_id = $1 AND mo.user_id = m.user_id
+		JOIN thunderdome.active_team_user a ON a.team_id = t.id AND a.role = 'ADMIN'
+		JOIN thunderdome.active_team_user m ON m.team_id = t.id AND m.role <> 'ADMIN'
+		JOIN thunderdome.active_organization_user ao ON ao.organization_id = $1 AND ao.user_id = a.user_id
+		JOIN thunderdome.active_organization_user mo ON mo.organization_id = $1 AND mo.user_id = m.user_id
 		JOIN thunderdome.users au ON au.id = a.user_id
 		JOIN thunderdome.users mu ON mu.id = m.user_id
 		WHERE (t.organization_id = $1 OR t.department_id IN

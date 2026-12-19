@@ -16,15 +16,15 @@ const queryViewScope = `CASE WHEN v.team_id IS NOT NULL THEN 'team' WHEN v.depar
 
 // queryViewAdmin is the condition for the user $1 being an admin of the team, department or organization a view is
 // shared with, who may change it with its author
-const queryViewAdmin = `(EXISTS (SELECT 1 FROM thunderdome.team_user m WHERE m.team_id = v.team_id AND m.user_id = $1 AND m.role = 'ADMIN')
-	OR EXISTS (SELECT 1 FROM thunderdome.department_user m WHERE m.department_id = v.department_id AND m.user_id = $1 AND m.role = 'ADMIN')
-	OR EXISTS (SELECT 1 FROM thunderdome.organization_user m WHERE m.organization_id = v.organization_id AND m.user_id = $1 AND m.role = 'ADMIN'))`
+const queryViewAdmin = `(EXISTS (SELECT 1 FROM thunderdome.active_team_user m WHERE m.team_id = v.team_id AND m.user_id = $1 AND m.role = 'ADMIN')
+	OR EXISTS (SELECT 1 FROM thunderdome.active_department_user m WHERE m.department_id = v.department_id AND m.user_id = $1 AND m.role = 'ADMIN')
+	OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user m WHERE m.organization_id = v.organization_id AND m.user_id = $1 AND m.role = 'ADMIN'))`
 
 // queryViewVisible is the condition for the user $1 seeing a view: their own, or one shared with a group they are in
 const queryViewVisible = `((` + queryViewScope + ` = 'personal' AND v.user_id = $1)
-	OR EXISTS (SELECT 1 FROM thunderdome.team_user m WHERE m.team_id = v.team_id AND m.user_id = $1)
-	OR EXISTS (SELECT 1 FROM thunderdome.department_user m WHERE m.department_id = v.department_id AND m.user_id = $1)
-	OR EXISTS (SELECT 1 FROM thunderdome.organization_user m WHERE m.organization_id = v.organization_id AND m.user_id = $1))`
+	OR EXISTS (SELECT 1 FROM thunderdome.active_team_user m WHERE m.team_id = v.team_id AND m.user_id = $1)
+	OR EXISTS (SELECT 1 FROM thunderdome.active_department_user m WHERE m.department_id = v.department_id AND m.user_id = $1)
+	OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user m WHERE m.organization_id = v.organization_id AND m.user_id = $1))`
 
 const queryViewColumns = `v.id, v.name, v.query, v.group_by, v.include_archived_projects, ` + queryViewScope + `,
 	COALESCE(v.team_id, v.department_id, v.organization_id)::text, COALESCE(t.name, d.name, o.name, ''),
@@ -86,9 +86,9 @@ func (s *Service) ListQueryViews(ctx context.Context, userID string) ([]*thunder
 // canShareQueryView says whether the user is an admin of the team, department or organization
 func (s *Service) canShareQueryView(ctx context.Context, userID string, scope string, scopeID string) (bool, error) {
 	tables := map[string][2]string{
-		thunderdome.QueryViewScopeTeam:         {"team_user", "team_id"},
-		thunderdome.QueryViewScopeDepartment:   {"department_user", "department_id"},
-		thunderdome.QueryViewScopeOrganization: {"organization_user", "organization_id"},
+		thunderdome.QueryViewScopeTeam:         {"active_team_user", "team_id"},
+		thunderdome.QueryViewScopeDepartment:   {"active_department_user", "department_id"},
+		thunderdome.QueryViewScopeOrganization: {"active_organization_user", "organization_id"},
 	}
 	table, column := tables[scope][0], tables[scope][1]
 	if table == "" {

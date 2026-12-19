@@ -13,7 +13,7 @@ const ssoBlockedTemplate = `EXISTS (
 		AND sso_c.organization_id IS DISTINCT FROM {sso_org}
 		AND NOT (
 			sso_c.break_glass_user_id = {user_id}
-			AND EXISTS (SELECT 1 FROM thunderdome.organization_user sso_ou
+			AND EXISTS (SELECT 1 FROM thunderdome.active_organization_user sso_ou
 				WHERE sso_ou.organization_id = sso_c.organization_id AND sso_ou.user_id = {user_id}
 					AND sso_ou.role = 'ADMIN')
 			AND EXISTS (SELECT 1 FROM thunderdome.auth_credential sso_cr

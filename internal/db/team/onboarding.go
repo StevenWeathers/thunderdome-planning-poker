@@ -369,7 +369,7 @@ func (d *Service) OnboardingStart(ctx context.Context, teamID string, startedBy 
 		wanted = append(wanted, input.BuddyID)
 	}
 	if err := d.DB.QueryRowContext(ctx,
-		`SELECT count(*) FROM thunderdome.team_user WHERE team_id = $1 AND user_id = ANY($2::text[]::uuid[])`,
+		`SELECT count(*) FROM thunderdome.active_team_user WHERE team_id = $1 AND user_id = ANY($2::text[]::uuid[])`,
 		teamID, wanted).Scan(&members); err != nil {
 		return nil, fmt.Errorf("onboarding members query error: %w", err)
 	}

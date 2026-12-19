@@ -34,7 +34,7 @@ func (d *Service) StoryboardFacilitatorAdd(storyboardID string, userID string) (
 		WHERE t.id = $1 AND (
 			t.owner_id = $2
 			OR EXISTS (SELECT 1 FROM thunderdome.storyboard_user WHERE storyboard_id = t.id AND user_id = $2)
-			OR EXISTS (SELECT 1 FROM thunderdome.team_user WHERE team_id = t.team_id AND user_id = $2)
+			OR EXISTS (SELECT 1 FROM thunderdome.active_team_user WHERE team_id = t.team_id AND user_id = $2)
 		);`,
 		storyboardID, userID)
 	if err != nil {

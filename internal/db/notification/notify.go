@@ -43,7 +43,7 @@ func retroAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.retro rt WHERE rt.id = ` + ref + ` AND (` + users + `.type = 'ADMIN'
 		OR rt.owner_id = ` + userID + `
 		OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = rt.id AND ru.user_id = ` + userID + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = ` + userID + `)))`
+		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = ` + userID + `)))`
 }
 
 // storyboardAudience is everyone who can open the storyboard: anyone when it has no join code, otherwise those who
@@ -56,7 +56,7 @@ func storyboardAudience(users string, userID string, ref string) string {
 
 // checkinAudience is the members of the team
 func checkinAudience(_ string, userID string, ref string) string {
-	return `EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = ` + ref + ` AND tu.user_id = ` + userID + `)`
+	return `EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = ` + ref + ` AND tu.user_id = ` + userID + `)`
 }
 
 // itemAudience is everyone who can open the work item's project, and admins, unless the project is archived

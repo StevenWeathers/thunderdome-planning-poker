@@ -80,7 +80,7 @@ func (d *Service) RetroFacilitatorAdd(retroID string, userID string) ([]string, 
 		WHERE t.id = $1 AND (
 			t.owner_id = $2
 			OR EXISTS (SELECT 1 FROM thunderdome.retro_user WHERE retro_id = t.id AND user_id = $2)
-			OR EXISTS (SELECT 1 FROM thunderdome.team_user WHERE team_id = t.team_id AND user_id = $2)
+			OR EXISTS (SELECT 1 FROM thunderdome.active_team_user WHERE team_id = t.team_id AND user_id = $2)
 		);`,
 		retroID, userID)
 	if err != nil {

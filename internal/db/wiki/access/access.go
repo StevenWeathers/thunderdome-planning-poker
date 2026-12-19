@@ -6,22 +6,22 @@ package access
 func OwnerAdmin(user string) string {
 	return `(EXISTS (SELECT 1 FROM thunderdome.project_user pu
 			WHERE pu.project_id = r.project_id AND pu.role = 'ADMIN' AND pu.user_id = ` + user + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu
+		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu
 			WHERE tu.team_id = r.team_id AND tu.role = 'ADMIN' AND tu.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.team t
 			LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
 			WHERE t.id = r.team_id AND (
-				EXISTS (SELECT 1 FROM thunderdome.department_user du
+				EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 					WHERE du.department_id = t.department_id AND du.role = 'ADMIN' AND du.user_id = ` + user + `)
-				OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+				OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 					WHERE ou.organization_id = COALESCE(t.organization_id, od.organization_id) AND ou.role = 'ADMIN'
 						AND ou.user_id = ` + user + `)))
-		OR EXISTS (SELECT 1 FROM thunderdome.department_user du
+		OR EXISTS (SELECT 1 FROM thunderdome.active_department_user du
 			WHERE du.department_id = r.department_id AND du.role = 'ADMIN' AND du.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.organization_department od
-			JOIN thunderdome.organization_user ou ON ou.organization_id = od.organization_id AND ou.role = 'ADMIN'
+			JOIN thunderdome.active_organization_user ou ON ou.organization_id = od.organization_id AND ou.role = 'ADMIN'
 			WHERE od.id = r.department_id AND ou.user_id = ` + user + `)
-		OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+		OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user ou
 			WHERE ou.organization_id = r.organization_id AND ou.role = 'ADMIN' AND ou.user_id = ` + user + `))`
 }
 

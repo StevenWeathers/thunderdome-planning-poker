@@ -35,10 +35,10 @@ func (s *Service) Mentionable(ctx context.Context, scope thunderdome.WikiScope) 
 			UNION SELECT od.organization_id FROM departments d JOIN thunderdome.organization_department od ON od.id = d.id
 		), candidates AS (
 			SELECT pu.user_id FROM r JOIN thunderdome.project_user pu ON pu.project_id = r.project_id
-			UNION SELECT tu.user_id FROM teams JOIN thunderdome.team_user tu ON tu.team_id = teams.id
-			UNION SELECT du.user_id FROM departments d JOIN thunderdome.department_user du ON du.department_id = d.id
+			UNION SELECT tu.user_id FROM teams JOIN thunderdome.active_team_user tu ON tu.team_id = teams.id
+			UNION SELECT du.user_id FROM departments d JOIN thunderdome.active_department_user du ON du.department_id = d.id
 			UNION SELECT ou.user_id FROM organizations o
-				JOIN thunderdome.organization_user ou ON ou.organization_id = o.id
+				JOIN thunderdome.active_organization_user ou ON ou.organization_id = o.id
 		)
 		SELECT u.id, u.name FROM r CROSS JOIN candidates c JOIN thunderdome.users u ON u.id = c.user_id
 		WHERE u.type <> 'GUEST' AND u.disabled IS NOT TRUE AND `+notification.OwnerReader("u.id")+`

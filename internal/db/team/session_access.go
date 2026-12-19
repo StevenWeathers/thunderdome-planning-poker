@@ -42,9 +42,9 @@ func (d *Service) ViewerSessionScope(ctx context.Context, sessionType thunderdom
 		WHERE s.id = $1
 			AND EXISTS (SELECT 1 FROM thunderdome.users u WHERE u.id = $2 AND u.type <> 'ADMIN')
 			AND (
-				EXISTS (SELECT 1 FROM thunderdome.team_user WHERE user_id = $2 AND role = 'VIEWER')
-				OR EXISTS (SELECT 1 FROM thunderdome.department_user WHERE user_id = $2 AND role = 'VIEWER')
-				OR EXISTS (SELECT 1 FROM thunderdome.organization_user WHERE user_id = $2 AND role = 'VIEWER')
+				EXISTS (SELECT 1 FROM thunderdome.active_team_user WHERE user_id = $2 AND role = 'VIEWER')
+				OR EXISTS (SELECT 1 FROM thunderdome.active_department_user WHERE user_id = $2 AND role = 'VIEWER')
+				OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user WHERE user_id = $2 AND role = 'VIEWER')
 				OR EXISTS (SELECT 1 FROM thunderdome.project_user WHERE user_id = $2 AND role = 'VIEWER')
 			)`,
 		sessionID, userID,

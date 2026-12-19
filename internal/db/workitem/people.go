@@ -26,9 +26,9 @@ func reporterCandidates(ctx context.Context, q querier, projectID string, viewer
 			LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
 			WHERE p.id = $1
 		), owner_users AS (
-			SELECT ou.user_id FROM thunderdome.organization_user ou, scope s WHERE ou.organization_id = s.organization_id
+			SELECT ou.user_id FROM thunderdome.active_organization_user ou, scope s WHERE ou.organization_id = s.organization_id
 			UNION
-			SELECT tu.user_id FROM thunderdome.team_user tu, scope s
+			SELECT tu.user_id FROM thunderdome.active_team_user tu, scope s
 			WHERE s.organization_id IS NULL AND tu.team_id = s.team_id
 		)
 		SELECT `+assigneeColumns+`

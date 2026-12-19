@@ -541,6 +541,7 @@ type TeamDataSvc interface {
 	TeamUpdateCheckinTimezone(ctx context.Context, teamID string, timezone string) error
 	TeamAddUser(ctx context.Context, teamID string, userID string, role string) (string, error)
 	TeamUserList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.TeamUser, int, error)
+	TeamActiveUserList(ctx context.Context, teamID string, limit int) ([]*thunderdome.TeamUser, error)
 	TeamUpdateUser(ctx context.Context, teamID string, userID string, role string, title *string, notes *string) (string, error)
 	TeamRemoveUser(ctx context.Context, teamID string, userID string) error
 	TeamInviteUser(ctx context.Context, teamID string, Email string, role string) (string, error)

@@ -77,7 +77,7 @@ func (s *Service) ReviewCycleRelease(ctx context.Context, kind thunderdome.Scope
 	}
 	if !released && !project {
 		if err := notify(ctx, tx, thunderdome.NotificationTypeReviewToShare, cycleID,
-			`SELECT ou.user_id FROM thunderdome.organization_user ou, LATERAL `+reviewed+`
+			`SELECT ou.user_id FROM thunderdome.active_organization_user ou, LATERAL `+reviewed+`
 			WHERE ou.organization_id = c.organization_id AND `+db.ReviewSharer("c", "ou.user_id", "s.subject_id")+`
 				AND NOT `+db.ReviewShared("c", "s.subject_id")); err != nil {
 			return err
@@ -125,7 +125,7 @@ func (s *Service) sharing(ctx context.Context, cycleID string) ([]*thunderdome.R
 		CROSS JOIN LATERAL `+reviewed+`
 		JOIN thunderdome.users su ON su.id = s.subject_id
 		LEFT JOIN thunderdome.review_share sh ON sh.cycle_id = c.id AND sh.subject_id = s.subject_id
-		LEFT JOIN LATERAL (SELECT u.id, u.name FROM thunderdome.organization_user ou
+		LEFT JOIN LATERAL (SELECT u.id, u.name FROM thunderdome.active_organization_user ou
 			JOIN thunderdome.users u ON u.id = ou.user_id
 			WHERE ou.organization_id = c.organization_id AND `+db.ReviewSharer("c", "ou.user_id", "s.subject_id")+`
 		) lu ON TRUE
