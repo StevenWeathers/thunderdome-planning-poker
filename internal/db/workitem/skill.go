@@ -10,9 +10,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// offeredSkill is whether the skill `s` can be newly given to an item
-const offeredSkill = `s.status = 'active' AND NOT s.unlisted`
-
 // skillOrganization is the organization whose skills the project's items can need, empty when it has none or the
 // organization has profiles off
 func skillOrganization(ctx context.Context, q querier, projectID string) (string, error) {
@@ -93,7 +90,7 @@ func (s *Service) GetProjectItemSkillCatalog(ctx context.Context, projectID stri
 	}
 	catalog.Enabled = true
 	catalog.Skills, err = itemSkills(ctx, s.DB,
-		`thunderdome.organization_skill s WHERE s.organization_id = $1 AND `+offeredSkill,
+		`thunderdome.organization_skill s WHERE s.organization_id = $1 AND `+db.SkillOffered,
 		organizationID,
 	)
 
@@ -126,7 +123,7 @@ func setItemSkills(ctx context.Context, tx *sql.Tx, projectID string, itemID str
 		`SELECT COUNT(*) FROM unnest($3::text[]::uuid[]) AS asked(id)
 		WHERE NOT EXISTS (SELECT 1 FROM thunderdome.project_item_skill k WHERE k.item_id = $2 AND k.skill_id = asked.id)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_skill s
-				WHERE s.id = asked.id AND s.organization_id = $1 AND `+offeredSkill+`)`,
+				WHERE s.id = asked.id AND s.organization_id = $1 AND `+db.SkillOffered+`)`,
 		organizationID, itemID, skillIDs,
 	).Scan(&refused); err != nil {
 		return fmt.Errorf("check item skills error: %w", err)
@@ -190,7 +187,7 @@ func copyItemSkills(ctx context.Context, tx *sql.Tx, projectID string, sourceID 
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.project_item_skill (item_id, skill_id)
 		SELECT $2, k.skill_id FROM thunderdome.project_item_skill k
-		JOIN thunderdome.organization_skill s ON s.id = k.skill_id AND s.organization_id = $3 AND `+offeredSkill+`
+		JOIN thunderdome.organization_skill s ON s.id = k.skill_id AND s.organization_id = $3 AND `+db.SkillOffered+`
 		WHERE k.item_id = $1`,
 		sourceID, itemID, organizationID,
 	); err != nil {

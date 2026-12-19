@@ -398,9 +398,29 @@ definitions:
         type: array
       name:
         type: string
+      skills:
+        description: Skills are left as they are when left out
+        items:
+          $ref: '#/definitions/http.competencySkillRequest'
+        maxItems: 10
+        type: array
     required:
     - levels
     - name
+    type: object
+  http.competencySkillRequest:
+    properties:
+      level:
+        enum:
+        - beginner
+        - intermediate
+        - advanced
+        - expert
+        type: string
+      skillId:
+        type: string
+    required:
+    - skillId
     type: object
   http.connectionAccessRequestBody:
     properties:
@@ -794,6 +814,8 @@ definitions:
       dueDate:
         type: string
       note:
+        type: string
+      skillId:
         type: string
       title:
         type: string
@@ -5053,6 +5075,12 @@ definitions:
         type: array
       name:
         type: string
+      skills:
+        description: Skills are related catalog skills, informing only. None while
+          the organization has profiles off.
+        items:
+          $ref: '#/definitions/thunderdome.CompetencySkill'
+        type: array
     type: object
   thunderdome.CompetencyExpectation:
     properties:
@@ -5073,6 +5101,12 @@ definitions:
       roles:
         items:
           $ref: '#/definitions/thunderdome.CompetencyRole'
+        type: array
+      skills:
+        description: Skills are those that can be related to a competency, for those
+          who define them
+        items:
+          $ref: '#/definitions/thunderdome.SkillChoice'
         type: array
     type: object
   thunderdome.CompetencyOrganization:
@@ -5101,6 +5135,22 @@ definitions:
         type: boolean
       name:
         type: string
+    type: object
+  thunderdome.CompetencySkill:
+    properties:
+      category:
+        type: string
+      id:
+        type: string
+      level:
+        description: 'Level is the skill level expected: beginner, intermediate, advanced,
+          expert, or empty'
+        type: string
+      name:
+        type: string
+      retired:
+        description: Retired skills take no new use, items that have one keep it
+        type: boolean
     type: object
   thunderdome.Connection:
     properties:
@@ -6396,7 +6446,18 @@ definitions:
         type: string
       id:
         type: string
+      mentors:
+        description: Mentors offer to mentor that skill
+        items:
+          $ref: '#/definitions/thunderdome.SkillMentor'
+        type: array
       note:
+        type: string
+      skillId:
+        description: SkillID is the catalog skill the action points at, empty without
+          one or while profiles are off
+        type: string
+      skillName:
         type: string
       title:
         type: string
@@ -6421,6 +6482,12 @@ definitions:
       self:
         description: Self is their own rating, 0 where not rated
         type: integer
+      skills:
+        description: Skills are related catalog skills, informing only. None while
+          the organization has profiles off.
+        items:
+          $ref: '#/definitions/thunderdome.CompetencySkill'
+        type: array
     type: object
   thunderdome.GrowthOrganization:
     properties:
@@ -6459,6 +6526,12 @@ definitions:
       roles:
         items:
           $ref: '#/definitions/thunderdome.CompetencyRole'
+        type: array
+      skills:
+        description: Skills are those an action can point at, for those who can add
+          one
+        items:
+          $ref: '#/definitions/thunderdome.SkillChoice'
         type: array
       userId:
         type: string
@@ -12144,16 +12217,16 @@ definitions:
     type: object
   thunderdome.ScopeFeatureKind:
     enum:
-    - project
     - organization
     - department
     - team
+    - project
     type: string
     x-enum-varnames:
-    - ReviewScopeProject
     - ScopeFeatureOrganization
     - ScopeFeatureDepartment
     - ScopeFeatureTeam
+    - ReviewScopeProject
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -12386,6 +12459,15 @@ definitions:
       pictureUrl:
         type: string
     type: object
+  thunderdome.SkillChoice:
+    properties:
+      category:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.SkillGap:
     properties:
       category:
@@ -12492,6 +12574,13 @@ definitions:
         type: string
       learners:
         type: integer
+      name:
+        type: string
+    type: object
+  thunderdome.SkillMentor:
+    properties:
+      id:
+        type: string
       name:
         type: string
     type: object

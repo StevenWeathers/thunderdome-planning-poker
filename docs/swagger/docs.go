@@ -137740,6 +137740,34 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "skills": {
+                    "description": "Skills are left as they are when left out",
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                        "$ref": "#/definitions/http.competencySkillRequest"
+                    }
+                }
+            }
+        },
+        "http.competencySkillRequest": {
+            "type": "object",
+            "required": [
+                "skillId"
+            ],
+            "properties": {
+                "level": {
+                    "type": "string",
+                    "enum": [
+                        "beginner",
+                        "intermediate",
+                        "advanced",
+                        "expert"
+                    ]
+                },
+                "skillId": {
+                    "type": "string"
                 }
             }
         },
@@ -138302,6 +138330,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "note": {
+                    "type": "string"
+                },
+                "skillId": {
                     "type": "string"
                 },
                 "title": {
@@ -144226,6 +144257,13 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "skills": {
+                    "description": "Skills are related catalog skills, informing only. None while the organization has profiles off.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CompetencySkill"
+                    }
                 }
             }
         },
@@ -144257,6 +144295,13 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/thunderdome.CompetencyRole"
+                    }
+                },
+                "skills": {
+                    "description": "Skills are those that can be related to a competency, for those who define them",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SkillChoice"
                     }
                 }
             }
@@ -144299,6 +144344,28 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.CompetencySkill": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "level": {
+                    "description": "Level is the skill level expected: beginner, intermediate, advanced, expert, or empty",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "retired": {
+                    "description": "Retired skills take no new use, items that have one keep it",
+                    "type": "boolean"
                 }
             }
         },
@@ -146128,7 +146195,21 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "mentors": {
+                    "description": "Mentors offer to mentor that skill",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SkillMentor"
+                    }
+                },
                 "note": {
+                    "type": "string"
+                },
+                "skillId": {
+                    "description": "SkillID is the catalog skill the action points at, empty without one or while profiles are off",
+                    "type": "string"
+                },
+                "skillName": {
                     "type": "string"
                 },
                 "title": {
@@ -146164,6 +146245,13 @@ const docTemplate = `{
                 "self": {
                     "description": "Self is their own rating, 0 where not rated",
                     "type": "integer"
+                },
+                "skills": {
+                    "description": "Skills are related catalog skills, informing only. None while the organization has profiles off.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CompetencySkill"
+                    }
                 }
             }
         },
@@ -146221,6 +146309,13 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/thunderdome.CompetencyRole"
+                    }
+                },
+                "skills": {
+                    "description": "Skills are those an action can point at, for those who can add one",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SkillChoice"
                     }
                 },
                 "userId": {
@@ -154183,16 +154278,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
-                "project",
                 "organization",
                 "department",
-                "team"
+                "team",
+                "project"
             ],
             "x-enum-varnames": [
-                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam"
+                "ScopeFeatureTeam",
+                "ReviewScopeProject"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {
@@ -154513,6 +154608,20 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.SkillChoice": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.SkillGap": {
             "type": "object",
             "properties": {
@@ -154662,6 +154771,17 @@ const docTemplate = `{
                 },
                 "learners": {
                     "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SkillMentor": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
                 },
                 "name": {
                     "type": "string"

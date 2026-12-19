@@ -85,4 +85,31 @@ describe('GrowthProfile', () => {
     expect(page.getByRole('button', { name: 'Add action' }).query()).toBeNull();
     expect(page.getByLabelText("Lead's rating: Delivery").query()).toBeNull();
   });
+
+  it('points an action at a skill and shows who offers to mentor it', async () => {
+    const pointing = { ...action, skillId: 's1', skillName: 'Go', mentors: [{ id: 'u2', name: 'Ann' }] };
+    const xfetch = api(
+      profile({
+        actions: [pointing, { ...pointing, id: 'a2', title: 'Alone', skillName: 'SQL', mentors: [] }],
+        skills: [{ id: 's1', name: 'Go', category: '' }],
+      }),
+    );
+    render(GrowthProfile, { xfetch, notifications, organizationId: 'o1' });
+
+    const skills = page.getByTestId('growth-action-skill');
+    await expect.element(skills.nth(0)).toHaveTextContent('Go · Offering to mentor: Ann');
+    await expect.element(skills.nth(1)).toHaveTextContent('SQL · Nobody offers to mentor it yet.');
+    await expect
+      .element(page.getByRole('link', { name: 'Ann', exact: true }))
+      .toHaveAttribute('href', '/organization/o1/people/u2');
+
+    await page.getByLabelText('New action').fill('Learn Go');
+    await page.getByLabelText('Skill', { exact: true }).selectOptions('s1');
+    await page.getByRole('button', { name: 'Add action' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/growth/actions', {
+      method: 'POST',
+      body: { title: 'Learn Go', note: '', competencyId: '', skillId: 's1', dueDate: '' },
+    });
+  });
 });

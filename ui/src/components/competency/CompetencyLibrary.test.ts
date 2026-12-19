@@ -78,4 +78,35 @@ describe('CompetencyLibrary', () => {
       body: { name: 'Mentoring', description: '', levels: ['Answers questions', 'Coaches others'] },
     });
   });
+
+  it('lists related skills and saves them with their levels', async () => {
+    const go = { id: 's1', name: 'Go', category: '', retired: false, level: 'expert' };
+    const xfetch = api({
+      canManage: true,
+      competencies: [{ ...competency, skills: [go] }],
+      roles: [],
+      skills: [
+        { id: 's1', name: 'Go', category: '' },
+        { id: 's2', name: 'SQL', category: '' },
+      ],
+    });
+    render(CompetencyLibrary, { xfetch, notifications, organizationId: 'o1' });
+
+    await expect.element(page.getByTestId('competency-skills')).toHaveTextContent('Go · Expert');
+    await page.getByRole('button', { name: 'Edit Delivery' }).click();
+    await page.getByRole('combobox', { name: 'Add a skill' }).selectOptions('s2');
+    await page.getByLabelText('Expected level of SQL').selectOptions('beginner');
+    await page.getByRole('button', { name: 'Remove Go' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/competencies/c1', {
+      method: 'PUT',
+      body: {
+        name: 'Delivery',
+        description: '',
+        levels: competency.levels,
+        skills: [{ skillId: 's2', level: 'beginner' }],
+      },
+    });
+  });
 });

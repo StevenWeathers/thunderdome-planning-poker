@@ -84,3 +84,40 @@ func TestCompetencyHandlers(t *testing.T) {
 		})
 	}
 }
+
+type competencySkillStub struct {
+	competencyStub
+	saved *thunderdome.CompetencyInput
+}
+
+func (s competencySkillStub) Save(_ context.Context, _ string, _ string, _ string,
+	input thunderdome.CompetencyInput,
+) error {
+	*s.saved = input
+	return nil
+}
+
+func TestCompetencySkillRequest(t *testing.T) {
+	save := func(body string) (*thunderdome.CompetencyInput, int) {
+		saved := &thunderdome.CompetencyInput{}
+		s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()),
+			CompetencyDataSvc: competencySkillStub{saved: saved}}
+		req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+		req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, ownerUserID))
+		req.SetPathValue("orgId", scopeOrgID)
+		res := httptest.NewRecorder()
+		s.handleSaveCompetency()(res, req)
+		return saved, res.Code
+	}
+
+	saved, code := save(`{"name":"Delivery","levels":["a"]}`)
+	assert.Equal(t, http.StatusOK, code)
+	assert.Nil(t, saved.Skills, "left out, the skills are kept")
+
+	saved, code = save(`{"name":"Delivery","levels":["a"],"skills":[{"skillId":"` + otherUserID + `","level":"expert"}]}`)
+	assert.Equal(t, http.StatusOK, code)
+	assert.Equal(t, &[]thunderdome.CompetencySkillInput{{SkillID: otherUserID, Level: "expert"}}, saved.Skills)
+
+	_, code = save(`{"name":"Delivery","levels":["a"],"skills":[{"skillId":"` + otherUserID + `","level":"wizard"}]}`)
+	assert.Equal(t, http.StatusBadRequest, code)
+}

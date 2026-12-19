@@ -122,6 +122,7 @@ func (s *Service) Profile(ctx context.Context, readerID string, orgID string, us
 		CanWrite:     stands.writes && (own || stands.rates),
 		Competencies: make([]*thunderdome.GrowthCompetency, 0),
 		Roles:        make([]*thunderdome.CompetencyRole, 0),
+		Skills:       make([]*thunderdome.SkillChoice, 0),
 	}
 	profile.CanRate = profile.CanWrite && stands.measured
 
@@ -134,8 +135,11 @@ func (s *Service) Profile(ctx context.Context, readerID string, orgID string, us
 
 	rows, err := s.DB.QueryContext(ctx, `SELECT a.id, a.title, a.note, COALESCE(c.id::text, ''), COALESCE(c.name, ''),
 			COALESCE(a.due_date::text, ''), COALESCE((a.done_at AT TIME ZONE 'UTC')::date::text, ''),
-			COALESCE(a.created_by = $3::uuid, FALSE)
+			COALESCE(a.created_by = $3::uuid, FALSE), COALESCE(s.id::text, ''), COALESCE(s.name, '')
 		FROM thunderdome.growth_action a
+		LEFT JOIN (thunderdome.organization_skill s
+			JOIN thunderdome.organization o ON o.id = s.organization_id AND o.profiles_enabled)
+			ON s.id = a.skill_id AND s.organization_id = a.organization_id
 		LEFT JOIN thunderdome.competency c ON c.id = a.competency_id AND $4::boolean
 		WHERE a.organization_id = $1::uuid AND a.user_id = $2::uuid
 		ORDER BY a.done_at IS NOT NULL, a.done_at DESC, a.due_date NULLS LAST, a.created_at, a.id`,
@@ -150,7 +154,7 @@ func (s *Service) Profile(ctx context.Context, readerID string, orgID string, us
 		a := &thunderdome.GrowthAction{}
 		var added bool
 		if err := rows.Scan(&a.ID, &a.Title, &a.Note, &a.CompetencyID, &a.CompetencyName, &a.DueDate, &a.DoneDate,
-			&added); err != nil {
+			&added, &a.SkillID, &a.SkillName); err != nil {
 			return nil, fmt.Errorf("scan growth action error: %w", err)
 		}
 		a.CanDelete = profile.CanWrite && (own || added)
@@ -158,6 +162,15 @@ func (s *Service) Profile(ctx context.Context, readerID string, orgID string, us
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list growth actions error: %w", err)
+	}
+	_ = rows.Close()
+	if err := s.addMentors(ctx, orgID, userID, profile.Actions); err != nil {
+		return nil, err
+	}
+	if profile.CanWrite {
+		if profile.Skills, err = db.SkillChoices(ctx, s.DB, orgID); err != nil {
+			return nil, err
+		}
 	}
 
 	return profile, nil
@@ -295,6 +308,18 @@ func (s *Service) AddAction(ctx context.Context, actorID string, orgID string, u
 	if err != nil {
 		return err
 	}
+	if input.SkillID != "" {
+		var offered bool
+		if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM thunderdome.organization_skill s
+			JOIN thunderdome.organization o ON o.id = s.organization_id AND o.profiles_enabled
+			WHERE s.organization_id = $1 AND s.id = $2 AND `+db.SkillOffered+`)`,
+			orgID, input.SkillID).Scan(&offered); err != nil {
+			return fmt.Errorf("add growth action skill error: %w", err)
+		}
+		if !offered {
+			return thunderdome.ErrGrowthInvalid
+		}
+	}
 	var count int
 	var known bool
 	if err := tx.QueryRowContext(ctx, `SELECT count(*),
@@ -311,9 +336,9 @@ func (s *Service) AddAction(ctx context.Context, actorID string, orgID string, u
 		return thunderdome.ErrGrowthInvalid
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO thunderdome.growth_action
-			(organization_id, user_id, competency_id, title, note, due_date, created_by)
-		VALUES ($1, $2, NULLIF($3, '')::uuid, $4, $5, NULLIF($6, '')::date, $7)`,
-		orgID, userID, input.CompetencyID, input.Title, input.Note, input.DueDate, actorID); err != nil {
+			(organization_id, user_id, competency_id, title, note, due_date, created_by, skill_id)
+		VALUES ($1, $2, NULLIF($3, '')::uuid, $4, $5, NULLIF($6, '')::date, $7, NULLIF($8, '')::uuid)`,
+		orgID, userID, input.CompetencyID, input.Title, input.Note, input.DueDate, actorID, input.SkillID); err != nil {
 		return fmt.Errorf("add growth action error: %w", err)
 	}
 	if err := tx.Commit(); err != nil {

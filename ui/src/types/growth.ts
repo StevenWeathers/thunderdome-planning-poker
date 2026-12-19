@@ -1,4 +1,4 @@
-import type { Competency, CompetencyRole } from './competency';
+import type { Competency, CompetencyRole, SkillChoice } from './competency';
 
 /** canWrite is false for someone who only looks on */
 export type GrowthOrganization = { id: string; name: string; canWrite: boolean };
@@ -17,6 +17,11 @@ export type GrowthAction = {
   note: string;
   competencyId: string;
   competencyName: string;
+  /** the catalog skill pointed at, empty without one */
+  skillId?: string;
+  skillName?: string;
+  /** those offering to mentor that skill */
+  mentors?: { id: string; name: string }[];
   /** YYYY-MM-DD, empty without one */
   dueDate: string;
   /** YYYY-MM-DD, empty while open */
@@ -34,4 +39,6 @@ export type GrowthProfile = {
   competencies: GrowthCompetency[];
   roles: CompetencyRole[];
   actions: GrowthAction[];
+  /** those an action can point at */
+  skills?: SkillChoice[];
 };

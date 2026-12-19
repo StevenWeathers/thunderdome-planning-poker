@@ -6,11 +6,12 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import CompetencyForm from './CompetencyForm.svelte';
+  import RelatedSkills from './RelatedSkills.svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { Competency, CompetencyLibrary, CompetencyRole } from '../../types/competency';
+  import type { Competency, CompetencyInput, CompetencyLibrary, CompetencyRole } from '../../types/competency';
 
   interface Props {
     xfetch: ApiClient;
@@ -77,7 +78,7 @@
       });
   }
 
-  function save(input: Omit<Competency, 'id'>) {
+  function save(input: CompetencyInput) {
     const id = editing?.competency?.id;
     send(`${path}/competencies${id ? `/${id}` : ''}`, id ? 'PUT' : 'POST', input).then(saved => {
       if (saved) editing = null;
@@ -197,13 +198,19 @@
             <li class="whitespace-pre-line break-words" dir="auto">{text}</li>
           {/each}
         </ol>
+        <RelatedSkills skills={competency.skills ?? []} />
       </li>
     {/each}
   </ul>
 {/if}
 
 {#if editing}
-  <CompetencyForm competency={editing.competency} toggleClose={() => (editing = null)} {save} />
+  <CompetencyForm
+    competency={editing.competency}
+    choices={library?.skills ?? []}
+    toggleClose={() => (editing = null)}
+    {save}
+  />
 {/if}
 
 {#if removing}
