@@ -1621,6 +1621,20 @@ or running a cycle shows no content.
 
 ![One person's review history](img/review-history.png)
 
+#### Review Reports
+
+- **Completion:** an open cycle shows whoever runs it how many reviews of each kind are submitted, in progress, not
+  started and overdue, and under **Still to write** who has reviews left. It shows nothing of what was written. For
+  upward reviews only the number submitted is shown.
+- **Rating spread:** a cycle's HR reviewers, and no one else, open it from the cycle under **Review results**. It counts
+  the ratings of each rating and competency question, by kind of review. A group with fewer than 3 people rated is not
+  shown, their own reviews are left out, upward ratings appear only after release, and the reading is logged.
+- Both are free. Turning **Reviews** off ends them.
+
+![Completion report](img/review-completion.png)
+
+![Rating spread](img/review-ratings.png)
+
 #### Project Peer Reviews
 
 Project admins start a peer review under **Peer reviews** in the project's menu, at any time: at the end of the work,

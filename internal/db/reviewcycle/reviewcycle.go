@@ -390,6 +390,9 @@ func (s *Service) cycleDetail(ctx context.Context, cycleID string, readerID stri
 		}
 	}
 	detail.Available = []*thunderdome.ReviewPairing{}
+	if detail.Completion, err = s.completion(ctx, cycleID, readerID); err != nil {
+		return nil, err
+	}
 
 	return detail, nil
 }

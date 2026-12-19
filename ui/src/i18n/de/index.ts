@@ -6734,6 +6734,18 @@ const de: Translation = {
   reviewExportQuestion: 'Frage',
   reviewExportRating: 'Bewertung',
   reviewExportAnswer: 'Antwort',
+  reviewCompletion: 'Fortschritt',
+  reviewCompletionSubmitted: 'Eingereicht',
+  reviewCompletionDraft: 'In Arbeit',
+  reviewCompletionNotStarted: 'Nicht begonnen',
+  reviewCompletionWaiting: 'Noch zu schreiben',
+  reviewRatings: 'Bewertungsverteilung',
+  reviewRatingsAbout:
+    'Bewertungen des gesamten Zyklus für HR-Prüfer. Deine eigenen Beurteilungen bleiben außen vor, und Gruppen mit weniger als {minimum} Personen werden nicht angezeigt.',
+  reviewRatingsWithheld: 'Weniger als {minimum} Personen wurden bewertet, daher wird dies nicht angezeigt.',
+  reviewRatingsPeople: '{count} Personen bewertet',
+  reviewRatingsNone: 'Es gibt keine Bewertungsfragen für einen Bericht.',
+  reviewRatingsLoadError: 'Die Bewertungsverteilung konnte nicht geladen werden',
 };
 
 export default de;

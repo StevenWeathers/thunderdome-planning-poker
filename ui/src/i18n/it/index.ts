@@ -6694,6 +6694,18 @@ const it: Translation = {
   reviewExportQuestion: 'Domanda',
   reviewExportRating: 'Punteggio',
   reviewExportAnswer: 'Risposta',
+  reviewCompletion: 'Avanzamento',
+  reviewCompletionSubmitted: 'Inviate',
+  reviewCompletionDraft: 'In corso',
+  reviewCompletionNotStarted: 'Non iniziate',
+  reviewCompletionWaiting: 'Ancora da scrivere',
+  reviewRatings: 'Distribuzione dei punteggi',
+  reviewRatingsAbout:
+    'Punteggi dell’intero ciclo, per i revisori HR. Le tue valutazioni sono escluse e i gruppi con meno di {minimum} persone non vengono mostrati.',
+  reviewRatingsWithheld: 'Valutate meno di {minimum} persone, quindi non viene mostrato.',
+  reviewRatingsPeople: '{count} persone valutate',
+  reviewRatingsNone: 'Non ci sono domande con punteggio da riportare.',
+  reviewRatingsLoadError: 'Impossibile caricare la distribuzione',
 };
 
 export default it;

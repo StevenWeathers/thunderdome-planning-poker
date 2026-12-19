@@ -6,6 +6,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
+  import ReviewCompletion from './ReviewCompletion.svelte';
   import { anonymousMinimum, cycleTypes, formatDay, periodName, statusName } from './reviewCycles';
 
   import type { ReviewCycleDetail, ReviewPairing, ReviewPerson, ReviewSharing } from '../../types/reviewCycle';
@@ -164,6 +165,10 @@
       {/if}
     </div>
   </section>
+
+  {#if cycle.completion?.types.length}
+    <ReviewCompletion completion={cycle.completion} />
+  {/if}
 
   {#if cycle.releasedDate}
     <section class={card} aria-labelledby="cycle-sharing">

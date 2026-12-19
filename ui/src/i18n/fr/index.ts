@@ -6732,6 +6732,18 @@ const fr: Translation = {
   reviewExportQuestion: 'Question',
   reviewExportRating: 'Note',
   reviewExportAnswer: 'Réponse',
+  reviewCompletion: 'Avancement',
+  reviewCompletionSubmitted: 'Envoyées',
+  reviewCompletionDraft: 'En cours',
+  reviewCompletionNotStarted: 'Non commencées',
+  reviewCompletionWaiting: 'Reste à rédiger',
+  reviewRatings: 'Répartition des notes',
+  reviewRatingsAbout:
+    'Notes de tout le cycle, pour les évaluateurs RH. Vos propres évaluations sont exclues et les groupes de moins de {minimum} personnes ne sont pas affichés.',
+  reviewRatingsWithheld: 'Moins de {minimum} personnes notées : ceci n’est pas affiché.',
+  reviewRatingsPeople: '{count} personnes notées',
+  reviewRatingsNone: 'Aucune question notée à présenter.',
+  reviewRatingsLoadError: 'Impossible de charger la répartition',
 };
 
 export default fr;

@@ -6640,6 +6640,18 @@ const ru: Translation = {
   reviewExportQuestion: 'Вопрос',
   reviewExportRating: 'Оценка',
   reviewExportAnswer: 'Ответ',
+  reviewCompletion: 'Выполнение',
+  reviewCompletionSubmitted: 'Отправлено',
+  reviewCompletionDraft: 'В работе',
+  reviewCompletionNotStarted: 'Не начато',
+  reviewCompletionWaiting: 'Ещё не написали',
+  reviewRatings: 'Распределение оценок',
+  reviewRatingsAbout:
+    'Оценки по всему циклу для HR-рецензентов. Ваши собственные отзывы не учитываются, группы менее {minimum} человек не показываются.',
+  reviewRatingsWithheld: 'Оценено менее {minimum} человек, поэтому не показывается.',
+  reviewRatingsPeople: 'Оценено человек: {count}',
+  reviewRatingsNone: 'Нет вопросов с оценками для отчёта.',
+  reviewRatingsLoadError: 'Не удалось загрузить распределение',
 };
 
 export default ru;
