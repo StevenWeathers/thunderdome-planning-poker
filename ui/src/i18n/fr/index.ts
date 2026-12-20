@@ -6822,6 +6822,10 @@ const fr: Translation = {
   goalFull: 'Vous avez atteint le nombre maximal d’objectifs ici.',
   goalRollUpUnavailable: 'L’objectif ne peut pas contribuer à cet objectif-là.',
   goalKeyResultDeleteConfirm: 'Supprimer ce résultat clé ?',
+  myGrowth: 'Ma progression',
+  myGrowthFeedback: 'Retours',
+  myGrowthConversations: 'Conversations',
+  myGrowthDevelopment: 'Développement',
   oneOnOnes: 'Entretiens individuels',
   oneOnOnesHelp: 'Des échanges réguliers entre deux personnes. Vous seuls pouvez lire un entretien.',
   oneOnOnesUnavailable:

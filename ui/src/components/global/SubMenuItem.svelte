@@ -16,6 +16,7 @@
     class:bg-indigo-600={active}
     class:text-white={active}
     onclick={onClickHandler}
+    aria-current={active ? 'page' : undefined}
     data-testid={testId}
   >
     {#if icon}{@const SvelteComponent = icon}

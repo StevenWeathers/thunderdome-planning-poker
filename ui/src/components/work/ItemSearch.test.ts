@@ -113,6 +113,28 @@ describe('ItemSearch', () => {
     remove();
   });
 
+  it('goes to My Growth, and by name to each page under it', async () => {
+    const { router, input } = setup();
+
+    await expect.element(page.getByRole('option', { name: 'Go to My Growth' })).toBeVisible();
+    // the pages under it show once asked for, leaving room for what was last looked at
+    expect(page.getByRole('option', { name: 'Go to Shoutouts' }).query()).toBeNull();
+
+    for (const [typed, option, path] of [
+      ['shoutouts', 'Go to Shoutouts', '/shoutouts'],
+      ['private', 'Go to Private feedback', '/private-feedback'],
+      ['1:1', 'Go to 1:1s', '/one-on-ones'],
+      ['goals', 'Go to Goals', '/goals'],
+      ['to growth', 'Go to Growth', '/growth'],
+      ['competencies', 'Go to Competencies', '/competencies'],
+    ]) {
+      await userEvent.fill(input, typed);
+      await expect.element(page.getByRole('option', { name: option })).toBeVisible();
+      await userEvent.keyboard('{Enter}');
+      expect(router.route).toHaveBeenLastCalledWith(path);
+    }
+  });
+
   it('offers favorite projects by name', async () => {
     const { xfetch, router, input } = setup({ favorites: [{ id: 'p9', name: 'Mobile app' }] });
 

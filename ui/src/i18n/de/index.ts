@@ -6825,6 +6825,10 @@ const de: Translation = {
   goalFull: 'Du hast hier die maximale Anzahl an Zielen erreicht.',
   goalRollUpUnavailable: 'Das Ziel kann nicht in dieses Objective einfließen.',
   goalKeyResultDeleteConfirm: 'Dieses Schlüsselergebnis löschen?',
+  myGrowth: 'Meine Entwicklung',
+  myGrowthFeedback: 'Feedback',
+  myGrowthConversations: 'Gespräche',
+  myGrowthDevelopment: 'Entwicklung',
   oneOnOnes: '1:1-Gespräche',
   oneOnOnesHelp: 'Regelmäßige Gespräche zwischen zwei Personen. Nur ihr beide könnt ein 1:1 lesen.',
   oneOnOnesUnavailable:

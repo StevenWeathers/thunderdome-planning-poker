@@ -6754,6 +6754,10 @@ const pt: Translation = {
   goalFull: 'Você atingiu o número máximo de metas aqui.',
   goalRollUpUnavailable: 'A meta não pode contribuir para esse objetivo.',
   goalKeyResultDeleteConfirm: 'Excluir este resultado-chave?',
+  myGrowth: 'O meu crescimento',
+  myGrowthFeedback: 'Feedback',
+  myGrowthConversations: 'Conversas',
+  myGrowthDevelopment: 'Desenvolvimento',
   oneOnOnes: 'Reuniões 1:1',
   oneOnOnesHelp: 'Conversas regulares entre duas pessoas. Somente vocês dois podem ler um 1:1.',
   oneOnOnesUnavailable:

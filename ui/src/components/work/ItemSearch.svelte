@@ -67,12 +67,28 @@
           .slice(0, PROJECT_MATCHES)
       : [],
   );
+  const goTo = (id: string, label: string, path: string) => ({ id, label, run: () => router.route(path) });
+  // offered once typed, leaving room for what was last looked at
+  const growthPages = $derived(
+    term
+      ? [
+          ['private-feedback', $LL.privateFeedback(), appRoutes.privateFeedback],
+          ['shoutouts', $LL.shoutouts(), appRoutes.shoutouts],
+          ['one-on-ones', $LL.oneOnOnes(), appRoutes.oneOnOnes],
+          ['goals', $LL.goals(), appRoutes.goals],
+          ['growth', $LL.growth(), appRoutes.growth],
+          ['competencies', $LL.competencies(), appRoutes.competencies],
+        ].map(([id, page, path]) => goTo(id, $LL.commandGoPage({ page }), path))
+      : [],
+  );
   // what the page offers, with places to go from anywhere
   const commands = $derived<Command[]>(
     [
       ...$pageActions.filter(action => !action.hidden),
       { id: 'my-work', label: $LL.commandGoMyWork(), key: 'g m', run: () => router.route(appRoutes.myWork) },
       { id: 'projects', label: $LL.commandGoProjects(), key: 'g p', run: () => router.route(appRoutes.projects) },
+      goTo('my-growth', $LL.commandGoPage({ page: $LL.myGrowth() }), appRoutes.myGrowth),
+      ...growthPages,
       ...[...favorites, ...namedProjects].map(project => ({
         id: `project-${project.id}`,
         label: $LL.commandGoProject({ name: project.name }),
