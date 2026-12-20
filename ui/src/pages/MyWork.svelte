@@ -3,7 +3,7 @@
   import PageLayout from '../components/PageLayout.svelte';
   import QueryViews from '../components/work/QueryViews.svelte';
   import MyReviews from '../components/reviewCycle/MyReviews.svelte';
-  import MyReviewResults from '../components/reviewCycle/MyReviewResults.svelte';
+  import ResultsToShare from '../components/reviewCycle/ResultsToShare.svelte';
   import MyOnboarding from '../components/onboarding/MyOnboarding.svelte';
   import MyRetroActions from '../components/retro/MyRetroActions.svelte';
   import { user } from '../stores';
@@ -41,7 +41,7 @@
     <p class="mb-6 text-slate-600 dark:text-slate-400">{$LL.myWorkIntro()}</p>
     <MyOnboarding {xfetch} {notifications} />
     <MyReviews {xfetch} {notifications} />
-    <MyReviewResults {xfetch} {notifications} />
+    <ResultsToShare {xfetch} {notifications} />
     {#if AppConfig.FeatureRetro}
       <MyRetroActions {xfetch} {notifications} />
     {/if}

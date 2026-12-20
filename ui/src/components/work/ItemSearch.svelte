@@ -72,13 +72,14 @@
   const growthPages = $derived(
     term
       ? [
-          ['private-feedback', $LL.privateFeedback(), appRoutes.privateFeedback],
-          ['shoutouts', $LL.shoutouts(), appRoutes.shoutouts],
-          ['one-on-ones', $LL.oneOnOnes(), appRoutes.oneOnOnes],
-          ['goals', $LL.goals(), appRoutes.goals],
-          ['growth', $LL.growth(), appRoutes.growth],
-          ['competencies', $LL.competencies(), appRoutes.competencies],
-        ].map(([id, page, path]) => goTo(id, $LL.commandGoPage({ page }), path))
+          goTo('private-feedback', $LL.commandGoPage({ page: $LL.privateFeedback() }), appRoutes.privateFeedback),
+          goTo('shoutouts', $LL.commandGoPage({ page: $LL.shoutouts() }), appRoutes.shoutouts),
+          goTo('review-results', $LL.commandGoPage({ page: $LL.reviewResultsTitle() }), appRoutes.reviewResults),
+          goTo('one-on-ones', $LL.commandGoPage({ page: $LL.oneOnOnes() }), appRoutes.oneOnOnes),
+          goTo('goals', $LL.commandGoPage({ page: $LL.goals() }), appRoutes.goals),
+          goTo('growth', $LL.commandGoPage({ page: $LL.growth() }), appRoutes.growth),
+          goTo('competencies', $LL.commandGoPage({ page: $LL.competencies() }), appRoutes.competencies),
+        ]
       : [],
   );
   // what the page offers, with places to go from anywhere

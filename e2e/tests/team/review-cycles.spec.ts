@@ -123,7 +123,7 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     await page.getByRole("button", { name: "Release now" }).click();
     await expect(page.getByTestId("review-sharing")).toContainText("Shared");
 
-    await page.goto("/my-work");
+    await page.goto("/review-results");
     await page
       .getByTestId("review-result-cycle")
       .filter({ hasText: "E2E Results" })
@@ -134,7 +134,7 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     await expect(page.getByText(/Acknowledged on/)).toBeVisible();
 
     // a copy to keep
-    await page.goto("/my-work");
+    await page.goto("/review-results");
     const download = page.waitForEvent("download");
     await page.getByTestId("review-export").click();
     const file = await (await download).createReadStream();
@@ -194,7 +194,7 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     await pool.end();
 
     const page = registeredPage.page;
-    await page.goto("/my-work");
+    await page.goto("/review-results");
     await page
       .getByTestId("review-result-cycle")
       .filter({ hasText: "E2E Ratings" })
@@ -240,7 +240,7 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     await page.getByRole("button", { name: "Release now" }).click();
     await expect(page.getByTestId("review-sharing")).toContainText("Shared");
 
-    await page.goto("/my-work");
+    await page.goto("/review-results");
     await expect(
       page.getByTestId("review-result-cycle").filter({ hasText: "E2E Retrospective review" }),
     ).toContainText("Your results");

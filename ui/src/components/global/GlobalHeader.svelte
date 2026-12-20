@@ -253,8 +253,8 @@
           </a>
         {/if}
         {#if $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
-          <a href={appRoutes.teams} class={currentPage === 'teams' ? activePageClass : pageClass}>
-            {$LL.teams()}
+          <a href={appRoutes.teams} class="{currentPage === 'teams' ? activePageClass : pageClass} whitespace-nowrap">
+            {OrganizationsEnabled ? $LL.orgsAndTeams() : $LL.teams()}
           </a>
         {/if}
         {#if !$user.id}
@@ -428,7 +428,7 @@
               : mobilePageClass} font-rajdhani uppercase tracking-wide"
             onclick={() => (showMobileMenu = false)}
           >
-            {$LL.teams()}
+            {OrganizationsEnabled ? $LL.orgsAndTeams() : $LL.teams()}
           </a>
         {/if}
         {#if !$user.id}
