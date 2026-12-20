@@ -14860,6 +14860,177 @@ type RootTranslation = {
 	 */
 	timesheetCaption: RequiredParams<'name'>
 	/**
+	 * T​i​m​e
+	 */
+	projectTime: string
+	/**
+	 * L​o​g​ ​t​i​m​e
+	 */
+	projectTimeLog: string
+	/**
+	 * E​d​i​t​ ​t​i​m​e
+	 */
+	projectTimeEdit: string
+	/**
+	 * C​a​t​e​g​o​r​y
+	 */
+	projectTimeCategory: string
+	/**
+	 * T​i​m​e​ ​s​p​e​n​t
+	 */
+	projectTimeSpent: string
+	/**
+	 * F​o​r​ ​e​x​a​m​p​l​e​ ​1​h​ ​3​0​m​ ​o​r​ ​4​5​m​,​ ​u​p​ ​t​o​ ​2​4​ ​h​o​u​r​s​.
+	 */
+	projectTimeSpentHint: string
+	/**
+	 * S​t​a​r​t​e​d
+	 */
+	projectTimeStarted: string
+	/**
+	 * D​e​s​c​r​i​p​t​i​o​n
+	 */
+	projectTimeDescription: string
+	/**
+	 * T​i​m​e​ ​l​o​g​g​e​d​.
+	 */
+	projectTimeSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​t​i​m​e​.
+	 */
+	projectTimeSaveError: string
+	/**
+	 * T​i​m​e​ ​r​e​m​o​v​e​d​.
+	 */
+	projectTimeDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​e​ ​t​i​m​e​.
+	 */
+	projectTimeDeleteError: string
+	/**
+	 * R​e​m​o​v​e​ ​{​m​i​n​u​t​e​s​}​ ​o​f​ ​{​c​a​t​e​g​o​r​y​}​?
+	 * @param {string} category
+	 * @param {string} minutes
+	 */
+	projectTimeDeleteConfirm: RequiredParams<'category' | 'minutes'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​t​i​m​e​.
+	 */
+	projectTimeLoadError: string
+	/**
+	 * N​o​ ​t​i​m​e​ ​w​a​s​ ​l​o​g​g​e​d​ ​i​n​ ​t​h​i​s​ ​p​e​r​i​o​d​.
+	 */
+	projectTimeEmpty: string
+	/**
+	 * O​n​l​y​ ​m​e
+	 */
+	projectTimeOnlyMe: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​t​i​m​e​ ​o​f​ ​a​t​ ​l​e​a​s​t​ ​a​ ​m​i​n​u​t​e​ ​a​n​d​ ​a​t​ ​m​o​s​t​ ​2​4​ ​h​o​u​r​s​.
+	 */
+	projectTimeInvalid: string
+	/**
+	 * T​h​a​t​ ​c​a​t​e​g​o​r​y​ ​i​s​ ​a​r​c​h​i​v​e​d​ ​o​r​ ​g​o​n​e​.​ ​C​h​o​o​s​e​ ​a​n​o​t​h​e​r​.
+	 */
+	projectTimeCategoryArchivedError: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​a​u​t​h​o​r​ ​c​a​n​ ​c​h​a​n​g​e​ ​t​h​i​s​ ​t​i​m​e​.
+	 */
+	projectTimeForbidden: string
+	/**
+	 * T​h​i​s​ ​t​i​m​e​ ​w​a​s​ ​a​l​r​e​a​d​y​ ​r​e​m​o​v​e​d​.
+	 */
+	projectTimeGone: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​c​a​t​e​g​o​r​i​e​s​ ​t​o​ ​l​o​g​ ​t​i​m​e​ ​a​g​a​i​n​s​t​.​ ​A​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​ ​c​a​n​ ​a​d​d​ ​t​h​e​m​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​s​e​t​t​i​n​g​s​.
+	 */
+	projectTimeNoCategories: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​l​a​t​e​s​t​ ​{​m​a​x​}​ ​e​n​t​r​i​e​s​ ​a​r​e​ ​s​h​o​w​n​.​ ​C​h​o​o​s​e​ ​f​e​w​e​r​ ​d​a​y​s​ ​t​o​ ​s​e​e​ ​t​h​e​ ​r​e​s​t​.
+	 * @param {number} max
+	 */
+	projectTimeTruncated: RequiredParams<'max'>
+	/**
+	 * T​i​m​e​ ​c​a​t​e​g​o​r​i​e​s
+	 */
+	projectTimeCategoriesTitle: string
+	/**
+	 * W​h​a​t​ ​t​i​m​e​ ​t​h​a​t​ ​i​s​n​'​t​ ​o​n​ ​a​ ​w​o​r​k​ ​i​t​e​m​,​ ​s​u​c​h​ ​a​s​ ​a​ ​s​t​a​n​d​u​p​ ​o​r​ ​a​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​,​ ​i​s​ ​l​o​g​g​e​d​ ​a​g​a​i​n​s​t​.
+	 */
+	projectTimeCategoriesDescription: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​t​i​m​e​ ​c​a​t​e​g​o​r​i​e​s​ ​y​e​t​.
+	 */
+	projectTimeCategoriesNone: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​t​i​m​e​ ​c​a​t​e​g​o​r​i​e​s​.
+	 */
+	projectTimeCategoriesLoadError: string
+	/**
+	 * A​d​d​ ​c​a​t​e​g​o​r​y
+	 */
+	projectTimeCategoryAdd: string
+	/**
+	 * E​d​i​t​ ​c​a​t​e​g​o​r​y
+	 */
+	projectTimeCategoryEdit: string
+	/**
+	 * C​a​t​e​g​o​r​y​ ​n​a​m​e
+	 */
+	projectTimeCategoryName: string
+	/**
+	 * A​r​c​h​i​v​e​d​,​ ​t​a​k​e​s​ ​n​o​ ​m​o​r​e​ ​t​i​m​e
+	 */
+	projectTimeCategoryArchive: string
+	/**
+	 * A​r​c​h​i​v​e​d
+	 */
+	projectTimeCategoryArchivedBadge: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​e​n​t​r​y​|​e​n​t​r​i​e​s​}​}
+	 * @param {number} count
+	 */
+	projectTimeCategoryEntries: RequiredParams<'count'>
+	/**
+	 * C​a​t​e​g​o​r​y​ ​s​a​v​e​d​.
+	 */
+	projectTimeCategorySaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​a​t​e​g​o​r​y​.
+	 */
+	projectTimeCategorySaveError: string
+	/**
+	 * C​a​t​e​g​o​r​y​ ​d​e​l​e​t​e​d​.
+	 */
+	projectTimeCategoryDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​c​a​t​e​g​o​r​y​.
+	 */
+	projectTimeCategoryDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​c​a​t​e​g​o​r​y​ ​{​n​a​m​e​}​?
+	 * @param {string} name
+	 */
+	projectTimeCategoryDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​h​a​s​ ​t​i​m​e​ ​l​o​g​g​e​d​ ​a​g​a​i​n​s​t​ ​i​t​,​ ​s​o​ ​i​t​ ​c​a​n​'​t​ ​b​e​ ​d​e​l​e​t​e​d​.​ ​A​r​c​h​i​v​e​ ​i​t​ ​i​n​s​t​e​a​d​.
+	 * @param {string} name
+	 */
+	projectTimeCategoryDeleteUsed: RequiredParams<'name'>
+	/**
+	 * A​ ​c​a​t​e​g​o​r​y​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	projectTimeCategoryExists: string
+	/**
+	 * A​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​h​a​v​e​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​c​a​t​e​g​o​r​i​e​s​.
+	 * @param {number} max
+	 */
+	projectTimeCategoryLimit: RequiredParams<'max'>
+	/**
+	 * T​h​i​s​ ​c​a​t​e​g​o​r​y​ ​h​a​s​ ​t​i​m​e​ ​l​o​g​g​e​d​ ​a​g​a​i​n​s​t​ ​i​t​.​ ​A​r​c​h​i​v​e​ ​i​t​ ​i​n​s​t​e​a​d​.
+	 */
+	projectTimeCategoryInUse: string
+	/**
 	 * M​y​ ​w​o​r​k
 	 */
 	myWork: string
@@ -42158,6 +42329,170 @@ export type TranslationFunctions = {
 	 * Time logged by {name}
 	 */
 	timesheetCaption: (arg: { name: string }) => LocalizedString
+	/**
+	 * Time
+	 */
+	projectTime: () => LocalizedString
+	/**
+	 * Log time
+	 */
+	projectTimeLog: () => LocalizedString
+	/**
+	 * Edit time
+	 */
+	projectTimeEdit: () => LocalizedString
+	/**
+	 * Category
+	 */
+	projectTimeCategory: () => LocalizedString
+	/**
+	 * Time spent
+	 */
+	projectTimeSpent: () => LocalizedString
+	/**
+	 * For example 1h 30m or 45m, up to 24 hours.
+	 */
+	projectTimeSpentHint: () => LocalizedString
+	/**
+	 * Started
+	 */
+	projectTimeStarted: () => LocalizedString
+	/**
+	 * Description
+	 */
+	projectTimeDescription: () => LocalizedString
+	/**
+	 * Time logged.
+	 */
+	projectTimeSaved: () => LocalizedString
+	/**
+	 * Failed to save the time.
+	 */
+	projectTimeSaveError: () => LocalizedString
+	/**
+	 * Time removed.
+	 */
+	projectTimeDeleted: () => LocalizedString
+	/**
+	 * Failed to remove the time.
+	 */
+	projectTimeDeleteError: () => LocalizedString
+	/**
+	 * Remove {minutes} of {category}?
+	 */
+	projectTimeDeleteConfirm: (arg: { category: string, minutes: string }) => LocalizedString
+	/**
+	 * Failed to load the time.
+	 */
+	projectTimeLoadError: () => LocalizedString
+	/**
+	 * No time was logged in this period.
+	 */
+	projectTimeEmpty: () => LocalizedString
+	/**
+	 * Only me
+	 */
+	projectTimeOnlyMe: () => LocalizedString
+	/**
+	 * Enter a time of at least a minute and at most 24 hours.
+	 */
+	projectTimeInvalid: () => LocalizedString
+	/**
+	 * That category is archived or gone. Choose another.
+	 */
+	projectTimeCategoryArchivedError: () => LocalizedString
+	/**
+	 * Only the author can change this time.
+	 */
+	projectTimeForbidden: () => LocalizedString
+	/**
+	 * This time was already removed.
+	 */
+	projectTimeGone: () => LocalizedString
+	/**
+	 * There are no categories to log time against. A project admin can add them in the project settings.
+	 */
+	projectTimeNoCategories: () => LocalizedString
+	/**
+	 * Only the latest {max} entries are shown. Choose fewer days to see the rest.
+	 */
+	projectTimeTruncated: (arg: { max: number }) => LocalizedString
+	/**
+	 * Time categories
+	 */
+	projectTimeCategoriesTitle: () => LocalizedString
+	/**
+	 * What time that isn't on a work item, such as a standup or a retrospective, is logged against.
+	 */
+	projectTimeCategoriesDescription: () => LocalizedString
+	/**
+	 * There are no time categories yet.
+	 */
+	projectTimeCategoriesNone: () => LocalizedString
+	/**
+	 * Failed to load the time categories.
+	 */
+	projectTimeCategoriesLoadError: () => LocalizedString
+	/**
+	 * Add category
+	 */
+	projectTimeCategoryAdd: () => LocalizedString
+	/**
+	 * Edit category
+	 */
+	projectTimeCategoryEdit: () => LocalizedString
+	/**
+	 * Category name
+	 */
+	projectTimeCategoryName: () => LocalizedString
+	/**
+	 * Archived, takes no more time
+	 */
+	projectTimeCategoryArchive: () => LocalizedString
+	/**
+	 * Archived
+	 */
+	projectTimeCategoryArchivedBadge: () => LocalizedString
+	/**
+	 * {count} {{entry|entries}}
+	 */
+	projectTimeCategoryEntries: (arg: { count: number }) => LocalizedString
+	/**
+	 * Category saved.
+	 */
+	projectTimeCategorySaved: () => LocalizedString
+	/**
+	 * Failed to save the category.
+	 */
+	projectTimeCategorySaveError: () => LocalizedString
+	/**
+	 * Category deleted.
+	 */
+	projectTimeCategoryDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the category.
+	 */
+	projectTimeCategoryDeleteError: () => LocalizedString
+	/**
+	 * Delete the category {name}?
+	 */
+	projectTimeCategoryDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * {name} has time logged against it, so it can't be deleted. Archive it instead.
+	 */
+	projectTimeCategoryDeleteUsed: (arg: { name: string }) => LocalizedString
+	/**
+	 * A category with that name already exists.
+	 */
+	projectTimeCategoryExists: () => LocalizedString
+	/**
+	 * A project can have at most {max} categories.
+	 */
+	projectTimeCategoryLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * This category has time logged against it. Archive it instead.
+	 */
+	projectTimeCategoryInUse: () => LocalizedString
 	/**
 	 * My work
 	 */
