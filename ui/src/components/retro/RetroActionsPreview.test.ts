@@ -23,7 +23,7 @@ function setup({ actions = [action('1')], count = actions.length, teamId = '' } 
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   render(RetroActionsPreview, { xfetch, notifications, teamId });
 
-  return { xfetch };
+  return { xfetch, notifications };
 }
 
 describe('RetroActionsPreview', () => {
@@ -58,5 +58,16 @@ describe('RetroActionsPreview', () => {
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalled());
     expect(page.getByTestId('retro-actions-preview').query()).toBeNull();
+  });
+
+  it('does not fetch or notify after the user signs out', async () => {
+    const { xfetch, notifications } = setup();
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledTimes(1));
+
+    user.delete();
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    expect(xfetch).toHaveBeenCalledTimes(1);
+    expect(notifications.danger).not.toHaveBeenCalled();
   });
 });
