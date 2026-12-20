@@ -66,47 +66,44 @@ func WritePeople(w io.Writer, people *thunderdome.OrganizationPeople) error {
 }
 
 func membersFile(people *thunderdome.OrganizationPeople) peopleFile {
-	// columns gives the values of a member's row, or their names for the header, so that the two can't disagree
-	columns := func(m *thunderdome.OrganizationPerson) []string {
-		header := m == nil
-		if header {
-			m = &thunderdome.OrganizationPerson{}
-		}
-		var cells []string
-		add := func(name string, value string) {
-			if header {
-				value = name
-			}
-			cells = append(cells, value)
-		}
-		add(personHeader[0], m.UserID)
-		add(personHeader[1], m.Email)
-		add(personHeader[2], m.ExternalID)
-		add(personHeader[3], m.Name)
-		add("Status", status(m.Disabled))
-		add("Permission role", m.Role)
-		if people.StructureEnabled {
-			add("Organization roles", strings.Join(m.Roles, "; "))
-		}
-		add("Job title", m.JobTitle)
-		if people.ProfilesEnabled {
-			add("Start date", m.StartDate)
-			add("Bio", m.Bio)
-			add("Ask me about", m.AskMeAbout)
-		}
-		for _, field := range people.ContactFields {
-			add(field, m.Contacts[field])
-		}
-
-		return cells
+	type column struct {
+		name  string
+		value func(*thunderdome.OrganizationPerson) string
+	}
+	type person = thunderdome.OrganizationPerson
+	columns := []column{
+		{"Status", func(m *person) string { return status(m.Disabled) }},
+		{"Permission role", func(m *person) string { return m.Role }},
+	}
+	if people.StructureEnabled {
+		columns = append(columns,
+			column{"Organization roles", func(m *person) string { return strings.Join(m.Roles, "; ") }})
+	}
+	columns = append(columns, column{"Job title", func(m *person) string { return m.JobTitle }})
+	if people.ProfilesEnabled {
+		columns = append(columns,
+			column{"Start date", func(m *person) string { return m.StartDate }},
+			column{"Bio", func(m *person) string { return m.Bio }},
+			column{"Ask me about", func(m *person) string { return m.AskMeAbout }})
+	}
+	for _, field := range people.ContactFields {
+		columns = append(columns, column{field, func(m *person) string { return m.Contacts[field] }})
 	}
 
+	header := slices.Clone(personHeader)
+	for _, c := range columns {
+		header = append(header, c.name)
+	}
 	rows := make([][]string, 0, len(people.Members))
 	for _, m := range people.Members {
-		rows = append(rows, columns(m))
+		row := personCells(m.OrganizationPersonRef)
+		for _, c := range columns {
+			row = append(row, c.value(m))
+		}
+		rows = append(rows, row)
 	}
 
-	return peopleFile{"members.csv", columns(nil), rows}
+	return peopleFile{"members.csv", header, rows}
 }
 
 func teamsFile(memberships []thunderdome.OrganizationPersonTeam) peopleFile {
