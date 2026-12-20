@@ -51,7 +51,8 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
       <h2 class="text-2xl font-bold text-slate-900 dark:text-white">{$LL.retroActionsMine({ count })}</h2>
       <a class="font-semibold text-blue-600 dark:text-sky-400" href={appRoutes.myWork}>
-        {$LL.myWorkViewAll({ count })}
+        <!-- My Work lists all teams, so a team's count would not match what it opens -->
+        {teamId ? $LL.myWork() : $LL.myWorkViewAll({ count })}
       </a>
     </div>
 

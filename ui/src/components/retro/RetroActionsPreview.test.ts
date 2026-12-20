@@ -44,7 +44,10 @@ describe('RetroActionsPreview', () => {
   });
 
   it('keeps to the team the dashboard is filtered by', async () => {
-    const { xfetch } = setup({ teamId: 't1' });
+    const { xfetch } = setup({ teamId: 't1', count: 12 });
+
+    // My Work lists all teams, so the link must not promise this team's count
+    await expect.element(page.getByRole('link', { name: 'My work' })).toHaveAttribute('href', '/my-work');
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalled());
     expect(new URL(xfetch.mock.calls[0][0], 'http://localhost').searchParams.get('teamId')).toBe('t1');

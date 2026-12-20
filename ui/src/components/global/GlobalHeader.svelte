@@ -113,7 +113,7 @@
     }
     const goTo = { group: 'goto' as const, hidden: true };
 
-    // the command palette lists these two on every page itself
+    // hidden, as the command palette lists these two itself where there is one
     return registerActions([
       { ...goTo, id: 'go-my-work', key: 'g m', label: $LL.commandGoMyWork(), run: () => router.route(appRoutes.myWork) },
       ...(FeatureProject
