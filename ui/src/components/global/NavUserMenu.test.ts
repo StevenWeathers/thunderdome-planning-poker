@@ -47,6 +47,20 @@ describe('NavUserMenu', () => {
     },
   );
 
+  it.each(['ADMIN', 'GENERAL'])('offers Admin to a %s user', async rank => {
+    const { router } = await setup(rank, 'admin');
+
+    await expect.element(page.getByTestId('admin-link')).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(page.getByTestId('admin-link'));
+    expect(router.route).toHaveBeenCalledWith('/admin', true);
+  });
+
+  it('offers Admin to no registered user', async () => {
+    await setup('REGISTERED');
+
+    expect(page.getByTestId('admin-link').query()).toBeNull();
+  });
+
   it('leaves it unmarked elsewhere', async () => {
     await setup('REGISTERED', 'profile');
 
