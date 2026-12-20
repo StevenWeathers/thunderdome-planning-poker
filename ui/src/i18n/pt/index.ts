@@ -552,6 +552,8 @@ const pt: Translation = {
   organizationDirectionError: 'Falha ao obter o rumo da organização',
   organizationDeliveryHealthTitle: 'Saúde das entregas',
   organizationDeliveryHealthError: 'Falha ao obter a saúde das entregas da organização',
+  organizationThisWeekTitle: 'Esta semana',
+  organizationThisWeekError: 'Falha ao obter o que está acontecendo esta semana',
   organizationGetTeamsError: 'Erro ao obter equipes da organização',
   organizationGetUsersError: 'Erro ao obter usuários da organização',
   organizationName: 'Nome da organização',

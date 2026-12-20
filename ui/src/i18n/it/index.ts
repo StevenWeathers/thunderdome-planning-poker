@@ -556,6 +556,8 @@ const it: Translation = {
   organizationDirectionError: "Impossibile ottenere la direzione dell'organizzazione",
   organizationDeliveryHealthTitle: 'Stato delle consegne',
   organizationDeliveryHealthError: "Impossibile ottenere lo stato delle consegne dell'organizzazione",
+  organizationThisWeekTitle: 'Questa settimana',
+  organizationThisWeekError: 'Impossibile recuperare le novità di questa settimana',
   organizationGetTeamsError: "Errore durante il recupero dei team dell'organizzazione",
   organizationGetUsersError: "Errore durante il recupero degli utenti dell'organizzazione",
   organizationName: "Nome dell'organizzazione",

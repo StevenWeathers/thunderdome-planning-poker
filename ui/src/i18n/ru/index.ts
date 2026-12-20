@@ -550,6 +550,8 @@ const ru: Translation = {
   organizationDirectionError: 'Не удалось получить направление организации',
   organizationDeliveryHealthTitle: 'Состояние поставки',
   organizationDeliveryHealthError: 'Не удалось получить состояние поставки организации',
+  organizationThisWeekTitle: 'На этой неделе',
+  organizationThisWeekError: 'Не удалось получить события этой недели',
   organizationGetTeamsError: 'Error getting organization teams',
   organizationGetUsersError: 'Error getting organization users',
   organizationName: 'Organization Name',

@@ -90,6 +90,7 @@ export type ReviewTask = {
 };
 
 export type ReviewParticipation = Pick<ReviewCycle, 'id' | 'name' | 'startDate' | 'endDate' | 'hrReviewers'> & {
+  organizationId: string;
   organizationName: string;
   project: boolean;
   closed: boolean;

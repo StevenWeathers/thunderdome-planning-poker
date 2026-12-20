@@ -171,9 +171,11 @@ type ReviewCycle struct {
 // ReviewParticipation is a cycle as someone taking part in it sees it, without who reviews them
 type ReviewParticipation struct {
 	// Project marks a project peer review, whose OrganizationName is the project's
-	Project          bool   `json:"project"`
-	ID               string `json:"id"`
-	Name             string `json:"name"`
+	Project bool   `json:"project"`
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	// OrganizationID is empty for a project outside any organization
+	OrganizationID   string `json:"organizationId"`
 	OrganizationName string `json:"organizationName"`
 	StartDate        string `json:"startDate"`
 	EndDate          string `json:"endDate"`

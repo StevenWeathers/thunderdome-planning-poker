@@ -45,7 +45,8 @@ func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 
 	rows, err := tx.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), c.start_date::text, c.end_date::text,
 			c.closed_date IS NOT NULL,
-			`+db.ReviewPeerSubject("c", "$1")+`, `+awaiting("$1")+`, c.scope = 'project'
+			`+db.ReviewPeerSubject("c", "$1")+`, `+awaiting("$1")+`, c.scope = 'project',
+			COALESCE(c.organization_id::text, '')
 		FROM thunderdome.review_cycle c
 		LEFT JOIN thunderdome.organization o ON o.id = c.organization_id
 		LEFT JOIN thunderdome.project pj ON pj.id = c.project_id
@@ -68,7 +69,7 @@ func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 	for rows.Next() {
 		p := &thunderdome.ReviewParticipation{Reviews: make([]*thunderdome.ReviewTask, 0)}
 		if err := rows.Scan(&p.ID, &p.Name, &p.OrganizationName, &p.StartDate, &p.EndDate, &p.Closed, &p.Peers,
-			&p.PeersToApprove, &p.Project); err != nil {
+			&p.PeersToApprove, &p.Project, &p.OrganizationID); err != nil {
 			return nil, fmt.Errorf("list review participations scan error: %w", err)
 		}
 		p.Peers = p.Peers || p.PeersToApprove > 0

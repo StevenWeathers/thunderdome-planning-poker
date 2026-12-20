@@ -558,6 +558,8 @@ const fr: Translation = {
   organizationDirectionError: "Impossible de récupérer le cap de l'organisation",
   organizationDeliveryHealthTitle: 'Santé des livraisons',
   organizationDeliveryHealthError: "Impossible de récupérer la santé des livraisons de l'organisation",
+  organizationThisWeekTitle: 'Cette semaine',
+  organizationThisWeekError: "Impossible d'obtenir l'actualité de cette semaine",
   organizationGetTeamsError: "Erreur lors de la récupération des équipes de l'organisation",
   organizationGetUsersError: "Erreur lors de la récupération des utilisateurs de l'organisation",
   organizationName: "Nom de l'organisation",
