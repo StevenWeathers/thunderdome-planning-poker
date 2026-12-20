@@ -3,16 +3,15 @@ package http
 import (
 	"context"
 	"crypto/tls"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
 	"io/fs"
 	"net/http"
 	"regexp"
-	"strconv"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"github.com/go-ldap/ldap/v3"
@@ -89,65 +88,18 @@ func validateUserPassword(pwd1 string, pwd2 string) (updatedPassword string, val
 
 // Success returns the successful response including any data and meta
 func (s *Service) Success(w http.ResponseWriter, r *http.Request, code int, data any, meta any) {
-	result := &standardJsonResponse{
-		Success: true,
-		Error:   "",
-		Data:    map[string]any{},
-		Meta:    map[string]any{},
-	}
-
-	if meta != nil {
-		result.Meta = meta
-	}
-
-	if data != nil {
-		result.Data = data
-	}
-
-	response, _ := json.Marshal(result)
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	w.Write(response)
+	web.Success(w, code, data, meta)
 }
 
 // Failure responds with an error and its associated status code header
 func (s *Service) Failure(w http.ResponseWriter, r *http.Request, code int, err error) {
-	// Extract error message.
-	_, errMessage := ErrorCode(err), ErrorMessage(err)
-
-	result := &standardJsonResponse{
-		Success: false,
-		Error:   errMessage,
-		Data:    map[string]any{},
-		Meta:    map[string]any{},
-	}
-
-	response, _ := json.Marshal(result)
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	w.Write(response)
+	web.Failure(w, code, err)
 }
 
 // getLimitOffsetFromRequest gets the limit and offset query parameters from the request
 // defaulting to 20 for limit and 0 for offset
 func getLimitOffsetFromRequest(r *http.Request) (limit int, offset int) {
-	defaultLimit := 20
-	defaultOffset := 0
-	query := r.URL.Query()
-
-	Limit, limitErr := strconv.Atoi(query.Get("limit"))
-	if limitErr != nil || Limit <= 0 {
-		Limit = defaultLimit
-	}
-
-	Offset, offsetErr := strconv.Atoi(query.Get("offset"))
-	if offsetErr != nil || Offset < 0 {
-		Offset = defaultOffset
-	}
-
-	return Limit, Offset
+	return web.LimitOffset(r)
 }
 
 // getSearchFromRequest gets the search query parameter from the request

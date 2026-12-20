@@ -9,6 +9,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -23,15 +24,7 @@ type projectUpdateUserRequestBody struct {
 
 // decodeValid reads and validates a JSON request body, writing the failure response when it can't
 func (s *Service) decodeValid(w http.ResponseWriter, r *http.Request, into any) bool {
-	if !s.decodeBody(w, r, into) {
-		return false
-	}
-	if err := validate.Struct(into); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-		return false
-	}
-
-	return true
+	return web.DecodeValid(w, r, into)
 }
 
 // userInProjectOwner reports whether the user belongs to the organization the project is part of, or for a project

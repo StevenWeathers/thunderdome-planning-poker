@@ -2,52 +2,32 @@ package http
 
 import (
 	"errors"
-	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// Application error codes.
+// The application errors live in web, these names serve the handlers still in this package
 const (
-	ECONFLICT       = "conflict"
-	EINTERNAL       = "internal"
-	EINVALID        = "invalid"
-	ENOTFOUND       = "not_found"
-	ENOTIMPLEMENTED = "not_implemented"
-	EUNAUTHORIZED   = "unauthorized"
+	ECONFLICT       = web.ECONFLICT
+	EINTERNAL       = web.EINTERNAL
+	EINVALID        = web.EINVALID
+	ENOTFOUND       = web.ENOTFOUND
+	ENOTIMPLEMENTED = web.ENOTIMPLEMENTED
+	EUNAUTHORIZED   = web.EUNAUTHORIZED
 )
 
-// Error represents an application-specific error. Application errors can be
-// unwrapped by the caller to extract out the code & message.
-//
-// Any non-application error (such as a disk error) should be reported as an
-// EINTERNAL error and the human user should only see "Internal error" as the
-// message. These low-level internal error details should only be logged and
-// reported to the operator of the application (not the end user).
-type Error struct {
-	// Machine-readable error code.
-	Code string
+// Error represents an application-specific error
+type Error = web.Error
 
-	// Human-readable error message.
-	Message string
-}
+// ErrorCode unwraps an application error and returns its code
+func ErrorCode(err error) string { return web.ErrorCode(err) }
 
-// Error implements the error interface. Not used by the application otherwise.
-func (e *Error) Error() string {
-	return fmt.Sprintf("API Service error: code=%s message=%s", e.Code, e.Message)
-}
+// ErrorMessage unwraps an application error and returns its message
+func ErrorMessage(err error) string { return web.ErrorMessage(err) }
 
-// ErrorCode unwraps an application error and returns its code.
-// Non-application errors always return EINTERNAL.
-func ErrorCode(err error) string {
-	var e *Error
-	if err == nil {
-		return ""
-	} else if errors.As(err, &e) {
-		return e.Code
-	}
-	return EINTERNAL
-}
+// Errorf is a helper function to return an Error with a given code and formatted message
+func Errorf(code string, message string) *Error { return web.Errorf(code, message) }
 
 // errorCodeOf is the code of the first sign in refusal the error is, for telling the client which
 func errorCodeOf(err error) string {
@@ -58,24 +38,4 @@ func errorCodeOf(err error) string {
 	}
 
 	return err.Error()
-}
-
-// ErrorMessage unwraps an application error and returns its message.
-// Non-application errors always return "Internal error".
-func ErrorMessage(err error) string {
-	var e *Error
-	if err == nil {
-		return ""
-	} else if errors.As(err, &e) {
-		return e.Message
-	}
-	return "Internal error."
-}
-
-// Errorf is a helper function to return an Error with a given code and formatted message.
-func Errorf(code string, message string) *Error {
-	return &Error{
-		Code:    code,
-		Message: message,
-	}
 }

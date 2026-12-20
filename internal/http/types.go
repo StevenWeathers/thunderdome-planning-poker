@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/mcpoauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 
@@ -22,19 +23,20 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 )
 
+// The context keys live in web, these names serve the code still in this package
 const (
-	contextKeyUserID          contextKey = "userId"
-	contextKeyUserType        contextKey = "userType"
-	apiKeyHeaderName          string     = "X-API-Key"
-	contextKeyAPIKeyAuth      contextKey = "apiKeyAuth"
-	contextKeyDelegatedUser   contextKey = "delegatedUser"
-	contextKeyInviteByCode    contextKey = "inviteByCode"
-	contextKeyUserTeamRoles   contextKey = "userTeamRoles"
-	contextKeyOrgRole         contextKey = "orgRole"
-	contextKeyDepartmentRole  contextKey = "departmentRole"
-	contextKeyUserProjectRole contextKey = "userProjectRole"
+	contextKeyUserID          = web.ContextKeyUserID
+	contextKeyUserType        = web.ContextKeyUserType
+	apiKeyHeaderName          = "X-API-Key"
+	contextKeyAPIKeyAuth      = web.ContextKeyAPIKeyAuth
+	contextKeyDelegatedUser   = web.ContextKeyDelegatedUser
+	contextKeyInviteByCode    = web.ContextKeyInviteByCode
+	contextKeyUserTeamRoles   = web.ContextKeyUserTeamRoles
+	contextKeyOrgRole         = web.ContextKeyOrgRole
+	contextKeyDepartmentRole  = web.ContextKeyDepartmentRole
+	contextKeyUserProjectRole = web.ContextKeyUserProjectRole
 	// contextKeySSOOrganizationID is the organization whose SSO the session or API key in use came through
-	contextKeySSOOrganizationID contextKey = "ssoOrganizationId"
+	contextKeySSOOrganizationID = web.ContextKeySSOOrganizationID
 )
 
 var validate *validator.Validate
@@ -321,22 +323,12 @@ type Service struct {
 	PrivateFeedbackDataSvc PrivateFeedbackDataSvc
 }
 
-// standardJsonResponse structure used for all restful APIs response body
-type standardJsonResponse struct {
-	Success bool   `json:"success"`
-	Error   string `json:"error"`
-	Data    any    `json:"data" swaggertype:"object"`
-	Meta    any    `json:"meta" swaggertype:"object"`
-}
+// standardJsonResponse structure used for all restful APIs response body. It and pagination keep their names
+// here for the Swagger annotations.
+type standardJsonResponse web.Response
 
 // pagination meta structure for query result pagination
-type pagination struct {
-	Count  int `json:"count"`
-	Limit  int `json:"limit"`
-	Offset int `json:"offset"`
-}
-
-type contextKey string
+type pagination web.Pagination
 
 type CookieManager interface {
 	CreateUserCookie(w http.ResponseWriter, userID string) error

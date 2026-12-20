@@ -5,6 +5,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -20,9 +21,7 @@ func projectListOptions(r *http.Request, favoriteOf string) thunderdome.ProjectL
 
 // sessionUserID is the ID of the person making the request, whether or not they are a global admin
 func sessionUserID(r *http.Request) string {
-	id, _ := r.Context().Value(contextKeyUserID).(string)
-
-	return id
+	return web.SessionUserID(r)
 }
 
 type projectFavoriteResponse struct {
