@@ -21,6 +21,7 @@
   import DirectionCard from '../../components/organization/DirectionCard.svelte';
   import DeliveryHealthCard from '../../components/organization/DeliveryHealthCard.svelte';
   import NeedsAttentionCard from '../../components/organization/NeedsAttentionCard.svelte';
+  import SetupChecklistCard from '../../components/organization/SetupChecklistCard.svelte';
   import ThisWeekCard from '../../components/organization/ThisWeekCard.svelte';
   import YourPlaceCard from '../../components/organization/YourPlaceCard.svelte';
   import MetricsDisplay, { type MetricItem } from '../../components/global/MetricsDisplay.svelte';
@@ -144,6 +145,7 @@
   </h1>
 
   {#if role === 'ADMIN'}
+    <SetupChecklistCard {xfetch} {notifications} {organizationId} subscribed={organization.subscribed} />
     <NeedsAttentionCard {xfetch} {notifications} {organizationId} />
   {/if}
   <YourPlaceCard {xfetch} {notifications} {organizationId} />

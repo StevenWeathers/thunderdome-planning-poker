@@ -9834,6 +9834,30 @@ definitions:
       members:
         type: integer
     type: object
+  thunderdome.OrganizationSetup:
+    properties:
+      departments:
+        type: boolean
+      dismissed:
+        description: Dismissed is true once an admin has put the checklist away
+        type: boolean
+      invites:
+        description: Invites is true once someone has been invited or has joined
+        type: boolean
+      roles:
+        description: Roles is true once there is a role beyond those it started with,
+          or a member holds one
+        type: boolean
+      sso:
+        description: SSO is true while single sign on is switched on
+        type: boolean
+      structureEnabled:
+        description: StructureEnabled tells whether the organization uses roles at
+          all
+        type: boolean
+      teams:
+        type: boolean
+    type: object
   thunderdome.OrganizationSkill:
     properties:
       category:
@@ -50368,6 +50392,77 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /organizations/{orgId}/setup-checklist:
+    delete:
+      description: dismisses the setup checklist for the organization's admins
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Dismiss Organization Setup Checklist
+      tags:
+      - organization
+    get:
+      description: get which steps of setting up an organization are done, and whether
+        an admin dismissed the checklist
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationSetup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Setup Checklist
+      tags:
+      - organization
   /organizations/{orgId}/skill-categories:
     put:
       description: rename a category on every skill in it

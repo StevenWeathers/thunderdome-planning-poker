@@ -81,3 +81,13 @@ export type OrganizationAttention = {
   expiringCredentials: number;
   onboardings: OrganizationAttentionPlace[];
 };
+
+export type OrganizationSetup = {
+  departments: boolean;
+  teams: boolean;
+  invites: boolean;
+  sso: boolean;
+  roles: boolean;
+  structureEnabled: boolean;
+  dismissed: boolean;
+};

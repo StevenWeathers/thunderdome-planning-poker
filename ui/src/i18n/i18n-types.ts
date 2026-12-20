@@ -2144,6 +2144,56 @@ type RootTranslation = {
 	 */
 	organizationAttentionOnboardings: string
 	/**
+	 * S​e​t​ ​u​p​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	organizationSetupTitle: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	organizationSetupProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * C​r​e​a​t​e​ ​d​e​p​a​r​t​m​e​n​t​s
+	 */
+	organizationSetupDepartments: string
+	/**
+	 * C​r​e​a​t​e​ ​t​e​a​m​s
+	 */
+	organizationSetupTeams: string
+	/**
+	 * I​n​v​i​t​e​ ​p​e​o​p​l​e
+	 */
+	organizationSetupInvites: string
+	/**
+	 * S​e​t​ ​u​p​ ​s​i​n​g​l​e​ ​s​i​g​n​-​o​n
+	 */
+	organizationSetupSSO: string
+	/**
+	 * A​d​d​ ​r​o​l​e​s​ ​o​r​ ​g​i​v​e​ ​m​e​m​b​e​r​s​ ​t​h​e​i​r​s
+	 */
+	organizationSetupRoles: string
+	/**
+	 * D​o​n​e
+	 */
+	organizationSetupDone: string
+	/**
+	 * T​o​ ​d​o
+	 */
+	organizationSetupToDo: string
+	/**
+	 * D​i​s​m​i​s​s​ ​c​h​e​c​k​l​i​s​t
+	 */
+	organizationSetupDismiss: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​s​e​t​u​p​ ​c​h​e​c​k​l​i​s​t
+	 */
+	organizationSetupError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​i​s​m​i​s​s​ ​t​h​e​ ​s​e​t​u​p​ ​c​h​e​c​k​l​i​s​t
+	 */
+	organizationSetupDismissError: string
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​e​a​m​s
 	 */
 	organizationGetTeamsError: string
@@ -28614,6 +28664,54 @@ export type TranslationFunctions = {
 	 * Onboardings in progress
 	 */
 	organizationAttentionOnboardings: () => LocalizedString
+	/**
+	 * Set up your organization
+	 */
+	organizationSetupTitle: () => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	organizationSetupProgress: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * Create departments
+	 */
+	organizationSetupDepartments: () => LocalizedString
+	/**
+	 * Create teams
+	 */
+	organizationSetupTeams: () => LocalizedString
+	/**
+	 * Invite people
+	 */
+	organizationSetupInvites: () => LocalizedString
+	/**
+	 * Set up single sign-on
+	 */
+	organizationSetupSSO: () => LocalizedString
+	/**
+	 * Add roles or give members theirs
+	 */
+	organizationSetupRoles: () => LocalizedString
+	/**
+	 * Done
+	 */
+	organizationSetupDone: () => LocalizedString
+	/**
+	 * To do
+	 */
+	organizationSetupToDo: () => LocalizedString
+	/**
+	 * Dismiss checklist
+	 */
+	organizationSetupDismiss: () => LocalizedString
+	/**
+	 * Failed to get the setup checklist
+	 */
+	organizationSetupError: () => LocalizedString
+	/**
+	 * Failed to dismiss the setup checklist
+	 */
+	organizationSetupDismissError: () => LocalizedString
 	/**
 	 * Error getting organization teams
 	 */

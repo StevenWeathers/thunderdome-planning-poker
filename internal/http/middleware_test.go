@@ -738,6 +738,15 @@ func (m *MockOrganizationDataService) OrganizationAttention(ctx context.Context,
 	return args.Get(0).(*thunderdome.OrganizationAttention), args.Error(1)
 }
 
+func (m *MockOrganizationDataService) OrganizationSetup(ctx context.Context, organizationID string) (*thunderdome.OrganizationSetup, error) {
+	args := m.Called(ctx, organizationID)
+	return args.Get(0).(*thunderdome.OrganizationSetup), args.Error(1)
+}
+
+func (m *MockOrganizationDataService) OrganizationSetupDismiss(ctx context.Context, organizationID string) error {
+	return m.Called(ctx, organizationID).Error(0)
+}
+
 func (m *MockOrganizationDataService) OrganizationPlace(ctx context.Context, organizationID string, userID string) (*thunderdome.OrganizationPlace, error) {
 	//TODO implement me
 	panic("implement me")
