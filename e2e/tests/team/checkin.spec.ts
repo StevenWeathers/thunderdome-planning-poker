@@ -243,6 +243,46 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
         .toBe(done.id);
     });
 
+    test("carries work items over from the last check-in", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E CARRIED WORK TEAM");
+      const request = registeredPage.page.request;
+      const post = async (url: string, data: object) => {
+        const res = await request.post(url, { data });
+        expect(res.ok()).toBeTruthy();
+        return (await res.json()).data;
+      };
+      const project = await post(`/api/teams/${team.id}/projects`, {
+        name: "Carried Work",
+        projectKey: "CW" + Date.now().toString(36).slice(-6).toUpperCase(),
+      });
+      const lookups = (await (await request.get(`/api/projects/${project.id}/item-lookups`)).json())
+        .data;
+      const item = await post(`/api/projects/${project.id}/items`, {
+        title: "Keep going",
+        typeId: lookups.types[0].id,
+      });
+      const day = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      await post(`/api/teams/${team.id}/checkins`, {
+        userId: registeredPage.user.id,
+        checkinDate: day,
+        today: "<p>Plan</p>",
+        goalsMet: true,
+        workItems: { today: [item.id] },
+      });
+
+      await teamPage.goto(team.id);
+      await teamPage.page.locator('[data-testid="check-in"]').click();
+      const suggested = teamPage.page.locator(
+        '[data-testid="checkin-work-item-suggested-yesterday"]',
+      );
+      await suggested.getByRole("button", { name: `Add ${item.itemKey}` }).click();
+
+      await expect(
+        teamPage.page.locator('[data-testid="checkin-work-item-chosen-yesterday"]'),
+      ).toContainText(item.itemKey);
+    });
+
     test("can checkin once today", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
 

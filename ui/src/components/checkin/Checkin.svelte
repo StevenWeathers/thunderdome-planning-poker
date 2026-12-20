@@ -85,13 +85,36 @@
   // the moves ticked under yesterday and today
   let toFinish = $state<Move[]>([]);
   let toStart = $state<Move[]>([]);
-  let lastCheckin = $state({
+  let lastCheckin = $state<{
+    id: string;
+    yesterday: string;
+    today: string;
+    blockers: string;
+    discuss: string;
+    goalsMet: boolean;
+    workItems?: CheckinWorkItem[];
+  }>({
     id: '',
     yesterday: '',
     today: '',
     blockers: '',
     discuss: '',
     goalsMet: false,
+  });
+
+  // what was planned last time, offered to a new check-in: all of it as done since, the unfinished as planned again
+  const planned = $derived(
+    checkinId
+      ? []
+      : (lastCheckin.workItems ?? [])
+          .filter(entry => entry.field === 'today' && !entry.item.restricted && !entry.item.archived)
+          .map(entry => entry.item),
+  );
+  const choice = ({ id, projectId, itemKey, title }: CheckinWorkItem['item']): ChosenItem => ({
+    id,
+    projectId,
+    itemKey,
+    title,
   });
 
   async function submitCheckinRequest(): Promise<boolean> {
@@ -393,6 +416,7 @@
                 {xfetch}
                 bind:selected={chosen.yesterday}
                 keptKeys={kept.yesterday}
+                suggested={planned.map(choice)}
               />
               <CheckinItemMoves items={chosen.yesterday} target="done" {xfetch} bind:moves={toFinish} />
             </div>
@@ -452,7 +476,14 @@
         />
         {#if AppConfig.FeatureProject}
           <div class="px-6 pb-6">
-            <CheckinWorkItemPicker field="today" {userId} {xfetch} bind:selected={chosen.today} keptKeys={kept.today} />
+            <CheckinWorkItemPicker
+              field="today"
+              {userId}
+              {xfetch}
+              bind:selected={chosen.today}
+              keptKeys={kept.today}
+              suggested={planned.filter(item => item.status.category !== 'done').map(choice)}
+            />
             <CheckinItemMoves items={chosen.today} target="in_progress" {xfetch} bind:moves={toStart} />
           </div>
         {/if}

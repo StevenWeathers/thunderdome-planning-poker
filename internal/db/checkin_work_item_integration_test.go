@@ -79,6 +79,15 @@ func TestCheckinWorkItems(t *testing.T) {
 		}, named(got[0]), "a repeat is named once")
 	})
 
+	t.Run("the last check-in before a date comes with what it names", func(t *testing.T) {
+		last, err := checkins.CheckinLastByUser(ctx, f.team, member, "2026-03-02")
+		require.NoError(t, err)
+
+		assert.Equal(t, map[string][]string{
+			"yesterday": {first.ID}, "today": {second.ID, third.ID}, "blockers": {third.ID},
+		}, named(last))
+	})
+
 	t.Run("a check-in that names none, or that isn't asked, has none", func(t *testing.T) {
 		require.NoError(t, checkins.CheckinCreate(ctx, f.team, colleague, "2026-03-01", "y", "t", "b", "d", true, nil))
 
