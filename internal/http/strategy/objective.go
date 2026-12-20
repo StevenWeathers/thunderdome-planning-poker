@@ -1,8 +1,10 @@
-package http
+package strategy
 
 import (
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -20,7 +22,7 @@ type objectiveRequestBody struct {
 	PeriodKind  string `json:"periodKind" validate:"omitempty,oneof=quarter custom"`
 	PeriodStart string `json:"periodStart" validate:"required"`
 	PeriodEnd   string `json:"periodEnd" validate:"required"`
-}
+} //	@name	http.objectiveRequestBody
 
 type keyResultRequestBody struct {
 	Title string `json:"title" validate:"required"`
@@ -30,29 +32,29 @@ type keyResultRequestBody struct {
 	StartValue   float64 `json:"startValue"`
 	TargetValue  float64 `json:"targetValue"`
 	CurrentValue float64 `json:"currentValue"`
-}
+} //	@name	http.keyResultRequestBody
 
 type objectiveCheckInValueRequestBody struct {
 	KeyResultID string  `json:"keyResultId" validate:"required,uuid"`
 	Value       float64 `json:"value"`
-}
+} //	@name	http.objectiveCheckInValueRequestBody
 
 type objectiveCheckInRequestBody struct {
 	Status string `json:"status" validate:"required,oneof=on_track at_risk off_track"`
 	Note   string `json:"note"`
 	// KeyResults are the new values of manual key results
 	KeyResults []objectiveCheckInValueRequestBody `json:"keyResults" validate:"dive"`
-}
+} //	@name	http.objectiveCheckInRequestBody
 
 type objectiveRelatedRequestBody struct {
 	// ID is the work item, epic or release the key result counts
 	ID string `json:"id" validate:"required,uuid"`
-}
+} //	@name	http.objectiveRelatedRequestBody
 
 // objectiveScope reads the owner of the objectives from the route
 func (s *Service) objectiveScope(w http.ResponseWriter, r *http.Request, pathName string) (thunderdome.ObjectiveScope, bool) {
 	var scope thunderdome.ObjectiveScope
-	ids, ok := s.pathIDs(w, r, pathName)
+	ids, ok := web.PathIDs(w, r, pathName)
 	if !ok {
 		return scope, false
 	}
@@ -71,18 +73,18 @@ func (s *Service) objectiveScope(w http.ResponseWriter, r *http.Request, pathNam
 
 // objectiveFailure writes the response matching an objective data service error, logging unexpected ones
 func (s *Service) objectiveFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
-	s.workItemFailure(w, r, action, err)
+	s.failures().WorkItem(w, r, action, err)
 }
 
 // objectiveInput reads and validates the objective in the request body
 func (s *Service) objectiveInput(w http.ResponseWriter, r *http.Request) (thunderdome.ObjectiveInput, bool) {
 	var input thunderdome.ObjectiveInput
 	var body objectiveRequestBody
-	if !s.decodeBody(w, r, &body) {
+	if !web.DecodeBody(w, r, &body) {
 		return input, false
 	}
 	if err := validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return input, false
 	}
 
@@ -107,11 +109,11 @@ func (s *Service) objectiveInput(w http.ResponseWriter, r *http.Request) (thunde
 func (s *Service) checkInInput(w http.ResponseWriter, r *http.Request) (thunderdome.ObjectiveCheckIn, bool) {
 	var checkIn thunderdome.ObjectiveCheckIn
 	var body objectiveCheckInRequestBody
-	if !s.decodeBody(w, r, &body) {
+	if !web.DecodeBody(w, r, &body) {
 		return checkIn, false
 	}
 	if err := validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return checkIn, false
 	}
 
@@ -133,11 +135,11 @@ func (s *Service) checkInInput(w http.ResponseWriter, r *http.Request) (thunderd
 func (s *Service) keyResultInput(w http.ResponseWriter, r *http.Request) (thunderdome.KeyResultInput, bool) {
 	var input thunderdome.KeyResultInput
 	var body keyResultRequestBody
-	if !s.decodeBody(w, r, &body) {
+	if !web.DecodeBody(w, r, &body) {
 		return input, false
 	}
 	if err := validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return input, false
 	}
 
@@ -165,9 +167,9 @@ func (s *Service) keyResultInput(w http.ResponseWriter, r *http.Request) (thunde
 //	@Param			ownerId			query		string	false	"only the objectives of the person"
 //	@Param			teamIdFilter	query		string	false	"only the objectives of the team"
 //	@Param			status			query		string	false	"only the objectives with the status: on_track, at_risk or off_track"
-//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.Objective}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.Objective}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives [get]
@@ -193,7 +195,7 @@ func (s *Service) handleGetObjectives(pathName string) http.HandlerFunc {
 				continue
 			}
 			if err := validate.Var(id, "uuid"); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
@@ -202,13 +204,13 @@ func (s *Service) handleGetObjectives(pathName string) http.HandlerFunc {
 			return
 		}
 
-		objectives, err := s.ObjectiveDataSvc.ListObjectives(r.Context(), scope, itemViewer(r), filter)
+		objectives, err := s.ObjectiveDataSvc.ListObjectives(r.Context(), scope, access.ItemViewer(r), filter)
 		if err != nil {
 			s.objectiveFailure(w, r, "list objectives", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, objectives, nil)
+		web.Success(w, http.StatusOK, objectives, nil)
 	}
 }
 
@@ -219,9 +221,9 @@ func (s *Service) handleGetObjectives(pathName string) http.HandlerFunc {
 //	@Description	open, which an objective of it may roll up to
 //	@Tags			objective
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.Objective}
-//	@Failure		400	{object}	standardJsonResponse{}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.Objective}
+//	@Failure		400	{object}	http.standardJsonResponse{}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objective-parents [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objective-parents [get]
@@ -235,13 +237,13 @@ func (s *Service) handleGetObjectiveParents(pathName string) http.HandlerFunc {
 			return
 		}
 
-		options, err := s.ObjectiveDataSvc.ListParentOptions(r.Context(), scope, itemViewer(r))
+		options, err := s.ObjectiveDataSvc.ListParentOptions(r.Context(), scope, access.ItemViewer(r))
 		if err != nil {
 			s.objectiveFailure(w, r, "list objective parents", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, options, nil)
+		web.Success(w, http.StatusOK, options, nil)
 	}
 }
 
@@ -253,10 +255,10 @@ func (s *Service) handleGetObjectiveParents(pathName string) http.HandlerFunc {
 //	@Tags			objective
 //	@Produce		json
 //	@Param			objectiveId	path		string	true	"the objective ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ObjectiveDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ObjectiveDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId} [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId} [get]
@@ -269,18 +271,18 @@ func (s *Service) handleGetObjective(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId")
+		ids, ok := web.PathIDs(w, r, "objectiveId")
 		if !ok {
 			return
 		}
 
-		detail, err := s.ObjectiveDataSvc.GetObjective(r.Context(), scope, itemViewer(r), ids[0])
+		detail, err := s.ObjectiveDataSvc.GetObjective(r.Context(), scope, access.ItemViewer(r), ids[0])
 		if err != nil {
 			s.objectiveFailure(w, r, "get objective", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, detail, nil)
+		web.Success(w, http.StatusOK, detail, nil)
 	}
 }
 
@@ -291,10 +293,10 @@ func (s *Service) handleGetObjective(pathName string) http.HandlerFunc {
 //	@Tags			objective
 //	@Produce		json
 //	@Param			objective	body		objectiveRequestBody	true	"the objective"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Objective}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.Objective}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives [post]
@@ -312,13 +314,13 @@ func (s *Service) handleObjectiveCreate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		created, err := s.ObjectiveDataSvc.CreateObjective(r.Context(), scope, itemViewer(r), input)
+		created, err := s.ObjectiveDataSvc.CreateObjective(r.Context(), scope, access.ItemViewer(r), input)
 		if err != nil {
 			s.objectiveFailure(w, r, "create objective", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, created, nil)
+		web.Success(w, http.StatusOK, created, nil)
 	}
 }
 
@@ -331,11 +333,11 @@ func (s *Service) handleObjectiveCreate(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			objectiveId	path		string					true	"the objective ID"
 //	@Param			objective	body		objectiveRequestBody	true	"the objective"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Objective}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.Objective}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId} [put]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId} [put]
@@ -348,7 +350,7 @@ func (s *Service) handleObjectiveUpdate(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId")
+		ids, ok := web.PathIDs(w, r, "objectiveId")
 		if !ok {
 			return
 		}
@@ -357,13 +359,13 @@ func (s *Service) handleObjectiveUpdate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		updated, err := s.ObjectiveDataSvc.UpdateObjective(r.Context(), scope, itemViewer(r), ids[0], input)
+		updated, err := s.ObjectiveDataSvc.UpdateObjective(r.Context(), scope, access.ItemViewer(r), ids[0], input)
 		if err != nil {
 			s.objectiveFailure(w, r, "update objective", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updated, nil)
+		web.Success(w, http.StatusOK, updated, nil)
 	}
 }
 
@@ -375,10 +377,10 @@ func (s *Service) handleObjectiveUpdate(pathName string) http.HandlerFunc {
 //	@Tags			objective
 //	@Produce		json
 //	@Param			objectiveId	path		string	true	"the objective ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId} [delete]
@@ -391,7 +393,7 @@ func (s *Service) handleObjectiveDelete(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId")
+		ids, ok := web.PathIDs(w, r, "objectiveId")
 		if !ok {
 			return
 		}
@@ -401,7 +403,7 @@ func (s *Service) handleObjectiveDelete(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -415,11 +417,11 @@ func (s *Service) handleObjectiveDelete(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			objectiveId	path		string						true	"the objective ID"
 //	@Param			checkIn		body		objectiveCheckInRequestBody	true	"the check-in"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ObjectiveUpdate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ObjectiveUpdate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId}/updates [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/updates [post]
@@ -432,7 +434,7 @@ func (s *Service) handleObjectiveCheckIn(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId")
+		ids, ok := web.PathIDs(w, r, "objectiveId")
 		if !ok {
 			return
 		}
@@ -441,13 +443,13 @@ func (s *Service) handleObjectiveCheckIn(pathName string) http.HandlerFunc {
 			return
 		}
 
-		update, err := s.ObjectiveDataSvc.CheckIn(r.Context(), scope, itemViewer(r), ids[0], checkIn)
+		update, err := s.ObjectiveDataSvc.CheckIn(r.Context(), scope, access.ItemViewer(r), ids[0], checkIn)
 		if err != nil {
 			s.objectiveFailure(w, r, "check in to objective", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, update, nil)
+		web.Success(w, http.StatusOK, update, nil)
 	}
 }
 
@@ -459,12 +461,12 @@ func (s *Service) handleObjectiveCheckIn(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			objectiveId	path		string					true	"the objective ID"
 //	@Param			keyResult	body		keyResultRequestBody	true	"the key result"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ObjectiveKeyResult}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ObjectiveKeyResult}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId}/key-results [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results [post]
@@ -477,7 +479,7 @@ func (s *Service) handleKeyResultCreate(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId")
+		ids, ok := web.PathIDs(w, r, "objectiveId")
 		if !ok {
 			return
 		}
@@ -492,7 +494,7 @@ func (s *Service) handleKeyResultCreate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, created, nil)
+		web.Success(w, http.StatusOK, created, nil)
 	}
 }
 
@@ -506,11 +508,11 @@ func (s *Service) handleKeyResultCreate(pathName string) http.HandlerFunc {
 //	@Param			objectiveId	path		string					true	"the objective ID"
 //	@Param			keyResultId	path		string					true	"the key result ID"
 //	@Param			keyResult	body		keyResultRequestBody	true	"the key result"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ObjectiveKeyResult}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ObjectiveKeyResult}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId} [put]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId} [put]
@@ -523,7 +525,7 @@ func (s *Service) handleKeyResultUpdate(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId", "keyResultId")
+		ids, ok := web.PathIDs(w, r, "objectiveId", "keyResultId")
 		if !ok {
 			return
 		}
@@ -538,7 +540,7 @@ func (s *Service) handleKeyResultUpdate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updated, nil)
+		web.Success(w, http.StatusOK, updated, nil)
 	}
 }
 
@@ -550,10 +552,10 @@ func (s *Service) handleKeyResultUpdate(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			objectiveId	path		string	true	"the objective ID"
 //	@Param			keyResultId	path		string	true	"the key result ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId} [delete]
@@ -566,7 +568,7 @@ func (s *Service) handleKeyResultDelete(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId", "keyResultId")
+		ids, ok := web.PathIDs(w, r, "objectiveId", "keyResultId")
 		if !ok {
 			return
 		}
@@ -576,7 +578,7 @@ func (s *Service) handleKeyResultDelete(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -590,10 +592,10 @@ func (s *Service) handleKeyResultDelete(pathName string) http.HandlerFunc {
 //	@Param			objectiveId	path		string	true	"the objective ID"
 //	@Param			keyResultId	path		string	true	"the key result ID"
 //	@Param			q			query		string	false	"text found in its title or key"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ObjectiveRelated}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.ObjectiveRelated}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/candidates [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/candidates [get]
@@ -606,19 +608,19 @@ func (s *Service) handleGetKeyResultCandidates(pathName string) http.HandlerFunc
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId", "keyResultId")
+		ids, ok := web.PathIDs(w, r, "objectiveId", "keyResultId")
 		if !ok {
 			return
 		}
 
-		candidates, err := s.ObjectiveDataSvc.ListCandidates(r.Context(), scope, itemViewer(r), ids[0], ids[1],
+		candidates, err := s.ObjectiveDataSvc.ListCandidates(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1],
 			r.URL.Query().Get("q"))
 		if err != nil {
 			s.objectiveFailure(w, r, "list key result candidates", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, candidates, nil)
+		web.Success(w, http.StatusOK, candidates, nil)
 	}
 }
 
@@ -632,12 +634,12 @@ func (s *Service) handleGetKeyResultCandidates(pathName string) http.HandlerFunc
 //	@Param			objectiveId	path		string						true	"the objective ID"
 //	@Param			keyResultId	path		string						true	"the key result ID"
 //	@Param			related		body		objectiveRelatedRequestBody	true	"what to count"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related [post]
@@ -650,25 +652,25 @@ func (s *Service) handleKeyResultRelatedAdd(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId", "keyResultId")
+		ids, ok := web.PathIDs(w, r, "objectiveId", "keyResultId")
 		if !ok {
 			return
 		}
 		var body objectiveRelatedRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.AddRelated(r.Context(), scope, itemViewer(r), ids[0], ids[1], body.ID); err != nil {
+		if err := s.ObjectiveDataSvc.AddRelated(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1], body.ID); err != nil {
 			s.objectiveFailure(w, r, "link key result", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -681,10 +683,10 @@ func (s *Service) handleKeyResultRelatedAdd(pathName string) http.HandlerFunc {
 //	@Param			objectiveId	path		string	true	"the objective ID"
 //	@Param			keyResultId	path		string	true	"the key result ID"
 //	@Param			targetId	path		string	true	"the ID of what it counts"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related/{targetId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related/{targetId} [delete]
@@ -697,7 +699,7 @@ func (s *Service) handleKeyResultRelatedRemove(pathName string) http.HandlerFunc
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "objectiveId", "keyResultId", "targetId")
+		ids, ok := web.PathIDs(w, r, "objectiveId", "keyResultId", "targetId")
 		if !ok {
 			return
 		}
@@ -707,7 +709,7 @@ func (s *Service) handleKeyResultRelatedRemove(pathName string) http.HandlerFunc
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -720,24 +722,24 @@ func (s *Service) handleKeyResultRelatedRemove(pathName string) http.HandlerFunc
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			itemId		path		string	true	"the item ID"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Objective}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.Objective}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/items/{itemId}/objectives [get]
 func (s *Service) handleGetProjectItemObjectives() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		ids, ok := web.PathIDs(w, r, "projectId", "itemId")
 		if !ok {
 			return
 		}
 
-		objectives, err := s.ObjectiveDataSvc.ListItemObjectives(r.Context(), ids[0], ids[1], itemViewer(r))
+		objectives, err := s.ObjectiveDataSvc.ListItemObjectives(r.Context(), ids[0], ids[1], access.ItemViewer(r))
 		if err != nil {
 			s.objectiveFailure(w, r, "list item objectives", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, objectives, nil)
+		web.Success(w, http.StatusOK, objectives, nil)
 	}
 }

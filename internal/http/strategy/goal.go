@@ -1,9 +1,10 @@
-package http
+package strategy
 
 import (
 	"net/http"
 	"slices"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -18,15 +19,15 @@ type goalRequestBody struct {
 	PeriodEnd   string `json:"periodEnd" validate:"required"`
 	// Visibility is who besides the person and those they report to sees it, leads when empty for no one else
 	Visibility string `json:"visibility" validate:"omitempty,oneof=leads team organization"`
-}
+} //	@name	http.goalRequestBody
 
-// registerGoalRoutes adds the routes of personal goals. The data service decides who sees and changes each one.
-func (s *Service) registerGoalRoutes(router *http.ServeMux, prefix string) {
+// RegisterGoalRoutes adds the routes of personal goals. The data service decides who sees and changes each one.
+func (s *Service) RegisterGoalRoutes(router *http.ServeMux, prefix string) {
 	member := func(h http.HandlerFunc) http.HandlerFunc {
-		return s.userOnly(s.registeredUserOnly(h))
+		return s.Guard.UserOnly(s.Guard.RegisteredUserOnly(h))
 	}
 	route := func(method string, path string, h http.HandlerFunc) {
-		router.Handle(method+" "+prefix+"/api/organizations/{orgId}"+path, member(s.orgUserOnly(h)))
+		router.Handle(method+" "+prefix+"/api/organizations/{orgId}"+path, member(s.Guard.OrgUserOnly(h)))
 	}
 
 	router.Handle("GET "+prefix+"/api/goal-organizations", member(s.handleGetGoalOrganizations()))
@@ -41,12 +42,6 @@ func (s *Service) registerGoalRoutes(router *http.ServeMux, prefix string) {
 	route("POST", "/goals/{goalId}/key-results", s.handleSaveGoalKeyResult())
 	route("PUT", "/goals/{goalId}/key-results/{keyResultId}", s.handleSaveGoalKeyResult())
 	route("DELETE", "/goals/{goalId}/key-results/{keyResultId}", s.handleDeleteGoalKeyResult())
-}
-
-func sessionUser(r *http.Request) string {
-	id, _ := r.Context().Value(contextKeyUserID).(string)
-
-	return id
 }
 
 // rollUpObjectives keeps those of the objectives that OKRs are available for: all with the organization's
@@ -84,7 +79,7 @@ func (s *Service) mayRollUp(r *http.Request, orgID string, objectiveID string) b
 	if objectiveID == "" {
 		return false
 	}
-	objectives, err := s.GoalDataSvc.GoalObjectives(r.Context(), sessionUser(r), orgID)
+	objectives, err := s.GoalDataSvc.GoalObjectives(r.Context(), web.SessionUserID(r), orgID)
 	if err != nil {
 		return false
 	}
@@ -95,7 +90,7 @@ func (s *Service) mayRollUp(r *http.Request, orgID string, objectiveID string) b
 
 // orgHasOKRs says whether OKRs are available across the organization
 func (s *Service) orgHasOKRs(r *http.Request, orgID string) bool {
-	if userType, _ := r.Context().Value(contextKeyUserType).(string); !s.Config.SubscriptionsEnabled ||
+	if userType, _ := r.Context().Value(web.ContextKeyUserType).(string); !s.SubscriptionsEnabled ||
 		userType == thunderdome.AdminUserType {
 		return true
 	}
@@ -107,11 +102,11 @@ func (s *Service) orgHasOKRs(r *http.Request, orgID string) bool {
 func (s *Service) goalInput(w http.ResponseWriter, r *http.Request) (thunderdome.GoalInput, bool) {
 	var input thunderdome.GoalInput
 	var body goalRequestBody
-	if !s.decodeBody(w, r, &body) {
+	if !web.DecodeBody(w, r, &body) {
 		return input, false
 	}
 	if err := validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return input, false
 	}
 
@@ -119,7 +114,7 @@ func (s *Service) goalInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		ObjectiveInput: thunderdome.ObjectiveInput{Title: body.Title, Description: body.Description,
 			PeriodKind: body.PeriodKind, PeriodStart: body.PeriodStart, PeriodEnd: body.PeriodEnd}}
 	if err := input.Normalize(); err != nil {
-		s.workItemFailure(w, r, "validate goal", err)
+		s.failures().WorkItem(w, r, "validate goal", err)
 		return input, false
 	}
 
@@ -132,22 +127,22 @@ func (s *Service) goalInput(w http.ResponseWriter, r *http.Request) (thunderdome
 //	@Description	the organizations the person can keep personal goals in
 //	@Tags			goal
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.GoalOrganization}
-//	@Failure		400	{object}	standardJsonResponse{}
-//	@Failure		403	{object}	standardJsonResponse{}
-//	@Failure		404	{object}	standardJsonResponse{}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.GoalOrganization}
+//	@Failure		400	{object}	http.standardJsonResponse{}
+//	@Failure		403	{object}	http.standardJsonResponse{}
+//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/goal-organizations [get]
 func (s *Service) handleGetGoalOrganizations() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		found, err := s.GoalDataSvc.GoalOrganizations(r.Context(), sessionUser(r))
+		found, err := s.GoalDataSvc.GoalOrganizations(r.Context(), web.SessionUserID(r))
 		if err != nil {
-			s.workItemFailure(w, r, "list goal organizations", err)
+			s.failures().WorkItem(w, r, "list goal organizations", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -159,34 +154,34 @@ func (s *Service) handleGetGoalOrganizations() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			userId	query		string	false	"whose goals, the person asking when left out"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.Goal}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.Goal}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goals [get]
 func (s *Service) handleGetGoals() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId")
+		ids, ok := web.PathIDs(w, r, "orgId")
 		if !ok {
 			return
 		}
 		userID := r.URL.Query().Get("userId")
 		if userID == "" {
-			userID = sessionUser(r)
+			userID = web.SessionUserID(r)
 		} else if err := validate.Var(userID, "uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		found, err := s.GoalDataSvc.Goals(r.Context(), sessionUser(r), ids[0], userID)
+		found, err := s.GoalDataSvc.Goals(r.Context(), web.SessionUserID(r), ids[0], userID)
 		if err != nil {
-			s.workItemFailure(w, r, "list goals", err)
+			s.failures().WorkItem(w, r, "list goals", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -198,27 +193,27 @@ func (s *Service) handleGetGoals() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			goalId	path		string	true	"the goal ID"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.GoalDetail}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.GoalDetail}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goals/{goalId} [get]
 func (s *Service) handleGetGoal() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "goalId")
+		ids, ok := web.PathIDs(w, r, "orgId", "goalId")
 		if !ok {
 			return
 		}
 
-		found, err := s.GoalDataSvc.Goal(r.Context(), sessionUser(r), ids[0], ids[1])
+		found, err := s.GoalDataSvc.Goal(r.Context(), web.SessionUserID(r), ids[0], ids[1])
 		if err != nil {
-			s.workItemFailure(w, r, "get goal", err)
+			s.failures().WorkItem(w, r, "get goal", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -230,16 +225,16 @@ func (s *Service) handleGetGoal() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string			true	"the organization ID"
 //	@Param			goal	body		goalRequestBody	true	"the goal"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.GoalDetail}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.GoalDetail}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goals [post]
 func (s *Service) handleCreateGoal() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId")
+		ids, ok := web.PathIDs(w, r, "orgId")
 		if !ok {
 			return
 		}
@@ -248,10 +243,10 @@ func (s *Service) handleCreateGoal() http.HandlerFunc {
 			return
 		}
 
-		id, err := s.GoalDataSvc.CreateGoal(r.Context(), sessionUser(r), ids[0], input,
+		id, err := s.GoalDataSvc.CreateGoal(r.Context(), web.SessionUserID(r), ids[0], input,
 			s.mayRollUp(r, ids[0], input.ObjectiveID))
 		if err != nil {
-			s.workItemFailure(w, r, "create goal", err)
+			s.failures().WorkItem(w, r, "create goal", err)
 			return
 		}
 		s.respondGoal(w, r, ids[0], id)
@@ -260,13 +255,13 @@ func (s *Service) handleCreateGoal() http.HandlerFunc {
 
 // respondGoal answers a change with the goal as it now is
 func (s *Service) respondGoal(w http.ResponseWriter, r *http.Request, orgID string, goalID string) {
-	found, err := s.GoalDataSvc.Goal(r.Context(), sessionUser(r), orgID, goalID)
+	found, err := s.GoalDataSvc.Goal(r.Context(), web.SessionUserID(r), orgID, goalID)
 	if err != nil {
-		s.workItemFailure(w, r, "get goal", err)
+		s.failures().WorkItem(w, r, "get goal", err)
 		return
 	}
 
-	s.Success(w, r, http.StatusOK, found, nil)
+	web.Success(w, http.StatusOK, found, nil)
 }
 
 // handleUpdateGoal replaces what the person's goal says
@@ -278,16 +273,16 @@ func (s *Service) respondGoal(w http.ResponseWriter, r *http.Request, orgID stri
 //	@Param			orgId	path		string			true	"the organization ID"
 //	@Param			goalId	path		string			true	"the goal ID"
 //	@Param			goal	body		goalRequestBody	true	"the goal"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.GoalDetail}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.GoalDetail}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goals/{goalId} [put]
 func (s *Service) handleUpdateGoal() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "goalId")
+		ids, ok := web.PathIDs(w, r, "orgId", "goalId")
 		if !ok {
 			return
 		}
@@ -296,9 +291,9 @@ func (s *Service) handleUpdateGoal() http.HandlerFunc {
 			return
 		}
 
-		if err := s.GoalDataSvc.UpdateGoal(r.Context(), sessionUser(r), ids[0], ids[1], input,
+		if err := s.GoalDataSvc.UpdateGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1], input,
 			s.mayRollUp(r, ids[0], input.ObjectiveID)); err != nil {
-			s.workItemFailure(w, r, "update goal", err)
+			s.failures().WorkItem(w, r, "update goal", err)
 			return
 		}
 		s.respondGoal(w, r, ids[0], ids[1])
@@ -313,26 +308,26 @@ func (s *Service) handleUpdateGoal() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			goalId	path		string	true	"the goal ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goals/{goalId} [delete]
 func (s *Service) handleDeleteGoal() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "goalId")
+		ids, ok := web.PathIDs(w, r, "orgId", "goalId")
 		if !ok {
 			return
 		}
 
-		if err := s.GoalDataSvc.DeleteGoal(r.Context(), sessionUser(r), ids[0], ids[1]); err != nil {
-			s.workItemFailure(w, r, "delete goal", err)
+		if err := s.GoalDataSvc.DeleteGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1]); err != nil {
+			s.failures().WorkItem(w, r, "delete goal", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -345,16 +340,16 @@ func (s *Service) handleDeleteGoal() http.HandlerFunc {
 //	@Param			orgId	path		string						true	"the organization ID"
 //	@Param			goalId	path		string						true	"the goal ID"
 //	@Param			checkIn	body		objectiveCheckInRequestBody	true	"the check-in"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.GoalDetail}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.GoalDetail}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goals/{goalId}/updates [post]
 func (s *Service) handleGoalCheckIn() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "goalId")
+		ids, ok := web.PathIDs(w, r, "orgId", "goalId")
 		if !ok {
 			return
 		}
@@ -363,8 +358,8 @@ func (s *Service) handleGoalCheckIn() http.HandlerFunc {
 			return
 		}
 
-		if err := s.GoalDataSvc.CheckInGoal(r.Context(), sessionUser(r), ids[0], ids[1], checkIn); err != nil {
-			s.workItemFailure(w, r, "check in to goal", err)
+		if err := s.GoalDataSvc.CheckInGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1], checkIn); err != nil {
+			s.failures().WorkItem(w, r, "check in to goal", err)
 			return
 		}
 		s.respondGoal(w, r, ids[0], ids[1])
@@ -380,24 +375,24 @@ func (s *Service) handleGoalCheckIn() http.HandlerFunc {
 //	@Param			orgId		path		string					true	"the organization ID"
 //	@Param			goalId		path		string					true	"the goal ID"
 //	@Param			keyResult	body		keyResultRequestBody	true	"the key result, moved by hand"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.GoalDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.GoalDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goals/{goalId}/key-results [post]
 //	@Router			/organizations/{orgId}/goals/{goalId}/key-results/{keyResultId} [put]
 func (s *Service) handleSaveGoalKeyResult() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "goalId")
+		ids, ok := web.PathIDs(w, r, "orgId", "goalId")
 		if !ok {
 			return
 		}
 		keyResultID := r.PathValue("keyResultId")
 		if keyResultID != "" {
 			if err := validate.Var(keyResultID, "uuid"); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
@@ -406,9 +401,9 @@ func (s *Service) handleSaveGoalKeyResult() http.HandlerFunc {
 			return
 		}
 
-		if err := s.GoalDataSvc.SaveGoalKeyResult(r.Context(), sessionUser(r), ids[0], ids[1], keyResultID,
+		if err := s.GoalDataSvc.SaveGoalKeyResult(r.Context(), web.SessionUserID(r), ids[0], ids[1], keyResultID,
 			input); err != nil {
-			s.workItemFailure(w, r, "save goal key result", err)
+			s.failures().WorkItem(w, r, "save goal key result", err)
 			return
 		}
 		s.respondGoal(w, r, ids[0], ids[1])
@@ -424,23 +419,23 @@ func (s *Service) handleSaveGoalKeyResult() http.HandlerFunc {
 //	@Param			orgId		path		string	true	"the organization ID"
 //	@Param			goalId		path		string	true	"the goal ID"
 //	@Param			keyResultId	path		string	true	"the key result ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.GoalDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.GoalDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goals/{goalId}/key-results/{keyResultId} [delete]
 func (s *Service) handleDeleteGoalKeyResult() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "goalId", "keyResultId")
+		ids, ok := web.PathIDs(w, r, "orgId", "goalId", "keyResultId")
 		if !ok {
 			return
 		}
 
-		if err := s.GoalDataSvc.DeleteGoalKeyResult(r.Context(), sessionUser(r), ids[0], ids[1],
+		if err := s.GoalDataSvc.DeleteGoalKeyResult(r.Context(), web.SessionUserID(r), ids[0], ids[1],
 			ids[2]); err != nil {
-			s.workItemFailure(w, r, "delete goal key result", err)
+			s.failures().WorkItem(w, r, "delete goal key result", err)
 			return
 		}
 		s.respondGoal(w, r, ids[0], ids[1])
@@ -454,26 +449,26 @@ func (s *Service) handleDeleteGoalKeyResult() http.HandlerFunc {
 //	@Tags			goal
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.GoalObjective}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.GoalObjective}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/goal-objectives [get]
 func (s *Service) handleGetGoalObjectives() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId")
+		ids, ok := web.PathIDs(w, r, "orgId")
 		if !ok {
 			return
 		}
-		found, err := s.GoalDataSvc.GoalObjectives(r.Context(), sessionUser(r), ids[0])
+		found, err := s.GoalDataSvc.GoalObjectives(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
-			s.workItemFailure(w, r, "list goal objectives", err)
+			s.failures().WorkItem(w, r, "list goal objectives", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, s.rollUpObjectives(r, ids[0], found), nil)
+		web.Success(w, http.StatusOK, s.rollUpObjectives(r, ids[0], found), nil)
 	}
 }
 
@@ -484,26 +479,26 @@ func (s *Service) handleGetGoalObjectives() http.HandlerFunc {
 //	@Tags			goal
 //	@Produce		json
 //	@Param			pairingId	path		string	true	"the pairing ID"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Goal}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.Goal}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-reviews/{pairingId}/goals [get]
 func (s *Service) handleGetReviewGoals() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "pairingId")
+		ids, ok := web.PathIDs(w, r, "pairingId")
 		if !ok {
 			return
 		}
 
-		found, err := s.GoalDataSvc.ReviewGoals(r.Context(), sessionUser(r), ids[0])
+		found, err := s.GoalDataSvc.ReviewGoals(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
-			s.workItemFailure(w, r, "list review goals", err)
+			s.failures().WorkItem(w, r, "list review goals", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }

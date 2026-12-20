@@ -1,9 +1,11 @@
-package http
+package strategy
 
 import (
 	"net/http"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -19,19 +21,19 @@ type initiativeRequestBody struct {
 	EndDate   string `json:"endDate" validate:"required"`
 	// Status is planned when empty
 	Status string `json:"status" validate:"omitempty,oneof=planned on_track at_risk off_track done"`
-}
+} //	@name	http.initiativeRequestBody
 
 type initiativeItemRequestBody struct {
 	// ID is the epic or work item to group
 	ID string `json:"id" validate:"required,uuid"`
 	// TeamID is the team whose column of the planning board it is placed in, empty for none
 	TeamID string `json:"teamId" validate:"omitempty,uuid"`
-}
+} //	@name	http.initiativeItemRequestBody
 
 type initiativePlacementRequestBody struct {
 	// TeamID is the team whose column of the planning board to place in, empty to take out of the columns
 	TeamID string `json:"teamId" validate:"omitempty,uuid"`
-}
+} //	@name	http.initiativePlacementRequestBody
 
 // handleGetProjectItemInitiatives gets the initiatives that group a work item
 //
@@ -41,25 +43,25 @@ type initiativePlacementRequestBody struct {
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			itemId		path		string	true	"the item ID"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Initiative}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.Initiative}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/items/{itemId}/initiatives [get]
 func (s *Service) handleGetProjectItemInitiatives() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		ids, ok := web.PathIDs(w, r, "projectId", "itemId")
 		if !ok {
 			return
 		}
 
-		initiatives, err := s.InitiativeDataSvc.ListItemInitiatives(r.Context(), ids[0], ids[1], itemViewer(r))
+		initiatives, err := s.InitiativeDataSvc.ListItemInitiatives(r.Context(), ids[0], ids[1], access.ItemViewer(r))
 		if err != nil {
 			s.initiativeFailure(w, r, "list item initiatives", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, initiatives, nil)
+		web.Success(w, http.StatusOK, initiatives, nil)
 	}
 }
 
@@ -70,18 +72,18 @@ func (s *Service) initiativeScope(w http.ResponseWriter, r *http.Request, pathNa
 
 // initiativeFailure writes the response matching an initiative data service error, logging unexpected ones
 func (s *Service) initiativeFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
-	s.workItemFailure(w, r, action, err)
+	s.failures().WorkItem(w, r, action, err)
 }
 
 // initiativeInput reads and validates the initiative in the request body
 func (s *Service) initiativeInput(w http.ResponseWriter, r *http.Request) (thunderdome.InitiativeInput, bool) {
 	var input thunderdome.InitiativeInput
 	var body initiativeRequestBody
-	if !s.decodeBody(w, r, &body) {
+	if !web.DecodeBody(w, r, &body) {
 		return input, false
 	}
 	if err := validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return input, false
 	}
 
@@ -116,9 +118,9 @@ func (s *Service) initiativeInput(w http.ResponseWriter, r *http.Request) (thund
 //	@Param			periodTo		query		string	false	"only initiatives that start on or before the day, YYYY-MM-DD"
 //	@Param			ownerId			query		string	false	"only the initiatives of the person"
 //	@Param			status			query		string	false	"only the initiatives with the status: planned, on_track, at_risk, off_track or done"
-//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.Initiative}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.Initiative}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives [get]
@@ -140,7 +142,7 @@ func (s *Service) handleGetInitiatives(pathName string) http.HandlerFunc {
 		}
 		if filter.OwnerID != "" {
 			if err := validate.Var(filter.OwnerID, "uuid"); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
@@ -149,13 +151,13 @@ func (s *Service) handleGetInitiatives(pathName string) http.HandlerFunc {
 			return
 		}
 
-		initiatives, err := s.InitiativeDataSvc.ListInitiatives(r.Context(), scope, itemViewer(r), filter)
+		initiatives, err := s.InitiativeDataSvc.ListInitiatives(r.Context(), scope, access.ItemViewer(r), filter)
 		if err != nil {
 			s.initiativeFailure(w, r, "list initiatives", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, initiatives, nil)
+		web.Success(w, http.StatusOK, initiatives, nil)
 	}
 }
 
@@ -171,9 +173,9 @@ func (s *Service) handleGetInitiatives(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			periodFrom	query		string	false	"the first day of the period, YYYY-MM-DD"
 //	@Param			periodTo	query		string	false	"the last day of the period, YYYY-MM-DD"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.InitiativePlan}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.InitiativePlan}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiative-plan [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiative-plan [get]
@@ -194,13 +196,13 @@ func (s *Service) handleGetInitiativePlan(pathName string) http.HandlerFunc {
 			from, to = start.Format(time.DateOnly), start.AddDate(0, 3, -1).Format(time.DateOnly)
 		}
 
-		plan, err := s.InitiativeDataSvc.GetInitiativePlan(r.Context(), scope, itemViewer(r), from, to)
+		plan, err := s.InitiativeDataSvc.GetInitiativePlan(r.Context(), scope, access.ItemViewer(r), from, to)
 		if err != nil {
 			s.initiativeFailure(w, r, "get initiative plan", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, plan, nil)
+		web.Success(w, http.StatusOK, plan, nil)
 	}
 }
 
@@ -211,10 +213,10 @@ func (s *Service) handleGetInitiativePlan(pathName string) http.HandlerFunc {
 //	@Tags			initiative
 //	@Produce		json
 //	@Param			initiativeId	path		string	true	"the initiative ID"
-//	@Success		200				{object}	standardJsonResponse{data=thunderdome.InitiativeDetail}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=thunderdome.InitiativeDetail}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId} [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId} [get]
@@ -227,18 +229,18 @@ func (s *Service) handleGetInitiative(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId")
+		ids, ok := web.PathIDs(w, r, "initiativeId")
 		if !ok {
 			return
 		}
 
-		detail, err := s.InitiativeDataSvc.GetInitiative(r.Context(), scope, itemViewer(r), ids[0])
+		detail, err := s.InitiativeDataSvc.GetInitiative(r.Context(), scope, access.ItemViewer(r), ids[0])
 		if err != nil {
 			s.initiativeFailure(w, r, "get initiative", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, detail, nil)
+		web.Success(w, http.StatusOK, detail, nil)
 	}
 }
 
@@ -249,10 +251,10 @@ func (s *Service) handleGetInitiative(pathName string) http.HandlerFunc {
 //	@Tags			initiative
 //	@Produce		json
 //	@Param			initiative	body		initiativeRequestBody	true	"the initiative"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Initiative}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.Initiative}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives [post]
@@ -270,13 +272,13 @@ func (s *Service) handleInitiativeCreate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		created, err := s.InitiativeDataSvc.CreateInitiative(r.Context(), scope, itemViewer(r), input)
+		created, err := s.InitiativeDataSvc.CreateInitiative(r.Context(), scope, access.ItemViewer(r), input)
 		if err != nil {
 			s.initiativeFailure(w, r, "create initiative", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, created, nil)
+		web.Success(w, http.StatusOK, created, nil)
 	}
 }
 
@@ -289,11 +291,11 @@ func (s *Service) handleInitiativeCreate(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			initiativeId	path		string					true	"the initiative ID"
 //	@Param			initiative		body		initiativeRequestBody	true	"the initiative"
-//	@Success		200				{object}	standardJsonResponse{data=thunderdome.Initiative}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=thunderdome.Initiative}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId} [put]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId} [put]
@@ -306,7 +308,7 @@ func (s *Service) handleInitiativeUpdate(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId")
+		ids, ok := web.PathIDs(w, r, "initiativeId")
 		if !ok {
 			return
 		}
@@ -315,13 +317,13 @@ func (s *Service) handleInitiativeUpdate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		updated, err := s.InitiativeDataSvc.UpdateInitiative(r.Context(), scope, itemViewer(r), ids[0], input)
+		updated, err := s.InitiativeDataSvc.UpdateInitiative(r.Context(), scope, access.ItemViewer(r), ids[0], input)
 		if err != nil {
 			s.initiativeFailure(w, r, "update initiative", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updated, nil)
+		web.Success(w, http.StatusOK, updated, nil)
 	}
 }
 
@@ -332,10 +334,10 @@ func (s *Service) handleInitiativeUpdate(pathName string) http.HandlerFunc {
 //	@Tags			initiative
 //	@Produce		json
 //	@Param			initiativeId	path		string	true	"the initiative ID"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId} [delete]
@@ -348,7 +350,7 @@ func (s *Service) handleInitiativeDelete(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId")
+		ids, ok := web.PathIDs(w, r, "initiativeId")
 		if !ok {
 			return
 		}
@@ -358,7 +360,7 @@ func (s *Service) handleInitiativeDelete(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -371,10 +373,10 @@ func (s *Service) handleInitiativeDelete(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			initiativeId	path		string	true	"the initiative ID"
 //	@Param			q				query		string	false	"text found in its title or key"
-//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.InitiativeItem}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.InitiativeItem}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/candidates [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/candidates [get]
@@ -387,19 +389,19 @@ func (s *Service) handleGetInitiativeCandidates(pathName string) http.HandlerFun
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId")
+		ids, ok := web.PathIDs(w, r, "initiativeId")
 		if !ok {
 			return
 		}
 
-		candidates, err := s.InitiativeDataSvc.ListInitiativeCandidates(r.Context(), scope, itemViewer(r), ids[0],
+		candidates, err := s.InitiativeDataSvc.ListInitiativeCandidates(r.Context(), scope, access.ItemViewer(r), ids[0],
 			r.URL.Query().Get("q"))
 		if err != nil {
 			s.initiativeFailure(w, r, "list initiative candidates", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, candidates, nil)
+		web.Success(w, http.StatusOK, candidates, nil)
 	}
 }
 
@@ -412,12 +414,12 @@ func (s *Service) handleGetInitiativeCandidates(pathName string) http.HandlerFun
 //	@Produce		json
 //	@Param			initiativeId	path		string						true	"the initiative ID"
 //	@Param			item			body		initiativeItemRequestBody	true	"the work to group"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		409				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		409				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/items [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/items [post]
@@ -430,26 +432,26 @@ func (s *Service) handleInitiativeItemAdd(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId")
+		ids, ok := web.PathIDs(w, r, "initiativeId")
 		if !ok {
 			return
 		}
 		var body initiativeItemRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.InitiativeDataSvc.AddInitiativeItem(r.Context(), scope, itemViewer(r), ids[0], body.ID,
+		if err := s.InitiativeDataSvc.AddInitiativeItem(r.Context(), scope, access.ItemViewer(r), ids[0], body.ID,
 			body.TeamID); err != nil {
 			s.initiativeFailure(w, r, "add initiative item", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -463,11 +465,11 @@ func (s *Service) handleInitiativeItemAdd(pathName string) http.HandlerFunc {
 //	@Param			initiativeId	path		string							true	"the initiative ID"
 //	@Param			itemId			path		string							true	"the item ID"
 //	@Param			placement		body		initiativePlacementRequestBody	true	"the team"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/items/{itemId} [put]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/items/{itemId} [put]
@@ -480,26 +482,26 @@ func (s *Service) handleInitiativeItemPlace(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId", "itemId")
+		ids, ok := web.PathIDs(w, r, "initiativeId", "itemId")
 		if !ok {
 			return
 		}
 		var body initiativePlacementRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.InitiativeDataSvc.PlaceInitiativeItem(r.Context(), scope, itemViewer(r), ids[0], ids[1],
+		if err := s.InitiativeDataSvc.PlaceInitiativeItem(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1],
 			body.TeamID); err != nil {
 			s.initiativeFailure(w, r, "place initiative item", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -511,10 +513,10 @@ func (s *Service) handleInitiativeItemPlace(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			initiativeId	path		string	true	"the initiative ID"
 //	@Param			itemId			path		string	true	"the item ID"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/items/{itemId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/items/{itemId} [delete]
@@ -527,7 +529,7 @@ func (s *Service) handleInitiativeItemRemove(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId", "itemId")
+		ids, ok := web.PathIDs(w, r, "initiativeId", "itemId")
 		if !ok {
 			return
 		}
@@ -537,7 +539,7 @@ func (s *Service) handleInitiativeItemRemove(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -549,11 +551,11 @@ func (s *Service) handleInitiativeItemRemove(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			initiativeId	path		string	true	"the initiative ID"
 //	@Param			planTeamId		path		string	true	"the team ID of the column"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId} [put]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId} [put]
@@ -566,17 +568,17 @@ func (s *Service) handleInitiativeTeamPlace(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId", "planTeamId")
+		ids, ok := web.PathIDs(w, r, "initiativeId", "planTeamId")
 		if !ok {
 			return
 		}
 
-		if err := s.InitiativeDataSvc.PlaceInitiativeTeam(r.Context(), scope, itemViewer(r), ids[0], ids[1]); err != nil {
+		if err := s.InitiativeDataSvc.PlaceInitiativeTeam(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1]); err != nil {
 			s.initiativeFailure(w, r, "place initiative", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -589,10 +591,10 @@ func (s *Service) handleInitiativeTeamPlace(pathName string) http.HandlerFunc {
 //	@Produce		json
 //	@Param			initiativeId	path		string	true	"the initiative ID"
 //	@Param			planTeamId		path		string	true	"the team ID of the column"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId} [delete]
@@ -605,7 +607,7 @@ func (s *Service) handleInitiativeTeamRemove(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ids, ok := s.pathIDs(w, r, "initiativeId", "planTeamId")
+		ids, ok := web.PathIDs(w, r, "initiativeId", "planTeamId")
 		if !ok {
 			return
 		}
@@ -615,6 +617,6 @@ func (s *Service) handleInitiativeTeamRemove(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
