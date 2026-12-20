@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
 )
 
@@ -68,4 +69,27 @@ func LimitOffset(r *http.Request) (limit int, offset int) {
 	}
 
 	return limit, offset
+}
+
+// SearchFromRequest gets the search query parameter, which must be at least three characters
+func SearchFromRequest(r *http.Request) (string, error) {
+	search := r.URL.Query().Get("search")
+	if err := validate.Var(search, "required,min=3"); err != nil {
+		return "", err
+	}
+
+	return search, nil
+}
+
+// TeamFilter reads the optional teamId query: a team's ID, or none for what has no team
+func TeamFilter(w http.ResponseWriter, r *http.Request) (string, bool) {
+	teamID := r.URL.Query().Get("teamId")
+	if teamID != "" && teamID != thunderdome.SprintFilterNoTeam {
+		if err := validate.Var(teamID, "uuid"); err != nil {
+			Failure(w, http.StatusBadRequest, Errorf(EINVALID, "invalid teamId"))
+			return "", false
+		}
+	}
+
+	return teamID, true
 }

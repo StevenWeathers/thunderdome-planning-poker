@@ -1,0 +1,46 @@
+// Package adminapi holds the REST handlers of app administration: admins, alerts, maintenance and subscriptions.
+package adminapi
+
+import (
+	"github.com/go-playground/validator/v10"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+)
+
+var validate = validator.New()
+
+// Config is the settings the handlers follow, see the fields of the same names in internal/http
+type Config struct {
+	MagicLinkRequired         bool
+	OrganizationsEnabled      bool
+	CleanupBattlesDaysOld     int
+	CleanupRetrosDaysOld      int
+	CleanupStoryboardsDaysOld int
+	CleanupGuestsDaysOld      int
+}
+
+// Service serves the handlers
+type Service struct {
+	// Guard checks who may make each request
+	Guard  *access.Guard
+	Config *Config
+	Logger *otelzap.Logger
+
+	AdminDataSvc        AdminDataSvc
+	UserDataSvc         UserDataSvc
+	Email               EmailSvc
+	AuthDataSvc         AuthDataSvc
+	OrganizationDataSvc OrganizationDataSvc
+	TeamDataSvc         TeamDataSvc
+	ApiKeyDataSvc       ApiKeyDataSvc
+	AlertDataSvc        AlertDataSvc
+	PokerDataSvc        PokerDataSvc
+	RetroDataSvc        RetroDataSvc
+	StoryboardDataSvc   StoryboardDataSvc
+	SubscriptionDataSvc SubscriptionDataSvc
+	NotificationDataSvc NotificationDataSvc
+
+	// DisconnectUser ends a user's live connections
+	DisconnectUser func(userID string)
+}

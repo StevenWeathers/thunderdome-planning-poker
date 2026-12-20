@@ -1,0 +1,36 @@
+package http
+
+import "github.com/StevenWeathers/thunderdome-planning-poker/internal/http/adminapi"
+
+func (s *Service) adminConfig() *adminapi.Config {
+	return &adminapi.Config{
+		MagicLinkRequired:         s.Config.MagicLinkRequired,
+		OrganizationsEnabled:      s.Config.OrganizationsEnabled,
+		CleanupBattlesDaysOld:     s.Config.CleanupBattlesDaysOld,
+		CleanupRetrosDaysOld:      s.Config.CleanupRetrosDaysOld,
+		CleanupStoryboardsDaysOld: s.Config.CleanupStoryboardsDaysOld,
+		CleanupGuestsDaysOld:      s.Config.CleanupGuestsDaysOld,
+	}
+}
+
+func (s *Service) adminAPI() *adminapi.Service {
+	return &adminapi.Service{
+		Guard:               s.guard(),
+		Config:              s.adminConfig(),
+		Logger:              s.Logger,
+		AuthDataSvc:         s.AuthDataSvc,
+		NotificationDataSvc: s.NotificationDataSvc,
+		DisconnectUser:      s.disconnectUser,
+		AdminDataSvc:        s.AdminDataSvc,
+		UserDataSvc:         s.UserDataSvc,
+		Email:               s.Email,
+		OrganizationDataSvc: s.OrganizationDataSvc,
+		TeamDataSvc:         s.TeamDataSvc,
+		ApiKeyDataSvc:       s.ApiKeyDataSvc,
+		AlertDataSvc:        s.AlertDataSvc,
+		PokerDataSvc:        s.PokerDataSvc,
+		RetroDataSvc:        s.RetroDataSvc,
+		StoryboardDataSvc:   s.StoryboardDataSvc,
+		SubscriptionDataSvc: s.SubscriptionDataSvc,
+	}
+}
