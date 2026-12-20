@@ -7,6 +7,7 @@ import type { TimesheetSection } from './timesheet';
 const section = (name: string, memberId: string): TimesheetSection => ({
   memberId,
   name,
+  categories: [],
   tickets: [
     {
       itemId: 'i1',
@@ -53,5 +54,43 @@ describe('Timesheet', () => {
     render(Timesheet, { sections: [section('Sam', 'sam')], days, projectId: 'p1' });
 
     await expect.element(page.getByRole('link', { name: /APP-1/ })).toHaveAttribute('href', '/projects/p1/items/i1');
+  });
+});
+
+describe('Timesheet time on categories', () => {
+  const withCategories = (): TimesheetSection => ({
+    ...section('Sam', 'sam'),
+    categories: [
+      { categoryId: 'c1', name: 'Standup', color: 'blue', minutes: { '2026-12-01': 15, '2026-12-02': 15 }, total: 30 },
+    ],
+    dayTotals: { '2026-12-01': 105, '2026-12-02': 15, '2026-12-03': 30 },
+    total: 150,
+  });
+
+  it('lists them below the tickets, under a heading, with a column for each day', async () => {
+    render(Timesheet, { sections: [withCategories()], days, projectId: 'p1' });
+
+    await expect.element(page.getByText('Time not on a work item')).toBeVisible();
+    const category = page.getByTestId('timesheet-category');
+    await expect.element(category).toHaveTextContent('Standup');
+    await expect.element(category.getByText('Standup')).toHaveClass(/bg-blue-100/);
+    const cells = Array.from(category.element().querySelectorAll('td[data-day]')).map(cell => cell.textContent);
+    expect(cells).toEqual(['15m', '15m', '']);
+    await expect.element(page.getByTestId('timesheet-category-total')).toHaveTextContent('30m');
+  });
+
+  it('adds them to the totals of the member', async () => {
+    render(Timesheet, { sections: [withCategories()], days, projectId: 'p1' });
+
+    const totals = Array.from(page.getByRole('table').element().querySelectorAll('tfoot td')).map(
+      cell => cell.textContent,
+    );
+    expect(totals).toEqual(['1h 45m', '15m', '30m', '2h 30m']);
+  });
+
+  it('has no heading when there is none', async () => {
+    render(Timesheet, { sections: [section('Sam', 'sam')], days, projectId: 'p1' });
+
+    expect(page.getByText('Time not on a work item').query()).toBeNull();
   });
 });

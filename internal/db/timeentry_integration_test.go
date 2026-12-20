@@ -200,3 +200,105 @@ func TestProjectTimeEntries(t *testing.T) {
 		assert.Nil(t, entries[0].Author)
 	})
 }
+
+func TestTimesheetCategoryTime(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	sam := insertUser(t, d)
+	alex := insertUser(t, d)
+
+	created := &thunderdome.Project{ProjectKey: "SHEET", Name: "sheet", TeamID: &f.team}
+	require.NoError(t, projects.CreateProject(ctx, created))
+	lookups, err := items.GetProjectItemLookups(ctx, created.ID)
+	require.NoError(t, err)
+	item, err := items.CreateItem(ctx, created.ID, sam,
+		thunderdome.ItemInput{Title: "Login", TypeID: findLookup(lookups.Types, "task").ID})
+	require.NoError(t, err)
+
+	at := func(value string) time.Time {
+		parsed, err := time.Parse(time.RFC3339, value)
+		require.NoError(t, err)
+		return parsed
+	}
+	day := func(value string) time.Time {
+		parsed, err := time.Parse(time.DateOnly, value)
+		require.NoError(t, err)
+		return parsed
+	}
+	categories, err := items.ListTimeCategories(ctx, created.ID, false)
+	require.NoError(t, err)
+	standup, retro := categories[0], categories[4]
+	logTime := func(who string, category *thunderdome.TimeCategory, minutes int, started string) {
+		_, err := items.CreateTimeEntry(ctx, created.ID, who, thunderdome.TimeEntryInput{
+			CategoryID: category.ID, Minutes: minutes, StartedAt: at(started),
+		})
+		require.NoError(t, err)
+	}
+	_, err = items.CreateItemWorklog(ctx, created.ID, item.ID, sam,
+		thunderdome.ItemWorklogInput{TimeSpentMinutes: 60, StartedAt: at("2026-12-01T09:00:00Z")})
+	require.NoError(t, err)
+	logTime(sam, standup, 15, "2026-12-01T14:00:00Z")
+	logTime(sam, standup, 15, "2026-12-01T15:00:00Z")
+	logTime(alex, standup, 15, "2026-12-01T14:00:00Z")
+	logTime(alex, retro, 45, "2026-12-03T23:30:00Z")
+	// outside the week
+	logTime(sam, retro, 500, "2026-12-07T00:00:00Z")
+
+	t.Run("time on categories is added up by member, category and day beside the work items", func(t *testing.T) {
+		timesheet, err := items.ListTimesheet(ctx, created.ID, day("2026-11-30"), day("2026-12-06"), 0, "")
+		require.NoError(t, err)
+
+		got := map[string]int{}
+		for _, row := range timesheet.CategoryRows {
+			assert.NotEmpty(t, row.CategoryColor)
+			got[row.CategoryName+" "+row.Date+" "+row.UserID] += row.Minutes
+		}
+		assert.Equal(t, map[string]int{
+			"Standup 2026-12-01 " + sam:        30,
+			"Standup 2026-12-01 " + alex:       15,
+			"Retrospective 2026-12-03 " + alex: 45,
+		}, got)
+		assert.Len(t, timesheet.Rows, 1, "the work item is still there")
+	})
+
+	t.Run("members total all their time, on work items or not", func(t *testing.T) {
+		timesheet, err := items.ListTimesheet(ctx, created.ID, day("2026-11-30"), day("2026-12-06"), 0, "")
+		require.NoError(t, err)
+
+		totals := map[string]int{}
+		for _, member := range timesheet.Members {
+			totals[member.ID] = member.TotalMinutes
+		}
+		assert.Equal(t, map[string]int{sam: 90, alex: 60}, totals)
+	})
+
+	t.Run("one member is picked out, without losing the others as members", func(t *testing.T) {
+		timesheet, err := items.ListTimesheet(ctx, created.ID, day("2026-11-30"), day("2026-12-06"), 0, alex)
+		require.NoError(t, err)
+
+		assert.Len(t, timesheet.CategoryRows, 2)
+		assert.Empty(t, timesheet.Rows)
+		assert.Len(t, timesheet.Members, 2)
+	})
+
+	t.Run("days are the viewer's", func(t *testing.T) {
+		// 23:30 UTC on the 3rd is the 4th an hour ahead
+		timesheet, err := items.ListTimesheet(ctx, created.ID, day("2026-12-04"), day("2026-12-04"), 60, "")
+		require.NoError(t, err)
+
+		require.Len(t, timesheet.CategoryRows, 1)
+		assert.Equal(t, "2026-12-04", timesheet.CategoryRows[0].Date)
+	})
+
+	t.Run("time on categories alone makes a member", func(t *testing.T) {
+		timesheet, err := items.ListTimesheet(ctx, created.ID, day("2026-12-03"), day("2026-12-03"), 0, "")
+		require.NoError(t, err)
+
+		assert.Empty(t, timesheet.Rows)
+		require.Len(t, timesheet.Members, 1)
+		assert.Equal(t, alex, timesheet.Members[0].ID)
+	})
+}

@@ -14860,6 +14860,22 @@ type RootTranslation = {
 	 */
 	timesheetCaption: RequiredParams<'name'>
 	/**
+	 * T​y​p​e
+	 */
+	timesheetType: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	timesheetTypeItem: string
+	/**
+	 * T​i​m​e​ ​c​a​t​e​g​o​r​y
+	 */
+	timesheetTypeCategory: string
+	/**
+	 * T​i​m​e​ ​n​o​t​ ​o​n​ ​a​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	timesheetNonItem: string
+	/**
 	 * T​i​m​e
 	 */
 	projectTime: string
@@ -42329,6 +42345,22 @@ export type TranslationFunctions = {
 	 * Time logged by {name}
 	 */
 	timesheetCaption: (arg: { name: string }) => LocalizedString
+	/**
+	 * Type
+	 */
+	timesheetType: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	timesheetTypeItem: () => LocalizedString
+	/**
+	 * Time category
+	 */
+	timesheetTypeCategory: () => LocalizedString
+	/**
+	 * Time not on a work item
+	 */
+	timesheetNonItem: () => LocalizedString
 	/**
 	 * Time
 	 */

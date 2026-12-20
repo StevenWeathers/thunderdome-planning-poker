@@ -107,6 +107,9 @@
   function download() {
     const csv = timesheetCsv(sections, {
       member: $LL.timesheetMember(),
+      type: $LL.timesheetType(),
+      typeItem: $LL.timesheetTypeItem(),
+      typeCategory: $LL.timesheetTypeCategory(),
       ticket: $LL.timesheetTicket(),
       title: $LL.workItemTitle(),
       date: $LL.timesheetDate(),

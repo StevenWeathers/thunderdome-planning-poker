@@ -14556,6 +14556,12 @@ definitions:
     type: object
   thunderdome.Timesheet:
     properties:
+      categoryRows:
+        description: CategoryRows is the time that is not on a work item, such as
+          a standup
+        items:
+          $ref: '#/definitions/thunderdome.TimesheetCategoryRow'
+        type: array
       from:
         description: From and To are the first and last day, YYYY-MM-DD
         type: string
@@ -14572,6 +14578,23 @@ definitions:
       to:
         type: string
     type: object
+  thunderdome.TimesheetCategoryRow:
+    properties:
+      categoryColor:
+        type: string
+      categoryId:
+        type: string
+      categoryName:
+        type: string
+      date:
+        description: Date is YYYY-MM-DD in the viewer's time zone, the day the time
+          started
+        type: string
+      minutes:
+        type: integer
+      userId:
+        type: string
+    type: object
   thunderdome.TimesheetMember:
     properties:
       id:
@@ -14580,8 +14603,8 @@ definitions:
       name:
         type: string
       totalMinutes:
-        description: TotalMinutes is all the work they logged in the period, whoever
-          else the timesheet is limited to
+        description: TotalMinutes is all the time they logged in the period, on work
+          items or not, whoever else the timesheet is limited to
         type: integer
     type: object
   thunderdome.TimesheetRow:
@@ -79887,8 +79910,8 @@ paths:
   /projects/{projectId}/timesheet:
     get:
       description: |-
-        get the time logged on work items in a period of up to 366 days, by member, work item and day, with
-        everyone who logged any. Work counts on the day it started. The rows can be limited to one member.
+        get the time logged in a period of up to 366 days, by member, work item or time category and day, with
+        everyone who logged any. Time counts on the day it started. The rows can be limited to one member.
       parameters:
       - description: the project ID
         in: path

@@ -48,12 +48,23 @@ export type TimesheetTicket = {
   total: number;
 };
 
-/** one member's work, the tickets they worked on and what each day came to */
+/** one member's time on a time category, which is time that is not on a work item */
+export type TimesheetCategory = {
+  categoryId: string;
+  name: string;
+  color: string;
+  /** minutes by day */
+  minutes: Record<string, number>;
+  total: number;
+};
+
+/** one member's work, the tickets they worked on, the time that was not on a ticket and what each day came to */
 export type TimesheetSection = {
   /** empty for work whose author's account is gone */
   memberId: string;
   name: string;
   tickets: TimesheetTicket[];
+  categories: TimesheetCategory[];
   dayTotals: Record<string, number>;
   total: number;
 };
@@ -62,16 +73,29 @@ export type TimesheetSection = {
 export function buildSections(timesheet: Timesheet): TimesheetSection[] {
   const sections = new Map<string, TimesheetSection>();
   for (const member of timesheet.members) {
-    sections.set(member.id, { memberId: member.id, name: member.name, tickets: [], dayTotals: {}, total: 0 });
+    sections.set(member.id, {
+      memberId: member.id,
+      name: member.name,
+      tickets: [],
+      categories: [],
+      dayTotals: {},
+      total: 0,
+    });
   }
+
+  const sectionOf = (userId: string) => {
+    let section = sections.get(userId);
+    if (!section) {
+      section = { memberId: userId, name: '', tickets: [], categories: [], dayTotals: {}, total: 0 };
+      sections.set(userId, section);
+    }
+
+    return section;
+  };
 
   const tickets = new Map<string, TimesheetTicket>();
   for (const row of timesheet.rows) {
-    let section = sections.get(row.userId);
-    if (!section) {
-      section = { memberId: row.userId, name: '', tickets: [], dayTotals: {}, total: 0 };
-      sections.set(row.userId, section);
-    }
+    const section = sectionOf(row.userId);
 
     const key = `${row.userId}/${row.itemId}`;
     let ticket = tickets.get(key);
@@ -86,9 +110,32 @@ export function buildSections(timesheet: Timesheet): TimesheetSection[] {
     section.total += row.minutes;
   }
 
+  const categories = new Map<string, TimesheetCategory>();
+  for (const row of timesheet.categoryRows ?? []) {
+    const section = sectionOf(row.userId);
+
+    const key = `${row.userId}/${row.categoryId}`;
+    let category = categories.get(key);
+    if (!category) {
+      category = {
+        categoryId: row.categoryId,
+        name: row.categoryName,
+        color: row.categoryColor,
+        minutes: {},
+        total: 0,
+      };
+      categories.set(key, category);
+      section.categories.push(category);
+    }
+    category.minutes[row.date] = (category.minutes[row.date] ?? 0) + row.minutes;
+    category.total += row.minutes;
+    section.dayTotals[row.date] = (section.dayTotals[row.date] ?? 0) + row.minutes;
+    section.total += row.minutes;
+  }
+
   // those who logged nothing in the rows shown have nothing to lay out, as when one member is looked at
   return [...sections.values()]
-    .filter(section => section.tickets.length)
+    .filter(section => section.tickets.length || section.categories.length)
     .map(section => ({ ...section, tickets: section.tickets.sort((a, b) => compareKeys(a.itemKey, b.itemKey)) }));
 }
 
@@ -102,17 +149,47 @@ export const csvCell = (value: string) => {
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
-/** one line for each member, ticket and day, with the time in hours, which is what spreadsheets and payroll add up */
+/**
+ * one line for each member, ticket or time category and day, with the time in hours, which is what spreadsheets and
+ * payroll add up. Time on a category has no ticket, and its name is the title.
+ */
 export function timesheetCsv(
   sections: TimesheetSection[],
-  labels: { member: string; ticket: string; title: string; date: string; hours: string },
+  labels: {
+    member: string;
+    type: string;
+    typeItem: string;
+    typeCategory: string;
+    ticket: string;
+    title: string;
+    date: string;
+    hours: string;
+  },
 ): string {
-  const lines = [[labels.member, labels.ticket, labels.title, labels.date, labels.hours].map(csvCell).join(',')];
+  const lines = [
+    [labels.member, labels.type, labels.ticket, labels.title, labels.date, labels.hours].map(csvCell).join(','),
+  ];
   for (const section of sections) {
     for (const ticket of section.tickets) {
       for (const date of Object.keys(ticket.minutes).sort()) {
         lines.push(
-          [section.name, ticket.itemKey, ticket.itemTitle, date, (ticket.minutes[date] / 60).toFixed(2)]
+          [
+            section.name,
+            labels.typeItem,
+            ticket.itemKey,
+            ticket.itemTitle,
+            date,
+            (ticket.minutes[date] / 60).toFixed(2),
+          ]
+            .map(csvCell)
+            .join(','),
+        );
+      }
+    }
+    for (const category of section.categories) {
+      for (const date of Object.keys(category.minutes).sort()) {
+        lines.push(
+          [section.name, labels.typeCategory, '', category.name, date, (category.minutes[date] / 60).toFixed(2)]
             .map(csvCell)
             .join(','),
         );

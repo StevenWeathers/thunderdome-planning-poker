@@ -100,8 +100,12 @@ test.describe("Project timesheet", { tag: ["@project"] }, () => {
       /^timesheet-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/,
     );
     const csv = fs.readFileSync((await file.path()) as string, "utf8");
-    expect(csv).toContain("Member,Ticket,Title,Date,Hours");
-    expect(csv).toMatch(new RegExp(`${sam.name},TSH-\\d+,Login page,\\d{4}-\\d{2}-\\d{2},1\\.50`));
-    expect(csv).toMatch(new RegExp(`${alex.name},TSH-\\d+,Search,\\d{4}-\\d{2}-\\d{2},0\\.75`));
+    expect(csv).toContain("Member,Type,Ticket,Title,Date,Hours");
+    expect(csv).toMatch(
+      new RegExp(`${sam.name},Work item,TSH-\\d+,Login page,\\d{4}-\\d{2}-\\d{2},1\\.50`),
+    );
+    expect(csv).toMatch(
+      new RegExp(`${alex.name},Work item,TSH-\\d+,Search,\\d{4}-\\d{2}-\\d{2},0\\.75`),
+    );
   });
 });

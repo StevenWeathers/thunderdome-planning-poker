@@ -1,6 +1,7 @@
 <script lang="ts">
   import { itemPath } from '../workitem/itemModal';
   import { formatDuration } from '../workitem/worklogTime';
+  import { labelColorClasses } from '../workitem/labelColors';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import type { TimesheetSection } from './timesheet';
 
@@ -68,6 +69,30 @@
               <td class="{cellClass} font-semibold" data-testid="timesheet-ticket-total">{formatDuration(ticket.total)}</td>
             </tr>
           {/each}
+          {#if section.categories.length}
+            <tr class="bg-gray-50 dark:bg-gray-900/40">
+              <th scope="colgroup" colspan={days.length + 2} class="px-3 py-2 text-start font-semibold">
+                {$LL.timesheetNonItem()}
+              </th>
+            </tr>
+            {#each section.categories as category (category.categoryId)}
+              <tr data-testid="timesheet-category">
+                <th scope="row" class="max-w-xs px-3 py-2 text-start font-normal">
+                  <span
+                    class="rounded-full px-2 py-0.5 text-sm font-medium {labelColorClasses[category.color] ??
+                      labelColorClasses.gray}"
+                    dir="auto">{category.name}</span
+                  >
+                </th>
+                {#each days as day (day)}
+                  <td class={cellClass} data-day={day}>{time(category.minutes[day])}</td>
+                {/each}
+                <td class="{cellClass} font-semibold" data-testid="timesheet-category-total">
+                  {formatDuration(category.total)}
+                </td>
+              </tr>
+            {/each}
+          {/if}
         </tbody>
         <tfoot>
           <tr class="border-t-2 border-gray-300 font-semibold dark:border-gray-600">

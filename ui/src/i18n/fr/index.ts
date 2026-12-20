@@ -3782,6 +3782,10 @@ const fr: Translation = {
   timesheetRangeInvalid:
     "Choisissez un premier jour qui ne suit pas le dernier, avec au plus {max:number} jours d'écart.",
   timesheetCaption: 'Temps enregistré par {name:string}',
+  timesheetType: 'Type',
+  timesheetTypeItem: 'Élément de travail',
+  timesheetTypeCategory: 'Catégorie de temps',
+  timesheetNonItem: 'Temps hors élément de travail',
   projectTime: 'Temps',
   projectTimeLog: 'Saisir du temps',
   projectTimeEdit: 'Modifier le temps',
