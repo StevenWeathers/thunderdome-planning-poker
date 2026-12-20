@@ -1939,6 +1939,14 @@ it before saving. Nothing moves unless ticked, and finished work is never moved 
 history and follow the project's [workflow](#workflow-rules) and required fields; if an item can't be moved, you're told why
 and the check-in is still saved. Ticks are only offered to people who can change the item.
 
+##### Table view
+
+Switch from **Cards** to **Table** to fit a larger team on screen; the choice is remembered in your browser. Each
+person has one row with their status, blockers, things to discuss and number of comments. People with something to
+discuss come first, then those who missed their goals, and everyone with nothing to raise is collapsed into one line.
+Expand a row for the whole check-in, with the same actions as its card. The [keyboard shortcuts](#keyboard-shortcuts-for-team-checkins)
+work on rows too.
+
 ##### Who is out
 
 Team members who aren't working on the day shown are listed as **Out** and aren't counted as missing from the
