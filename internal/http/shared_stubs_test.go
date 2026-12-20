@@ -3,40 +3,76 @@ package http
 import (
 	"context"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-type inviteCodeStub struct {
-	resolveErr error
-	kind       string
-	issued     []string
-	verified   []string
+type importSvcStub struct {
+	IntegrationSvc
+	err       error
+	started   []string
+	cancelled string
+	mapping   thunderdome.ImportMapping
+	run       []string
+	canCreate bool
+	fileItems []thunderdome.ImportItem
+	source    thunderdome.ProjectImport
 }
 
-func (c *inviteCodeStub) InviteCodeIssue(_ context.Context, kind string, inviteID string) (string, error) {
-	c.issued = append(c.issued, kind+":"+inviteID)
-
-	return inviteCodeTestCode, nil
+func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, projectID string, connectionID string,
+	containerKey string,
+) (thunderdome.ProjectImport, error) {
+	s.started = append(s.started, actor.UserID, projectID, connectionID, containerKey)
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateScanning}, s.err
 }
 
-func (c *inviteCodeStub) InviteCodeResolve(_ context.Context, kind string, code string) (string, error) {
-	c.kind = kind
-	if c.resolveErr != nil || code != inviteCodeTestCode {
-		if c.resolveErr == nil {
-			return "", thunderdome.ErrInviteNotFound
-		}
+// the router hands these to the service when it is made
+func (s *importSvcStub) SetStoriesNotifier(func(string)) {}
 
-		return "", c.resolveErr
-	}
+func (s *importSvcStub) WakeJobs() {}
 
-	return inviteCodeTestID, nil
+func (s *importSvcStub) GetImport(context.Context, string, string) (thunderdome.ProjectImport, error) {
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateReady,
+		Summary: &thunderdome.ImportSummary{Total: 3}}, s.err
 }
 
-func (c *inviteCodeStub) InviteCodeVerifyEmail(_ context.Context, userID string, _ string) error {
-	c.verified = append(c.verified, userID)
-
-	return nil
+func (s *importSvcStub) CancelImport(_ context.Context, _ string, importID string) error {
+	s.cancelled = importID
+	return s.err
 }
 
-const inviteCodeTestID = "7f4a0d4e-0a4b-4d52-8f0e-2c7f1f1c9a11"
-const inviteCodeTestCode = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+func (s *importSvcStub) ImportMappingOptions(_ context.Context, _ string, _ string, canCreate bool,
+) (thunderdome.ImportMappingOptions, error) {
+	s.canCreate = canCreate
+	return thunderdome.ImportMappingOptions{
+		Suggested: thunderdome.ImportMapping{Types: map[string]string{"Task": "t1"}},
+		Users:     []*thunderdome.ItemAssignee{{ID: ownerUserID, Name: "Ada"}},
+	}, s.err
+}
+
+func (s *importSvcStub) SaveImportMapping(_ context.Context, _ string, _ string, canCreate bool,
+	mapping thunderdome.ImportMapping,
+) (thunderdome.ImportPreview, error) {
+	s.mapping, s.canCreate = mapping, canCreate
+	return thunderdome.ImportPreview{Create: 4}, s.err
+}
+
+func (s *importSvcStub) StartImportRun(_ context.Context, projectID string, importID string, canCreate bool) error {
+	s.canCreate = canCreate
+	s.run = append(s.run, projectID, importID)
+	return s.err
+}
+
+func (s *importSvcStub) CurrentImport(context.Context, string) (thunderdome.ProjectImport, error) {
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateRunning}, s.err
+}
+
+func (s *importSvcStub) StartFileImport(_ context.Context, actor integration.Actor, projectID string,
+	source thunderdome.ProjectImport, items []thunderdome.ImportItem,
+) (thunderdome.ProjectImport, error) {
+	s.started = append(s.started, actor.UserID, projectID, source.Provider)
+	s.source = source
+	s.fileItems = items
+
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateReady}, s.err
+}

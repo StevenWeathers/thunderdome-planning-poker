@@ -221,28 +221,6 @@ func (s *storyboardAccessViewerStub) CanUserAccessStoryboard(context.Context, st
 	return true, nil
 }
 
-func TestViewerCannotLinkSessionToProject(t *testing.T) {
-	// a facilitator demoted to viewer must not gain a role that lets them take part again
-	s := &Service{
-		TeamDataSvc: &viewerTeamStub{
-			scope: &thunderdome.SessionScope{TeamID: viewerTestEntityID, OwnsSession: true},
-			roles: viewerRoles("VIEWER", ""),
-		},
-		Logger: otelzap.New(zap.NewNop()),
-	}
-	req, rec := viewerRequest(http.MethodPost, "projectId")
-	req.SetPathValue("gameId", viewerTestEntityID)
-
-	s.linkProjectSession(rec, req, "gameId", thunderdome.SessionTypePoker,
-		func(string, string) error { return nil },
-		func(string, string) error {
-			t.Fatal("the session must not be linked")
-			return nil
-		})
-
-	assert.Equal(t, http.StatusForbidden, rec.Code)
-}
-
 func (s *viewerProjectStub) IsProjectArchived(context.Context, string) (bool, error) {
 	return false, nil
 }

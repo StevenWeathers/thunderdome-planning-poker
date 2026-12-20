@@ -7,26 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
-
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+	"github.com/stretchr/testify/assert"
 )
-
-type scoringStub struct {
-	WorkItemDataSvc
-	filter thunderdome.ItemFilter
-}
-
-func (s *scoringStub) GetProjectScoring(context.Context, string) (*thunderdome.ScoringModel, error) {
-	return &thunderdome.ScoringModel{Model: thunderdome.ScoringICE, Inputs: []*thunderdome.ScoringInput{}}, nil
-}
-
-func (s *scoringStub) ListItems(_ context.Context, _ string, filter thunderdome.ItemFilter, _ int, _ int,
-) ([]*thunderdome.Item, int, error) {
-	s.filter = filter
-
-	return []*thunderdome.Item{}, 0, nil
-}
 
 func TestProjectScoringRoutes(t *testing.T) {
 	base := "/api/projects/" + scopeProjectID
@@ -70,4 +53,20 @@ func TestProjectScoringRoutes(t *testing.T) {
 			}
 		})
 	}
+}
+
+type scoringStub struct {
+	WorkItemDataSvc
+	filter thunderdome.ItemFilter
+}
+
+func (s *scoringStub) GetProjectScoring(context.Context, string) (*thunderdome.ScoringModel, error) {
+	return &thunderdome.ScoringModel{Model: thunderdome.ScoringICE, Inputs: []*thunderdome.ScoringInput{}}, nil
+}
+
+func (s *scoringStub) ListItems(_ context.Context, _ string, filter thunderdome.ItemFilter, _ int, _ int,
+) ([]*thunderdome.Item, int, error) {
+	s.filter = filter
+
+	return []*thunderdome.Item{}, 0, nil
 }

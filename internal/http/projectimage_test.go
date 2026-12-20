@@ -7,7 +7,6 @@ import (
 	"hash/crc32"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -192,24 +191,4 @@ func TestProjectImageUploadsTurnedOff(t *testing.T) {
 	assert.Equal(t, http.StatusRequestEntityTooLarge,
 		do(http.MethodPost, base, make([]byte, 2*maxJSONRequestBodyBytes)))
 	assert.Equal(t, http.StatusOK, do(http.MethodGet, base+"/"+scopeItemID, nil))
-}
-
-func TestIsImageUpload(t *testing.T) {
-	tests := []struct {
-		method, path string
-		want         bool
-	}{
-		{http.MethodPost, "/p/api/projects/1/images", true},
-		{http.MethodPut, "/p/api/projects/1/images", false},
-		{http.MethodPost, "/p/api/projects/1/items", false},
-		{http.MethodPost, "/p/api/projects/1/items/2/images", false},
-		{http.MethodPost, "/p/api/projects//images", false},
-		{http.MethodPost, "/api/projects/1/images", false},
-	}
-
-	for _, tt := range tests {
-		req := httptest.NewRequest(tt.method, "/", strings.NewReader(""))
-		req.URL.Path = tt.path
-		assert.Equal(t, tt.want, isImageUpload(req, "/p"), tt.method+" "+tt.path)
-	}
 }

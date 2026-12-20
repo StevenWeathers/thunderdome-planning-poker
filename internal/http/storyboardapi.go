@@ -2,9 +2,6 @@ package http
 
 import "github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 
-// storyboardCreateRequestBody is declared beside the storyboard handlers, projects create storyboards with it too
-type storyboardCreateRequestBody = storyboardapi.StoryboardCreateRequestBody
-
 // storyboardAPI serves storyboards, their templates and color legends
 func (s *Service) storyboardAPI() *storyboardapi.Service {
 	return &storyboardapi.Service{
