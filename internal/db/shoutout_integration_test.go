@@ -82,7 +82,7 @@ func (f shoutoutFixture) feed(t *testing.T, viewer string, audience *thunderdome
 	if audience != nil {
 		kind, id = audience.Type, audience.ID
 	}
-	entries, count, err := f.s.ShoutoutFeed(context.Background(), viewer, kind, id, "", 50, 0)
+	entries, count, err := f.s.ShoutoutFeed(context.Background(), viewer, kind, id, "", false, 50, 0)
 	require.NoError(t, err)
 	assert.Equal(t, len(entries), count)
 
@@ -179,6 +179,27 @@ func TestShoutoutCreate(t *testing.T) {
 	assert.Equal(t, []string{"Bob", "Lead"}, names(entries[0].Recipients))
 }
 
+func TestShoutoutsAboutMe(t *testing.T) {
+	f := newShoutoutFixture(t)
+	ctx := context.Background()
+	f.praise(t, f.ann, f.team, "for bob", f.bob)
+	f.praise(t, f.bob, f.team, "from bob", f.ann)
+	hidden := f.praise(t, f.lead, f.team, "hidden", f.bob)
+	require.NoError(t, f.s.ShoutoutSetHidden(ctx, f.bob, hidden, true))
+	kudo := func(target string, comment string) {
+		_, err := f.d.DB.Exec(`INSERT INTO thunderdome.team_kudos (team_id, user_id, target_user_id, comment)
+			VALUES ($1, $2, $3, $4)`, f.team.ID, f.ann, target, comment)
+		require.NoError(t, err)
+	}
+	kudo(f.bob, "kudo for bob")
+	kudo(f.lead, "kudo for lead")
+
+	entries, count, err := f.s.ShoutoutFeed(ctx, f.bob, "", "", "", true, 50, 0)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"kudo for bob", "for bob"}, messages(entries))
+	assert.Equal(t, 2, count)
+}
+
 func TestShoutoutVisibility(t *testing.T) {
 	f := newShoutoutFixture(t)
 	ctx := context.Background()
@@ -196,11 +217,11 @@ func TestShoutoutVisibility(t *testing.T) {
 	assert.Equal(t, []string{"org"}, messages(f.feed(t, f.orgAdmin, nil)), "but only their own audiences show unasked")
 
 	for name, viewer := range map[string]string{"stranger": f.stranger, "organization member": f.orgOnly} {
-		_, _, err := f.s.ShoutoutFeed(ctx, viewer, f.team.Type, f.team.ID, "", 50, 0)
+		_, _, err := f.s.ShoutoutFeed(ctx, viewer, f.team.Type, f.team.ID, "", false, 50, 0)
 		assert.ErrorIs(t, err, thunderdome.ErrShoutoutAudienceNotFound, name)
 	}
 
-	page, count, err := f.s.ShoutoutFeed(ctx, f.ann, "", "", "", 2, 1)
+	page, count, err := f.s.ShoutoutFeed(ctx, f.ann, "", "", "", false, 2, 1)
 	require.NoError(t, err)
 	assert.Equal(t, 4, count)
 	assert.Equal(t, []string{"org", "dept"}, messages(page))
@@ -346,7 +367,7 @@ func TestShoutoutTurnedOff(t *testing.T) {
 			t.Cleanup(func() { require.NoError(t, features.SetScopeFeatures(ctx, tt.kind, tt.off.ID, []string{})) })
 
 			assert.Equal(t, tt.want, messages(f.feed(t, f.ann, nil)))
-			_, _, err := f.s.ShoutoutFeed(ctx, f.ann, f.team.Type, f.team.ID, "", 50, 0)
+			_, _, err := f.s.ShoutoutFeed(ctx, f.ann, f.team.Type, f.team.ID, "", false, 50, 0)
 			assert.ErrorIs(t, err, thunderdome.ErrShoutoutAudienceNotFound)
 			_, err = f.s.ShoutoutCreate(ctx, f.ann, f.team.Type, f.team.ID, []string{f.bob}, "no", nil)
 			assert.ErrorIs(t, err, thunderdome.ErrShoutoutAudienceNotFound)

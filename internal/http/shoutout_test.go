@@ -36,8 +36,8 @@ func (s *shoutoutStub) ShoutoutPeople(_ context.Context, userID string, audience
 	return []*thunderdome.ShoutoutUser{}, s.record("people", userID, audienceType, audienceID)
 }
 
-func (s *shoutoutStub) ShoutoutFeed(_ context.Context, userID string, audienceType string, audienceID string, valueID string, limit int, offset int) ([]*thunderdome.Shoutout, int, error) {
-	return []*thunderdome.Shoutout{{ID: childID, CreatedDate: time.Time{}}}, 7, s.record("feed", userID, audienceType, audienceID, valueID, limit, offset)
+func (s *shoutoutStub) ShoutoutFeed(_ context.Context, userID string, audienceType string, audienceID string, valueID string, aboutMe bool, limit int, offset int) ([]*thunderdome.Shoutout, int, error) {
+	return []*thunderdome.Shoutout{{ID: childID, CreatedDate: time.Time{}}}, 7, s.record("feed", userID, audienceType, audienceID, valueID, aboutMe, limit, offset)
 }
 
 func (s *shoutoutStub) ShoutoutCreate(_ context.Context, userID string, audienceType string, audienceID string, recipientIDs []string, message string, valueIDs []string) (string, error) {
@@ -100,12 +100,14 @@ func TestShoutoutRoutes(t *testing.T) {
 		{name: "people of nowhere", method: "GET", path: "/api/shoutouts/audiences/team/" + logoTeamID + "/people",
 			err: thunderdome.ErrShoutoutAudienceNotFound, status: 404, calls: []any{"people", ownerUserID, "team", logoTeamID}},
 		{name: "the whole feed", method: "GET", path: "/api/shoutouts", status: 200,
-			calls: []any{"feed", ownerUserID, "", "", "", 20, 0}},
+			calls: []any{"feed", ownerUserID, "", "", "", false, 20, 0}},
 		{name: "a page of one audience's", method: "GET",
 			path: "/api/shoutouts?audienceType=team&audienceId=" + logoTeamID + "&limit=5&offset=10", status: 200,
-			calls: []any{"feed", ownerUserID, "team", logoTeamID, "", 5, 10}},
+			calls: []any{"feed", ownerUserID, "team", logoTeamID, "", false, 5, 10}},
 		{name: "no more than a hundred at once", method: "GET", path: "/api/shoutouts?limit=5000", status: 200,
-			calls: []any{"feed", ownerUserID, "", "", "", 100, 0}},
+			calls: []any{"feed", ownerUserID, "", "", "", false, 100, 0}},
+		{name: "what is about the user", method: "GET", path: "/api/shoutouts?aboutMe=true", status: 200,
+			calls: []any{"feed", ownerUserID, "", "", "", true, 20, 0}},
 		{name: "gives praise", method: "POST", path: "/api/shoutouts", body: valid, status: 200,
 			calls: []any{"create", ownerUserID, "team", logoTeamID, []string{otherUserID}, "Nice", []string(nil)}},
 		{name: "only spaces", method: "POST", path: "/api/shoutouts", status: 400,

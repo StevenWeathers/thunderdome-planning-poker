@@ -246,6 +246,8 @@ func feedEntries() string {
 				OR s.team_id = ANY($4::text[]::uuid[]))
 			AND EXISTS (SELECT 1 FROM thunderdome.shoutout_recipient r WHERE r.shoutout_id = s.id
 				AND (r.hidden_date IS NULL OR r.user_id = $1 OR s.author_id = $1 OR $6::boolean))
+			AND (NOT $8::boolean OR EXISTS (SELECT 1 FROM thunderdome.shoutout_recipient me
+				WHERE me.shoutout_id = s.id AND me.user_id = $1 AND me.hidden_date IS NULL))
 			AND ($7::text = '' OR (EXISTS (SELECT 1 FROM thunderdome.shoutout_value sv
 					WHERE sv.shoutout_id = s.id AND sv.value_id = NULLIF($7::text, '')::uuid)
 				AND ` + valuesShown("s") + `))
@@ -253,14 +255,14 @@ func feedEntries() string {
 		SELECT k.id, '` + thunderdome.ShoutoutKindKudo + `', '` + thunderdome.ShoutoutTeam + `', k.team_id,
 			k.user_id, COALESCE(k.comment, ''), k.created_date
 		FROM thunderdome.team_kudos k
-		WHERE k.team_id = ANY($5::text[]::uuid[]) AND $7::text = ''
+		WHERE k.team_id = ANY($5::text[]::uuid[]) AND $7::text = '' AND (NOT $8::boolean OR k.target_user_id = $1)
 	)`
 }
 
 // ShoutoutFeed lists the newest entries first, with how many there are. Without an audience it is everything of the
 // user's own audiences. Naming one also lets those who run it look in, though never at its team's kudos.
 func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType string, audienceID string,
-	valueID string, limit int, offset int,
+	valueID string, aboutMe bool, limit int, offset int,
 ) ([]*thunderdome.Shoutout, int, error) {
 	names := make(map[string]string)
 	seen := make(map[string]access)
@@ -294,7 +296,7 @@ func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType 
 	}
 
 	args := []any{userID, ids[thunderdome.ShoutoutOrganization], ids[thunderdome.ShoutoutDepartment],
-		ids[thunderdome.ShoutoutTeam], kudoTeams, moderating, valueID}
+		ids[thunderdome.ShoutoutTeam], kudoTeams, moderating, valueID, aboutMe}
 	var count int
 	if err := s.DB.QueryRowContext(ctx, feedEntries()+` SELECT count(*) FROM entry`, args...).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("shoutout feed count query error: %w", err)
@@ -342,7 +344,7 @@ func (s *Service) entries(ctx context.Context, names map[string]string, args []a
 		FROM entry e
 		LEFT JOIN thunderdome.users u ON u.id = e.author_id
 		ORDER BY e.created_date DESC, e.id
-		LIMIT $8 OFFSET $9`, args...)
+		LIMIT $9 OFFSET $10`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("shoutout feed query error: %w", err)
 	}

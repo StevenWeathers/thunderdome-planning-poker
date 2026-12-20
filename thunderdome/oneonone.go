@@ -83,6 +83,11 @@ type OneOnOne struct {
 	CanWrite bool `json:"canWrite"`
 	// NextDate is the date of the open meeting, YYYY-MM-DD, empty when there is none
 	NextDate string `json:"nextDate"`
+	// LastDate is the date of the latest meeting held, YYYY-MM-DD, empty when none has been
+	LastDate string `json:"lastDate"`
+	// OpenTopics and OpenActions are what is yet to be talked over or done
+	OpenTopics  int `json:"openTopics"`
+	OpenActions int `json:"openActions"`
 }
 
 // OneOnOneItem is an agenda topic or action of a meeting

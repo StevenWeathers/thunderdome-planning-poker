@@ -65,12 +65,24 @@ func TestOneOnOneAccess(t *testing.T) {
 	require.Len(t, items, 3)
 	assert.ErrorIs(t, s.DeleteItem(ctx, dan, id, meeting, items[0].ID), thunderdome.ErrOneOnOneNotFound)
 	require.NoError(t, s.SetItemDone(ctx, ann, id, meeting, items[2].ID, true))
+	listedFor := func(user string) *thunderdome.OneOnOne {
+		listed, err := s.List(ctx, user)
+		require.NoError(t, err)
+		require.Len(t, listed, 1)
+
+		return listed[0]
+	}
+	summary := listedFor(ann)
+	assert.Equal(t, []any{"", 1, 1}, []any{summary.LastDate, summary.OpenTopics, summary.OpenActions})
 	require.NoError(t, s.CloseMeeting(ctx, dan, id, meeting))
 	detail, err = s.Get(ctx, dan, id)
 	require.NoError(t, err)
 	require.Len(t, detail.Meetings, 2)
 	require.Len(t, detail.Meetings[0].Items, 1)
 	assert.Equal(t, "Book course", detail.Meetings[0].Items[0].Content)
+	// the topic stayed behind with the meeting held
+	summary = listedFor(dan)
+	assert.Equal(t, []any{"2027-01-04", 0, 1}, []any{summary.LastDate, summary.OpenTopics, summary.OpenActions})
 	assert.ErrorIs(t, s.AddItem(ctx, ann, id, meeting, oneOnOneItem(t, "topic", "late")),
 		thunderdome.ErrOneOnOneNotFound, "a held meeting takes no more")
 

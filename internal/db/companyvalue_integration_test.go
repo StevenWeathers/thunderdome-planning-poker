@@ -21,7 +21,7 @@ func (f shoutoutFixture) value(t *testing.T, name string) string {
 // names of the values each entry of the feed carries, filtered to one value when given
 func (f shoutoutFixture) carried(t *testing.T, viewer string, valueID string) [][]string {
 	t.Helper()
-	entries, count, err := f.s.ShoutoutFeed(context.Background(), viewer, "", "", valueID, 20, 0)
+	entries, count, err := f.s.ShoutoutFeed(context.Background(), viewer, "", "", valueID, false, 20, 0)
 	require.NoError(t, err)
 	assert.Equal(t, len(entries), count)
 	found := make([][]string, 0, len(entries))

@@ -10,7 +10,8 @@ const organization = { id: 'o1', name: 'Acme', canWrite: true };
 function setup(answers: { goal?: unknown; growth?: unknown; competency?: unknown } = {}) {
   const xfetch = vi.fn((url: string) => {
     const kind = /\/api\/(\w+)-organizations/.exec(url)?.[1] as keyof typeof answers;
-    const data = answers[kind] ?? [organization];
+    // the overviews are left unanswered, being tested apart
+    const data = kind ? (answers[kind] ?? [organization]) : new Error('not asked about here');
 
     return data instanceof Error
       ? Promise.reject([data])
@@ -58,7 +59,7 @@ describe('MyGrowth page', () => {
     const { xfetch } = setup({ goal: [], growth: [], competency: [] });
 
     await expect.element(card('Shoutouts')).toBeVisible();
-    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledTimes(3));
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/competency-organizations'));
     await expect.poll(() => page.getByRole('region', { name: 'Development' }).query()).toBeNull();
   });
 

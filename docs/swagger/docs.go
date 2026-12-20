@@ -108579,6 +108579,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "boolean",
+                        "description": "only those praising the signed in user, leaving out any they hid",
+                        "name": "aboutMe",
+                        "in": "query"
+                    },
+                    {
                         "type": "integer",
                         "description": "Max number of results to return, up to 100",
                         "name": "limit",
@@ -152979,9 +152985,20 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "lastDate": {
+                    "description": "LastDate is the date of the latest meeting held, YYYY-MM-DD, empty when none has been",
+                    "type": "string"
+                },
                 "nextDate": {
                     "description": "NextDate is the date of the open meeting, YYYY-MM-DD, empty when there is none",
                     "type": "string"
+                },
+                "openActions": {
+                    "type": "integer"
+                },
+                "openTopics": {
+                    "description": "OpenTopics and OpenActions are what is yet to be talked over or done",
+                    "type": "integer"
                 },
                 "organizationId": {
                     "type": "string"
@@ -153018,6 +153035,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "lastDate": {
+                    "description": "LastDate is the date of the latest meeting held, YYYY-MM-DD, empty when none has been",
+                    "type": "string"
+                },
                 "meetings": {
                     "type": "array",
                     "items": {
@@ -153027,6 +153048,13 @@ const docTemplate = `{
                 "nextDate": {
                     "description": "NextDate is the date of the open meeting, YYYY-MM-DD, empty when there is none",
                     "type": "string"
+                },
+                "openActions": {
+                    "type": "integer"
+                },
+                "openTopics": {
+                    "description": "OpenTopics and OpenActions are what is yet to be talked over or done",
+                    "type": "integer"
                 },
                 "organizationId": {
                     "type": "string"

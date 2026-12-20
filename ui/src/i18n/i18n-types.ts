@@ -26480,6 +26480,71 @@ type RootTranslation = {
 	 */
 	myGrowthDevelopment: string
 	/**
+	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​a​n​ ​o​v​e​r​v​i​e​w
+	 */
+	myGrowthLoadError: string
+	/**
+	 * N​e​w
+	 */
+	myGrowthNew: string
+	/**
+	 * N​o​t​h​i​n​g​ ​r​e​c​e​i​v​e​d​ ​y​e​t
+	 */
+	myGrowthFeedbackNone: string
+	/**
+	 * R​e​q​u​e​s​t​s​ ​w​a​i​t​i​n​g​ ​o​n​ ​y​o​u​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	myGrowthRequestsWaiting: RequiredParams<'count'>
+	/**
+	 * N​o​ ​s​h​o​u​t​o​u​t​s​ ​a​b​o​u​t​ ​y​o​u​ ​y​e​t
+	 */
+	myGrowthShoutoutsNone: string
+	/**
+	 * N​o​ ​m​e​e​t​i​n​g​s​ ​y​e​t
+	 */
+	myGrowthNoMeetings: string
+	/**
+	 * N​e​x​t​:​ ​{​n​a​m​e​}​ ​·​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	myGrowthNextMeeting: RequiredParams<'date' | 'name'>
+	/**
+	 * L​a​s​t​:​ ​{​n​a​m​e​}​ ​·​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	myGrowthLastMeeting: RequiredParams<'date' | 'name'>
+	/**
+	 * O​p​e​n​ ​t​a​l​k​i​n​g​ ​p​o​i​n​t​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	myGrowthOpenTopics: RequiredParams<'count'>
+	/**
+	 * O​p​e​n​ ​a​c​t​i​o​n​ ​i​t​e​m​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	myGrowthOpenActions: RequiredParams<'count'>
+	/**
+	 * 1​:​1​ ​r​e​q​u​e​s​t​s​ ​w​a​i​t​i​n​g​ ​o​n​ ​y​o​u​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	myGrowthOneOnOneRequests: RequiredParams<'count'>
+	/**
+	 * A​c​t​i​v​e​ ​g​o​a​l​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	myGrowthActiveGoals: RequiredParams<'count'>
+	/**
+	 * N​o​ ​a​c​t​i​v​e​ ​g​o​a​l​s
+	 */
+	myGrowthNoGoals: string
+	/**
+	 * N​o​t​h​i​n​g​ ​p​l​a​n​n​e​d​ ​y​e​t
+	 */
+	myGrowthNoFocus: string
+	/**
 	 * 1​:​1​s
 	 */
 	oneOnOnes: string
@@ -52955,6 +53020,62 @@ export type TranslationFunctions = {
 	 * Development
 	 */
 	myGrowthDevelopment: () => LocalizedString
+	/**
+	 * Couldn’t load an overview
+	 */
+	myGrowthLoadError: () => LocalizedString
+	/**
+	 * New
+	 */
+	myGrowthNew: () => LocalizedString
+	/**
+	 * Nothing received yet
+	 */
+	myGrowthFeedbackNone: () => LocalizedString
+	/**
+	 * Requests waiting on you: {count}
+	 */
+	myGrowthRequestsWaiting: (arg: { count: number }) => LocalizedString
+	/**
+	 * No shoutouts about you yet
+	 */
+	myGrowthShoutoutsNone: () => LocalizedString
+	/**
+	 * No meetings yet
+	 */
+	myGrowthNoMeetings: () => LocalizedString
+	/**
+	 * Next: {name} · {date}
+	 */
+	myGrowthNextMeeting: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * Last: {name} · {date}
+	 */
+	myGrowthLastMeeting: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * Open talking points: {count}
+	 */
+	myGrowthOpenTopics: (arg: { count: number }) => LocalizedString
+	/**
+	 * Open action items: {count}
+	 */
+	myGrowthOpenActions: (arg: { count: number }) => LocalizedString
+	/**
+	 * 1:1 requests waiting on you: {count}
+	 */
+	myGrowthOneOnOneRequests: (arg: { count: number }) => LocalizedString
+	/**
+	 * Active goals: {count}
+	 */
+	myGrowthActiveGoals: (arg: { count: number }) => LocalizedString
+	/**
+	 * No active goals
+	 */
+	myGrowthNoGoals: () => LocalizedString
+	/**
+	 * Nothing planned yet
+	 */
+	myGrowthNoFocus: () => LocalizedString
 	/**
 	 * 1:1s
 	 */

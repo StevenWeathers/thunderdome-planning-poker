@@ -20,6 +20,10 @@ export type OneOnOne = {
   canWrite: boolean;
   /** YYYY-MM-DD, empty when no meeting is planned */
   nextDate: string;
+  /** YYYY-MM-DD, empty until a meeting has been held */
+  lastDate: string;
+  openTopics: number;
+  openActions: number;
 };
 
 export type OneOnOneTalkingPoint = { type: 'goal' | 'growth' | 'shoutout' | 'feedback'; id: string; title: string };
