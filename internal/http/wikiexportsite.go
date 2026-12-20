@@ -89,7 +89,7 @@ func (s *Service) exportWikiSite(w http.ResponseWriter, r *http.Request, wikiID 
 		name = site.Entries[0].Page.Title
 	}
 	// rendering every page reads what its blocks show, which is more work than the other exports
-	if s.wikiSiteExportLimiter != nil && !s.wikiSiteExportLimiter.allow(userID, time.Now()) {
+	if s.wikiSiteExportLimiter != nil && !s.wikiSiteExportLimiter.Allow(userID, time.Now()) {
 		s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
 		return
 	}

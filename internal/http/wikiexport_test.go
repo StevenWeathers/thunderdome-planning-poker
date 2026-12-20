@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -297,7 +298,7 @@ func TestWikiExportSite(t *testing.T) {
 		stub := exportStub()
 		s := wikiService(stub.wikiStub)
 		s.WikiDataSvc = stub
-		s.wikiSiteExportLimiter = newIPLimiter(1, time.Hour)
+		s.wikiSiteExportLimiter = ratelimit.New(1, time.Hour)
 		assert.Equal(t, http.StatusOK, serveExportWith(s, "ADMIN", "format=html").Code)
 		rec := serveExportWith(s, "ADMIN", "format=html")
 		assert.Equal(t, http.StatusTooManyRequests, rec.Code)

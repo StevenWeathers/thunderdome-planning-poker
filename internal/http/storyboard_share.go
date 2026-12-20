@@ -12,6 +12,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -301,7 +302,7 @@ func (s *Service) handleGetSharedStoryboard() http.HandlerFunc {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Robots-Tag", "noindex")
 
-		if l := s.storyboardShareLimiter; l != nil && !l.allow(clientAddr(r, s.Config.TrustedProxies), time.Now()) {
+		if l := s.storyboardShareLimiter; l != nil && !l.Allow(ratelimit.ClientAddr(r, s.Config.TrustedProxies), time.Now()) {
 			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "STORYBOARD_SHARE_RATE_LIMITED"))
 			return
 		}

@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"bytes"
@@ -14,6 +14,8 @@ import (
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -52,7 +54,7 @@ func newPasskeyUser(userID string, name string, passkeys []*thunderdome.Passkey)
 type passkeyBeginResponse struct {
 	ChallengeID string          `json:"challengeId"`
 	Options     json.RawMessage `json:"options" swaggertype:"object"`
-}
+} //	@name	http.passkeyBeginResponse
 
 // handlePasskeyLoginBegin starts a login with a passkey
 //
@@ -61,16 +63,16 @@ type passkeyBeginResponse struct {
 //	@Description	*Endpoint only available when passkeys are enabled
 //	@Tags			auth
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Router			/auth/passkey/login/begin [post]
 func (s *Service) handlePasskeyLoginBegin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
 		if s.passkeyLoginLimiter != nil &&
-			!s.passkeyLoginLimiter.allow(clientAddr(r, s.Config.TrustedProxies), time.Now()) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+			!s.passkeyLoginLimiter.Allow(ratelimit.ClientAddr(r, s.Config.TrustedProxies), time.Now()) {
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
 			return
 		}
 
@@ -89,11 +91,11 @@ func (s *Service) handlePasskeyLoginBegin() http.HandlerFunc {
 		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyLoginBegin error", zap.Error(err))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, passkeyBeginResponse{ChallengeID: token, Options: optionsJSON}, nil)
+		web.Success(w, http.StatusOK, passkeyBeginResponse{ChallengeID: token, Options: optionsJSON}, nil)
 	}
 }
 
@@ -139,14 +141,14 @@ func (s *Service) respondPasskeyRegistration(w http.ResponseWriter, r *http.Requ
 		if optionsJSON, err = json.Marshal(options); err == nil {
 			var token string
 			if token, err = s.AuthDataSvc.CreatePasskeyChallenge(ctx, userID, sessionData); err == nil {
-				s.Success(w, r, http.StatusOK, passkeyBeginResponse{ChallengeID: token, Options: optionsJSON}, nil)
+				web.Success(w, http.StatusOK, passkeyBeginResponse{ChallengeID: token, Options: optionsJSON}, nil)
 				return
 			}
 		}
 	}
 
 	s.Logger.Ctx(ctx).Error("respondPasskeyRegistration error", zap.Error(err), zap.String("session_user_id", userID))
-	s.Failure(w, r, http.StatusInternalServerError, err)
+	web.Failure(w, http.StatusInternalServerError, err)
 }
 
 // takePasskeyRegistration returns the state of the user's registration, used up by being read
@@ -168,7 +170,7 @@ type passkeyLoginFinishRequestBody struct {
 	// ChallengeID is the signed token from the login's start, which holds its state
 	ChallengeID string          `json:"challengeId" validate:"required,max=4096"`
 	Credential  json.RawMessage `json:"credential" validate:"required" swaggertype:"object"`
-}
+} //	@name	http.passkeyLoginFinishRequestBody
 
 // handlePasskeyLoginFinish logs the user in with the passkey's signed challenge
 //
@@ -178,10 +180,10 @@ type passkeyLoginFinishRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			credentials	body	passkeyLoginFinishRequestBody	true	"passkey assertion object"
-//	@Success		200			object	standardJsonResponse{data=loginResponse}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		401			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=loginResponse}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		401			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/auth/passkey/login/finish [post]
 func (s *Service) handlePasskeyLoginFinish() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -189,11 +191,11 @@ func (s *Service) handlePasskeyLoginFinish() http.HandlerFunc {
 
 		var body passkeyLoginFinishRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -205,15 +207,15 @@ func (s *Service) handlePasskeyLoginFinish() http.HandlerFunc {
 			}
 		}
 		if errors.Is(err, thunderdome.ErrPasskeyInvalid) {
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
 			return
 		} else if errors.Is(err, thunderdome.ErrEmailNotVerified) || errors.Is(err, thunderdome.ErrSSORequired) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, errorCodeOf(err)))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, errorCodeOf(err)))
 			return
 		} else if err != nil {
 			// whatever is wrong with the response, the person only learns that the passkey wasn't accepted
 			s.Logger.Ctx(ctx).Warn("handlePasskeyLoginFinish error", zap.Error(err))
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
 		}
 	}
 }
@@ -278,11 +280,11 @@ func (s *Service) finishPasskeyLogin(w http.ResponseWriter, r *http.Request, ses
 	if cookieErr := s.Cookie.CreateSessionCookie(w, sessionID); cookieErr != nil {
 		s.Logger.Ctx(ctx).Error("handlePasskeyLoginFinish error", zap.Error(cookieErr),
 			zap.String("session_user_id", authedUser.ID))
-		s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+		web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 		return nil
 	}
 
-	s.Success(w, r, http.StatusOK, res, nil)
+	web.Success(w, http.StatusOK, res, nil)
 
 	return nil
 }
@@ -293,23 +295,23 @@ func (s *Service) finishPasskeyLogin(w http.ResponseWriter, r *http.Request, ses
 //	@Description	Gets the passkeys the user can log in with
 //	@Tags			auth
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{data=[]thunderdome.Passkey}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=[]thunderdome.Passkey}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Router			/auth/passkeys [get]
 func (s *Service) handlePasskeyList() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		passkeys, err := s.AuthDataSvc.GetUserPasskeys(ctx, sessionUserID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyList error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, passkeys, nil)
+		web.Success(w, http.StatusOK, passkeys, nil)
 	}
 }
 
@@ -317,7 +319,7 @@ type passkeyRegisterBeginRequestBody struct {
 	Password string `json:"password" validate:"max=256"`
 	// Passcode is the authenticator code, needed when the user has 2FA
 	Passcode string `json:"passcode" validate:"max=16"`
-}
+} //	@name	http.passkeyRegisterBeginRequestBody
 
 // handlePasskeyRegisterBegin starts registering a passkey for the user
 //
@@ -326,38 +328,38 @@ type passkeyRegisterBeginRequestBody struct {
 //	@Param			request	body	passkeyRegisterBeginRequestBody	true	"password and passcode"
 //	@Tags			auth
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Failure		400	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
-//	@Failure		403	object	standardJsonResponse{}
-//	@Failure		429	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Failure		400	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
+//	@Failure		403	object	http.standardJsonResponse{}
+//	@Failure		429	object	http.standardJsonResponse{}
 //	@Router			/auth/passkeys/register/begin [post]
 func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		// users who only sign in with Google or another provider have no account passkeys could belong to
 		hasAccount, err := s.AuthDataSvc.HasPasskeyAccount(ctx, sessionUserID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if !hasAccount {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "PASSKEYS_NOT_AVAILABLE"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PASSKEYS_NOT_AVAILABLE"))
 			return
 		}
 
 		// a session alone isn't enough to add a way to log in, the user proves who they are again
 		var body passkeyRegisterBeginRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if !s.confirmUser(w, r, sessionUserID, body.Password, body.Passcode) {
@@ -367,25 +369,25 @@ func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		passkeys, err := s.AuthDataSvc.GetUserPasskeys(ctx, sessionUserID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if len(passkeys) >= thunderdome.MaxUserPasskeys {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrPasskeyLimit.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrPasskeyLimit.Error()))
 			return
 		}
 		pu, err := newPasskeyUser(sessionUserID, user.Email, passkeys)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		pu.name = user.Email
@@ -407,7 +409,7 @@ func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -419,7 +421,7 @@ type passkeyRegisterFinishRequestBody struct {
 	ChallengeID string          `json:"challengeId" validate:"required,max=128"`
 	Name        string          `json:"name" validate:"required,max=64"`
 	Credential  json.RawMessage `json:"credential" validate:"required" swaggertype:"object"`
-}
+} //	@name	http.passkeyRegisterFinishRequestBody
 
 // handlePasskeyRegisterFinish saves the passkey the authenticator created
 //
@@ -428,63 +430,63 @@ type passkeyRegisterFinishRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			passkey	body	passkeyRegisterFinishRequestBody	true	"passkey registration object"
-//	@Success		201		object	standardJsonResponse{data=thunderdome.Passkey}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		201		object	http.standardJsonResponse{data=thunderdome.Passkey}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/auth/passkeys/register/finish [post]
 func (s *Service) handlePasskeyRegisterFinish() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		var body passkeyRegisterFinishRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		body.Name = strings.TrimSpace(body.Name)
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		session, err := s.takePasskeyRegistration(r, body.ChallengeID, sessionUserID)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
 			return
 		}
 		parsed, err := protocol.ParseCredentialCreationResponseBody(bytes.NewReader(body.Credential))
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
 			return
 		}
 
 		pu, err := newPasskeyUser(sessionUserID, "", nil)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		credential, err := s.WebAuthn.CreateCredential(pu, *session, parsed)
 		if err != nil {
 			s.Logger.Ctx(ctx).Warn("handlePasskeyRegisterFinish error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
 			return
 		}
 		stored, err := json.Marshal(credential)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		passkey, err := s.AuthDataSvc.AddUserPasskey(ctx, sessionUserID, body.Name, credential.ID, stored)
 		if errors.Is(err, thunderdome.ErrPasskeyLimit) || errors.Is(err, thunderdome.ErrPasskeyExists) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		} else if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterFinish error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -497,7 +499,7 @@ func (s *Service) handlePasskeyRegisterFinish() http.HandlerFunc {
 				zap.String("session_user_id", sessionUserID))
 		}
 
-		s.Success(w, r, http.StatusCreated, passkey, nil)
+		web.Success(w, http.StatusCreated, passkey, nil)
 	}
 }
 
@@ -507,18 +509,18 @@ func (s *Service) handlePasskeyRegisterFinish() http.HandlerFunc {
 //	@Description	Removes a passkey so it can no longer be used to log in
 //	@Tags			auth
 //	@Param			passkeyId	path	string	true	"the passkey ID"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		404			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/auth/passkeys/{passkeyId} [delete]
 func (s *Service) handlePasskeyDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		passkeyID := r.PathValue("passkeyId")
 		if err := validate.Var(passkeyID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -528,18 +530,18 @@ func (s *Service) handlePasskeyDelete() http.HandlerFunc {
 			err = s.endOtherSessions(w, r, sessionUserID)
 		}
 		if errors.Is(err, thunderdome.ErrPasskeyNotFound) {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 			return
 		} else if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyDelete error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID), zap.String("passkey_id", passkeyID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		// sockets aren't tied to a session, so all of the user's close; the ones of this session reconnect
-		s.disconnectUser(sessionUserID)
-		s.Success(w, r, http.StatusOK, nil, nil)
+		s.DisconnectUser(sessionUserID)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -579,9 +581,9 @@ func (s *Service) endOtherSessions(w http.ResponseWriter, r *http.Request, userI
 //	@Tags			admin
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.Passkey}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Passkey}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/users/{userId}/passkeys [get]
 func (s *Service) handleAdminPasskeyList() http.HandlerFunc {
@@ -589,18 +591,18 @@ func (s *Service) handleAdminPasskeyList() http.HandlerFunc {
 		ctx := r.Context()
 		userID := r.PathValue("userId")
 		if err := validate.Var(userID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		passkeys, err := s.AuthDataSvc.GetUserPasskeys(ctx, userID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleAdminPasskeyList error", zap.Error(err), zap.String("entity_user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, passkeys, nil)
+		web.Success(w, http.StatusOK, passkeys, nil)
 	}
 }
 
@@ -611,30 +613,30 @@ func (s *Service) handleAdminPasskeyList() http.HandlerFunc {
 //	@Tags			admin
 //	@Param			userId		path	string	true	"the user ID"
 //	@Param			passkeyId	path	string	true	"the passkey ID"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		404			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/users/{userId}/passkeys/{passkeyId} [delete]
 func (s *Service) handleAdminPasskeyDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		userID := r.PathValue("userId")
 		passkeyID := r.PathValue("passkeyId")
 		if err := validate.Var(userID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(passkeyID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		err := s.AuthDataSvc.DeleteUserPasskey(ctx, userID, passkeyID)
 		if errors.Is(err, thunderdome.ErrPasskeyNotFound) {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 			return
 		} else if err == nil {
 			err = s.AuthDataSvc.DeleteUserSessionsExcept(ctx, userID, "")
@@ -642,11 +644,11 @@ func (s *Service) handleAdminPasskeyDelete() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleAdminPasskeyDelete error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.disconnectUser(userID)
-		s.Success(w, r, http.StatusOK, nil, nil)
+		s.DisconnectUser(userID)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

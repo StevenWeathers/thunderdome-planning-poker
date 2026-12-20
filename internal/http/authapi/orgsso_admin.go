@@ -1,8 +1,9 @@
-package http
+package authapi
 
 import (
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
@@ -25,12 +26,12 @@ type orgSSOAdminStatus struct {
 	SubscriptionRequired bool `json:"subscriptionRequired"`
 	// AllowedPrivateNetworks is how many private address ranges identity providers may be reached at
 	AllowedPrivateNetworks int `json:"allowedPrivateNetworks"`
-}
+} //	@name	http.orgSSOAdminStatus
 
 type orgSSOAdminResponse struct {
 	Status        orgSSOAdminStatus             `json:"status"`
 	Organizations []*thunderdome.OrgSSOOverview `json:"organizations"`
-}
+} //	@name	http.orgSSOAdminResponse
 
 // handleAdminGetOrgSSO gets whether organization SSO works on this server and the organizations that set it up
 //
@@ -42,15 +43,15 @@ type orgSSOAdminResponse struct {
 //	@Produce		json
 //	@Param			limit	query	int	false	"Max number of results to return, up to 100"
 //	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=orgSSOAdminResponse}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=orgSSOAdminResponse}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/organization-sso [get]
 func (s *Service) handleAdminGetOrgSSO() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 		if limit > maxOrgSSOAdminPage {
 			limit = maxOrgSSOAdminPage
 		}
@@ -75,7 +76,7 @@ func (s *Service) handleAdminGetOrgSSO() http.HandlerFunc {
 			overview, total, err := s.OrgSSODataSvc.ListOverview(ctx, limit, offset)
 			if err != nil {
 				s.Logger.Ctx(ctx).Error("handleAdminGetOrgSSO error", zap.Error(err))
-				s.Failure(w, r, http.StatusInternalServerError, err)
+				web.Failure(w, http.StatusInternalServerError, err)
 				return
 			}
 			for _, o := range overview {
@@ -84,7 +85,7 @@ func (s *Service) handleAdminGetOrgSSO() http.HandlerFunc {
 			res.Organizations, count = overview, total
 		}
 
-		s.Success(w, r, http.StatusOK, res, &pagination{Count: count, Limit: limit, Offset: offset})
+		web.Success(w, http.StatusOK, res, &web.Pagination{Count: count, Limit: limit, Offset: offset})
 	}
 }
 
@@ -98,12 +99,12 @@ func (s *Service) handleAdminGetOrgSSO() http.HandlerFunc {
 //	@Tags			admin
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.OrgSSOConfig}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.OrgSSOConfig}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/organizations/{orgId}/sso/unenforce [post]
 func (s *Service) handleAdminOrgSSOUnenforce() http.HandlerFunc {
@@ -120,12 +121,12 @@ func (s *Service) handleAdminOrgSSOUnenforce() http.HandlerFunc {
 //	@Tags			admin
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.OrgSSOConfig}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.OrgSSOConfig}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/organizations/{orgId}/sso/disable [post]
 func (s *Service) handleAdminOrgSSODisable() http.HandlerFunc {
@@ -144,14 +145,14 @@ func (s *Service) adminOrgSSOStop(disable bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		adminID := ctx.Value(contextKeyUserID).(string)
+		adminID := ctx.Value(web.ContextKeyUserID).(string)
 
 		if err := validate.Var(orgID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if !s.Config.OrgSSOEnabled || s.OrgSSODataSvc == nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOUnavailable.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOUnavailable.Error()))
 			return
 		}
 
@@ -162,7 +163,7 @@ func (s *Service) adminOrgSSOStop(disable bool) http.HandlerFunc {
 			return
 		}
 		if (disable && !cfg.Enabled) || (!disable && !cfg.Enforced) {
-			s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, orgSSOAlreadyStopped))
+			web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, orgSSOAlreadyStopped))
 			return
 		}
 
@@ -188,6 +189,6 @@ func (s *Service) adminOrgSSOStop(disable bool) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, cfg, nil)
+		web.Success(w, http.StatusOK, cfg, nil)
 	}
 }

@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
@@ -20,7 +21,7 @@ type orgSSOConfigRequestBody struct {
 	ClientID  string `json:"clientId" validate:"required,max=512"`
 	// ClientSecret is required to create a configuration, empty keeps the stored one. It is never returned.
 	ClientSecret string `json:"clientSecret" validate:"max=2048"`
-}
+} //	@name	http.orgSSOConfigRequestBody
 
 type orgSSOStatusRequestBody struct {
 	Enabled  bool `json:"enabled"`
@@ -31,11 +32,11 @@ type orgSSOStatusRequestBody struct {
 	// RevokeAPIKeys, when turning SSO off, also deletes the API keys made in sessions that came through it, which are
 	// otherwise kept
 	RevokeAPIKeys bool `json:"revokeApiKeys"`
-}
+} //	@name	http.orgSSOStatusRequestBody
 
 type orgSSODomainRequestBody struct {
 	Domain string `json:"domain" validate:"required,max=253"`
-}
+} //	@name	http.orgSSODomainRequestBody
 
 type orgSSOResponse struct {
 	// Config is null until the organization sets up SSO
@@ -49,31 +50,31 @@ type orgSSOResponse struct {
 	// UnlinkedAccounts is how many accounts with an email in the organization's verified domains haven't linked to its
 	// SSO yet. Requiring SSO leaves them to link with their password through a link pass when they next sign in.
 	UnlinkedAccounts int `json:"unlinkedAccounts"`
-}
+} //	@name	http.orgSSOResponse
 
 type orgSSOStartResponse struct {
 	// AuthorizeURL is where the browser goes to sign in at the identity provider
 	AuthorizeURL string `json:"authorizeUrl"`
-}
+} //	@name	http.orgSSOStartResponse
 
 // orgSSOFailure responds with what an organization SSO error means for the client, and logs any other error
 func (s *Service) orgSSOFailure(w http.ResponseWriter, r *http.Request, err error, logMessage string, fields ...zap.Field) {
 	switch {
 	case errors.Is(err, thunderdome.ErrOrgSSONotFound), errors.Is(err, thunderdome.ErrOrgSSODomainNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, errorCode(err)))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, errorCode(err)))
 	case errors.Is(err, thunderdome.ErrOrgSSODomainClaimed), errors.Is(err, thunderdome.ErrOrgSSODomainExists),
 		errors.Is(err, thunderdome.ErrOrgSSODisableFirst):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, errorCode(err)))
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, errorCode(err)))
 	case errors.Is(err, thunderdome.ErrOrgSSOIssuerInvalid), errors.Is(err, thunderdome.ErrOrgSSOSecretRequired), errors.Is(err, thunderdome.ErrOrgSSONotTested),
 		errors.Is(err, thunderdome.ErrOrgSSONotEnabled), errors.Is(err, thunderdome.ErrOrgSSOBreakGlassInvalid),
 		errors.Is(err, thunderdome.ErrOrgSSODomainInvalid), errors.Is(err, thunderdome.ErrOrgSSODomainPublic),
 		errors.Is(err, thunderdome.ErrOrgSSODomainLimit), errors.Is(err, thunderdome.ErrOrgSSODomainNotVerified):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, errorCode(err)))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, errorCode(err)))
 	case errors.Is(err, thunderdome.ErrOrgSSOUnavailable):
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrOrgSSOUnavailable.Error()))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrOrgSSOUnavailable.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(logMessage, append(fields, zap.Error(err))...)
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
 }
 
@@ -96,9 +97,9 @@ func errorCode(err error) string {
 
 // orgSSOAdminAllowed counts a request that makes the server call an identity provider or DNS, by user
 func (s *Service) orgSSOAdminAllowed(w http.ResponseWriter, r *http.Request) bool {
-	userID := r.Context().Value(contextKeyUserID).(string)
-	if s.orgSSOAdminLimiter != nil && !s.orgSSOAdminLimiter.allow(userID, time.Now()) {
-		s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+	userID := r.Context().Value(web.ContextKeyUserID).(string)
+	if s.orgSSOAdminLimiter != nil && !s.orgSSOAdminLimiter.Allow(userID, time.Now()) {
+		web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
 		return false
 	}
 
@@ -121,7 +122,7 @@ func (s *Service) orgSSOEnded(orgID string, userIDs []string) {
 		s.OrgSSOProviders.Forget(orgID)
 	}
 	for _, userID := range userIDs {
-		s.disconnectUser(userID)
+		s.DisconnectUser(userID)
 	}
 }
 
@@ -160,9 +161,9 @@ func (s *Service) startOrgSSOFlow(w http.ResponseWriter, r *http.Request, cfg *t
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
-//	@Success		200		object	standardJsonResponse{data=orgSSOResponse}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=orgSSOResponse}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso [get]
 func (s *Service) handleGetOrgSSO() http.HandlerFunc {
@@ -192,7 +193,7 @@ func (s *Service) handleGetOrgSSO() http.HandlerFunc {
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, res, nil)
+		web.Success(w, http.StatusOK, res, nil)
 	}
 }
 
@@ -209,30 +210,30 @@ func (s *Service) handleGetOrgSSO() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path	string					true	"the organization ID"
 //	@Param			config	body	orgSSOConfigRequestBody	true	"the identity provider"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.OrgSSOConfig}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		429		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.OrgSSOConfig}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		429		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso [put]
 func (s *Service) handleSaveOrgSSO() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 
 		var body orgSSOConfigRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		body.IssuerURL = strings.TrimSpace(body.IssuerURL)
 		body.ClientID = strings.TrimSpace(body.ClientID)
 		body.ClientSecret = strings.TrimSpace(body.ClientSecret)
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		issuer, err := orgsso.NormalizeIssuerURL(body.IssuerURL)
@@ -254,7 +255,7 @@ func (s *Service) handleSaveOrgSSO() http.HandlerFunc {
 			if err := s.OrgSSOProviders.Discover(ctx, issuer); err != nil {
 				s.Logger.Ctx(ctx).Warn("handleSaveOrgSSO discovery error", zap.Error(err),
 					zap.String("organization_id", orgID), zap.String("session_user_id", userID))
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOIssuerInvalid.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOIssuerInvalid.Error()))
 				return
 			}
 		}
@@ -267,7 +268,7 @@ func (s *Service) handleSaveOrgSSO() http.HandlerFunc {
 		}
 		s.orgSSOEnded(orgID, nil)
 
-		s.Success(w, r, http.StatusOK, cfg, nil)
+		web.Success(w, http.StatusOK, cfg, nil)
 	}
 }
 
@@ -279,17 +280,17 @@ func (s *Service) handleSaveOrgSSO() http.HandlerFunc {
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso [delete]
 func (s *Service) handleDeleteOrgSSO() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 
 		revoked, err := s.OrgSSODataSvc.DeleteConfig(ctx, orgID, userID)
 		if err != nil {
@@ -299,7 +300,7 @@ func (s *Service) handleDeleteOrgSSO() http.HandlerFunc {
 		}
 		s.orgSSOEnded(orgID, revoked)
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -315,27 +316,27 @@ func (s *Service) handleDeleteOrgSSO() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path	string					true	"the organization ID"
 //	@Param			status	body	orgSSOStatusRequestBody	true	"the status"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.OrgSSOConfig}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.OrgSSOConfig}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso/status [patch]
 func (s *Service) handleOrgSSOStatus() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 
 		var body orgSSOStatusRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		body.BreakGlassUserID = strings.TrimSpace(body.BreakGlassUserID)
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -354,7 +355,7 @@ func (s *Service) handleOrgSSOStatus() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, cfg, nil)
+		web.Success(w, http.StatusOK, cfg, nil)
 	}
 }
 
@@ -366,19 +367,19 @@ func (s *Service) handleOrgSSOStatus() http.HandlerFunc {
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
-//	@Success		200		object	standardJsonResponse{data=orgSSOStartResponse}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		429		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=orgSSOStartResponse}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		429		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso/test [post]
 func (s *Service) handleOrgSSOTest() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 
 		if !s.orgSSOAdminAllowed(w, r) {
 			return
@@ -395,11 +396,11 @@ func (s *Service) handleOrgSSOTest() http.HandlerFunc {
 				zap.String("session_user_id", userID))
 			_ = s.OrgSSODataSvc.Audit(ctx, orgID, userID, thunderdome.OrgSSOEventTestFailed,
 				map[string]string{"reason": "discovery"})
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOIssuerInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOIssuerInvalid.Error()))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, orgSSOStartResponse{AuthorizeURL: authorizeURL}, nil)
+		web.Success(w, http.StatusOK, orgSSOStartResponse{AuthorizeURL: authorizeURL}, nil)
 	}
 }
 
@@ -412,28 +413,28 @@ func (s *Service) handleOrgSSOTest() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path	string					true	"the organization ID"
 //	@Param			domain	body	orgSSODomainRequestBody	true	"the domain"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.OrgSSODomain}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.OrgSSODomain}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso/domains [post]
 func (s *Service) handleOrgSSODomainAdd() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 
 		var body orgSSODomainRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		body.Domain = strings.TrimSpace(body.Domain)
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		domain, err := thunderdome.NormalizeOrgSSODomain(body.Domain)
@@ -454,7 +455,7 @@ func (s *Service) handleOrgSSODomainAdd() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, created, nil)
+		web.Success(w, http.StatusOK, created, nil)
 	}
 }
 
@@ -467,23 +468,23 @@ func (s *Service) handleOrgSSODomainAdd() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId		path	string	true	"the organization ID"
 //	@Param			domainId	path	string	true	"the domain ID"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.OrgSSODomain}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		404			object	standardJsonResponse{}
-//	@Failure		409			object	standardJsonResponse{}
-//	@Failure		429			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.OrgSSODomain}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
+//	@Failure		409			object	http.standardJsonResponse{}
+//	@Failure		429			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso/domains/{domainId}/verify [post]
 func (s *Service) handleOrgSSODomainVerify() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 		domainID := r.PathValue("domainId")
 		if err := validate.Var(domainID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -504,7 +505,7 @@ func (s *Service) handleOrgSSODomainVerify() http.HandlerFunc {
 		if !found {
 			_ = s.OrgSSODataSvc.Audit(ctx, orgID, userID, thunderdome.OrgSSOEventDomainVerifyFailed,
 				map[string]string{"domain": domain.Domain})
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSODomainNotVerified.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSODomainNotVerified.Error()))
 			return
 		}
 
@@ -522,7 +523,7 @@ func (s *Service) handleOrgSSODomainVerify() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, verified, nil)
+		web.Success(w, http.StatusOK, verified, nil)
 	}
 }
 
@@ -534,20 +535,20 @@ func (s *Service) handleOrgSSODomainVerify() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId		path	string	true	"the organization ID"
 //	@Param			domainId	path	string	true	"the domain ID"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		404			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso/domains/{domainId} [delete]
 func (s *Service) handleOrgSSODomainDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 		domainID := r.PathValue("domainId")
 		if err := validate.Var(domainID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -557,7 +558,7 @@ func (s *Service) handleOrgSSODomainDelete() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -571,16 +572,16 @@ func (s *Service) handleOrgSSODomainDelete() http.HandlerFunc {
 //	@Param			orgId	path	string	true	"the organization ID"
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.OrgSSOAuditEvent,meta=pagination}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.OrgSSOAuditEvent,meta=http.pagination}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/sso/audit [get]
 func (s *Service) handleGetOrgSSOAudit() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		orgID := r.PathValue("orgId")
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 		if limit > thunderdome.MaxOrgSSOAuditPage {
 			limit = thunderdome.MaxOrgSSOAuditPage
 		}
@@ -591,6 +592,6 @@ func (s *Service) handleGetOrgSSOAudit() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, events, &pagination{Count: count, Limit: limit, Offset: offset})
+		web.Success(w, http.StatusOK, events, &web.Pagination{Count: count, Limit: limit, Offset: offset})
 	}
 }

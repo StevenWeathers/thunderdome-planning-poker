@@ -109,9 +109,13 @@ func TestCreateAccountPasswords(t *testing.T) {
 		{name: "password stored otherwise", body: password, wantStatus: http.StatusOK, wantPassword: "secret123"},
 	}
 
-	handlers := map[string]func(*Service) http.HandlerFunc{
-		"registration": (*Service).handleUserRegistration,
-		"admin create": (*Service).handleUserCreate,
+	handlers := map[string]func(*Service) http.Handler{
+		"registration": func(s *Service) http.Handler {
+			mux := http.NewServeMux()
+			s.signIn().RegisterAccountRoutes(mux, "")
+			return mux
+		},
+		"admin create": func(s *Service) http.Handler { return s.handleUserCreate() },
 	}
 
 	for handlerName, handler := range handlers {
@@ -128,11 +132,11 @@ func TestCreateAccountPasswords(t *testing.T) {
 					Cookie:      createAccountCookieStub{loggedIn: &loggedIn},
 					Logger:      otelzap.New(zap.NewNop()),
 				}
-				req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(tt.body))
+				req := httptest.NewRequest(http.MethodPost, "/api/auth/register", strings.NewReader(tt.body))
 				req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, "admin-id"))
 				w := httptest.NewRecorder()
 
-				handler(s)(w, req)
+				handler(s).ServeHTTP(w, req)
 
 				assert.Equal(t, tt.wantStatus, w.Code)
 				assert.Equal(t, tt.wantStatus == http.StatusOK, users.created)

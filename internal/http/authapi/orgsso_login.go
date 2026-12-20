@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"context"
@@ -10,6 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
@@ -22,7 +24,7 @@ const maxUserNameLength = 64
 
 type orgSSODiscoverRequestBody struct {
 	Email string `json:"email" validate:"required,email,max=320"`
-}
+} //	@name	http.orgSSODiscoverRequestBody
 
 type orgSSODiscoverResponse struct {
 	// SSO is whether the email's domain signs in through an organization's SSO
@@ -31,22 +33,22 @@ type orgSSODiscoverResponse struct {
 	Required bool `json:"required"`
 	// LoginURL is where to send the browser to sign in, under the app's path prefix
 	LoginURL string `json:"loginUrl"`
-}
+} //	@name	http.orgSSODiscoverResponse
 
 type orgSSOConfirmRequestBody struct {
 	Token string `json:"token" validate:"required,max=128"`
-}
+} //	@name	http.orgSSOConfirmRequestBody
 
 type orgSSOConfirmResponse struct {
 	// Purpose is login when it signed someone in, link when it linked the signed in account
 	Purpose    string            `json:"purpose"`
 	User       *thunderdome.User `json:"user,omitempty"`
 	Subscribed bool              `json:"subscribed"`
-}
+} //	@name	http.orgSSOConfirmResponse
 
 // orgSSOPublicAllowed counts a public organization SSO request by client address
 func (s *Service) orgSSOPublicAllowed(r *http.Request) bool {
-	return s.orgSSOPublicLimiter == nil || s.orgSSOPublicLimiter.allow(clientAddr(r, s.Config.TrustedProxies), time.Now())
+	return s.orgSSOPublicLimiter == nil || s.orgSSOPublicLimiter.Allow(ratelimit.ClientAddr(r, s.Config.TrustedProxies), time.Now())
 }
 
 // orgSSORedirect is the fixed page each kind of sign in returns to, with an outcome code the page explains. Nothing
@@ -70,7 +72,7 @@ func (s *Service) orgSSORedirect(w http.ResponseWriter, r *http.Request, purpose
 // email when the name is missing, too long or carries a link
 func orgSSOUserName(a thunderdome.OrgSSOAssertion) string {
 	name := strings.Join(strings.Fields(a.Name), " ")
-	if name == "" || utf8.RuneCountInString(name) > maxUserNameLength || containsLink(name) {
+	if name == "" || utf8.RuneCountInString(name) > maxUserNameLength || web.ContainsLink(name) {
 		name = a.Email
 		if at := strings.Index(name, "@"); at > 0 {
 			name = name[:at]
@@ -155,34 +157,34 @@ func rejectionOutcome(err error) string {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			email	body	orgSSODiscoverRequestBody	true	"the email"
-//	@Success		200		object	standardJsonResponse{data=orgSSODiscoverResponse}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		429		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=orgSSODiscoverResponse}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		429		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/auth/sso/discover [post]
 func (s *Service) handleOrgSSODiscover() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		if !s.orgSSOPublicAllowed(r) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
 			return
 		}
 
 		var body orgSSODiscoverRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		body.Email = strings.TrimSpace(body.Email)
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		route, err := s.OrgSSODataSvc.RouteEmail(ctx, body.Email)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleOrgSSODiscover error", zap.Error(err))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		res := orgSSODiscoverResponse{}
@@ -194,7 +196,7 @@ func (s *Service) handleOrgSSODiscover() http.HandlerFunc {
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, res, nil)
+		web.Success(w, http.StatusOK, res, nil)
 	}
 }
 
@@ -462,28 +464,28 @@ func (s *Service) sendOrgSSOConfirmation(w http.ResponseWriter, r *http.Request,
 //	@Tags			auth
 //	@Produce		json
 //	@Param			confirmation	body	orgSSOConfirmRequestBody	true	"the emailed token"
-//	@Success		200				object	standardJsonResponse{data=orgSSOConfirmResponse}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		409				object	standardJsonResponse{}
-//	@Failure		429				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=orgSSOConfirmResponse}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		409				object	http.standardJsonResponse{}
+//	@Failure		429				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Router			/auth/sso/confirm [post]
 func (s *Service) handleOrgSSOConfirm() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		if !s.orgSSOPublicAllowed(r) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
 			return
 		}
 
 		var body orgSSOConfirmRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -493,7 +495,7 @@ func (s *Service) handleOrgSSOConfirm() http.HandlerFunc {
 			if !errors.Is(err, thunderdome.ErrOrgSSOConfirmationInvalid) {
 				s.Logger.Ctx(ctx).Error("handleOrgSSOConfirm error", zap.Error(err))
 			}
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOConfirmationInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOConfirmationInvalid.Error()))
 			return
 		}
 		s.Cookie.DeleteCookie(w, orgSSOConfirmCookie)
@@ -501,10 +503,10 @@ func (s *Service) handleOrgSSOConfirm() http.HandlerFunc {
 		refuse := func(err error) {
 			s.orgSSORejected(ctx, pending.OrganizationID, pending.UserID, rejectionReason(err), err)
 			if errors.Is(err, thunderdome.ErrOrgSSOAccountExists) {
-				s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrOrgSSOAccountExists.Error()))
+				web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, thunderdome.ErrOrgSSOAccountExists.Error()))
 				return
 			}
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "SSO_LOGIN_FAILED"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "SSO_LOGIN_FAILED"))
 		}
 		if !s.orgSSOSubscribed(ctx, pending.OrganizationID) {
 			refuse(thunderdome.ErrOrgSSOUnavailable)
@@ -521,7 +523,7 @@ func (s *Service) handleOrgSSOConfirm() http.HandlerFunc {
 				refuse(err)
 				return
 			}
-			s.Success(w, r, http.StatusOK, orgSSOConfirmResponse{Purpose: thunderdome.OrgSSOPurposeLink}, nil)
+			web.Success(w, http.StatusOK, orgSSOConfirmResponse{Purpose: thunderdome.OrgSSOPurposeLink}, nil)
 			return
 		}
 
@@ -534,11 +536,11 @@ func (s *Service) handleOrgSSOConfirm() http.HandlerFunc {
 		subscribed, err := s.setLoginCookies(ctx, w, user, sessionID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleOrgSSOConfirm cookie error", zap.Error(err), zap.String("user_id", user.ID))
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, orgSSOConfirmResponse{
+		web.Success(w, http.StatusOK, orgSSOConfirmResponse{
 			Purpose: thunderdome.OrgSSOPurposeLogin, User: user, Subscribed: subscribed,
 		}, nil)
 	}
@@ -552,9 +554,9 @@ func (s *Service) handleOrgSSOConfirm() http.HandlerFunc {
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.OrgSSOLinkOption}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.OrgSSOLinkOption}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/sso [get]
 func (s *Service) handleGetUserOrgSSO() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -564,11 +566,11 @@ func (s *Service) handleGetUserOrgSSO() http.HandlerFunc {
 		options, err := s.OrgSSODataSvc.LinkOptions(ctx, userID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetUserOrgSSO error", zap.Error(err), zap.String("user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, options, nil)
+		web.Success(w, http.StatusOK, options, nil)
 	}
 }
 
@@ -582,30 +584,30 @@ func (s *Service) handleGetUserOrgSSO() http.HandlerFunc {
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
 //	@Param			orgId	path	string	true	"the organization ID"
-//	@Success		200		object	standardJsonResponse{data=orgSSOStartResponse}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		429		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=orgSSOStartResponse}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		429		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/sso/{orgId}/link [post]
 func (s *Service) handleOrgSSOLinkStart() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		userID := r.PathValue("userId")
 		orgID := r.PathValue("orgId")
 		if err := validate.Var(userID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(orgID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		// linking adds a way into the account, which nobody but its owner may do, admins included
 		if userID != sessionUserID {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "INVALID_USER"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "INVALID_USER"))
 			return
 		}
 		if !s.orgSSOAdminAllowed(w, r) {
@@ -624,10 +626,10 @@ func (s *Service) handleOrgSSOLinkStart() http.HandlerFunc {
 		authorizeURL, err := s.startOrgSSOFlow(w, r, cfg, thunderdome.OrgSSOPurposeLink, userID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Warn("handleOrgSSOLinkStart error", zap.Error(err), zap.String("organization_id", orgID))
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrOrgSSOUnavailable.Error()))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrOrgSSOUnavailable.Error()))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, orgSSOStartResponse{AuthorizeURL: authorizeURL}, nil)
+		web.Success(w, http.StatusOK, orgSSOStartResponse{AuthorizeURL: authorizeURL}, nil)
 	}
 }

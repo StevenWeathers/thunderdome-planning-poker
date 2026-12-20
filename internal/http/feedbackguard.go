@@ -13,6 +13,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -143,7 +144,7 @@ func (d *duplicateGuard) repeated(addr string, projectID string, texts []string,
 	if at, ok := d.seen[key]; ok && now.Sub(at) <= d.window {
 		return true
 	}
-	if len(d.seen) < maxTrackedClients {
+	if len(d.seen) < ratelimit.MaxTrackedClients {
 		d.seen[key] = now
 	}
 

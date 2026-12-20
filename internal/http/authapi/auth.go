@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"encoding/json"
@@ -10,20 +10,22 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/registration"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 type userLoginRequestBody struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,min=6,max=72"`
-}
+} //	@name	http.userLoginRequestBody
 
 type loginResponse struct {
 	User        *thunderdome.User `json:"user"`
 	SessionId   string            `json:"sessionId"`
 	MFARequired bool              `json:"mfaRequired"`
 	Subscribed  bool              `json:"subscribed"`
-}
+} //	@name	http.loginResponse
 
 // handleLogin attempts to log in the user
 //
@@ -33,30 +35,30 @@ type loginResponse struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			credentials	body	userLoginRequestBody	false	"user login object"
-//	@Success		200			object	standardJsonResponse{data=loginResponse}
-//	@Failure		401			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=loginResponse}
+//	@Failure		401			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/auth [post]
 func (s *Service) handleLogin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = userLoginRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(u)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -67,17 +69,17 @@ func (s *Service) handleLogin() http.HandlerFunc {
 			return
 		}
 		if errors.Is(err, thunderdome.ErrEmailNotVerified) || errors.Is(err, thunderdome.ErrSSORequired) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, errorCodeOf(err)))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, errorCodeOf(err)))
 			return
 		}
 		if err != nil {
 			userErr := err.Error()
 			if userErr == "USER_NOT_FOUND" || userErr == "INVALID_PASSWORD" || userErr == "USER_DISABLED" {
-				s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, "INVALID_LOGIN"))
+				web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, "INVALID_LOGIN"))
 			} else {
 				s.Logger.Ctx(ctx).Error("handleLogin error", zap.Error(err),
-					zap.String("user_email", sanitizeUserInputForLogs(u.Email)))
-				s.Failure(w, r, http.StatusInternalServerError, err)
+					zap.String("user_email", web.SanitizeForLogs(u.Email)))
+				web.Failure(w, http.StatusInternalServerError, err)
 			}
 			return
 		}
@@ -92,7 +94,7 @@ func (s *Service) handleLogin() http.HandlerFunc {
 		}
 
 		if res.MFARequired {
-			s.Success(w, r, http.StatusOK, res, nil)
+			web.Success(w, http.StatusOK, res, nil)
 			return
 		}
 
@@ -100,18 +102,18 @@ func (s *Service) handleLogin() http.HandlerFunc {
 		if cookieErr != nil {
 			s.Logger.Ctx(ctx).Error("handleLogin error", zap.Error(cookieErr),
 				zap.String("session_id", sessionID), zap.String("session_user_id", authedUser.ID))
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, res, nil)
+		web.Success(w, http.StatusOK, res, nil)
 	}
 }
 
 type userLoginLdapRequestBody struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required"`
-}
+} //	@name	http.userLoginLdapRequestBody
 
 // handleLdapLogin attempts to authenticate the user by looking up and authenticating
 // via ldap, and then creates the user if not existing and logs them in
@@ -122,37 +124,37 @@ type userLoginLdapRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			credentials	body	userLoginLdapRequestBody	false	"user ldap login object"
-//	@Success		200			object	standardJsonResponse{data=loginResponse}
-//	@Failure		401			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=loginResponse}
+//	@Failure		401			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/auth/ldap [post]
 func (s *Service) handleLdapLogin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = userLoginLdapRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(u)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		authedUser, sessionID, err := s.authAndCreateUserLdap(ctx, u.Email, u.Password)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleLdapLogin error", zap.Error(err),
-				zap.String("user_email", sanitizeUserInputForLogs(u.Email)))
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, "INVALID_LOGIN"))
+				zap.String("user_email", web.SanitizeForLogs(u.Email)))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, "INVALID_LOGIN"))
 			return
 		}
 
@@ -163,7 +165,7 @@ func (s *Service) handleLdapLogin() http.HandlerFunc {
 		}
 
 		if res.MFARequired {
-			s.Success(w, r, http.StatusOK, res, nil)
+			web.Success(w, http.StatusOK, res, nil)
 			return
 		}
 
@@ -171,11 +173,11 @@ func (s *Service) handleLdapLogin() http.HandlerFunc {
 		if cookieErr != nil {
 			s.Logger.Ctx(ctx).Error("handleLdapLogin error", zap.Error(cookieErr),
 				zap.String("session_user_id", authedUser.ID), zap.String("session_id", sessionID))
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, res, nil)
+		web.Success(w, http.StatusOK, res, nil)
 	}
 }
 
@@ -187,9 +189,9 @@ func (s *Service) handleLdapLogin() http.HandlerFunc {
 //	@Description	*Endpoint only available when Header auth is enabled
 //	@Tags			auth
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{data=loginResponse}
-//	@Failure		401	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=loginResponse}
+//	@Failure		401	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Router			/auth [get]
 func (s *Service) handleHeaderLogin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -198,16 +200,16 @@ func (s *Service) handleHeaderLogin() http.HandlerFunc {
 		useremail := r.Header.Get(s.Config.AuthHeaderEmailHeader)
 
 		if username == "" {
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EUNAUTHORIZED, "MISSING_AUTH_HEADER"))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EUNAUTHORIZED, "MISSING_AUTH_HEADER"))
 			return
 		}
 
 		authedUser, sessionID, err := s.authAndCreateUserHeader(ctx, username, useremail)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleHeaderLogin error", zap.Error(err),
-				zap.String("user_name", sanitizeUserInputForLogs(username)),
-				zap.String("user_email", sanitizeUserInputForLogs(username)))
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, "INVALID_LOGIN"))
+				zap.String("user_name", web.SanitizeForLogs(username)),
+				zap.String("user_email", web.SanitizeForLogs(username)))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, "INVALID_LOGIN"))
 			return
 		}
 
@@ -218,7 +220,7 @@ func (s *Service) handleHeaderLogin() http.HandlerFunc {
 		}
 
 		if res.MFARequired {
-			s.Success(w, r, http.StatusOK, res, nil)
+			web.Success(w, http.StatusOK, res, nil)
 			return
 		}
 
@@ -226,18 +228,18 @@ func (s *Service) handleHeaderLogin() http.HandlerFunc {
 		if cookieErr != nil {
 			s.Logger.Ctx(ctx).Error("handleHeaderLogin error", zap.Error(cookieErr),
 				zap.String("session_user_id", authedUser.ID), zap.String("session_id", sessionID))
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, res, nil)
+		web.Success(w, http.StatusOK, res, nil)
 	}
 }
 
 type mfaLoginRequestBody struct {
 	Passcode  string `json:"passcode" validate:"required"`
 	SessionID string `json:"sessionId" validate:"required"`
-}
+} //	@name	http.mfaLoginRequestBody
 
 // handleMFALogin attempts to log in the user with MFA token
 //
@@ -246,30 +248,30 @@ type mfaLoginRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			credentials	body	mfaLoginRequestBody	false	"mfa login object"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		401			object	standardJsonResponse{}
-//	@Failure		429			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		401			object	http.standardJsonResponse{}
+//	@Failure		429			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/auth/mfa [post]
 func (s *Service) handleMFALogin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = mfaLoginRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(u)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -282,16 +284,16 @@ func (s *Service) handleMFALogin() http.HandlerFunc {
 					lockout.UserName, lockout.Email, lockout.Minutes, !s.Config.MagicLinkRequired, s.Config.MagicLinkEnabled)
 				if emailErr != nil {
 					s.Logger.Ctx(ctx).Error("handleMFALogin error sending lockout email", zap.Error(emailErr),
-						zap.String("user_email", sanitizeUserInputForLogs(lockout.Email)))
+						zap.String("user_email", web.SanitizeForLogs(lockout.Email)))
 				}
 			}
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMFALogin error", zap.Error(err),
 				zap.String("session_id", u.SessionID))
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, "INVALID_AUTHENTICATOR_TOKEN"))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, "INVALID_AUTHENTICATOR_TOKEN"))
 			return
 		}
 
@@ -299,11 +301,11 @@ func (s *Service) handleMFALogin() http.HandlerFunc {
 		if cookieErr != nil {
 			s.Logger.Ctx(ctx).Error("handleMFALogin error", zap.Error(cookieErr),
 				zap.String("session_id", u.SessionID))
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -319,7 +321,7 @@ func (s *Service) handleLogout() http.HandlerFunc {
 		ctx := r.Context()
 		sessionID, cookieErr := s.Cookie.ValidateSessionCookie(w, r)
 		if cookieErr != nil {
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, "INVALID_USER"))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, "INVALID_USER"))
 			return
 		}
 
@@ -327,18 +329,18 @@ func (s *Service) handleLogout() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleLogout error", zap.Error(err),
 				zap.String("session_id", sessionID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		s.Cookie.ClearUserCookies(w)
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type guestUserCreateRequestBody struct {
 	Name string `json:"name" validate:"required"`
-}
+} //	@name	http.guestUserCreateRequestBody
 
 // handleCreateGuestUser registers a user as a guest user
 //
@@ -347,40 +349,40 @@ type guestUserCreateRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			user	body	guestUserCreateRequestBody	false	"guest user object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.User}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.User}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/auth/guest [post]
 func (s *Service) handleCreateGuestUser() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		if !s.Config.AllowGuests {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "GUESTS_USERS_DISABLED"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "GUESTS_USERS_DISABLED"))
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = guestUserCreateRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(u)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
-		invalidUsername := containsLink(u.Name)
+		invalidUsername := web.ContainsLink(u.Name)
 		if invalidUsername {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_USERNAME"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_USERNAME"))
 			return
 		}
 
@@ -388,7 +390,7 @@ func (s *Service) handleCreateGuestUser() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateGuestUser error", zap.Error(err),
 				zap.String("user_name", u.Name))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -396,11 +398,11 @@ func (s *Service) handleCreateGuestUser() http.HandlerFunc {
 		if cookieErr != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateGuestUser error", zap.Error(cookieErr),
 				zap.String("session_user_id", newUser.ID))
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, newUser, nil)
+		web.Success(w, http.StatusOK, newUser, nil)
 	}
 }
 
@@ -409,7 +411,7 @@ type userRegisterRequestBody struct {
 	Email     string `json:"email" validate:"required,email"`
 	Password1 string `json:"password1" validate:"required,min=6,max=72"`
 	Password2 string `json:"password2" validate:"required,min=6,max=72,eqfield=Password1"`
-}
+} //	@name	http.userRegisterRequestBody
 
 // handleUserRegistration registers a new authenticated user
 //
@@ -420,28 +422,28 @@ type userRegisterRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			user	body	userRegisterRequestBody	false	"new user object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.User}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.User}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/auth/register [post]
 func (s *Service) handleUserRegistration() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		if !s.Config.AllowRegistration {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "USER_REGISTRATION_DISABLED"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "USER_REGISTRATION_DISABLED"))
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = userRegisterRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
@@ -453,13 +455,13 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 			inputErr = validate.Struct(u)
 		}
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
-		invalidUsername := containsLink(u.Name)
+		invalidUsername := web.ContainsLink(u.Name)
 		if invalidUsername {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_USERNAME"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_USERNAME"))
 			return
 		}
 
@@ -473,7 +475,7 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 		)
 
 		if accountErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, accountErr)
+			web.Failure(w, http.StatusBadRequest, accountErr)
 			return
 		}
 
@@ -482,39 +484,39 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 		if s.OrgSSODataSvc != nil {
 			if route, err := s.OrgSSODataSvc.RouteEmail(ctx, userEmail); err != nil {
 				s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(err))
-				s.Failure(w, r, http.StatusInternalServerError, err)
+				web.Failure(w, http.StatusInternalServerError, err)
 				return
 			} else if route != nil && route.Required {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
+				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
 				return
 			}
 			if exists, err := s.OrgSSODataSvc.EmailHasIdentity(ctx, userEmail); err != nil {
 				s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(err))
-				s.Failure(w, r, http.StatusInternalServerError, err)
+				web.Failure(w, http.StatusInternalServerError, err)
 				return
 			} else if exists {
-				s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, "ACCOUNT_EXISTS"))
+				web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, "ACCOUNT_EXISTS"))
 				return
 			}
 		}
 
-		blocked, blockedErr := s.googleAccountBlocksRegistration(ctx, userEmail)
+		blocked, blockedErr := registration.GoogleAccountBlocksRegistration(ctx, s.Config.MagicLinkRequired, s.AuthDataSvc, userEmail)
 		if blockedErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(blockedErr))
-			s.Failure(w, r, http.StatusInternalServerError, blockedErr)
+			web.Failure(w, http.StatusInternalServerError, blockedErr)
 			return
 		}
 		if blocked {
-			s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, "ACCOUNT_EXISTS"))
+			web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, "ACCOUNT_EXISTS"))
 			return
 		}
 
 		newUser, verifyID, err := s.UserDataSvc.CreateUserRegistered(ctx, userName, userEmail, userPassword, activeUserID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(err),
-				zap.String("user_email", sanitizeUserInputForLogs(userEmail)),
+				zap.String("user_email", web.SanitizeForLogs(userEmail)),
 				zap.String("active_user_id", activeUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -524,7 +526,7 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 				s.Cookie.ClearUserCookies(w)
 			}
 			s.sendRegistrationLink(ctx, newUser.ID, userName, newUser.Email)
-			s.Success(w, r, http.StatusOK, newUser, nil)
+			web.Success(w, http.StatusOK, newUser, nil)
 			return
 		}
 
@@ -534,16 +536,16 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 			if sessionsErr := s.AuthDataSvc.DeleteUserSessionsExcept(ctx, newUser.ID, ""); sessionsErr != nil {
 				s.Logger.Ctx(ctx).Error("handleUserRegistration error ending guest sessions", zap.Error(sessionsErr),
 					zap.String("user_id", newUser.ID))
-				s.Failure(w, r, http.StatusInternalServerError, sessionsErr)
+				web.Failure(w, http.StatusInternalServerError, sessionsErr)
 				return
 			}
-			s.disconnectUser(newUser.ID)
+			s.DisconnectUser(newUser.ID)
 		}
 
 		emailErr := s.Email.SendWelcome(userName, newUser.Email, verifyID)
 		if emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error sending welcome email", zap.Error(emailErr),
-				zap.String("user_email", sanitizeUserInputForLogs(userEmail)),
+				zap.String("user_email", web.SanitizeForLogs(userEmail)),
 				zap.String("active_user_id", activeUserID))
 		}
 
@@ -552,18 +554,18 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 		}
 
 		if s.Config.RequireVerifiedEmail {
-			s.Success(w, r, http.StatusOK, newUser, nil)
+			web.Success(w, http.StatusOK, newUser, nil)
 			return
 		}
 
 		sessionID, err := s.AuthDataSvc.CreateSession(ctx, newUser.ID, true)
 		if errors.Is(err, thunderdome.ErrSSORequired) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
 			return
 		} else if err != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(err),
 				zap.String("session_user_id", newUser.ID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -572,17 +574,17 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(cookieErr),
 				zap.String("session_user_id", newUser.ID),
 				zap.String("session_id", sessionID))
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, newUser, nil)
+		web.Success(w, http.StatusOK, newUser, nil)
 	}
 }
 
 type forgotPasswordRequestBody struct {
 	Email string `json:"email" validate:"required,email"`
-}
+} //	@name	http.forgotPasswordRequestBody
 
 // handleForgotPassword attempts to send a password reset Email
 //
@@ -591,27 +593,27 @@ type forgotPasswordRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			user	body	forgotPasswordRequestBody	false	"forgot password object"
-//	@Success		200		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
 //	@Router			/auth/forgot-password [post]
 func (s *Service) handleForgotPassword() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = forgotPasswordRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(u)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -622,14 +624,14 @@ func (s *Service) handleForgotPassword() http.HandlerFunc {
 			emailErr := s.Email.SendForgotPassword(userName, userEmail, resetID)
 			if emailErr != nil {
 				s.Logger.Ctx(ctx).Error("handleForgotPassword error sending forgot password email", zap.Error(emailErr),
-					zap.String("user_email", sanitizeUserInputForLogs(userEmail)))
+					zap.String("user_email", web.SanitizeForLogs(userEmail)))
 			}
 		} else {
 			s.Logger.Ctx(ctx).Error("handleForgotPassword error", zap.Error(resetErr),
-				zap.String("user_email", sanitizeUserInputForLogs(userEmail)))
+				zap.String("user_email", web.SanitizeForLogs(userEmail)))
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -637,7 +639,7 @@ type resetPasswordRequestBody struct {
 	ResetID   string `json:"resetId" validate:"required"`
 	Password1 string `json:"password1" validate:"required,min=6,max=72"`
 	Password2 string `json:"password2" validate:"required,min=6,max=72,eqfield=Password1"`
-}
+} //	@name	http.resetPasswordRequestBody
 
 // handleResetPassword attempts to reset a user's password
 //
@@ -646,29 +648,29 @@ type resetPasswordRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			reset	body	resetPasswordRequestBody	false	"reset password object"
-//	@Success		200		object	standardJsonResponse{}
-//	@Success		400		object	standardJsonResponse{}
-//	@Success		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Success		400		object	http.standardJsonResponse{}
+//	@Success		500		object	http.standardJsonResponse{}
 //	@Router			/auth/reset-password [patch]
 func (s *Service) handleResetPassword() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = resetPasswordRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(u)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -676,7 +678,7 @@ func (s *Service) handleResetPassword() http.HandlerFunc {
 		if resetErr != nil {
 			s.Logger.Ctx(ctx).Error("handleResetPassword error", zap.Error(resetErr),
 				zap.String("reset_id", u.ResetID))
-			s.Failure(w, r, http.StatusInternalServerError, resetErr)
+			web.Failure(w, http.StatusInternalServerError, resetErr)
 			return
 		}
 
@@ -688,14 +690,14 @@ func (s *Service) handleResetPassword() http.HandlerFunc {
 				zap.String("reset_id", u.ResetID))
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
-type updatePasswordRequestBody struct {
+type UpdatePasswordRequestBody struct {
 	Password1 string `json:"password1" validate:"required,min=6,max=72"`
 	Password2 string `json:"password2" validate:"required,min=6,max=72,eqfield=Password1"`
-}
+} //	@name	http.updatePasswordRequestBody
 
 // binding marks currentPassword required in Swagger only: the handler refuses a missing one as incorrect, with 403
 
@@ -704,7 +706,7 @@ type updateOwnPasswordRequestBody struct {
 	CurrentPassword string `json:"currentPassword" binding:"required" validate:"max=256"`
 	Password1       string `json:"password1" validate:"required,min=6,max=72"`
 	Password2       string `json:"password2" validate:"required,min=6,max=72,eqfield=Password1"`
-}
+} //	@name	http.updateOwnPasswordRequestBody
 
 // handleUpdatePassword changes the user's password once they give the current one
 //
@@ -717,55 +719,55 @@ type updateOwnPasswordRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			passwords	body	updateOwnPasswordRequestBody	true	"update password object"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		429			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		429			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/auth/update-password [patch]
 func (s *Service) handleUpdatePassword() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = updateOwnPasswordRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(u)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
-		if s.passwordChangeLimiter != nil && !s.passwordChangeLimiter.allow(sessionUserID, time.Now()) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+		if s.passwordChangeLimiter != nil && !s.passwordChangeLimiter.Allow(sessionUserID, time.Now()) {
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
 			return
 		}
 
 		userName, userEmail, updateErr := s.AuthDataSvc.UserUpdatePassword(ctx, sessionUserID, u.CurrentPassword, u.Password1)
 		if errors.Is(updateErr, thunderdome.ErrPasswordIncorrect) || errors.Is(updateErr, thunderdome.ErrPasswordNotSet) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, updateErr.Error()))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EINVALID, updateErr.Error()))
 			return
 		} else if updateErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUpdatePassword error", zap.Error(updateErr),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, updateErr)
+			web.Failure(w, http.StatusInternalServerError, updateErr)
 			return
 		}
 
 		// a right password isn't a guess, so it doesn't count against the limit
 		if s.passwordChangeLimiter != nil {
-			s.passwordChangeLimiter.reset(sessionUserID)
+			s.passwordChangeLimiter.Reset(sessionUserID)
 		}
 
 		emailErr := s.Email.SendPasswordUpdate(userName, userEmail)
@@ -774,13 +776,13 @@ func (s *Service) handleUpdatePassword() http.HandlerFunc {
 				zap.String("session_user_id", sessionUserID))
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type verificationRequestBody struct {
 	VerifyID string `json:"verifyId" validate:"required"`
-}
+} //	@name	http.verificationRequestBody
 
 // handleAccountVerification attempts to verify a users account
 //
@@ -789,28 +791,28 @@ type verificationRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			verify	body	verificationRequestBody	false	"verify object"
-//	@Success		200		object	standardJsonResponse{}
-//	@Success		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Success		500		object	http.standardJsonResponse{}
 //	@Router			/auth/verify [patch]
 func (s *Service) handleAccountVerification() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var u = verificationRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(u)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -818,11 +820,11 @@ func (s *Service) handleAccountVerification() http.HandlerFunc {
 		if verifyErr != nil {
 			s.Logger.Ctx(ctx).Error("handleAccountVerification error", zap.Error(verifyErr),
 				zap.String("verify_id", u.VerifyID))
-			s.Failure(w, r, http.StatusInternalServerError, verifyErr)
+			web.Failure(w, http.StatusInternalServerError, verifyErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -836,13 +838,13 @@ func (s *Service) handleAccountVerification() http.HandlerFunc {
 func (s *Service) handleMFASetupGenerate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		u, err := s.UserDataSvc.GetUserByID(ctx, sessionUserID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMFASetupGenerate error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -850,7 +852,7 @@ func (s *Service) handleMFASetupGenerate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMFASetupGenerate error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -859,7 +861,7 @@ func (s *Service) handleMFASetupGenerate() http.HandlerFunc {
 			QRCode string `json:"qrCode"`
 		}
 
-		s.Success(w, r, http.StatusOK, result{Secret: secret, QRCode: png64}, nil)
+		web.Success(w, http.StatusOK, result{Secret: secret, QRCode: png64}, nil)
 	}
 }
 
@@ -867,7 +869,7 @@ type mfaSetupValidateRequestBody struct {
 	Secret   string `json:"secret" validate:"required"`
 	Password string `json:"password" validate:"max=256"`
 	Passcode string `json:"passcode" validate:"required"`
-}
+} //	@name	http.mfaSetupValidateRequestBody
 
 // handleMFASetupValidate validates the passcode for MFA secret during setup
 //
@@ -877,30 +879,30 @@ type mfaSetupValidateRequestBody struct {
 //	@Param			verify	body	mfaSetupValidateRequestBody	false	"verify object"
 //	@Tags			auth
 //	@Success		200
-//	@Failure		403	object	standardJsonResponse{}
-//	@Failure		429	object	standardJsonResponse{}
+//	@Failure		403	object	http.standardJsonResponse{}
+//	@Failure		429	object	http.standardJsonResponse{}
 //	@Router			/auth/mfa/setup/validate [post]
 func (s *Service) handleMFASetupValidate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var v = mfaSetupValidateRequestBody{}
 		jsonErr := json.Unmarshal(body, &v)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(v)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -922,7 +924,7 @@ func (s *Service) handleMFASetupValidate() http.HandlerFunc {
 			res.Result = err.Error()
 		}
 
-		s.Success(w, r, http.StatusOK, res, nil)
+		web.Success(w, http.StatusOK, res, nil)
 	}
 }
 
@@ -933,7 +935,7 @@ func (s *Service) handleMFASetupValidate() http.HandlerFunc {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			inviteId	path	string	true	"the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{data=[]thunderdome.TeamUserInvite}
+//	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.TeamUserInvite}
 //	@Router			/auth/invite/team/{inviteId} [get]
 func (s *Service) handleGetTeamInviteByID() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -941,18 +943,18 @@ func (s *Service) handleGetTeamInviteByID() http.HandlerFunc {
 		inviteID := r.PathValue("inviteId")
 		ivdErr := validate.Var(inviteID, "required,uuid")
 		if ivdErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, ivdErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, ivdErr.Error()))
 			return
 		}
 
 		invite, err := s.TeamDataSvc.TeamUserGetInviteByID(ctx, inviteID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetTeamInviteByID error", zap.Error(err), zap.String("invite_id", inviteID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, invite, nil)
+		web.Success(w, http.StatusOK, invite, nil)
 	}
 }
 
@@ -963,7 +965,7 @@ func (s *Service) handleGetTeamInviteByID() http.HandlerFunc {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			inviteId	path	string	true	"the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{data=[]thunderdome.OrganizationUserInvite}
+//	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.OrganizationUserInvite}
 //	@Router			/auth/invite/organization/{inviteId} [get]
 func (s *Service) handleGetOrganizationInviteByID() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -971,18 +973,18 @@ func (s *Service) handleGetOrganizationInviteByID() http.HandlerFunc {
 		inviteID := r.PathValue("inviteId")
 		ivdErr := validate.Var(inviteID, "required,uuid")
 		if ivdErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, ivdErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, ivdErr.Error()))
 			return
 		}
 
 		invite, err := s.OrganizationDataSvc.OrganizationUserGetInviteByID(ctx, inviteID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetOrganizationInviteByID error", zap.Error(err), zap.String("invite_id", inviteID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, invite, nil)
+		web.Success(w, http.StatusOK, invite, nil)
 	}
 }
 
@@ -993,7 +995,7 @@ func (s *Service) handleGetOrganizationInviteByID() http.HandlerFunc {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			inviteId	path	string	true	"the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.DepartmentUserInvite}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.DepartmentUserInvite}
 //	@Router			/auth/invite/department/{inviteId} [get]
 func (s *Service) handleGetDepartmentInviteByID() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -1001,17 +1003,17 @@ func (s *Service) handleGetDepartmentInviteByID() http.HandlerFunc {
 		inviteID := r.PathValue("inviteId")
 		ivdErr := validate.Var(inviteID, "required,uuid")
 		if ivdErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, ivdErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, ivdErr.Error()))
 			return
 		}
 
 		invite, err := s.OrganizationDataSvc.DepartmentUserGetInviteByID(ctx, inviteID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetDepartmentInviteByID error", zap.Error(err), zap.String("invite_id", inviteID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, invite, nil)
+		web.Success(w, http.StatusOK, invite, nil)
 	}
 }

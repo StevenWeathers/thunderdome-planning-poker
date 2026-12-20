@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"context"
@@ -11,6 +11,9 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/mcpoauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -24,19 +27,19 @@ const (
 	authServerWellKnown        = "/.well-known/oauth-authorization-server"
 )
 
-// mcpOAuthEnabled reports whether apps may sign in to MCP with OAuth, which needs MCP itself
-func (s *Service) mcpOAuthEnabled() bool {
+// MCPOAuthEnabled reports whether apps may sign in to MCP with OAuth, which needs MCP itself
+func (s *Service) MCPOAuthEnabled() bool {
 	return s.Config.FeatureMCPOAuth && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled
 }
 
-// registerMCPOAuthRoutes adds discovery, the OAuth endpoints and the consent API
-func (s *Service) registerMCPOAuthRoutes(router *http.ServeMux, prefix string) {
+// RegisterMCPOAuthRoutes adds discovery, the OAuth endpoints and the consent API
+func (s *Service) RegisterMCPOAuthRoutes(router *http.ServeMux, prefix string) {
 	server, err := mcpoauth.New(mcpoauth.Config{
 		Issuer:     s.baseURL(),
 		Resource:   s.baseURL() + mcpPath,
 		Secret:     s.Config.MCPOAuthSecret,
 		Data:       s.MCPOAuthDataSvc,
-		HTTPClient: s.mcpOAuthHTTPClient,
+		HTTPClient: s.MCPOAuthHTTPClient,
 		OnError: func(ctx context.Context, err error) {
 			s.Logger.Ctx(ctx).Error("mcp oauth register error", zap.Error(err))
 		},
@@ -58,10 +61,10 @@ func (s *Service) registerMCPOAuthRoutes(router *http.ServeMux, prefix string) {
 
 	// authorization is a person's browser. Tokens come from the apps' servers, which share few addresses between
 	// many people, so they are allowed far more.
-	authorize := newIPLimiter(30, time.Minute)
-	tokens := newIPLimiter(600, time.Minute)
+	authorize := ratelimit.New(30, time.Minute)
+	tokens := ratelimit.New(600, time.Minute)
 	// anyone may register, so it has its own, much lower, limit
-	register := newIPLimiter(20, time.Minute)
+	register := ratelimit.New(20, time.Minute)
 	router.Handle("POST "+prefix+mcpoauth.RegisterPath, s.ipLimited(register, server.Register))
 	router.Handle("GET "+prefix+mcpoauth.AuthorizePath, s.ipLimited(authorize, server.Authorize))
 	router.Handle("POST "+prefix+mcpoauth.AuthorizePath, s.ipLimited(authorize, server.Authorize))
@@ -70,7 +73,7 @@ func (s *Service) registerMCPOAuthRoutes(router *http.ServeMux, prefix string) {
 
 	// consent is only ever given by the person signed in to the app, never by an API key or another connected app
 	person := func(h http.HandlerFunc) http.HandlerFunc {
-		return s.userOnly(s.signedInOnly(s.registeredUserOnly(h)))
+		return s.Guard.UserOnly(s.Guard.SignedInOnly(s.Guard.RegisteredUserOnly(h)))
 	}
 	requests := prefix + "/api/oauth-requests/{requestId}"
 	router.Handle("GET "+requests, person(s.handleGetMCPOAuthRequest()))
@@ -81,8 +84,8 @@ func (s *Service) registerMCPOAuthRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("GET "+prefix+"/api/oauth-apps", person(s.handleGetMCPOAuthApps()))
 	router.Handle("DELETE "+prefix+"/api/oauth-apps/{appId}", person(s.handleDisconnectMCPOAuthApp()))
 	admin := prefix + "/api/admin/users/{userId}/oauth-apps"
-	router.Handle("GET "+admin, s.userOnly(s.adminOnly(s.handleAdminGetMCPOAuthApps())))
-	router.Handle("DELETE "+admin+"/{appId}", s.userOnly(s.adminOnly(s.handleAdminDisconnectMCPOAuthApp())))
+	router.Handle("GET "+admin, s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminGetMCPOAuthApps())))
+	router.Handle("DELETE "+admin+"/{appId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminDisconnectMCPOAuthApp())))
 }
 
 func uniqueStrings(values ...string) []string {
@@ -115,10 +118,10 @@ func publicMetadata(document map[string]any) http.HandlerFunc {
 	}
 }
 
-func (s *Service) ipLimited(limiter *ipLimiter, h http.HandlerFunc) http.HandlerFunc {
+func (s *Service) ipLimited(limiter *ratelimit.Limiter, h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !limiter.allow(clientAddr(r, s.Config.TrustedProxies), time.Now()) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+		if !limiter.Allow(ratelimit.ClientAddr(r, s.Config.TrustedProxies), time.Now()) {
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
 			return
 		}
 
@@ -139,14 +142,14 @@ func (c mcpChallenge) WriteHeader(code int) {
 	c.ResponseWriter.WriteHeader(code)
 }
 
-// mcpSignIn accepts an OAuth access token on the MCP endpoint, beside the API keys that withAPIKey checks. It is the
+// MCPSignIn accepts an OAuth access token on the MCP endpoint, beside the API keys that withAPIKey checks. It is the
 // only place tokens are accepted, so they are good for nothing else.
-func (s *Service) mcpSignIn(withAPIKey http.HandlerFunc, next http.HandlerFunc) http.HandlerFunc {
+func (s *Service) MCPSignIn(withAPIKey http.HandlerFunc, next http.HandlerFunc) http.HandlerFunc {
 	challenge := `Bearer resource_metadata="` + s.baseURL() + protectedResourceWellKnown + `", scope="` +
 		mcpoauth.Scope + `"`
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		if strings.TrimSpace(r.Header.Get(apiKeyHeaderName)) != "" {
+		if strings.TrimSpace(r.Header.Get(access.APIKeyHeader)) != "" {
 			withAPIKey(mcpChallenge{ResponseWriter: w, challenge: challenge}, r)
 			return
 		}
@@ -154,7 +157,7 @@ func (s *Service) mcpSignIn(withAPIKey http.HandlerFunc, next http.HandlerFunc) 
 		scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 		if !strings.EqualFold(scheme, "Bearer") || strings.TrimSpace(token) == "" {
 			w.Header().Set("WWW-Authenticate", challenge)
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EUNAUTHORIZED, "SIGN_IN_REQUIRED"))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EUNAUTHORIZED, "SIGN_IN_REQUIRED"))
 			return
 		}
 
@@ -162,20 +165,20 @@ func (s *Service) mcpSignIn(withAPIKey http.HandlerFunc, next http.HandlerFunc) 
 		user, err := s.mcpOAuth.User(ctx, strings.TrimSpace(token))
 		if mcpoauth.IsNotFound(err) {
 			w.Header().Set("WWW-Authenticate", challenge+`, error="invalid_token"`)
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EUNAUTHORIZED, "INVALID_TOKEN"))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EUNAUTHORIZED, "INVALID_TOKEN"))
 			return
 		} else if err != nil {
 			s.Logger.Ctx(ctx).Error("mcp oauth get token user error", zap.Error(err))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		// checked on every use, as with API keys
 		if s.Config.ExternalAPIVerifyRequired && !user.Verified {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_VERIFIED_USER"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_VERIFIED_USER"))
 			return
 		}
 
-		next(w, r.WithContext(withDelegatedUser(ctx, user)))
+		next(w, r.WithContext(access.WithDelegatedUser(ctx, user)))
 	}
 }
 
@@ -209,11 +212,11 @@ type mcpOAuthRequestResponse struct {
 	RedirectHost string `json:"redirectHost"`
 	// BlockedReason is why the person may not approve, empty when they may
 	BlockedReason string `json:"blockedReason"`
-}
+} //	@name	http.mcpOAuthRequestResponse
 
 type mcpOAuthRedirectResponse struct {
 	RedirectURL string `json:"redirectUrl"`
-}
+} //	@name	http.mcpOAuthRedirectResponse
 
 func urlHost(address string) string {
 	u, err := url.Parse(address)
@@ -227,18 +230,18 @@ func urlHost(address string) string {
 // mcpOAuthFailure writes the response for an error reading or answering a request
 func (s *Service) mcpOAuthFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	if errors.Is(err, thunderdome.ErrMCPOAuthNotFound) {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "OAUTH_REQUEST_NOT_FOUND"))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "OAUTH_REQUEST_NOT_FOUND"))
 		return
 	}
 	s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err))
-	s.Failure(w, r, http.StatusInternalServerError, err)
+	web.Failure(w, http.StatusInternalServerError, err)
 }
 
 // mcpOAuthRequestID returns the path's request ID, writing the failure when it isn't one
 func (s *Service) mcpOAuthRequestID(w http.ResponseWriter, r *http.Request) (string, bool) {
 	requestID := r.PathValue("requestId")
 	if err := validate.Var(requestID, "required,uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return "", false
 	}
 
@@ -253,10 +256,10 @@ func (s *Service) mcpOAuthRequestID(w http.ResponseWriter, r *http.Request) (str
 //	@Tags			mcp
 //	@Produce		json
 //	@Param			requestId	path		string	true	"the request ID"
-//	@Success		200			{object}	standardJsonResponse{data=mcpOAuthRequestResponse}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=mcpOAuthRequestResponse}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Router			/oauth-requests/{requestId} [get]
 func (s *Service) handleGetMCPOAuthRequest() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -270,14 +273,14 @@ func (s *Service) handleGetMCPOAuthRequest() http.HandlerFunc {
 			s.mcpOAuthFailure(w, r, "handleGetMCPOAuthRequest", err)
 			return
 		}
-		userID, _ := ctx.Value(contextKeyUserID).(string)
+		userID, _ := ctx.Value(web.ContextKeyUserID).(string)
 		blocked, err := s.mcpOAuthBlocked(ctx, userID)
 		if err != nil {
 			s.mcpOAuthFailure(w, r, "handleGetMCPOAuthRequest", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, mcpOAuthRequestResponse{
+		web.Success(w, http.StatusOK, mcpOAuthRequestResponse{
 			ClientName: req.ClientName, ClientHost: urlHost(req.ClientID), RedirectURI: req.RedirectURI,
 			RedirectHost: urlHost(req.RedirectURI), BlockedReason: blocked,
 		}, nil)
@@ -293,10 +296,10 @@ func (s *Service) handleGetMCPOAuthRequest() http.HandlerFunc {
 //	@Tags			mcp
 //	@Produce		json
 //	@Param			requestId	path		string	true	"the request ID"
-//	@Success		200			{object}	standardJsonResponse{data=mcpOAuthRedirectResponse}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=mcpOAuthRedirectResponse}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Router			/oauth-requests/{requestId}/approve [post]
 func (s *Service) handleApproveMCPOAuthRequest() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -305,24 +308,24 @@ func (s *Service) handleApproveMCPOAuthRequest() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		userID, _ := ctx.Value(contextKeyUserID).(string)
+		userID, _ := ctx.Value(web.ContextKeyUserID).(string)
 		blocked, err := s.mcpOAuthBlocked(ctx, userID)
 		if err != nil {
 			s.mcpOAuthFailure(w, r, "handleApproveMCPOAuthRequest", err)
 			return
 		}
 		if blocked != "" {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, blocked))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, blocked))
 			return
 		}
-		ssoOrgID, _ := ctx.Value(contextKeySSOOrganizationID).(string)
+		ssoOrgID, _ := ctx.Value(web.ContextKeySSOOrganizationID).(string)
 		redirect, err := s.mcpOAuth.Approve(ctx, requestID, userID, ssoOrgID)
 		if err != nil {
 			s.mcpOAuthFailure(w, r, "handleApproveMCPOAuthRequest", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, mcpOAuthRedirectResponse{RedirectURL: redirect}, nil)
+		web.Success(w, http.StatusOK, mcpOAuthRedirectResponse{RedirectURL: redirect}, nil)
 	}
 }
 
@@ -333,9 +336,9 @@ func (s *Service) handleApproveMCPOAuthRequest() http.HandlerFunc {
 //	@Tags			mcp
 //	@Produce		json
 //	@Param			requestId	path		string	true	"the request ID"
-//	@Success		200			{object}	standardJsonResponse{data=mcpOAuthRedirectResponse}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=mcpOAuthRedirectResponse}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Router			/oauth-requests/{requestId}/deny [post]
 func (s *Service) handleDenyMCPOAuthRequest() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -349,7 +352,7 @@ func (s *Service) handleDenyMCPOAuthRequest() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, mcpOAuthRedirectResponse{RedirectURL: redirect}, nil)
+		web.Success(w, http.StatusOK, mcpOAuthRedirectResponse{RedirectURL: redirect}, nil)
 	}
 }
 
@@ -357,17 +360,17 @@ func (s *Service) handleDenyMCPOAuthRequest() http.HandlerFunc {
 func (s *Service) writeMCPOAuthApps(w http.ResponseWriter, r *http.Request, userID string) {
 	ctx := r.Context()
 	if err := validate.Var(userID, "required,uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return
 	}
 	apps, err := s.MCPOAuthDataSvc.ListConnections(ctx, userID)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("list mcp oauth apps error", zap.Error(err), zap.String("entity_user_id", userID))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 		return
 	}
 
-	s.Success(w, r, http.StatusOK, apps, nil)
+	web.Success(w, http.StatusOK, apps, nil)
 }
 
 // disconnectMCPOAuthApp ends a user's connection of the path's app
@@ -376,24 +379,24 @@ func (s *Service) disconnectMCPOAuthApp(w http.ResponseWriter, r *http.Request, 
 	appID := r.PathValue("appId")
 	for _, id := range []string{userID, appID} {
 		if err := validate.Var(id, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 	}
-	sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
+	sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(string)
 
 	err := s.MCPOAuthDataSvc.Disconnect(ctx, userID, appID)
 	if errors.Is(err, thunderdome.ErrMCPOAuthNotFound) {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "OAUTH_APP_NOT_FOUND"))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "OAUTH_APP_NOT_FOUND"))
 		return
 	} else if err != nil {
 		s.Logger.Ctx(ctx).Error("disconnect mcp oauth app error", zap.Error(err),
 			zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 		return
 	}
 
-	s.Success(w, r, http.StatusOK, nil, nil)
+	web.Success(w, http.StatusOK, nil, nil)
 }
 
 // handleGetMCPOAuthApps lists the apps the person has connected
@@ -403,13 +406,13 @@ func (s *Service) disconnectMCPOAuthApp(w http.ResponseWriter, r *http.Request, 
 //	@Description	Needs feature.mcp_oauth.
 //	@Tags			mcp
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.MCPOAuthConnection}
-//	@Failure		403	{object}	standardJsonResponse{}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.MCPOAuthConnection}
+//	@Failure		403	{object}	http.standardJsonResponse{}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Router			/oauth-apps [get]
 func (s *Service) handleGetMCPOAuthApps() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		userID, _ := r.Context().Value(contextKeyUserID).(string)
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
 		s.writeMCPOAuthApps(w, r, userID)
 	}
 }
@@ -422,14 +425,14 @@ func (s *Service) handleGetMCPOAuthApps() http.HandlerFunc {
 //	@Tags			mcp
 //	@Produce		json
 //	@Param			appId	path		string	true	"the connected app ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Router			/oauth-apps/{appId} [delete]
 func (s *Service) handleDisconnectMCPOAuthApp() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		userID, _ := r.Context().Value(contextKeyUserID).(string)
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
 		s.disconnectMCPOAuthApp(w, r, userID)
 	}
 }
@@ -441,10 +444,10 @@ func (s *Service) handleDisconnectMCPOAuthApp() http.HandlerFunc {
 //	@Tags			admin
 //	@Produce		json
 //	@Param			userId	path		string	true	"the user ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.MCPOAuthConnection}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.MCPOAuthConnection}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/users/{userId}/oauth-apps [get]
 func (s *Service) handleAdminGetMCPOAuthApps() http.HandlerFunc {
@@ -461,11 +464,11 @@ func (s *Service) handleAdminGetMCPOAuthApps() http.HandlerFunc {
 //	@Produce		json
 //	@Param			userId	path		string	true	"the user ID"
 //	@Param			appId	path		string	true	"the connected app ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/users/{userId}/oauth-apps/{appId} [delete]
 func (s *Service) handleAdminDisconnectMCPOAuthApp() http.HandlerFunc {
