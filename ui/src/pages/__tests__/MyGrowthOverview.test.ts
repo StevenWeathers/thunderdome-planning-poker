@@ -31,7 +31,29 @@ const goal = (title: string, fields: object = {}) => ({
   ...fields,
 });
 
+const reviewed = (name: string, fields: object = {}) => ({
+  id: name,
+  name,
+  own: false,
+  shared: false,
+  acknowledged: false,
+  canShare: false,
+  ...fields,
+});
+
+const cycle = (name: string, periodEnd: string, people: object[]) => ({
+  id: name,
+  name,
+  periodStart: '2026-01-01',
+  periodEnd,
+  people,
+});
+
 const answers: Record<string, unknown> = {
+  '/api/my-review-results': [
+    cycle('Mid year', '2026-06-30', [reviewed('Ann')]),
+    cycle('Annual', '2026-12-31', [reviewed('Sam', { own: true, shared: true }), reviewed('Dan')]),
+  ],
   '/api/goal-organizations': [acme],
   '/api/growth-organizations': [acme],
   '/api/competency-organizations': [acme],
@@ -217,6 +239,31 @@ describe('MyGrowth overviews', () => {
     // Globex offers neither
     expect(card('growth').query()).toBeNull();
     expect(card('competencies').query()).toBeNull();
+  });
+
+  it('shows the most recent review cycle and links to all of them', async () => {
+    setup();
+
+    await expect.element(card('review-results')).toHaveTextContent('Annual');
+    await expect.element(card('review-results')).toHaveTextContent('Your results · Shared');
+    await expect.element(card('review-results')).toHaveTextContent('Dan · Not shared');
+    await expect.element(card('review-results')).not.toHaveTextContent('Mid year');
+    await expect
+      .element(card('review-results').getByRole('link', { name: 'Review results' }))
+      .toHaveAttribute('href', '/review-results');
+  });
+
+  it('has no review results card where there are none', async () => {
+    setup({ '/api/my-review-results': [] });
+
+    await expect.element(card('shoutouts')).toHaveTextContent('Great demo');
+    expect(card('review-results').query()).toBeNull();
+  });
+
+  it('keeps the review results link when they cannot be read', async () => {
+    setup({ '/api/my-review-results': new Error('down') });
+
+    await expect.element(card('review-results')).toHaveTextContent('Couldn’t load an overview');
   });
 
   it('asks for no organization where there is only one', async () => {

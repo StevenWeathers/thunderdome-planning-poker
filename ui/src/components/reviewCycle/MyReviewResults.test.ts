@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 
 import MyReviewResults from './MyReviewResults.svelte';
+import ResultsToShare from './ResultsToShare.svelte';
 import { reviewExportRows, textLines } from './reviewExport';
 import { i18nObject } from '../../i18n/i18n-util';
 
@@ -25,6 +26,33 @@ const cycle = (id: string, name: string, end: string, people: object[]) => ({
 const notifications = { success: vi.fn(), danger: vi.fn() } as any;
 const xfetch = (data: object) => vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data }) })) as any;
 
+describe('ResultsToShare', () => {
+  it('lists only what waits to be shared', async () => {
+    render(ResultsToShare, {
+      notifications,
+      xfetch: xfetch([
+        cycle('c1', 'Annual', '2026-12-31', [
+          person('u1', 'Ann', true),
+          { ...person('u2', 'Dan'), shared: false, canShare: true },
+        ]),
+        cycle('c2', 'Mid year', '2026-06-30', [person('u3', 'Lee')]),
+      ]),
+    });
+
+    await expect.element(page.getByRole('region', { name: 'Results to share' })).toHaveTextContent('Annual');
+    await expect.element(page.getByRole('link', { name: 'Dan' })).toHaveAttribute('href', '/review-results/c1/u2');
+    expect(page.getByRole('link').elements()).toHaveLength(1);
+  });
+
+  it('is absent with nothing to share', async () => {
+    const fetched = xfetch([cycle('c1', 'Annual', '2026-12-31', [person('u1', 'Ann', true)])]);
+    render(ResultsToShare, { notifications, xfetch: fetched });
+
+    await vi.waitFor(() => expect(fetched).toHaveBeenCalled());
+    expect(page.getByRole('region').query()).toBeNull();
+  });
+});
+
 describe('MyReviewResults', () => {
   it("shows one person's history", async () => {
     render(MyReviewResults, {
@@ -41,6 +69,13 @@ describe('MyReviewResults', () => {
     expect(page.getByTestId('review-result-person').elements()).toHaveLength(2);
     expect(page.getByRole('link', { name: 'Your results' }).query()).toBeNull();
     await expect.element(page.getByTestId('review-export')).toBeVisible();
+  });
+
+  it('says so where there are none', async () => {
+    render(MyReviewResults, { notifications, xfetch: xfetch([]) });
+
+    await expect.element(page.getByRole('heading', { level: 1, name: 'Review results' })).toBeVisible();
+    await expect.element(page.getByText('No review results yet.')).toBeVisible();
   });
 
   it('puts a review into rows without markup', () => {
