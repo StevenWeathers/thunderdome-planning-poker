@@ -11,7 +11,10 @@ import GlobalHeader from './GlobalHeader.svelte';
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
 
-  return { ...config, AppConfig: { ...config.AppConfig, FeatureProject: true, OrganizationsEnabled: true } };
+  return {
+    ...config,
+    AppConfig: { ...config.AppConfig, FeatureProject: true, OrganizationsEnabled: true, SubscriptionsEnabled: true },
+  };
 });
 
 function setup(profile: object = {}) {
@@ -69,6 +72,25 @@ describe('GlobalHeader logo', () => {
 
     await expect.element(page.getByTestId('nav-logo')).toHaveAttribute('href', '/dashboard');
     expect(page.getByRole('link', { name: 'Dashboard' }).query()).toBeNull();
+  });
+});
+
+describe('GlobalHeader pricing link', () => {
+  afterEach(() => user.delete());
+
+  it('is offered to signed out visitors', async () => {
+    setup();
+
+    await expect
+      .element(page.getByRole('link', { name: 'Pricing' }).first())
+      .toHaveAttribute('href', '/subscriptions/pricing');
+  });
+
+  it('is left to the footer once signed in', async () => {
+    user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
+    setup();
+
+    expect(page.getByRole('link', { name: 'Pricing' }).query()).toBeNull();
   });
 });
 
