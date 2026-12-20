@@ -1,11 +1,15 @@
 package userapi
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
+	"time"
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -82,6 +86,82 @@ func (s *Service) handleUserSupportTicket() http.HandlerFunc {
 		}
 
 		web.Success(w, http.StatusOK, ticket, nil)
+	}
+}
+
+type supportTicketReplyRequestBody struct {
+	Body string `json:"body" validate:"required,max=2500" maxLength:"2500"`
+} //	@name	http.supportTicketReplyRequestBody
+
+// the most replies a submitter can send in the window, as each one notifies and emails admins
+const (
+	supportReplyLimit       = 10
+	supportReplyLimitWindow = 10 * time.Minute
+)
+
+// handleUserSupportTicketReply adds the submitter's reply to their support ticket
+//
+//	@Summary		Reply to Support Ticket
+//	@Description	Adds the submitter's reply to their support ticket, reopening it when it was resolved
+//	@Tags			user
+//	@Accept			json
+//	@Produce		json
+//	@Param			userId		path	string							true	"the user ID"
+//	@Param			ticketId	path	string							true	"the support ticket ID"
+//	@Param			reply		body	supportTicketReplyRequestBody	true	"the reply"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.SupportTicketMessage}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
+//	@Failure		429			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/users/{userId}/support-tickets/{ticketId}/replies [post]
+func (s *Service) handleUserSupportTicketReply() http.HandlerFunc {
+	limiter := ratelimit.New(supportReplyLimit, supportReplyLimitWindow)
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		userID, ticketID, ok := supportTicketPath(w, r)
+		if !ok {
+			return
+		}
+		// an admin replies from the admin side, so that their reply isn't taken for the submitter's
+		if sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(string); !strings.EqualFold(sessionUserID, userID) {
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EINVALID, "INVALID_USER"))
+			return
+		}
+
+		var reply supportTicketReplyRequestBody
+		if err := json.NewDecoder(r.Body).Decode(&reply); err != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
+		reply.Body = strings.TrimSpace(reply.Body)
+		if err := validate.Struct(reply); err != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
+		if !limiter.Allow(userID, time.Now()) {
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
+			return
+		}
+
+		message, err := s.UserDataSvc.ReplyToUserSupportTicket(ctx, userID, ticketID, reply.Body)
+		if errors.Is(err, thunderdome.ErrSupportTicketNotFound) {
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
+			return
+		}
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleUserSupportTicketReply error", zap.Error(err),
+				zap.String("user_id", userID), zap.String("ticket_id", ticketID))
+			web.Failure(w, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.notifySupportTicketReply(ctx, ticketID)
+
+		web.Success(w, http.StatusOK, message, nil)
 	}
 }
 

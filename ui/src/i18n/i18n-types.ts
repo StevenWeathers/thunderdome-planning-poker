@@ -7404,6 +7404,55 @@ type RootTranslation = {
 	 */
 	supportTicketDelete: string
 	/**
+	 * R​e​p​l​i​e​s
+	 */
+	supportTicketReplies: string
+	/**
+	 * Y​o​u
+	 */
+	supportTicketYou: string
+	/**
+	 * S​u​p​p​o​r​t
+	 */
+	supportTicketFromSupport: string
+	/**
+	 * Y​o​u​r​ ​r​e​p​l​y
+	 */
+	supportTicketReplyLabel: string
+	/**
+	 * S​e​n​d​ ​r​e​p​l​y
+	 */
+	supportTicketReplySend: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​e​n​d​ ​r​e​p​l​y
+	 */
+	supportTicketReplyError: string
+	/**
+	 * Y​o​u​'​v​e​ ​s​e​n​t​ ​a​ ​l​o​t​ ​o​f​ ​r​e​p​l​i​e​s​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
+	 */
+	supportTicketReplyTooMany: string
+	/**
+	 * R​e​p​l​y​i​n​g​ ​w​i​l​l​ ​r​e​o​p​e​n​ ​t​h​i​s​ ​t​i​c​k​e​t​.
+	 */
+	supportTicketReopenHint: string
+	/**
+	 * T​h​e​ ​s​u​b​m​i​t​t​e​r​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​.​ ​U​s​e​ ​i​n​t​e​r​n​a​l​ ​n​o​t​e​s​ ​f​o​r​ ​a​n​y​t​h​i​n​g​ ​p​r​i​v​a​t​e​.
+	 */
+	supportTicketReplyVisible: string
+	/**
+	 * T​h​e​ ​s​u​b​m​i​t​t​e​r​'​s​ ​a​c​c​o​u​n​t​ ​w​a​s​ ​d​e​l​e​t​e​d​,​ ​s​o​ ​n​o​b​o​d​y​ ​c​a​n​ ​r​e​a​d​ ​a​ ​r​e​p​l​y​.
+	 */
+	supportTicketSubmitterDeleted: string
+	/**
+	 * A​w​a​i​t​i​n​g​ ​r​e​p​l​y
+	 */
+	supportTicketAwaitingReply: string
+	/**
+	 * '​{​n​a​m​e​}​'​ ​r​e​p​l​i​e​d​ ​t​o​ ​t​h​e​i​r​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t
+	 * @param {unknown} name
+	 */
+	notificationSupportTicketReply: RequiredParams<'name'>
+	/**
 	 * M​y​ ​S​u​p​p​o​r​t​ ​T​i​c​k​e​t​s
 	 */
 	supportTicketsMine: string
@@ -34270,6 +34319,54 @@ export type TranslationFunctions = {
 	 * Delete Ticket
 	 */
 	supportTicketDelete: () => LocalizedString
+	/**
+	 * Replies
+	 */
+	supportTicketReplies: () => LocalizedString
+	/**
+	 * You
+	 */
+	supportTicketYou: () => LocalizedString
+	/**
+	 * Support
+	 */
+	supportTicketFromSupport: () => LocalizedString
+	/**
+	 * Your reply
+	 */
+	supportTicketReplyLabel: () => LocalizedString
+	/**
+	 * Send reply
+	 */
+	supportTicketReplySend: () => LocalizedString
+	/**
+	 * Failed to send reply
+	 */
+	supportTicketReplyError: () => LocalizedString
+	/**
+	 * You've sent a lot of replies. Try again in a few minutes.
+	 */
+	supportTicketReplyTooMany: () => LocalizedString
+	/**
+	 * Replying will reopen this ticket.
+	 */
+	supportTicketReopenHint: () => LocalizedString
+	/**
+	 * The submitter can read this. Use internal notes for anything private.
+	 */
+	supportTicketReplyVisible: () => LocalizedString
+	/**
+	 * The submitter's account was deleted, so nobody can read a reply.
+	 */
+	supportTicketSubmitterDeleted: () => LocalizedString
+	/**
+	 * Awaiting reply
+	 */
+	supportTicketAwaitingReply: () => LocalizedString
+	/**
+	 * '{name}' replied to their support ticket
+	 */
+	notificationSupportTicketReply: (arg: { name: unknown }) => LocalizedString
 	/**
 	 * My Support Tickets
 	 */

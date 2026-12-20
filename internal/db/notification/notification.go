@@ -182,6 +182,9 @@ func (s *Service) GetUserNotifications(
 			WHEN $11 THEN u.type = 'ADMIN' AND EXISTS (
 				SELECT 1 FROM thunderdome.support_ticket st
 				WHERE st.id = n.reference_id AND st.assigned_to = n.user_id)
+			WHEN $30 THEN u.type = 'ADMIN' AND EXISTS (
+				SELECT 1 FROM thunderdome.support_ticket st
+				WHERE st.id = n.reference_id)
 			WHEN $13 THEN $3::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.roadmap r
 				WHERE r.id = n.reference_id AND (u.type = 'ADMIN' OR n.user_id IN (`+roadmapAdmins+`)
@@ -233,6 +236,7 @@ func (s *Service) GetUserNotifications(
 		[]string{thunderdome.NotificationTypeReviewPeers},
 		[]string{thunderdome.NotificationTypeReviewToShare},
 		[]string{thunderdome.NotificationTypeReviewShared},
+		thunderdome.NotificationTypeSupportTicketReply,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
@@ -405,4 +409,48 @@ func (s *Service) NotifyProjectUpdate(ctx context.Context, projectID string, act
 		Type: thunderdome.NotificationTypeProjectHealth, ReferenceID: projectID, ActorID: actorID,
 		Data: map[string]string{"health": health},
 	}, userIDs)
+}
+
+// NotifySupportTicketReply tells admins that the submitter replied to a support ticket: its assignee when they are
+// still an enabled admin, otherwise every enabled admin. It returns those told.
+func (s *Service) NotifySupportTicketReply(ctx context.Context, ticketID string) ([]*thunderdome.User, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`WITH st AS (
+			SELECT id, full_name, (
+				SELECT u.id FROM thunderdome.users u
+				WHERE u.id = assigned_to AND u.type = 'ADMIN' AND u.disabled IS NOT TRUE
+			) AS assignee
+			FROM thunderdome.support_ticket WHERE id = $1
+		), recipient AS (
+			SELECT u.id, u.name, COALESCE(u.email, '') AS email FROM thunderdome.users u, st
+			WHERE u.type = 'ADMIN' AND u.disabled IS NOT TRUE AND (st.assignee IS NULL OR u.id = st.assignee)
+		), told AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+			SELECT recipient.id, $2::text, st.id, jsonb_build_object('name', st.full_name)
+			FROM recipient, st
+			-- a further reply is news again
+			ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+				expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL
+		)
+		SELECT id, name, email FROM recipient`,
+		ticketID, thunderdome.NotificationTypeSupportTicketReply,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("notify support ticket reply error: %w", err)
+	}
+	defer rows.Close()
+
+	recipients := make([]*thunderdome.User, 0)
+	for rows.Next() {
+		u := &thunderdome.User{}
+		if err := rows.Scan(&u.ID, &u.Name, &u.Email); err != nil {
+			return nil, fmt.Errorf("scan support ticket reply recipient error: %w", err)
+		}
+		recipients = append(recipients, u)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("notify support ticket reply error: %w", err)
+	}
+
+	return recipients, nil
 }

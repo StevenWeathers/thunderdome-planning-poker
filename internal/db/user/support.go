@@ -101,5 +101,51 @@ func (d *Service) GetUserSupportTicket(
 		return nil, fmt.Errorf("get user support ticket error: %w", err)
 	}
 
+	rows, err := d.DB.QueryContext(ctx,
+		`SELECT id, from_admin, body, created_at FROM thunderdome.support_ticket_message
+		WHERE ticket_id = $1 ORDER BY created_at, id`,
+		t.ID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("list user support ticket messages error: %w", err)
+	}
+	defer rows.Close()
+	t.Messages = make([]*thunderdome.SupportTicketMessage, 0)
+	for rows.Next() {
+		m := &thunderdome.SupportTicketMessage{}
+		if err := rows.Scan(&m.ID, &m.FromAdmin, &m.Body, &m.CreatedAt); err != nil {
+			return nil, fmt.Errorf("scan user support ticket message error: %w", err)
+		}
+		t.Messages = append(t.Messages, m)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list user support ticket messages error: %w", err)
+	}
+
 	return t, nil
+}
+
+// ReplyToUserSupportTicket adds the submitter's reply to their own ticket, reopening it when it was resolved
+func (d *Service) ReplyToUserSupportTicket(
+	ctx context.Context, userID string, ticketID string, body string,
+) (*thunderdome.SupportTicketMessage, error) {
+	m := &thunderdome.SupportTicketMessage{Body: body}
+	err := d.DB.QueryRowContext(ctx,
+		`WITH t AS (
+			UPDATE thunderdome.support_ticket SET resolved_at = NULL, resolved_by = NULL, updated_at = NOW()
+			WHERE id = $1 AND user_id = $2 RETURNING id
+		)
+		INSERT INTO thunderdome.support_ticket_message (ticket_id, user_id, from_admin, body)
+		SELECT t.id, $2, FALSE, $3 FROM t
+		RETURNING id, created_at`,
+		ticketID, userID, body,
+	).Scan(&m.ID, &m.CreatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrSupportTicketNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("reply to user support ticket error: %w", err)
+	}
+
+	return m, nil
 }

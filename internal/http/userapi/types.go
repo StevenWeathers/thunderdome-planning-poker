@@ -27,6 +27,7 @@ type UserDataSvc interface {
 	CreateSupportTicket(ctx context.Context, userId, fullName, email, inquiry string) (thunderdome.SupportTicket, error)
 	ListUserSupportTickets(ctx context.Context, userID string, limit, offset int) ([]*thunderdome.UserSupportTicket, int, error)
 	GetUserSupportTicket(ctx context.Context, userID string, ticketID string) (*thunderdome.UserSupportTicket, error)
+	ReplyToUserSupportTicket(ctx context.Context, userID string, ticketID string, body string) (*thunderdome.SupportTicketMessage, error)
 }
 
 // OrganizationDataSvc is what user accounts need of it
@@ -52,6 +53,7 @@ type NotificationDataSvc interface {
 	MarkNotificationsUnread(ctx context.Context, userID string, notificationIDs []string) error
 	DismissNotifications(ctx context.Context, userID string, notificationIDs []string) error
 	NotifyNewSupportTicket(ctx context.Context, ticketID string) error
+	NotifySupportTicketReply(ctx context.Context, ticketID string) ([]*thunderdome.User, error)
 	GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error)
 	SetItemEmailPreferences(ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences) error
 }
@@ -107,6 +109,7 @@ type EmailService interface {
 	SendEmailChangeConfirmation(userName string, userEmail string, newEmail string) error
 	SendNewEmailVerification(userName string, newEmail string, token string) error
 	SendNewTicketToAdmins(adminUser thunderdome.User, ticketID string) error
+	SendSupportTicketReplyToAdmins(adminUser thunderdome.User, ticketID string) error
 	SendEmailVerification(userName string, userEmail string, verifyID string) error
 }
 

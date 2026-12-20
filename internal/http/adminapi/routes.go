@@ -24,6 +24,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("GET "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetSupportTicketByID())))
 	router.Handle("PUT "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleUpdateSupportTicket())))
 	router.Handle("DELETE "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeleteSupportTicket())))
+	router.Handle("POST "+prefix+"/api/admin/support-tickets/{ticketId}/replies", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleSupportTicketReply())))
 	// alert
 	router.Handle("GET "+prefix+"/api/alerts", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetAlerts())))
 	router.Handle("POST "+prefix+"/api/alerts", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAlertCreate())))

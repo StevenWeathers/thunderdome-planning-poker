@@ -2293,6 +2293,11 @@ func (m *MockUserDataService) GetUserSupportTicket(ctx context.Context, userID s
 	panic("implement me")
 }
 
+func (m *MockUserDataService) ReplyToUserSupportTicket(ctx context.Context, userID string, ticketID string, body string) (*thunderdome.SupportTicketMessage, error) {
+	//TODO implement me
+	panic("implement me")
+}
+
 func TestAdminOnly(t *testing.T) {
 	tests := []struct {
 		name           string

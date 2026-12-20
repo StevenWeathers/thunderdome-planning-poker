@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -177,4 +178,90 @@ func TestHandleUserSupportTickets(t *testing.T) {
 			}
 		})
 	}
+}
+
+type supportReplyStub struct {
+	UserDataSvc
+	err  error
+	body string
+}
+
+func (s *supportReplyStub) ReplyToUserSupportTicket(
+	_ context.Context, _, _ string, body string,
+) (*thunderdome.SupportTicketMessage, error) {
+	s.body = body
+	return &thunderdome.SupportTicketMessage{Body: body}, s.err
+}
+
+type supportReplyNotifyStub struct {
+	NotificationDataSvc
+	replied []string
+}
+
+func (s *supportReplyNotifyStub) NotifySupportTicketReply(_ context.Context, ticketID string) ([]*thunderdome.User, error) {
+	s.replied = append(s.replied, ticketID)
+	return []*thunderdome.User{}, nil
+}
+
+func TestHandleUserSupportTicketReply(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name   string
+		body   string
+		userID string
+		err    error
+		code   int
+		stored string
+	}{
+		{name: "replied", body: `{"body":" It's <still> broken "}`, code: http.StatusOK, stored: "It's <still> broken"},
+		{name: "empty", body: `{"body":"  "}`, code: http.StatusBadRequest},
+		{name: "too long", body: `{"body":"` + strings.Repeat("a", 2501) + `"}`, code: http.StatusBadRequest},
+		{name: "not json", body: `nope`, code: http.StatusBadRequest},
+		{name: "as someone else", body: `{"body":"hi"}`, userID: otherAdminID, code: http.StatusForbidden},
+		{name: "not theirs", body: `{"body":"hi"}`, err: thunderdome.ErrSupportTicketNotFound, code: http.StatusNotFound,
+			stored: "hi"},
+		{name: "failure", body: `{"body":"hi"}`, err: errors.New("nope"), code: http.StatusInternalServerError,
+			stored: "hi"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := &supportReplyStub{err: tt.err}
+			notified := &supportReplyNotifyStub{}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), UserDataSvc: data,
+				NotificationDataSvc: notified}
+			req := notificationRequest(http.MethodPost, tt.body)
+			req.SetPathValue("ticketId", supportTicketID)
+			if tt.userID != "" {
+				req.SetPathValue("userId", tt.userID)
+			}
+			rec := httptest.NewRecorder()
+
+			s.handleUserSupportTicketReply()(rec, req)
+
+			assert.Equal(t, tt.code, rec.Code)
+			assert.Equal(t, tt.stored, data.body)
+			assert.Equal(t, tt.code == http.StatusOK, len(notified.replied) == 1)
+		})
+	}
+
+	t.Run("rate limited", func(t *testing.T) {
+		s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), UserDataSvc: &supportReplyStub{},
+			NotificationDataSvc: &supportReplyNotifyStub{}}
+		handler := s.handleUserSupportTicketReply()
+		send := func() int {
+			req := notificationRequest(http.MethodPost, `{"body":"hi"}`)
+			req.SetPathValue("ticketId", supportTicketID)
+			rec := httptest.NewRecorder()
+			handler(rec, req)
+
+			return rec.Code
+		}
+
+		for range supportReplyLimit {
+			assert.Equal(t, http.StatusOK, send())
+		}
+		assert.Equal(t, http.StatusTooManyRequests, send())
+	})
 }

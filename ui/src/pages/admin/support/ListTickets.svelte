@@ -213,6 +213,13 @@
                 </RowCol>
                 <RowCol>
                   <BooleanDisplay boolValue={ticket.resolvedAt !== null} />
+                  {#if ticket.awaitingReply}
+                    <span
+                      class="block mt-1 text-sm font-medium text-amber-700 dark:text-amber-300 whitespace-nowrap"
+                    >
+                      {$LL.supportTicketAwaitingReply()}
+                    </span>
+                  {/if}
                 </RowCol>
                 <RowCol>
                   {new Date(ticket.updatedAt).toLocaleString()}

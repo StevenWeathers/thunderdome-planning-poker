@@ -33,6 +33,7 @@ const (
 	NotificationTypeReviewOverdue         = "REVIEW_OVERDUE"
 	NotificationTypeSupportTicketNew      = "SUPPORT_TICKET_NEW"
 	NotificationTypeSupportTicketAssigned = "SUPPORT_TICKET_ASSIGNED"
+	NotificationTypeSupportTicketReply    = "SUPPORT_TICKET_REPLY"
 	NotificationTypeItemAssigned          = "ITEM_ASSIGNED"
 	NotificationTypeItemMentioned         = "ITEM_MENTIONED"
 	NotificationTypeItemReply             = "ITEM_REPLY"

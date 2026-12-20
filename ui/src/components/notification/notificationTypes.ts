@@ -302,4 +302,5 @@ export const notificationTypes: Record<string, NotificationType> = {
   },
   SUPPORT_TICKET_NEW: supportTicket((LL, name) => LL.notificationNewSupportTicket({ name })),
   SUPPORT_TICKET_ASSIGNED: supportTicket((LL, name) => LL.notificationSupportTicketAssigned({ name })),
+  SUPPORT_TICKET_REPLY: supportTicket((LL, name) => LL.notificationSupportTicketReply({ name })),
 };

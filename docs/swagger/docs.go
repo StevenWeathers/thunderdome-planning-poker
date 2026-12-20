@@ -2668,6 +2668,88 @@ const docTemplate = `{
                 ]
             }
         },
+        "/admin/support-tickets/{ticketId}/replies": {
+            "post": {
+                "description": "Adds an admin's reply to a support ticket, which its submitter can read",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Admin Reply to Support Ticket",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The support ticket ID",
+                        "name": "ticketId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reply",
+                        "name": "reply",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.supportTicketAdminReplyRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.AdminSupportTicketMessage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/teams": {
             "get": {
                 "description": "Get a list of teams",
@@ -137729,6 +137811,101 @@ const docTemplate = `{
                 ]
             }
         },
+        "/users/{userId}/support-tickets/{ticketId}/replies": {
+            "post": {
+                "description": "Adds the submitter's reply to their support ticket, reopening it when it was resolved",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Reply to Support Ticket",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the support ticket ID",
+                        "name": "ticketId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reply",
+                        "name": "reply",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.supportTicketReplyRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SupportTicketMessage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/users/{userId}/teams": {
             "get": {
                 "description": "Get a list of teams the user is a part of",
@@ -144186,6 +144363,30 @@ const docTemplate = `{
                 }
             }
         },
+        "http.supportTicketAdminReplyRequestBody": {
+            "type": "object",
+            "required": [
+                "body"
+            ],
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "maxLength": 2500
+                }
+            }
+        },
+        "http.supportTicketReplyRequestBody": {
+            "type": "object",
+            "required": [
+                "body"
+            ],
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "maxLength": 2500
+                }
+            }
+        },
         "http.supportTicketUpdateRequestBody": {
             "type": "object",
             "required": [
@@ -145318,6 +145519,29 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedDate": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.AdminSupportTicketMessage": {
+            "type": "object",
+            "properties": {
+                "authorName": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "fromAdmin": {
+                    "type": "boolean"
+                },
+                "id": {
                     "type": "string"
                 },
                 "userId": {
@@ -158710,6 +158934,10 @@ const docTemplate = `{
                 "assignedTo": {
                     "type": "string"
                 },
+                "awaitingReply": {
+                    "description": "AwaitingReply is whether an open ticket is waiting on an admin's reply",
+                    "type": "boolean"
+                },
                 "createdAt": {
                     "type": "string"
                 },
@@ -158725,6 +158953,13 @@ const docTemplate = `{
                 "inquiry": {
                     "type": "string"
                 },
+                "messages": {
+                    "description": "Messages are the replies, oldest first, only included when getting one ticket",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.AdminSupportTicketMessage"
+                    }
+                },
                 "notes": {
                     "type": "string"
                 },
@@ -158738,6 +158973,23 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SupportTicketMessage": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "fromAdmin": {
+                    "type": "boolean"
+                },
+                "id": {
                     "type": "string"
                 }
             }
@@ -159757,6 +160009,13 @@ const docTemplate = `{
                 },
                 "inquiry": {
                     "type": "string"
+                },
+                "messages": {
+                    "description": "Messages are the replies, oldest first, only included when getting one ticket",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SupportTicketMessage"
+                    }
                 },
                 "resolvedAt": {
                     "type": "string"

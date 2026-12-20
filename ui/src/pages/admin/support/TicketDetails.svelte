@@ -10,6 +10,7 @@
   import { user } from '../../../stores';
   import { validateUserIsAdmin } from '../../../validationUtils';
   import { MessageCircleMore, SquarePen, UserIcon, UserPlus, ArrowLeft, Check, Clock } from '@lucide/svelte';
+  import TicketThread from '../../../components/support/TicketThread.svelte';
   import UpdateSupportTicket from '../../../components/admin/UpdateSupportTicket.svelte';
 
   interface Props {
@@ -87,6 +88,17 @@
       .catch(function () {
         notifications.danger($LL.updateSupportTicketError());
       });
+  }
+
+  async function reply(body: string) {
+    try {
+      await xfetch(`/api/admin/support-tickets/${ticketId}/replies`, { body: { body } });
+    } catch {
+      notifications.danger($LL.supportTicketReplyError());
+      return false;
+    }
+    await getSupportTicket();
+    return true;
   }
 
   onMount(async () => {
@@ -391,6 +403,17 @@
           </div>
         </div>
       </div>
+
+      {#key ticket?.id}
+        <TicketThread
+          messages={ticket?.messages ?? []}
+          isAdmin
+          submitterName={ticket?.fullName}
+          hint={$LL.supportTicketReplyVisible()}
+          closedReason={ticket?.userId === null ? $LL.supportTicketSubmitterDeleted() : ''}
+          onReply={reply}
+        />
+      {/key}
 
       <!-- Enhanced Notes Section -->
       <div

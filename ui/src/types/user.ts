@@ -20,6 +20,8 @@ export type User = {
   updatedDate: string;
   verified: boolean;
   theme: string;
+  awaitingReply?: boolean;
+  messages?: import('./support').SupportTicketMessage[];
 };
 
 export type UserAPIKey = {
