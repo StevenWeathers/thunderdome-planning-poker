@@ -22,6 +22,7 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 - `internal/db/<domain>/`: data services (SQL). `internal/db/migrations/`: Goose migrations.
 - `internal/http/`: REST handlers, routes (`http.go`), middleware, service interfaces (`types.go`).
 - `internal/http/{poker,retro,storyboard,checkin}/`: websocket services, built on `internal/wshub/`.
+- `internal/http/web/`: request decoding, responses, error codes and context keys shared by REST handlers.
 - `internal/config/`: Viper configuration. Other `internal/` packages: email, auth helpers, sanitizing, webhooks.
 - `ui/src/`: `pages/` (routes), `components/` (by domain; shared in `global/`, `forms/`, `table/`), `types/`, `i18n/`.
   Read [ui/AGENTS.md](ui/AGENTS.md) before UI work.
@@ -114,7 +115,7 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 
 - Write handlers as `func (s *Service) handleXxx() http.HandlerFunc`.
 - Validate path IDs with `validate.Var(id, "required,uuid")`; trim body strings, then `validate.Struct`.
-- Respond with `s.Success` / `s.Failure`. Return client facing errors with `Errorf` and the codes in `error.go`; other
+- Respond with `s.Success` / `s.Failure`. Return client facing errors with `Errorf` and the codes in `web/error.go`; other
   errors reach clients as "Internal error.". Log with `s.Logger.Ctx(ctx)` and `zap` fields; never log secrets.
 - Add Swagger annotations to every endpoint.
 - Protect every non-public route. Order matters: `a.userOnly(a.teamUserOnly(a.teamAdminOnly(h)))`.

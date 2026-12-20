@@ -2,14 +2,13 @@ package http
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"strings"
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -76,31 +75,12 @@ func (b scopedProjectRequestBody) toProject(isUpdate bool) (*thunderdome.Project
 
 // decodeBody reads a JSON request body, writing the failure response when it can't
 func (s *Service) decodeBody(w http.ResponseWriter, r *http.Request, into any) bool {
-	body, err := io.ReadAll(r.Body)
-	if err == nil {
-		err = json.Unmarshal(body, into)
-	}
-	if err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-		return false
-	}
-
-	return true
+	return web.DecodeBody(w, r, into)
 }
 
 // pathIDs returns the named path values once they are all confirmed to be IDs
 func (s *Service) pathIDs(w http.ResponseWriter, r *http.Request, names ...string) ([]string, bool) {
-	ids := make([]string, 0, len(names))
-	for _, name := range names {
-		id := r.PathValue(name)
-		if err := validate.Var(id, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-			return nil, false
-		}
-		ids = append(ids, id)
-	}
-
-	return ids, true
+	return web.PathIDs(w, r, names...)
 }
 
 // projectFailure writes the response matching a project data service error, logging unexpected ones
