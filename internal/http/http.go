@@ -229,8 +229,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("DELETE "+prefix+"/api/users/{userId}/connections/{connectionId}", connections(a.entityUserOnly(a.handleDeleteUserConnection())))
 	planning := a.pokerAPI()
 	planning.RegisterConnectionRoutes(router, prefix, connections)
-	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/spaces", connections(a.entityUserOnly(a.handleGetConnectionSpaces())))
-	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/spaces/{spaceKey}/pages", connections(a.entityUserOnly(a.handleGetConnectionSpacePages())))
+	wikis := a.wikiAPI()
+	wikis.RegisterConnectionRoutes(router, prefix, connections)
 
 	items := a.workItems()
 	items.RegisterConnectionRoutes(router, prefix)
@@ -263,10 +263,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	issueRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly, retroSession)
 	if a.Config.FeatureRetro {
 		// a completed retro published as a page of a wiki, by a facilitator
-		router.Handle("POST "+prefix+"/api/retros/{retroId}/pages", connections(a.retroUserOnly(a.handlePublishRetroPage())))
+		wikis.RegisterRetroPageRoute(router, prefix, connections)
 		if a.Config.FeatureWiki {
-			router.Handle("POST "+prefix+"/api/retros/{retroId}/wiki-page",
-				a.userOnly(a.retroUserOnly(a.handlePublishRetroWikiPage())))
+			wikis.RegisterRetroRoutes(router, prefix)
 		}
 	}
 	issueRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", a.Config.FeatureStoryboard,
@@ -656,68 +655,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	// the wikis of organizations, departments and teams (on each of its paths), which don't need projects
 	if a.Config.FeatureWiki {
-		router.Handle("GET "+prefix+"/api/link-targets", a.userOnly(a.handleGetLinkTargets()))
-		router.Handle("GET "+prefix+"/api/wiki-embeds/resolve", a.userOnly(a.handleResolveWikiEmbed()))
-		router.Handle("GET "+prefix+"/api/users/{userId}/wiki-search",
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleSearchUserWikiPages()))))
-		// A shared page is read by anyone with its link, the token being the secret. Turning the setting off stops
-		// every link.
-		if a.Config.FeatureWikiPublicLinks {
-			shared := prefix + "/api/shared/wiki-pages/{token}"
-			router.Handle("GET "+shared, a.handleGetSharedWikiPage())
-			router.Handle("GET "+shared+"/files/{fileId}", a.handleGetSharedWikiFile())
-			router.Handle("GET "+shared+"/pages/{pageId}", a.handleGetSharedWikiPage())
-			router.Handle("GET "+shared+"/pages/{pageId}/files/{fileId}", a.handleGetSharedWikiFile())
-		}
-		favorites := prefix + "/api/users/{userId}/wiki-favorites"
-		router.Handle("GET "+favorites,
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetUserWikiFavorites()))))
-		router.Handle("PUT "+favorites+"/{pageId}",
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiFavorite(true)))))
-		router.Handle("DELETE "+favorites+"/{pageId}",
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiFavorite(false)))))
-		watches := prefix + "/api/users/{userId}/wiki-watches"
-		router.Handle("GET "+watches,
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetUserWikiWatches()))))
-		router.Handle("PUT "+watches+"/{pageId}",
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiWatch(true)))))
-		router.Handle("DELETE "+watches+"/{pageId}",
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiWatch(false)))))
-		questionWatches := prefix + "/api/users/{userId}/wiki-question-watches/{questionId}"
-		router.Handle("PUT "+questionWatches,
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiQuestionWatch(true)))))
-		router.Handle("DELETE "+questionWatches,
-			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiQuestionWatch(false)))))
-		// outbound webhooks for the wikis, which are paid features as a project's are
-		if a.Config.FeatureProjectWebhooks {
-			orgAdmin := func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) }
-			a.wikiWebhookRoutes(router, prefix+"/api/organizations/{orgId}/wiki", "orgId", orgAdmin)
-			a.wikiWebhookRoutes(router, prefix+"/api/organizations/{orgId}/departments/{departmentId}/wiki", "departmentId",
-				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) })
-			for _, teamPath := range []string{
-				"/api/teams/{teamId}",
-				"/api/organizations/{orgId}/teams/{teamId}",
-				"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
-			} {
-				a.wikiWebhookRoutes(router, prefix+teamPath+"/wiki", "teamId",
-					func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) })
-			}
-		}
-		a.wikiRoutes(router, prefix+"/api/organizations/{orgId}/wiki", "orgId",
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
-		a.wikiRoutes(router, prefix+"/api/organizations/{orgId}/departments/{departmentId}/wiki", "departmentId",
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentUserOnly(h)) },
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) })
-		for _, teamPath := range []string{
-			"/api/teams/{teamId}",
-			"/api/organizations/{orgId}/teams/{teamId}",
-			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
-		} {
-			a.wikiRoutes(router, prefix+teamPath+"/wiki", "teamId",
-				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(h)) },
-				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) })
-		}
+		wikis.RegisterRoutes(router, prefix)
 	}
 
 	if a.Config.FeatureProject {
@@ -953,9 +891,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/boards/{boardId}/settings", projectAdmin(a.handleSetBoardSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/features", projectAdmin(a.handleSetProjectFeatures()))
 		if a.Config.FeatureWiki {
-			// viewers read, and an archived project's pages can't be changed
-			a.wikiRoutes(router, prefix+"/api/projects/{projectId}/wiki", "projectId", projectUser, projectAdmin)
-			router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/wiki-pages", projectUser(a.handleGetItemWikiPages()))
+			wikis.RegisterProjectRoutes(router, prefix, projectUser, projectAdmin)
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))

@@ -25,14 +25,6 @@ func readImageUpload(w http.ResponseWriter, r *http.Request) (thunderdome.Projec
 
 func serveImage(w http.ResponseWriter, image *thunderdome.ProjectImage) { web.ServeImage(w, image) }
 
-func (s *Service) readAttachmentUpload(w http.ResponseWriter, r *http.Request) (thunderdome.ItemAttachmentFile, error) {
-	return web.ReadAttachmentUpload(w, r, s.Config.AttachmentMaxBytes)
-}
-
-func serveDownload(w http.ResponseWriter, name string, contentType string, data []byte) {
-	web.ServeDownload(w, name, contentType, data)
-}
-
 func (s *Service) failures() failure.Reporter { return failure.Reporter{Logger: s.Logger} }
 
 func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
@@ -60,7 +52,3 @@ func integrationActor(ctx context.Context) integration.Actor { return connection
 func allowSlowCall(w http.ResponseWriter) { connection.AllowSlowCall(w) }
 
 func itemViewer(r *http.Request) thunderdome.ItemViewer { return access.ItemViewer(r) }
-
-func (s *Service) userViewer(r *http.Request, userID string) thunderdome.ItemViewer {
-	return access.UserViewer(r, userID)
-}
