@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { get } from 'svelte/store';
 import { setSingleKeys, singleKeysEnabled } from '../work/shortcuts';
 
+import { AppConfig } from '../../config';
 import { user } from '../../stores';
 import GlobalHeader from './GlobalHeader.svelte';
 
@@ -50,6 +51,28 @@ describe('GlobalHeader projects link', () => {
 
     await expect.element(page.getByTestId('nav-projects')).toBeInTheDocument();
     await expect.element(page.getByRole('link', { name: 'My work' }).first()).toBeInTheDocument();
+  });
+});
+
+describe('GlobalHeader with Projects off', () => {
+  beforeEach(() => {
+    AppConfig.FeatureProject = false;
+    user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
+  });
+
+  afterEach(() => {
+    AppConfig.FeatureProject = true;
+    user.delete();
+  });
+
+  it('still leads to My Work, by the link and by G then M', async () => {
+    const { router } = setup();
+    await expect.element(page.getByRole('link', { name: 'My work' }).first()).toHaveAttribute('href', '/my-work');
+
+    await userEvent.keyboard('gm');
+    await userEvent.keyboard('gp');
+
+    expect(router.route.mock.calls).toEqual([['/my-work']]);
   });
 });
 

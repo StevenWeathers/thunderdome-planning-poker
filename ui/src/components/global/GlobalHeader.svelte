@@ -68,13 +68,14 @@
   let userNotifications: UserNotification[] = $state([]);
   let showNotifications = $state(false);
   let showSearch = $state(false);
-  // work items are for registered users, where projects are on
-  const hasWork = $derived(FeatureProject && Boolean($user.id) && validateUserIsRegistered($user));
+  // My Work is for registered users, work items only where projects are on
+  const registered = $derived(Boolean($user.id) && validateUserIsRegistered($user));
+  const hasWork = $derived(FeatureProject && registered);
 
   const sequence = keySequences();
   // the two key shortcuts are read before the page's own handlers see the second key
   function handleSequence(event: KeyboardEvent) {
-    if (hasWork) {
+    if (registered) {
       sequence(event, $pageActions);
     }
   }
@@ -107,7 +108,7 @@
   }
 
   $effect(() => {
-    if (!hasWork) {
+    if (!registered) {
       return;
     }
     const goTo = { group: 'goto' as const, hidden: true };
@@ -115,7 +116,9 @@
     // the command palette lists these two on every page itself
     return registerActions([
       { ...goTo, id: 'go-my-work', key: 'g m', label: $LL.commandGoMyWork(), run: () => router.route(appRoutes.myWork) },
-      { ...goTo, id: 'go-projects', key: 'g p', label: $LL.commandGoProjects(), run: () => router.route(appRoutes.projects) },
+      ...(FeatureProject
+        ? [{ ...goTo, id: 'go-projects', key: 'g p', label: $LL.commandGoProjects(), run: () => router.route(appRoutes.projects) }]
+        : []),
     ]);
   });
 
@@ -235,7 +238,7 @@
             {$LL.storyboards()}
           </a>
         {/if}
-        {#if FeatureProject && $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
+        {#if $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
           <a href={appRoutes.myWork} class={currentPage === 'my-work' ? activePageClass : pageClass}>
             {$LL.myWork()}
           </a>
@@ -392,7 +395,7 @@
             {$LL.storyboards()}
           </a>
         {/if}
-        {#if FeatureProject && $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
+        {#if $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
           <a
             href={appRoutes.myWork}
             class="{currentPage === 'my-work'

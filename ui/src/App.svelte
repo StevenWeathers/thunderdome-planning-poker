@@ -443,6 +443,10 @@
       showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'battles' }, 'team-games');
     });
   }
+  router.on(appRoutes.myWork, () => {
+    showPage(() => import('./pages/MyWork.svelte'), {}, 'my-work');
+  });
+
   if (FeatureRetro) {
     router.on(`${appRoutes.team}/:teamId/retros`, params => {
       showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'retros' }, 'team-retros');
@@ -662,9 +666,6 @@
     });
     router.on(`${appRoutes.organization}/:organizationId/holidays`, params => {
       showPage(() => import('./pages/organization/OrganizationHolidays.svelte'), params, 'organization-holidays');
-    });
-    router.on(appRoutes.myWork, () => {
-      showPage(() => import('./pages/MyWork.svelte'), {}, 'my-work');
     });
     router.on(`${appRoutes.projects}`, () => {
       showPage(

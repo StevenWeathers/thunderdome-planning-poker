@@ -3848,9 +3848,12 @@ imported one area at a time. Importing the same project again adds only the work
 
 Both look across every project you can open, and are for registered users.
 
-- **My work**, in the top navigation, opens on the items **Assigned to me**, with **Reported by me** and **Watching**
+- **My work**, in the top navigation, holds everything waiting on you: onboarding checklists, reviews, open retro
+  action items and your work items. Retro action items need Retrospectives, and work items need Projects. The dashboard
+  shows a few of your open action items and assigned items.
+- The work items on **My work** open on the items **Assigned to me**, with **Reported by me** and **Watching**
   beside them in the view picker. They are views like any other (see the **My work** entry under Query), so done items
-  are left out by their query and archived items always are. The dashboard shows a few of your assigned items.
+  are left out by their query and archived items always are.
   `GET /api/users/{userId}/work-items`, which listed them before My work held views, is deprecated but still works; use
   `item-query` instead.
 - Search with the magnifying glass in the top bar, or **Ctrl+K** (**⌘K** on a Mac). It looks through keys, titles,
@@ -3873,7 +3876,7 @@ Single keys work when you aren't typing in a field and no dialog is open. An ite
 | Where | Keys | What they do |
 |---|---|---|
 | Anywhere | **/**, **?** | Search, list the shortcuts |
-| Anywhere | **G** then **M** or **P** | Go to My work or Projects |
+| Anywhere | **G** then **M** or **P** | Go to My work (with or without Projects) or Projects |
 | In a project | **G** then **I**, **B**, **L**, **R**, **T** or **S** | Go to work items, board, backlog, releases, timeline or settings |
 | Work items and board | **C** | Create a work item |
 | Work items, board and backlog | **J**, **K**, **↓**, **↑** | Next and previous item. The arrows work once an item has the focus |
