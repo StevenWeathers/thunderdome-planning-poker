@@ -44,7 +44,7 @@ func mcpInstructionsFor(config *Config) string {
 		sessions = append(sessions, "retrospectives (retros)")
 	}
 	if config.FeatureStoryboard {
-		sessions = append(sessions, "storyboards (story maps)")
+		sessions = append(sessions, "Story Mapping storyboards")
 	}
 
 	instructions := "Thunderdome is an agile team tool. These tools cover " +
