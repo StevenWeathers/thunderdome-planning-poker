@@ -1,6 +1,6 @@
 # A Users's Guide to Thunderdome
 
-Thunderdome is a fun way to facilitate agile scrum practices including Story pointing (games), Sprint Retrospectives,
+Thunderdome is a fun way to facilitate agile scrum practices including Planning Poker, Sprint Retrospectives,
 Story mapping, Async Daily Standup (team standup), and to track the work they plan in Projects, with a Wiki, Roadmaps,
 Objectives, Initiatives and a Service catalog beside it.
 

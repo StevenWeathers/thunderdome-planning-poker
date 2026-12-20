@@ -26,7 +26,7 @@
 <main class="bg-gray-100 dark:bg-gray-900">
   <HeroSection
     title={`<span class="block bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Open Source</span>And Fully Featured`}
-    subtitle="Poker planning, retrospectives, story mapping, projects, roadmaps and a wiki. Every feature ships in the open source project, so self-hosting never means settling for less."
+    subtitle="Planning Poker, retrospectives, story mapping, projects, roadmaps and a wiki. Every feature ships in the open source project, so self-hosting never means settling for less."
     primaryCta="Try Thunderdome"
     primaryHref="https://thunderdome.dev"
     secondaryCta="Self-Host It"
