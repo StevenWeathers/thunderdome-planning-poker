@@ -78,6 +78,11 @@
   <title>{$LL.myGrowth()} | {$LL.appName()}</title>
 </svelte:head>
 
+<!-- where no organization could be read there is none to ask about -->
+{#snippet unread()}
+  <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{$LL.myGrowthLoadError()}</p>
+{/snippet}
+
 <PageLayout>
   {#if signedIn}
     <div class="mx-auto max-w-3xl space-y-6">
@@ -150,6 +155,8 @@
                 <MyGrowthCard title={$LL.goals()} href={appRoutes.goals} icon={Target} testid="goals">
                   {#if organizationId}
                     <GoalsOverview {xfetch} {organizationId} />
+                  {:else}
+                    {@render unread()}
                   {/if}
                 </MyGrowthCard>
               {/if}
@@ -157,6 +164,8 @@
                 <MyGrowthCard title={$LL.growth()} href={appRoutes.growth} icon={Sprout} testid="growth">
                   {#if organizationId}
                     <GrowthOverview {xfetch} {organizationId} />
+                  {:else}
+                    {@render unread()}
                   {/if}
                 </MyGrowthCard>
               {/if}

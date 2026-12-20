@@ -139,6 +139,40 @@ describe('MyGrowth overviews', () => {
     await expect.element(card('one-on-ones')).toHaveTextContent('1:1 requests waiting on you: 1');
   });
 
+  it('passes over a meeting left open in the past for one still to come', async () => {
+    setup({
+      '/api/one-on-ones': [
+        meeting({ otherName: 'Priya', nextDate: '2000-01-03' }),
+        meeting({ id: 'b', otherName: 'Jonas', nextDate: '2999-01-07' }),
+      ],
+    });
+
+    await expect.element(card('one-on-ones')).toHaveTextContent('Next: Jonas');
+  });
+
+  it('shows the meeting left open where none is to come', async () => {
+    setup({
+      '/api/one-on-ones': [
+        meeting({ otherName: 'Priya', nextDate: '2000-01-03' }),
+        meeting({ id: 'b', otherName: 'Jonas', nextDate: '2001-01-07' }),
+      ],
+    });
+
+    await expect.element(card('one-on-ones')).toHaveTextContent('Next: Jonas');
+  });
+
+  it('says the development overviews failed where no organization can be read', async () => {
+    const down = new Error('down');
+    setup({
+      '/api/goal-organizations': down,
+      '/api/growth-organizations': down,
+      '/api/competency-organizations': down,
+    });
+
+    await expect.element(card('goals')).toHaveTextContent('Couldn’t load an overview');
+    await expect.element(card('growth')).toHaveTextContent('Couldn’t load an overview');
+  });
+
   it('shows the last 1:1 where none is planned', async () => {
     setup({
       '/api/one-on-ones': [
