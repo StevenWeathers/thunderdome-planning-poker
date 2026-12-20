@@ -18,12 +18,17 @@ const SupportTicketMessageMaxLength = 2500
 // ErrSupportTicketNoSubmitter is returned when replying to a ticket that nobody can read the reply on
 var ErrSupportTicketNoSubmitter = errors.New("SUPPORT_TICKET_SUBMITTER_DELETED")
 
+// ErrSupportTicketChanged is returned when resolving a ticket whose submitter has replied since it was looked at
+var ErrSupportTicketChanged = errors.New("SUPPORT_TICKET_CHANGED")
+
 // SupportTicketMessage is a reply on a support ticket, as shown to its submitter
 type SupportTicketMessage struct {
 	ID        string    `json:"id"`
 	FromAdmin bool      `json:"fromAdmin"`
 	Body      string    `json:"body"`
 	CreatedAt time.Time `json:"createdAt"`
+	// IsResolution is whether it was given as the resolution of the ticket
+	IsResolution bool `json:"isResolution"`
 }
 
 // AdminSupportTicketMessage is a reply on a support ticket, with who wrote it, which only admins see
@@ -46,8 +51,12 @@ type SupportTicket struct {
 	ResolvedBy *string    `json:"resolvedBy"`
 	CreatedAt  time.Time  `json:"createdAt"`
 	UpdatedAt  time.Time  `json:"updatedAt"`
+	// Resolution is what the submitter is told the outcome was, none while the ticket is open
+	Resolution *string `json:"resolution"`
 	// AwaitingReply is whether an open ticket is waiting on an admin's reply
 	AwaitingReply bool `json:"awaitingReply"`
+	// SeenAt is when the ticket an update is made from was last changed, to not resolve one with a newer reply
+	SeenAt *time.Time `json:"-"`
 	// Messages are the replies, oldest first, only included when getting one ticket
 	Messages []*AdminSupportTicketMessage `json:"messages,omitempty"`
 }
@@ -62,6 +71,8 @@ type UserSupportTicket struct {
 	ResolvedAt *time.Time `json:"resolvedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`
 	UpdatedAt  time.Time  `json:"updatedAt"`
+	// Resolution is the outcome of a resolved ticket, only included when getting one ticket
+	Resolution *string `json:"resolution"`
 	// Messages are the replies, oldest first, only included when getting one ticket
 	Messages []*SupportTicketMessage `json:"messages,omitempty"`
 }

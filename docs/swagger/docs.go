@@ -2616,6 +2616,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -144969,6 +144975,15 @@ const docTemplate = `{
                 },
                 "notes": {
                     "type": "string"
+                },
+                "resolution": {
+                    "description": "Resolution is told to the submitter, left as it is when empty",
+                    "type": "string",
+                    "maxLength": 2500
+                },
+                "seenAt": {
+                    "description": "SeenAt is the updatedAt of the ticket as it was loaded. When given, resolving is refused if the submitter has\nreplied since",
+                    "type": "string"
                 }
             }
         },
@@ -146100,6 +146115,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "isResolution": {
+                    "description": "IsResolution is whether it was given as the resolution of the ticket",
+                    "type": "boolean"
                 },
                 "userId": {
                     "type": "string"
@@ -159572,6 +159591,10 @@ const docTemplate = `{
                 "notes": {
                     "type": "string"
                 },
+                "resolution": {
+                    "description": "Resolution is what the submitter is told the outcome was, none while the ticket is open",
+                    "type": "string"
+                },
                 "resolvedAt": {
                     "type": "string"
                 },
@@ -159600,6 +159623,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "isResolution": {
+                    "description": "IsResolution is whether it was given as the resolution of the ticket",
+                    "type": "boolean"
                 }
             }
         },
@@ -160625,6 +160652,10 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.SupportTicketMessage"
                     }
+                },
+                "resolution": {
+                    "description": "Resolution is the outcome of a resolved ticket, only included when getting one ticket",
+                    "type": "string"
                 },
                 "resolvedAt": {
                     "type": "string"

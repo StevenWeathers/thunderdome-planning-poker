@@ -51,6 +51,9 @@
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">
           <span class="font-semibold text-gray-700 dark:text-gray-200">{authorName(message)}</span>
           · {formatTimestamp(message.createdAt)}
+          {#if message.isResolution}
+            · <span class="font-semibold text-emerald-700 dark:text-emerald-300">{$LL.supportTicketResolution()}</span>
+          {/if}
         </p>
         <p class="whitespace-pre-line break-words">{message.body}</p>
       </li>

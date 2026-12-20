@@ -3643,6 +3643,15 @@ definitions:
         type: boolean
       notes:
         type: string
+      resolution:
+        description: Resolution is told to the submitter, left as it is when empty
+        maxLength: 2500
+        type: string
+      seenAt:
+        description: |-
+          SeenAt is the updatedAt of the ticket as it was loaded. When given, resolving is refused if the submitter has
+          replied since
+        type: string
     required:
     - email
     - fullName
@@ -4462,6 +4471,10 @@ definitions:
         type: boolean
       id:
         type: string
+      isResolution:
+        description: IsResolution is whether it was given as the resolution of the
+          ticket
+        type: boolean
       userId:
         type: string
     type: object
@@ -14023,6 +14036,10 @@ definitions:
         type: array
       notes:
         type: string
+      resolution:
+        description: Resolution is what the submitter is told the outcome was, none
+          while the ticket is open
+        type: string
       resolvedAt:
         type: string
       resolvedBy:
@@ -14042,6 +14059,10 @@ definitions:
         type: boolean
       id:
         type: string
+      isResolution:
+        description: IsResolution is whether it was given as the resolution of the
+          ticket
+        type: boolean
     type: object
   thunderdome.Team:
     properties:
@@ -14765,6 +14786,10 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.SupportTicketMessage'
         type: array
+      resolution:
+        description: Resolution is the outcome of a resolved ticket, only included
+          when getting one ticket
+        type: string
       resolvedAt:
         type: string
       updatedAt:
@@ -18043,6 +18068,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":

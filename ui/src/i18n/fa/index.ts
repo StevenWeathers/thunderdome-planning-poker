@@ -1855,6 +1855,9 @@ const fa: Translation = {
   supportTicketDeleteConfirmation:
     'آیا مطمئن هستید که می‌خواهید این تیکت پشتیبانی را حذف کنید؟ این عمل قابل بازگشت نیست.',
   supportTicketDelete: 'حذف تیکت',
+  supportTicketChanged: 'از زمانی که این تیکت را باز کردید پاسخ تازه‌ای رسیده است. آن را بخوانید و دوباره تلاش کنید.',
+  supportTicketResolution: 'راه‌حل',
+  supportTicketResolutionHelp: 'ثبت‌کننده تیکت این را می‌خواند. برای تغییر ندادن، خالی بگذارید.',
   supportTicketReplies: 'پاسخ‌ها',
   supportTicketYou: 'شما',
   supportTicketFromSupport: 'پشتیبانی',

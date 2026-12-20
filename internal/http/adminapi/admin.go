@@ -2,6 +2,7 @@ package adminapi
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -547,6 +548,11 @@ type supportTicketUpdateRequestBody struct {
 	AssignedTo     *string `json:"assignedTo,omitempty"`
 	Notes          *string `json:"notes,omitempty"`
 	MarkedResolved bool    `json:"markResolved,omitempty"`
+	// Resolution is told to the submitter, left as it is when empty
+	Resolution *string `json:"resolution,omitempty" validate:"omitempty,max=2500" maxLength:"2500"`
+	// SeenAt is the updatedAt of the ticket as it was loaded. When given, resolving is refused if the submitter has
+	// replied since
+	SeenAt *time.Time `json:"seenAt,omitempty"`
 } //	@name	http.supportTicketUpdateRequestBody
 
 // handleUpdateSupportTicket updates a support ticket
@@ -560,6 +566,7 @@ type supportTicketUpdateRequestBody struct {
 //	@Param			ticket		body	supportTicketUpdateRequestBody	true	"The support ticket object"
 //	@Success		200			object	http.standardJsonResponse{data=thunderdome.SupportTicket}
 //	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		409			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/support-tickets/{ticketId} [put]
@@ -576,6 +583,10 @@ func (s *Service) handleUpdateSupportTicket() http.HandlerFunc {
 		if err := json.Unmarshal(body, &ticket); err != nil {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
+		}
+		if ticket.Resolution != nil {
+			trimmed := strings.TrimSpace(*ticket.Resolution)
+			ticket.Resolution = &trimmed
 		}
 		if err := validate.Struct(ticket); err != nil {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
@@ -622,6 +633,8 @@ func (s *Service) handleUpdateSupportTicket() http.HandlerFunc {
 			Notes:      ticket.Notes,
 			ResolvedAt: resolvedAt,
 			ResolvedBy: resolvedBy,
+			Resolution: ticket.Resolution,
+			SeenAt:     ticket.SeenAt,
 		}
 
 		if err := s.AdminDataSvc.UpdateSupportTicket(ctx, &ticketModel); err != nil {
@@ -678,6 +691,10 @@ func (s *Service) handleListAdminUsers() http.HandlerFunc {
 		limit, offset := web.LimitOffset(r)
 
 		adminUsers, count, err := s.AdminDataSvc.ListAdminUsers(ctx, limit, offset)
+		if errors.Is(err, thunderdome.ErrSupportTicketChanged) {
+			web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
+			return
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleListAdminUsers error", zap.Error(err))
 			web.Failure(w, http.StatusInternalServerError, err)

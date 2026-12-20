@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LL from '../../i18n/i18n-svelte';
   import Modal from '../global/Modal.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import type { ApiClient } from '../../types/apiclient';
@@ -40,6 +41,7 @@
   let assignedTo: string | null = $state(null);
   let notes: string | null = $state(null);
   let markResolved: boolean = $state(false);
+  let resolution: string = $state('');
 
   $effect(() => {
     fullName = ticket.fullName;
@@ -47,11 +49,21 @@
     inquiry = ticket.inquiry;
     assignedTo = ticket.assignedTo;
     notes = ticket.notes;
+    resolution = ticket.resolution ?? '';
     markResolved = ticket.resolvedAt !== '' && ticket.resolvedAt !== null;
   });
 
   function onSubmit() {
-    handleUpdate(ticket.id, { fullName, email, inquiry, assignedTo, notes, markResolved });
+    handleUpdate(ticket.id, {
+      fullName,
+      email,
+      inquiry,
+      assignedTo,
+      notes,
+      markResolved,
+      resolution: markResolved ? resolution : undefined,
+      seenAt: ticket.updatedAt || undefined,
+    });
   }
 </script>
 
@@ -118,6 +130,24 @@
     <div>
       <Checkbox bind:checked={markResolved} label="Mark as Resolved" id="markResolved" name="markResolved" />
     </div>
+    {#if markResolved && ticket.userId !== null}
+      <div>
+        <label for="resolution" class="block font-medium text-gray-700 dark:text-gray-200 mb-1"
+          >{$LL.supportTicketResolution()}</label
+        >
+        <p id="resolutionHelp" class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+          {$LL.supportTicketResolutionHelp()}
+        </p>
+        <textarea
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-200"
+          rows="4"
+          maxlength="2500"
+          id="resolution"
+          aria-describedby="resolutionHelp"
+          bind:value={resolution}
+        ></textarea>
+      </div>
+    {/if}
     <div class="flex justify-end gap-2 pt-4">
       <HollowButton onClick={onSubmit}>Update Ticket</HollowButton>
     </div>

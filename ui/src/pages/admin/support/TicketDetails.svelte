@@ -10,6 +10,7 @@
   import { user } from '../../../stores';
   import { validateUserIsAdmin } from '../../../validationUtils';
   import { MessageCircleMore, SquarePen, UserIcon, UserPlus, ArrowLeft, Check, Clock } from '@lucide/svelte';
+  import TicketResolution from '../../../components/support/TicketResolution.svelte';
   import TicketThread from '../../../components/support/TicketThread.svelte';
   import UpdateSupportTicket from '../../../components/admin/UpdateSupportTicket.svelte';
 
@@ -85,7 +86,14 @@
         getSupportTicket();
         toggleUpdateTicket();
       })
-      .catch(function () {
+      .catch(function (error: [unknown, Response?]) {
+        // the form is closed so that what is now there is seen before trying again
+        if (error?.[1]?.status === 409) {
+          notifications.danger($LL.supportTicketChanged());
+          getSupportTicket();
+          toggleUpdateTicket();
+          return;
+        }
         notifications.danger($LL.updateSupportTicketError());
       });
   }
@@ -404,6 +412,10 @@
           </div>
         </div>
       </div>
+
+      {#if ticket?.resolution}
+        <TicketResolution resolution={ticket.resolution} />
+      {/if}
 
       {#key ticket?.id}
         <TicketThread
