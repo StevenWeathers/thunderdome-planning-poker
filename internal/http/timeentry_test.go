@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -511,5 +512,114 @@ func TestProjectPendingCeremonyRoutes(t *testing.T) {
 
 		assert.NotEmpty(t, stub.user)
 		assert.Contains(t, rec.Body.String(), `"title":"Daily standup"`)
+	})
+}
+
+type suggestionStub struct {
+	WorkItemDataSvc
+	err         error
+	confirmed   thunderdome.TimeSuggestionConfirmation
+	sourceType  string
+	sourceID    string
+	dismissed   bool
+	confirmedBy string
+}
+
+func (s *suggestionStub) ListTimeSuggestions(_ context.Context, _ string, userID string, _ time.Time,
+) ([]*thunderdome.TimeSuggestion, error) {
+	s.confirmedBy = userID
+	minutes := 30
+	return []*thunderdome.TimeSuggestion{{SourceType: "POKER", SourceID: scopeItemID, Name: "Voted game", Minutes: &minutes}}, s.err
+}
+
+func (s *suggestionStub) ConfirmTimeSuggestion(_ context.Context, _ string, _ string, sourceType string, sourceID string,
+	confirmation thunderdome.TimeSuggestionConfirmation, _ time.Time,
+) (*thunderdome.TimeEntry, error) {
+	s.sourceType, s.sourceID, s.confirmed = sourceType, sourceID, confirmation
+	return &thunderdome.TimeEntry{ID: "e1", Minutes: confirmation.Minutes}, s.err
+}
+
+func (s *suggestionStub) DismissTimeSuggestion(_ context.Context, _ string, _ string, sourceType string, sourceID string,
+	_ time.Time,
+) error {
+	s.sourceType, s.sourceID, s.dismissed = sourceType, sourceID, true
+	return s.err
+}
+
+func TestProjectTimeSuggestionRoutes(t *testing.T) {
+	base := "/api/projects/" + scopeProjectID + "/time-suggestions"
+	one := base + "/poker/" + scopeItemID
+	category := "11111111-1111-4111-8111-111111111111"
+	body := func(minutes int) string {
+		return `{"categoryId":"` + category + `","minutes":` + strconv.Itoa(minutes) + `,"description":"  planning  "}`
+	}
+
+	tests := []struct {
+		name      string
+		method    string
+		path      string
+		body      string
+		member    bool
+		err       error
+		status    int
+		confirmed int
+		dismissed bool
+	}{
+		{"a member lists theirs", http.MethodGet, base, "", true, nil, http.StatusOK, 0, false},
+		{"an outsider can't list", http.MethodGet, base, "", false, nil, http.StatusForbidden, 0, false},
+		{"confirm", http.MethodPost, one + "/confirm", body(45), true, nil, http.StatusCreated, 45, false},
+		{"confirm a day long", http.MethodPost, one + "/confirm", body(1440), true, nil, http.StatusCreated, 1440, false},
+		{"more than a day", http.MethodPost, one + "/confirm", body(1441), true, nil, http.StatusBadRequest, 0, false},
+		{"no minutes", http.MethodPost, one + "/confirm", body(0), true, nil, http.StatusBadRequest, 0, false},
+		{"no category", http.MethodPost, one + "/confirm", `{"minutes":5}`, true, nil, http.StatusBadRequest, 0, false},
+		{"not a category ID", http.MethodPost, one + "/confirm", `{"categoryId":"x","minutes":5}`, true, nil, http.StatusBadRequest, 0, false},
+		{"archived category", http.MethodPost, one + "/confirm", body(5), true, thunderdome.ErrTimeCategoryArchived, http.StatusConflict, 5, false},
+		{"already answered", http.MethodPost, one + "/confirm", body(5), true, thunderdome.ErrTimeSuggestionNotFound, http.StatusNotFound, 5, false},
+		{"not a source", http.MethodPost, base + "/wiki/" + scopeItemID + "/confirm", body(5), true, nil, http.StatusNotFound, 0, false},
+		{"not an ID", http.MethodPost, base + "/poker/x/confirm", body(5), true, nil, http.StatusBadRequest, 0, false},
+		{"an outsider can't confirm", http.MethodPost, one + "/confirm", body(5), false, nil, http.StatusForbidden, 0, false},
+		{"dismiss", http.MethodPost, one + "/dismiss", "", true, nil, http.StatusOK, 0, true},
+		{"dismiss twice", http.MethodPost, one + "/dismiss", "", true, thunderdome.ErrTimeSuggestionNotFound, http.StatusNotFound, 0, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &suggestionStub{err: tt.err}
+			rec := httptest.NewRecorder()
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			if tt.body != "" {
+				req.Header.Set("Content-Type", "application/json")
+			}
+
+			timeEntryHandler(tt.member, "MEMBER", &timeEntryStub{WorkItemDataSvc: stub}).ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.confirmed, stub.confirmed.Minutes)
+			assert.Equal(t, tt.dismissed, stub.dismissed)
+		})
+	}
+
+	t.Run("the source and the trimmed description reach the service", func(t *testing.T) {
+		stub := &suggestionStub{}
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPost, one+"/confirm", strings.NewReader(body(45)))
+		req.Header.Set("Content-Type", "application/json")
+
+		timeEntryHandler(true, "MEMBER", &timeEntryStub{WorkItemDataSvc: stub}).ServeHTTP(rec, req)
+
+		assert.Equal(t, "POKER", stub.sourceType)
+		assert.Equal(t, scopeItemID, stub.sourceID)
+		assert.Equal(t, category, stub.confirmed.CategoryID)
+		assert.Equal(t, "planning", stub.confirmed.Description)
+	})
+
+	t.Run("the list says what was suggested", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+
+		timeEntryHandler(true, "MEMBER", &timeEntryStub{WorkItemDataSvc: &suggestionStub{}}).
+			ServeHTTP(rec, httptest.NewRequest(http.MethodGet, base, nil))
+
+		assert.Contains(t, rec.Body.String(), `"sourceType":"POKER"`)
+		assert.Contains(t, rec.Body.String(), `"minutes":30`)
 	})
 }

@@ -1,0 +1,208 @@
+package workitem
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// a source finds the time a person may have spent on the project that ended since a moment
+type timeSuggestionSource func(ctx context.Context, s *Service, projectID string, userID string, since time.Time,
+) ([]*thunderdome.TimeSuggestion, error)
+
+var timeSuggestionSources = []timeSuggestionSource{pokerSuggestions}
+
+// pokerSuggestions are the finished games linked to the project the person played in. The time is the voting on its
+// stories, else the length of the game.
+func pokerSuggestions(ctx context.Context, s *Service, projectID string, userID string, since time.Time,
+) ([]*thunderdome.TimeSuggestion, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT p.id, COALESCE(p.name, ''), p.created_date, p.end_time,
+			COALESCE((SELECT SUM(EXTRACT(EPOCH FROM st.voteend_time - st.votestart_time))
+				FROM thunderdome.poker_story st
+				WHERE st.poker_id = p.id AND st.voteend_time > st.votestart_time), 0)
+		FROM thunderdome.poker p
+		JOIN thunderdome.project_poker pp ON pp.poker_id = p.id AND pp.project_id = $1
+		JOIN thunderdome.poker_user pu ON pu.poker_id = p.id AND pu.user_id = $2 AND pu.spectator = false
+		WHERE p.end_time IS NOT NULL AND p.end_time >= $3`,
+		projectID, userID, since)
+	if err != nil {
+		return nil, fmt.Errorf("list poker time suggestions error: %w", err)
+	}
+	defer rows.Close()
+
+	suggestions := make([]*thunderdome.TimeSuggestion, 0)
+	for rows.Next() {
+		suggestion := &thunderdome.TimeSuggestion{SourceType: thunderdome.TimeSourcePoker}
+		var voting float64
+		if err := rows.Scan(&suggestion.SourceID, &suggestion.Name, &suggestion.StartedAt, &suggestion.EndedAt,
+			&voting); err != nil {
+			return nil, fmt.Errorf("scan poker time suggestion error: %w", err)
+		}
+		suggestion.Minutes = thunderdome.SuggestedMinutes(time.Duration(voting * float64(time.Second)))
+		if suggestion.Minutes == nil {
+			suggestion.Minutes = thunderdome.SuggestedMinutes(suggestion.EndedAt.Sub(suggestion.StartedAt))
+		}
+		suggestions = append(suggestions, suggestion)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list poker time suggestions error: %w", err)
+	}
+
+	return suggestions, nil
+}
+
+// ListTimeSuggestions gets the time the person may have spent on the project's games, retros and storyboards that
+// ended in the last thunderdome.TimeSuggestionDays days and that they haven't confirmed or dismissed, the latest first
+func (s *Service) ListTimeSuggestions(ctx context.Context, projectID string, userID string, now time.Time,
+) ([]*thunderdome.TimeSuggestion, error) {
+	since := now.AddDate(0, 0, -thunderdome.TimeSuggestionDays)
+	suggestions := make([]*thunderdome.TimeSuggestion, 0)
+	for _, source := range timeSuggestionSources {
+		found, err := source(ctx, s, projectID, userID, since)
+		if err != nil {
+			return nil, err
+		}
+		suggestions = append(suggestions, found...)
+	}
+
+	answered := make(map[string]bool)
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT source_type, source_id FROM thunderdome.project_time_suggestion_answer
+		WHERE project_id = $1 AND user_id = $2`, projectID, userID)
+	if err != nil {
+		return nil, fmt.Errorf("list time suggestion answers error: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var sourceType, sourceID string
+		if err := rows.Scan(&sourceType, &sourceID); err != nil {
+			return nil, fmt.Errorf("scan time suggestion answer error: %w", err)
+		}
+		answered[sourceType+sourceID] = true
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list time suggestion answers error: %w", err)
+	}
+
+	open := make([]*thunderdome.TimeSuggestion, 0, len(suggestions))
+	categories, err := s.ListTimeCategories(ctx, projectID, false)
+	if err != nil {
+		return nil, err
+	}
+	for _, suggestion := range suggestions {
+		if answered[suggestion.SourceType+suggestion.SourceID] {
+			continue
+		}
+		suggestion.CategoryID = thunderdome.SuggestedCategoryID(categories, suggestion.SourceType)
+		open = append(open, suggestion)
+	}
+	// the latest first, then by name so that the order is the same on every read
+	sort.SliceStable(open, func(i, j int) bool {
+		if !open[i].EndedAt.Equal(open[j].EndedAt) {
+			return open[i].EndedAt.After(open[j].EndedAt)
+		}
+
+		return strings.ToLower(open[i].Name) < strings.ToLower(open[j].Name)
+	})
+
+	return open, nil
+}
+
+// answerTimeSuggestion records what the person did with a suggestion, and the time it logged when they confirmed it,
+// in one step so that a source is only ever answered once by a person
+func (s *Service) answerTimeSuggestion(ctx context.Context, projectID string, userID string, sourceType string,
+	sourceID string, now time.Time, confirmation *thunderdome.TimeSuggestionConfirmation,
+) (string, error) {
+	suggestions, err := s.ListTimeSuggestions(ctx, projectID, userID, now)
+	if err != nil {
+		return "", err
+	}
+	var found *thunderdome.TimeSuggestion
+	for _, suggestion := range suggestions {
+		if suggestion.SourceType == sourceType && suggestion.SourceID == sourceID {
+			found = suggestion
+			break
+		}
+	}
+	if found == nil {
+		return "", thunderdome.ErrTimeSuggestionNotFound
+	}
+
+	status := "DISMISSED"
+	if confirmation != nil {
+		status = "CONFIRMED"
+	}
+	var entryID string
+	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		var inserted bool
+		if err := tx.QueryRowContext(ctx,
+			`INSERT INTO thunderdome.project_time_suggestion_answer (project_id, user_id, source_type, source_id, status)
+			VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING RETURNING TRUE`,
+			projectID, userID, sourceType, sourceID, status,
+		).Scan(&inserted); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return thunderdome.ErrTimeSuggestionNotFound
+			}
+			return fmt.Errorf("answer time suggestion error: %w", err)
+		}
+		if confirmation == nil {
+			return nil
+		}
+
+		if err := ensureOpenTimeCategory(ctx, tx, projectID, confirmation.CategoryID); err != nil {
+			return err
+		}
+		description := confirmation.Description
+		if description == "" {
+			description = found.Name
+		}
+		if err := tx.QueryRowContext(ctx,
+			`INSERT INTO thunderdome.project_time_entry
+				(project_id, user_id, category_id, source_type, source_id, minutes, started_at, description)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+			projectID, userID, confirmation.CategoryID, sourceType, sourceID, confirmation.Minutes, found.StartedAt,
+			description,
+		).Scan(&entryID); err != nil {
+			return timeEntryWriteError("create suggested time entry", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_time_suggestion_answer SET entry_id = $4
+			WHERE source_type = $1 AND source_id = $2 AND user_id = $3`,
+			sourceType, sourceID, userID, entryID,
+		); err != nil {
+			return fmt.Errorf("link suggested time entry error: %w", err)
+		}
+
+		return nil
+	})
+
+	return entryID, err
+}
+
+// ConfirmTimeSuggestion logs the time of a suggestion, whose minutes, category and description have been checked
+func (s *Service) ConfirmTimeSuggestion(ctx context.Context, projectID string, userID string, sourceType string,
+	sourceID string, confirmation thunderdome.TimeSuggestionConfirmation, now time.Time,
+) (*thunderdome.TimeEntry, error) {
+	id, err := s.answerTimeSuggestion(ctx, projectID, userID, sourceType, sourceID, now, &confirmation)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.getTimeEntry(ctx, projectID, id)
+}
+
+// DismissTimeSuggestion records that the person spent no time on it, so it is not suggested again
+func (s *Service) DismissTimeSuggestion(ctx context.Context, projectID string, userID string, sourceType string,
+	sourceID string, now time.Time,
+) error {
+	_, err := s.answerTimeSuggestion(ctx, projectID, userID, sourceType, sourceID, now, nil)
+
+	return err
+}
