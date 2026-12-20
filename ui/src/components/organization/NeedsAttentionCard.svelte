@@ -3,7 +3,7 @@
 
   import LL from '../../i18n/i18n-svelte';
   import OverviewCard from './OverviewCard.svelte';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -23,7 +23,8 @@
     count: number;
     /** where all of them are resolved, when that is one page */
     href?: string;
-    places: { name: string; href: string }[];
+    /** what is counted, one that has no page of its own to link to only named */
+    places: { name: string; href?: string; id: string }[];
   };
 
   let attention: OrganizationAttention | undefined = $state.raw();
@@ -46,7 +47,7 @@
     id,
     title,
     count: places.reduce((sum, place) => sum + place.count, 0),
-    places: places.map(place => ({ name: place.name, href: href(place) })),
+    places: places.map(place => ({ id: href(place), name: place.name, href: href(place) })),
   });
 
   const entries = $derived.by(() => {
@@ -59,15 +60,17 @@
       {
         id: 'no-team',
         title: $LL.organizationAttentionNoTeam(),
-        count: attention.membersWithoutTeam,
-        href: `${orgRoute}/users`,
-        places: [],
+        count: attention.membersWithoutTeam.length,
+        // they are added to a team from the team, so who they are is named here
+        href: `${orgRoute}/teams`,
+        places: attention.membersWithoutTeam,
       },
       byPlace('no-admin', $LL.organizationAttentionNoAdmin(), attention.teamsWithoutAdmin, usersRoute),
       {
         id: 'credentials',
         title: $LL.organizationAttentionCredentials(),
-        count: attention.expiringCredentials,
+        // they are listed on the skills page, which comes with projects
+        count: AppConfig.FeatureProject ? attention.expiringCredentials : 0,
         href: `${orgRoute}/skills`,
         places: [],
       },
@@ -114,11 +117,15 @@
         </p>
         {#if entry.places.length}
           <ul class="max-h-40 space-y-1 overflow-y-auto">
-            {#each entry.places as place (place.href)}
+            {#each entry.places as place (place.id)}
               <li>
-                <a href={place.href} class="block break-words text-blue-600 dark:text-sky-400 hover:underline">
-                  {place.name}
-                </a>
+                {#if place.href}
+                  <a href={place.href} class="block break-words text-blue-600 dark:text-sky-400 hover:underline">
+                    {place.name}
+                  </a>
+                {:else}
+                  <span class="block break-words text-gray-800 dark:text-gray-200">{place.name}</span>
+                {/if}
               </li>
             {/each}
           </ul>

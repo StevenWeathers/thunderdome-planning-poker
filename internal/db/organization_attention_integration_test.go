@@ -48,7 +48,9 @@ func TestOrganizationAttention(t *testing.T) {
 	none := []thunderdome.OrganizationAttentionPlace{}
 	assert.Equal(t, &thunderdome.OrganizationAttention{
 		PendingInvites: none, ExpiredInvites: none, TeamsWithoutAdmin: none, Onboardings: none,
-		MembersWithoutTeam: 3,
+		MembersWithoutTeam: []thunderdome.OrganizationAttentionMember{
+			{ID: admin, Name: "admin"}, {ID: loose, Name: "loose"}, {ID: onTeam, Name: "onTeam"},
+		},
 	}, attention(), "the disabled one isn't counted")
 
 	department := insertID(t, d, `INSERT INTO thunderdome.organization_department (organization_id, name)
@@ -69,7 +71,7 @@ func TestOrganizationAttention(t *testing.T) {
 	join(unled, gone, "ADMIN")
 
 	found := attention()
-	assert.Equal(t, 1, found.MembersWithoutTeam)
+	assert.Equal(t, []thunderdome.OrganizationAttentionMember{{ID: loose, Name: "loose"}}, found.MembersWithoutTeam)
 	assert.Equal(t, []thunderdome.OrganizationAttentionPlace{
 		{DepartmentID: department, TeamID: unled, Name: "unled", Count: 1},
 	}, found.TeamsWithoutAdmin)

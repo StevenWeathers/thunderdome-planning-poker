@@ -152166,7 +152166,10 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "membersWithoutTeam": {
-                    "type": "integer"
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationAttentionMember"
+                    }
                 },
                 "onboardings": {
                     "description": "Onboardings are the teams with checklists in progress",
@@ -152187,6 +152190,17 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.OrganizationAttentionPlace"
                     }
+                }
+            }
+        },
+        "thunderdome.OrganizationAttentionMember": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },

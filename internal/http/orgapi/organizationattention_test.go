@@ -24,7 +24,7 @@ type stubOrganizationAttention struct {
 func (s *stubOrganizationAttention) OrganizationAttention(_ context.Context, orgID string) (*thunderdome.OrganizationAttention, error) {
 	s.askedOrg = orgID
 
-	return &thunderdome.OrganizationAttention{MembersWithoutTeam: 3}, s.err
+	return &thunderdome.OrganizationAttention{ExpiringCredentials: 3}, s.err
 }
 
 func TestHandleGetOrganizationAttention(t *testing.T) {
@@ -38,7 +38,7 @@ func TestHandleGetOrganizationAttention(t *testing.T) {
 		status   int
 		contains string
 	}{
-		{"gives what awaits", orgID, true, nil, http.StatusOK, `"membersWithoutTeam":3`},
+		{"gives what awaits", orgID, true, nil, http.StatusOK, `"expiringCredentials":3`},
 		{"refuses a bad organization ID", "nope", true, nil, http.StatusBadRequest, ""},
 		{"refuses when organizations are off", orgID, false, nil, http.StatusBadRequest, "ORGANIZATIONS_DISABLED"},
 		{"hides what went wrong", orgID, true, errors.New("secret detail"), http.StatusInternalServerError, ""},

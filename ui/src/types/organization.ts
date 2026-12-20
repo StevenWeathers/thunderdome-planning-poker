@@ -76,7 +76,7 @@ export type OrganizationAttentionPlace = {
 export type OrganizationAttention = {
   pendingInvites: OrganizationAttentionPlace[];
   expiredInvites: OrganizationAttentionPlace[];
-  membersWithoutTeam: number;
+  membersWithoutTeam: { id: string; name: string }[];
   teamsWithoutAdmin: OrganizationAttentionPlace[];
   expiringCredentials: number;
   onboardings: OrganizationAttentionPlace[];

@@ -1,7 +1,8 @@
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NeedsAttentionCard from './NeedsAttentionCard.svelte';
+import { AppConfig } from '../../config';
 
 import type { NotificationService } from '../../types/notifications';
 import type { OrganizationAttention } from '../../types/organization';
@@ -9,7 +10,7 @@ import type { OrganizationAttention } from '../../types/organization';
 const nothing: OrganizationAttention = {
   pendingInvites: [],
   expiredInvites: [],
-  membersWithoutTeam: 0,
+  membersWithoutTeam: [],
   teamsWithoutAdmin: [],
   expiringCredentials: 0,
   onboardings: [],
@@ -20,7 +21,10 @@ const everything: OrganizationAttention = {
     { name: 'Eng', departmentId: 'd1', count: 1 },
   ],
   expiredInvites: [{ name: 'Web', departmentId: 'd1', teamId: 't1', count: 4 }],
-  membersWithoutTeam: 5,
+  membersWithoutTeam: [
+    { id: 'u1', name: 'Cy' },
+    { id: 'u2', name: 'Dee' },
+  ],
   teamsWithoutAdmin: [{ name: 'Ops', teamId: 't2', count: 1 }],
   expiringCredentials: 6,
   onboardings: [{ name: 'Web', departmentId: 'd1', teamId: 't1', count: 7 }],
@@ -45,6 +49,23 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 50));
 const org = '/organization/o1';
 
 describe('NeedsAttentionCard', () => {
+  const flags = { ...AppConfig };
+
+  beforeEach(() => {
+    Object.assign(AppConfig, { FeatureProject: true });
+  });
+  afterEach(() => {
+    Object.assign(AppConfig, flags);
+  });
+
+  it('leaves out credentials when the page that lists them is turned off', async () => {
+    Object.assign(AppConfig, { FeatureProject: false });
+    setup(everything);
+
+    await expect.element(entry('Members on no team')).toBeVisible();
+    expect(entry('Expiring credentials').query()).toBeNull();
+  });
+
   it('counts invites and links each to the users page of where they were sent', async () => {
     const { xfetch } = setup(everything);
 
@@ -59,7 +80,9 @@ describe('NeedsAttentionCard', () => {
   it('counts the rest and links to where each is resolved', async () => {
     setup(everything);
 
-    await expect.element(link('Members on no team', '5')).toHaveAttribute('href', `${org}/users`);
+    await expect.element(link('Members on no team', '2')).toHaveAttribute('href', `${org}/teams`);
+    await expect.element(entry('Members on no team')).toHaveTextContent('Cy');
+    await expect.element(entry('Members on no team')).toHaveTextContent('Dee');
     await expect.element(link('Expiring credentials', '6')).toHaveAttribute('href', `${org}/skills`);
     await expect.element(entry('Teams with no admin')).toHaveTextContent('1');
     await expect.element(link('Teams with no admin', 'Ops')).toHaveAttribute('href', `${org}/team/t2/users`);
@@ -70,7 +93,7 @@ describe('NeedsAttentionCard', () => {
   });
 
   it('leaves out entries with nothing to count', async () => {
-    setup({ ...nothing, membersWithoutTeam: 1 });
+    setup({ ...nothing, membersWithoutTeam: [{ id: 'u1', name: 'Cy' }] });
 
     await expect.element(entry('Members on no team')).toBeVisible();
     expect(card().getByRole('group').elements()).toHaveLength(1);

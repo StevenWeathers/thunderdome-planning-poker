@@ -9535,7 +9535,9 @@ definitions:
           will, none while profiles are off
         type: integer
       membersWithoutTeam:
-        type: integer
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationAttentionMember'
+        type: array
       onboardings:
         description: Onboardings are the teams with checklists in progress
         items:
@@ -9551,6 +9553,13 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.OrganizationAttentionPlace'
         type: array
+    type: object
+  thunderdome.OrganizationAttentionMember:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
     type: object
   thunderdome.OrganizationAttentionPlace:
     properties:

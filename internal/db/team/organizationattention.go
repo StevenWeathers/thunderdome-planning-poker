@@ -71,26 +71,56 @@ func (d *OrganizationService) OrganizationAttention(ctx context.Context, organiz
 		return nil, fmt.Errorf("organization attention onboardings: %w", err)
 	}
 
+	if attention.MembersWithoutTeam, err = d.membersWithoutTeam(ctx, organizationID); err != nil {
+		return nil, fmt.Errorf("organization attention members without team: %w", err)
+	}
+
 	// the records counted are those listed for admins as expiring, of those still members
 	err = d.DB.QueryRowContext(ctx,
-		`SELECT
-			(SELECT count(*) FROM thunderdome.active_organization_user ou
-			WHERE ou.organization_id = $1 AND NOT EXISTS (
-				SELECT 1 FROM thunderdome.active_team_user tu
-				JOIN thunderdome.team t ON t.id = tu.team_id
-				WHERE tu.user_id = ou.user_id AND `+organizationTeam+`)),
-			(SELECT count(*) FROM thunderdome.organization_member_credential c
-			JOIN thunderdome.organization o ON o.id = c.organization_id AND o.profiles_enabled
-			JOIN thunderdome.users u ON u.id = c.user_id AND u.type <> 'GUEST'
-			JOIN thunderdome.active_organization_user ou ON ou.organization_id = c.organization_id AND ou.user_id = c.user_id
-			WHERE c.organization_id = $1 AND c.expiry_date <= CURRENT_DATE + $2::int AND `+credentialShared+`)`,
+		`SELECT count(*) FROM thunderdome.organization_member_credential c
+		JOIN thunderdome.organization o ON o.id = c.organization_id AND o.profiles_enabled
+		JOIN thunderdome.users u ON u.id = c.user_id AND u.type <> 'GUEST'
+		JOIN thunderdome.active_organization_user ou ON ou.organization_id = c.organization_id AND ou.user_id = c.user_id
+		WHERE c.organization_id = $1 AND c.expiry_date <= CURRENT_DATE + $2::int AND `+credentialShared,
 		organizationID, thunderdome.CredentialExpiringDays,
-	).Scan(&attention.MembersWithoutTeam, &attention.ExpiringCredentials)
+	).Scan(&attention.ExpiringCredentials)
 	if err != nil {
-		return nil, fmt.Errorf("organization attention counts: %w", err)
+		return nil, fmt.Errorf("organization attention expiring credentials: %w", err)
 	}
 
 	return attention, nil
+}
+
+// membersWithoutTeam reads the members of the organization who are on none of its teams
+func (d *OrganizationService) membersWithoutTeam(ctx context.Context, organizationID string) ([]thunderdome.OrganizationAttentionMember, error) {
+	rows, err := d.DB.QueryContext(ctx,
+		`SELECT u.id, u.name FROM thunderdome.active_organization_user ou
+		JOIN thunderdome.users u ON u.id = ou.user_id
+		WHERE ou.organization_id = $1 AND NOT EXISTS (
+			SELECT 1 FROM thunderdome.active_team_user tu
+			JOIN thunderdome.team t ON t.id = tu.team_id
+			WHERE tu.user_id = ou.user_id AND `+organizationTeam+`)
+		ORDER BY lower(u.name), u.id`,
+		organizationID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("query error: %w", err)
+	}
+	defer rows.Close()
+
+	members := make([]thunderdome.OrganizationAttentionMember, 0)
+	for rows.Next() {
+		var m thunderdome.OrganizationAttentionMember
+		if err := rows.Scan(&m.ID, &m.Name); err != nil {
+			return nil, fmt.Errorf("scan error: %w", err)
+		}
+		members = append(members, m)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("rows error: %w", err)
+	}
+
+	return members, nil
 }
 
 // attentionPlaces reads places and their counts
