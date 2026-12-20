@@ -241,7 +241,7 @@ func TestSupportTicketNotifications(t *testing.T) {
 	disabledID := newUser("disabled@example.com", "ADMIN", true)
 	memberID := newUser("member@example.com", "REGISTERED", false)
 	ticketID := insertID(t, d, `INSERT INTO thunderdome.support_ticket (user_id, full_name, email, inquiry)
-		VALUES ($1, 'Ada O&#39;Brien', 'member@example.com', 'help') RETURNING id`, memberID)
+		VALUES ($1, 'Ada O''Brien', 'member@example.com', 'help') RETURNING id`, memberID)
 
 	list := func(userID string) []*thunderdome.Notification {
 		result, err := svc.GetUserNotifications(ctx, userID, false, false)

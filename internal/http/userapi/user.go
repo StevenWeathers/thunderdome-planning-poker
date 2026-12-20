@@ -16,7 +16,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/registration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
-	"github.com/microcosm-cc/bluemonday"
 
 	"go.uber.org/zap"
 
@@ -1299,16 +1298,16 @@ func (s *Service) handleCreateSupportTicket() http.HandlerFunc {
 			return
 		}
 
+		// kept as typed, it is only ever displayed as plain text
+		cr.FullName = strings.TrimSpace(cr.FullName)
+		cr.Email = strings.TrimSpace(cr.Email)
+		cr.Inquiry = strings.TrimSpace(cr.Inquiry)
+
 		inputErr := validate.Struct(cr)
 		if inputErr != nil {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
-
-		p := bluemonday.StrictPolicy()
-		cr.FullName = p.Sanitize(strings.TrimSpace(cr.FullName))
-		cr.Email = p.Sanitize(strings.TrimSpace(cr.Email))
-		cr.Inquiry = p.Sanitize(strings.TrimSpace(cr.Inquiry))
 
 		ticket, ticketErr := s.UserDataSvc.CreateSupportTicket(ctx, userID, cr.FullName, cr.Email, cr.Inquiry)
 		if errors.Is(ticketErr, thunderdome.ErrSupportTicketLimit) {

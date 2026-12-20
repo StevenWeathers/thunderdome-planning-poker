@@ -6,7 +6,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"html"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -250,11 +249,6 @@ func (s *Service) GetUserNotifications(
 		}
 		if err := json.Unmarshal(data, &n.Data); err != nil {
 			return nil, fmt.Errorf("decode user notification data error: %w", err)
-		}
-		// support ticket names are stored HTML escaped, but notification data is displayed as plain text
-		if n.Type == thunderdome.NotificationTypeSupportTicketNew ||
-			n.Type == thunderdome.NotificationTypeSupportTicketAssigned {
-			n.Data["name"] = html.UnescapeString(n.Data["name"])
 		}
 		notifications = append(notifications, &n)
 	}

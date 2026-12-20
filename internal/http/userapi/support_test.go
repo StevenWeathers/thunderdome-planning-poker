@@ -46,10 +46,14 @@ func (s *supportAdminStub) ListAdminUsers(context.Context, int, int) ([]*thunder
 
 type supportUserStub struct {
 	UserDataSvc
-	err error
+	err    error
+	stored []string
 }
 
-func (s *supportUserStub) CreateSupportTicket(context.Context, string, string, string, string) (thunderdome.SupportTicket, error) {
+func (s *supportUserStub) CreateSupportTicket(
+	_ context.Context, _, fullName, email, inquiry string,
+) (thunderdome.SupportTicket, error) {
+	s.stored = []string{fullName, email, inquiry}
 	return thunderdome.SupportTicket{ID: supportTicketID}, s.err
 }
 
@@ -92,4 +96,23 @@ func TestHandleCreateSupportTicketNotifiesAdmins(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestHandleCreateSupportTicketKeepsTextAsTyped(t *testing.T) {
+	validate = validator.New()
+	stored := &supportUserStub{}
+	s := &Service{
+		Config:              &Config{},
+		Logger:              otelzap.New(zap.NewNop()),
+		UserDataSvc:         stored,
+		AdminDataSvc:        &supportAdminStub{},
+		NotificationDataSvc: &supportNotificationStub{},
+	}
+	rec := httptest.NewRecorder()
+
+	s.handleCreateSupportTicket()(rec, notificationRequest(http.MethodPost,
+		`{"fullName":" Ada O'Brien ","email":"o'brien@example.com","inquiry":"I can't open <games> & retros"}`))
+
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, []string{"Ada O'Brien", "o'brien@example.com", "I can't open <games> & retros"}, stored.stored)
 }
