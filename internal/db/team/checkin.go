@@ -142,6 +142,9 @@ func (d *CheckinService) CheckinList(ctx context.Context, teamID string, date st
 		if err := d.addCheckinWorkItems(ctx, checkins); err != nil {
 			return nil, err
 		}
+		if err := d.addCheckinHelpOffers(ctx, checkins); err != nil {
+			return nil, err
+		}
 	}
 
 	return checkins, err

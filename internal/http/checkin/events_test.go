@@ -56,6 +56,16 @@ func (s *actorStub) CheckinCommentDelete(_ context.Context, _ string, userID str
 	return nil
 }
 
+func (s *actorStub) CheckinHelpOffer(_ context.Context, _ string, _ string, userID string) error {
+	s.actor = userID
+	return nil
+}
+
+func (s *actorStub) CheckinHelpWithdraw(_ context.Context, _ string, _ string, userID string) error {
+	s.actor = userID
+	return nil
+}
+
 func (s *actorStub) KudoUpdate(_ context.Context, _ string, userID string, _, _, _, _ string) (*thunderdome.TeamKudo, error) {
 	s.actor = userID
 	return nil, nil
@@ -79,6 +89,8 @@ func TestEventsActAsTheSender(t *testing.T) {
 		"comment_delete":  s.CommentDelete,
 		"reaction_add":    s.CommentReactionAdd,
 		"reaction_delete": s.CommentReactionDelete,
+		"help_offer":      s.HelpOffer,
+		"help_withdraw":   s.HelpWithdraw,
 		"kudo_update":     s.KudoUpdate,
 		"kudo_delete":     s.KudoDelete,
 	}

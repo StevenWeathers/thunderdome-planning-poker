@@ -715,6 +715,18 @@
       });
   }
 
+  // offers to help with the blockers of a check-in, or takes the offer back
+  function handleHelp(checkin: TeamCheckin, offering: boolean) {
+    xfetch(`${teamPrefix}/checkins/${checkin.id}/help${offering ? '' : '/me'}`, {
+      method: offering ? 'POST' : 'DELETE',
+    })
+      .then((res: Response) => res.json())
+      .then(() => getCheckins())
+      .catch(function () {
+        notifications.danger($LL.checkinHelpError());
+      });
+  }
+
   const handleCommentDelete = (checkinId: string, commentId: string) => {
     xfetch(`${teamPrefix}/checkins/${checkinId}/comments/${commentId}`, {
       method: 'DELETE',
@@ -871,6 +883,7 @@
       case 'comment_added':
       case 'comment_updated':
       case 'comment_deleted':
+      case 'help_updated':
         getCheckins();
         break;
       case 'parking_lot_added':
@@ -1233,6 +1246,7 @@
       onDeleteComment={handleCommentDelete}
       onCommentReaction={handleCommentReaction}
       onPark={viewOnly ? undefined : handleParkThis}
+      onHelp={viewOnly || teamRole === '' ? undefined : handleHelp}
     />
   {/snippet}
 

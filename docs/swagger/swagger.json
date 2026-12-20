@@ -114147,6 +114147,112 @@
                 ]
             }
         },
+        "/teams/{teamId}/checkins/{checkinId}/help": {
+            "post": {
+                "description": "Offers the user's help with the blockers of a team checkin, which tells its author. Offering again changes nothing.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Offer Help on Team Checkin Blocker",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the checkin ID",
+                        "name": "checkinId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/checkins/{checkinId}/help/me": {
+            "delete": {
+                "description": "Takes the user's offer of help with the blockers of a team checkin back",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Withdraw Help on Team Checkin Blocker",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the checkin ID",
+                        "name": "checkinId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/color-legend-templates": {
             "get": {
                 "description": "get list of color legend templates for a team",
@@ -147089,6 +147195,20 @@
                 }
             }
         },
+        "thunderdome.CheckinHelpOffer": {
+            "type": "object",
+            "properties": {
+                "createdDate": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userName": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.CheckinReminderPreference": {
             "type": "object",
             "properties": {
@@ -159851,6 +159971,13 @@
                 },
                 "goalsMet": {
                     "type": "boolean"
+                },
+                "helpOffers": {
+                    "description": "HelpOffers are the teammates who offered to help with the blockers, the first to offer first",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CheckinHelpOffer"
+                    }
                 },
                 "id": {
                     "type": "string"

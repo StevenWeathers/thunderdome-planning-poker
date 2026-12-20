@@ -372,6 +372,23 @@ type RootTranslation = {
 	 */
 	checkinCommentDeleteError: string
 	/**
+	 * I​ ​c​a​n​ ​h​e​l​p
+	 */
+	checkinHelpOffer: string
+	/**
+	 * W​i​t​h​d​r​a​w​ ​o​f​f​e​r
+	 */
+	checkinHelpWithdraw: string
+	/**
+	 * O​f​f​e​r​i​n​g​ ​h​e​l​p​:​ ​{​n​a​m​e​s​}
+	 * @param {unknown} names
+	 */
+	checkinHelpOfferedBy: RequiredParams<'names'>
+	/**
+	 * E​r​r​o​r​ ​u​p​d​a​t​i​n​g​ ​y​o​u​r​ ​o​f​f​e​r​ ​t​o​ ​h​e​l​p
+	 */
+	checkinHelpError: string
+	/**
 	 * E​r​r​o​r​ ​c​o​m​m​e​n​t​i​n​g​ ​o​n​ ​c​h​e​c​k​ ​i​n
 	 */
 	checkinCommentError: string
@@ -19953,6 +19970,11 @@ type RootTranslation = {
 	 */
 	parkingLotOpenCount: RequiredParams<'count'>
 	/**
+	 * {​a​c​t​o​r​}​ ​o​f​f​e​r​e​d​ ​t​o​ ​h​e​l​p​ ​w​i​t​h​ ​y​o​u​r​ ​b​l​o​c​k​e​r
+	 * @param {unknown} actor
+	 */
+	notificationCheckinHelpOffered: RequiredParams<'actor'>
+	/**
 	 * {​a​c​t​o​r​}​ ​a​s​s​i​g​n​e​d​ ​y​o​u​ ​a​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c
 	 * @param {unknown} actor
 	 */
@@ -27870,6 +27892,22 @@ export type TranslationFunctions = {
 	 * Error deleting check in comment
 	 */
 	checkinCommentDeleteError: () => LocalizedString
+	/**
+	 * I can help
+	 */
+	checkinHelpOffer: () => LocalizedString
+	/**
+	 * Withdraw offer
+	 */
+	checkinHelpWithdraw: () => LocalizedString
+	/**
+	 * Offering help: {names}
+	 */
+	checkinHelpOfferedBy: (arg: { names: unknown }) => LocalizedString
+	/**
+	 * Error updating your offer to help
+	 */
+	checkinHelpError: () => LocalizedString
 	/**
 	 * Error commenting on check in
 	 */
@@ -46784,6 +46822,10 @@ export type TranslationFunctions = {
 	 * {count} open
 	 */
 	parkingLotOpenCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * {actor} offered to help with your blocker
+	 */
+	notificationCheckinHelpOffered: (arg: { actor: unknown }) => LocalizedString
 	/**
 	 * {actor} assigned you a parking lot topic
 	 */

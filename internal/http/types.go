@@ -298,6 +298,8 @@ type CheckinDataSvc interface {
 	CheckinCommentReactionDelete(ctx context.Context, teamID string, userID string, reactionID string) error
 	CheckinCommentEdit(ctx context.Context, teamID string, userId string, commentId string, comment string) error
 	CheckinCommentDelete(ctx context.Context, teamID string, userId string, commentId string) error
+	CheckinHelpOffer(ctx context.Context, teamID string, checkinID string, userID string) error
+	CheckinHelpWithdraw(ctx context.Context, teamID string, checkinID string, userID string) error
 	KudoCreate(ctx context.Context, teamID string, userID string, targetUserID string, kudosDate string, comment string) (*thunderdome.TeamKudo, error)
 	KudoUpdate(ctx context.Context, teamID string, userID string, kudoID string, targetUserID string, kudosDate string, comment string) (*thunderdome.TeamKudo, error)
 	KudoDelete(ctx context.Context, teamID string, userID string, kudoID string) error

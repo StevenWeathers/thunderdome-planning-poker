@@ -717,6 +717,86 @@ func (s *Service) handleCheckinCommentDelete(tc *checkin.Service) http.HandlerFu
 	}
 }
 
+// helpFailure writes the response when an offer of help was refused, reporting whether it did
+func (s *Service) helpFailure(w http.ResponseWriter, err error) bool {
+	if errors.Is(err, thunderdome.ErrCheckinHelpInvalid) || err.Error() == "REQUIRES_TEAM_USER" {
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+
+		return true
+	}
+
+	return false
+}
+
+// handleCheckinHelpOffer handles the user offering to help with the blockers of a team checkin
+//
+//	@Summary		Offer Help on Team Checkin Blocker
+//	@Description	Offers the user's help with the blockers of a team checkin, which tells its author. Offering again changes nothing.
+//	@Param			teamId		path	string	true	"the team ID"
+//	@Param			checkinId	path	string	true	"the checkin ID"
+//	@Tags			team
+//	@Produce		json
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Failure		400	object	http.standardJsonResponse{}
+//	@Failure		403	object	http.standardJsonResponse{}
+//	@Failure		404	object	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/checkins/{checkinId}/help [post]
+func (s *Service) handleCheckinHelpOffer(tc *checkin.Service) http.HandlerFunc {
+	return s.checkinHelp(tc, "help_offer", "handleCheckinHelpOffer")
+}
+
+// handleCheckinHelpWithdraw handles the user taking their offer of help back
+//
+//	@Summary		Withdraw Help on Team Checkin Blocker
+//	@Description	Takes the user's offer of help with the blockers of a team checkin back
+//	@Param			teamId		path	string	true	"the team ID"
+//	@Param			checkinId	path	string	true	"the checkin ID"
+//	@Tags			team
+//	@Produce		json
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Failure		400	object	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/checkins/{checkinId}/help/me [delete]
+func (s *Service) handleCheckinHelpWithdraw(tc *checkin.Service) http.HandlerFunc {
+	return s.checkinHelp(tc, "help_withdraw", "handleCheckinHelpWithdraw")
+}
+
+func (s *Service) checkinHelp(tc *checkin.Service, event string, name string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		userID := ctx.Value(web.ContextKeyUserID).(string)
+		teamID := r.PathValue("teamId")
+		checkinID := r.PathValue("checkinId")
+		if idErr := validate.Var(teamID, "required,uuid"); idErr != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
+			return
+		}
+		if idErr := validate.Var(checkinID, "required,uuid"); idErr != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
+			return
+		}
+
+		value, jsonErr := json.Marshal(map[string]string{"checkinId": checkinID})
+		if jsonErr != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
+			return
+		}
+
+		if _, err := tc.APIEvent(ctx, teamID, userID, event, string(value)); err != nil {
+			if s.helpFailure(w, err) || failure.Ownership(w, err) {
+				return
+			}
+			s.Logger.Ctx(ctx).Error(name+" error", zap.Error(err), zap.String("team_id", teamID),
+				zap.String("session_user_id", userID), zap.String("checkin_id", checkinID))
+			web.Failure(w, http.StatusInternalServerError, err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, nil, nil)
+	}
+}
+
 // handleCheckinCommentReactionAdd handles adding the user's reaction to a team checkin comment
 //
 //	@Summary		Add Team Checkin Comment Reaction
