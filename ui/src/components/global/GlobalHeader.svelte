@@ -51,10 +51,10 @@
   const { FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, HeaderAuthEnabled, OrganizationsEnabled, SubscriptionsEnabled } = AppConfig;
 
   const activePageClass =
-    'relative flex items-center px-4 py-3 lg:py-6 text-indigo-600 dark:text-yellow-thunder font-semibold transition-all duration-300 after:absolute after:bottom-0 after:start-0 after:w-full after:h-1 after:bg-indigo-600 after:dark:bg-yellow-thunder lg:after:h-1 after:rounded-t-md';
+    'relative flex whitespace-nowrap items-center px-4 py-3 lg:py-6 text-indigo-600 dark:text-yellow-thunder font-semibold transition-all duration-300 after:absolute after:bottom-0 after:start-0 after:w-full after:h-1 after:bg-indigo-600 after:dark:bg-yellow-thunder lg:after:h-1 after:rounded-t-md';
 
   const pageClass =
-    'relative flex items-center px-4 py-3 lg:py-6 text-gray-700 dark:text-gray-300 font-medium hover:text-indigo-600 dark:hover:text-yellow-thunder transition-all duration-300 after:absolute after:bottom-0 after:start-0 after:w-0 after:h-1 after:bg-indigo-600 after:dark:bg-yellow-thunder hover:after:w-full after:transition-all after:duration-300 after:rounded-t-md';
+    'relative flex whitespace-nowrap items-center px-4 py-3 lg:py-6 text-gray-700 dark:text-gray-300 font-medium hover:text-indigo-600 dark:hover:text-yellow-thunder transition-all duration-300 after:absolute after:bottom-0 after:start-0 after:w-0 after:h-1 after:bg-indigo-600 after:dark:bg-yellow-thunder hover:after:w-full after:transition-all after:duration-300 after:rounded-t-md';
 
   const mobileActiveClass =
     'block px-4 py-3 text-indigo-600 dark:text-yellow-thunder font-semibold bg-indigo-50 dark:bg-indigo-900/20 border-s-4 border-indigo-600 dark:border-yellow-thunder transition-all duration-300';
@@ -254,7 +254,7 @@
         {/if}
         {#if $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
           <a href={appRoutes.teams} class={currentPage === 'teams' ? activePageClass : pageClass}>
-            {$LL.teams()}
+            {OrganizationsEnabled ? $LL.orgsAndTeams() : $LL.teams()}
           </a>
         {/if}
         {#if !$user.id}
@@ -425,7 +425,7 @@
               : mobilePageClass} font-rajdhani uppercase tracking-wide"
             onclick={() => (showMobileMenu = false)}
           >
-            {$LL.teams()}
+            {OrganizationsEnabled ? $LL.orgsAndTeams() : $LL.teams()}
           </a>
         {/if}
         {#if !$user.id}

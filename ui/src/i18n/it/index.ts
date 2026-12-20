@@ -587,6 +587,7 @@ const it: Translation = {
   organizationName: "Nome dell'organizzazione",
   organizationNamePlaceholder: "Inserisci il nome dell'organizzazione",
   organizations: 'Organizzazioni',
+  orgsAndTeams: 'Org e Teams',
   organizationsAndTeams: 'Organizzazioni e Team',
   organizationSave: 'Salva Organizzazione',
   owner: 'Proprietario',

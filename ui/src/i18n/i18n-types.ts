@@ -2230,6 +2230,10 @@ type RootTranslation = {
 	 */
 	organizations: string
 	/**
+	 * O​r​g​s​ ​&​ ​T​e​a​m​s
+	 */
+	orgsAndTeams: string
+	/**
 	 * O​r​g​a​n​i​z​a​t​i​o​n​s​ ​a​n​d​ ​T​e​a​m​s
 	 */
 	organizationsAndTeams: string
@@ -29698,6 +29702,10 @@ export type TranslationFunctions = {
 	 * Organizations
 	 */
 	organizations: () => LocalizedString
+	/**
+	 * Orgs & Teams
+	 */
+	orgsAndTeams: () => LocalizedString
 	/**
 	 * Organizations and Teams
 	 */
