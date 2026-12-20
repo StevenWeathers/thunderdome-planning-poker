@@ -164,7 +164,7 @@ export const notificationTypes: Record<string, NotificationType> = {
   REVIEW_RESULTS_SHARED: {
     message: (LL, name) => LL.notificationReviewShared({ name }),
     namesSubject: true,
-    href: () => appRoutes.myWork,
+    href: () => appRoutes.reviewResults,
   },
   REVIEW_REOPENED: {
     message: (LL, name) => LL.notificationReviewReopened({ name }),

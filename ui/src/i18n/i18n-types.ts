@@ -26528,6 +26528,22 @@ type RootTranslation = {
 	 */
 	myGrowthDevelopment: string
 	/**
+	 * B​a​c​k​ ​t​o​ ​M​y​ ​G​r​o​w​t​h
+	 */
+	myGrowthBack: string
+	/**
+	 * B​a​c​k​ ​t​o​ ​r​e​v​i​e​w​ ​r​e​s​u​l​t​s
+	 */
+	reviewResultsBack: string
+	/**
+	 * N​o​ ​r​e​v​i​e​w​ ​r​e​s​u​l​t​s​ ​y​e​t​.
+	 */
+	reviewResultsNone: string
+	/**
+	 * R​e​s​u​l​t​s​ ​t​o​ ​s​h​a​r​e
+	 */
+	reviewResultsToShareTitle: string
+	/**
 	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​a​n​ ​o​v​e​r​v​i​e​w
 	 */
 	myGrowthLoadError: string
@@ -53108,6 +53124,22 @@ export type TranslationFunctions = {
 	 * Development
 	 */
 	myGrowthDevelopment: () => LocalizedString
+	/**
+	 * Back to My Growth
+	 */
+	myGrowthBack: () => LocalizedString
+	/**
+	 * Back to review results
+	 */
+	reviewResultsBack: () => LocalizedString
+	/**
+	 * No review results yet.
+	 */
+	reviewResultsNone: () => LocalizedString
+	/**
+	 * Results to share
+	 */
+	reviewResultsToShareTitle: () => LocalizedString
 	/**
 	 * Couldn’t load an overview
 	 */
