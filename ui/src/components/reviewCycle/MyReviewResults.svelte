@@ -70,70 +70,70 @@
 </script>
 
 <section class="mb-6" aria-labelledby="my-review-results">
-    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-      <h1 id="my-review-results" class="text-3xl font-semibold font-rajdhani uppercase dark:text-white">
-        {$LL.reviewResultsTitle()}
-      </h1>
-      {#if canExport}
-        <HollowButton onClick={exportMine} disabled={exporting} testid="review-export">
-          {$LL.reviewExport()}
-        </HollowButton>
-      {/if}
+  <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <h1 id="my-review-results" class="text-3xl font-semibold font-rajdhani uppercase dark:text-white">
+      {$LL.reviewResultsTitle()}
+    </h1>
+    {#if canExport}
+      <HollowButton onClick={exportMine} disabled={exporting} testid="review-export">
+        {$LL.reviewExport()}
+      </HollowButton>
+    {/if}
+  </div>
+  {#if people.length > 1}
+    <div class="mb-3 max-w-sm">
+      <label class="mb-1 block text-sm font-bold text-gray-700 dark:text-gray-400" for="reviewHistoryPerson">
+        {$LL.reviewHistoryPerson()}
+      </label>
+      <SelectInput bind:value={personId} id="reviewHistoryPerson">
+        <option value="">{$LL.reviewHistoryEveryone()}</option>
+        {#each people as person (person.id)}
+          <option value={person.id}>{person.own ? $LL.reviewResultsOwn() : person.name}</option>
+        {/each}
+      </SelectInput>
     </div>
-    {#if people.length > 1}
-      <div class="mb-3 max-w-sm">
-        <label class="mb-1 block text-sm font-bold text-gray-700 dark:text-gray-400" for="reviewHistoryPerson">
-          {$LL.reviewHistoryPerson()}
-        </label>
-        <SelectInput bind:value={personId} id="reviewHistoryPerson">
-          <option value="">{$LL.reviewHistoryEveryone()}</option>
-          {#each people as person (person.id)}
-            <option value={person.id}>{person.own ? $LL.reviewResultsOwn() : person.name}</option>
-          {/each}
-        </SelectInput>
-      </div>
-    {/if}
-    {#if loaded && cycles.length === 0}
-      <p class="text-gray-600 dark:text-gray-400">{$LL.reviewResultsNone()}</p>
-    {/if}
-    <ul class="space-y-3">
-      {#each shown as cycle (cycle.id)}
-        <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="review-result-cycle">
-          <p class="mb-2 font-semibold break-words text-gray-900 dark:text-white">
-            {cycle.name}
-            <span class="text-sm font-normal">
-              · {cycle.organizationName} · {formatDay($locale, cycle.periodStart)} – {formatDay($locale, cycle.periodEnd)}
-            </span>
-          </p>
-          <ul class="space-y-1">
-            {#each cycle.people as person (person.id)}
-              <li class="flex flex-wrap items-center justify-between gap-2" data-testid="review-result-person">
-                <a
-                  class="font-semibold text-blue-600 hover:underline dark:text-sky-400"
-                  href="{appRoutes.reviewResults}/{cycle.id}/{person.id}"
-                >
-                  {person.own ? $LL.reviewResultsOwn() : person.name}
-                </a>
-                <span class="text-sm text-gray-600 dark:text-gray-400">{resultStanding($LL, person)}</span>
-              </li>
-            {/each}
-          </ul>
-          {#if cycle.canReport}
-            <div class="mt-2">
-              <HollowButton
-                size="small"
-                onClick={() => (reportId = reportId === cycle.id ? '' : cycle.id)}
-                options={{ 'aria-expanded': reportId === cycle.id }}
-                testid="review-ratings"
+  {/if}
+  {#if loaded && cycles.length === 0}
+    <p class="text-gray-600 dark:text-gray-400">{$LL.reviewResultsNone()}</p>
+  {/if}
+  <ul class="space-y-3">
+    {#each shown as cycle (cycle.id)}
+      <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="review-result-cycle">
+        <p class="mb-2 font-semibold break-words text-gray-900 dark:text-white">
+          {cycle.name}
+          <span class="text-sm font-normal">
+            · {cycle.organizationName} · {formatDay($locale, cycle.periodStart)} – {formatDay($locale, cycle.periodEnd)}
+          </span>
+        </p>
+        <ul class="space-y-1">
+          {#each cycle.people as person (person.id)}
+            <li class="flex flex-wrap items-center justify-between gap-2" data-testid="review-result-person">
+              <a
+                class="font-semibold text-blue-600 hover:underline dark:text-sky-400"
+                href="{appRoutes.reviewResults}/{cycle.id}/{person.id}"
               >
-                {$LL.reviewRatings()}
-              </HollowButton>
-            </div>
-            {#if reportId === cycle.id}
-              <RatingSpread {xfetch} {notifications} cycleId={cycle.id} />
-            {/if}
+                {person.own ? $LL.reviewResultsOwn() : person.name}
+              </a>
+              <span class="text-sm text-gray-600 dark:text-gray-400">{resultStanding($LL, person)}</span>
+            </li>
+          {/each}
+        </ul>
+        {#if cycle.canReport}
+          <div class="mt-2">
+            <HollowButton
+              size="small"
+              onClick={() => (reportId = reportId === cycle.id ? '' : cycle.id)}
+              options={{ 'aria-expanded': reportId === cycle.id }}
+              testid="review-ratings"
+            >
+              {$LL.reviewRatings()}
+            </HollowButton>
+          </div>
+          {#if reportId === cycle.id}
+            <RatingSpread {xfetch} {notifications} cycleId={cycle.id} />
           {/if}
-        </li>
-      {/each}
-    </ul>
-  </section>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+</section>

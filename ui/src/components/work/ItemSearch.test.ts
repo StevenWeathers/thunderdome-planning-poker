@@ -123,6 +123,7 @@ describe('ItemSearch', () => {
     for (const [typed, option, path] of [
       ['shoutouts', 'Go to Shoutouts', '/shoutouts'],
       ['private', 'Go to Private feedback', '/private-feedback'],
+      ['review res', 'Go to Review results', '/review-results'],
       ['1:1', 'Go to 1:1s', '/one-on-ones'],
       ['goals', 'Go to Goals', '/goals'],
       ['to growth', 'Go to Growth', '/growth'],
