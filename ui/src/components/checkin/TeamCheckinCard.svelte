@@ -104,6 +104,8 @@
   </button>
 {/snippet}
 
+<!-- tabindex is only ever -1, so the card takes focus from the keys without joining the tab order -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <article
   class="group relative overflow-hidden rounded-2xl border border-gray-200/60 bg-white shadow-sm hover:shadow-lg dark:border-gray-700/60 dark:bg-gray-800 dark:shadow-gray-900/10 focus:outline focus:outline-2 focus:outline-indigo-500 dark:focus:outline-yellow-400"
   tabindex={stop ? -1 : undefined}
