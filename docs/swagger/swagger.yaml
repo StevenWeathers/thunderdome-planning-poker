@@ -14330,6 +14330,24 @@ definitions:
           is listed
         type: boolean
     type: object
+  thunderdome.TroubledProject:
+    properties:
+      color:
+        type: string
+      health:
+        type: string
+      healthDate:
+        description: HealthDate is when the update giving the health was posted
+        type: string
+      id:
+        type: string
+      logoVersion:
+        type: integer
+      name:
+        type: string
+      projectKey:
+        type: string
+    type: object
   thunderdome.User:
     properties:
       avatar:
@@ -47043,6 +47061,44 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Organization Project
+      tags:
+      - project
+  /organizations/{orgId}/projects-in-trouble:
+    get:
+      description: |-
+        get the active projects of an organization, its departments and teams, that the session user can open
+        and whose latest status update is at risk or off track, the worst first and then the newest, at most 50
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TroubledProject'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Projects In Trouble
       tags:
       - project
   /organizations/{orgId}/projects/{projectId}:

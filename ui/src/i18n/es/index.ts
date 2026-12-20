@@ -554,6 +554,8 @@ const es: Translation = {
   organizationPlaceError: 'No se pudo obtener su lugar en la organización',
   organizationDirectionTitle: 'Rumbo',
   organizationDirectionError: 'No se pudo obtener el rumbo de la organización',
+  organizationDeliveryHealthTitle: 'Salud de las entregas',
+  organizationDeliveryHealthError: 'No se pudo obtener la salud de las entregas de la organización',
   organizationGetTeamsError: 'Error al obtener equipos de organización',
   organizationGetUsersError: 'Error al obtener usuarios de la organización',
   organizationName: 'Nombre de la organización',

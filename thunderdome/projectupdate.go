@@ -12,6 +12,8 @@ const (
 	ProjectUpdateMaxLength = 2000
 	// ProjectUpdatesLimit is the most status updates listed for a project
 	ProjectUpdatesLimit = 50
+	// TroubledProjectsLimit is the most projects in trouble listed for an organization
+	TroubledProjectsLimit = 50
 )
 
 var (
@@ -44,4 +46,16 @@ type ProjectUpdate struct {
 	Body       string    `json:"body"`
 	AuthorName string    `json:"authorName"`
 	CreatedAt  time.Time `json:"createdAt"`
+}
+
+// TroubledProject is a project whose latest status update says it is at risk or off track
+type TroubledProject struct {
+	ID          string `json:"id"`
+	ProjectKey  string `json:"projectKey"`
+	Name        string `json:"name"`
+	Color       string `json:"color"`
+	LogoVersion int64  `json:"logoVersion"`
+	Health      string `json:"health"`
+	// HealthDate is when the update giving the health was posted
+	HealthDate time.Time `json:"healthDate"`
 }

@@ -55,6 +55,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		// Projects
 		// Organization projects
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/projects", s.Guard.UserOnly(s.Guard.OrgUserOnly(s.handleGetOrganizationProjects())))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/projects-in-trouble", s.Guard.UserOnly(s.Guard.OrgUserOnly(s.handleGetOrganizationProjectsInTrouble())))
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/projects", s.Guard.UserOnly(s.Guard.OrgAdminOnly(s.handleOrganizationProjectCreate())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}", s.Guard.UserOnly(s.Guard.OrgAdminOnly(s.handleOrganizationProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}", s.Guard.UserOnly(s.Guard.OrgAdminOnly(s.handleOrganizationProjectDelete())))

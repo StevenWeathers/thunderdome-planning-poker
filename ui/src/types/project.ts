@@ -1,3 +1,5 @@
+import type { RoadmapHealth } from './roadmap';
+
 export type ProjectTeam = {
   id: string;
   name: string;
@@ -69,4 +71,15 @@ export type ProjectTemplate = {
   inherited: boolean;
   createdAt: string;
   updatedAt: string;
+};
+
+/** a project whose latest status update is at risk or off track */
+export type TroubledProject = {
+  id: string;
+  projectKey: string;
+  name: string;
+  color: string;
+  logoVersion: number;
+  health: RoadmapHealth;
+  healthDate: string;
 };

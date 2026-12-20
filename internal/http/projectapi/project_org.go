@@ -3,6 +3,10 @@ package projectapi
 import (
 	"net/http"
 
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -27,6 +31,36 @@ func (s *Service) handleGetOrganizationProjects() http.HandlerFunc {
 		s.listProjectsFor(w, r, "orgId", func(id string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error) {
 			return s.ProjectDataSvc.GetProjectsByOrganization(r.Context(), id, viewerID, limit, offset, opts)
 		})
+	}
+}
+
+// handleGetOrganizationProjectsInTrouble gets the projects of an organization that are at risk or off track
+//
+//	@Summary		Get Organization Projects In Trouble
+//	@Description	get the active projects of an organization, its departments and teams, that the session user can open
+//	@Description	and whose latest status update is at risk or off track, the worst first and then the newest, at most 50
+//	@Tags			project
+//	@Produce		json
+//	@Param			orgId	path		string	true	"Organization ID"
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.TroubledProject}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/projects-in-trouble [get]
+func (s *Service) handleGetOrganizationProjectsInTrouble() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "orgId")
+		if !ok {
+			return
+		}
+
+		projects, err := s.ProjectDataSvc.GetOrganizationProjectsInTrouble(r.Context(), ids[0], viewerID(r))
+		if err != nil {
+			failure.Reporter{Logger: s.Logger}.Project(w, r, "list projects in trouble", err, zap.String("orgId", ids[0]))
+			return
+		}
+
+		web.Success(w, http.StatusOK, projects, nil)
 	}
 }
 
