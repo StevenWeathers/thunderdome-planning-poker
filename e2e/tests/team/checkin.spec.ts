@@ -62,6 +62,42 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await expect(teamPage.page.locator("h1")).toHaveText("Check In");
     });
 
+    test("keeps the chosen day in the address", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E CHECKIN DATE TEAM");
+      const page = teamPage.page;
+      const dayParam = () => new URL(page.url()).searchParams.get("date");
+
+      await page.goto("/dashboard");
+      await teamPage.goto(team.id);
+      // the day is chosen once the team has loaded
+      await expect(teamPage.datePicker).not.toHaveValue("");
+      await expect(teamPage.nextDay).toBeDisabled();
+      const today = await teamPage.datePicker.inputValue();
+      expect(dayParam()).toBeNull();
+
+      await teamPage.previousDay.click();
+      await expect(teamPage.datePicker).not.toHaveValue(today);
+      const yesterday = await teamPage.datePicker.inputValue();
+      expect(dayParam()).toBe(yesterday);
+
+      await page.reload();
+      await expect(teamPage.datePicker).toHaveValue(yesterday);
+
+      // changing days doesn't hold on to Back
+      await page.goBack();
+      await expect(page).toHaveURL(/\/dashboard$/);
+      await page.goForward();
+      await expect(teamPage.datePicker).toHaveValue(yesterday);
+
+      await teamPage.nextDay.click();
+      await expect(teamPage.datePicker).toHaveValue(today);
+
+      await page.goto(`/team/${team.id}/checkin?date=2999-01-01`);
+      await expect(teamPage.datePicker).toHaveValue(today);
+      expect(dayParam()).toBeNull();
+    });
+
     test("parks a topic, and resolves it into the history", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
       const team = await registeredPage.createTeam("E2E PARKING LOT TEAM");
@@ -324,6 +360,32 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await teamPage.page.getByTestId("standup-end").click();
       await expect(follower.getByTestId("standup")).toBeHidden();
       await follower.close();
+    });
+
+    test("shows the team's active sprint", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E SPRINT TEAM");
+      const create = async (path: string, data: object) => {
+        const res = await registeredPage.page.request.post(path, { data });
+        expect(res.ok(), await res.text()).toBeTruthy();
+        return (await res.json()).data;
+      };
+      const project = await create(`/api/teams/${team.id}/projects`, {
+        name: "Check-in Sprint",
+        projectKey: "CSP",
+      });
+      const sprints = `/api/projects/${project.id}/sprints`;
+      const sprint = await create(sprints, { name: "Sprint 1", goal: "Ship the summary" });
+      await create(`${sprints}/${sprint.id}/start`, {
+        startDate: "2026-01-05",
+        endDate: "2027-01-05",
+      });
+      await teamPage.goto(team.id);
+
+      const summary = teamPage.page.getByTestId("sprint-summary");
+      await expect(summary).toContainText("Ship the summary");
+      await summary.getByTestId("sprint-summary-toggle").click();
+      await expect(summary).not.toContainText("Ship the summary");
     });
 
     test("keeps the reminder an admin turns on", async ({ registeredPage }) => {

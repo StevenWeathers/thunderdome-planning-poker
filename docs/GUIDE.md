@@ -1986,6 +1986,16 @@ it before saving. Nothing moves unless ticked, and finished work is never moved 
 history and follow the project's [workflow](#workflow-rules) and required fields; if an item can't be moved, you're told why
 and the check-in is still saved. Ticks are only offered to people who can change the item.
 
+##### Choosing the day
+
+The check-in page opens on today. Choose another day with the date picker, or step a day back or forward with the arrows
+beside the date, or with **[** and **]**. You can go back 60 days, and not past today.
+
+The day you choose stays in the page's address (`?date=YYYY-MM-DD`), so refreshing keeps it and you can send the link to a
+teammate. An address naming no day, a future one or one further back than the date picker allows shows today. Links to a
+comment or from the parking lot open their day however old it is, though refreshing one older than 60 days shows today.
+Changing days adds nothing to the browser's history, so **Back** still leaves the page.
+
 ##### Table view
 
 Switch from **Cards** to **Table** to fit a larger team on screen; the choice is remembered in your browser. Each
@@ -1993,6 +2003,16 @@ person has one row with their status, blockers, things to discuss and number of 
 discuss come first, then those who missed their goals, and everyone with nothing to raise is collapsed into one line.
 Expand a row for the whole check-in, with the same actions as its card. The [keyboard shortcuts](#keyboard-shortcuts-for-team-checkins)
 work on rows too.
+
+##### Sprint summary
+
+Where the team has an active sprint, the check-in page shows its goal, the days left and its progress, by story points
+where the sprint has them and by items otherwise. Below are the unfinished items that need attention: those blocked by
+an unfinished item, those flagged, and those in progress for 5 days or more without a status change. It shows the
+sprint as it is now, whichever day's check-ins are shown.
+
+Only sprints of projects you can open are shown: the team's own sprints, and sprints without a team in a project the
+team works in. Select **Sprint** to collapse it. It is hidden when there is no active sprint or Projects are off.
 
 ##### Guided stand-up
 
@@ -3916,9 +3936,12 @@ imported one area at a time. Importing the same project again adds only the work
 
 Both look across every project you can open, and are for registered users.
 
-- **My work**, in the top navigation, opens on the items **Assigned to me**, with **Reported by me** and **Watching**
+- **My work**, in the top navigation, holds everything waiting on you: onboarding checklists, reviews, open retro
+  action items and your work items. Retro action items need Retrospectives, and work items need Projects. The dashboard
+  shows a few of your open action items and assigned items.
+- The work items on **My work** open on the items **Assigned to me**, with **Reported by me** and **Watching**
   beside them in the view picker. They are views like any other (see the **My work** entry under Query), so done items
-  are left out by their query and archived items always are. The dashboard shows a few of your assigned items.
+  are left out by their query and archived items always are.
   `GET /api/users/{userId}/work-items`, which listed them before My work held views, is deprecated but still works; use
   `item-query` instead.
 - Search with the magnifying glass in the top bar, or **Ctrl+K** (**⌘K** on a Mac). It looks through keys, titles,
@@ -3941,7 +3964,7 @@ Single keys work when you aren't typing in a field and no dialog is open. An ite
 | Where | Keys | What they do |
 |---|---|---|
 | Anywhere | **/**, **?** | Search, list the shortcuts |
-| Anywhere | **G** then **M** or **P** | Go to My work or Projects |
+| Anywhere | **G** then **M** or **P** | Go to My work (with or without Projects) or Projects |
 | In a project | **G** then **I**, **B**, **L**, **R**, **T** or **S** | Go to work items, board, backlog, releases, timeline or settings |
 | Work items and board | **C** | Create a work item |
 | Work items, board and backlog | **J**, **K**, **↓**, **↑** | Next and previous item. The arrows work once an item has the focus |

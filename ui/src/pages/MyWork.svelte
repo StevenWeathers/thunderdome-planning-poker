@@ -5,9 +5,10 @@
   import MyReviews from '../components/reviewCycle/MyReviews.svelte';
   import ResultsToShare from '../components/reviewCycle/ResultsToShare.svelte';
   import MyOnboarding from '../components/onboarding/MyOnboarding.svelte';
+  import MyRetroActions from '../components/retro/MyRetroActions.svelte';
   import { user } from '../stores';
   import { validateUserIsRegistered } from '../validationUtils';
-  import { appRoutes } from '../config';
+  import { AppConfig, appRoutes } from '../config';
   import LL from '../i18n/i18n-svelte';
 
   import type { ApiClient } from '../types/apiclient';
@@ -36,9 +37,16 @@
 
 <PageLayout>
   {#if registered}
+    <h1 class="mb-1 text-3xl font-bold text-slate-900 dark:text-white">{$LL.myWork()}</h1>
+    <p class="mb-6 text-slate-600 dark:text-slate-400">{$LL.myWorkIntro()}</p>
     <MyOnboarding {xfetch} {notifications} />
     <MyReviews {xfetch} {notifications} />
     <ResultsToShare {xfetch} {notifications} />
-    <QueryViews {xfetch} {notifications} />
+    {#if AppConfig.FeatureRetro}
+      <MyRetroActions {xfetch} {notifications} />
+    {/if}
+    {#if AppConfig.FeatureProject}
+      <QueryViews {xfetch} {notifications} />
+    {/if}
   {/if}
 </PageLayout>

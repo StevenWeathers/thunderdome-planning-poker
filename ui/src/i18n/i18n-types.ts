@@ -14796,6 +14796,36 @@ type RootTranslation = {
 	 */
 	myWorkError: string
 	/**
+	 * E​v​e​r​y​t​h​i​n​g​ ​w​a​i​t​i​n​g​ ​o​n​ ​y​o​u
+	 */
+	myWorkIntro: string
+	/**
+	 * O​p​e​n​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​y​o​u​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	retroActionsMine: RequiredParams<'count'>
+	/**
+	 * O​u​t​s​t​a​n​d​i​n​g​ ​c​o​m​m​i​t​m​e​n​t​s​ ​f​r​o​m​ ​y​o​u​r​ ​t​e​a​m​ ​r​e​t​r​o​s
+	 */
+	retroActionsMineIntro: string
+	/**
+	 * N​o​ ​o​p​e​n​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​r​e​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​y​o​u​ ​r​i​g​h​t​ ​n​o​w​.
+	 */
+	retroActionsMineEmpty: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​y​o​u​r​ ​a​c​t​i​o​n​ ​i​t​e​m​s​.
+	 */
+	retroActionsMineError: string
+	/**
+	 * O​p​e​n​ ​c​o​m​m​e​n​t​s​ ​f​o​r​ ​a​c​t​i​o​n​ ​i​t​e​m​:​ ​{​c​o​n​t​e​n​t​}
+	 * @param {string} content
+	 */
+	retroActionsMineComments: RequiredParams<'content'>
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​ ​a​c​t​i​o​n​s
+	 */
+	retroActionsMineMenu: string
+	/**
 	 * S​e​a​r​c​h​ ​w​o​r​k​ ​i​t​e​m​s
 	 */
 	itemSearchOpen: string
@@ -19725,6 +19755,54 @@ type RootTranslation = {
 	 * @param {number} count
 	 */
 	checkinNothingToRaise: RequiredParams<'count'>
+	/**
+	 * S​p​r​i​n​t
+	 */
+	sprintSummary: string
+	/**
+	 * {​d​a​y​s​}​ ​d​a​y​s​ ​l​e​f​t
+	 * @param {number} days
+	 */
+	sprintSummaryDaysLeft: RequiredParams<'days'>
+	/**
+	 * E​n​d​s​ ​t​o​d​a​y
+	 */
+	sprintSummaryEndsToday: string
+	/**
+	 * {​d​a​y​s​}​ ​d​a​y​s​ ​o​v​e​r
+	 * @param {number} days
+	 */
+	sprintSummaryDaysOver: RequiredParams<'days'>
+	/**
+	 * S​p​r​i​n​t​ ​p​r​o​g​r​e​s​s
+	 */
+	sprintSummaryProgress: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​p​o​i​n​t​s​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	sprintSummaryPoints: RequiredParams<'done' | 'total'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​i​t​e​m​s​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	sprintSummaryItems: RequiredParams<'done' | 'total'>
+	/**
+	 * N​e​e​d​s​ ​a​t​t​e​n​t​i​o​n​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	sprintSummaryAttention: RequiredParams<'count'>
+	/**
+	 * F​l​a​g​g​e​d
+	 */
+	sprintSummaryFlagged: string
+	/**
+	 * N​o​t​ ​m​o​v​e​d​ ​f​o​r​ ​{​d​a​y​s​}​ ​d​a​y​s
+	 * @param {number} days
+	 */
+	sprintSummaryStale: RequiredParams<'days'>
 	/**
 	 * S​t​a​n​d​-​u​p
 	 */
@@ -41759,6 +41837,34 @@ export type TranslationFunctions = {
 	 */
 	myWorkError: () => LocalizedString
 	/**
+	 * Everything waiting on you
+	 */
+	myWorkIntro: () => LocalizedString
+	/**
+	 * Open action items assigned to you ({count})
+	 */
+	retroActionsMine: (arg: { count: number }) => LocalizedString
+	/**
+	 * Outstanding commitments from your team retros
+	 */
+	retroActionsMineIntro: () => LocalizedString
+	/**
+	 * No open action items are assigned to you right now.
+	 */
+	retroActionsMineEmpty: () => LocalizedString
+	/**
+	 * Failed to load your action items.
+	 */
+	retroActionsMineError: () => LocalizedString
+	/**
+	 * Open comments for action item: {content}
+	 */
+	retroActionsMineComments: (arg: { content: string }) => LocalizedString
+	/**
+	 * Action item actions
+	 */
+	retroActionsMineMenu: () => LocalizedString
+	/**
 	 * Search work items
 	 */
 	itemSearchOpen: () => LocalizedString
@@ -46494,6 +46600,46 @@ export type TranslationFunctions = {
 	 * Nothing to raise ({count}):
 	 */
 	checkinNothingToRaise: (arg: { count: number }) => LocalizedString
+	/**
+	 * Sprint
+	 */
+	sprintSummary: () => LocalizedString
+	/**
+	 * {days} days left
+	 */
+	sprintSummaryDaysLeft: (arg: { days: number }) => LocalizedString
+	/**
+	 * Ends today
+	 */
+	sprintSummaryEndsToday: () => LocalizedString
+	/**
+	 * {days} days over
+	 */
+	sprintSummaryDaysOver: (arg: { days: number }) => LocalizedString
+	/**
+	 * Sprint progress
+	 */
+	sprintSummaryProgress: () => LocalizedString
+	/**
+	 * {done} of {total} points done
+	 */
+	sprintSummaryPoints: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * {done} of {total} items done
+	 */
+	sprintSummaryItems: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * Needs attention ({count})
+	 */
+	sprintSummaryAttention: (arg: { count: number }) => LocalizedString
+	/**
+	 * Flagged
+	 */
+	sprintSummaryFlagged: () => LocalizedString
+	/**
+	 * Not moved for {days} days
+	 */
+	sprintSummaryStale: (arg: { days: number }) => LocalizedString
 	/**
 	 * Stand-up
 	 */
