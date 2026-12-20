@@ -148,3 +148,31 @@ func TestCheckinWorkItemsRequest(t *testing.T) {
 		})
 	}
 }
+
+type lastCheckinStub struct {
+	CheckinDataSvc
+}
+
+func (s lastCheckinStub) CheckinLastByUser(context.Context, string, string, string) (*thunderdome.TeamCheckin, error) {
+	return &thunderdome.TeamCheckin{ID: "c1", WorkItems: []*thunderdome.CheckinWorkItem{
+		{Field: "today", ItemID: "open"}, {Field: "today", ItemID: "restricted"},
+	}}, nil
+}
+
+func TestHandleCheckinLastByUserWorkItems(t *testing.T) {
+	const id = "4bb5a6b4-6a1a-4a1a-9a0a-0a8b1f6f7a10"
+	s := checkinWorkItemService(&linkedItemsStub{}, true)
+	s.CheckinDataSvc = lastCheckinStub{}
+	ctx := context.WithValue(context.Background(), web.ContextKeyUserID, "viewer")
+	ctx = context.WithValue(ctx, web.ContextKeyUserType, "")
+	req := httptest.NewRequest(http.MethodGet, "/?date=2026-03-02&tz=UTC", nil).WithContext(ctx)
+	req.SetPathValue("teamId", id)
+	req.SetPathValue("userId", id)
+	w := httptest.NewRecorder()
+
+	s.handleCheckinLastByUser()(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+	assert.Contains(t, w.Body.String(), "Fix it")
+	assert.Contains(t, w.Body.String(), "SEC-9")
+}

@@ -187,7 +187,11 @@ func (d *CheckinService) CheckinLastByUser(ctx context.Context, teamID string, u
 		return nil, err
 	}
 
-	return &checkin, err
+	if err := d.addCheckinWorkItems(ctx, []*thunderdome.TeamCheckin{&checkin}); err != nil {
+		return nil, err
+	}
+
+	return &checkin, nil
 }
 
 // CheckinCreate creates a team checkin

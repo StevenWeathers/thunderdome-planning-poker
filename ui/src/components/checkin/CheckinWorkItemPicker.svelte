@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { Lock, SquareKanban, X } from '@lucide/svelte';
+  import { Lock, Plus, SquareKanban, X } from '@lucide/svelte';
 
   import TextInput from '../forms/TextInput.svelte';
   import ItemBadge from '../workitem/ItemBadge.svelte';
@@ -23,9 +23,11 @@
     selected: ChosenItem[];
     /** those named already that the person can't open, which stay as they are */
     keptKeys?: string[];
+    /** those from the last check-in, offered to be added */
+    suggested?: ChosenItem[];
   }
 
-  let { field, userId, xfetch, selected = $bindable([]), keptKeys = [] }: Props = $props();
+  let { field, userId, xfetch, selected = $bindable([]), keptKeys = [], suggested = [] }: Props = $props();
 
   // the most work items named under one field, as the server holds it to
   const maxItems = 10;
@@ -45,6 +47,13 @@
   const inputId = $derived(`checkin-work-item-search-${field}`);
   const listId = $derived(`checkin-work-item-results-${field}`);
   const offered = $derived(results.filter(found => !selected.some(chosen => chosen.id === found.id)));
+
+  const unadded = $derived(suggested.filter(item => !selected.some(chosen => chosen.id === item.id)));
+
+  // as many as the field still has room for
+  function add(items: ChosenItem[]) {
+    selected = [...selected, ...items.slice(0, maxItems - selected.length - keptKeys.length)];
+  }
 
   function search(pickFirst = false) {
     const text = query.trim();
@@ -158,6 +167,35 @@
         </li>
       {/each}
     </ul>
+  {/if}
+
+  {#if !full && unadded.length > 0}
+    <div class="flex flex-wrap items-center gap-2" data-testid="checkin-work-item-suggested-{field}">
+      <span class="text-sm text-slate-600 dark:text-slate-400">{$LL.checkinFromLast()}</span>
+      {#each unadded as item (item.id)}
+        <button
+          type="button"
+          class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-2 py-1 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+          aria-label={$LL.checkinWorkItemAdd({ key: item.itemKey })}
+          title={item.title}
+          onclick={() => add([item])}
+        >
+          <Plus class="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span class="min-w-0 truncate" dir="auto">
+            <span class="me-1 font-mono font-semibold" dir="ltr">{item.itemKey}</span>{item.title}
+          </span>
+        </button>
+      {/each}
+      {#if unadded.length > 1}
+        <button
+          type="button"
+          class="rounded px-1 text-sm font-semibold text-blue-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-sky-400"
+          onclick={() => add(unadded)}
+        >
+          {$LL.checkinAddAll()}
+        </button>
+      {/if}
+    </div>
   {/if}
 
   {#if full}

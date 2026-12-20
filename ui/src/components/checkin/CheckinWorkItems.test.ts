@@ -450,3 +450,73 @@ describe('Checkin moving work items', () => {
     );
   });
 });
+
+describe('Checkin carrying work items over', () => {
+  const planned = (id: string, key: string, category = 'in_progress', extra: object = {}) => {
+    const entry = linked('today', id, key, key + ' title') as any;
+    return { ...entry, item: { ...entry.item, status: { ...entry.item.status, category }, ...extra } };
+  };
+
+  function renderForm(workItems: object[], checkinId = '') {
+    const xfetch = vi
+      .fn()
+      .mockImplementation((url: string) =>
+        url.includes('/last') ? json({ id: 'last', today: '<p>x</p>', workItems }) : json({}),
+      );
+    render(Checkin, {
+      userId: 'user-1',
+      checkinId,
+      xfetch,
+      toggleCheckin: vi.fn(),
+      notifications: { danger: vi.fn(), success: vi.fn(), warning: vi.fn() } as any,
+      teamPrefix: '/api/teams/t1',
+    });
+
+    return { xfetch };
+  }
+
+  const offered = (field: string) => page.getByTestId('checkin-work-item-suggested-' + field);
+  const chosen = (field: string) => page.getByTestId('checkin-work-item-chosen-' + field);
+
+  it('offers what was planned for yesterday, and the unfinished of it again for today', async () => {
+    renderForm([planned('i1', 'APP-1', 'done'), planned('i2', 'APP-2')]);
+
+    await expect.element(offered('yesterday')).toHaveTextContent('APP-1 title');
+    await expect.element(offered('yesterday')).toHaveTextContent('APP-2 title');
+    await expect.element(offered('today')).toHaveTextContent('APP-2 title');
+    await expect.element(offered('today')).not.toHaveTextContent('APP-1');
+    expect(chosen('yesterday').query()).toBeNull();
+  });
+
+  it('adds one, or all of them', async () => {
+    renderForm([planned('i1', 'APP-1'), planned('i2', 'APP-2')]);
+
+    await offered('today').getByRole('button', { name: 'Add APP-1' }).click();
+    await expect.element(chosen('today')).toHaveTextContent('APP-1');
+    await expect.element(chosen('today')).not.toHaveTextContent('APP-2');
+
+    await offered('yesterday').getByRole('button', { name: 'Add all' }).click();
+    await expect.element(chosen('yesterday')).toHaveTextContent('APP-2');
+    expect(offered('yesterday').query()).toBeNull();
+  });
+
+  it('offers none that are archived or cannot be opened', async () => {
+    renderForm([
+      planned('i1', 'APP-1', 'todo', { archived: true }),
+      planned('i2', 'APP-2', 'todo', { restricted: true }),
+      planned('i3', 'APP-3'),
+    ]);
+
+    await expect.element(offered('today')).toHaveTextContent('APP-3');
+    await expect.element(offered('today')).not.toHaveTextContent('APP-1');
+    await expect.element(offered('today')).not.toHaveTextContent('APP-2');
+  });
+
+  it('offers nothing when editing', async () => {
+    const { xfetch } = renderForm([planned('i1', 'APP-1')], 'c1');
+
+    await expect.element(page.getByText('Previous Check-in')).toBeVisible();
+    expect(xfetch).toHaveBeenCalled();
+    expect(offered('today').query()).toBeNull();
+  });
+});

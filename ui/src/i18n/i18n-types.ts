@@ -19575,6 +19575,19 @@ type RootTranslation = {
 	 */
 	checkinMoveError: RequiredParams<'key' | 'reason'>
 	/**
+	 * F​r​o​m​ ​y​o​u​r​ ​l​a​s​t​ ​c​h​e​c​k​-​i​n​:
+	 */
+	checkinFromLast: string
+	/**
+	 * A​d​d​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	checkinWorkItemAdd: RequiredParams<'key'>
+	/**
+	 * A​d​d​ ​a​l​l
+	 */
+	checkinAddAll: string
+	/**
 	 * S​a​v​e​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
 	 */
 	parkingLotSaved: string
@@ -45966,6 +45979,18 @@ export type TranslationFunctions = {
 	 * Saved the check-in, but couldn't move {key}: {reason}
 	 */
 	checkinMoveError: (arg: { key: string, reason: string }) => LocalizedString
+	/**
+	 * From your last check-in:
+	 */
+	checkinFromLast: () => LocalizedString
+	/**
+	 * Add {key}
+	 */
+	checkinWorkItemAdd: (arg: { key: string }) => LocalizedString
+	/**
+	 * Add all
+	 */
+	checkinAddAll: () => LocalizedString
 	/**
 	 * Saved the parking lot topic.
 	 */

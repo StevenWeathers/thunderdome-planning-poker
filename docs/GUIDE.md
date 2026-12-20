@@ -1926,6 +1926,12 @@ check-in: tick **Flag as blocked** before saving. The blockers text, cut to 500 
 so **everyone who can see the project can read it**, including people who can't see the team's check-ins. It is only
 offered to people who can change the item, and an item that is flagged already keeps its reason.
 
+##### Carrying work over
+
+A new check-in offers the work items you named under **Today** last time: add them under **Yesterday** one at a time or
+with **Add all**, and add those still unfinished under **Today** again. Nothing is added until you choose it, and the
+limit of 10 work items per field still applies.
+
 ##### Starting and finishing work
 
 A work item named under **Yesterday** can be moved to Done, and one named under **Today** to In progress, by ticking

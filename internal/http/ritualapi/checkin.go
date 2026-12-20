@@ -213,6 +213,15 @@ func (s *Service) handleCheckinLastByUser() http.HandlerFunc {
 			return
 		}
 
+		if err := s.addCheckinWorkItems(ctx, []*thunderdome.TeamCheckin{checkin}, sessionUserID); err != nil {
+			s.Logger.Ctx(ctx).Error("handleCheckinLastByUser work items error", zap.Error(err),
+				zap.String("team_id", teamID),
+				zap.String("user_id", userID),
+				zap.String("session_user_id", sessionUserID))
+			web.Failure(w, http.StatusInternalServerError, err)
+			return
+		}
+
 		web.Success(w, http.StatusOK, checkin, nil)
 	}
 }
