@@ -5988,6 +5988,63 @@ const ru: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>Видно, как долго она ждёт:</strong> У каждой темы указаны ответственный и число дней ожидания, её можно связать с рабочим элементом',
   teamsLandingParkingLotAlt: 'Список отложенных тем с важностью, ответственным и числом дней',
+  dailyStandupLandingNav: 'Ежедневный стендап',
+  dailyStandupLandingTitle: 'Инструмент для асинхронного ежедневного стендапа',
+  dailyStandupLandingHeroTitle: 'Асинхронный ежедневный стендап, который показывает блокеры, а не отчёты о статусе',
+  dailyStandupLandingHeroSubtitle:
+    'Команда отмечается, когда начинается её день. Вы встречаетесь только для того, что нужно обсудить: блокеры, зависимости и решения.',
+  dailyStandupLandingHeroPrimary: 'Начать ежедневный стендап',
+  dailyStandupLandingHeroPrimaryUser: 'Выбрать команду',
+  dailyStandupLandingHeroSecondary: 'Как это работает',
+  dailyStandupLandingHighlightFree: 'Бесплатно для начала',
+  dailyStandupLandingHighlightAsync: 'Асинхронно или вживую',
+  dailyStandupLandingHighlightOpen: 'Открытый код',
+  dailyStandupLandingAsyncTitle: 'Асинхронный стендап для всей команды',
+  dailyStandupLandingAsyncDescription:
+    'Каждый отмечается, когда начинается его день, в любом часовом поясе. Никто не ждёт встречи, чтобы рассказать, что делал вчера.',
+  dailyStandupLandingAsyncFeature1:
+    '<strong>Четыре коротких поля:</strong> Вчера, сегодня, блокеры и что обсудить, в том же текстовом редакторе, что и комментарии, с рабочими элементами из проектов',
+  dailyStandupLandingAsyncFeature2:
+    '<strong>Напоминания:</strong> Администратор команды задаёт время, и тем, кто ещё не отметился, приходит напоминание в приложении и, по желанию, по почте',
+  dailyStandupLandingAsyncFeature3:
+    '<strong>Карточки или таблица:</strong> Читайте день в виде карточек или таблицы с одной строкой на человека для быстрого обзора',
+  dailyStandupLandingAsyncAlt: 'Асинхронный ежедневный стендап команды с целями и блокерами каждого',
+  dailyStandupLandingBlockersTitle: 'Найдите блокеры, пока они не стоили дня',
+  dailyStandupLandingBlockersDescription:
+    'Блокеры выделены красным, чтобы разговор шёл туда, где он нужен, а остальной стендап оставался коротким.',
+  dailyStandupLandingBlockersFeature1:
+    '<strong>Блокеры с первого взгляда:</strong> Смотрите, кто заблокирован и что нужно обсудить, с фильтром, скрывающим остальное',
+  dailyStandupLandingBlockersFeature2:
+    '<strong>Предложите помощь:</strong> Тот, кто может разблокировать коллегу, говорит «Могу помочь», автор получает уведомление, а отметка показывает, кто предложил',
+  dailyStandupLandingBlockersFeature3:
+    '<strong>Свяжите с работой:</strong> Назовите рабочие элементы, которые вас блокируют, и пометьте их в проектах прямо из отметки',
+  dailyStandupLandingBlockersAlt: 'Блокер, с которым предлагают помочь два коллеги',
+  dailyStandupLandingParkingLotTitle: 'Откладывайте отвлечения, держите стендап коротким',
+  dailyStandupLandingParkingLotDescription:
+    'Откладывайте темы, которым нужно больше времени, чтобы стендап был быстрым, а ничто не терялось.',
+  dailyStandupLandingParkingLotFeature1:
+    '<strong>Откладывайте из отметки:</strong> Превратите блокер или тему в элемент с серьёзностью и ответственным',
+  dailyStandupLandingParkingLotFeature2:
+    '<strong>Ответственных уведомляют:</strong> Назначение элемента уведомляет человека, а каждый элемент показывает, сколько дней он отложен',
+  dailyStandupLandingParkingLotFeature3:
+    '<strong>Закрывайте ответом:</strong> Закрытые элементы сохраняют принятое решение в истории, доступной команде',
+  dailyStandupLandingParkingLotAlt: 'Парковка тем с серьёзностью, ответственным и числом дней',
+  dailyStandupLandingLiveTitle: 'Переходите в режим вживую, когда нужно',
+  dailyStandupLandingLiveDescription:
+    'Бывают дни, когда команде хочется поговорить. Запустите стендап с ведущим, и все страницы следуют за ним, по одному человеку.',
+  dailyStandupLandingLiveFeature1:
+    '<strong>По одному человеку:</strong> Ведущий проходит по команде, и все видят одну и ту же отметку',
+  dailyStandupLandingLiveFeature2:
+    '<strong>Таймер на каждое выступление:</strong> Выберите, сколько времени у каждого, и следите за обратным отсчётом',
+  dailyStandupLandingLiveFeature3:
+    '<strong>Заканчивайте парковкой:</strong> После последнего человека стендап переходит к отложенным темам',
+  dailyStandupLandingLiveAlt: 'Стендап с ведущим, показывающий отметку коллеги с таймером',
+  dailyStandupLandingCtaTitle: 'Готовы к лучшему ежедневному стендапу?',
+  dailyStandupLandingCtaDescription:
+    'Создайте бесплатный аккаунт, соберите команду и пригласите всех. Ваш первый асинхронный стендап — в одной отметке от вас.',
+  dailyStandupLandingCtaPrimary: 'Начать ежедневный стендап',
+  dailyStandupLandingCtaSecondary: 'Войти',
+  dailyStandupLandingLearnMore: 'Узнать о ежедневном стендапе',
   navSectionOverview: 'Обзор',
   navSectionPeople: 'Люди',
   navSectionPlanning: 'Планирование',

@@ -1944,6 +1944,10 @@ practices.
 
 ![Checkins](img/checkins.png)
 
+Visitors who are not signed in can read about it on the public daily standup page at `/daily-standup`, which the
+header links to and the home page's daily standup section leads to. It describes the async daily standup, blockers, the
+parking lot and the guided stand-up, in every language the app has. In the app the action stays **Check In**.
+
 ##### Check In
 
 Provide your daily standup report. What did you do yesterday? What are you doing today? Any blockers? Anything to

@@ -32,7 +32,7 @@ describe('Landing page organizations', () => {
     flags.OrganizationsEnabled = false;
     render(Landing, { xfetch: () => Promise.resolve(new Response()) });
 
-    await expect.element(page.getByRole('heading', { name: 'Team Check-ins', level: 3 })).toBeInTheDocument();
+    await expect.element(page.getByRole('heading', { name: 'Async Daily Standup', level: 3 })).toBeInTheDocument();
     expect(page.getByRole('link', { name: 'Explore Thunderdome for Organizations' }).query()).toBeNull();
     expect(page.getByRole('link', { name: /People and Organizations/ }).query()).toBeNull();
   });

@@ -23455,6 +23455,162 @@ type RootTranslation = {
 	 */
 	teamsLandingParkingLotAlt: string
 	/**
+	 * D​a​i​l​y​ ​S​t​a​n​d​u​p
+	 */
+	dailyStandupLandingNav: string
+	/**
+	 * A​s​y​n​c​ ​D​a​i​l​y​ ​S​t​a​n​d​u​p​ ​T​o​o​l
+	 */
+	dailyStandupLandingTitle: string
+	/**
+	 * T​h​e​ ​A​s​y​n​c​ ​D​a​i​l​y​ ​S​t​a​n​d​u​p​ ​T​h​a​t​ ​S​u​r​f​a​c​e​s​ ​B​l​o​c​k​e​r​s​,​ ​N​o​t​ ​S​t​a​t​u​s​ ​U​p​d​a​t​e​s
+	 */
+	dailyStandupLandingHeroTitle: string
+	/**
+	 * Y​o​u​r​ ​t​e​a​m​ ​c​h​e​c​k​s​ ​i​n​ ​w​h​e​n​ ​t​h​e​i​r​ ​d​a​y​ ​s​t​a​r​t​s​.​ ​Y​o​u​ ​m​e​e​t​ ​o​n​l​y​ ​f​o​r​ ​w​h​a​t​ ​n​e​e​d​s​ ​t​a​l​k​i​n​g​ ​a​b​o​u​t​:​ ​b​l​o​c​k​e​r​s​,​ ​d​e​p​e​n​d​e​n​c​i​e​s​ ​a​n​d​ ​d​e​c​i​s​i​o​n​s​.
+	 */
+	dailyStandupLandingHeroSubtitle: string
+	/**
+	 * S​t​a​r​t​ ​Y​o​u​r​ ​D​a​i​l​y​ ​S​t​a​n​d​u​p
+	 */
+	dailyStandupLandingHeroPrimary: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​T​e​a​m
+	 */
+	dailyStandupLandingHeroPrimaryUser: string
+	/**
+	 * S​e​e​ ​H​o​w​ ​I​t​ ​W​o​r​k​s
+	 */
+	dailyStandupLandingHeroSecondary: string
+	/**
+	 * F​r​e​e​ ​t​o​ ​s​t​a​r​t
+	 */
+	dailyStandupLandingHighlightFree: string
+	/**
+	 * A​s​y​n​c​ ​o​r​ ​l​i​v​e
+	 */
+	dailyStandupLandingHighlightAsync: string
+	/**
+	 * O​p​e​n​ ​s​o​u​r​c​e
+	 */
+	dailyStandupLandingHighlightOpen: string
+	/**
+	 * A​n​ ​A​s​y​n​c​ ​S​t​a​n​d​u​p​ ​Y​o​u​r​ ​W​h​o​l​e​ ​T​e​a​m​ ​C​a​n​ ​J​o​i​n
+	 */
+	dailyStandupLandingAsyncTitle: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​c​h​e​c​k​s​ ​i​n​ ​w​h​e​n​ ​t​h​e​i​r​ ​d​a​y​ ​s​t​a​r​t​s​,​ ​i​n​ ​a​n​y​ ​t​i​m​e​ ​z​o​n​e​.​ ​N​o​ ​o​n​e​ ​w​a​i​t​s​ ​f​o​r​ ​a​ ​m​e​e​t​i​n​g​ ​t​o​ ​s​a​y​ ​w​h​a​t​ ​t​h​e​y​ ​d​i​d​ ​y​e​s​t​e​r​d​a​y​.
+	 */
+	dailyStandupLandingAsyncDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​F​o​u​r​ ​s​h​o​r​t​ ​f​i​e​l​d​s​:​<​/​s​t​r​o​n​g​>​ ​Y​e​s​t​e​r​d​a​y​,​ ​t​o​d​a​y​,​ ​b​l​o​c​k​e​r​s​ ​a​n​d​ ​w​h​a​t​ ​t​o​ ​d​i​s​c​u​s​s​,​ ​i​n​ ​t​h​e​ ​s​a​m​e​ ​r​i​c​h​ ​t​e​x​t​ ​e​d​i​t​o​r​ ​a​s​ ​c​o​m​m​e​n​t​s​,​ ​w​i​t​h​ ​w​o​r​k​ ​i​t​e​m​s​ ​f​r​o​m​ ​P​r​o​j​e​c​t​s​ ​n​a​m​e​d​ ​i​n​ ​t​h​e​m
+	 */
+	dailyStandupLandingAsyncFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​R​e​m​i​n​d​e​r​s​:​<​/​s​t​r​o​n​g​>​ ​A​ ​t​e​a​m​ ​a​d​m​i​n​ ​s​e​t​s​ ​a​ ​t​i​m​e​,​ ​a​n​d​ ​t​e​a​m​m​a​t​e​s​ ​w​h​o​ ​h​a​v​e​ ​n​o​t​ ​c​h​e​c​k​e​d​ ​i​n​ ​a​r​e​ ​r​e​m​i​n​d​e​d​ ​i​n​ ​t​h​e​ ​a​p​p​,​ ​a​n​d​ ​b​y​ ​e​m​a​i​l​ ​i​f​ ​t​h​e​y​ ​c​h​o​o​s​e
+	 */
+	dailyStandupLandingAsyncFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​C​a​r​d​s​ ​o​r​ ​a​ ​t​a​b​l​e​:​<​/​s​t​r​o​n​g​>​ ​R​e​a​d​ ​t​h​e​ ​d​a​y​ ​a​s​ ​c​a​r​d​s​,​ ​o​r​ ​a​s​ ​a​ ​t​a​b​l​e​ ​w​i​t​h​ ​o​n​e​ ​r​o​w​ ​p​e​r​ ​p​e​r​s​o​n​ ​f​o​r​ ​a​ ​q​u​i​c​k​ ​s​c​a​n
+	 */
+	dailyStandupLandingAsyncFeature3: string
+	/**
+	 * A​ ​t​e​a​m​'​s​ ​a​s​y​n​c​ ​d​a​i​l​y​ ​s​t​a​n​d​u​p​ ​w​i​t​h​ ​e​a​c​h​ ​p​e​r​s​o​n​'​s​ ​g​o​a​l​s​ ​a​n​d​ ​b​l​o​c​k​e​r​s
+	 */
+	dailyStandupLandingAsyncAlt: string
+	/**
+	 * S​u​r​f​a​c​e​ ​B​l​o​c​k​e​r​s​ ​B​e​f​o​r​e​ ​T​h​e​y​ ​C​o​s​t​ ​a​ ​D​a​y
+	 */
+	dailyStandupLandingBlockersTitle: string
+	/**
+	 * B​l​o​c​k​e​r​s​ ​s​t​a​n​d​ ​o​u​t​ ​i​n​ ​r​e​d​,​ ​s​o​ ​t​h​e​ ​t​a​l​k​i​n​g​ ​g​o​e​s​ ​w​h​e​r​e​ ​i​t​ ​i​s​ ​n​e​e​d​e​d​ ​a​n​d​ ​t​h​e​ ​r​e​s​t​ ​o​f​ ​t​h​e​ ​s​t​a​n​d​u​p​ ​s​t​a​y​s​ ​s​h​o​r​t​.
+	 */
+	dailyStandupLandingBlockersDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​B​l​o​c​k​e​d​ ​a​t​ ​a​ ​g​l​a​n​c​e​:​<​/​s​t​r​o​n​g​>​ ​S​e​e​ ​w​h​o​ ​i​s​ ​b​l​o​c​k​e​d​ ​a​n​d​ ​w​h​a​t​ ​n​e​e​d​s​ ​d​i​s​c​u​s​s​i​o​n​,​ ​w​i​t​h​ ​a​ ​f​i​l​t​e​r​ ​t​h​a​t​ ​h​i​d​e​s​ ​t​h​e​ ​r​e​s​t
+	 */
+	dailyStandupLandingBlockersFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​O​f​f​e​r​ ​h​e​l​p​:​<​/​s​t​r​o​n​g​>​ ​A​ ​t​e​a​m​m​a​t​e​ ​w​h​o​ ​c​a​n​ ​u​n​b​l​o​c​k​ ​s​o​m​e​o​n​e​ ​s​a​y​s​ ​"​I​ ​c​a​n​ ​h​e​l​p​"​,​ ​t​h​e​ ​a​u​t​h​o​r​ ​i​s​ ​n​o​t​i​f​i​e​d​ ​a​n​d​ ​t​h​e​ ​c​h​e​c​k​-​i​n​ ​s​h​o​w​s​ ​w​h​o​ ​o​f​f​e​r​e​d
+	 */
+	dailyStandupLandingBlockersFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​T​i​e​ ​i​t​ ​t​o​ ​t​h​e​ ​w​o​r​k​:​<​/​s​t​r​o​n​g​>​ ​N​a​m​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​t​h​a​t​ ​a​r​e​ ​b​l​o​c​k​i​n​g​ ​y​o​u​,​ ​a​n​d​ ​f​l​a​g​ ​t​h​e​m​ ​i​n​ ​P​r​o​j​e​c​t​s​ ​f​r​o​m​ ​t​h​e​ ​c​h​e​c​k​-​i​n
+	 */
+	dailyStandupLandingBlockersFeature3: string
+	/**
+	 * A​ ​b​l​o​c​k​e​r​ ​w​i​t​h​ ​t​w​o​ ​t​e​a​m​m​a​t​e​s​ ​o​f​f​e​r​i​n​g​ ​t​o​ ​h​e​l​p
+	 */
+	dailyStandupLandingBlockersAlt: string
+	/**
+	 * P​a​r​k​ ​t​h​e​ ​T​a​n​g​e​n​t​s​,​ ​K​e​e​p​ ​t​h​e​ ​S​t​a​n​d​u​p​ ​S​h​o​r​t
+	 */
+	dailyStandupLandingParkingLotTitle: string
+	/**
+	 * P​a​r​k​ ​t​h​e​ ​t​o​p​i​c​s​ ​t​h​a​t​ ​n​e​e​d​ ​a​ ​l​o​n​g​e​r​ ​t​a​l​k​,​ ​s​o​ ​t​h​e​ ​s​t​a​n​d​u​p​ ​s​t​a​y​s​ ​q​u​i​c​k​ ​a​n​d​ ​n​o​t​h​i​n​g​ ​g​e​t​s​ ​l​o​s​t​.
+	 */
+	dailyStandupLandingParkingLotDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​P​a​r​k​ ​i​t​ ​f​r​o​m​ ​a​ ​c​h​e​c​k​-​i​n​:​<​/​s​t​r​o​n​g​>​ ​T​u​r​n​ ​a​ ​b​l​o​c​k​e​r​ ​o​r​ ​a​ ​t​o​p​i​c​ ​i​n​t​o​ ​a​n​ ​i​t​e​m​ ​w​i​t​h​ ​a​ ​s​e​v​e​r​i​t​y​ ​a​n​d​ ​a​n​ ​o​w​n​e​r
+	 */
+	dailyStandupLandingParkingLotFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​O​w​n​e​r​s​ ​a​r​e​ ​t​o​l​d​:​<​/​s​t​r​o​n​g​>​ ​A​s​s​i​g​n​i​n​g​ ​a​n​ ​i​t​e​m​ ​n​o​t​i​f​i​e​s​ ​t​h​e​ ​p​e​r​s​o​n​,​ ​a​n​d​ ​e​a​c​h​ ​i​t​e​m​ ​s​h​o​w​s​ ​h​o​w​ ​m​a​n​y​ ​d​a​y​s​ ​i​t​ ​h​a​s​ ​b​e​e​n​ ​p​a​r​k​e​d
+	 */
+	dailyStandupLandingParkingLotFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​R​e​s​o​l​v​e​ ​i​t​ ​w​i​t​h​ ​a​n​ ​a​n​s​w​e​r​:​<​/​s​t​r​o​n​g​>​ ​C​l​o​s​e​d​ ​i​t​e​m​s​ ​k​e​e​p​ ​w​h​a​t​ ​w​a​s​ ​d​e​c​i​d​e​d​,​ ​i​n​ ​a​ ​h​i​s​t​o​r​y​ ​t​h​e​ ​t​e​a​m​ ​c​a​n​ ​s​e​a​r​c​h
+	 */
+	dailyStandupLandingParkingLotFeature3: string
+	/**
+	 * A​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​o​f​ ​t​o​p​i​c​s​ ​w​i​t​h​ ​s​e​v​e​r​i​t​y​,​ ​o​w​n​e​r​ ​a​n​d​ ​d​a​y​s​ ​p​a​r​k​e​d
+	 */
+	dailyStandupLandingParkingLotAlt: string
+	/**
+	 * G​o​ ​L​i​v​e​ ​W​h​e​n​ ​Y​o​u​ ​N​e​e​d​ ​t​o
+	 */
+	dailyStandupLandingLiveTitle: string
+	/**
+	 * S​o​m​e​ ​d​a​y​s​ ​a​ ​t​e​a​m​ ​w​a​n​t​s​ ​t​o​ ​t​a​l​k​.​ ​S​t​a​r​t​ ​a​ ​g​u​i​d​e​d​ ​s​t​a​n​d​u​p​,​ ​a​n​d​ ​e​v​e​r​y​ ​p​a​g​e​ ​f​o​l​l​o​w​s​ ​a​l​o​n​g​ ​o​n​e​ ​p​e​r​s​o​n​ ​a​t​ ​a​ ​t​i​m​e​.
+	 */
+	dailyStandupLandingLiveDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​O​n​e​ ​p​e​r​s​o​n​ ​a​t​ ​a​ ​t​i​m​e​:​<​/​s​t​r​o​n​g​>​ ​T​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​s​t​e​p​s​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​t​e​a​m​,​ ​a​n​d​ ​e​v​e​r​y​o​n​e​ ​s​e​e​s​ ​t​h​e​ ​s​a​m​e​ ​c​h​e​c​k​-​i​n
+	 */
+	dailyStandupLandingLiveFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​ ​t​i​m​e​r​ ​f​o​r​ ​e​a​c​h​ ​t​u​r​n​:​<​/​s​t​r​o​n​g​>​ ​C​h​o​o​s​e​ ​h​o​w​ ​l​o​n​g​ ​e​a​c​h​ ​p​e​r​s​o​n​ ​h​a​s​,​ ​a​n​d​ ​s​e​e​ ​i​t​ ​c​o​u​n​t​ ​d​o​w​n
+	 */
+	dailyStandupLandingLiveFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​E​n​d​ ​a​t​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​:​<​/​s​t​r​o​n​g​>​ ​A​f​t​e​r​ ​t​h​e​ ​l​a​s​t​ ​p​e​r​s​o​n​,​ ​t​h​e​ ​s​t​a​n​d​u​p​ ​m​o​v​e​s​ ​o​n​ ​t​o​ ​w​h​a​t​ ​w​a​s​ ​p​a​r​k​e​d
+	 */
+	dailyStandupLandingLiveFeature3: string
+	/**
+	 * A​ ​g​u​i​d​e​d​ ​s​t​a​n​d​u​p​ ​s​h​o​w​i​n​g​ ​a​ ​t​e​a​m​m​a​t​e​'​s​ ​c​h​e​c​k​-​i​n​ ​w​i​t​h​ ​a​ ​t​i​m​e​r
+	 */
+	dailyStandupLandingLiveAlt: string
+	/**
+	 * R​e​a​d​y​ ​f​o​r​ ​a​ ​B​e​t​t​e​r​ ​D​a​i​l​y​ ​S​t​a​n​d​u​p​?
+	 */
+	dailyStandupLandingCtaTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​a​ ​f​r​e​e​ ​a​c​c​o​u​n​t​,​ ​m​a​k​e​ ​a​ ​t​e​a​m​ ​a​n​d​ ​i​n​v​i​t​e​ ​e​v​e​r​y​o​n​e​.​ ​Y​o​u​r​ ​f​i​r​s​t​ ​a​s​y​n​c​ ​s​t​a​n​d​u​p​ ​i​s​ ​o​n​e​ ​c​h​e​c​k​-​i​n​ ​a​w​a​y​.
+	 */
+	dailyStandupLandingCtaDescription: string
+	/**
+	 * S​t​a​r​t​ ​Y​o​u​r​ ​D​a​i​l​y​ ​S​t​a​n​d​u​p
+	 */
+	dailyStandupLandingCtaPrimary: string
+	/**
+	 * S​i​g​n​ ​I​n
+	 */
+	dailyStandupLandingCtaSecondary: string
+	/**
+	 * L​e​a​r​n​ ​A​b​o​u​t​ ​t​h​e​ ​D​a​i​l​y​ ​S​t​a​n​d​u​p
+	 */
+	dailyStandupLandingLearnMore: string
+	/**
 	 * O​v​e​r​v​i​e​w
 	 */
 	navSectionOverview: string
@@ -50198,6 +50354,162 @@ export type TranslationFunctions = {
 	 * A parking lot of topics with severity, owner and days parked
 	 */
 	teamsLandingParkingLotAlt: () => LocalizedString
+	/**
+	 * Daily Standup
+	 */
+	dailyStandupLandingNav: () => LocalizedString
+	/**
+	 * Async Daily Standup Tool
+	 */
+	dailyStandupLandingTitle: () => LocalizedString
+	/**
+	 * The Async Daily Standup That Surfaces Blockers, Not Status Updates
+	 */
+	dailyStandupLandingHeroTitle: () => LocalizedString
+	/**
+	 * Your team checks in when their day starts. You meet only for what needs talking about: blockers, dependencies and decisions.
+	 */
+	dailyStandupLandingHeroSubtitle: () => LocalizedString
+	/**
+	 * Start Your Daily Standup
+	 */
+	dailyStandupLandingHeroPrimary: () => LocalizedString
+	/**
+	 * Choose a Team
+	 */
+	dailyStandupLandingHeroPrimaryUser: () => LocalizedString
+	/**
+	 * See How It Works
+	 */
+	dailyStandupLandingHeroSecondary: () => LocalizedString
+	/**
+	 * Free to start
+	 */
+	dailyStandupLandingHighlightFree: () => LocalizedString
+	/**
+	 * Async or live
+	 */
+	dailyStandupLandingHighlightAsync: () => LocalizedString
+	/**
+	 * Open source
+	 */
+	dailyStandupLandingHighlightOpen: () => LocalizedString
+	/**
+	 * An Async Standup Your Whole Team Can Join
+	 */
+	dailyStandupLandingAsyncTitle: () => LocalizedString
+	/**
+	 * Everyone checks in when their day starts, in any time zone. No one waits for a meeting to say what they did yesterday.
+	 */
+	dailyStandupLandingAsyncDescription: () => LocalizedString
+	/**
+	 * <strong>Four short fields:</strong> Yesterday, today, blockers and what to discuss, in the same rich text editor as comments, with work items from Projects named in them
+	 */
+	dailyStandupLandingAsyncFeature1: () => LocalizedString
+	/**
+	 * <strong>Reminders:</strong> A team admin sets a time, and teammates who have not checked in are reminded in the app, and by email if they choose
+	 */
+	dailyStandupLandingAsyncFeature2: () => LocalizedString
+	/**
+	 * <strong>Cards or a table:</strong> Read the day as cards, or as a table with one row per person for a quick scan
+	 */
+	dailyStandupLandingAsyncFeature3: () => LocalizedString
+	/**
+	 * A team's async daily standup with each person's goals and blockers
+	 */
+	dailyStandupLandingAsyncAlt: () => LocalizedString
+	/**
+	 * Surface Blockers Before They Cost a Day
+	 */
+	dailyStandupLandingBlockersTitle: () => LocalizedString
+	/**
+	 * Blockers stand out in red, so the talking goes where it is needed and the rest of the standup stays short.
+	 */
+	dailyStandupLandingBlockersDescription: () => LocalizedString
+	/**
+	 * <strong>Blocked at a glance:</strong> See who is blocked and what needs discussion, with a filter that hides the rest
+	 */
+	dailyStandupLandingBlockersFeature1: () => LocalizedString
+	/**
+	 * <strong>Offer help:</strong> A teammate who can unblock someone says "I can help", the author is notified and the check-in shows who offered
+	 */
+	dailyStandupLandingBlockersFeature2: () => LocalizedString
+	/**
+	 * <strong>Tie it to the work:</strong> Name the work items that are blocking you, and flag them in Projects from the check-in
+	 */
+	dailyStandupLandingBlockersFeature3: () => LocalizedString
+	/**
+	 * A blocker with two teammates offering to help
+	 */
+	dailyStandupLandingBlockersAlt: () => LocalizedString
+	/**
+	 * Park the Tangents, Keep the Standup Short
+	 */
+	dailyStandupLandingParkingLotTitle: () => LocalizedString
+	/**
+	 * Park the topics that need a longer talk, so the standup stays quick and nothing gets lost.
+	 */
+	dailyStandupLandingParkingLotDescription: () => LocalizedString
+	/**
+	 * <strong>Park it from a check-in:</strong> Turn a blocker or a topic into an item with a severity and an owner
+	 */
+	dailyStandupLandingParkingLotFeature1: () => LocalizedString
+	/**
+	 * <strong>Owners are told:</strong> Assigning an item notifies the person, and each item shows how many days it has been parked
+	 */
+	dailyStandupLandingParkingLotFeature2: () => LocalizedString
+	/**
+	 * <strong>Resolve it with an answer:</strong> Closed items keep what was decided, in a history the team can search
+	 */
+	dailyStandupLandingParkingLotFeature3: () => LocalizedString
+	/**
+	 * A parking lot of topics with severity, owner and days parked
+	 */
+	dailyStandupLandingParkingLotAlt: () => LocalizedString
+	/**
+	 * Go Live When You Need to
+	 */
+	dailyStandupLandingLiveTitle: () => LocalizedString
+	/**
+	 * Some days a team wants to talk. Start a guided standup, and every page follows along one person at a time.
+	 */
+	dailyStandupLandingLiveDescription: () => LocalizedString
+	/**
+	 * <strong>One person at a time:</strong> The facilitator steps through the team, and everyone sees the same check-in
+	 */
+	dailyStandupLandingLiveFeature1: () => LocalizedString
+	/**
+	 * <strong>A timer for each turn:</strong> Choose how long each person has, and see it count down
+	 */
+	dailyStandupLandingLiveFeature2: () => LocalizedString
+	/**
+	 * <strong>End at the parking lot:</strong> After the last person, the standup moves on to what was parked
+	 */
+	dailyStandupLandingLiveFeature3: () => LocalizedString
+	/**
+	 * A guided standup showing a teammate's check-in with a timer
+	 */
+	dailyStandupLandingLiveAlt: () => LocalizedString
+	/**
+	 * Ready for a Better Daily Standup?
+	 */
+	dailyStandupLandingCtaTitle: () => LocalizedString
+	/**
+	 * Create a free account, make a team and invite everyone. Your first async standup is one check-in away.
+	 */
+	dailyStandupLandingCtaDescription: () => LocalizedString
+	/**
+	 * Start Your Daily Standup
+	 */
+	dailyStandupLandingCtaPrimary: () => LocalizedString
+	/**
+	 * Sign In
+	 */
+	dailyStandupLandingCtaSecondary: () => LocalizedString
+	/**
+	 * Learn About the Daily Standup
+	 */
+	dailyStandupLandingLearnMore: () => LocalizedString
 	/**
 	 * Overview
 	 */

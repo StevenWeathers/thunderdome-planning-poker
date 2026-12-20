@@ -149,3 +149,23 @@ describe('GlobalHeader organizations link', () => {
     expect(page.getByRole('link', { name: 'For Organizations' }).query()).toBeNull();
   });
 });
+
+describe('GlobalHeader daily standup link', () => {
+  afterEach(() => user.delete());
+
+  it('leads signed out visitors to the daily standup page', async () => {
+    setup();
+
+    await expect
+      .element(page.getByRole('link', { name: 'Daily Standup' }).first())
+      .toHaveAttribute('href', '/daily-standup');
+  });
+
+  it('leaves it to the app for people who are signed in', async () => {
+    user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
+    setup();
+
+    await expect.element(page.getByRole('link', { name: 'Teams' }).first()).toBeVisible();
+    expect(page.getByRole('link', { name: 'Daily Standup' }).query()).toBeNull();
+  });
+});

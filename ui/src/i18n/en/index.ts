@@ -5957,6 +5957,63 @@ const en: BaseTranslation = {
   teamsLandingParkingLotFeature3:
     '<strong>See how long it has waited:</strong> Every topic shows its owner and the days it has been parked, and can be linked to a work item',
   teamsLandingParkingLotAlt: 'A parking lot of topics with severity, owner and days parked',
+  dailyStandupLandingNav: 'Daily Standup',
+  dailyStandupLandingTitle: 'Async Daily Standup Tool',
+  dailyStandupLandingHeroTitle: 'The Async Daily Standup That Surfaces Blockers, Not Status Updates',
+  dailyStandupLandingHeroSubtitle:
+    'Your team checks in when their day starts. You meet only for what needs talking about: blockers, dependencies and decisions.',
+  dailyStandupLandingHeroPrimary: 'Start Your Daily Standup',
+  dailyStandupLandingHeroPrimaryUser: 'Choose a Team',
+  dailyStandupLandingHeroSecondary: 'See How It Works',
+  dailyStandupLandingHighlightFree: 'Free to start',
+  dailyStandupLandingHighlightAsync: 'Async or live',
+  dailyStandupLandingHighlightOpen: 'Open source',
+  dailyStandupLandingAsyncTitle: 'An Async Standup Your Whole Team Can Join',
+  dailyStandupLandingAsyncDescription:
+    'Everyone checks in when their day starts, in any time zone. No one waits for a meeting to say what they did yesterday.',
+  dailyStandupLandingAsyncFeature1:
+    '<strong>Four short fields:</strong> Yesterday, today, blockers and what to discuss, in the same rich text editor as comments, with work items from Projects named in them',
+  dailyStandupLandingAsyncFeature2:
+    '<strong>Reminders:</strong> A team admin sets a time, and teammates who have not checked in are reminded in the app, and by email if they choose',
+  dailyStandupLandingAsyncFeature3:
+    '<strong>Cards or a table:</strong> Read the day as cards, or as a table with one row per person for a quick scan',
+  dailyStandupLandingAsyncAlt: "A team's async daily standup with each person's goals and blockers",
+  dailyStandupLandingBlockersTitle: 'Surface Blockers Before They Cost a Day',
+  dailyStandupLandingBlockersDescription:
+    'Blockers stand out in red, so the talking goes where it is needed and the rest of the standup stays short.',
+  dailyStandupLandingBlockersFeature1:
+    '<strong>Blocked at a glance:</strong> See who is blocked and what needs discussion, with a filter that hides the rest',
+  dailyStandupLandingBlockersFeature2:
+    '<strong>Offer help:</strong> A teammate who can unblock someone says "I can help", the author is notified and the check-in shows who offered',
+  dailyStandupLandingBlockersFeature3:
+    '<strong>Tie it to the work:</strong> Name the work items that are blocking you, and flag them in Projects from the check-in',
+  dailyStandupLandingBlockersAlt: 'A blocker with two teammates offering to help',
+  dailyStandupLandingParkingLotTitle: 'Park the Tangents, Keep the Standup Short',
+  dailyStandupLandingParkingLotDescription:
+    'Park the topics that need a longer talk, so the standup stays quick and nothing gets lost.',
+  dailyStandupLandingParkingLotFeature1:
+    '<strong>Park it from a check-in:</strong> Turn a blocker or a topic into an item with a severity and an owner',
+  dailyStandupLandingParkingLotFeature2:
+    '<strong>Owners are told:</strong> Assigning an item notifies the person, and each item shows how many days it has been parked',
+  dailyStandupLandingParkingLotFeature3:
+    '<strong>Resolve it with an answer:</strong> Closed items keep what was decided, in a history the team can search',
+  dailyStandupLandingParkingLotAlt: 'A parking lot of topics with severity, owner and days parked',
+  dailyStandupLandingLiveTitle: 'Go Live When You Need to',
+  dailyStandupLandingLiveDescription:
+    'Some days a team wants to talk. Start a guided standup, and every page follows along one person at a time.',
+  dailyStandupLandingLiveFeature1:
+    '<strong>One person at a time:</strong> The facilitator steps through the team, and everyone sees the same check-in',
+  dailyStandupLandingLiveFeature2:
+    '<strong>A timer for each turn:</strong> Choose how long each person has, and see it count down',
+  dailyStandupLandingLiveFeature3:
+    '<strong>End at the parking lot:</strong> After the last person, the standup moves on to what was parked',
+  dailyStandupLandingLiveAlt: "A guided standup showing a teammate's check-in with a timer",
+  dailyStandupLandingCtaTitle: 'Ready for a Better Daily Standup?',
+  dailyStandupLandingCtaDescription:
+    'Create a free account, make a team and invite everyone. Your first async standup is one check-in away.',
+  dailyStandupLandingCtaPrimary: 'Start Your Daily Standup',
+  dailyStandupLandingCtaSecondary: 'Sign In',
+  dailyStandupLandingLearnMore: 'Learn About the Daily Standup',
   navSectionOverview: 'Overview',
   navSectionPeople: 'People',
   navSectionPlanning: 'Planning',

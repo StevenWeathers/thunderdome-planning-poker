@@ -6071,6 +6071,63 @@ const de: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>Sehen, wie lange es wartet:</strong> Jedes Thema zeigt Verantwortliche und die Tage seit dem Parken und lässt sich mit einem Arbeitselement verknüpfen',
   teamsLandingParkingLotAlt: 'Ein Themenspeicher mit Schweregrad, Verantwortlichen und Tagen seit dem Parken',
+  dailyStandupLandingNav: 'Daily Standup',
+  dailyStandupLandingTitle: 'Asynchrones Daily-Standup-Tool',
+  dailyStandupLandingHeroTitle: 'Das asynchrone Daily Standup, das Blocker zeigt statt Statusberichte',
+  dailyStandupLandingHeroSubtitle:
+    'Dein Team checkt ein, wenn der Tag beginnt. Ihr trefft euch nur für das, worüber gesprochen werden muss: Blocker, Abhängigkeiten und Entscheidungen.',
+  dailyStandupLandingHeroPrimary: 'Daily Standup starten',
+  dailyStandupLandingHeroPrimaryUser: 'Team wählen',
+  dailyStandupLandingHeroSecondary: 'So funktioniert es',
+  dailyStandupLandingHighlightFree: 'Kostenlos starten',
+  dailyStandupLandingHighlightAsync: 'Asynchron oder live',
+  dailyStandupLandingHighlightOpen: 'Open Source',
+  dailyStandupLandingAsyncTitle: 'Ein asynchrones Standup für dein ganzes Team',
+  dailyStandupLandingAsyncDescription:
+    'Alle checken ein, wenn ihr Tag beginnt, in jeder Zeitzone. Niemand wartet auf ein Meeting, um zu sagen, was gestern war.',
+  dailyStandupLandingAsyncFeature1:
+    '<strong>Vier kurze Felder:</strong> Gestern, heute, Blocker und Gesprächsthemen, im selben Rich-Text-Editor wie Kommentare, mit benannten Arbeitselementen aus Projekten',
+  dailyStandupLandingAsyncFeature2:
+    '<strong>Erinnerungen:</strong> Ein Team-Admin legt eine Uhrzeit fest, und wer noch nicht eingecheckt hat, wird in der App erinnert, auf Wunsch auch per E-Mail',
+  dailyStandupLandingAsyncFeature3:
+    '<strong>Karten oder Tabelle:</strong> Lies den Tag als Karten oder als Tabelle mit einer Zeile pro Person für einen schnellen Überblick',
+  dailyStandupLandingAsyncAlt: 'Das asynchrone Daily Standup eines Teams mit Zielen und Blockern jeder Person',
+  dailyStandupLandingBlockersTitle: 'Blocker erkennen, bevor sie einen Tag kosten',
+  dailyStandupLandingBlockersDescription:
+    'Blocker stechen rot hervor, damit das Gespräch dorthin geht, wo es gebraucht wird, und der Rest des Standups kurz bleibt.',
+  dailyStandupLandingBlockersFeature1:
+    '<strong>Blocker auf einen Blick:</strong> Sieh, wer blockiert ist und was besprochen werden muss, mit einem Filter, der den Rest ausblendet',
+  dailyStandupLandingBlockersFeature2:
+    '<strong>Hilfe anbieten:</strong> Wer jemanden entblocken kann, sagt „Ich kann helfen“, die Person wird benachrichtigt und das Check-in zeigt, wer angeboten hat',
+  dailyStandupLandingBlockersFeature3:
+    '<strong>Mit der Arbeit verknüpfen:</strong> Nenne die Arbeitselemente, die dich blockieren, und markiere sie direkt aus dem Check-in in Projekten',
+  dailyStandupLandingBlockersAlt: 'Ein Blocker, bei dem zwei Teammitglieder Hilfe anbieten',
+  dailyStandupLandingParkingLotTitle: 'Abschweifungen parken, das Standup kurz halten',
+  dailyStandupLandingParkingLotDescription:
+    'Parke Themen, die mehr Zeit brauchen, damit das Standup schnell bleibt und nichts verloren geht.',
+  dailyStandupLandingParkingLotFeature1:
+    '<strong>Aus dem Check-in parken:</strong> Mache aus einem Blocker oder Thema einen Eintrag mit Dringlichkeit und Verantwortlichem',
+  dailyStandupLandingParkingLotFeature2:
+    '<strong>Verantwortliche werden informiert:</strong> Wer einen Eintrag zugewiesen bekommt, wird benachrichtigt, und jeder Eintrag zeigt, seit wie vielen Tagen er geparkt ist',
+  dailyStandupLandingParkingLotFeature3:
+    '<strong>Mit einer Antwort lösen:</strong> Geschlossene Einträge behalten, was entschieden wurde, in einem Verlauf für das Team',
+  dailyStandupLandingParkingLotAlt: 'Ein Parkplatz mit Themen, Dringlichkeit, Verantwortlichem und Tagen',
+  dailyStandupLandingLiveTitle: 'Live gehen, wenn es nötig ist',
+  dailyStandupLandingLiveDescription:
+    'An manchen Tagen will ein Team reden. Starte ein geführtes Standup, und alle Seiten folgen, eine Person nach der anderen.',
+  dailyStandupLandingLiveFeature1:
+    '<strong>Eine Person nach der anderen:</strong> Die Moderation geht das Team durch, und alle sehen dasselbe Check-in',
+  dailyStandupLandingLiveFeature2:
+    '<strong>Ein Timer pro Beitrag:</strong> Lege fest, wie lange jede Person hat, und sieh ihn herunterzählen',
+  dailyStandupLandingLiveFeature3:
+    '<strong>Zum Schluss der Parkplatz:</strong> Nach der letzten Person geht das Standup zu dem über, was geparkt wurde',
+  dailyStandupLandingLiveAlt: 'Ein geführtes Standup mit dem Check-in eines Teammitglieds und einem Timer',
+  dailyStandupLandingCtaTitle: 'Bereit für ein besseres Daily Standup?',
+  dailyStandupLandingCtaDescription:
+    'Erstelle ein kostenloses Konto, gründe ein Team und lade alle ein. Dein erstes asynchrones Standup ist nur ein Check-in entfernt.',
+  dailyStandupLandingCtaPrimary: 'Daily Standup starten',
+  dailyStandupLandingCtaSecondary: 'Anmelden',
+  dailyStandupLandingLearnMore: 'Mehr über das Daily Standup',
   navSectionOverview: 'Übersicht',
   navSectionPeople: 'Personen',
   navSectionPlanning: 'Planung',

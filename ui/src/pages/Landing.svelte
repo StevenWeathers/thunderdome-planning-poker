@@ -88,8 +88,8 @@
     {
       id: 'checkins',
       icon: CalendarCheck,
-      name: 'Team Check-ins',
-      summary: 'Asynchronous stand-ups that surface blockers fast.',
+      name: 'Daily Standup',
+      summary: 'Async standups that surface blockers fast.',
     },
     ...(FeatureHealthCheck
       ? [
@@ -274,15 +274,16 @@
     <div id="checkins" class="scroll-mt-8">
       <FeatureSection
         index={3}
-        title="Team Check-ins"
-        description="Skip the status updates everyone already knows. Focus your daily standups on blockers, dependencies, and what actually needs team discussion."
+        title="Async Daily Standup"
+        description="Skip the status updates everyone already knows. Focus your daily standup on blockers, dependencies, and what actually needs team discussion."
         features={[
-          '<strong>Asynchronous stand-ups:</strong> Everyone checks in when their day starts, for today or any other day',
+          '<strong>Async standup:</strong> Everyone checks in when their day starts, for today or any other day',
           '<strong>Surface blockers fast:</strong> Participation, goals met and blockers at a glance, with a filter for what needs discussion',
+          '<strong>Offer help and park topics:</strong> Teammates offer to help with a blocker, and longer talks go to a parking lot',
           '<strong>Comment and celebrate:</strong> Add context to a check-in, and recognize teammates with kudos',
         ]}
-        shot={{ name: 'team_checkins', alt: 'Team check-ins with participation, goals met and blockers' }}
-        cta={{ label: $user.id ? 'Choose a Team' : 'Try Team Checkins', href: $user.id ? appRoutes.teams : appRoutes.register }}
+        shot={{ name: 'team_checkins', alt: 'An async daily standup with participation, goals met and blockers' }}
+        cta={{ label: $LL.dailyStandupLandingLearnMore(), href: appRoutes.dailyStandup }}
       />
     </div>
 

@@ -258,6 +258,9 @@
           </a>
         {/if}
         {#if !$user.id}
+          <a href={appRoutes.dailyStandup} class={currentPage === 'daily-standup' ? activePageClass : pageClass}>
+            {$LL.dailyStandupLandingNav()}
+          </a>
           <a href={appRoutes.forTeams} class={currentPage === 'for-teams' ? activePageClass : pageClass}>
             {$LL.teamsLandingNav()}
           </a>
@@ -429,6 +432,15 @@
           </a>
         {/if}
         {#if !$user.id}
+          <a
+            href={appRoutes.dailyStandup}
+            class="{currentPage === 'daily-standup'
+              ? mobileActiveClass
+              : mobilePageClass} font-rajdhani uppercase tracking-wide"
+            onclick={() => (showMobileMenu = false)}
+          >
+            {$LL.dailyStandupLandingNav()}
+          </a>
           <a
             href={appRoutes.forTeams}
             class="{currentPage === 'for-teams'

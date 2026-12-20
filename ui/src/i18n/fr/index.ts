@@ -6067,6 +6067,64 @@ const fr: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>Voyez depuis combien de temps il attend :</strong> Chaque sujet affiche son responsable et le nombre de jours, et peut être lié à un élément de travail',
   teamsLandingParkingLotAlt: 'Un parking de sujets avec gravité, responsable et jours d’attente',
+  dailyStandupLandingNav: 'Daily Standup',
+  dailyStandupLandingTitle: 'Outil de daily standup asynchrone',
+  dailyStandupLandingHeroTitle:
+    'Le daily standup asynchrone qui fait ressortir les blocages, pas des points d’avancement',
+  dailyStandupLandingHeroSubtitle:
+    'Votre équipe fait son point quand sa journée commence. Vous ne vous réunissez que pour ce qui mérite d’en parler : blocages, dépendances et décisions.',
+  dailyStandupLandingHeroPrimary: 'Lancer votre daily standup',
+  dailyStandupLandingHeroPrimaryUser: 'Choisir une équipe',
+  dailyStandupLandingHeroSecondary: 'Voir comment ça marche',
+  dailyStandupLandingHighlightFree: 'Gratuit pour commencer',
+  dailyStandupLandingHighlightAsync: 'Asynchrone ou en direct',
+  dailyStandupLandingHighlightOpen: 'Open source',
+  dailyStandupLandingAsyncTitle: 'Un standup asynchrone que toute l’équipe peut rejoindre',
+  dailyStandupLandingAsyncDescription:
+    'Chacun fait son point quand sa journée commence, quel que soit son fuseau horaire. Personne n’attend une réunion pour dire ce qu’il a fait hier.',
+  dailyStandupLandingAsyncFeature1:
+    '<strong>Quatre champs courts :</strong> Hier, aujourd’hui, blocages et sujets à discuter, dans le même éditeur de texte enrichi que les commentaires, avec les éléments de travail de Projets',
+  dailyStandupLandingAsyncFeature2:
+    '<strong>Rappels :</strong> Un administrateur de l’équipe fixe une heure, et ceux qui n’ont pas fait leur point sont rappelés dans l’application, et par e-mail s’ils le souhaitent',
+  dailyStandupLandingAsyncFeature3:
+    '<strong>Cartes ou tableau :</strong> Lisez la journée en cartes, ou dans un tableau d’une ligne par personne pour un coup d’œil rapide',
+  dailyStandupLandingAsyncAlt: 'Le daily standup asynchrone d’une équipe avec les objectifs et les blocages de chacun',
+  dailyStandupLandingBlockersTitle: 'Repérez les blocages avant qu’ils ne coûtent une journée',
+  dailyStandupLandingBlockersDescription:
+    'Les blocages ressortent en rouge : la discussion va là où elle est utile et le reste du standup reste court.',
+  dailyStandupLandingBlockersFeature1:
+    '<strong>Les blocages d’un coup d’œil :</strong> Voyez qui est bloqué et ce qu’il faut discuter, avec un filtre qui masque le reste',
+  dailyStandupLandingBlockersFeature2:
+    '<strong>Proposez votre aide :</strong> Un coéquipier qui peut débloquer quelqu’un dit « Je peux aider », l’auteur est prévenu et l’enregistrement montre qui s’est proposé',
+  dailyStandupLandingBlockersFeature3:
+    '<strong>Reliez-le au travail :</strong> Nommez les éléments de travail qui vous bloquent et signalez-les dans Projets depuis l’enregistrement',
+  dailyStandupLandingBlockersAlt: 'Un blocage avec deux coéquipiers qui proposent leur aide',
+  dailyStandupLandingParkingLotTitle: 'Mettez les digressions au parking, gardez le standup court',
+  dailyStandupLandingParkingLotDescription:
+    'Mettez au parking les sujets qui demandent plus de temps, pour que le standup reste rapide et que rien ne se perde.',
+  dailyStandupLandingParkingLotFeature1:
+    '<strong>Au parking depuis un enregistrement :</strong> Transformez un blocage ou un sujet en élément avec une gravité et un responsable',
+  dailyStandupLandingParkingLotFeature2:
+    '<strong>Les responsables sont prévenus :</strong> Assigner un élément prévient la personne, et chaque élément indique depuis combien de jours il est au parking',
+  dailyStandupLandingParkingLotFeature3:
+    '<strong>Résolvez avec une réponse :</strong> Les éléments clos gardent ce qui a été décidé, dans un historique consultable par l’équipe',
+  dailyStandupLandingParkingLotAlt: 'Un parking de sujets avec gravité, responsable et jours en attente',
+  dailyStandupLandingLiveTitle: 'Passez en direct quand il le faut',
+  dailyStandupLandingLiveDescription:
+    'Certains jours, une équipe veut parler. Lancez un standup guidé et toutes les pages suivent, une personne à la fois.',
+  dailyStandupLandingLiveFeature1:
+    '<strong>Une personne à la fois :</strong> L’animateur fait défiler l’équipe, et tout le monde voit le même enregistrement',
+  dailyStandupLandingLiveFeature2:
+    '<strong>Un minuteur par tour :</strong> Choisissez le temps de chacun et regardez-le décompter',
+  dailyStandupLandingLiveFeature3:
+    '<strong>Finir par le parking :</strong> Après la dernière personne, le standup passe à ce qui a été mis au parking',
+  dailyStandupLandingLiveAlt: 'Un standup guidé affichant l’enregistrement d’un coéquipier avec un minuteur',
+  dailyStandupLandingCtaTitle: 'Prêt pour un meilleur daily standup ?',
+  dailyStandupLandingCtaDescription:
+    'Créez un compte gratuit, formez une équipe et invitez tout le monde. Votre premier standup asynchrone est à un enregistrement d’ici.',
+  dailyStandupLandingCtaPrimary: 'Lancer votre daily standup',
+  dailyStandupLandingCtaSecondary: 'Se connecter',
+  dailyStandupLandingLearnMore: 'Découvrir le daily standup',
   navSectionOverview: 'Aperçu',
   navSectionPeople: 'Personnes',
   navSectionPlanning: 'Planification',
