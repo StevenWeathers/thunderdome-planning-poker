@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
@@ -20,23 +21,23 @@ type healthCheckCreateRequestBody struct {
 	TemplateID string    `json:"templateId" validate:"required,uuid"`
 	Deadline   time.Time `json:"deadline" validate:"required,gt"`
 	SendEmail  bool      `json:"sendEmail"`
-}
+} //	@name	http.healthCheckCreateRequestBody
 
 type healthCheckUpdateRequestBody struct {
 	Name     string    `json:"name" validate:"required,max=255"`
 	Deadline time.Time `json:"deadline" validate:"required,gt"`
-}
+} //	@name	http.healthCheckUpdateRequestBody
 
 type healthCheckAnswerRequestBody struct {
 	Area    string `json:"area" validate:"required"`
 	Rating  string `json:"rating" validate:"required,oneof=green yellow red"`
 	Trend   string `json:"trend" validate:"required,oneof=improving stable declining"`
 	Comment string `json:"comment" validate:"max=1000"`
-}
+} //	@name	http.healthCheckAnswerRequestBody
 
 type healthCheckResponseRequestBody struct {
 	Answers []healthCheckAnswerRequestBody `json:"answers" validate:"required,min=1,unique=Area,dive"`
-}
+} //	@name	http.healthCheckResponseRequestBody
 
 type healthCheckDetail struct {
 	HealthCheck  *thunderdome.HealthCheck         `json:"healthCheck"`
@@ -48,7 +49,7 @@ type healthCheckDetail struct {
 	Pending []*thunderdome.HealthCheckParticipant `json:"pending"`
 	// Results is null until the health check is closed with enough responses
 	Results []*thunderdome.HealthCheckAreaResult `json:"results"`
-}
+} //	@name	http.healthCheckDetail
 
 // isTeamParticipant reports whether the user belongs to the team itself and not just as a viewer,
 // organization and department admins who don't can only view results
@@ -74,16 +75,16 @@ func canManageHealthCheck(userID string, userType string, roles *thunderdome.Use
 func (s *Service) healthCheckFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrHealthCheckNotFound), errors.Is(err, thunderdome.ErrHealthCheckTemplateNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	case errors.Is(err, thunderdome.ErrHealthCheckClosed):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
 			zap.String("organization_id", r.PathValue("orgId")),
 			zap.String("team_id", r.PathValue("teamId")),
 			zap.String("health_check_id", r.PathValue("healthCheckId")),
 			zap.String("template_id", r.PathValue("templateId")))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
 }
 
@@ -94,7 +95,7 @@ func (s *Service) decodeHealthCheckBody(w http.ResponseWriter, r *http.Request, 
 		err = json.Unmarshal(body, v)
 	}
 	if err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return false
 	}
 
@@ -107,7 +108,7 @@ func (s *Service) requestedHealthCheck(w http.ResponseWriter, r *http.Request) (
 	healthCheckID := r.PathValue("healthCheckId")
 	for _, id := range []string{teamID, healthCheckID} {
 		if err := validate.Var(id, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return nil, false
 		}
 	}
@@ -129,12 +130,12 @@ func (s *Service) managedHealthCheck(w http.ResponseWriter, r *http.Request) (*t
 	}
 
 	ctx := r.Context()
-	userID := ctx.Value(contextKeyUserID).(string)
-	userType := ctx.Value(contextKeyUserType).(string)
-	roles := ctx.Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
+	userID := ctx.Value(web.ContextKeyUserID).(string)
+	userType := ctx.Value(web.ContextKeyUserType).(string)
+	roles := ctx.Value(web.ContextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
 
 	if !canManageHealthCheck(userID, userType, roles, hc) {
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_HEALTH_CHECK_MANAGER"))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_HEALTH_CHECK_MANAGER"))
 		return nil, false
 	}
 
@@ -150,19 +151,19 @@ func (s *Service) managedHealthCheck(w http.ResponseWriter, r *http.Request) (*t
 //	@Param			teamId	path	string	true	"the team ID"
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.HealthCheck}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.HealthCheck}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-checks [get]
 func (s *Service) handleGetTeamHealthChecks() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 
 		checks, count, err := s.HealthCheckDataSvc.HealthCheckList(r.Context(), teamID, limit, offset)
 		if err != nil {
@@ -170,7 +171,7 @@ func (s *Service) handleGetTeamHealthChecks() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, checks, &pagination{Count: count, Limit: limit, Offset: offset})
+		web.Success(w, http.StatusOK, checks, &web.Pagination{Count: count, Limit: limit, Offset: offset})
 	}
 }
 
@@ -182,10 +183,10 @@ func (s *Service) handleGetTeamHealthChecks() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId			path	string	true	"the team ID"
 //	@Param			healthCheckId	path	string	true	"the health check ID"
-//	@Success		200				object	standardJsonResponse{data=healthCheckDetail}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=healthCheckDetail}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-checks/{healthCheckId} [get]
 func (s *Service) handleGetTeamHealthCheck() http.HandlerFunc {
@@ -196,9 +197,9 @@ func (s *Service) handleGetTeamHealthCheck() http.HandlerFunc {
 		}
 
 		ctx := r.Context()
-		userID := ctx.Value(contextKeyUserID).(string)
-		userType := ctx.Value(contextKeyUserType).(string)
-		roles := ctx.Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
+		userType := ctx.Value(web.ContextKeyUserType).(string)
+		roles := ctx.Value(web.ContextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
 
 		detail := &healthCheckDetail{
 			HealthCheck:  hc,
@@ -232,7 +233,7 @@ func (s *Service) handleGetTeamHealthCheck() http.HandlerFunc {
 			detail.Results = thunderdome.SummarizeHealthCheck(hc.Areas, responses)
 		}
 
-		s.Success(w, r, http.StatusOK, detail, nil)
+		web.Success(w, http.StatusOK, detail, nil)
 	}
 }
 
@@ -244,27 +245,27 @@ func (s *Service) handleGetTeamHealthCheck() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId		path	string							true	"the team ID"
 //	@Param			healthCheck	body	healthCheckCreateRequestBody	true	"new health check object"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.HealthCheck}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		404			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.HealthCheck}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-checks [post]
 func (s *Service) handleTeamHealthCheckCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		userID := ctx.Value(contextKeyUserID).(string)
-		userType := ctx.Value(contextKeyUserType).(string)
-		roles := ctx.Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
+		userType := ctx.Value(web.ContextKeyUserType).(string)
+		roles := ctx.Value(web.ContextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
 
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if userType != thunderdome.AdminUserType && !isTeamParticipant(roles) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
 			return
 		}
 
@@ -274,7 +275,7 @@ func (s *Service) handleTeamHealthCheckCreate() http.HandlerFunc {
 		}
 		request.Name = strings.TrimSpace(request.Name)
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -294,7 +295,7 @@ func (s *Service) handleTeamHealthCheckCreate() http.HandlerFunc {
 			s.sendHealthCheckInvites(r, hc)
 		}
 
-		s.Success(w, r, http.StatusOK, hc, nil)
+		web.Success(w, http.StatusOK, hc, nil)
 	}
 }
 
@@ -334,12 +335,12 @@ func (s *Service) sendHealthCheckInvites(r *http.Request, hc *thunderdome.Health
 //	@Param			teamId			path	string							true	"the team ID"
 //	@Param			healthCheckId	path	string							true	"the health check ID"
 //	@Param			healthCheck		body	healthCheckUpdateRequestBody	true	"updated health check object"
-//	@Success		200				object	standardJsonResponse{}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
-//	@Failure		409				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Failure		409				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-checks/{healthCheckId} [put]
 func (s *Service) handleTeamHealthCheckUpdate() http.HandlerFunc {
@@ -355,7 +356,7 @@ func (s *Service) handleTeamHealthCheckUpdate() http.HandlerFunc {
 		}
 		request.Name = strings.TrimSpace(request.Name)
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -364,7 +365,7 @@ func (s *Service) handleTeamHealthCheckUpdate() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -376,11 +377,11 @@ func (s *Service) handleTeamHealthCheckUpdate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId			path	string	true	"the team ID"
 //	@Param			healthCheckId	path	string	true	"the health check ID"
-//	@Success		200				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
-//	@Failure		409				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Failure		409				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-checks/{healthCheckId}/close [post]
 func (s *Service) handleTeamHealthCheckClose() http.HandlerFunc {
@@ -395,7 +396,7 @@ func (s *Service) handleTeamHealthCheckClose() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -407,10 +408,10 @@ func (s *Service) handleTeamHealthCheckClose() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId			path	string	true	"the team ID"
 //	@Param			healthCheckId	path	string	true	"the health check ID"
-//	@Success		200				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-checks/{healthCheckId} [delete]
 func (s *Service) handleTeamHealthCheckDelete() http.HandlerFunc {
@@ -425,7 +426,7 @@ func (s *Service) handleTeamHealthCheckDelete() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -438,22 +439,22 @@ func (s *Service) handleTeamHealthCheckDelete() http.HandlerFunc {
 //	@Param			teamId			path	string							true	"the team ID"
 //	@Param			healthCheckId	path	string							true	"the health check ID"
 //	@Param			response		body	healthCheckResponseRequestBody	true	"an answer for every area"
-//	@Success		200				object	standardJsonResponse{}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
-//	@Failure		409				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Failure		409				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-checks/{healthCheckId}/response [put]
 func (s *Service) handleTeamHealthCheckRespond() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		userID := ctx.Value(contextKeyUserID).(string)
-		roles := ctx.Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
+		roles := ctx.Value(web.ContextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
 
 		if !isTeamParticipant(roles) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
 			return
 		}
 
@@ -470,7 +471,7 @@ func (s *Service) handleTeamHealthCheckRespond() http.HandlerFunc {
 			request.Answers[i].Comment = strings.TrimSpace(request.Answers[i].Comment)
 		}
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -482,7 +483,7 @@ func (s *Service) handleTeamHealthCheckRespond() http.HandlerFunc {
 		answers := make([]*thunderdome.HealthCheckAnswer, 0, len(request.Answers))
 		for _, a := range request.Answers {
 			if !areas[a.Area] {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "HEALTH_CHECK_UNKNOWN_AREA"))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "HEALTH_CHECK_UNKNOWN_AREA"))
 				return
 			}
 			answers = append(answers, &thunderdome.HealthCheckAnswer{
@@ -490,7 +491,7 @@ func (s *Service) handleTeamHealthCheckRespond() http.HandlerFunc {
 			})
 		}
 		if len(answers) != len(hc.Areas) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "HEALTH_CHECK_INCOMPLETE"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "HEALTH_CHECK_INCOMPLETE"))
 			return
 		}
 
@@ -499,6 +500,6 @@ func (s *Service) handleTeamHealthCheckRespond() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

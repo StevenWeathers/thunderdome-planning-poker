@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
@@ -84,9 +85,9 @@ func healthCheckRequest(method string, body string, userID string, roles *thunde
 	req.SetPathValue("teamId", hcTeamID)
 	req.SetPathValue("healthCheckId", hcID)
 
-	ctx := context.WithValue(req.Context(), contextKeyUserID, userID)
-	ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
-	ctx = context.WithValue(ctx, contextKeyUserTeamRoles, roles)
+	ctx := context.WithValue(req.Context(), web.ContextKeyUserID, userID)
+	ctx = context.WithValue(ctx, web.ContextKeyUserType, thunderdome.RegisteredUserType)
+	ctx = context.WithValue(ctx, web.ContextKeyUserTeamRoles, roles)
 
 	return req.WithContext(ctx)
 }

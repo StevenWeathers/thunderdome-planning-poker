@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"context"
@@ -13,6 +13,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -53,7 +54,7 @@ func TestAddCheckinWorkItems(t *testing.T) {
 	t.Run("each work item is shown as the person asking may see it, and one that is gone is left out", func(t *testing.T) {
 		stub := &linkedItemsStub{}
 		checkins := entries()
-		ctx := context.WithValue(context.Background(), contextKeyUserType, "")
+		ctx := context.WithValue(context.Background(), web.ContextKeyUserType, "")
 
 		require.NoError(t, checkinWorkItemService(stub, true).addCheckinWorkItems(ctx, checkins, "viewer"))
 
@@ -69,7 +70,7 @@ func TestAddCheckinWorkItems(t *testing.T) {
 
 	t.Run("a global admin asks as one", func(t *testing.T) {
 		stub := &linkedItemsStub{}
-		ctx := context.WithValue(context.Background(), contextKeyUserType, thunderdome.AdminUserType)
+		ctx := context.WithValue(context.Background(), web.ContextKeyUserType, thunderdome.AdminUserType)
 
 		require.NoError(t, checkinWorkItemService(stub, true).addCheckinWorkItems(ctx, entries(), "admin"))
 

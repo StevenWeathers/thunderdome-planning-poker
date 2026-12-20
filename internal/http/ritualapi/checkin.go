@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"context"
@@ -14,6 +14,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/checkin"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 )
 
 const defaultCheckinTimezone = "America/New_York"
@@ -75,7 +76,7 @@ func (s *Service) addCheckinWorkItems(ctx context.Context, checkins []*thunderdo
 		return nil
 	}
 
-	userType, _ := ctx.Value(contextKeyUserType).(string)
+	userType, _ := ctx.Value(web.ContextKeyUserType).(string)
 	found, err := s.WorkItemDataSvc.GetLinkedItems(ctx,
 		thunderdome.ItemViewer{UserID: sessionUserID, IsAdmin: userType == thunderdome.AdminUserType}, ids)
 	if err != nil {
@@ -104,17 +105,17 @@ func (s *Service) addCheckinWorkItems(ctx context.Context, checkins []*thunderdo
 //	@Param			teamId	path	string	true	"the team ID"
 //	@Param			date	query	string	false	"the date in YYYY-MM-DD format"
 //	@Param			tz		query	string	false	"the timezone name e.g. America/New_York, defaults to the team's check-in time zone"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.TeamCheckin}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.TeamCheckin}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins [get]
 func (s *Service) handleCheckinsGet() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		query := r.URL.Query()
@@ -123,7 +124,7 @@ func (s *Service) handleCheckinsGet() http.HandlerFunc {
 
 		location, tzErr := time.LoadLocation(tz)
 		if tzErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, tzErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, tzErr.Error()))
 			return
 		}
 
@@ -136,17 +137,17 @@ func (s *Service) handleCheckinsGet() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleCheckinsGet error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("checkins_date", date), zap.String("checkins_timezone", tz),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if err := s.addCheckinWorkItems(ctx, checkins, sessionUserID); err != nil {
 			s.Logger.Ctx(ctx).Error("handleCheckinsGet work items error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, checkins, nil)
+		web.Success(w, http.StatusOK, checkins, nil)
 	}
 }
 
@@ -158,23 +159,23 @@ func (s *Service) handleCheckinsGet() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
 //	@Param			userId	path	string	false	"the user id to get last checkin for"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.TeamCheckin}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.TeamCheckin}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins/users/{userId}/last [get]
 func (s *Service) handleCheckinLastByUser() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		userID := r.PathValue("userId")
 		uidErr := validate.Var(userID, "required,uuid")
 		if uidErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, uidErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, uidErr.Error()))
 			return
 		}
 		query := r.URL.Query()
@@ -183,7 +184,7 @@ func (s *Service) handleCheckinLastByUser() http.HandlerFunc {
 
 		location, tzErr := time.LoadLocation(tz)
 		if tzErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, tzErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, tzErr.Error()))
 			return
 		}
 
@@ -199,7 +200,7 @@ func (s *Service) handleCheckinLastByUser() http.HandlerFunc {
 				zap.String("checkins_date", date),
 				zap.String("checkins_timezone", tz),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		} else if err != nil && err.Error() == "NO_LAST_CHECKIN" {
 			s.Logger.Ctx(ctx).Warn("handleCheckinLastByUser NO_LAST_CHECKIN",
@@ -208,11 +209,11 @@ func (s *Service) handleCheckinLastByUser() http.HandlerFunc {
 				zap.String("checkins_date", date),
 				zap.String("checkins_timezone", tz),
 				zap.String("session_user_id", sessionUserID))
-			s.Success(w, r, http.StatusNoContent, nil, nil)
+			web.Success(w, http.StatusNoContent, nil, nil)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, checkin, nil)
+		web.Success(w, http.StatusOK, checkin, nil)
 	}
 }
 
@@ -227,7 +228,7 @@ type checkinCreateRequestBody struct {
 	// WorkItems are the work items named under yesterday, today and blockers, up to 10 each. They are only used where
 	// Projects are on.
 	WorkItems *thunderdome.CheckinWorkItemRefs `json:"workItems"`
-}
+} //	@name	http.checkinCreateRequestBody
 
 // checkinWorkItems confirms the work items a check-in names, leaving them out where Projects are off. It writes the
 // failure response.
@@ -237,7 +238,7 @@ func (s *Service) checkinWorkItems(w http.ResponseWriter, r *http.Request, refs 
 		return nil, true
 	}
 	if _, err := refs.ByField(); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return nil, false
 	}
 
@@ -252,44 +253,44 @@ func (s *Service) checkinWorkItems(w http.ResponseWriter, r *http.Request, refs 
 //	@Param			checkin	body	checkinCreateRequestBody	true	"new check in object"
 //	@Tags			team
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins [post]
 func (s *Service) handleCheckinCreate(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		var c = checkinCreateRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(c)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		if c.CheckinDate != "" {
 			if _, err := time.Parse("2006-01-02", c.CheckinDate); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
@@ -302,7 +303,7 @@ func (s *Service) handleCheckinCreate(tc *checkin.Service) http.HandlerFunc {
 		c.TimeZone = s.checkinTimezone(ctx, teamID, c.TimeZone)
 
 		if _, err := time.LoadLocation(c.TimeZone); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -313,7 +314,7 @@ func (s *Service) handleCheckinCreate(tc *checkin.Service) http.HandlerFunc {
 
 		normalizedBody, marshalErr := json.Marshal(c)
 		if marshalErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, marshalErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, marshalErr.Error()))
 			return
 		}
 		body = normalizedBody
@@ -321,20 +322,20 @@ func (s *Service) handleCheckinCreate(tc *checkin.Service) http.HandlerFunc {
 		_, err := tc.APIEvent(ctx, teamID, sessionUserID, "checkin_create", string(body))
 		if err != nil {
 			if err.Error() == "REQUIRES_TEAM_USER" {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 			if err.Error() == "CHECKIN_ALREADY_EXISTS" || errors.Is(err, thunderdome.ErrCheckinWorkItemInvalid) {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCreate error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -348,7 +349,7 @@ type checkinUpdateRequestBody struct {
 	// WorkItems replace the work items named under yesterday, today and blockers, up to 10 each, and are left out to
 	// keep them. Only used where Projects are on.
 	WorkItems *thunderdome.CheckinWorkItemRefs `json:"workItems"`
-}
+} //	@name	http.checkinUpdateRequestBody
 
 // handleCheckinUpdate handles updating a team user checkin
 //
@@ -359,38 +360,38 @@ type checkinUpdateRequestBody struct {
 //	@Param			checkin		body	checkinUpdateRequestBody	true	"updated check in object"
 //	@Tags			team
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins/{checkinId} [put]
 func (s *Service) handleCheckinUpdate(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		checkinID := r.PathValue("checkinId")
 		idErr = validate.Var(checkinID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		var c = checkinUpdateRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
@@ -402,14 +403,14 @@ func (s *Service) handleCheckinUpdate(tc *checkin.Service) http.HandlerFunc {
 		c.CheckinID = checkinID
 		cu, jsonErr := json.Marshal(c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		_, err := tc.APIEvent(ctx, teamID, sessionUserID, "checkin_update", string(cu))
 		if err != nil {
 			if errors.Is(err, thunderdome.ErrCheckinWorkItemInvalid) {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 			if failure.Ownership(w, err) {
@@ -417,11 +418,11 @@ func (s *Service) handleCheckinUpdate(tc *checkin.Service) http.HandlerFunc {
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinUpdate error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID), zap.String("checkin_id", checkinID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -433,25 +434,25 @@ func (s *Service) handleCheckinUpdate(tc *checkin.Service) http.HandlerFunc {
 //	@Param			checkinId	path	string	true	"the checkin ID"
 //	@Tags			team
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins/{checkinId} [delete]
 func (s *Service) handleCheckinDelete(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		checkinID := r.PathValue("checkinId")
 		idErr = validate.Var(checkinID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -463,7 +464,7 @@ func (s *Service) handleCheckinDelete(tc *checkin.Service) http.HandlerFunc {
 		}
 		cu, jsonErr := json.Marshal(c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
@@ -474,11 +475,11 @@ func (s *Service) handleCheckinDelete(tc *checkin.Service) http.HandlerFunc {
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinDelete error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID), zap.String("checkin_id", checkinID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -488,18 +489,18 @@ type checkinCommentRequestBody struct {
 	Comment   string `json:"comment" validate:"required"`
 	// ParentID is the comment this replies to, left out for one that starts a thread
 	ParentID string `json:"parentId" validate:"omitempty,uuid"`
-}
+} //	@name	http.checkinCommentRequestBody
 
 type checkinCommentReactionRequestBody struct {
 	Reaction string `json:"reaction" validate:"required,max=32"`
-}
+} //	@name	http.checkinCommentReactionRequestBody
 
 // commentFailure writes the response when a comment was refused for what it said or where it was put, reporting
 // whether it did
 func (s *Service) commentFailure(w http.ResponseWriter, r *http.Request, err error) bool {
 	if errors.Is(err, thunderdome.ErrCheckinCommentInvalid) || errors.Is(err, thunderdome.ErrCheckinCommentParentInvalid) ||
 		err.Error() == "REQUIRES_TEAM_USER" {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 
 		return true
 	}
@@ -516,51 +517,51 @@ func (s *Service) commentFailure(w http.ResponseWriter, r *http.Request, err err
 //	@Param			comment		body	checkinCommentRequestBody	true	"comment object"
 //	@Tags			team
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins/{checkinId}/comments [post]
 func (s *Service) handleCheckinComment(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		checkinID := r.PathValue("checkinId")
 		idErr = validate.Var(checkinID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		var c = checkinCommentRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(c)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		c.CheckinID = checkinID
 		cu, jsonErr := json.Marshal(c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
@@ -571,11 +572,11 @@ func (s *Service) handleCheckinComment(tc *checkin.Service) http.HandlerFunc {
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinComment error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("checkin_id", checkinID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -589,51 +590,51 @@ func (s *Service) handleCheckinComment(tc *checkin.Service) http.HandlerFunc {
 //	@Param			comment		body	checkinCommentRequestBody	true	"comment object"
 //	@Tags			team
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins/{checkinId}/comments/{commentId} [put]
 func (s *Service) handleCheckinCommentEdit(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		commentID := r.PathValue("commentId")
 		idErr = validate.Var(commentID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		var c = checkinCommentRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(c)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		c.CommentID = commentID
 		cu, jsonErr := json.Marshal(c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
@@ -644,11 +645,11 @@ func (s *Service) handleCheckinCommentEdit(tc *checkin.Service) http.HandlerFunc
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentEdit error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("comment_id", commentID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -661,25 +662,25 @@ func (s *Service) handleCheckinCommentEdit(tc *checkin.Service) http.HandlerFunc
 //	@Param			commentId	path	string	true	"the comment ID"
 //	@Tags			team
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins/{checkinId}/comments/{commentId} [delete]
 func (s *Service) handleCheckinCommentDelete(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		commentID := r.PathValue("commentId")
 		idErr = validate.Var(commentID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -688,7 +689,7 @@ func (s *Service) handleCheckinCommentDelete(tc *checkin.Service) http.HandlerFu
 		}
 		cu, jsonErr := json.Marshal(c)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
@@ -699,11 +700,11 @@ func (s *Service) handleCheckinCommentDelete(tc *checkin.Service) http.HandlerFu
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentDelete error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", userID), zap.String("comment_id", commentID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -717,41 +718,41 @@ func (s *Service) handleCheckinCommentDelete(tc *checkin.Service) http.HandlerFu
 //	@Param			reaction	body	checkinCommentReactionRequestBody	true	"reaction object"
 //	@Tags			team
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Failure		400	object	standardJsonResponse{}
-//	@Failure		403	object	standardJsonResponse{}
-//	@Failure		404	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Failure		400	object	http.standardJsonResponse{}
+//	@Failure		403	object	http.standardJsonResponse{}
+//	@Failure		404	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions [post]
 func (s *Service) handleCheckinCommentReactionAdd(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		commentID := r.PathValue("commentId")
 		if idErr := validate.Var(teamID, "required,uuid"); idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		if idErr := validate.Var(commentID, "required,uuid"); idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		var c checkinCommentReactionRequestBody
 		if jsonErr := json.NewDecoder(r.Body).Decode(&c); jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 		c.Reaction = strings.TrimSpace(c.Reaction)
 		if inputErr := validate.Struct(c); inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		event, jsonErr := json.Marshal(map[string]string{"commentId": commentID, "reaction": c.Reaction})
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
@@ -762,11 +763,11 @@ func (s *Service) handleCheckinCommentReactionAdd(tc *checkin.Service) http.Hand
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentReactionAdd error", zap.Error(err),
 				zap.String("team_id", teamID), zap.String("session_user_id", userID),
 				zap.String("comment_id", commentID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -780,28 +781,28 @@ func (s *Service) handleCheckinCommentReactionAdd(tc *checkin.Service) http.Hand
 //	@Param			reactionId	path	string	true	"the reaction ID"
 //	@Tags			team
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Failure		404	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Failure		404	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions/{reactionId} [delete]
 func (s *Service) handleCheckinCommentReactionDelete(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		reactionID := r.PathValue("reactionId")
 		if idErr := validate.Var(teamID, "required,uuid"); idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		if idErr := validate.Var(reactionID, "required,uuid"); idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		event, jsonErr := json.Marshal(map[string]string{"reactionId": reactionID})
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
@@ -812,11 +813,11 @@ func (s *Service) handleCheckinCommentReactionDelete(tc *checkin.Service) http.H
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentReactionDelete error", zap.Error(err),
 				zap.String("team_id", teamID), zap.String("session_user_id", userID),
 				zap.String("reaction_id", reactionID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -826,23 +827,23 @@ type teamKudoRequestBody struct {
 	KudosDate    string `json:"kudosDate"`
 	TimeZone     string `json:"timeZone"`
 	Comment      string `json:"comment" validate:"required"`
-}
+} //	@name	http.teamKudoRequestBody
 
 // handleTeamKudosGet gets a list of team kudos.
 func (s *Service) handleTeamKudosGet() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		query := r.URL.Query()
 		date, err := resolveTeamCheckinDate(query.Get("date"), s.checkinTimezone(ctx, teamID, query.Get("tz")))
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -850,11 +851,11 @@ func (s *Service) handleTeamKudosGet() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleTeamKudosGet error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("kudos_date", date), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, kudos, nil)
+		web.Success(w, http.StatusOK, kudos, nil)
 	}
 }
 
@@ -862,31 +863,31 @@ func (s *Service) handleTeamKudosGet() http.HandlerFunc {
 func (s *Service) handleTeamKudoGet() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		kudoID := r.PathValue("kudoId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(kudoID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		kudo, err := s.CheckinDataSvc.KudoGet(ctx, teamID, kudoID)
 		if err != nil {
 			if err.Error() == "NO_TEAM_KUDO" {
-				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+				web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleTeamKudoGet error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("kudo_id", kudoID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, kudo, nil)
+		web.Success(w, http.StatusOK, kudo, nil)
 	}
 }
 
@@ -894,54 +895,54 @@ func (s *Service) handleTeamKudoGet() http.HandlerFunc {
 func (s *Service) handleTeamKudoCreate(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		var kudo teamKudoRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		if err := json.Unmarshal(body, &kudo); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(kudo); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		resolvedDate, err := resolveTeamCheckinDate(kudo.KudosDate, s.checkinTimezone(ctx, teamID, kudo.TimeZone))
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		kudo.KudosDate = resolvedDate
 
 		normalizedBody, err := json.Marshal(kudo)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		result, err := tc.APIEvent(ctx, teamID, sessionUserID, "kudo_create", string(normalizedBody))
 		if err != nil {
 			if err.Error() == "REQUIRES_TEAM_USER" || err.Error() == "KUDO_ALREADY_EXISTS" {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleTeamKudoCreate error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("target_user_id", kudo.TargetUserID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -949,36 +950,36 @@ func (s *Service) handleTeamKudoCreate(tc *checkin.Service) http.HandlerFunc {
 func (s *Service) handleTeamKudoUpdate(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		kudoID := r.PathValue("kudoId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(kudoID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		var kudo teamKudoRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		if err := json.Unmarshal(body, &kudo); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(kudo); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		resolvedDate, err := resolveTeamCheckinDate(kudo.KudosDate, s.checkinTimezone(ctx, teamID, kudo.TimeZone))
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		kudo.KudoID = kudoID
@@ -986,7 +987,7 @@ func (s *Service) handleTeamKudoUpdate(tc *checkin.Service) http.HandlerFunc {
 
 		normalizedBody, err := json.Marshal(kudo)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -996,20 +997,20 @@ func (s *Service) handleTeamKudoUpdate(tc *checkin.Service) http.HandlerFunc {
 				return
 			}
 			if err.Error() == "NO_TEAM_KUDO" {
-				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+				web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 				return
 			}
 			if err.Error() == "REQUIRES_TEAM_USER" || err.Error() == "KUDO_ALREADY_EXISTS" {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleTeamKudoUpdate error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("kudo_id", kudoID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -1017,15 +1018,15 @@ func (s *Service) handleTeamKudoUpdate(tc *checkin.Service) http.HandlerFunc {
 func (s *Service) handleTeamKudoDelete(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		kudoID := r.PathValue("kudoId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(kudoID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -1033,7 +1034,7 @@ func (s *Service) handleTeamKudoDelete(tc *checkin.Service) http.HandlerFunc {
 			KudoID string `json:"kudoId"`
 		}{KudoID: kudoID})
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -1043,15 +1044,15 @@ func (s *Service) handleTeamKudoDelete(tc *checkin.Service) http.HandlerFunc {
 				return
 			}
 			if err.Error() == "NO_TEAM_KUDO" {
-				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+				web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleTeamKudoDelete error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", userID), zap.String("kudo_id", kudoID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
