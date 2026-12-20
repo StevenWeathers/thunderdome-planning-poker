@@ -238,7 +238,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.registerPrivateFeedbackRoutes(router, prefix)
 	a.registerReviewTemplateRoutes(router, prefix)
 	a.registerReviewCycleRoutes(router, prefix)
-	a.registerGoalRoutes(router, prefix)
+	a.strategy().RegisterGoalRoutes(router, prefix)
 	a.registerOneOnOneRoutes(router, prefix)
 	a.registerCompetencyRoutes(router, prefix)
 	a.registerGrowthRoutes(router, prefix)
@@ -1355,113 +1355,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/services",
 			a.userOnly(a.projectReaderOnly(a.handleGetProjectCatalogServices())))
 
-		// The objectives of an organization, department and team (on each of its paths). Everyone who can see the owner
-		// reads them, its admins change them and the objective's owner or those admins check in, which needs a
-		// subscription where the instance asks for one, as reading what a subscription made does not.
-		objectiveRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
-			admin func(http.HandlerFunc) http.HandlerFunc, paid func(http.HandlerFunc) http.HandlerFunc,
-			paidMember func(http.HandlerFunc) http.HandlerFunc,
-		) {
-			router.Handle("GET "+path, read(a.handleGetObjectives(pathName)))
-			router.Handle("POST "+path, paid(a.handleObjectiveCreate(pathName)))
-			router.Handle("GET "+path+"/{objectiveId}", read(a.handleGetObjective(pathName)))
-			router.Handle("PUT "+path+"/{objectiveId}", paid(a.handleObjectiveUpdate(pathName)))
-			router.Handle("DELETE "+path+"/{objectiveId}", admin(a.handleObjectiveDelete(pathName)))
-			router.Handle("POST "+path+"/{objectiveId}/updates", paidMember(a.handleObjectiveCheckIn(pathName)))
-			router.Handle("POST "+path+"/{objectiveId}/key-results", paid(a.handleKeyResultCreate(pathName)))
-			router.Handle("PUT "+path+"/{objectiveId}/key-results/{keyResultId}", paid(a.handleKeyResultUpdate(pathName)))
-			router.Handle("DELETE "+path+"/{objectiveId}/key-results/{keyResultId}", admin(a.handleKeyResultDelete(pathName)))
-			router.Handle("GET "+path+"/{objectiveId}/key-results/{keyResultId}/candidates", admin(a.handleGetKeyResultCandidates(pathName)))
-			router.Handle("POST "+path+"/{objectiveId}/key-results/{keyResultId}/related", paid(a.handleKeyResultRelatedAdd(pathName)))
-			router.Handle("DELETE "+path+"/{objectiveId}/key-results/{keyResultId}/related/{targetId}", admin(a.handleKeyResultRelatedRemove(pathName)))
-		}
-		objectiveParentRoute := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc) {
-			router.Handle("GET "+path, read(a.handleGetObjectiveParents(pathName)))
-		}
-		orgObjectiveRead := func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) }
-		objectiveRoutes(prefix+"/api/organizations/{orgId}/objectives", "orgId", orgObjectiveRead,
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) },
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(h))) },
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(h))) })
-		objectiveParentRoute(prefix+"/api/organizations/{orgId}/objective-parents", "orgId", orgObjectiveRead)
-		departmentObjectiveRead := func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentUserOnly(h)) }
-		objectiveRoutes(prefix+"/api/organizations/{orgId}/departments/{departmentId}/objectives", "departmentId",
-			departmentObjectiveRead,
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) },
-			func(h http.HandlerFunc) http.HandlerFunc {
-				return a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(h)))
-			},
-			func(h http.HandlerFunc) http.HandlerFunc {
-				return a.userOnly(a.subscribedOrgOnly(a.departmentUserOnly(h)))
-			})
-		objectiveParentRoute(prefix+"/api/organizations/{orgId}/departments/{departmentId}/objective-parents",
-			"departmentId", departmentObjectiveRead)
-		teamObjectiveRead := func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(h)) }
-		for _, teamPath := range []string{
-			"/api/teams/{teamId}",
-			"/api/organizations/{orgId}/teams/{teamId}",
-			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
-		} {
-			objectiveRoutes(prefix+teamPath+"/objectives", "teamId", teamObjectiveRead,
-				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) },
-				func(h http.HandlerFunc) http.HandlerFunc {
-					return a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(h))))
-				},
-				func(h http.HandlerFunc) http.HandlerFunc {
-					return a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(h)))
-				})
-			objectiveParentRoute(prefix+teamPath+"/objective-parents", "teamId", teamObjectiveRead)
-		}
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/objectives",
-			a.userOnly(a.projectReaderOnly(a.handleGetProjectItemObjectives())))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/initiatives",
-			a.userOnly(a.projectReaderOnly(a.handleGetProjectItemInitiatives())))
-
-		// The initiatives and planning board of an organization, department and team (on each of its paths). Everyone who
-		// can see the owner reads them and its admins change them, which needs a subscription where the instance asks for
-		// one, as reading what a subscription made does not.
-		initiativeRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
-			admin func(http.HandlerFunc) http.HandlerFunc, paid func(http.HandlerFunc) http.HandlerFunc,
-		) {
-			router.Handle("GET "+path, read(a.handleGetInitiatives(pathName)))
-			router.Handle("POST "+path, paid(a.handleInitiativeCreate(pathName)))
-			router.Handle("GET "+path+"/{initiativeId}", read(a.handleGetInitiative(pathName)))
-			router.Handle("PUT "+path+"/{initiativeId}", paid(a.handleInitiativeUpdate(pathName)))
-			router.Handle("DELETE "+path+"/{initiativeId}", admin(a.handleInitiativeDelete(pathName)))
-			router.Handle("GET "+path+"/{initiativeId}/candidates", admin(a.handleGetInitiativeCandidates(pathName)))
-			router.Handle("POST "+path+"/{initiativeId}/items", paid(a.handleInitiativeItemAdd(pathName)))
-			router.Handle("PUT "+path+"/{initiativeId}/items/{itemId}", paid(a.handleInitiativeItemPlace(pathName)))
-			router.Handle("DELETE "+path+"/{initiativeId}/items/{itemId}", admin(a.handleInitiativeItemRemove(pathName)))
-			router.Handle("PUT "+path+"/{initiativeId}/teams/{planTeamId}", paid(a.handleInitiativeTeamPlace(pathName)))
-			router.Handle("DELETE "+path+"/{initiativeId}/teams/{planTeamId}", admin(a.handleInitiativeTeamRemove(pathName)))
-		}
-		initiativePlanRoute := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc) {
-			router.Handle("GET "+path, read(a.handleGetInitiativePlan(pathName)))
-		}
-		initiativeRoutes(prefix+"/api/organizations/{orgId}/initiatives", "orgId", orgObjectiveRead,
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) },
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(h))) })
-		initiativePlanRoute(prefix+"/api/organizations/{orgId}/initiative-plan", "orgId", orgObjectiveRead)
-		initiativeRoutes(prefix+"/api/organizations/{orgId}/departments/{departmentId}/initiatives", "departmentId",
-			departmentObjectiveRead,
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) },
-			func(h http.HandlerFunc) http.HandlerFunc {
-				return a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(h)))
-			})
-		initiativePlanRoute(prefix+"/api/organizations/{orgId}/departments/{departmentId}/initiative-plan",
-			"departmentId", departmentObjectiveRead)
-		for _, teamPath := range []string{
-			"/api/teams/{teamId}",
-			"/api/organizations/{orgId}/teams/{teamId}",
-			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
-		} {
-			initiativeRoutes(prefix+teamPath+"/initiatives", "teamId", teamObjectiveRead,
-				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) },
-				func(h http.HandlerFunc) http.HandlerFunc {
-					return a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(h))))
-				})
-			initiativePlanRoute(prefix+teamPath+"/initiative-plan", "teamId", teamObjectiveRead)
-		}
+		a.strategy().RegisterPlanningRoutes(router, prefix)
 
 		// Work item types, statuses and priorities
 		orgPath := prefix + "/api/organizations/{orgId}"

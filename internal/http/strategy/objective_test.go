@@ -1,4 +1,4 @@
-package http
+package strategy
 
 import (
 	"context"
@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -126,7 +126,6 @@ func (s *objectiveStub) ListItemObjectives(_ context.Context, projectID string, 
 }
 
 func TestObjectiveHandlers(t *testing.T) {
-	validate = validator.New()
 
 	const quarter = `"periodStart":"2027-01-01","periodEnd":"2027-03-31"`
 
@@ -295,13 +294,13 @@ func TestObjectiveHandlers(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			stub := &objectiveStub{err: tt.err}
-			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), ObjectiveDataSvc: stub}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), ObjectiveDataSvc: stub}
 			userType := tt.userType
 			if userType == "" {
 				userType = thunderdome.RegisteredUserType
 			}
-			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
-			ctx = context.WithValue(ctx, contextKeyUserType, userType)
+			ctx := context.WithValue(context.Background(), web.ContextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, userType)
 			url := tt.url
 			if url == "" {
 				url = "/"
