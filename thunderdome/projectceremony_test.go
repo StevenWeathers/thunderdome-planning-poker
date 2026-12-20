@@ -317,3 +317,68 @@ func TestTimeSuggestionSpan(t *testing.T) {
 	assert.Equal(t, ended, start, "without minutes it is the moment it ended")
 	assert.Equal(t, ended, end)
 }
+
+func TestCeremonyHoursInSprint(t *testing.T) {
+	// the standup is 15 minutes on weekdays, and the sprint is the two weeks from Monday 2026-12-07
+	standup := ceremony(func(c *ProjectCeremony) { c.AllMembers = true })
+	retro := ceremony(func(c *ProjectCeremony) {
+		c.AllMembers = true
+		c.ID, c.DurationMinutes, c.Weekdays, c.IntervalWeeks, c.StartDate = "retro", 60, []int{4}, 2, "2026-12-03"
+	})
+	hours := func(userID string, ceremonies ...*ProjectCeremony) float64 {
+		return CeremonyHoursInSprint(ceremonies, userID, "2026-12-07", "2026-12-18")
+	}
+
+	t.Run("adds up the time on the working days", func(t *testing.T) {
+		assert.Equal(t, 2.5, hours("u1", standup), "ten standups of 15 minutes")
+		assert.Equal(t, 1.0, hours("u1", retro), "one Thursday in two, 2026-12-17")
+		assert.Equal(t, 3.5, hours("u1", standup, retro))
+	})
+
+	t.Run("leaves what is called off, paused, on a weekend or not theirs", func(t *testing.T) {
+		called := ceremony(func(c *ProjectCeremony) { c.AllMembers = true; c.CancelledDates = []string{"2026-12-07", "2026-12-08"} })
+		paused := ceremony(func(c *ProjectCeremony) { c.AllMembers, c.Active = true, false })
+		weekend := ceremony(func(c *ProjectCeremony) { c.AllMembers, c.Weekdays = true, []int{0, 6} })
+		others := ceremony(func(c *ProjectCeremony) {
+			c.AllMembers, c.Attendees = false, []*ItemAssignee{{ID: "u2"}}
+		})
+
+		assert.Equal(t, 2.0, hours("u1", called))
+		assert.Zero(t, hours("u1", paused))
+		assert.Zero(t, hours("u1", weekend))
+		assert.Zero(t, hours("u1", others))
+		assert.Equal(t, 2.5, hours("u2", others))
+	})
+
+	t.Run("is nothing without readable sprint dates", func(t *testing.T) {
+		assert.Zero(t, CeremonyHoursInSprint([]*ProjectCeremony{ceremony(func(*ProjectCeremony) {})}, "u1", "", ""))
+		assert.Zero(t, CeremonyHoursInSprint([]*ProjectCeremony{ceremony(func(*ProjectCeremony) {})}, "u1", "2026-12-18", "2026-12-07"))
+	})
+}
+
+func TestCeremonyFraction(t *testing.T) {
+	tests := []struct {
+		name          string
+		ceremonyHours float64
+		allocation    int
+		availableDays int
+		daysOff       float64
+		workingDays   int
+		want          float64
+	}{
+		{"6 of 80 hours", 6, 100, 10, 0, 10, 0.925},
+		{"half allocated has half the hours to give", 6, 50, 10, 0, 10, 0.85},
+		{"time off takes its share of ceremonies too", 6, 100, 10, 5, 10, 0.925},
+		{"ceremonies can't take more than there is", 100, 100, 10, 0, 10, 0},
+		{"no ceremonies leaves it as it is", 0, 100, 10, 0, 10, 1},
+		{"no working days known leaves it as it is", 6, 100, 10, 0, 0, 1},
+		{"nobody there leaves it as it is, being nothing anyway", 6, 100, 0, 0, 10, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := CeremonyFraction(tt.ceremonyHours, tt.allocation, tt.availableDays, tt.daysOff, tt.workingDays)
+
+			assert.InDelta(t, tt.want, got, 0.0001)
+		})
+	}
+}

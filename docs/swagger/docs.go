@@ -81669,6 +81669,144 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/ceremony-settings": {
+            "get": {
+                "description": "gets whether the time of scheduled ceremonies is taken from the sprint capacity of the members",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Ceremony Settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CeremonySettings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "sets whether the time of scheduled ceremonies is taken from the sprint capacity of the members. It is\noff until an admin turns it on, and then hours and points both shrink by the share the ceremonies take.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Update Project Ceremony Settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the settings",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.CeremonySettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CeremonySettings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/code-webhook": {
             "get": {
                 "description": "gets when a project's code webhook was made, never its secret. Project admins only.",
@@ -148956,6 +149094,15 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.CeremonySettings": {
+            "type": "object",
+            "properties": {
+                "subtractFromCapacity": {
+                    "description": "SubtractFromCapacity takes the scheduled ceremony time from what members give a sprint. It is off by default,\nas the capacity view only shows the hours until then.",
+                    "type": "boolean"
+                }
+            }
+        },
         "thunderdome.CheckinComment": {
             "type": "object",
             "properties": {
@@ -160425,6 +160572,14 @@ const docTemplate = `{
                     "description": "AverageVelocity is the mean of the points finished by the latest completed sprints, nil when there are none",
                     "type": "number"
                 },
+                "ceremoniesSubtracted": {
+                    "description": "CeremoniesSubtracted is whether those hours were taken from what the members give, per the project's setting",
+                    "type": "boolean"
+                },
+                "ceremonyHoursPerPerson": {
+                    "description": "CeremonyHoursPerPerson is the mean of the ceremony hours of the members, 0 when there are none",
+                    "type": "number"
+                },
                 "holidays": {
                     "description": "Holidays are the days off in the sprint that apply to its members",
                     "type": "array",
@@ -160483,6 +160638,10 @@ const docTemplate = `{
                 "availableDays": {
                     "description": "AvailableDays is how many of the sprint weekdays they work, once their working days, time off and holidays are\ntaken from them. Days off entered for the sprint come on top.",
                     "type": "integer"
+                },
+                "ceremonyHours": {
+                    "description": "CeremonyHours is the time of the scheduled ceremonies they attend on the sprint's working days",
+                    "type": "number"
                 },
                 "daysOff": {
                     "type": "number"

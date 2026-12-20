@@ -123,20 +123,44 @@ func (s *Service) applyAvailability(ctx context.Context, sprint *thunderdome.Spr
 		}
 	}
 
+	// the time of scheduled ceremonies is always shown, and taken from what members give only when the project says so
+	ceremonies, err := s.ListCeremonies(ctx, sprint.ProjectID)
+	if err != nil {
+		return err
+	}
+	settings, err := s.GetCeremonySettings(ctx, sprint.ProjectID)
+	if err != nil {
+		return err
+	}
+	capacity.CeremoniesSubtracted = settings.SubtractFromCapacity
+	ceremonyTotal := 0.0
+
 	for _, m := range capacity.Members {
 		m.FocusPercent = avail.Profile(m.User.ID).FocusPercent
 		m.AvailableDays = avail.Days(sprint.ID, m.User.ID)
 		m.PlannedPoints = round2(plannedPoints[m.User.ID])
 		m.PlannedHours = round2(plannedHours[m.User.ID])
+		m.CeremonyHours = thunderdome.CeremonyHoursInSprint(ceremonies, m.User.ID, sprint.StartDate, sprint.EndDate)
+		ceremonyTotal += m.CeremonyHours
 		if m.Set {
 			m.EffectivePoints = thunderdome.EffectiveWith(m.Points, m.AllocationPercent, m.FocusPercent,
 				m.AvailableDays, m.DaysOff, capacity.WorkingDays)
 			m.EffectiveHours = thunderdome.EffectiveWith(m.Hours, m.AllocationPercent, m.FocusPercent,
 				m.AvailableDays, m.DaysOff, capacity.WorkingDays)
+			if settings.SubtractFromCapacity {
+				// hours and points shrink by the same share
+				fraction := thunderdome.CeremonyFraction(m.CeremonyHours, m.AllocationPercent, m.AvailableDays,
+					m.DaysOff, capacity.WorkingDays)
+				m.EffectivePoints = round2(m.EffectivePoints * fraction)
+				m.EffectiveHours = round2(m.EffectiveHours * fraction)
+			}
 			capacity.Points += m.EffectivePoints
 			capacity.Hours += m.EffectiveHours
 		}
 		m.Over = open && m.IsOver()
+	}
+	if len(capacity.Members) > 0 {
+		capacity.CeremonyHoursPerPerson = round2(ceremonyTotal / float64(len(capacity.Members)))
 	}
 
 	return nil

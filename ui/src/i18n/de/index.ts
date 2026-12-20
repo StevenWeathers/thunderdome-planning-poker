@@ -3869,6 +3869,13 @@ const de: Translation = {
   ceremonyLimit: 'Ein Projekt kann höchstens {max:number} Zeremonien haben.',
   ceremonyGone: 'Diese Zeremonie wurde bereits gelöscht.',
   ceremonyOccurrenceInvalid: 'An diesem Tag findet die Zeremonie nicht statt.',
+  sprintCapacityCeremoniesApplied:
+    'Zeremonien nehmen in diesem Sprint etwa {hours:number} Std. pro Person in Anspruch und werden von der obigen Kapazität abgezogen.',
+  sprintCapacityCeremoniesNotApplied:
+    'Zeremonien nehmen in diesem Sprint etwa {hours:number} Std. pro Person in Anspruch. Sie werden nicht von der obigen Kapazität abgezogen. Ein Admin kann das in den Projekteinstellungen aktivieren.',
+  ceremonySubtractCapacity: 'Zeremonienzeit von der Sprintkapazität abziehen',
+  ceremonySubtractCapacityHelp:
+    'Standardmäßig aus. Wenn aktiv, werden die Stunden der geplanten Zeremonien, an denen jede Person an den Arbeitstagen des Sprints teilnimmt, von ihrem Beitrag abgezogen, und die Punkte schrumpfen um denselben Anteil. Erfasste Zeit wird nicht verwendet.',
   ceremonyPendingTitle: 'Meine Zeremonien',
   ceremonyPendingDescription:
     'Bestätige die, an denen du teilgenommen hast, um deine Zeit zu erfassen, oder überspringe die anderen. Ohne Bestätigung wird nichts erfasst. Gelistet sind Meetings der letzten 14 Tage.',

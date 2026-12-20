@@ -96,6 +96,28 @@ describe('SprintCapacity', () => {
     await expect.element(page.getByTestId('capacity-available-u1')).toHaveTextContent('5 of 10 days');
   });
 
+  it("shows what ceremonies take per person, and that it isn't taken from the capacity", async () => {
+    setup(capacity({ ceremonyHoursPerPerson: 6, ceremoniesSubtracted: false }));
+
+    await expect.element(page.getByTestId('capacity-ceremonies')).toHaveTextContent('about 6h per person');
+    await expect.element(page.getByTestId('capacity-ceremonies')).toHaveTextContent('not taken from the capacity');
+  });
+
+  it('says when the ceremonies are taken from the capacity', async () => {
+    setup(capacity({ ceremonyHoursPerPerson: 6, ceremoniesSubtracted: true }));
+
+    await expect
+      .element(page.getByTestId('capacity-ceremonies'))
+      .toHaveTextContent('are taken from the capacity above');
+  });
+
+  it('says nothing without ceremonies', async () => {
+    setup(capacity({ ceremonyHoursPerPerson: 0 }));
+
+    await expect.element(page.getByTestId('capacity-summary')).toBeVisible();
+    await expect.element(page.getByTestId('capacity-ceremonies')).not.toBeInTheDocument();
+  });
+
   it('lists the holidays that fall in the sprint', async () => {
     setup(capacity({ holidays: [{ id: 'h1', name: 'Founders Day', date: '2027-01-05', scope: 'team' }] }));
 

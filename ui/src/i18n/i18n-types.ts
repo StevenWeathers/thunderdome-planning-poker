@@ -15207,6 +15207,24 @@ type RootTranslation = {
 	 */
 	ceremonyOccurrenceInvalid: string
 	/**
+	 * C​e​r​e​m​o​n​i​e​s​ ​t​a​k​e​ ​a​b​o​u​t​ ​{​h​o​u​r​s​}​h​ ​p​e​r​ ​p​e​r​s​o​n​ ​t​h​i​s​ ​s​p​r​i​n​t​,​ ​a​n​d​ ​a​r​e​ ​t​a​k​e​n​ ​f​r​o​m​ ​t​h​e​ ​c​a​p​a​c​i​t​y​ ​a​b​o​v​e​.
+	 * @param {number} hours
+	 */
+	sprintCapacityCeremoniesApplied: RequiredParams<'hours'>
+	/**
+	 * C​e​r​e​m​o​n​i​e​s​ ​t​a​k​e​ ​a​b​o​u​t​ ​{​h​o​u​r​s​}​h​ ​p​e​r​ ​p​e​r​s​o​n​ ​t​h​i​s​ ​s​p​r​i​n​t​.​ ​T​h​e​y​ ​a​r​e​ ​n​o​t​ ​t​a​k​e​n​ ​f​r​o​m​ ​t​h​e​ ​c​a​p​a​c​i​t​y​ ​a​b​o​v​e​.​ ​A​n​ ​a​d​m​i​n​ ​c​a​n​ ​t​u​r​n​ ​t​h​a​t​ ​o​n​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​s​e​t​t​i​n​g​s​.
+	 * @param {number} hours
+	 */
+	sprintCapacityCeremoniesNotApplied: RequiredParams<'hours'>
+	/**
+	 * T​a​k​e​ ​c​e​r​e​m​o​n​y​ ​t​i​m​e​ ​f​r​o​m​ ​s​p​r​i​n​t​ ​c​a​p​a​c​i​t​y
+	 */
+	ceremonySubtractCapacity: string
+	/**
+	 * O​f​f​ ​b​y​ ​d​e​f​a​u​l​t​.​ ​W​h​e​n​ ​o​n​,​ ​t​h​e​ ​h​o​u​r​s​ ​o​f​ ​t​h​e​ ​s​c​h​e​d​u​l​e​d​ ​c​e​r​e​m​o​n​i​e​s​ ​e​a​c​h​ ​p​e​r​s​o​n​ ​a​t​t​e​n​d​s​ ​o​n​ ​t​h​e​ ​s​p​r​i​n​t​'​s​ ​w​o​r​k​i​n​g​ ​d​a​y​s​ ​a​r​e​ ​t​a​k​e​n​ ​f​r​o​m​ ​w​h​a​t​ ​t​h​e​y​ ​g​i​v​e​,​ ​a​n​d​ ​p​o​i​n​t​s​ ​s​h​r​i​n​k​ ​b​y​ ​t​h​e​ ​s​a​m​e​ ​s​h​a​r​e​.​ ​T​i​m​e​ ​l​o​g​g​e​d​ ​i​s​ ​n​o​t​ ​u​s​e​d​.
+	 */
+	ceremonySubtractCapacityHelp: string
+	/**
 	 * M​y​ ​c​e​r​e​m​o​n​i​e​s
 	 */
 	ceremonyPendingTitle: string
@@ -42923,6 +42941,22 @@ export type TranslationFunctions = {
 	 * The ceremony is not held on that day.
 	 */
 	ceremonyOccurrenceInvalid: () => LocalizedString
+	/**
+	 * Ceremonies take about {hours}h per person this sprint, and are taken from the capacity above.
+	 */
+	sprintCapacityCeremoniesApplied: (arg: { hours: number }) => LocalizedString
+	/**
+	 * Ceremonies take about {hours}h per person this sprint. They are not taken from the capacity above. An admin can turn that on in the project settings.
+	 */
+	sprintCapacityCeremoniesNotApplied: (arg: { hours: number }) => LocalizedString
+	/**
+	 * Take ceremony time from sprint capacity
+	 */
+	ceremonySubtractCapacity: () => LocalizedString
+	/**
+	 * Off by default. When on, the hours of the scheduled ceremonies each person attends on the sprint's working days are taken from what they give, and points shrink by the same share. Time logged is not used.
+	 */
+	ceremonySubtractCapacityHelp: () => LocalizedString
 	/**
 	 * My ceremonies
 	 */

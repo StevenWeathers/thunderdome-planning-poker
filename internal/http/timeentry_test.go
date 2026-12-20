@@ -623,3 +623,67 @@ func TestProjectTimeSuggestionRoutes(t *testing.T) {
 		assert.Contains(t, rec.Body.String(), `"minutes":30`)
 	})
 }
+
+type ceremonySettingsStub struct {
+	WorkItemDataSvc
+	err   error
+	saved thunderdome.CeremonySettings
+	set   bool
+}
+
+func (s *ceremonySettingsStub) GetCeremonySettings(context.Context, string) (thunderdome.CeremonySettings, error) {
+	return thunderdome.CeremonySettings{SubtractFromCapacity: true}, s.err
+}
+
+func (s *ceremonySettingsStub) SetCeremonySettings(_ context.Context, _ string, settings thunderdome.CeremonySettings) error {
+	s.saved, s.set = settings, true
+	return s.err
+}
+
+func TestProjectCeremonySettingsRoutes(t *testing.T) {
+	path := "/api/projects/" + scopeProjectID + "/ceremony-settings"
+
+	tests := []struct {
+		name   string
+		method string
+		body   string
+		member bool
+		role   string
+		status int
+		saved  bool
+	}{
+		{"a member reads", http.MethodGet, "", true, "MEMBER", http.StatusOK, false},
+		{"an outsider can't read", http.MethodGet, "", false, "", http.StatusForbidden, false},
+		{"an admin turns it on", http.MethodPut, `{"subtractFromCapacity":true}`, true, "ADMIN", http.StatusOK, true},
+		{"a member can't", http.MethodPut, `{"subtractFromCapacity":true}`, true, "MEMBER", http.StatusForbidden, false},
+		{"not JSON", http.MethodPut, `{`, true, "ADMIN", http.StatusBadRequest, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &ceremonySettingsStub{}
+			rec := httptest.NewRecorder()
+			req := httptest.NewRequest(tt.method, path, strings.NewReader(tt.body))
+			if tt.body != "" {
+				req.Header.Set("Content-Type", "application/json")
+			}
+
+			timeEntryHandler(tt.member, tt.role, &timeEntryStub{WorkItemDataSvc: stub}).ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.saved, stub.set)
+		})
+	}
+
+	t.Run("reads and saves the choice", func(t *testing.T) {
+		stub := &ceremonySettingsStub{}
+		handler := timeEntryHandler(true, "ADMIN", &timeEntryStub{WorkItemDataSvc: stub})
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		assert.Contains(t, rec.Body.String(), `"subtractFromCapacity":true`)
+
+		req := httptest.NewRequest(http.MethodPut, path, strings.NewReader(`{"subtractFromCapacity":true}`))
+		req.Header.Set("Content-Type", "application/json")
+		handler.ServeHTTP(httptest.NewRecorder(), req)
+		assert.True(t, stub.saved.SubtractFromCapacity)
+	})
+}

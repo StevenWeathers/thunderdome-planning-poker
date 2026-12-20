@@ -305,3 +305,10 @@ func (c *ProjectCeremony) Finished(now time.Time) []CeremonyOccurrence {
 
 	return finished
 }
+
+// CeremonySettings are how a project treats its ceremonies
+type CeremonySettings struct {
+	// SubtractFromCapacity takes the scheduled ceremony time from what members give a sprint. It is off by default,
+	// as the capacity view only shows the hours until then.
+	SubtractFromCapacity bool `json:"subtractFromCapacity"`
+}

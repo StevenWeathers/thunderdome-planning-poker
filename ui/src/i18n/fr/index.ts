@@ -3871,6 +3871,13 @@ const fr: Translation = {
   ceremonyLimit: 'Un projet peut avoir au plus {max:number} cérémonies.',
   ceremonyGone: 'Cette cérémonie a déjà été supprimée.',
   ceremonyOccurrenceInvalid: "La cérémonie n'a pas lieu ce jour-là.",
+  sprintCapacityCeremoniesApplied:
+    'Les cérémonies prennent environ {hours:number} h par personne ce sprint, et sont retirées de la capacité ci-dessus.',
+  sprintCapacityCeremoniesNotApplied:
+    "Les cérémonies prennent environ {hours:number} h par personne ce sprint. Elles ne sont pas retirées de la capacité ci-dessus. Un administrateur peut l'activer dans les paramètres du projet.",
+  ceremonySubtractCapacity: 'Retirer le temps des cérémonies de la capacité du sprint',
+  ceremonySubtractCapacityHelp:
+    "Désactivé par défaut. Une fois activé, les heures des cérémonies planifiées auxquelles chaque personne assiste les jours ouvrés du sprint sont retirées de ce qu'elle apporte, et les points diminuent dans la même proportion. Le temps saisi n'est pas utilisé.",
   ceremonyPendingTitle: 'Mes cérémonies',
   ceremonyPendingDescription:
     "Confirmez celles auxquelles vous avez assisté pour saisir votre temps, ou ignorez les autres. Rien n'est saisi tant que vous ne confirmez pas. Les réunions des 14 derniers jours sont listées.",

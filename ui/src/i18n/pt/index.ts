@@ -3835,6 +3835,13 @@ const pt: Translation = {
   ceremonyLimit: 'Um projeto pode ter no máximo {max:number} cerimônias.',
   ceremonyGone: 'Esta cerimônia já foi excluída.',
   ceremonyOccurrenceInvalid: 'A cerimônia não é realizada nesse dia.',
+  sprintCapacityCeremoniesApplied:
+    'As cerimônias tomam cerca de {hours:number} h por pessoa neste sprint e são descontadas da capacidade acima.',
+  sprintCapacityCeremoniesNotApplied:
+    'As cerimônias tomam cerca de {hours:number} h por pessoa neste sprint. Não são descontadas da capacidade acima. Um administrador pode ativar isso nas configurações do projeto.',
+  ceremonySubtractCapacity: 'Descontar o tempo das cerimônias da capacidade do sprint',
+  ceremonySubtractCapacityHelp:
+    'Desativado por padrão. Quando ativo, as horas das cerimônias agendadas de que cada pessoa participa nos dias úteis do sprint são descontadas do que ela oferece, e os pontos diminuem na mesma proporção. O tempo registrado não é usado.',
   ceremonyPendingTitle: 'Minhas cerimônias',
   ceremonyPendingDescription:
     'Confirme aquelas de que participou para registrar seu tempo ou pule as outras. Nada é registrado até você confirmar. As reuniões dos últimos 14 dias aparecem na lista.',

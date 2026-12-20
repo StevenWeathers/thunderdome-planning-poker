@@ -34,6 +34,7 @@
   const weekdayOrder = [1, 2, 3, 4, 5, 6, 0];
 
   const url = $derived(`/api/projects/${projectId}/ceremonies`);
+  const settingsUrl = $derived(`/api/projects/${projectId}/ceremony-settings`);
 
   let ceremonies = $state<ProjectCeremony[]>([]);
   let categories = $state<TimeCategory[]>([]);
@@ -45,6 +46,7 @@
   let upcoming = $state<ProjectCeremony | null>(null);
   let occurrences = $state<CeremonyOccurrence[]>([]);
   let saving = $state(false);
+  let subtractFromCapacity = $state(false);
 
   let title = $state('');
   let categoryId = $state('');
@@ -117,8 +119,10 @@
       xfetch(url).then(res => res.json()),
       xfetch(`/api/projects/${projectId}/time-categories?archived=true`).then(res => res.json()),
       xfetch(`/api/projects/${projectId}/assignable-users`).then(res => res.json()),
+      xfetch(settingsUrl).then(res => res.json()),
     ])
-      .then(([list, categoryList, userList]) => {
+      .then(([list, categoryList, userList, settings]) => {
+        subtractFromCapacity = Boolean(settings.data?.subtractFromCapacity);
         ceremonies = Array.isArray(list.data) ? list.data : [];
         categories = Array.isArray(categoryList.data) ? categoryList.data : [];
         people = Array.isArray(userList.data) ? userList.data : [];
@@ -223,6 +227,18 @@
       .catch(() => notifications.danger($LL.ceremonyDeleteError()));
   }
 
+  function saveSubtract(checked: boolean) {
+    const previous = subtractFromCapacity;
+    subtractFromCapacity = checked;
+
+    xfetch(settingsUrl, { method: 'PUT', body: { subtractFromCapacity: checked } })
+      .then(() => notifications.success($LL.ceremonySaved()))
+      .catch(() => {
+        subtractFromCapacity = previous;
+        notifications.danger($LL.ceremonySaveError());
+      });
+  }
+
   function showUpcoming(ceremony: ProjectCeremony) {
     upcoming = ceremony;
     occurrences = [];
@@ -310,6 +326,20 @@
     </ul>
 
     <SolidButton onClick={() => startEdit(null)} testid="project-ceremony-add">{$LL.ceremonyAdd()}</SolidButton>
+
+    <div class="mt-6 border-t border-gray-200 pt-4 dark:border-gray-700">
+      <label class="flex cursor-pointer items-center gap-2 font-semibold text-gray-800 dark:text-gray-200">
+        <input
+          type="checkbox"
+          class="h-4 w-4"
+          checked={subtractFromCapacity}
+          onchange={(event: Event) => saveSubtract((event.target as HTMLInputElement).checked)}
+          data-testid="ceremony-subtract-capacity"
+        />
+        <span>{$LL.ceremonySubtractCapacity()}</span>
+      </label>
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.ceremonySubtractCapacityHelp()}</p>
+    </div>
   {/if}
 </div>
 

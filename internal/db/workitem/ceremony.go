@@ -307,3 +307,32 @@ func (s *Service) CancelCeremonyOccurrence(ctx context.Context, projectID string
 
 	return s.GetCeremony(ctx, projectID, ceremonyID)
 }
+
+// GetCeremonySettings gets how a project treats its ceremonies, the defaults for a project that never set them
+func (s *Service) GetCeremonySettings(ctx context.Context, projectID string) (thunderdome.CeremonySettings, error) {
+	var settings thunderdome.CeremonySettings
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT COALESCE((SELECT subtract_from_capacity FROM thunderdome.project_ceremony_setting WHERE project_id = $1), FALSE),
+			EXISTS (SELECT 1 FROM thunderdome.project WHERE id = $1)`, projectID,
+	).Scan(&settings.SubtractFromCapacity, new(bool)); err != nil {
+		return settings, fmt.Errorf("get ceremony settings error: %w", err)
+	}
+
+	return settings, nil
+}
+
+// SetCeremonySettings sets how a project treats its ceremonies
+func (s *Service) SetCeremonySettings(ctx context.Context, projectID string, settings thunderdome.CeremonySettings) error {
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_ceremony_setting (project_id, subtract_from_capacity) VALUES ($1, $2)
+			ON CONFLICT (project_id) DO UPDATE SET subtract_from_capacity = EXCLUDED.subtract_from_capacity,
+				updated_at = NOW()`,
+			projectID, settings.SubtractFromCapacity,
+		); err != nil {
+			return fmt.Errorf("set ceremony settings error: %w", err)
+		}
+
+		return nil
+	})
+}
