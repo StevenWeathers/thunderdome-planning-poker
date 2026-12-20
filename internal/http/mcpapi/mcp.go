@@ -505,7 +505,7 @@ func IsRequest(r *http.Request, prefix string) bool {
 //	@Summary		MCP Server
 //	@Description	Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
 //	@Description	projects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features
-//	@Description	on, Planning Poker games, retros, storyboards, health checks and wikis, create and update project work items, and
+//	@Description	on, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, and
 //	@Description	create and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth
 //	@Description	access token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active
 //	@Description	subscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.

@@ -27,8 +27,8 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Stories](#stories)
   - [Users](#users)
   - [Invite](#invite)
-- [Issues from Retros and Storyboards](#issues-from-retros-and-storyboards)
-- [Work Items from Retros and Storyboards](#work-items-from-retros-and-storyboards)
+- [Issues from Retrospectives and Storyboards](#issues-from-retrospectives-and-storyboards)
+- [Work Items from Retrospectives and Storyboards](#work-items-from-retrospectives-and-storyboards)
 - [Retrospectives](#retrospectives)
   - [Create a Retro](#create-a-retro)
 - [Storyboards](#storyboards)
@@ -58,7 +58,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
     - [Check In](#check-in)
     - [Team digest](#team-digest)
     - [Parking Lot](#parking-lot)
-    - [Create Planning Poker Games, Retros, and Storyboards](#create-planning-poker-games-retros-and-storyboards)
+    - [Create Planning Poker Games, Retrospectives, and Storyboards](#create-planning-poker-games-retrospectives-and-storyboards)
   - [Working agreement](#working-agreement)
   - [Onboarding checklists](#onboarding-checklists)
   - [Settings](#settings)
@@ -278,7 +278,7 @@ Unless your instance has turned `feature.mcp` off, the External Connections tab 
 of your [API keys](#api-access) in the configuration, and an AI agent can look at your projects, work items, sprints,
 releases, reports and teams, your objectives, initiatives, service catalog and incidents, and create and update work
 items, as you. It can read and search your wikis, create pages
-and change the ones you can write, and read what your teams do in Planning Poker games, retros, storyboards, check-ins and health
+and change the ones you can write, and read what your teams do in Planning Poker games, retrospectives, storyboards, check-ins and health
 checks, but taking part in them stays with people.
 
 Where your instance has [OAuth sign-in](CONFIGURATION.md#oauth-sign-in-for-mcp) turned on, you don't need an API key
@@ -721,7 +721,7 @@ See who is voting or become a spectator.
 
 Send a link for others to join the game.
 
-## Issues from Retros and Storyboards
+## Issues from Retrospectives and Storyboards
 
 An action item of a retro, or a story of a storyboard, can be made into a Jira issue. Open it and choose **Create Jira
 issue**. This needs a [connection](#connections-premium-only) that allows updates.
@@ -736,7 +736,7 @@ the issue's key and link, whether or not they can open it in Jira. Creating a se
 Nothing is retried automatically. If it isn't known whether Jira made the issue, a note says so: check Jira, then
 **Dismiss** the note. Projects that require other fields refuse the issue and say which.
 
-## Work Items from Retros and Storyboards
+## Work Items from Retrospectives and Storyboards
 
 Where [Projects](#projects) are on, an action item of a retro or a story of a storyboard can be made into a work item.
 Open it and choose **Create work item**, then pick one of the projects you are a member of. The project you picked last
@@ -849,7 +849,7 @@ team's action items as follows:
   have open items. It shows at most 200 items.
 - Where [Projects](#projects) are on, **Count actions as done when their work item is done** also counts an action
   item as completed when the work item made from it is in a done status that was delivered. See
-  [Work Items from Retros and Storyboards](#work-items-from-retros-and-storyboards). The figures count the item whether
+  [Work Items from Retrospectives and Storyboards](#work-items-from-retrospectives-and-storyboards). The figures count the item whether
   or not you can open its project, but nothing else about it is shown.
 
 The report is also available from the API as `GET /api/teams/{teamId}/retro-follow-through`, and by organization and
@@ -872,7 +872,7 @@ title and place. For GitLab, only projects where the connection's token user has
 and the token needs the `api` scope (`read_api` can't write). If no projects are listed, check both, and that the
 project's wiki is enabled. Confluence and GitLab refuse a title the space already has, in which case change the title and publish again.
 
-#### Keyboard shortcuts for Retros
+#### Keyboard shortcuts for Retrospectives
 
 **?**, or **Keyboard shortcuts** in **Retro Settings**, lists what you can do in the current phase. Keys work when you
 aren't typing in a field and no dialog is open, and only offer what you can do with the mouse.
@@ -1526,9 +1526,9 @@ The limit applies to the **Reporting Lines** page too.
 
 ### Teams
 
-#### Latest games, retros and storyboards
+#### Latest games, retrospectives and storyboards
 
-The team page shows the latest five Planning Poker games, retros and storyboards of the team. When there are more, **View all** opens
+The team page shows the latest five Planning Poker games, retrospectives and storyboards of the team. When there are more, **View all** opens
 the full list of that type, paginated, at `/team/{teamId}/games`, `/team/{teamId}/retros` or `/team/{teamId}/storyboards`
 (under the organization and department path for teams in them). The same lists are read from the team API with `limit` and
 `offset`, and the response `meta.count` holds the total.
@@ -2074,11 +2074,11 @@ The trend of each question is chosen with **Tab** and the arrow keys. Those who 
 **K** and **?**. Single keys can be turned off in your profile, as described under
 [keyboard shortcuts for Projects](#keyboard-shortcuts-for-projects).
 
-##### Create Planning Poker Games, Retros, and Storyboards
+##### Create Planning Poker Games, Retrospectives, and Storyboards
 
 Creating these sessions within a Team, Organization, or Department will pre-populate those fields.
 
-See each individual section for further details about creating games, retros, and storyboards.
+See each individual section for further details about creating games, retrospectives, and storyboards.
 
 ### Working agreement
 
@@ -2173,7 +2173,7 @@ organization is deleted from the organization's **Teams** page, or from its depa
 
 A team that only runs retros doesn't need to see Roadmaps, Services, Health Checks and the rest. Admins of an
 organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
-a checkbox each for **Planning Poker**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
+a checkbox each for **Planning Poker**, **Retrospectives**, **Storyboards**, **Checkins**, **Health Checks**, **Working
 Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki**,
 **Projects**, **Shoutouts**, **Private feedback**, **Goals**, **1:1s**, **Competencies** and **Growth**.
 
@@ -2878,7 +2878,7 @@ organization, department, team and project has one of its own. It is on unless t
   lists the pages that name it. Only the keys of the wiki owner's projects are read, in capitals, and a key two of them
   share is left as text. Items created after a page was saved are linked at its next save.
 - **Links between things.** Type `[[` in rich text to link to a page, and the same list also offers the work items,
-  retros, storyboards and Planning Poker games you can open, found by their title (or a work item's key). Type `#` and the
+  retrospectives, storyboards and Planning Poker games you can open, found by their title (or a work item's key). Type `#` and the
   start of a work item's key or title to link to a work item. The same pickers work in work item descriptions and
   comments. Links go by ID, so a page that is moved or renamed is still found, and **Pages linking here** on a page, and
   **Wiki pages** on a work item, list the pages you can read that link to it, by address or by key.
@@ -2887,7 +2887,7 @@ organization, department, team and project has one of its own. It is on unless t
   a retro or storyboard you have not joined, a work item of a project you can't open, or a page restricted to others.
 - **Broken links**, below the page list, lists the links in the wiki's pages whose page, work item, retro, storyboard or
   Planning Poker game has been deleted, with the page they are in and what the page calls them. Links to something that exists
-  but that you can't open are not listed. Searching a wiki also lists the work items, retros, storyboards and Planning Poker games
+  but that you can't open are not listed. Searching a wiki also lists the work items, retrospectives, storyboards and Planning Poker games
   you can open that have the words, under **Linked items**. Markdown pages link with the address of the target; the
   pickers are for rich text.
 - If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
@@ -3039,7 +3039,7 @@ than 200 posts wait for approval at a time. The limits can be changed, see [Conf
 ### Turn off features a Project doesn't use
 
 Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,
-Timeline, Roadmaps, Reports, Time tracking, Planning Poker, Retros, Storyboards, Wiki, Traceability, Incidents, Services,
+Timeline, Roadmaps, Reports, Time tracking, Planning Poker, Retrospectives, Storyboards, Wiki, Traceability, Incidents, Services,
 Feedback and Dependencies. Everything is on to begin with.
 
 - A feature that is off loses its sidebar link and pages, and its fields elsewhere. For example, without Releases work
@@ -3872,7 +3872,7 @@ Single keys work when you aren't typing in a field and no dialog is open. An ite
 | Open item | **J**, **K** | Next and previous item of the list it was opened from |
 
 To turn single keys off, for example when you use speech input, edit your profile and untick **Single key shortcuts**.
-This applies to Retros, Planning Poker games, Storyboards, Team Checkins, Team Health Checks and Roadmaps too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
+This applies to Retrospectives, Planning Poker games, Storyboards, Team Checkins, Team Health Checks and Roadmaps too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
 On keyboard layouts that type another alphabet, such as Cyrillic or Persian, use the key in the place it has on a US
 keyboard.
 

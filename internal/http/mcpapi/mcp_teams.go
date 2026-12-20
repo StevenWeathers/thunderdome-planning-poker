@@ -70,7 +70,7 @@ func (c *mcpCaller) scoped(
 	return mcpText(c.call(ctx, http.MethodGet, path, pageQuery(in.Limit, in.Offset), nil))
 }
 
-// addCollaborationTools adds the read only tools for Planning Poker games, retros, storyboards, organizations, teams, check-ins
+// addCollaborationTools adds the read only tools for Planning Poker games, retrospectives, storyboards, organizations, teams, check-ins
 // and health checks, for the features the instance has on
 func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true}

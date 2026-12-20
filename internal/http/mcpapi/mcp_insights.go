@@ -54,7 +54,7 @@ type mcpProjectReportInput struct {
 
 type mcpTeamReportInput struct {
 	TeamID string `json:"teamId" jsonschema:"the team ID"`
-	Report string `json:"report" jsonschema:"metrics, or retro_trends when retros are on"`
+	Report string `json:"report" jsonschema:"metrics, or retro_trends when Retrospectives are on"`
 	Limit  int    `json:"limit,omitempty" jsonschema:"for retro_trends, how many completed retros to cover, 12 by default, 50 at most"`
 }
 
@@ -237,7 +237,7 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 
 // teamReportDescription names the reports there are, and the tool for a project's where there are projects
 func (c *mcpCaller) teamReportDescription() string {
-	description := "Get figures on a team: metrics (how many members, Planning Poker games, retros, storyboards and check-ins " +
+	description := "Get figures on a team: metrics (how many members, Planning Poker games, retrospectives, storyboards and check-ins " +
 		"it has)"
 	if c.config.FeatureRetro {
 		description += " or retro_trends (how its completed retros compare over time)"
@@ -269,7 +269,7 @@ func (c *mcpCaller) addTeamReportTool(server *mcp.Server) {
 			return mcpText(c.call(ctx, http.MethodGet, base+"/retro-trends", query, nil))
 		}
 
-		return nil, nil, errors.New("report is metrics, or retro_trends when retros are on")
+		return nil, nil, errors.New("report is metrics, or retro_trends when Retrospectives are on")
 	})
 }
 

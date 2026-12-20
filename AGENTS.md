@@ -25,7 +25,7 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 - `internal/http/{authapi,orgapi,adminapi,integrationapi,reportapi,feedbackapi,availabilityapi,strategy,reviews,retroapi,storyboardapi,pokerapi,ritualapi,userapi,wikiapi,workitems,projectapi,mcpapi}/`:
   REST handlers and routes of signing in; of organizations, departments, teams and their members; of app
   administration; of connections to other tools; of project reports; of feedback portals; of availability and workload;
-  of goals and objectives; of reviews and growth; of retros; of storyboards; of Planning Poker; of team rituals
+  of goals and objectives; of reviews and growth; of Retrospectives; of storyboards; of Planning Poker; of team rituals
   (check-ins, health checks, shoutouts and the like); of user accounts; of wikis; of work items; of
   projects, sprints, releases and roadmaps; and of the MCP endpoint. New feature handlers that fit this shape go in
   packages like them, which import the shared packages below and never `internal/http`.
@@ -95,6 +95,7 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 ## Code Style & Conventions
 
 - Write "Planning Poker" in new text. One session is a "game".
+- The feature is "Retrospectives". One session is a "retro".
 
 ### Go
 
