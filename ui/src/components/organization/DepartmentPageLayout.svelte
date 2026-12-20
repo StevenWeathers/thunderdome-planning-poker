@@ -1,9 +1,15 @@
+<script module lang="ts">
+  import apiclient from '../../apiclient';
+
+  // the pages that use this take care of an expired sign in, so it isn't handled again
+  const xfetch = apiclient(() => {});
+</script>
+
 <script lang="ts">
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { appRoutes } from '../../config';
   import FeatureHiddenNotice from '../settings/FeatureHiddenNotice.svelte';
   import { scopeApiPrefix, useScopeFeatures, type ScopeFeature } from '../settings/featureVisibility.svelte';
-  import { get } from '../global/ScopeHeader.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { loadOrgStructure, orgStructureEnabled } from './orgStructure.svelte';
   import {
@@ -41,17 +47,22 @@
   });
   const structure = $derived(orgStructureEnabled(orgPrefix));
 
-  // reviews are offered to admins only, so the menu has to know what the user is
+  // reviews are offered to admins only. Asked for each time, unlike the names in the header, as a role can change
   let isAdmin = $state(false);
   $effect(() => {
     const url = scopeApiPrefix({ organizationId, departmentId });
     isAdmin = false;
     let stale = false;
-    get(url).then(result => {
-      if (!stale) {
-        isAdmin = result?.data?.organizationRole === 'ADMIN' || result?.data?.departmentRole === 'ADMIN';
-      }
-    });
+    xfetch(url)
+      .then(res => res.json())
+      .then(result => {
+        if (!stale) {
+          isAdmin = result?.data?.organizationRole === 'ADMIN' || result?.data?.departmentRole === 'ADMIN';
+        }
+      })
+      .catch(() => {
+        // the admin links stay out when it can't be told, and the page says what went wrong
+      });
 
     return () => {
       stale = true;

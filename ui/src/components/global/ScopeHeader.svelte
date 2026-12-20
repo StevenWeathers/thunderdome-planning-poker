@@ -22,8 +22,7 @@
   // names don't change as the user moves between the pages of a scope, so each is asked for once
   const names = new Map<string, Promise<any>>();
 
-  /** the response of a scope's API path, asked for once and shared with the header */
-  export function get(url: string): Promise<any> {
+  function get(url: string): Promise<any> {
     let pending = names.get(url);
     if (!pending) {
       pending = xfetch(url)
