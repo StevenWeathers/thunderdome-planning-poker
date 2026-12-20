@@ -268,7 +268,7 @@
             </a>
           {/if}
         {/if}
-        {#if SubscriptionsEnabled && !$user.subscribed}
+        {#if SubscriptionsEnabled && !$user.id}
           <a href={appRoutes.subscriptionPricing} class={currentPage === 'pricing' ? activePageClass : pageClass}>
             Pricing
           </a>
@@ -455,7 +455,7 @@
             </a>
           {/if}
         {/if}
-        {#if SubscriptionsEnabled && !$user.subscribed}
+        {#if SubscriptionsEnabled && !$user.id}
           <a
             href={appRoutes.subscriptionPricing}
             class="{currentPage === 'pricing'
