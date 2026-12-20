@@ -16,6 +16,10 @@ func (d *OrganizationService) OrganizationSetup(ctx context.Context, organizatio
 			EXISTS (SELECT 1 FROM thunderdome.organization_department WHERE organization_id = $1),
 			EXISTS (SELECT 1 FROM thunderdome.team t WHERE `+organizationTeam+`),
 			EXISTS (SELECT 1 FROM thunderdome.organization_user_invite WHERE organization_id = $1)
+				OR EXISTS (SELECT 1 FROM thunderdome.department_user_invite i
+					JOIN thunderdome.organization_department od ON od.id = i.department_id WHERE od.organization_id = $1)
+				OR EXISTS (SELECT 1 FROM thunderdome.team_user_invite i
+					JOIN thunderdome.team t ON t.id = i.team_id WHERE `+organizationTeam+`)
 				OR (SELECT count(*) > 1 FROM thunderdome.active_organization_user WHERE organization_id = $1),
 			EXISTS (SELECT 1 FROM thunderdome.org_sso_config WHERE organization_id = $1 AND enabled),
 			EXISTS (SELECT 1 FROM thunderdome.organization_role r WHERE r.organization_id = $1

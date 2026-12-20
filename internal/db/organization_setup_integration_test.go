@@ -56,6 +56,17 @@ func TestOrganizationSetup(t *testing.T) {
 	exec(`DELETE FROM thunderdome.organization_user_invite WHERE organization_id = $1`, org.ID)
 	want.Invites = false
 	assert.Equal(t, want, setup())
+	for _, invite := range []struct{ table, column, id string }{
+		{"department_user_invite", "department_id", department},
+		{"team_user_invite", "team_id", insertID(t, d, `SELECT id FROM thunderdome.team WHERE department_id = $1`, department)},
+	} {
+		exec(`INSERT INTO thunderdome.`+invite.table+` (`+invite.column+`, email, role) VALUES ($1, 'y@example.com', 'MEMBER')`,
+			invite.id)
+		want.Invites = true
+		assert.Equal(t, want, setup(), invite.table)
+		exec(`DELETE FROM thunderdome.` + invite.table)
+		want.Invites = false
+	}
 	_, err = orgs.OrganizationAddUser(ctx, org.ID, member, "MEMBER")
 	require.NoError(t, err)
 	want.Invites = true
