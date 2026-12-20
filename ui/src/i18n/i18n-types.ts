@@ -19511,6 +19511,19 @@ type RootTranslation = {
 	 */
 	parkingLotParked: string
 	/**
+	 * P​a​r​k​e​d​ ​w​i​t​h​o​u​t​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​,​ ​w​h​i​c​h​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​i​n​k​e​d​.
+	 */
+	parkingLotParkedWithoutItem: string
+	/**
+	 * W​h​i​c​h​ ​w​o​r​k​ ​i​t​e​m​?
+	 */
+	parkingLotWhichWorkItem: string
+	/**
+	 * B​l​o​c​k​e​d​ ​o​n​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	parkingLotBlockedOn: RequiredParams<'key'>
+	/**
 	 * S​a​v​e​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
 	 */
 	parkingLotSaved: string
@@ -45774,6 +45787,18 @@ export type TranslationFunctions = {
 	 * Parked in the parking lot.
 	 */
 	parkingLotParked: () => LocalizedString
+	/**
+	 * Parked without the work item, which couldn't be linked.
+	 */
+	parkingLotParkedWithoutItem: () => LocalizedString
+	/**
+	 * Which work item?
+	 */
+	parkingLotWhichWorkItem: () => LocalizedString
+	/**
+	 * Blocked on {key}
+	 */
+	parkingLotBlockedOn: (arg: { key: string }) => LocalizedString
 	/**
 	 * Saved the parking lot topic.
 	 */

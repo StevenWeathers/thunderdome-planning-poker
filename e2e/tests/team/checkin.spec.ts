@@ -107,6 +107,46 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await expect(history).toContainText("Pinned the runner");
     });
 
+    test("parks a blocker with the work item chosen for it", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E PARKED BLOCKER TEAM");
+      const request = registeredPage.page.request;
+      const post = async (url: string, data: object) => {
+        const res = await request.post(url, { data });
+        expect(res.ok()).toBeTruthy();
+        return (await res.json()).data;
+      };
+      const project = await post(`/api/teams/${team.id}/projects`, {
+        name: "Parked Blockers",
+        projectKey: "PB" + Date.now().toString(36).slice(-6).toUpperCase(),
+      });
+      const lookups = (await (await request.get(`/api/projects/${project.id}/item-lookups`)).json())
+        .data;
+      const createItem = (title: string) =>
+        post(`/api/projects/${project.id}/items`, { title, typeId: lookups.types[0].id });
+      const first = await createItem("First blocker");
+      const second = await createItem("Second blocker");
+      await post(`/api/teams/${team.id}/checkins`, {
+        yesterday: "",
+        today: "",
+        blockers: "",
+        discuss: "",
+        goalsMet: true,
+        workItems: { yesterday: [], today: [], blockers: [first.id, second.id] },
+      });
+
+      await teamPage.goto(team.id);
+      await teamPage.page.locator('[data-testid="checkin-park-blockers"]').click();
+      await teamPage.page
+        .locator('[data-testid="checkin-park-choices"] button', { hasText: "Second blocker" })
+        .click();
+
+      const parked = teamPage.page.locator('[data-testid="parking-lot-item"]');
+      await expect(parked).toHaveCount(1);
+      await expect(parked).toContainText(`Blocked on ${second.itemKey}`);
+      await expect(parked).toContainText("Second blocker");
+    });
+
     test("can checkin once today", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
 
