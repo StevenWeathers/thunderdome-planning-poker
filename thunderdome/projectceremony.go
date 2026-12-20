@@ -247,6 +247,20 @@ func (c *ProjectCeremony) Occurrences(from time.Time, to time.Time) []CeremonyOc
 	return occurrences
 }
 
+const (
+	// CeremonyResponseConfirmed marks an occurrence the person confirmed as time
+	CeremonyResponseConfirmed = "CONFIRMED"
+	// CeremonyResponseSkipped marks an occurrence the person skipped
+	CeremonyResponseSkipped = "SKIPPED"
+	// CeremonyResponseSuggested marks an occurrence a game or retro suggestion stands in for, so it isn't asked twice
+	CeremonyResponseSuggested = "SUGGESTED"
+)
+
+// Overlaps says whether the occurrence runs at any time between start and end. Touching at an edge is not overlap.
+func (o CeremonyOccurrence) Overlaps(start time.Time, end time.Time) bool {
+	return start.Before(o.EndsAt) && end.After(o.StartsAt)
+}
+
 // CeremonyPendingDays is how far back occurrences are still asked about. Older time is logged by hand.
 const CeremonyPendingDays = 14
 

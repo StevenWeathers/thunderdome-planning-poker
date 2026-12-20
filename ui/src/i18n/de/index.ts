@@ -3887,6 +3887,8 @@ const de: Translation = {
   timeSuggestionDismiss: 'Verwerfen',
   timeSuggestionDismissed: 'Verworfen.',
   timeSuggestionGone: 'Dieser Vorschlag wurde bereits beantwortet oder wird nicht mehr gelistet.',
+  timeSuggestionCeremony:
+    'Abgehalten in {title:string}. Mit der Bestätigung ist auch diese geplante Zeremonie beantwortet.',
   timeSourcePoker: 'Planning-Poker-Spiel',
   timeSourceRetro: 'Retrospektive',
   timeSourceStoryboard: 'Story-Mapping-Storyboard',

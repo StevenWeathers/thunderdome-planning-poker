@@ -3813,6 +3813,7 @@ const fa: Translation = {
   timeSuggestionDismiss: 'رد کردن',
   timeSuggestionDismissed: 'رد شد.',
   timeSuggestionGone: 'این پیشنهاد قبلاً پاسخ داده شده یا دیگر فهرست نمی‌شود.',
+  timeSuggestionCeremony: 'در {title:string} برگزار شد. با تأیید، آن مراسم برنامه‌ریزی‌شده هم پاسخ داده می‌شود.',
   timeSourcePoker: 'بازی پلنینگ پوکر',
   timeSourceRetro: 'رتروسپکتیو',
   timeSourceStoryboard: 'استوری‌بورد نقشه داستان',

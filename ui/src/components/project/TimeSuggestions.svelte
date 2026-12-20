@@ -99,6 +99,11 @@
           <div class="min-w-0">
             <span class="font-semibold dark:text-white">{item.name || sourceLabel(item)}</span>
             <p class="text-sm text-gray-600 dark:text-gray-400">{sourceLabel(item)} · {ended(item)}</p>
+            {#if item.ceremonyId}
+              <p class="text-sm text-gray-600 dark:text-gray-400" data-testid="suggestion-ceremony">
+                {$LL.timeSuggestionCeremony({ title: item.ceremonyTitle })}
+              </p>
+            {/if}
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label class="sr-only" for="suggestion-category-{key(item)}">{$LL.projectTimeCategory()}</label>

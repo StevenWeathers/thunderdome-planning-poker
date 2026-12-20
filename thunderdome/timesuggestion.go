@@ -38,6 +38,20 @@ type TimeSuggestion struct {
 	Minutes   *int      `json:"minutes"`
 	StartedAt time.Time `json:"startedAt"`
 	EndedAt   time.Time `json:"endedAt"`
+	// CeremonyID and OccurrenceDate name the scheduled ceremony it was held in, when there is one. Confirming it
+	// answers that occurrence too, so the time is logged once.
+	CeremonyID     string `json:"ceremonyId"`
+	CeremonyTitle  string `json:"ceremonyTitle"`
+	OccurrenceDate string `json:"occurrenceDate"`
+}
+
+// Span is when the time was spent, as far as it is known: the minutes before it ended, or the moment it ended
+func (s *TimeSuggestion) Span() (time.Time, time.Time) {
+	if s.Minutes == nil {
+		return s.EndedAt, s.EndedAt
+	}
+
+	return s.EndedAt.Add(-time.Duration(*s.Minutes) * time.Minute), s.EndedAt
 }
 
 // IsTimeSource says whether the type is one of the sources of suggestions

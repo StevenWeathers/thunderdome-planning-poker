@@ -3830,6 +3830,7 @@ const en: BaseTranslation = {
   timeSuggestionDismiss: 'Dismiss',
   timeSuggestionDismissed: 'Dismissed.',
   timeSuggestionGone: 'This suggestion was already answered or is no longer listed.',
+  timeSuggestionCeremony: 'Held in {title:string}. Confirming also answers that scheduled ceremony.',
   timeSourcePoker: 'Planning Poker game',
   timeSourceRetro: 'Retrospective',
   timeSourceStoryboard: 'Story Mapping storyboard',

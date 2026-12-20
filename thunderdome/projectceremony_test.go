@@ -279,3 +279,41 @@ func TestCeremonyAsksAbout(t *testing.T) {
 	assert.True(t, some.AsksAbout("u1"))
 	assert.False(t, some.AsksAbout("u2"))
 }
+
+func TestCeremonyOccurrenceOverlaps(t *testing.T) {
+	at := func(hour int, minute int) time.Time { return time.Date(2026, 12, 17, hour, minute, 0, 0, time.UTC) }
+	occurrence := CeremonyOccurrence{StartsAt: at(20, 0), EndsAt: at(21, 0)}
+
+	tests := []struct {
+		name       string
+		start, end time.Time
+		want       bool
+	}{
+		{"inside", at(20, 10), at(20, 50), true},
+		{"around", at(19, 0), at(22, 0), true},
+		{"over the start", at(19, 30), at(20, 15), true},
+		{"over the end", at(20, 45), at(21, 30), true},
+		{"a moment inside", at(20, 30), at(20, 30), true},
+		{"ending as it starts", at(19, 0), at(20, 0), false},
+		{"starting as it ends", at(21, 0), at(22, 0), false},
+		{"long before", at(8, 0), at(9, 0), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, occurrence.Overlaps(tt.start, tt.end))
+		})
+	}
+}
+
+func TestTimeSuggestionSpan(t *testing.T) {
+	ended := time.Date(2026, 12, 17, 21, 0, 0, 0, time.UTC)
+	minutes := 45
+
+	start, end := (&TimeSuggestion{Minutes: &minutes, EndedAt: ended}).Span()
+	assert.Equal(t, ended.Add(-45*time.Minute), start)
+	assert.Equal(t, ended, end)
+
+	start, end = (&TimeSuggestion{EndedAt: ended}).Span()
+	assert.Equal(t, ended, start, "without minutes it is the moment it ended")
+	assert.Equal(t, ended, end)
+}
