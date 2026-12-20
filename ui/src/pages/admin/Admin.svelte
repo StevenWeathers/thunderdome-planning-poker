@@ -543,6 +543,7 @@
       stats: [
         {
           name: 'storyboards',
+          label: $LL.storyboardsCount(),
           count: appStats.storyboardCount,
           icon: LayoutDashboard,
           active: FeatureStoryboard,

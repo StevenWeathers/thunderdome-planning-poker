@@ -1008,6 +1008,7 @@ const it: Translation = {
   storyboardRemoveError: 'Errore durante la rimozione dello storyboard.',
   storyboardRemoveSuccess: 'Storyboard rimosso con successo.',
   storyboards: 'Story Mapping',
+  storyboardsCount: 'Storyboards',
   storyboardStories: 'Storie dello storyboard',
   columnPersonasTitle: 'Personaggi della colonna',
   columnPersonasEmpty: 'Nessun personaggio aggiunto a questa colonna',

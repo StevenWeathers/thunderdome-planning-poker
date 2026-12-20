@@ -3930,6 +3930,10 @@ type RootTranslation = {
 	 */
 	storyboards: string
 	/**
+	 * S​t​o​r​y​b​o​a​r​d​s
+	 */
+	storyboardsCount: string
+	/**
 	 * S​t​o​r​y​b​o​a​r​d​ ​S​t​o​r​i​e​s
 	 */
 	storyboardStories: string
@@ -30873,6 +30877,10 @@ export type TranslationFunctions = {
 	 * Story Mapping
 	 */
 	storyboards: () => LocalizedString
+	/**
+	 * Storyboards
+	 */
+	storyboardsCount: () => LocalizedString
 	/**
 	 * Storyboard Stories
 	 */

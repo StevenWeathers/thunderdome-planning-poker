@@ -115,7 +115,7 @@
       },
       {
         key: 'recent_storyboard_count',
-        name: $LL.storyboards(),
+        name: $LL.storyboardsCount(),
         icon: LayoutDashboard,
         shown: visible('storyboard'),
       },

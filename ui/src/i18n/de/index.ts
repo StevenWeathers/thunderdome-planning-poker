@@ -1014,6 +1014,7 @@ const de: Translation = {
   storyboardRemoveError: 'Fehler beim Versuch, ein Storyboard zu entfernen.',
   storyboardRemoveSuccess: 'Storyboard erfolgreich entfernt.',
   storyboards: 'Story Mapping',
+  storyboardsCount: 'Storyboards',
   storyboardStories: 'Storyboard-Stories',
   columnPersonasTitle: 'Column Personas',
   columnPersonasEmpty: 'Keine Personas zur Spalte hinzugefügt',

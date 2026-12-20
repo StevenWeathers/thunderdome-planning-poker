@@ -989,6 +989,7 @@ const fa: Translation = {
   storyboardRemoveError: 'خطا در تلاش برای حذف استوری‌بورد.',
   storyboardRemoveSuccess: 'استوری‌بورد با موفقیت حذف شد.',
   storyboards: 'استوری‌مپینگ',
+  storyboardsCount: 'استوری‌بوردها',
   storyboardStories: 'داستان‌های استوری‌بورد',
   columnPersonasTitle: 'شخصیت‌های ستون',
   columnPersonasEmpty: 'هیچ شخصیتی در این ستون اضافه نشده است',

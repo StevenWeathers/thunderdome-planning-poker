@@ -996,6 +996,7 @@ const ru: Translation = {
   storyboardRemoveError: 'Error attempting to remove storyboard.',
   storyboardRemoveSuccess: 'Storyboard removed successfully.',
   storyboards: 'Story Mapping',
+  storyboardsCount: 'Сториборды',
   storyboardStories: 'Storyboard Stories',
   columnPersonasTitle: 'Column Personas',
   columnPersonasEmpty: 'No personas added to this column',
