@@ -6830,6 +6830,22 @@ const en: BaseTranslation = {
   pricingPlanFreePeople: 'Org chart, skills, reviews and 1:1s',
   pricingPlanTeamReviews: 'Your own review templates',
   pricingPlanOrgWebhooks: 'Webhooks for people and structure changes',
+  adminStatsGroupPeople: 'People',
+  adminStatsGroupReviewsGrowth: 'Reviews and Growth',
+  adminStatAssignedRoles: 'Assigned Roles',
+  adminStatReportingLines: 'Reporting Lines',
+  adminStatSkills: 'Skills',
+  adminStatMemberSkills: 'Skills on Profiles',
+  adminStatCertificationRecords: 'Certification Records',
+  adminStatDisabledMembers: 'Disabled Members',
+  adminStatReviewCycles: 'Review Cycles',
+  adminStatSubmittedReviews: 'Reviews Submitted',
+  adminStatOneOnOneMeetings: '1:1 Meetings Held',
+  adminStatPersonalGoals: 'Personal Goals',
+  adminStatCompetencies: 'Competencies',
+  adminStatShoutouts: 'Shoutouts',
+  adminStatPrivateFeedback: 'Private Feedback',
+  adminStatOrganizationWebhooks: 'Organization Webhooks',
 };
 
 export default en;

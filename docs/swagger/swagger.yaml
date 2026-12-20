@@ -4508,6 +4508,8 @@ definitions:
         type: integer
       apikeyCount:
         type: integer
+      assignedOrganizationRoleCount:
+        type: integer
       attachmentCount:
         type: integer
       attachmentStorageBytes:
@@ -4520,6 +4522,10 @@ definitions:
         type: integer
       colorLegendTemplateCount:
         type: integer
+      competencyCount:
+        type: integer
+      credentialRecordCount:
+        type: integer
       customFieldCount:
         type: integer
       customItemTypeCount:
@@ -4527,6 +4533,8 @@ definitions:
       customTypeWorkItemCount:
         type: integer
       departmentCount:
+        type: integer
+      disabledMemberCount:
         type: integer
       estimationScaleCount:
         type: integer
@@ -4548,7 +4556,11 @@ definitions:
         description: IntegrationConnectionsByProvider is keyed by provider, e.g. "jira_cloud",
           "linear"
         type: object
+      memberSkillCount:
+        type: integer
       objectiveCount:
+        type: integer
+      oneOnOneMeetingCount:
         type: integer
       openSupportTicketCount:
         type: integer
@@ -4572,9 +4584,15 @@ definitions:
         type: integer
       organizationRetroTemplateCount:
         type: integer
+      organizationWebhookCount:
+        type: integer
       personaTemplateCount:
         type: integer
+      personalGoalCount:
+        type: integer
       planCount:
+        type: integer
+      privateFeedbackCount:
         type: integer
       projectCount:
         type: integer
@@ -4602,6 +4620,8 @@ definitions:
         type: integer
       releaseCount:
         type: integer
+      reportingLineCount:
+        type: integer
       retroActionCommentCount:
         type: integer
       retroActionCount:
@@ -4618,11 +4638,17 @@ definitions:
         type: integer
       retroTemplateCount:
         type: integer
+      reviewCycleCount:
+        type: integer
       roadmapCount:
         type: integer
       savedViewCount:
         type: integer
       serviceCount:
+        type: integer
+      shoutoutCount:
+        type: integer
+      skillCount:
         type: integer
       sprintCount:
         type: integer
@@ -4637,6 +4663,8 @@ definitions:
       storyboardStoryCommentCount:
         type: integer
       storyboardStoryCount:
+        type: integer
+      submittedReviewCount:
         type: integer
       teamCheckinsCount:
         type: integer

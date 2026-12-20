@@ -35,11 +35,13 @@ const (
 	movesMembers     = "imports and exports cover every member, disabled ones included"
 	showsHistory     = "a department admin sees what changed about their people, including who was disabled"
 	showsMember      = "the profile being looked at, not who may look"
+	countsDisabled   = "the admin dashboard totals disabled people, naming nobody"
 	keepsRestriction = "a feature turned off where someone is disabled stays off for them"
 )
 
 // keyed by the file, from the root of the repository, and the function or declaration reading the tables
 var allowedDirectReads = map[string]directReads{
+	"internal/db/admin/featurestats.go:addFeatureStats":                      {3, countsDisabled},
 	"internal/db/team/memberdisable.go:organizationMembers":                  {1, managesMember},
 	"internal/db/team/memberdisable.go:departmentMembers":                    {1, managesMember},
 	"internal/db/team/memberdisable.go:teamMembers":                          {1, managesMember},

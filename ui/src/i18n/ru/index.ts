@@ -6867,6 +6867,22 @@ const ru: Translation = {
   pricingPlanFreePeople: 'Оргструктура, навыки, оценки и встречи 1:1',
   pricingPlanTeamReviews: 'Собственные шаблоны оценки',
   pricingPlanOrgWebhooks: 'Вебхуки об изменениях людей и структуры',
+  adminStatsGroupPeople: 'Люди',
+  adminStatsGroupReviewsGrowth: 'Оценка и развитие',
+  adminStatAssignedRoles: 'Назначенные роли',
+  adminStatReportingLines: 'Линии подчинения',
+  adminStatSkills: 'Навыки',
+  adminStatMemberSkills: 'Навыки в профилях',
+  adminStatCertificationRecords: 'Записи о сертификатах',
+  adminStatDisabledMembers: 'Отключённые участники',
+  adminStatReviewCycles: 'Циклы оценки',
+  adminStatSubmittedReviews: 'Отправленные оценки',
+  adminStatOneOnOneMeetings: 'Проведённые встречи 1:1',
+  adminStatPersonalGoals: 'Личные цели',
+  adminStatCompetencies: 'Компетенции',
+  adminStatShoutouts: 'Благодарности',
+  adminStatPrivateFeedback: 'Личные отзывы',
+  adminStatOrganizationWebhooks: 'Вебхуки организаций',
 };
 
 export default ru;

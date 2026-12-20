@@ -6964,6 +6964,22 @@ const de: Translation = {
   pricingPlanFreePeople: 'Organigramm, Fähigkeiten, Beurteilungen und 1:1-Gespräche',
   pricingPlanTeamReviews: 'Eigene Beurteilungsvorlagen',
   pricingPlanOrgWebhooks: 'Webhooks für Änderungen an Personen und Struktur',
+  adminStatsGroupPeople: 'Personen',
+  adminStatsGroupReviewsGrowth: 'Beurteilungen und Entwicklung',
+  adminStatAssignedRoles: 'Zugewiesene Rollen',
+  adminStatReportingLines: 'Berichtslinien',
+  adminStatSkills: 'Fähigkeiten',
+  adminStatMemberSkills: 'Fähigkeiten in Profilen',
+  adminStatCertificationRecords: 'Zertifikatsnachweise',
+  adminStatDisabledMembers: 'Deaktivierte Mitglieder',
+  adminStatReviewCycles: 'Beurteilungszyklen',
+  adminStatSubmittedReviews: 'Eingereichte Beurteilungen',
+  adminStatOneOnOneMeetings: 'Abgehaltene 1:1-Gespräche',
+  adminStatPersonalGoals: 'Persönliche Ziele',
+  adminStatCompetencies: 'Kompetenzen',
+  adminStatShoutouts: 'Shoutouts',
+  adminStatPrivateFeedback: 'Privates Feedback',
+  adminStatOrganizationWebhooks: 'Organisations-Webhooks',
 };
 
 export default de;
