@@ -1,6 +1,7 @@
 <script lang="ts">
   import LL, { locale } from '../../../i18n/i18n-svelte';
   import { formatDay } from '../../reviewCycle/reviewCycles';
+  import { localDay } from '../../report/reportCsv';
   import Overview from './Overview.svelte';
   import { fetchData } from './fetchData';
 
@@ -16,7 +17,10 @@
   function summarize(all: OneOnOne[]) {
     // one that has ended has nothing left to do, and a request is not yet a meeting
     const running = all.filter(one => one.canWrite && !one.requested);
-    const next = running.filter(one => one.nextDate).sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0];
+    const planned = running.filter(one => one.nextDate).sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+    // a meeting stays open until closed, so an old one only shows where none is to come
+    const today = localDay(new Date());
+    const next = planned.find(one => one.nextDate >= today) ?? planned.at(-1);
     const last = all.filter(one => one.lastDate).sort((a, b) => b.lastDate.localeCompare(a.lastDate))[0];
 
     return {
