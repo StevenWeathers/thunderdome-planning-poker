@@ -83,44 +83,6 @@ func (s *Service) pathIDs(w http.ResponseWriter, r *http.Request, names ...strin
 	return web.PathIDs(w, r, names...)
 }
 
-// projectFailure writes the response matching a project data service error, logging unexpected ones
-func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action string, err error, fields ...zap.Field) {
-	switch {
-	case errors.Is(err, thunderdome.ErrMemberDisabled):
-		s.memberFailure(w, r, err)
-	case errors.Is(err, thunderdome.ErrProjectNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectNotFound.Error()))
-	case errors.Is(err, thunderdome.ErrProjectUserNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectUserNotFound.Error()))
-	case errors.Is(err, thunderdome.ErrProjectTeamNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectTeamNotFound.Error()))
-	case errors.Is(err, thunderdome.ErrProjectTeamNotEligible):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectTeamNotEligible.Error()))
-	case errors.Is(err, thunderdome.ErrProjectInviteNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectInviteNotFound.Error()))
-	case errors.Is(err, thunderdome.ErrProjectKeyImmutable):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectKeyImmutable.Error()))
-	case errors.Is(err, thunderdome.ErrProjectUpdateInvalid):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectUpdateInvalid.Error()))
-	case errors.Is(err, thunderdome.ErrProjectUpdateNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectUpdateNotFound.Error()))
-	case errors.Is(err, thunderdome.ErrProjectExportBusy):
-		s.Failure(w, r, http.StatusTooManyRequests, Errorf(ECONFLICT, thunderdome.ErrProjectExportBusy.Error()))
-	case errors.Is(err, thunderdome.ErrProjectArchived):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectArchived.Error()))
-	case errors.Is(err, thunderdome.ErrProjectKeyExists):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectKeyExists.Error()))
-	case errors.Is(err, thunderdome.ErrProjectItemLookupsUnavailable):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectItemLookupsUnavailable.Error()))
-	default:
-		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
-		fields = append(fields, zap.Error(err), zap.String("session_user_id", sessionUserID))
-		s.Logger.Ctx(ctx).Error(action+" error", fields...)
-		s.Failure(w, r, http.StatusInternalServerError, err)
-	}
-}
-
 // listProjectsFor responds with a page of the projects of the entity named in the path. The viewer ID limits them to
 // what the session user can open, it is empty for global admins.
 func (s *Service) listProjectsFor(w http.ResponseWriter, r *http.Request, pathName string,

@@ -8,18 +8,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// userViewer is the user of the path as the one looking across projects. A global admin looking at their own work or
-// search sees every project, and needs no subscription.
-func (s *Service) userViewer(r *http.Request, userID string) thunderdome.ItemViewer {
-	sessionID, _ := r.Context().Value(contextKeyUserID).(string)
-	userType, _ := r.Context().Value(contextKeyUserType).(string)
-	isAdmin := userType == thunderdome.AdminUserType && strings.EqualFold(sessionID, userID)
-
-	return thunderdome.ItemViewer{
-		UserID: userID, IsAdmin: isAdmin,
-	}
-}
-
 // handleGetUserWorkItems gets the work items that are a user's work
 //
 //	@Summary		Get User Work Items

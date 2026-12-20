@@ -6,6 +6,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -66,7 +67,7 @@ func (g *Guard) ConfirmProjectSubscribed(w http.ResponseWriter, r *http.Request,
 
 	paid, err := g.ProjectIsPaid(ctx, projectID)
 	if err != nil {
-		g.ProjectFailure(w, r, "check project subscription", err, zap.String("project_id", projectID))
+		failure.Reporter{Logger: g.Logger}.Project(w, r, "check project subscription", err, zap.String("project_id", projectID))
 		return false
 	}
 	if !paid {
@@ -104,7 +105,7 @@ func (g *Guard) ConfirmProjectEditable(w http.ResponseWriter, r *http.Request) b
 
 	archived, err := g.Projects.IsProjectArchived(r.Context(), r.PathValue("projectId"))
 	if err != nil {
-		g.ProjectFailure(w, r, "check project archived", err, zap.String("project_id", r.PathValue("projectId")))
+		failure.Reporter{Logger: g.Logger}.Project(w, r, "check project archived", err, zap.String("project_id", r.PathValue("projectId")))
 		return false
 	}
 	if archived {

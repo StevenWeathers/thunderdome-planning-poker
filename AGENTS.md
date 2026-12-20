@@ -22,7 +22,8 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 - `internal/db/<domain>/`: data services (SQL). `internal/db/migrations/`: Goose migrations.
 - `internal/http/`: REST handlers, routes (`http.go`), middleware, service interfaces (`types.go`).
 - `internal/http/{poker,retro,storyboard,checkin}/`: websocket services, built on `internal/wshub/`.
-- `internal/http/web/`: request decoding, responses, error codes and context keys shared by REST handlers.
+- `internal/http/web/`: request decoding, responses, file transfers, error codes and context keys shared by REST handlers.
+- `internal/http/{failure,connection}/`: responses to domain errors, and helpers for calling other tools.
 - `internal/http/access/`: the checks of who may make a request. Keep handler-wrapping checks `//go:noinline`; copied
   into every route they take gigabytes to compile.
 - `internal/config/`: Viper configuration. Other `internal/` packages: email, auth helpers, sanitizing, webhooks.
