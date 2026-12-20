@@ -308,7 +308,7 @@
 </script>
 
 <section class="mb-8" data-testid="query-views">
-  <h1 class="mb-1 text-3xl font-bold text-slate-900 dark:text-white">{$LL.myWork()}</h1>
+  <h2 class="mb-1 text-2xl font-bold text-slate-900 dark:text-white">{$LL.workItems()}</h2>
   <p class="mb-4 text-slate-600 dark:text-slate-400">{$LL.queryViewsIntro()}</p>
 
   <div class="mb-3 flex flex-wrap items-center gap-3">

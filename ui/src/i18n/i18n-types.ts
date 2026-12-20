@@ -14796,6 +14796,36 @@ type RootTranslation = {
 	 */
 	myWorkError: string
 	/**
+	 * E​v​e​r​y​t​h​i​n​g​ ​w​a​i​t​i​n​g​ ​o​n​ ​y​o​u
+	 */
+	myWorkIntro: string
+	/**
+	 * O​p​e​n​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​y​o​u​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	retroActionsMine: RequiredParams<'count'>
+	/**
+	 * O​u​t​s​t​a​n​d​i​n​g​ ​c​o​m​m​i​t​m​e​n​t​s​ ​f​r​o​m​ ​y​o​u​r​ ​t​e​a​m​ ​r​e​t​r​o​s
+	 */
+	retroActionsMineIntro: string
+	/**
+	 * N​o​ ​o​p​e​n​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​r​e​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​y​o​u​ ​r​i​g​h​t​ ​n​o​w​.
+	 */
+	retroActionsMineEmpty: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​y​o​u​r​ ​a​c​t​i​o​n​ ​i​t​e​m​s​.
+	 */
+	retroActionsMineError: string
+	/**
+	 * O​p​e​n​ ​c​o​m​m​e​n​t​s​ ​f​o​r​ ​a​c​t​i​o​n​ ​i​t​e​m​:​ ​{​c​o​n​t​e​n​t​}
+	 * @param {string} content
+	 */
+	retroActionsMineComments: RequiredParams<'content'>
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​ ​a​c​t​i​o​n​s
+	 */
+	retroActionsMineMenu: string
+	/**
 	 * S​e​a​r​c​h​ ​w​o​r​k​ ​i​t​e​m​s
 	 */
 	itemSearchOpen: string
@@ -41677,6 +41707,34 @@ export type TranslationFunctions = {
 	 * Failed to load your work.
 	 */
 	myWorkError: () => LocalizedString
+	/**
+	 * Everything waiting on you
+	 */
+	myWorkIntro: () => LocalizedString
+	/**
+	 * Open action items assigned to you ({count})
+	 */
+	retroActionsMine: (arg: { count: number }) => LocalizedString
+	/**
+	 * Outstanding commitments from your team retros
+	 */
+	retroActionsMineIntro: () => LocalizedString
+	/**
+	 * No open action items are assigned to you right now.
+	 */
+	retroActionsMineEmpty: () => LocalizedString
+	/**
+	 * Failed to load your action items.
+	 */
+	retroActionsMineError: () => LocalizedString
+	/**
+	 * Open comments for action item: {content}
+	 */
+	retroActionsMineComments: (arg: { content: string }) => LocalizedString
+	/**
+	 * Action item actions
+	 */
+	retroActionsMineMenu: () => LocalizedString
 	/**
 	 * Search work items
 	 */
