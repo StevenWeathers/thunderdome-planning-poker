@@ -10,6 +10,7 @@
   import { titleFromText } from '../../components/checkin/parkingLotView';
   import TeamCheckinCard from '../../components/checkin/TeamCheckinCard.svelte';
   import TeamCheckinTable from '../../components/checkin/TeamCheckinTable.svelte';
+  import CheckinReminderSetting from '../../components/checkin/CheckinReminderSetting.svelte';
   import CheckinShortcuts from '../../components/checkin/CheckinShortcuts.svelte';
   import { isBlocked, needsDiscussion } from '../../components/checkin/checkinStatus';
   import { whoIsOut } from '../../components/checkin/whoIsOut';
@@ -1115,6 +1116,10 @@
         {kudosCount}
       </span>
     </button>
+
+    {#if isAdmin}
+      <CheckinReminderSetting {xfetch} {notifications} {teamPrefix} />
+    {/if}
 
     <button
       type="button"

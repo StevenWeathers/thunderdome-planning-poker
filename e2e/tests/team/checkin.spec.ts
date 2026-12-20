@@ -301,6 +301,25 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await expect(teamPage.page.locator('[data-testid="checkin-blockers"]')).toBeVisible();
     });
 
+    test("keeps the reminder an admin turns on", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E REMINDER TEAM");
+      await teamPage.goto(team.id);
+
+      const open = () => teamPage.page.locator('[data-testid="checkin-reminder"]').click();
+      const enabled = teamPage.page.getByRole("checkbox", { name: "Remind the team to check in" });
+      await open();
+      await enabled.check();
+      await teamPage.page.locator("#checkin-reminder-time").fill("16:30");
+      await teamPage.page.locator('[data-testid="checkin-reminder-save"]').click();
+      await expect(enabled).toBeHidden();
+
+      await teamPage.page.reload();
+      await open();
+      await expect(enabled).toBeChecked();
+      await expect(teamPage.page.locator("#checkin-reminder-time")).toHaveValue("16:30");
+    });
+
     test("can checkin once today", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
 

@@ -238,6 +238,8 @@ export const notificationTypes: Record<string, NotificationType> = {
   CHECKIN_REPLY: checkinComment((LL, actor) => LL.notificationItemReply({ actor })),
   // a parking lot topic of a team's check-ins assigned to the person, which the team's check-in page shows
   CHECKIN_PARKING_ASSIGNED: checkinComment((LL, actor) => LL.notificationParkingLotAssigned({ actor })),
+  // the team waits on the person's check-in, whose name is shown below the message
+  CHECKIN_REMINDER: checkinComment(LL => LL.notificationCheckinReminder()),
   TEAM_AGREEMENT_ACKNOWLEDGE: teamAgreement(LL => LL.notificationAgreementAcknowledge()),
   TEAM_AGREEMENT_REVIEW_DUE: teamAgreement(LL => LL.notificationAgreementReviewDue()),
   // about a comment in a retro, whose name is shown below the message

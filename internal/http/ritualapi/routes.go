@@ -74,6 +74,16 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, sb *check
 	router.Handle("PUT "+prefix+"/api/teams/{teamId}/parking-lot/{itemId}/status", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleParkingLotStatus(sb))))
 	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/parking-lot/{itemId}", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.Guard.TeamAdminOnly(s.handleParkingLotDelete(sb)))))
 
+	// when a team is reminded to check in, which its admins choose
+	for _, teamPath := range []string{
+		"/api/teams/{teamId}",
+		"/api/organizations/{orgId}/teams/{teamId}",
+		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+	} {
+		router.Handle("GET "+prefix+teamPath+"/checkin-reminder", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.Guard.TeamAdminOnly(s.handleCheckinReminderGet()))))
+		router.Handle("PUT "+prefix+teamPath+"/checkin-reminder", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.Guard.TeamAdminOnly(s.handleCheckinReminderSave()))))
+	}
+
 	// working agreements, which members write together and admins choose the review settings of
 	for _, teamPath := range []string{
 		"/api/teams/{teamId}",

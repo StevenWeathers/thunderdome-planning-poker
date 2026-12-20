@@ -35,6 +35,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/dismiss", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.Guard.RegisteredUserOnly(s.handleDismissUserNotifications()))))
 	router.Handle("GET "+prefix+"/api/users/{userId}/notifications/email-preferences", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.Guard.RegisteredUserOnly(s.handleGetItemEmailPreferences()))))
 	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/email-preferences", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.Guard.RegisteredUserOnly(s.handleSetItemEmailPreferences()))))
+	router.Handle("GET "+prefix+"/api/users/{userId}/notifications/checkin-reminders", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.Guard.RegisteredUserOnly(s.handleGetCheckinReminderPreference()))))
+	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/checkin-reminders", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.Guard.RegisteredUserOnly(s.handleSetCheckinReminderPreference()))))
 }
 
 // RegisterAvatarUploadRoute adds the route of uploading one's own picture

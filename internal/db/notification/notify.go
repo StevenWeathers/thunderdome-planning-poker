@@ -158,7 +158,7 @@ func Notify(ctx context.Context, db Execer, notice Notice, userIDs []string) err
 		// what is emailed is decided here, by who verified an email and what they chose, and sent by the email sender
 		`INSERT INTO thunderdome.notification (user_id, type, reference_id, target_id, data, email_pending)
 		SELECT u.id, $3::text, $1::uuid, COALESCE(NULLIF($7, '')::uuid, '00000000-0000-0000-0000-000000000000'), $4::jsonb,
-			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
+			$6::text <> '' AND COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
 				SELECT CASE $6::text WHEN 'assigned' THEN p.assigned WHEN 'mentioned' THEN p.mentioned
 					WHEN 'replies' THEN p.replies WHEN 'wiki' THEN p.wiki ELSE p.watched END
 				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)

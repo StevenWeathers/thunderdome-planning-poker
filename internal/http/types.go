@@ -289,6 +289,7 @@ type OrgSSODataSvc interface {
 
 type CheckinDataSvc interface {
 	ritualapi.CheckinDataSvc
+	userapi.CheckinReminderDataSvc
 	CheckinCreate(ctx context.Context, teamID string, userId string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinUpdate(ctx context.Context, teamID string, userId string, checkinId string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinDelete(ctx context.Context, teamID string, userId string, checkinId string) error

@@ -211,28 +211,27 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
   );
 
   test(
-    "Email notification choices are on their own tab when work item emails are on",
+    "Notification choices are on their own tab, with the email ones when emails are on",
     { tag: "@registered" },
     async ({ registeredPage }) => {
       const profilePage = new ProfilePage(registeredPage.page);
       await profilePage.goto();
       await expect(profilePage.details).toBeVisible();
 
-      // the tab follows config.item_email_notifications and, for team digests, smtp.enabled
+      // the email choices follow config.item_email_notifications and, for team digests, smtp.enabled
       const emailsOn = await profilePage.page.evaluate(
         () =>
           (window as any).appConfig?.ItemEmailNotifications === true ||
           (window as any).appConfig?.TeamDigests === true,
       );
-      await expect(profilePage.page.getByTestId("item-email-preferences")).toHaveCount(0);
-      if (!emailsOn) {
-        await expect(profilePage.tab("notifications")).toHaveCount(0);
-        return;
-      }
+      const emailChoices = profilePage.page.getByTestId("item-email-preferences");
+      await expect(emailChoices).toHaveCount(0);
 
       await profilePage.tab("notifications").click();
       await expect(profilePage.page).toHaveURL(/\/profile\?tab=notifications$/);
-      await expect(profilePage.page.getByTestId("item-email-preferences")).toBeVisible();
+      // check-in reminders show in the app too, so their choice is there without email
+      await expect(profilePage.page.getByTestId("checkin-reminder-preference")).toBeVisible();
+      await expect(emailChoices).toHaveCount(emailsOn ? 1 : 0);
     },
   );
 
