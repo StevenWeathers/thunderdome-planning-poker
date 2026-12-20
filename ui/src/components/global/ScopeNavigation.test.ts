@@ -4,14 +4,26 @@ import { render } from 'vitest-browser-svelte';
 
 import AdminPageLayout from '../admin/AdminPageLayout.svelte';
 import OrgPageLayout from '../organization/OrgPageLayout.svelte';
+import DepartmentPageLayout from '../organization/DepartmentPageLayout.svelte';
 import TeamPageLayout from '../team/TeamPageLayout.svelte';
 import ProjectPageLayout from '../project/ProjectPageLayout.svelte';
 import { resetScopeNames } from './ScopeHeader.svelte';
+import { AppConfig } from '../../config';
 
 vi.mock('../project/projectLive', () => ({ watchProject: () => () => {} }));
 
 const sections = (labels: string[]) =>
   labels.forEach(label => expect(page.getByRole('button', { name: label }).query()).not.toBeNull());
+
+function departmentFetch(organizationRole: string, departmentRole: string) {
+  return vi.fn((url: string | URL | Request) => {
+    const data = /\/departments\/d\d$/.test(String(url))
+      ? { organization: { name: 'Acme' }, department: { name: 'Engineering' }, organizationRole, departmentRole }
+      : {};
+
+    return Promise.resolve(new Response(JSON.stringify({ data }), { status: 200 }));
+  }) as typeof fetch;
+}
 
 describe('the navigation of each scope', () => {
   beforeEach(async () => {
@@ -40,6 +52,31 @@ describe('the navigation of each scope', () => {
     expect(page.getByRole('link', { name: 'Departments' }).element().getAttribute('href')).toBe(
       '/organization/o1/departments',
     );
+  });
+
+  it('groups the department pages', async () => {
+    AppConfig.FeatureProject = true;
+    globalThis.fetch = departmentFetch('MEMBER', 'ADMIN');
+    render(DepartmentPageLayout, { organizationId: 'o2', departmentId: 'd2', activePage: 'projects' } as any);
+
+    await expect.element(page.getByTestId('department-nav')).toBeVisible();
+    sections(['Overview', 'People', 'Delivery', 'Settings']);
+    await expect.element(page.getByTestId('nav-scope-name')).toHaveTextContent('Engineering');
+    await expect.element(page.getByRole('link', { name: 'Acme' })).toHaveAttribute('href', '/organization/o2');
+    await expect.element(page.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+    expect(page.getByRole('link', { name: 'Settings' }).element().getAttribute('href')).toBe(
+      '/organization/o2/department/d2/settings',
+    );
+    await expect.element(page.getByRole('link', { name: 'Review templates' })).toBeVisible();
+  });
+
+  it('keeps reviews from the menu of a department member', async () => {
+    globalThis.fetch = departmentFetch('MEMBER', 'MEMBER');
+    render(DepartmentPageLayout, { organizationId: 'o3', departmentId: 'd3', activePage: 'department' } as any);
+
+    await expect.element(page.getByTestId('nav-scope-name')).toHaveTextContent('Engineering');
+    expect(page.getByRole('link', { name: 'Review templates' }).query()).toBeNull();
+    expect(page.getByRole('link', { name: 'Review cycles' }).query()).toBeNull();
   });
 
   it('groups the team pages and keeps their routes', async () => {

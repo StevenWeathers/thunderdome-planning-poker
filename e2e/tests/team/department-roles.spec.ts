@@ -14,7 +14,7 @@ test.describe("Department roles", { tag: "@organization" }, () => {
       const department = (await created.json()).data.id;
 
       await page.goto(`/organization/${org.id}/department/${department}`);
-      await page.getByTestId("department-roles-link").click();
+      await page.getByTestId("department-nav-item").filter({ hasText: "Roles" }).click();
       await page.getByTestId("org-role-add").click();
       await page.locator("#orgRoleName").fill("Chapter Lead");
       await page.getByTestId("org-role-save").click();

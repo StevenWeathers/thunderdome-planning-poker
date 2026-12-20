@@ -109,7 +109,7 @@ test.describe("Settings pages", { tag: ["@team", "@settings"] }, () => {
       const dept = await registeredPage.createOrgDepartment(org.id, "E2E SETTINGS DEPT");
 
       await page.goto(`/organization/${org.id}/department/${dept.id}`);
-      await page.getByTestId("department-settings-link").click();
+      await page.getByTestId("department-nav-item").filter({ hasText: "Settings" }).click();
       await expect(page).toHaveURL(`/organization/${org.id}/department/${dept.id}/settings`);
       // a department only has settings for work items
       await expect(page.getByTestId("item-settings")).toBeVisible();

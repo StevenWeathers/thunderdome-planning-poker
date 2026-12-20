@@ -6,9 +6,8 @@
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import PageLayout from '../../components/PageLayout.svelte';
-  import FeatureHiddenNotice from '../../components/settings/FeatureHiddenNotice.svelte';
-  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
+  import { scopeApiPrefix } from '../../components/settings/featureVisibility.svelte';
   import ShoutoutBoard from '../../components/shoutout/ShoutoutBoard.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -24,7 +23,6 @@
 
   let { xfetch, router, notifications, organizationId, departmentId }: Props = $props();
 
-  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId }));
 
   let name = $state('');
 
@@ -49,10 +47,7 @@
   <title>{$LL.shoutouts()} {name} | {$LL.appName()}</title>
 </svelte:head>
 
-<PageLayout>
-  {#if visible.hidden('shoutouts')}
-    <FeatureHiddenNotice />
-  {:else}
+<DepartmentPageLayout activePage="shoutouts" {organizationId} {departmentId}>
   <h1 class="mb-2 text-3xl font-semibold font-rajdhani dark:text-white">
     <span class="uppercase">{$LL.department()}</span>
     <ChevronRight class="w-8 h-8 inline-block rtl:rotate-180" />
@@ -64,5 +59,4 @@
   {#key departmentId}
     <ShoutoutBoard {xfetch} {notifications} audience={{ type: 'department', id: departmentId }} />
   {/key}
-  {/if}
-</PageLayout>
+</DepartmentPageLayout>

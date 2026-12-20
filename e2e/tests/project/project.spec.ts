@@ -50,7 +50,7 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await signIn(page, admin.email);
 
     await page.goto(departmentPath);
-    await page.getByTestId("department-projects-link").click();
+    await page.getByTestId("department-nav-item").filter({ hasText: "Projects" }).click();
     await expect(page.locator("h1")).toContainText(department.name);
     await projectPage.createFromOwnerList("HIDDEN", "Hidden work");
     await expect(projectPage.row("Hidden work")).toContainText("HIDDEN");

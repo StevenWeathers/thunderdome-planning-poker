@@ -3,12 +3,10 @@
   import { ChevronRight } from '@lucide/svelte';
 
   import { user } from '../../stores';
-  import FeatureHiddenNotice from '../../components/settings/FeatureHiddenNotice.svelte';
-  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import Directory from '../../components/team/Directory.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -23,7 +21,6 @@
   }
 
   let { xfetch, router, notifications, organizationId, departmentId }: Props = $props();
-  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId }));
 
   const deptPrefix = $derived(`/api/organizations/${organizationId}/departments/${departmentId}`);
 
@@ -52,10 +49,7 @@
   <title>{$LL.directory()} {department.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<PageLayout>
-  {#if visible.hidden('directory')}
-    <FeatureHiddenNotice />
-  {:else}
+<DepartmentPageLayout activePage="directory" {organizationId} {departmentId}>
   <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white">
     <span class="uppercase">{$LL.department()}</span>
     <ChevronRight class="w-8 h-8 inline-block" />
@@ -78,5 +72,4 @@
       showTeamFilter
     />
   {/if}
-  {/if}
-</PageLayout>
+</DepartmentPageLayout>

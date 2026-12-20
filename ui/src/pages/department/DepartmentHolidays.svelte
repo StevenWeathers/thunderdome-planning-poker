@@ -3,12 +3,10 @@
   import { ChevronRight } from '@lucide/svelte';
 
   import { user } from '../../stores';
-  import FeatureHiddenNotice from '../../components/settings/FeatureHiddenNotice.svelte';
-  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes, AppConfig } from '../../config';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import HolidaysList from '../../components/team/HolidaysList.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
 
@@ -24,7 +22,6 @@
   }
 
   let { xfetch, router, notifications, organizationId, departmentId }: Props = $props();
-  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId }));
 
   const deptPrefix = $derived(`/api/organizations/${organizationId}/departments/${departmentId}`);
 
@@ -59,10 +56,7 @@
   <title>{$LL.holidays()} {department.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<PageLayout>
-  {#if visible.hidden('availability')}
-    <FeatureHiddenNotice />
-  {:else}
+<DepartmentPageLayout activePage="holidays" {organizationId} {departmentId}>
   <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white">
     <span class="uppercase">{$LL.department()}</span>
     <ChevronRight class="w-8 h-8 inline-block" />
@@ -88,5 +82,4 @@
       canManage={isAdmin && !locked}
     />
   {/if}
-  {/if}
-</PageLayout>
+</DepartmentPageLayout>

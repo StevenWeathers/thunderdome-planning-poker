@@ -6,7 +6,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import OrgRolesList from '../../components/organization/OrgRolesList.svelte';
   import OrgReportingList from '../../components/organization/OrgReportingList.svelte';
   import DepartmentMemberRoles from '../../components/organization/DepartmentMemberRoles.svelte';
@@ -58,7 +58,7 @@
   <title>{$LL.orgRoles()} {department.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<PageLayout>
+<DepartmentPageLayout activePage="roles" {organizationId} {departmentId}>
   <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white">
     <span class="uppercase">{$LL.department()}</span>
     <ChevronRight class="w-8 h-8 inline-block" />
@@ -100,4 +100,4 @@
       {/key}
     </div>
   {/if}
-</PageLayout>
+</DepartmentPageLayout>

@@ -3,11 +3,9 @@
   import { ChevronRight } from '@lucide/svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
-  import FeatureHiddenNotice from '../../components/settings/FeatureHiddenNotice.svelte';
-  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import ProjectsList from '../../components/project/ProjectsList.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -22,7 +20,6 @@
   }
 
   let { xfetch, router, notifications, organizationId, departmentId }: Props = $props();
-  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId }));
 
   const projectsPageLimit = 10;
   const deptPrefix = $derived(`/api/organizations/${organizationId}/departments/${departmentId}`);
@@ -78,10 +75,7 @@
   <title>{$LL.projects()} {department.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<PageLayout>
-  {#if visible.hidden('projects')}
-    <FeatureHiddenNotice />
-  {:else}
+<DepartmentPageLayout activePage="projects" {organizationId} {departmentId}>
   <div class="mb-6 lg:mb-8 dark:text-white">
     <h1 class="text-3xl font-semibold font-rajdhani">
       <span class="uppercase">{$LL.department()}</span>
@@ -126,5 +120,4 @@
     {departmentId}
     {isEntityAdmin}
   />
-  {/if}
-</PageLayout>
+</DepartmentPageLayout>
