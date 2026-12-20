@@ -143,6 +143,15 @@ type WorkItemDataSvc interface {
 	CreateItemWorklog(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWorklogInput) (*thunderdome.ItemWorklogEntry, error)
 	UpdateItemWorklog(ctx context.Context, projectID string, itemID string, entryID string, userID string, input thunderdome.ItemWorklogInput) (*thunderdome.ItemWorklogEntry, error)
 	DeleteItemWorklog(ctx context.Context, projectID string, itemID string, entryID string, userID string, isAdmin bool) error
+
+	ListTimeCategories(ctx context.Context, projectID string, includeArchived bool) ([]*thunderdome.TimeCategory, error)
+	CreateTimeCategory(ctx context.Context, projectID string, input thunderdome.TimeCategoryInput) (*thunderdome.TimeCategory, error)
+	UpdateTimeCategory(ctx context.Context, projectID string, categoryID string, input thunderdome.TimeCategoryInput) (*thunderdome.TimeCategory, error)
+	DeleteTimeCategory(ctx context.Context, projectID string, categoryID string) error
+	ListTimeEntries(ctx context.Context, projectID string, filter thunderdome.TimeEntryFilter) ([]*thunderdome.TimeEntry, error)
+	CreateTimeEntry(ctx context.Context, projectID string, userID string, input thunderdome.TimeEntryInput) (*thunderdome.TimeEntry, error)
+	UpdateTimeEntry(ctx context.Context, projectID string, entryID string, userID string, input thunderdome.TimeEntryInput) (*thunderdome.TimeEntry, error)
+	DeleteTimeEntry(ctx context.Context, projectID string, entryID string, userID string, isAdmin bool) error
 }
 
 // IntegrationSvc is what the work item handlers need of it

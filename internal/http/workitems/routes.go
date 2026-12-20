@@ -214,4 +214,12 @@ func (s *Service) RegisterProjectRoutes(router *http.ServeMux, prefix string, wr
 	router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog", wrap.User(s.handleItemWorklogCreate()))
 	router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog/{worklogId}", wrap.User(s.handleItemWorklogUpdate()))
 	router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog/{worklogId}", wrap.User(s.handleItemWorklogDelete()))
+	router.Handle("GET "+prefix+"/api/projects/{projectId}/time-categories", wrap.User(s.handleGetTimeCategories()))
+	router.Handle("POST "+prefix+"/api/projects/{projectId}/time-categories", wrap.Admin(s.handleTimeCategoryCreate()))
+	router.Handle("PUT "+prefix+"/api/projects/{projectId}/time-categories/{categoryId}", wrap.Admin(s.handleTimeCategoryUpdate()))
+	router.Handle("DELETE "+prefix+"/api/projects/{projectId}/time-categories/{categoryId}", wrap.Admin(s.handleTimeCategoryDelete()))
+	router.Handle("GET "+prefix+"/api/projects/{projectId}/time-entries", wrap.User(s.handleGetTimeEntries()))
+	router.Handle("POST "+prefix+"/api/projects/{projectId}/time-entries", wrap.User(s.handleTimeEntryCreate()))
+	router.Handle("PUT "+prefix+"/api/projects/{projectId}/time-entries/{entryId}", wrap.User(s.handleTimeEntryUpdate()))
+	router.Handle("DELETE "+prefix+"/api/projects/{projectId}/time-entries/{entryId}", wrap.User(s.handleTimeEntryDelete()))
 }
