@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/userapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
@@ -37,8 +38,8 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 			(isAttachmentUpload(r, prefix) && s.Config.FeatureProjectAttachments) ||
 			(storyboardapi.IsStoryboardAttachmentUpload(r, prefix) && s.Config.FeatureStoryboardAttachments) ||
 			(userapi.IsUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
-			(isEntityLogoUpload(r, prefix) && s.Config.FeatureLogoUploads) ||
-			isProjectImportFileUpload(r, prefix) || isReportingImport(r, prefix) || isProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
+			(orgapi.IsEntityLogoUpload(r, prefix) && s.Config.FeatureLogoUploads) ||
+			isProjectImportFileUpload(r, prefix) || orgapi.IsReportingImport(r, prefix) || orgapi.IsProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
 			wikiapi.IsWikiBody(r, prefix, s.wikiConfig) || (isMCPRequest(r, prefix) && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled) {
 			h.ServeHTTP(w, r)
 			return

@@ -10,7 +10,6 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/registration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
-	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // Success returns the successful response including any data and meta
@@ -76,29 +75,6 @@ func getWebsocketConnectSrc(secureProtocol bool, websocketSubdomain string, appD
 	}
 
 	return fmt.Sprintf("%s%s%s", wcs, sub, appDomain)
-}
-
-// inviteEmail returns the address to store and send an invite to, matching how the invitee's account
-// stores it so that they can accept. OIDC and Google accounts keep the provider's address as is.
-func (s *Service) inviteEmail(ctx context.Context, email string) (string, error) {
-	typed := strings.ToLower(email)
-	sanitized := thunderdome.SanitizeEmail(email)
-	if s.Config.OIDCAuth.Enabled {
-		return typed, nil
-	}
-	if typed == sanitized {
-		return sanitized, nil
-	}
-
-	google, err := s.AuthDataSvc.HasGoogleAccount(ctx, typed)
-	if err != nil {
-		return "", err
-	}
-	if google {
-		return typed, nil
-	}
-
-	return sanitized, nil
 }
 
 // immutableCache lets clients cache files forever, only use it for files with a content hash in their name

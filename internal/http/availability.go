@@ -7,6 +7,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -42,7 +43,7 @@ func canChangeAvailability(r *http.Request, memberID string) bool {
 		isAdminRole(roles.OrganizationRole))
 }
 
-func isAdminRole(role *string) bool { return role != nil && *role == thunderdome.AdminUserType }
+func isAdminRole(role *string) bool { return web.IsAdminRole(role) }
 
 // forbidAvailability answers a request to change somebody else's availability by someone who isn't a team admin
 func (s *Service) forbidAvailability(w http.ResponseWriter, r *http.Request) {

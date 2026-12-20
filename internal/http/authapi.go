@@ -56,6 +56,6 @@ func (s *Service) signIn() *authapi.Service {
 		PasskeyLoginSealer:  s.PasskeyLoginSealer,
 		MCPOAuthHTTPClient:  s.mcpOAuthHTTPClient,
 		DisconnectUser:      s.disconnectUser,
-		InviteByCode:        s.inviteByCode,
+		InviteByCode:        s.orgAPI().InviteByCode,
 	})
 }

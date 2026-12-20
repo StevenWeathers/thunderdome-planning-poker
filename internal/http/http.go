@@ -186,27 +186,22 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		signIn.RegisterAccountRoutes(router, prefix)
 	}
 	signIn.RegisterSessionRoutes(router, prefix)
+	orgs := a.orgAPI()
 	accounts := a.userAPI()
 	accounts.RegisterRoutes(router, prefix)
-	ownInvites := a.ownInvitesAccess()
+	ownInvites := orgs.OwnInvitesAccess()
 	// user(s)
 	// an uploaded avatar stays readable and removable when uploads are turned off
 	if a.Config.FeatureUserAvatarUploads {
 		accounts.RegisterAvatarUploadRoute(router, prefix)
 	}
-	a.registerEntityLogoRoutes(router, prefix)
+	orgs.RegisterEntityLogoRoutes(router, prefix)
 	a.registerScopeFeatureRoutes(router, prefix)
 	rituals := a.ritualAPI()
 	rituals.RegisterRoutes(router, prefix, checkinSvc)
 	a.reviews().RegisterRoutes(router, prefix)
 	a.strategy().RegisterGoalRoutes(router, prefix)
-	router.Handle("GET "+prefix+"/api/users/{userId}/directory-profile", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDirectoryProfileGet()))))
-	router.Handle("PUT "+prefix+"/api/users/{userId}/directory-profile", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDirectoryProfileSave()))))
-	router.Handle("GET "+prefix+"/api/users/{userId}/organizations", a.userOnly(a.entityUserOnly(a.handleGetOrganizationsByUser())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/organizations", a.userOnly(a.entityUserOnly(a.handleCreateOrganization())))
-	router.Handle("GET "+prefix+"/api/users/{userId}/teams", a.userOnly(a.entityUserOnly(a.handleGetTeamsByUser())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/teams", a.userOnly(a.entityUserOnly(a.handleCreateTeam())))
-	router.Handle("GET "+prefix+"/api/users/{userId}/teams-non-org", a.userOnly(a.entityUserOnly(a.handleGetTeamsByUserNonOrg())))
+	orgs.RegisterRoutes(router, prefix)
 	if a.Config.SubscriptionsEnabled {
 		router.Handle("GET "+prefix+"/api/users/{userId}/subscriptions", a.userOnly(a.entityUserOnly(a.handleGetEntityUserActiveSubs())))
 		router.Handle("PATCH "+prefix+"/api/users/{userId}/subscriptions/{subscriptionId}", a.userOnly(a.entityUserOnly(a.handleEntityUserUpdateSubscription())))
@@ -287,261 +282,20 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	if a.Config.ShowActiveCountries {
 		accounts.RegisterActiveCountryRoutes(router, prefix)
 	}
-	// org
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}", a.userOnly(a.orgUserOnly(a.handleGetOrganizationByUser())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationUpdate())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}", a.userOnly(a.orgAdminOnly(a.handleDeleteOrganization())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/metrics", a.userOnly(a.orgUserOnly(a.handleOrganizationMetrics())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/your-place", a.userOnly(a.orgUserOnly(a.handleGetOrganizationPlace())))
-	// org departments(s)
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments", a.userOnly(a.orgUserOnly(a.handleGetOrganizationDepartments())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments", a.userOnly(a.orgAdminOnly(a.handleCreateDepartment())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}", a.userOnly(a.departmentUserOnly(a.handleGetDepartmentByUser())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}", a.userOnly(a.orgAdminOnly(a.handleDepartmentUpdate())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}", a.userOnly(a.orgAdminOnly(a.handleDeleteDepartment())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/invites", a.userOnly(a.departmentAdminOnly(a.handleGetDepartmentUserInvites())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/invites", a.userOnly(a.departmentAdminOnly(a.handleDepartmentInviteUser())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/invites/{inviteId}", a.userOnly(a.departmentAdminOnly(a.handleDeleteDepartmentUserInvite())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/invites/{inviteId}/resend", a.userOnly(a.departmentAdminOnly(a.handleResendDepartmentUserInvite())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/users", a.userOnly(a.departmentUserOnly(a.handleGetDepartmentUsers())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/users", a.userOnly(a.departmentAdminOnly(a.handleDepartmentAddUser())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/users/{userId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentUpdateUser())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/users/{userId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentRemoveUser())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/users/{userId}/disabled", a.userOnly(a.departmentAdminOnly(a.handleDepartmentUserDisabled(true))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/users/{userId}/disabled", a.userOnly(a.departmentAdminOnly(a.handleDepartmentUserDisabled(false))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams", a.userOnly(a.departmentUserOnly(a.handleGetDepartmentTeams())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams", a.userOnly(a.departmentAdminOnly(a.handleCreateDepartmentTeam())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}", a.userOnly(a.teamUserOnly(a.handleDepartmentTeamByUser())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}", a.userOnly(a.departmentAdminOnly(a.handleTeamUpdate())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}", a.userOnly(a.departmentAdminOnly(a.handleDeleteTeam())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/invites", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleGetTeamUserInvites()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/invites", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamInviteUser()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/invites/{inviteId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleDeleteTeamUserInvite()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/invites/{inviteId}/resend", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleResendTeamUserInvite()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users", a.userOnly(a.teamUserOnly(a.handleGetTeamUsers())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleDepartmentTeamAddUser()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUpdateUser()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveUser()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/disabled", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUserDisabled(true)))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/disabled", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUserDisabled(false)))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/checkin-timezone", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamCheckinTimezoneUpdate()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/metrics", a.userOnly(a.teamUserOnly(a.handleTeamMetrics())))
-	// org teams
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams", a.userOnly(a.orgUserOnly(a.handleGetOrganizationTeams())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams", a.userOnly(a.orgAdminOnly(a.handleCreateOrganizationTeam())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}", a.userOnly(a.teamUserOnly(a.handleGetOrganizationTeamByUser())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}", a.userOnly(a.orgAdminOnly(a.handleTeamUpdate())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}", a.userOnly(a.orgAdminOnly(a.handleDeleteTeam())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/invites", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleGetTeamUserInvites()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/invites", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamInviteUser()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/invites/{inviteId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleDeleteTeamUserInvite()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/invites/{inviteId}/resend", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleResendTeamUserInvite()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users", a.userOnly(a.teamUserOnly(a.handleGetTeamUsers())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleOrganizationTeamAddUser()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users/{userId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUpdateUser()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users/{userId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveUser()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users/{userId}/disabled", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUserDisabled(true)))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users/{userId}/disabled", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUserDisabled(false)))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/checkin-timezone", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamCheckinTimezoneUpdate()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/metrics", a.userOnly(a.teamUserOnly(a.handleTeamMetrics())))
-	// member titles
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/user-titles", a.userOnly(a.orgUserOnly(a.handleGetUserTitles())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/user-titles", a.userOnly(a.orgAdminOnly(a.handleUserTitleCreate())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/user-titles/{titleId}", a.userOnly(a.orgAdminOnly(a.handleUserTitleUpdate())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/user-titles/{titleId}", a.userOnly(a.orgAdminOnly(a.handleUserTitleDelete())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/user-titles", a.userOnly(a.departmentUserOnly(a.handleGetUserTitles())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
-	router.Handle("GET "+prefix+"/api/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 
 	// outbound webhooks telling of an organization's people, which are a paid feature
 	if a.Config.FeatureProjectWebhooks && a.Config.OrganizationsEnabled {
-		a.organizationWebhookRoutes(router, prefix+"/api/organizations/{orgId}",
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
+		orgs.RegisterWebhookRoutes(router, prefix)
 	}
 
-	// organization roles
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationRoles()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleCreate()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/roles/order", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleReorder()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/roles/{roleId}", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleUpdate()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/roles/{roleId}", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleDelete()))))
-
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/user-roles", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationUserRoles()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}/roles", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationUserRolesSet()))))
-
-	// reporting lines
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/structure", a.userOnly(a.orgUserOnly(a.handleGetOrganizationStructure())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/structure", a.userOnly(a.orgAdminOnly(a.handleSetOrganizationStructure())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/structure-log", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationStructureLog()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/reporting-links", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationReporting()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/reporting-links", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingAdd()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}/primary", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingPrimary()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingEnd()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}/review-history", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingReviewHistory()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}/review-history", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingReviewHistory()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/reporting-links/import", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingImport()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/reporting-links/export", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingExport()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/reporting-links/suggestions", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleGetOrganizationReportingSuggestions()))))
-
-	// department roles
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/roles", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetDepartmentRoles()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/roles", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentRoleCreate()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/roles/{roleId}", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentRoleUpdate()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/roles/{roleId}", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentRoleDelete()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/user-roles", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetDepartmentUserRoles()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/users/{userId}/roles", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentUserRolesSet()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetDepartmentReporting()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentReportingAdd()))))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links/{linkId}/primary", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentReportingPrimary()))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links/{linkId}", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentReportingEnd()))))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/roles/merge", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleMerge()))))
-
-	// contact details, kept when roles and reporting lines are switched off
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/contact-fields", a.userOnly(a.orgUserOnly(a.handleGetContactFields())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/contact-fields", a.userOnly(a.orgAdminOnly(a.handleContactFieldCreate())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/contact-fields/order", a.userOnly(a.orgAdminOnly(a.handleContactFieldReorder())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/contact-fields/{fieldId}", a.userOnly(a.orgAdminOnly(a.handleContactFieldUpdate())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/contact-fields/{fieldId}", a.userOnly(a.orgAdminOnly(a.handleContactFieldDelete())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/users/{userId}/contacts", a.userOnly(a.orgUserOnly(a.handleGetMemberContacts())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}/contacts", a.userOnly(a.orgUserOnly(a.handleSetMemberContacts())))
-
-	// organization profiles
-	orgPath := prefix + "/api/organizations/{orgId}"
-	profilePath := orgPath + "/users/{userId}/profile"
-	router.Handle("GET "+orgPath+"/profile-settings", a.userOnly(a.orgUserOnly(a.handleGetProfileSettings())))
-	router.Handle("PUT "+orgPath+"/profile-settings", a.userOnly(a.orgAdminOnly(a.handleSetProfileSettings())))
-	router.Handle("GET "+orgPath+"/profile-completion", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleGetProfileCompletion()))))
-	// the skill catalog is behind the same switch as profiles
-	router.Handle("GET "+orgPath+"/skills", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkills())))))
-	router.Handle("POST "+orgPath+"/skills", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleCreateOrganizationSkill())))))
-	// certifications and training are behind the same switch
-	router.Handle("GET "+orgPath+"/credentials", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationCredentials())))))
-	router.Handle("POST "+orgPath+"/credentials", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleCreateOrganizationCredential()))))
-	router.Handle("PUT "+orgPath+"/credentials/{credentialId}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleUpdateOrganizationCredential()))))
-	router.Handle("DELETE "+orgPath+"/credentials/{credentialId}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleDeleteOrganizationCredential()))))
-	router.Handle("POST "+profilePath+"/credentials", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleAddMemberCredential())))))
-	router.Handle("PUT "+profilePath+"/credentials/{recordId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleUpdateMemberCredential())))))
-	router.Handle("DELETE "+profilePath+"/credentials/{recordId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleDeleteMemberCredential())))))
-	router.Handle("PUT "+profilePath+"/credentials/{recordId}/verification", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleVerifyMemberCredential()))))
-	router.Handle("POST "+orgPath+"/skills/import", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleImportOrganizationSkills()))))
-	router.Handle("GET "+orgPath+"/skills/export", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleExportOrganizationSkills()))))
-	router.Handle("GET "+orgPath+"/certification-records/expiring", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleGetExpiringCredentials()))))
-	router.Handle("POST "+orgPath+"/certification-records/import", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleImportCredentialRecords()))))
-	router.Handle("GET "+orgPath+"/certification-records/export", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleExportCredentialRecords()))))
-	router.Handle("PUT "+orgPath+"/skill-settings", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleSetSkillSettings()))))
-	router.Handle("GET "+orgPath+"/skills/{skillId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkill())))))
-	router.Handle("GET "+orgPath+"/skills/{skillId}/people", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkillPeople())))))
-	router.Handle("PUT "+orgPath+"/skill-categories", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleRenameSkillCategory()))))
-	router.Handle("POST "+orgPath+"/skills/starter", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleAddStarterSkills()))))
-	router.Handle("PUT "+orgPath+"/skills/{skillId}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleUpdateOrganizationSkill()))))
-	router.Handle("DELETE "+orgPath+"/skills/{skillId}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleRejectOrganizationSkill()))))
-	router.Handle("POST "+orgPath+"/skills/{skillId}/approve", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleApproveOrganizationSkill()))))
-	router.Handle("POST "+orgPath+"/skills/{skillId}/retire", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleRetireOrganizationSkill()))))
-	router.Handle("POST "+orgPath+"/skills/{skillId}/restore", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleRestoreOrganizationSkill()))))
-	router.Handle("POST "+orgPath+"/skills/{skillId}/merge", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleMergeOrganizationSkill()))))
-	router.Handle("GET "+profilePath, a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetMemberProfile())))))
-	router.Handle("PUT "+profilePath, a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleSaveMemberProfile())))))
-	router.Handle("POST "+profilePath+"/copy-account", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleCopyAccountProfile())))))
-	router.Handle("PUT "+profilePath+"/start-date", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleSetProfileStartDate()))))
-	router.Handle("POST "+profilePath+"/skills", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleSetMemberSkill())))))
-	router.Handle("DELETE "+profilePath+"/skills/{skillId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleRemoveMemberSkill())))))
-	router.Handle("DELETE "+profilePath+"/{section}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleRemoveProfileSection()))))
-
-	// org chart
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree/path", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/tree", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/tree/path", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/directory/tree", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/directory/tree/path", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/tree", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/tree/path", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
-
-	// the skills matrix, exported by organization admins only
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}"+"/directory/matrix", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetSkillMatrix())))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}"+"/directory/matrix/export", a.userOnly(a.orgAdminOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleExportSkillMatrix())))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}"+"/directory/matrix", a.userOnly(a.departmentUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetSkillMatrix())))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}"+"/directory/matrix/export", a.userOnly(a.orgAdminOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleExportSkillMatrix())))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}"+"/directory/matrix", a.userOnly(a.teamUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetSkillMatrix())))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}"+"/directory/matrix/export", a.userOnly(a.orgAdminOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleExportSkillMatrix())))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}"+"/directory/matrix", a.userOnly(a.teamUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetSkillMatrix())))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}"+"/directory/matrix/export", a.userOnly(a.orgAdminOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleExportSkillMatrix())))))
-	// people directory
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory", a.userOnly(a.orgUserOnly(a.handleGetDirectory())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/skills", a.userOnly(a.orgUserOnly(a.handleGetDirectorySkills())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/filters", a.userOnly(a.orgUserOnly(a.handleGetDirectoryFilters())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory", a.userOnly(a.departmentUserOnly(a.handleGetDirectory())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/skills", a.userOnly(a.departmentUserOnly(a.handleGetDirectorySkills())))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/filters", a.userOnly(a.departmentUserOnly(a.handleGetDirectoryFilters())))
 	for _, teamPath := range []string{
 		"/api/teams/{teamId}",
 		"/api/organizations/{orgId}/teams/{teamId}",
 		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
 	} {
-		router.Handle("GET "+prefix+teamPath+"/directory", a.userOnly(a.teamUserOnly(a.handleGetDirectory())))
-		router.Handle("GET "+prefix+teamPath+"/directory/skills", a.userOnly(a.teamUserOnly(a.handleGetDirectorySkills())))
-		router.Handle("GET "+prefix+teamPath+"/directory/filters", a.userOnly(a.teamUserOnly(a.handleGetDirectoryFilters())))
 		accounts.RegisterDigestRoutes(router, prefix, teamPath)
 	}
-	// org users
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/users", a.userOnly(a.orgUserOnly(a.handleGetOrganizationUsers())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationUpdateUser())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/users/{userId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationRemoveUser())))
-	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}/disabled", a.userOnly(a.orgAdminOnly(a.handleOrganizationUserDisabled(true))))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/users/{userId}/disabled", a.userOnly(a.orgAdminOnly(a.handleOrganizationUserDisabled(false))))
-	router.Handle("GET "+prefix+"/api/organizations/{orgId}/invites", a.userOnly(a.orgAdminOnly(a.handleGetOrganizationUserInvites())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/invites", a.userOnly(a.orgAdminOnly(a.handleOrganizationInviteUser())))
-	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/invites/{inviteId}", a.userOnly(a.orgAdminOnly(a.handleDeleteOrganizationUserInvite())))
-	router.Handle("POST "+prefix+"/api/organizations/{orgId}/invites/{inviteId}/resend", a.userOnly(a.orgAdminOnly(a.handleResendOrganizationUserInvite())))
-	// teams(s)
-	router.Handle("GET "+prefix+"/api/teams/{teamId}", a.userOnly(a.teamUserOnly(a.handleGetTeamByUser())))
-	router.Handle("PUT "+prefix+"/api/teams/{teamId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUpdate()))))
-	router.Handle("DELETE "+prefix+"/api/teams/{teamId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleDeleteTeam()))))
-	router.Handle("GET "+prefix+"/api/teams/{teamId}/invites", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleGetTeamUserInvites()))))
-	router.Handle("POST "+prefix+"/api/teams/{teamId}/invites", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamInviteUser()))))
-	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/invites/{inviteId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleDeleteTeamUserInvite()))))
-	router.Handle("POST "+prefix+"/api/teams/{teamId}/invites/{inviteId}/resend", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleResendTeamUserInvite()))))
-	router.Handle("GET "+prefix+"/api/teams/{teamId}/users", a.userOnly(a.teamUserOnly(a.handleGetTeamUsers())))
-	router.Handle("PUT "+prefix+"/api/teams/{teamId}/users/{userId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUpdateUser()))))
-	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/users/{userId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveUser()))))
-	router.Handle("PUT "+prefix+"/api/teams/{teamId}/users/{userId}/disabled", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUserDisabled(true)))))
-	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/users/{userId}/disabled", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamUserDisabled(false)))))
 	router.Handle(prefix+"/api/teams/{teamId}/checkin", checkinSvc.ServeWs())
-	router.Handle("PUT "+prefix+"/api/teams/{teamId}/checkin-timezone", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamCheckinTimezoneUpdate()))))
-	router.Handle("GET "+prefix+"/api/teams/{teamId}/metrics", a.userOnly(a.teamUserOnly(a.handleTeamMetrics())))
-	// onboarding checklists. Templates belong to an organization, department or team and their admins change them,
-	// those started for a member of a team are followed by the member, their buddy and the team's admins.
-	onboardingTemplateRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
-		write func(http.HandlerFunc) http.HandlerFunc,
-	) {
-		router.Handle("GET "+path, read(a.handleGetOnboardingTemplates(pathName)))
-		router.Handle("POST "+path, write(a.handleOnboardingTemplateCreate(pathName)))
-		router.Handle("PUT "+path+"/{templateId}", write(a.handleOnboardingTemplateUpdate(pathName)))
-		router.Handle("DELETE "+path+"/{templateId}", write(a.handleOnboardingTemplateDelete(pathName)))
-	}
-	onboardingTemplateRoutes(prefix+"/api/organizations/{orgId}/onboarding/templates", "orgId",
-		func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
-		func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
-	onboardingTemplateRoutes(prefix+"/api/organizations/{orgId}/departments/{departmentId}/onboarding/templates",
-		"departmentId",
-		func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentUserOnly(h)) },
-		func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) })
-	for _, teamPath := range []string{
-		"/api/teams/{teamId}",
-		"/api/organizations/{orgId}/teams/{teamId}",
-		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
-	} {
-		onboardingTemplateRoutes(prefix+teamPath+"/onboarding/templates", "teamId",
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(h)) },
-			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) })
-		path := prefix + teamPath + "/onboarding"
-		router.Handle("GET "+path, a.userOnly(a.teamUserOnly(a.handleGetOnboardings())))
-		router.Handle("POST "+path, a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleOnboardingStart()))))
-		router.Handle("PUT "+path+"/{onboardingId}/steps/{stepId}", a.userOnly(a.teamUserOnly(a.handleOnboardingStepDone())))
-		router.Handle("DELETE "+path+"/{onboardingId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleOnboardingDelete()))))
-	}
-	router.Handle("GET "+prefix+"/api/users/{userId}/onboarding", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetUserOnboardings()))))
 	// admin
 	router.Handle("GET "+prefix+"/api/admin/stats", a.userOnly(a.adminOnly(a.handleAppStats())))
 	router.Handle("GET "+prefix+"/api/admin/admin-users", a.userOnly(a.adminOnly(a.handleListAdminUsers())))
@@ -573,12 +327,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	// poker games(s)
 	if a.Config.FeaturePoker {
 		planning.RegisterRoutes(router, prefix, pokerSvc)
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/battles", a.userOnly(a.teamUserOnly(a.handleGetTeamPokerGames())))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/battles/{battleId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemovePokerGame()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/battles", a.userOnly(a.teamUserOnly(a.handleGetTeamPokerGames())))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/battles/{battleId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemovePokerGame()))))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/battles", a.userOnly(a.teamUserOnly(a.handleGetTeamPokerGames())))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/battles/{battleId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemovePokerGame()))))
+		orgs.RegisterTeamPokerRoutes(router, prefix)
 		router.Handle("DELETE "+prefix+"/api/maintenance/clean-battles", a.userOnly(a.adminOnly(a.handleCleanPokerGames())))
 		router.Handle(prefix+"/api/arena/{battleId}", pokerSvc.ServeBattleWs())
 	}
@@ -589,15 +338,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	// retro(s)
 	if a.Config.FeatureRetro {
 		a.retroAPI().RegisterRoutes(router, prefix, retroSvc)
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retros", a.userOnly(a.teamUserOnly(a.handleGetTeamRetros())))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retros/{retroId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveRetro()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-actions", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroActions())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retros", a.userOnly(a.teamUserOnly(a.handleGetTeamRetros())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-actions", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroActions())))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retros/{retroId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveRetro()))))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/retros", a.userOnly(a.teamUserOnly(a.handleGetTeamRetros())))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/retros/{retroId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveRetro()))))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-actions", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroActions())))
+		orgs.RegisterTeamRetroRoutes(router, prefix)
 		router.Handle("DELETE "+prefix+"/api/maintenance/clean-retros", a.userOnly(a.adminOnly(a.handleCleanRetros())))
 
 		// Retro websocket
@@ -606,12 +347,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	// storyboard(s)
 	if a.Config.FeatureStoryboard {
 		a.storyboardAPI().RegisterRoutes(router, prefix, storyboardSvc, pokerSvc)
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboards", a.userOnly(a.teamUserOnly(a.handleGetTeamStoryboards())))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboards/{storyboardId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveStoryboard()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/storyboards", a.userOnly(a.teamUserOnly(a.handleGetTeamStoryboards())))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/storyboards/{storyboardId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveStoryboard()))))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/storyboards", a.userOnly(a.teamUserOnly(a.handleGetTeamStoryboards())))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/storyboards/{storyboardId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveStoryboard()))))
+		orgs.RegisterTeamStoryboardRoutes(router, prefix)
 		router.Handle("DELETE "+prefix+"/api/maintenance/clean-storyboards", a.userOnly(a.adminOnly(a.handleCleanStoryboards())))
 
 		// Persona Templates
@@ -972,12 +708,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		if a.Config.FeatureProjectImageUploads {
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/images", projectUser(a.handleProjectImageUpload()))
 		}
-		// a logo already uploaded stays readable and removable when uploads are turned off or the subscription ends
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/logo", projectUser(a.handleGetEntityLogoImage(thunderdome.EntityLogoProject)))
-		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/logo", projectAdmin(a.handleEntityLogoDelete(thunderdome.EntityLogoProject)))
-		if a.Config.FeatureLogoUploads {
-			router.Handle("POST "+prefix+"/api/projects/{projectId}/logo", projectAdmin(a.handleEntityLogoUpload(thunderdome.EntityLogoProject)))
-		}
+		orgs.RegisterProjectLogoRoutes(router, prefix, projectUser, projectAdmin)
 		// attachments already uploaded stay readable and removable when files go back into the database
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/definition", projectUser(a.handleGetProjectDefinition()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/definition/criteria", projectAdmin(a.handleDefinitionCriterionCreate()))
@@ -1014,11 +745,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/invites", projectAdmin(a.handleProjectInviteUser()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/invites/{inviteId}", projectAdmin(a.handleDeleteProjectUserInvite()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/invites/{inviteId}/resend", projectAdmin(a.handleResendProjectUserInvite()))
-		router.Handle("GET "+prefix+"/api/auth/invite/project/{inviteId}", a.inviteByCode(thunderdome.InviteKindProject, true, a.handleGetProjectInviteByID()))
+		router.Handle("GET "+prefix+"/api/auth/invite/project/{inviteId}", orgs.InviteByCode(thunderdome.InviteKindProject, true, a.handleGetProjectInviteByID()))
 		router.Handle("GET "+prefix+"/api/users/{userId}/projects", a.userOnly(a.entityUserOnly(a.handleGetUserProjects())))
 		router.Handle("DELETE "+prefix+"/api/users/{userId}/projects/{projectId}", a.userOnly(a.entityUserOnly(a.handleLeaveProject())))
-		router.Handle("POST "+prefix+"/api/users/{userId}/invite/project/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.inviteByCode(thunderdome.InviteKindProject, false, a.handleUserProjectInvite())))))
-		router.Handle("DELETE "+prefix+"/api/users/{userId}/invite/project/{inviteId}", a.userOnly(a.registeredUserOnly(ownInvites(a.inviteByCode(thunderdome.InviteKindProject, false, a.handleRejectUserProjectInvite())))))
+		router.Handle("POST "+prefix+"/api/users/{userId}/invite/project/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(orgs.InviteByCode(thunderdome.InviteKindProject, false, a.handleUserProjectInvite())))))
+		router.Handle("DELETE "+prefix+"/api/users/{userId}/invite/project/{inviteId}", a.userOnly(a.registeredUserOnly(ownInvites(orgs.InviteByCode(thunderdome.InviteKindProject, false, a.handleRejectUserProjectInvite())))))
 
 		// Project storyboards
 		if a.Config.FeatureStoryboard {

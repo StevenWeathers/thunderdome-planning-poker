@@ -18,6 +18,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -399,7 +400,7 @@ func TestRequestBodyLimitAllowsMalformedJSONResponsesToStayBadRequest(t *testing
 	validate = validator.New()
 	service := &Service{}
 	mux := http.NewServeMux()
-	(&authapi.Service{Config: &authapi.Config{}, Guard: &access.Guard{}, InviteByCode: service.inviteByCode}).RegisterAccountRoutes(mux, "")
+	(&authapi.Service{Config: &authapi.Config{}, Guard: &access.Guard{}, InviteByCode: (&orgapi.Service{}).InviteByCode}).RegisterAccountRoutes(mux, "")
 	handler := service.requestBodyLimit(mux, "")
 
 	req := httptest.NewRequest(http.MethodPost, "/api/auth", strings.NewReader("{"))

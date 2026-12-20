@@ -2,7 +2,6 @@ package http
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -162,7 +162,7 @@ func TestOwnedByRequestScope(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r := accessRequest(thunderdome.RegisteredUserType, tt.pathTeam, roles)
-			assert.Equal(t, tt.want, ownedByRequestScope(r, tt.isPublic, tt.orgID, tt.teamID))
+			assert.Equal(t, tt.want, access.OwnedByRequestScope(r, tt.isPublic, tt.orgID, tt.teamID))
 		})
 	}
 }
@@ -211,80 +211,6 @@ func TestConfirmProjectAccess(t *testing.T) {
 	}
 }
 
-func TestConfirmTeamManager(t *testing.T) {
-	tests := []struct {
-		name     string
-		userType string
-		roles    *thunderdome.UserTeamRoleInfo
-		want     bool
-	}{
-		{name: "organization or department route", want: true},
-		{name: "team admin of a personal team", roles: &thunderdome.UserTeamRoleInfo{TeamRole: ptr("ADMIN")}, want: true},
-		{name: "team admin of an organization team",
-			roles: &thunderdome.UserTeamRoleInfo{TeamRole: ptr("ADMIN"), OrganizationID: ptr(scopeOrgID)}},
-		{name: "organization admin", want: true,
-			roles: &thunderdome.UserTeamRoleInfo{OrganizationID: ptr(scopeOrgID), OrganizationRole: ptr("ADMIN")}},
-		{name: "department admin", want: true,
-			roles: &thunderdome.UserTeamRoleInfo{OrganizationID: ptr(scopeOrgID), DepartmentRole: ptr("ADMIN")}},
-		{name: "site admin", userType: thunderdome.AdminUserType, want: true,
-			roles: &thunderdome.UserTeamRoleInfo{OrganizationID: ptr(scopeOrgID)}},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{Logger: otelzap.New(zap.NewNop())}
-
-			got := s.confirmTeamManager(httptest.NewRecorder(), accessRequest(tt.userType, scopeTeamID, tt.roles))
-
-			assert.Equal(t, tt.want, got)
-		})
-	}
-}
-
-type orgMembershipStub struct {
-	OrganizationDataSvc
-	err            error
-	departmentRole string
-}
-
-func (s orgMembershipStub) DepartmentUserRole(context.Context, string, string, string) (string, string, error) {
-	return "MEMBER", s.departmentRole, nil
-}
-
-func (s orgMembershipStub) OrganizationUserRole(context.Context, string, string) (string, error) {
-	return "MEMBER", s.err
-}
-
-func TestCanAddWithoutInvite(t *testing.T) {
-	orgTeam := &thunderdome.UserTeamRoleInfo{OrganizationID: ptr(scopeOrgID)}
-	deptTeam := &thunderdome.UserTeamRoleInfo{OrganizationID: ptr(scopeOrgID), DepartmentID: ptr(scopeDeptID)}
-
-	tests := []struct {
-		name  string
-		roles *thunderdome.UserTeamRoleInfo
-		err   error
-		dept  string
-		want  bool
-	}{
-		{name: "department user", roles: deptTeam, dept: "MEMBER", want: true},
-		{name: "organization user outside the department", roles: deptTeam},
-		{name: "personal team", roles: &thunderdome.UserTeamRoleInfo{}, want: true},
-		{name: "organization user", roles: orgTeam, want: true},
-		{name: "user outside the organization", roles: orgTeam, err: errors.New("not found")},
-		{name: "unknown scope"},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{OrganizationDataSvc: orgMembershipStub{err: tt.err, departmentRole: tt.dept}}
-
-			got := s.canAddWithoutInvite(accessRequest(thunderdome.RegisteredUserType, scopeTeamID, tt.roles), otherUserID)
-
-			assert.Equal(t, tt.want, got)
-		})
-	}
-}
-
 type unverifiedUserStub struct{ UserDataSvc }
 
 func (unverifiedUserStub) GetUserByID(context.Context, string) (*thunderdome.User, error) {
@@ -320,7 +246,7 @@ func TestOwnInvitesAccess(t *testing.T) {
 			r.SetPathValue("userId", userID)
 			w := httptest.NewRecorder()
 
-			s.ownInvitesAccess()(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })(w, r)
+			s.orgAPI().OwnInvitesAccess()(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })(w, r)
 
 			assert.Equal(t, tt.want, w.Code)
 		})

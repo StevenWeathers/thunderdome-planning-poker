@@ -9,7 +9,7 @@ func (s *Service) reviews() *reviews.Service {
 		Logger:                 s.Logger,
 		SubscriptionsEnabled:   s.Config.SubscriptionsEnabled,
 		ProjectsEnabled:        s.Config.FeatureProject,
-		OrgStructureEnabled:    s.orgStructureEnabled,
+		OrgStructureEnabled:    s.orgAPI().OrgStructureEnabled,
 		ReviewCycleDataSvc:     s.ReviewCycleDataSvc,
 		ReviewTemplateDataSvc:  s.ReviewTemplateDataSvc,
 		CompetencyDataSvc:      s.CompetencyDataSvc,
