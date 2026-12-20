@@ -23,6 +23,15 @@ const metrics = {
   recent_team_checkin_count: 130,
 };
 
+const attention = {
+  pendingInvites: [],
+  expiredInvites: [],
+  membersWithoutTeam: [],
+  teamsWithoutAdmin: [],
+  expiringCredentials: 0,
+  onboardings: [],
+};
+
 // each test has an organization of its own, as what one hides is remembered
 function setup(id: string, { failing = false, role = 'MEMBER' } = {}) {
   const xfetch = vi.fn((url: string) => {
@@ -31,9 +40,11 @@ function setup(id: string, { failing = false, role = 'MEMBER' } = {}) {
     }
     const data = url.endsWith('/metrics')
       ? metrics
-      : url === `/api/organizations/${id}`
-        ? { organization: { id, name: 'Acme' }, role }
-        : [];
+      : url.endsWith('/needs-attention')
+        ? attention
+        : url === `/api/organizations/${id}`
+          ? { organization: { id, name: 'Acme' }, role }
+          : [];
 
     return Promise.resolve({ json: () => Promise.resolve({ data, meta: { count: 0 } }) } as Response);
   });
