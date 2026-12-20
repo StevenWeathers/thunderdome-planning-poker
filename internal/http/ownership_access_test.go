@@ -327,54 +327,6 @@ func TestOwnInvitesAccess(t *testing.T) {
 	}
 }
 
-type retroGetStub struct {
-	RetroDataSvc
-	joinCode  string
-	statusErr error
-}
-
-func (s retroGetStub) RetroGetByID(string, string) (*thunderdome.Retro, error) {
-	return &thunderdome.Retro{JoinCode: s.joinCode}, nil
-}
-
-func (s retroGetStub) GetRetroUserActiveStatus(string, string) error { return s.statusErr }
-
-func TestHandleRetroGetJoinCode(t *testing.T) {
-	validate = validator.New()
-	notJoined := errors.New("sql: no rows in result set")
-
-	tests := []struct {
-		name     string
-		userType string
-		joinCode string
-		err      error
-		want     int
-	}{
-		{name: "open retro", err: notJoined, want: http.StatusOK},
-		{name: "joined", joinCode: "code", want: http.StatusOK},
-		{name: "currently connected", joinCode: "code", err: errors.New("DUPLICATE_RETRO_USER"), want: http.StatusOK},
-		{name: "not joined", joinCode: "code", err: notJoined, want: http.StatusForbidden},
-		{name: "site admin", userType: thunderdome.AdminUserType, joinCode: "code", err: notJoined, want: http.StatusOK},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{
-				Logger:       otelzap.New(zap.NewNop()),
-				RetroDataSvc: retroGetStub{joinCode: tt.joinCode, statusErr: tt.err},
-				TeamDataSvc:  &viewerTeamStub{},
-			}
-			r := accessRequest(tt.userType, "", nil)
-			r.SetPathValue("retroId", scopeProjectID)
-			rec := httptest.NewRecorder()
-
-			s.handleRetroGet()(rec, r)
-
-			assert.Equal(t, tt.want, rec.Code)
-		})
-	}
-}
-
 func (s projectMemberStub) IsProjectArchived(context.Context, string) (bool, error) {
 	return false, nil
 }

@@ -328,8 +328,6 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	issueRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly, retroSession)
 	if a.Config.FeatureRetro {
 		// a completed retro published as a page of a wiki, by a facilitator
-		// the next retro of a completed one, started by a facilitator
-		router.Handle("POST "+prefix+"/api/retros/{retroId}/next", a.userOnly(a.retroUserOnly(a.handleRetroNext())))
 		router.Handle("POST "+prefix+"/api/retros/{retroId}/pages", connections(a.retroUserOnly(a.handlePublishRetroPage())))
 		if a.Config.FeatureWiki {
 			router.Handle("POST "+prefix+"/api/retros/{retroId}/wiki-page",
@@ -863,111 +861,17 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 	// retro(s)
 	if a.Config.FeatureRetro {
-		router.Handle("POST "+prefix+"/api/users/{userId}/retros", a.userOnly(a.entityUserOnly(a.handleRetroCreate())))
-		router.Handle("GET "+prefix+"/api/users/{userId}/retros", a.userOnly(a.entityUserOnly(a.handleRetrosGetByUser())))
-		router.Handle("GET "+prefix+"/api/users/{userId}/retro-actions", a.userOnly(a.entityUserOnly(a.handleGetUserRetroActions())))
+		a.retroAPI().RegisterRoutes(router, prefix, retroSvc)
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retros", a.userOnly(a.teamUserOnly(a.handleGetTeamRetros())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retros/{retroId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveRetro()))))
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-actions", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroActions())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-trends", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroTrends())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-follow-through", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroFollowThrough())))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/retros", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handleRetroCreate()))))
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retros", a.userOnly(a.teamUserOnly(a.handleGetTeamRetros())))
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-actions", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroActions())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-trends", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroTrends())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-follow-through", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroFollowThrough())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retros/{retroId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveRetro()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users/{userId}/retros", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handleRetroCreate()))))
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/retros", a.userOnly(a.teamUserOnly(a.handleGetTeamRetros())))
 		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/retros/{retroId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveRetro()))))
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-actions", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroActions())))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-trends", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroTrends())))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-follow-through", a.userOnly(a.teamUserOnly(a.handleGetTeamRetroFollowThrough())))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/users/{userId}/retros", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handleRetroCreate()))))
 		router.Handle("DELETE "+prefix+"/api/maintenance/clean-retros", a.userOnly(a.adminOnly(a.handleCleanRetros())))
-		router.Handle("GET "+prefix+"/api/retros", a.userOnly(a.adminOnly(a.handleGetRetros())))
-		router.Handle("GET "+prefix+"/api/retros/{retroId}", a.userOnly(a.handleRetroGet()))
-		router.Handle("GET "+prefix+"/api/retros/{retroId}/mentionable", a.userOnly(a.retroUserOnly(a.handleRetroMentionable())))
-		router.Handle("DELETE "+prefix+"/api/retros/{retroId}", a.userOnly(a.handleRetroDelete(retroSvc)))
-		router.Handle("PUT "+prefix+"/api/retros/{retroId}/actions/{actionId}", a.userOnly(a.retroUserOnly(a.handleRetroActionUpdate(retroSvc))))
-		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}", a.userOnly(a.retroUserOnly(a.handleRetroActionDelete(retroSvc))))
-		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/assignees", a.userOnly(a.retroUserOnly(a.handleRetroActionAssigneeAdd(retroSvc))))
-		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/assignees", a.userOnly(a.retroUserOnly(a.handleRetroActionAssigneeRemove(retroSvc))))
-		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentAdd(retroSvc))))
-		router.Handle("PUT "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentEdit(retroSvc))))
-		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentDelete(retroSvc))))
-		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentReactionAdd(retroSvc))))
-		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions/{reactionId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentReactionDelete(retroSvc))))
-
-		// Retro Templates
-		router.Handle("GET "+prefix+"/api/retro-templates/public", a.userOnly(a.handleGetPublicRetroTemplates()))
-		// Organization templates
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/retro-templates", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationRetroTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/retro-templates", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTemplateCreate()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/retro-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTemplateUpdate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/retro-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTemplateDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateDelete())))))
-
-		// Team templates
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTemplates()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateDelete())))))
-
-		// General template operations
-		router.Handle("GET "+prefix+"/api/admin/retro-templates", a.userOnly(a.adminOnly(a.handleGetRetroTemplates())))
-		router.Handle("GET "+prefix+"/api/admin/retro-templates/{templateId}", a.userOnly(a.adminOnly(a.handleGetRetroTemplateByID())))
-		router.Handle("POST "+prefix+"/api/admin/retro-templates", a.userOnly(a.adminOnly(a.handleRetroTemplateCreate())))
-		router.Handle("PUT "+prefix+"/api/admin/retro-templates/{templateId}", a.userOnly(a.adminOnly(a.handleRetroTemplateUpdate())))
-		router.Handle("DELETE "+prefix+"/api/admin/retro-templates/{templateId}", a.userOnly(a.adminOnly(a.handleRetroTemplateDelete())))
-
-		// Organization-specific retro settings routes
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/retro-settings", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationRetroSettings()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/retro-settings", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleCreateOrganizationRetroSettings()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/retro-settings", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroSettingsUpdate()))))
-
-		// Department-specific retro settings routes
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/retro-settings", a.userOnly(a.subscribedOrgOnly(a.departmentUserOnly(a.handleGetDepartmentRetroSettings()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/retro-settings", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleCreateDepartmentRetroSettings()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/retro-settings", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentRetroSettingsUpdate()))))
-
-		// Team-specific retro settings routes
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-settings", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroSettings()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/retro-settings", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleCreateTeamRetroSettings())))))
-		router.Handle("PUT "+prefix+"/api/teams/{teamId}/retro-settings", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroSettingsUpdate())))))
-
-		// Admin retro settings routes
-		router.Handle("GET "+prefix+"/api/admin/retro-settings/{id}", a.userOnly(a.adminOnly(a.handleGetRetroSettingsByID())))
-		router.Handle("DELETE "+prefix+"/api/admin/retro-settings/{id}", a.userOnly(a.adminOnly(a.handleDeleteRetroSettings())))
-
-		// Retro Tags (preset tags for retro items)
-		router.Handle("GET "+prefix+"/api/admin/retro-tags", a.userOnly(a.adminOnly(a.handleGetAdminRetroTags())))
-		router.Handle("POST "+prefix+"/api/admin/retro-tags", a.userOnly(a.adminOnly(a.handleAdminRetroTagCreate())))
-		router.Handle("PUT "+prefix+"/api/admin/retro-tags/{tagId}", a.userOnly(a.adminOnly(a.handleAdminRetroTagUpdate())))
-		router.Handle("DELETE "+prefix+"/api/admin/retro-tags/{tagId}", a.userOnly(a.adminOnly(a.handleAdminRetroTagDelete())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/retro-tags", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationRetroTags()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/retro-tags", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTagCreate()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/retro-tags/{tagId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTagUpdate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/retro-tags/{tagId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTagDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTags()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTags()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagDelete())))))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTags()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagCreate())))))
-		router.Handle("PUT "+prefix+"/api/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagDelete())))))
 
 		// Retro websocket
 		router.Handle(prefix+"/api/retro/{retroId}", retroSvc.ServeWs())

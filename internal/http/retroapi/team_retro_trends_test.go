@@ -1,4 +1,4 @@
-package http
+package retroapi
 
 import (
 	"context"
@@ -7,11 +7,11 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -27,7 +27,6 @@ func (s *retroTrendsStub) GetTeamRetroTrends(_ context.Context, _ string, limit 
 }
 
 func TestHandleGetTeamRetroTrends(t *testing.T) {
-	validate = validator.New()
 	const teamID = "6f1b0c2e-2d6a-4f0b-9a55-6c2f1a7d9b10"
 
 	tests := []struct {
@@ -52,7 +51,7 @@ func TestHandleGetTeamRetroTrends(t *testing.T) {
 			s := &Service{RetroDataSvc: stub, Logger: otelzap.New(zap.NewNop())}
 			req := httptest.NewRequest(http.MethodGet, "/"+tt.query, nil)
 			req.SetPathValue("teamId", tt.teamID)
-			req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, "session-user"))
+			req = req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, "session-user"))
 			rec := httptest.NewRecorder()
 
 			s.handleGetTeamRetroTrends()(rec, req)

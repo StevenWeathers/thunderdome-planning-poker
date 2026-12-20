@@ -1,10 +1,11 @@
-package http
+package retroapi
 
 import (
 	"encoding/json"
 	"io"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"go.uber.org/zap"
@@ -25,7 +26,7 @@ type retroSettingsRequestBody struct {
 	TemplateID            *string                       `json:"templateId" validate:"omitempty,uuid"`
 	JoinCode              string                        `json:"joinCode"`
 	FacilitatorCode       string                        `json:"facilitatorCode"`
-}
+} //	@name	http.retroSettingsRequestBody
 
 // limits are the per phase time limits the request sets
 func (b retroSettingsRequestBody) limits() thunderdome.RetroPhaseLimits {
@@ -38,41 +39,41 @@ func (b retroSettingsRequestBody) limits() thunderdome.RetroPhaseLimits {
 //	@Description	Creates new retro settings for an organization
 //	@Tags			retro-settings
 //	@Produce		json
-//	@Param			orgId		path	string													true	"Organization ID"
-//	@Param			settings	body	retroSettingsRequestBody								true	"retro settings object to create"
-//	@Success		201			object	standardJsonResponse{data=thunderdome.RetroSettings}	"returns created retro settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			orgId		path	string														true	"Organization ID"
+//	@Param			settings	body	retroSettingsRequestBody									true	"retro settings object to create"
+//	@Success		201			object	http.standardJsonResponse{data=thunderdome.RetroSettings}	"returns created retro settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/retro-settings [post]
 func (s *Service) handleCreateOrganizationRetroSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
 		var settingsReq retroSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
@@ -100,11 +101,11 @@ func (s *Service) handleCreateOrganizationRetroSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateOrganizationRetroSettings error", zap.Error(err),
 				zap.String("org_id", orgID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusCreated, createdSettings, nil)
+		web.Success(w, http.StatusCreated, createdSettings, nil)
 	}
 }
 
@@ -114,41 +115,41 @@ func (s *Service) handleCreateOrganizationRetroSettings() http.HandlerFunc {
 //	@Description	Creates new retro settings for a team
 //	@Tags			retro-settings
 //	@Produce		json
-//	@Param			teamId		path	string													true	"Team ID"
-//	@Param			settings	body	retroSettingsRequestBody								true	"retro settings object to create"
-//	@Success		201			object	standardJsonResponse{data=thunderdome.RetroSettings}	"returns created retro settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			teamId		path	string														true	"Team ID"
+//	@Param			settings	body	retroSettingsRequestBody									true	"retro settings object to create"
+//	@Success		201			object	http.standardJsonResponse{data=thunderdome.RetroSettings}	"returns created retro settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-settings [post]
 func (s *Service) handleCreateTeamRetroSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
 		var settingsReq retroSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
@@ -176,11 +177,11 @@ func (s *Service) handleCreateTeamRetroSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateTeamRetroSettings error", zap.Error(err),
 				zap.String("team_id", teamID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusCreated, createdSettings, nil)
+		web.Success(w, http.StatusCreated, createdSettings, nil)
 	}
 }
 
@@ -190,41 +191,41 @@ func (s *Service) handleCreateTeamRetroSettings() http.HandlerFunc {
 //	@Description	Creates new retro settings for a department
 //	@Tags			retro-settings
 //	@Produce		json
-//	@Param			departmentId	path	string													true	"Department ID"
-//	@Param			settings		body	retroSettingsRequestBody								true	"retro settings object to create"
-//	@Success		201				object	standardJsonResponse{data=thunderdome.RetroSettings}	"returns created retro settings"
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Param			departmentId	path	string														true	"Department ID"
+//	@Param			settings		body	retroSettingsRequestBody									true	"retro settings object to create"
+//	@Success		201				object	http.standardJsonResponse{data=thunderdome.RetroSettings}	"returns created retro settings"
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/departments/{departmentId}/retro-settings [post]
 func (s *Service) handleCreateDepartmentRetroSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, deptIDErr.Error()))
 			return
 		}
 
 		var settingsReq retroSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
@@ -252,11 +253,11 @@ func (s *Service) handleCreateDepartmentRetroSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateDepartmentRetroSettings error", zap.Error(err),
 				zap.String("dept_id", deptID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusCreated, createdSettings, nil)
+		web.Success(w, http.StatusCreated, createdSettings, nil)
 	}
 }
 
@@ -267,20 +268,20 @@ func (s *Service) handleCreateDepartmentRetroSettings() http.HandlerFunc {
 //	@Tags			retro-settings
 //	@Produce		json
 //	@Param			orgId	path	string	true	"Organization ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.RetroSettings}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.RetroSettings}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/retro-settings [get]
 func (s *Service) handleGetOrganizationRetroSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
@@ -288,11 +289,11 @@ func (s *Service) handleGetOrganizationRetroSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetOrganizationRetroSettings error", zap.Error(err),
 				zap.String("org_id", orgID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, settings, nil)
+		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
 
@@ -302,41 +303,41 @@ func (s *Service) handleGetOrganizationRetroSettings() http.HandlerFunc {
 //	@Description	Updates retro settings for a specific organization
 //	@Tags			retro-settings
 //	@Produce		json
-//	@Param			orgId		path	string													true	"Organization ID"
-//	@Param			settings	body	retroSettingsRequestBody								true	"retro settings object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.RetroSettings}	"returns updated retro settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			orgId		path	string														true	"Organization ID"
+//	@Param			settings	body	retroSettingsRequestBody									true	"retro settings object to update"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.RetroSettings}	"returns updated retro settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/retro-settings [put]
 func (s *Service) handleOrganizationRetroSettingsUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
 		var settingsReq retroSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
@@ -364,11 +365,11 @@ func (s *Service) handleOrganizationRetroSettingsUpdate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleOrganizationRetroSettingsUpdate error", zap.Error(err),
 				zap.String("org_id", orgID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedSettings, nil)
+		web.Success(w, http.StatusOK, updatedSettings, nil)
 	}
 }
 
@@ -379,20 +380,20 @@ func (s *Service) handleOrganizationRetroSettingsUpdate() http.HandlerFunc {
 //	@Tags			retro-settings
 //	@Produce		json
 //	@Param			teamId	path	string	true	"Team ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.RetroSettings}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.RetroSettings}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-settings [get]
 func (s *Service) handleGetTeamRetroSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
@@ -400,11 +401,11 @@ func (s *Service) handleGetTeamRetroSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetTeamRetroSettings error", zap.Error(err),
 				zap.String("team_id", teamID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, settings, nil)
+		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
 
@@ -414,41 +415,41 @@ func (s *Service) handleGetTeamRetroSettings() http.HandlerFunc {
 //	@Description	Updates retro settings for a specific team
 //	@Tags			retro-settings
 //	@Produce		json
-//	@Param			teamId		path	string													true	"Team ID"
-//	@Param			settings	body	retroSettingsRequestBody								true	"retro settings object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.RetroSettings}	"returns updated retro settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			teamId		path	string														true	"Team ID"
+//	@Param			settings	body	retroSettingsRequestBody									true	"retro settings object to update"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.RetroSettings}	"returns updated retro settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-settings [put]
 func (s *Service) handleTeamRetroSettingsUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
 		var settingsReq retroSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
@@ -476,11 +477,11 @@ func (s *Service) handleTeamRetroSettingsUpdate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleTeamRetroSettingsUpdate error", zap.Error(err),
 				zap.String("team_id", teamID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedSettings, nil)
+		web.Success(w, http.StatusOK, updatedSettings, nil)
 	}
 }
 
@@ -492,20 +493,20 @@ func (s *Service) handleTeamRetroSettingsUpdate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path	string	true	"Organization ID"
 //	@Param			deptId	path	string	true	"Department ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.RetroSettings}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.RetroSettings}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/departments/{deptId}/retro-settings [get]
 func (s *Service) handleGetDepartmentRetroSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, deptIDErr.Error()))
 			return
 		}
 
@@ -513,11 +514,11 @@ func (s *Service) handleGetDepartmentRetroSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetDepartmentRetroSettings error", zap.Error(err),
 				zap.String("dept_id", deptID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, settings, nil)
+		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
 
@@ -527,42 +528,42 @@ func (s *Service) handleGetDepartmentRetroSettings() http.HandlerFunc {
 //	@Description	Updates retro settings for a specific department
 //	@Tags			retro-settings
 //	@Produce		json
-//	@Param			orgId			path	string													true	"Organization ID"
-//	@Param			departmentId	path	string													true	"Department ID"
-//	@Param			settings		body	retroSettingsRequestBody								true	"retro settings object to update"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.RetroSettings}	"returns updated retro settings"
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Param			orgId			path	string														true	"Organization ID"
+//	@Param			departmentId	path	string														true	"Department ID"
+//	@Param			settings		body	retroSettingsRequestBody									true	"retro settings object to update"
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.RetroSettings}	"returns updated retro settings"
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/departments/{departmentId}/retro-settings [put]
 func (s *Service) handleDepartmentRetroSettingsUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, deptIDErr.Error()))
 			return
 		}
 
 		var settingsReq retroSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
@@ -590,11 +591,11 @@ func (s *Service) handleDepartmentRetroSettingsUpdate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleDepartmentRetroSettingsUpdate error", zap.Error(err),
 				zap.String("dept_id", deptID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedSettings, nil)
+		web.Success(w, http.StatusOK, updatedSettings, nil)
 	}
 }
 
@@ -604,21 +605,21 @@ func (s *Service) handleDepartmentRetroSettingsUpdate() http.HandlerFunc {
 //	@Description	Deletes retro settings for an organization, department, or team
 //	@Tags			admin, retro-settings
 //	@Produce		json
-//	@Param			id	path	string					true	"Settings ID"
-//	@Success		200	object	standardJsonResponse{}	"returns success message"
-//	@Failure		400	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Param			id	path	string						true	"Settings ID"
+//	@Success		200	object	http.standardJsonResponse{}	"returns success message"
+//	@Failure		400	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/retro-settings/{id} [delete]
 func (s *Service) handleDeleteRetroSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		settingsID := r.PathValue("id")
 		idErr := validate.Var(settingsID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -626,11 +627,11 @@ func (s *Service) handleDeleteRetroSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleDeleteRetroSettings error", zap.Error(err),
 				zap.String("settings_id", settingsID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, "Retro settings deleted successfully", nil)
+		web.Success(w, http.StatusOK, "Retro settings deleted successfully", nil)
 	}
 }
 
@@ -641,20 +642,20 @@ func (s *Service) handleDeleteRetroSettings() http.HandlerFunc {
 //	@Tags			admin, retro-settings
 //	@Produce		json
 //	@Param			id	path	string	true	"Settings ID"
-//	@Success		200	object	standardJsonResponse{data=thunderdome.RetroSettings}
-//	@Failure		404	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=thunderdome.RetroSettings}
+//	@Failure		404	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/retro-settings/{id} [get]
 func (s *Service) handleGetRetroSettingsByID() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		settingsID := r.PathValue("id")
 		idErr := validate.Var(settingsID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -662,16 +663,16 @@ func (s *Service) handleGetRetroSettingsByID() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetRetroSettingsByID error", zap.Error(err),
 				zap.String("settings_id", settingsID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		if settings == nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "Retro settings not found"))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "Retro settings not found"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, settings, nil)
+		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
 

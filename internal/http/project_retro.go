@@ -51,8 +51,8 @@ func (s *Service) handleGetProjectRetros() http.HandlerFunc {
 //	@Description	Create a retro associated with a project
 //	@Tags			project,retro
 //	@Produce		json
-//	@Param			projectId	path	string					true	"the project ID"
-//	@Param			retro		body	retroCreateRequestBody	false	"new retro object"
+//	@Param			projectId	path	string						true	"the project ID"
+//	@Param			retro		body	http.retroCreateRequestBody	false	"new retro object"
 //	@Success		200			object	standardJsonResponse{data=thunderdome.Retro}
 //	@Failure		403			object	standardJsonResponse{}
 //	@Failure		500			object	standardJsonResponse{}
@@ -111,7 +111,7 @@ func (s *Service) handleCreateProjectRetro() http.HandlerFunc {
 		}
 
 		// a team's retros belong to the team
-		newRetro, err := s.RetroDataSvc.CreateRetro(ctx, sessionUserID, scope.TeamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID, nr.flowSettings())
+		newRetro, err := s.RetroDataSvc.CreateRetro(ctx, sessionUserID, scope.TeamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID, nr.FlowSettings())
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroCreate error", zap.Error(err),
 				zap.String("entity_user_id", sessionUserID),

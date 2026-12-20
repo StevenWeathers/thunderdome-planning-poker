@@ -22,7 +22,7 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 - `internal/db/<domain>/`: data services (SQL). `internal/db/migrations/`: Goose migrations.
 - `internal/http/`: REST handlers, routes (`http.go`), middleware, service interfaces (`types.go`).
 - `internal/http/{poker,retro,storyboard,checkin}/`: websocket services, built on `internal/wshub/`.
-- `internal/http/{strategy,reviews}/`: REST handlers and routes of goals and objectives, and of reviews and growth. Feature handlers move into
+- `internal/http/{strategy,reviews,retroapi}/`: REST handlers and routes of goals and objectives, of reviews and growth, and of retros. Feature handlers move into
   packages like it, which import the shared packages below and never `internal/http`.
 - `internal/http/web/`: request decoding, responses, file transfers, error codes and context keys shared by REST handlers.
 - `internal/http/{failure,connection}/`: responses to domain errors, and helpers for calling other tools.

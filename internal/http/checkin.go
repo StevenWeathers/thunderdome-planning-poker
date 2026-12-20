@@ -13,6 +13,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/checkin"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 )
 
 const defaultCheckinTimezone = "America/New_York"
@@ -411,7 +412,7 @@ func (s *Service) handleCheckinUpdate(tc *checkin.Service) http.HandlerFunc {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 				return
 			}
-			if s.ownershipFailure(w, r, err) {
+			if failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinUpdate error", zap.Error(err), zap.String("team_id", teamID),
@@ -468,7 +469,7 @@ func (s *Service) handleCheckinDelete(tc *checkin.Service) http.HandlerFunc {
 
 		_, err := tc.APIEvent(ctx, teamID, sessionUserID, "checkin_delete", string(cu))
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinDelete error", zap.Error(err), zap.String("team_id", teamID),
@@ -479,20 +480,6 @@ func (s *Service) handleCheckinDelete(tc *checkin.Service) http.HandlerFunc {
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
-}
-
-// ownershipFailure writes the response when a write was refused or matched nothing, reporting whether it did
-func (s *Service) ownershipFailure(w http.ResponseWriter, r *http.Request, err error) bool {
-	switch err.Error() {
-	case "REQUIRES_COMMENT_OWNER", "REQUIRES_CHECKIN_OWNER", "REQUIRES_KUDO_OWNER", "REACTION_CHANGE_NOT_ALLOWED":
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
-	case "CHECKIN_COMMENT_NOT_FOUND", "CHECKIN_NOT_FOUND", "RETRO_ACTION_COMMENT_NOT_FOUND", "RETRO_ACTION_NOT_FOUND":
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
-	default:
-		return false
-	}
-
-	return true
 }
 
 type checkinCommentRequestBody struct {
@@ -579,7 +566,7 @@ func (s *Service) handleCheckinComment(tc *checkin.Service) http.HandlerFunc {
 
 		_, err := tc.APIEvent(ctx, teamID, sessionUserID, "comment_create", string(cu))
 		if err != nil {
-			if s.commentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
+			if s.commentFailure(w, r, err) || failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinComment error", zap.Error(err), zap.String("team_id", teamID),
@@ -652,7 +639,7 @@ func (s *Service) handleCheckinCommentEdit(tc *checkin.Service) http.HandlerFunc
 
 		_, err := tc.APIEvent(ctx, teamID, sessionUserID, "comment_update", string(cu))
 		if err != nil {
-			if s.commentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
+			if s.commentFailure(w, r, err) || failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentEdit error", zap.Error(err), zap.String("team_id", teamID),
@@ -707,7 +694,7 @@ func (s *Service) handleCheckinCommentDelete(tc *checkin.Service) http.HandlerFu
 
 		_, err := tc.APIEvent(ctx, teamID, userID, "comment_delete", string(cu))
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentDelete error", zap.Error(err), zap.String("team_id", teamID),
@@ -769,7 +756,7 @@ func (s *Service) handleCheckinCommentReactionAdd(tc *checkin.Service) http.Hand
 		}
 
 		if _, err := tc.APIEvent(ctx, teamID, userID, "comment_reaction_add", string(event)); err != nil {
-			if s.commentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
+			if s.commentFailure(w, r, err) || failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentReactionAdd error", zap.Error(err),
@@ -819,7 +806,7 @@ func (s *Service) handleCheckinCommentReactionDelete(tc *checkin.Service) http.H
 		}
 
 		if _, err := tc.APIEvent(ctx, teamID, userID, "comment_reaction_delete", string(event)); err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentReactionDelete error", zap.Error(err),
@@ -1005,7 +992,7 @@ func (s *Service) handleTeamKudoUpdate(tc *checkin.Service) http.HandlerFunc {
 
 		result, err := tc.APIEvent(ctx, teamID, sessionUserID, "kudo_update", string(normalizedBody))
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if failure.Ownership(w, err) {
 				return
 			}
 			if err.Error() == "NO_TEAM_KUDO" {
@@ -1052,7 +1039,7 @@ func (s *Service) handleTeamKudoDelete(tc *checkin.Service) http.HandlerFunc {
 
 		_, err = tc.APIEvent(ctx, teamID, userID, "kudo_delete", string(body))
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if failure.Ownership(w, err) {
 				return
 			}
 			if err.Error() == "NO_TEAM_KUDO" {

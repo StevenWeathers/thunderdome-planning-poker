@@ -1,4 +1,4 @@
-package http
+package retroapi
 
 import (
 	"context"
@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -46,11 +46,10 @@ func newReactionRequest(method string, body string) *http.Request {
 		req.SetPathValue(name, reactionTestID)
 	}
 
-	return req.WithContext(context.WithValue(req.Context(), contextKeyUserID, "session-user"))
+	return req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, "session-user"))
 }
 
 func TestHandleRetroActionCommentReactionAdd(t *testing.T) {
-	validate = validator.New()
 
 	tests := []struct {
 		name       string
@@ -92,7 +91,6 @@ func TestHandleRetroActionCommentReactionAdd(t *testing.T) {
 }
 
 func TestHandleRetroActionCommentReactionDelete(t *testing.T) {
-	validate = validator.New()
 
 	tests := []struct {
 		name       string

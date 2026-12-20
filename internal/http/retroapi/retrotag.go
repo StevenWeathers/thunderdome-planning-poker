@@ -1,4 +1,4 @@
-package http
+package retroapi
 
 import (
 	"encoding/json"
@@ -6,13 +6,14 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
 
 type retroTagRequestBody struct {
 	Name string `json:"name" validate:"required"`
-}
+} //	@name	http.retroTagRequestBody
 
 // retroTagScope reads the owning organization or team of a preset tag from the route,
 // team routes nested under an organization belong to the team
@@ -36,15 +37,15 @@ func (s *Service) retroTagScope(r *http.Request, pathParam string) (organization
 func (s *Service) retroTagFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrDuplicateRetroTag):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 	case errors.Is(err, thunderdome.ErrRetroTagNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
 			zap.String("organization_id", r.PathValue("orgId")),
 			zap.String("team_id", r.PathValue("teamId")),
 			zap.String("tag_id", r.PathValue("tagId")))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
 }
 
@@ -52,7 +53,7 @@ func (s *Service) listRetroTags(pathParam string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		organizationID, teamID, err := s.retroTagScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -62,7 +63,7 @@ func (s *Service) listRetroTags(pathParam string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, tags, nil)
+		web.Success(w, http.StatusOK, tags, nil)
 	}
 }
 
@@ -70,11 +71,11 @@ func (s *Service) listRetroTags(pathParam string) http.HandlerFunc {
 func (s *Service) saveRetroTag(pathParam string, update bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		organizationID, teamID, err := s.retroTagScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -89,7 +90,7 @@ func (s *Service) saveRetroTag(pathParam string, update bool) http.HandlerFunc {
 		if update {
 			tag.ID = r.PathValue("tagId")
 			if err := validate.Var(tag.ID, "required,uuid"); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
@@ -97,21 +98,21 @@ func (s *Service) saveRetroTag(pathParam string, update bool) http.HandlerFunc {
 		request := retroTagRequestBody{}
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := json.Unmarshal(body, &request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		tag.Name, err = thunderdome.NormalizeRetroTag(request.Name)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -126,7 +127,7 @@ func (s *Service) saveRetroTag(pathParam string, update bool) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, tag, nil)
+		web.Success(w, http.StatusOK, tag, nil)
 	}
 }
 
@@ -134,13 +135,13 @@ func (s *Service) deleteRetroTag(pathParam string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		organizationID, teamID, err := s.retroTagScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		tagID := r.PathValue("tagId")
 		if err := validate.Var(tagID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -149,7 +150,7 @@ func (s *Service) deleteRetroTag(pathParam string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -159,8 +160,8 @@ func (s *Service) deleteRetroTag(pathParam string) http.HandlerFunc {
 //	@Description	get list of global default retro tags
 //	@Tags			retroTag
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{data=[]thunderdome.RetroTag}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=[]thunderdome.RetroTag}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/retro-tags [get]
 func (s *Service) handleGetAdminRetroTags() http.HandlerFunc {
@@ -174,10 +175,10 @@ func (s *Service) handleGetAdminRetroTags() http.HandlerFunc {
 //	@Tags			retroTag
 //	@Produce		json
 //	@Param			tag	body	retroTagRequestBody	true	"new retro tag object"
-//	@Success		200	object	standardJsonResponse{data=thunderdome.RetroTag}
-//	@Failure		400	object	standardJsonResponse{}
-//	@Failure		409	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=thunderdome.RetroTag}
+//	@Failure		400	object	http.standardJsonResponse{}
+//	@Failure		409	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/retro-tags [post]
 func (s *Service) handleAdminRetroTagCreate() http.HandlerFunc {
@@ -192,11 +193,11 @@ func (s *Service) handleAdminRetroTagCreate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			tagId	path	string				true	"the retro tag ID to update"
 //	@Param			tag		body	retroTagRequestBody	true	"retro tag object to update"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.RetroTag}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.RetroTag}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/retro-tags/{tagId} [put]
 func (s *Service) handleAdminRetroTagUpdate() http.HandlerFunc {
@@ -210,10 +211,10 @@ func (s *Service) handleAdminRetroTagUpdate() http.HandlerFunc {
 //	@Tags			retroTag
 //	@Produce		json
 //	@Param			tagId	path	string	true	"the retro tag ID to delete"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/retro-tags/{tagId} [delete]
 func (s *Service) handleAdminRetroTagDelete() http.HandlerFunc {
@@ -227,9 +228,9 @@ func (s *Service) handleAdminRetroTagDelete() http.HandlerFunc {
 //	@Tags			retroTag
 //	@Produce		json
 //	@Param			orgId	path	string	true	"Organization ID"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.RetroTag}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.RetroTag}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/retro-tags [get]
 func (s *Service) handleGetOrganizationRetroTags() http.HandlerFunc {
@@ -244,10 +245,10 @@ func (s *Service) handleGetOrganizationRetroTags() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path	string				true	"the organization ID"
 //	@Param			tag		body	retroTagRequestBody	true	"new retro tag object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.RetroTag}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.RetroTag}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/retro-tags [post]
 func (s *Service) handleOrganizationRetroTagCreate() http.HandlerFunc {
@@ -263,11 +264,11 @@ func (s *Service) handleOrganizationRetroTagCreate() http.HandlerFunc {
 //	@Param			orgId	path	string				true	"the organization ID"
 //	@Param			tagId	path	string				true	"the retro tag ID to update"
 //	@Param			tag		body	retroTagRequestBody	true	"retro tag object to update"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.RetroTag}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.RetroTag}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/retro-tags/{tagId} [put]
 func (s *Service) handleOrganizationRetroTagUpdate() http.HandlerFunc {
@@ -282,10 +283,10 @@ func (s *Service) handleOrganizationRetroTagUpdate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
 //	@Param			tagId	path	string	true	"the retro tag ID to delete"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/retro-tags/{tagId} [delete]
 func (s *Service) handleOrganizationRetroTagDelete() http.HandlerFunc {
@@ -299,9 +300,9 @@ func (s *Service) handleOrganizationRetroTagDelete() http.HandlerFunc {
 //	@Tags			retroTag
 //	@Produce		json
 //	@Param			teamId	path	string	true	"Team ID"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.RetroTag}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.RetroTag}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-tags [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/retro-tags [get]
@@ -318,10 +319,10 @@ func (s *Service) handleGetTeamRetroTags() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId	path	string				true	"the team ID"
 //	@Param			tag		body	retroTagRequestBody	true	"new retro tag object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.RetroTag}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.RetroTag}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-tags [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/retro-tags [post]
@@ -339,11 +340,11 @@ func (s *Service) handleTeamRetroTagCreate() http.HandlerFunc {
 //	@Param			teamId	path	string				true	"the team ID"
 //	@Param			tagId	path	string				true	"the retro tag ID to update"
 //	@Param			tag		body	retroTagRequestBody	true	"retro tag object to update"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.RetroTag}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.RetroTag}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-tags/{tagId} [put]
 //	@Router			/organizations/{orgId}/teams/{teamId}/retro-tags/{tagId} [put]
@@ -360,10 +361,10 @@ func (s *Service) handleTeamRetroTagUpdate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
 //	@Param			tagId	path	string	true	"the retro tag ID to delete"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-tags/{tagId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/retro-tags/{tagId} [delete]
