@@ -45,13 +45,13 @@ type StoryboardDataSvc interface {
 
 // PokerDataSvc is what storyboards need of it
 type PokerDataSvc interface {
-	// CreateGame creates a new poker game
+	// CreateGame creates a new Planning Poker game
 	CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
-	// TeamCreateGame creates a new poker game for a team
+	// TeamCreateGame creates a new Planning Poker game for a team
 	TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
-	// GetGameByID retrieves a poker game by its ID
+	// GetGameByID retrieves a Planning Poker game by its ID
 	GetGameByID(pokerID string, userID string) (*thunderdome.Poker, error)
-	// DeleteGame deletes a poker game
+	// DeleteGame deletes a Planning Poker game
 	DeleteGame(pokerID string) error
 	// GetDefaultPublicEstimationScale retrieves the default public estimation scale
 	GetDefaultPublicEstimationScale(ctx context.Context) (*thunderdome.EstimationScale, error)

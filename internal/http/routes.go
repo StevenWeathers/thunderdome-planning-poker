@@ -158,7 +158,7 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 	admins := s.adminAPI()
 	rituals := s.ritualAPI()
 	planning := s.pokerAPI()
-	// poker games(s)
+	// Planning Poker games(s)
 	if s.Config.FeaturePoker {
 		planning.RegisterRoutes(router, prefix, live.poker)
 		orgs.RegisterTeamPokerRoutes(router, prefix)

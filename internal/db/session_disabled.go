@@ -2,7 +2,7 @@ package db
 
 import "strings"
 
-// SessionDisabled is SQL matching when the user is disabled in what the retro, storyboard or poker game belongs to,
+// SessionDisabled is SQL matching when the user is disabled in what the retro, storyboard or Planning Poker game belongs to,
 // with session naming its row and kind being "retro", "storyboard" or "poker". A session belongs to its team or,
 // without one, to the projects it is in, where being active in what owns any of them is enough. As with every
 // disable, admins of a level above the one they are disabled at are not stopped, and nor are site admins. A user who

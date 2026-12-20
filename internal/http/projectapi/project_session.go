@@ -176,7 +176,7 @@ func (s *Service) listLinkableSessions(w http.ResponseWriter, r *http.Request, k
 	web.Success(w, http.StatusOK, sessions, &web.Pagination{Count: count, Offset: offset, Limit: limit})
 }
 
-// handleGetLinkableProjectPoker gets the poker games the session user can link to the project
+// handleGetLinkableProjectPoker gets the Planning Poker games the session user can link to the project
 //
 //	@Summary		Get Linkable Project Planning Poker Games
 //	@Description	get the Planning Poker games the session user facilitates that aren't on the project

@@ -42,7 +42,7 @@ const (
 	PokerVotingModeAsync = "async"
 )
 
-// Phases of an async poker game
+// Phases of an async Planning Poker game
 const (
 	PokerAsyncPhaseSetup  = "setup"
 	PokerAsyncPhaseVoting = "voting"

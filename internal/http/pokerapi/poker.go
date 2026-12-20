@@ -17,7 +17,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// handleGetUserGames looks up poker games associated with UserID
+// handleGetUserGames looks up Planning Poker games associated with UserID
 //
 //	@Summary		Get Planning Poker Games
 //	@Description	get list of Planning Poker games for the user
@@ -81,7 +81,7 @@ func (b BattleRequestBody) VoteTimer() thunderdome.PokerVoteTimer {
 	return thunderdome.PokerVoteTimer{VoteTimeLimitSec: b.VoteTimeLimitSec, VoteTimeAutoEnd: b.VoteTimeAutoEnd}
 }
 
-// handlePokerCreate handles creating a poker game
+// handlePokerCreate handles creating a Planning Poker game
 //
 //	@Summary		Create Planning Poker Game
 //	@Description	Create a Planning Poker game associated to the user
@@ -202,7 +202,7 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 			}
 		}
 
-		// Associate the poker game with the projects if provided
+		// Associate the Planning Poker game with the projects if provided
 		if len(b.ProjectIds) > 0 {
 			for _, projectID := range b.ProjectIds {
 				err := s.ProjectDataSvc.AssociatePoker(ctx, projectID, newGame.ID)
@@ -239,7 +239,7 @@ type copyGameRequestBody struct {
 	AllStories bool `json:"allStories"`
 } //	@name	http.copyGameRequestBody
 
-// handlePokerCopy handles creating a poker game from an existing one
+// handlePokerCopy handles creating a Planning Poker game from an existing one
 //
 //	@Summary		Copy Planning Poker Game
 //	@Description	Create a Planning Poker game for the user from a game they facilitate, with its settings and its stories without points or all of them
@@ -302,7 +302,7 @@ func (s *Service) handlePokerCopy() http.HandlerFunc {
 	}
 }
 
-// handleGetPokerGames gets a list of poker games
+// handleGetPokerGames gets a list of Planning Poker games
 //
 //	@Summary		Get Planning Poker Games
 //	@Description	get list of Planning Poker games
@@ -349,7 +349,7 @@ func (s *Service) handleGetPokerGames() http.HandlerFunc {
 	}
 }
 
-// handleGetPokerGame gets the poker game by ID
+// handleGetPokerGame gets the Planning Poker game by ID
 //
 //	@Summary		Get Planning Poker Game
 //	@Description	get Planning Poker game by ID
@@ -597,7 +597,7 @@ type endGameRequestBody struct {
 	EndReason string `json:"endReason" validate:"required,oneof=Completed Cancelled Abandoned"`
 } //	@name	http.endGameRequestBody
 
-// handlePokerEndGame handles ending a poker game
+// handlePokerEndGame handles ending a Planning Poker game
 //
 //	@Summary		End Planning Poker Game
 //	@Description	Ends a Planning Poker game
@@ -660,7 +660,7 @@ func (s *Service) handlePokerEndGame(pokerSvc *poker.Service) http.HandlerFunc {
 	}
 }
 
-// handlePokerDelete handles deleting a poker game
+// handlePokerDelete handles deleting a Planning Poker game
 //
 //	@Summary		Delete Planning Poker Game
 //	@Description	Deletes a Planning Poker game

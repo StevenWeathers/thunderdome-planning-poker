@@ -637,7 +637,7 @@ func (s *Service) handleGetTeamPokerGames() http.HandlerFunc {
 	}
 }
 
-// handleTeamRemovePokerGame handles removing poker game from a team
+// handleTeamRemovePokerGame handles removing Planning Poker game from a team
 //
 //	@Summary		Remove Team Planning Poker Game
 //	@Description	Remove a Planning Poker game from the team

@@ -13,7 +13,7 @@ import (
 	"go.uber.org/zap"
 )
 
-// handleGetProjectPokerGames retrieves poker games for a specific project
+// handleGetProjectPokerGames retrieves Planning Poker games for a specific project
 //
 //	@Summary		Get Project Planning Poker Games
 //	@Description	Retrieve Planning Poker games for a specific project
@@ -49,7 +49,7 @@ func (s *Service) handleGetProjectPokerGames() http.HandlerFunc {
 	}
 }
 
-// handleCreateProjectPokerGame creates a new poker game associated with a specific project
+// handleCreateProjectPokerGame creates a new Planning Poker game associated with a specific project
 //
 //	@Summary		Create Project Planning Poker Game
 //	@Description	Create a new Planning Poker game associated with a specific project
@@ -193,7 +193,7 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 	}
 }
 
-// handleProjectPokerGameRemove handles removing poker game from a project
+// handleProjectPokerGameRemove handles removing Planning Poker game from a project
 //
 //	@Summary		Remove Project Planning Poker Game
 //	@Description	Remove a Planning Poker game from the project
@@ -236,7 +236,7 @@ func (s *Service) handleProjectPokerGameRemove() http.HandlerFunc {
 	}
 }
 
-// handleLinkProjectPokerGame links an existing poker game to a project
+// handleLinkProjectPokerGame links an existing Planning Poker game to a project
 //
 //	@Summary		Link Project Planning Poker Game
 //	@Description	Link a Planning Poker game the session user facilitates to the project

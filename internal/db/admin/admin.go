@@ -19,7 +19,7 @@ type Service struct {
 	featureCache featureStatsCache
 }
 
-// GetAppStats gets counts of common application metrics such as users and poker games
+// GetAppStats gets counts of common application metrics such as users and Planning Poker games
 func (d *Service) GetAppStats(ctx context.Context) (*thunderdome.ApplicationStats, error) {
 	var appStats thunderdome.ApplicationStats
 

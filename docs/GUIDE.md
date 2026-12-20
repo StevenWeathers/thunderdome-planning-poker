@@ -22,7 +22,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Writing in the text editor](#writing-in-the-text-editor)
 - [Planning Poker](#planning-poker)
   - [Create a Game](#create-a-game)
-  - [Game](#game-1)
+  - [Game](#game)
   - [Asynchronous Voting](#asynchronous-voting)
   - [Stories](#stories)
   - [Users](#users)
