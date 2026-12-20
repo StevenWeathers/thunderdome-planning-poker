@@ -25,7 +25,7 @@ async function openGame(page: Page, member: Member, name: string) {
   return game as { id: string };
 }
 
-test.describe("GitHub in Poker Planning", { tag: ["@integration", "@poker"] }, () => {
+test.describe("GitHub in Planning Poker", { tag: ["@integration", "@poker"] }, () => {
   test("imports the issues of a repository with their details, once each", async ({
     page,
     member,

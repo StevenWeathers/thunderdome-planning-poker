@@ -8,7 +8,7 @@ import (
 )
 
 // RegisterRoutes adds the routes of storyboards, their templates and color legends. Changes are announced through sb.
-// Stories are sent to Poker Planning through pokerSvc where that feature is on.
+// Stories are sent to Planning Poker through pokerSvc where that feature is on.
 func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, sb *storyboard.Service, pokerSvc *poker.Service) {
 	router.Handle("POST "+prefix+"/api/users/{userId}/storyboards", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleStoryboardCreate())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/storyboards", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleGetUserStoryboards())))

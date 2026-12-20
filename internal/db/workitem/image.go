@@ -14,7 +14,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// pruneImages removes the project's images that no item, comment, work log entry, wiki page or Poker Planning story
+// pruneImages removes the project's images that no item, comment, work log entry, wiki page or Planning Poker story
 // uses. Uploads are kept for a day, so that one added to an item that hasn't been saved yet survives.
 func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 	if _, err := tx.ExecContext(ctx,

@@ -119,7 +119,7 @@ type Config struct {
 	OrgSSOUnavailable []string
 	// Whether email is sent, which confirming an email an identity provider didn't verify needs
 	SMTPEnabled bool
-	// Feature flag for Poker Planning
+	// Feature flag for Planning Poker
 	FeaturePoker bool
 	// Feature flag for Retrospectives
 	FeatureRetro bool

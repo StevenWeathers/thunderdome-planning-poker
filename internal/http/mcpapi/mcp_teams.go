@@ -19,7 +19,7 @@ type mcpTeamPageInput struct {
 }
 
 type mcpGameInput struct {
-	GameID string `json:"gameId" jsonschema:"the poker game ID"`
+	GameID string `json:"gameId" jsonschema:"the Planning Poker game ID"`
 }
 
 type mcpRetroInput struct {
@@ -78,7 +78,7 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 	if c.config.FeaturePoker {
 		mcp.AddTool(server, &mcp.Tool{
 			Name: "list_poker_games",
-			Description: "List planning poker (estimation) games the person is in, or those of one team, with the IDs " +
+			Description: "List Planning Poker (estimation) games the person is in, or those of one team, with the IDs " +
 				"get_poker_game takes",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpTeamPageInput) (*mcp.CallToolResult, any, error) {
@@ -86,7 +86,7 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 		})
 		mcp.AddTool(server, &mcp.Tool{
 			Name:        "get_poker_game",
-			Description: "Get one planning poker game: its stories, their votes and estimates, and who played",
+			Description: "Get one Planning Poker game: its stories, their votes and estimates, and who played",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpGameInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet, "/battles/"+url.PathEscape(in.GameID), nil, nil))

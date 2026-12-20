@@ -135,7 +135,7 @@ type ExternalRef struct {
 	URL          string
 }
 
-// ImportedStory is a Poker Planning story made from an issue fetched by the server
+// ImportedStory is a Planning Poker story made from an issue fetched by the server
 type ImportedStory struct {
 	Name        string
 	Type        string

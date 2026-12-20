@@ -14,7 +14,7 @@ const (
 	ConnectionAccessWrite = "write"
 )
 
-// JobKindEstimate sends a Poker Planning story's estimate to the issue it came from
+// JobKindEstimate sends a Planning Poker story's estimate to the issue it came from
 const JobKindEstimate = "poker_estimate"
 
 // where sending something to another tool has got to

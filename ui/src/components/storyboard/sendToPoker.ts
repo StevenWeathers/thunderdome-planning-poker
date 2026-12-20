@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte';
 
-/** opens the dialog for sending stories to a Poker Planning game, with a name for what they are from */
+/** opens the dialog for sending stories to a Planning Poker game, with a name for what they are from */
 export type SendToPoker = (label: string, storyIds: string[]) => void;
 
 const key = Symbol('storyboardSendToPoker');

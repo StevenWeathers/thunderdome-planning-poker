@@ -29,7 +29,7 @@ func TestMCPInstructionsFollowFeatures(t *testing.T) {
 				"objectives", "incidents", "get_services"}},
 		{"wikis", func(c *Config) { c.FeatureWiki = true }, []string{"wikis", "search_wiki"}},
 		{"health checks", func(c *Config) { c.FeatureHealthCheck = true }, []string{"health checks"}},
-		{"poker", func(c *Config) { c.FeaturePoker = true }, []string{"planning poker"}},
+		{"poker", func(c *Config) { c.FeaturePoker = true }, []string{"Planning Poker"}},
 		{"retros", func(c *Config) { c.FeatureRetro = true }, []string{"retrospectives"}},
 		{"storyboards", func(c *Config) { c.FeatureStoryboard = true }, []string{"storyboards"}},
 	}

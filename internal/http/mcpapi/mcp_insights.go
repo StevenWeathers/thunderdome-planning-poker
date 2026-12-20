@@ -237,7 +237,7 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 
 // teamReportDescription names the reports there are, and the tool for a project's where there are projects
 func (c *mcpCaller) teamReportDescription() string {
-	description := "Get figures on a team: metrics (how many members, poker games, retros, storyboards and check-ins " +
+	description := "Get figures on a team: metrics (how many members, Planning Poker games, retros, storyboards and check-ins " +
 		"it has)"
 	if c.config.FeatureRetro {
 		description += " or retro_trends (how its completed retros compare over time)"

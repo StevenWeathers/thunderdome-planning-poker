@@ -7,7 +7,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// PokerDataSvc is what Poker Planning needs of it
+// PokerDataSvc is what Planning Poker needs of it
 type PokerDataSvc interface {
 	// GetImportedImage returns an image copied into a game
 	GetImportedImage(ctx context.Context, pokerID string, imageID string) (*thunderdome.ProjectImage, error)
@@ -77,7 +77,7 @@ type PokerDataSvc interface {
 	GetEstimationScale(ctx context.Context, scaleID string) (*thunderdome.EstimationScale, error)
 }
 
-// IntegrationSvc is what Poker Planning needs of it
+// IntegrationSvc is what Planning Poker needs of it
 type IntegrationSvc interface {
 	SetAllowWrite(ctx context.Context, actor integration.Actor, connectionID string, allow bool) (thunderdome.Connection, error)
 	GameEstimates(ctx context.Context, pokerID string) (thunderdome.GameEstimates, error)
@@ -87,7 +87,7 @@ type IntegrationSvc interface {
 	SetEstimateField(ctx context.Context, actor integration.Actor, pokerID string, storyID string, fieldID string) error
 }
 
-// ProjectDataSvc is what Poker Planning needs of it
+// ProjectDataSvc is what Planning Poker needs of it
 type ProjectDataSvc interface {
 	// Project associated Poker Games
 	AssociatePoker(ctx context.Context, projectID string, pokerID string) error

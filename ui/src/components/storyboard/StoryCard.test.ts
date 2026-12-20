@@ -250,7 +250,7 @@ describe('StoryCard board view', () => {
   });
 });
 
-describe('StoryCard sent to Poker Planning', () => {
+describe('StoryCard sent to Planning Poker', () => {
   const sent = {
     id: 'story-1',
     name: 'Story',

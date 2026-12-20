@@ -12,11 +12,11 @@ import (
 
 // handleGetPokerImage serves an image copied into a game's story
 //
-//	@Summary		Get Poker Story Image
+//	@Summary		Get Planning Poker Story Image
 //	@Description	get an image copied into one of the game's stories, for those who can open the game
 //	@Tags			poker
 //	@Produce		png,jpeg,gif
-//	@Param			battleId	path		string	true	"the poker game ID"
+//	@Param			battleId	path		string	true	"the Planning Poker game ID"
 //	@Param			imageId		path		string	true	"the image ID"
 //	@Success		200			{file}		file
 //	@Failure		403			{object}	http.standardJsonResponse{}

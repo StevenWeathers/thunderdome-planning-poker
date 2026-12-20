@@ -13671,7 +13671,7 @@ definitions:
       points:
         type: string
       poker_game_id:
-        description: PokerGameID is the Poker Planning game the story was last sent
+        description: PokerGameID is the Planning Poker game the story was last sent
           to, nil while it never was
         type: string
       release_id:
@@ -15283,7 +15283,7 @@ definitions:
         type: array
       links:
         description: Links say how each link to a page, work item, retro, storyboard
-          or poker game reads to the reader
+          or Planning Poker game reads to the reader
         items:
           $ref: '#/definitions/thunderdome.WikiResolvedLink'
         type: array
@@ -15997,7 +15997,7 @@ info:
 paths:
   /{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/battles:
     post:
-      description: Create a poker game associated to the user
+      description: Create a Planning Poker game associated to the user
       parameters:
       - description: the user ID
         in: path
@@ -16016,7 +16016,7 @@ paths:
         in: path
         name: teamId
         type: string
-      - description: new poker game object
+      - description: new Planning Poker game object
         in: body
         name: battle
         schema:
@@ -16043,7 +16043,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Poker Game
+      summary: Create Planning Poker Game
       tags:
       - poker
   /{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/retros:
@@ -16150,7 +16150,7 @@ paths:
       - storyboard
   /{orgId}/teams/{teamId}/users/{userId}/battles:
     post:
-      description: Create a poker game associated to the user
+      description: Create a Planning Poker game associated to the user
       parameters:
       - description: the user ID
         in: path
@@ -16165,7 +16165,7 @@ paths:
         in: path
         name: teamId
         type: string
-      - description: new poker game object
+      - description: new Planning Poker game object
         in: body
         name: battle
         schema:
@@ -16192,7 +16192,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Poker Game
+      summary: Create Planning Poker Game
       tags:
       - poker
   /{orgId}/teams/{teamId}/users/{userId}/retros:
@@ -16959,7 +16959,8 @@ paths:
       - personaTemplate
   /admin/poker-settings/{id}:
     delete:
-      description: Deletes poker settings for an organization, department, or team
+      description: Deletes Planning Poker settings for an organization, department,
+        or team
       parameters:
       - description: Settings ID
         in: path
@@ -16983,12 +16984,12 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Delete Poker Settings
+      summary: Delete Planning Poker Settings
       tags:
       - admin
       - poker-settings
     get:
-      description: get poker settings by ID
+      description: get Planning Poker settings by ID
       parameters:
       - description: Settings ID
         in: path
@@ -17017,7 +17018,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Poker Settings by ID
+      summary: Get Planning Poker Settings by ID
       tags:
       - admin
       - poker-settings
@@ -17938,8 +17939,8 @@ paths:
       - admin
   /admin/teams/{teamID}/metrics:
     get:
-      description: Get metrics for a specific team such as user count, poker game
-        count, etc.
+      description: Get metrics for a specific team such as user count, Planning Poker
+        game count, etc.
       parameters:
       - description: Team ID
         in: path
@@ -19479,7 +19480,7 @@ paths:
       - auth
   /battles:
     get:
-      description: get list of poker games
+      description: get list of Planning Poker games
       parameters:
       - description: Max number of results to return
         in: query
@@ -19490,7 +19491,7 @@ paths:
         in: query
         name: offset
         type: integer
-      - description: Only active poker games
+      - description: Only active Planning Poker games
         in: query
         name: active
         type: boolean
@@ -19514,14 +19515,14 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Poker Games
+      summary: Get Planning Poker Games
       tags:
       - poker
   /battles/{battleId}:
     delete:
-      description: Deletes a poker game
+      description: Deletes a Planning Poker game
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19543,13 +19544,13 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Delete Poker Game
+      summary: Delete Planning Poker Game
       tags:
       - poker
     get:
-      description: get poker game by ID
+      description: get Planning Poker game by ID
       parameters:
-      - description: the poker game ID to get
+      - description: the Planning Poker game ID to get
         in: path
         name: battleId
         required: true
@@ -19576,15 +19577,15 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Poker Game
+      summary: Get Planning Poker Game
       tags:
       - poker
   /battles/{battleId}/copy:
     post:
-      description: Create a poker game for the user from a game they facilitate, with
-        its settings and its stories without points or all of them
+      description: Create a Planning Poker game for the user from a game they facilitate,
+        with its settings and its stories without points or all of them
       parameters:
-      - description: the poker game ID to copy
+      - description: the Planning Poker game ID to copy
         in: path
         name: battleId
         required: true
@@ -19621,14 +19622,14 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Copy Poker Game
+      summary: Copy Planning Poker Game
       tags:
       - poker
   /battles/{battleId}/end:
     post:
-      description: Ends a poker game
+      description: Ends a Planning Poker game
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19656,7 +19657,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: End Poker Game
+      summary: End Planning Poker Game
       tags:
       - poker
   /battles/{battleId}/estimate-sync:
@@ -19664,7 +19665,7 @@ paths:
       description: for facilitators, whether the game sends estimates back and how
         each imported story's has gone
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19689,14 +19690,14 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
-      summary: Get Poker Estimate Sending
+      summary: Get Planning Poker Estimate Sending
       tags:
       - poker
     put:
       description: for facilitators, send final estimates back to the issues stories
         were imported from
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19722,7 +19723,7 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
-      summary: Set Poker Estimate Sending
+      summary: Set Planning Poker Estimate Sending
       tags:
       - poker
   /battles/{battleId}/estimate-sync/stories/{planId}/field:
@@ -19730,7 +19731,7 @@ paths:
       description: for facilitators, choose the field written for stories of the same
         project
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19765,7 +19766,7 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
-      summary: Set Poker Estimate Field
+      summary: Set Planning Poker Estimate Field
       tags:
       - poker
   /battles/{battleId}/estimate-sync/stories/{planId}/fields:
@@ -19773,7 +19774,7 @@ paths:
       description: for facilitators, the fields of a story's issue that their own
         connection can write
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19807,7 +19808,7 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
-      summary: Get Poker Estimate Fields
+      summary: Get Planning Poker Estimate Fields
       tags:
       - poker
   /battles/{battleId}/estimate-sync/stories/{planId}/send:
@@ -19815,7 +19816,7 @@ paths:
       description: for facilitators, queue a story's current points to be sent again,
         with their own connection
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19840,7 +19841,7 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
-      summary: Send Poker Estimate
+      summary: Send Planning Poker Estimate
       tags:
       - poker
   /battles/{battleId}/images/{imageId}:
@@ -19848,7 +19849,7 @@ paths:
       description: get an image copied into one of the game's stories, for those who
         can open the game
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19881,7 +19882,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Poker Story Image
+      summary: Get Planning Poker Story Image
       tags:
       - poker
   /battles/{battleId}/imports:
@@ -19890,7 +19891,7 @@ paths:
         add stories from another tool's issues, which are fetched with the facilitator's own connection.
         API keys can't be used.
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19920,14 +19921,14 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
-      summary: Import Poker Stories
+      summary: Import Planning Poker Stories
       tags:
       - poker
   /battles/{battleId}/plans:
     post:
       description: Creates a poker story
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19955,14 +19956,14 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Poker Story
+      summary: Create Planning Poker Story
       tags:
       - poker
   /battles/{battleId}/plans/{planId}:
     delete:
       description: Deletes a poker story
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -19989,13 +19990,13 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Delete Poker Story
+      summary: Delete Planning Poker Story
       tags:
       - poker
     put:
       description: Updates a poker story
       parameters:
-      - description: the poker game ID
+      - description: the Planning Poker game ID
         in: path
         name: battleId
         required: true
@@ -20028,7 +20029,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Update Poker Story
+      summary: Update Planning Poker Story
       tags:
       - poker
   /competency-organizations:
@@ -20059,14 +20060,14 @@ paths:
       - competency
   /departments/{deptId}/poker-settings:
     post:
-      description: Creates new poker settings for a department
+      description: Creates new Planning Poker settings for a department
       parameters:
       - description: Department ID
         in: path
         name: deptId
         required: true
         type: string
-      - description: poker settings object to create
+      - description: Planning Poker settings object to create
         in: body
         name: settings
         required: true
@@ -20076,7 +20077,7 @@ paths:
       - application/json
       responses:
         "201":
-          description: returns created poker settings
+          description: returns created Planning Poker settings
           schema:
             allOf:
             - $ref: '#/definitions/http.standardJsonResponse'
@@ -20094,7 +20095,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Department Poker Settings
+      summary: Create Department Planning Poker Settings
       tags:
       - poker-settings
   /estimation-scales/public:
@@ -20250,7 +20251,7 @@ paths:
   /link-targets:
     get:
       description: |-
-        finds the work items, retros, storyboards and poker games the user can open that have the words searched
+        finds the work items, retros, storyboards and Planning Poker games the user can open that have the words searched
         for in their title, or in a work item's key, for the picker that links to them from rich text
       parameters:
       - description: the words to search for
@@ -20291,8 +20292,8 @@ paths:
       - wiki
   /maintenance/clean-battles:
     delete:
-      description: Deletes battles older than {config.cleanup_battles_days_old} based
-        on last activity date
+      description: Deletes Planning Poker games older than {config.cleanup_battles_days_old}
+        based on last activity date
       produces:
       - application/json
       responses:
@@ -20306,7 +20307,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Clean Old Battles
+      summary: Clean Old Planning Poker Games
       tags:
       - maintenance
   /maintenance/clean-guests:
@@ -20376,7 +20377,7 @@ paths:
       description: |-
         Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
         projects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features
-        on, poker games, retros, storyboards, health checks and wikis, create and update project work items, and
+        on, Planning Poker games, retros, storyboards, health checks and wikis, create and update project work items, and
         create and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth
         access token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active
         subscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.
@@ -33582,7 +33583,7 @@ paths:
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/links/broken:
     get:
       description: |-
-        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been
         deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
         something that is there but that the reader can't open is not reported.
       parameters:
@@ -38815,7 +38816,7 @@ paths:
   /organizations/{orgId}/departments/{departmentId}/wiki/links/broken:
     get:
       description: |-
-        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been
         deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
         something that is there but that the reader can't open is not reported.
       parameters:
@@ -42789,7 +42790,7 @@ paths:
       - project
   /organizations/{orgId}/departments/{deptId}/poker-settings:
     get:
-      description: get poker settings for a specific department
+      description: get Planning Poker settings for a specific department
       parameters:
       - description: Organization ID
         in: path
@@ -42823,11 +42824,11 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Department Poker Settings
+      summary: Get Department Planning Poker Settings
       tags:
       - poker-settings
     put:
-      description: Updates poker settings for a specific department
+      description: Updates Planning Poker settings for a specific department
       parameters:
       - description: Organization ID
         in: path
@@ -42839,7 +42840,7 @@ paths:
         name: deptId
         required: true
         type: string
-      - description: poker settings object to update
+      - description: Planning Poker settings object to update
         in: body
         name: settings
         required: true
@@ -42849,7 +42850,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: returns updated poker settings
+          description: returns updated Planning Poker settings
           schema:
             allOf:
             - $ref: '#/definitions/http.standardJsonResponse'
@@ -42867,7 +42868,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Update Department Poker Settings
+      summary: Update Department Planning Poker Settings
       tags:
       - poker-settings
   /organizations/{orgId}/departments/{deptId}/retro-settings:
@@ -46767,7 +46768,7 @@ paths:
       - personaTemplate
   /organizations/{orgId}/poker-settings:
     get:
-      description: get poker settings for a specific organization
+      description: get Planning Poker settings for a specific organization
       parameters:
       - description: Organization ID
         in: path
@@ -46796,18 +46797,18 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Organization Poker Settings
+      summary: Get Organization Planning Poker Settings
       tags:
       - poker-settings
     post:
-      description: Creates new poker settings for an organization
+      description: Creates new Planning Poker settings for an organization
       parameters:
       - description: Organization ID
         in: path
         name: orgId
         required: true
         type: string
-      - description: poker settings object to create
+      - description: Planning Poker settings object to create
         in: body
         name: settings
         required: true
@@ -46817,7 +46818,7 @@ paths:
       - application/json
       responses:
         "201":
-          description: returns created poker settings
+          description: returns created Planning Poker settings
           schema:
             allOf:
             - $ref: '#/definitions/http.standardJsonResponse'
@@ -46835,18 +46836,18 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Organization Poker Settings
+      summary: Create Organization Planning Poker Settings
       tags:
       - poker-settings
     put:
-      description: Updates poker settings for a specific organization
+      description: Updates Planning Poker settings for a specific organization
       parameters:
       - description: Organization ID
         in: path
         name: orgId
         required: true
         type: string
-      - description: poker settings object to update
+      - description: Planning Poker settings object to update
         in: body
         name: settings
         required: true
@@ -46856,7 +46857,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: returns updated poker settings
+          description: returns updated Planning Poker settings
           schema:
             allOf:
             - $ref: '#/definitions/http.standardJsonResponse'
@@ -46874,7 +46875,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Update Organization Poker Settings
+      summary: Update Organization Planning Poker Settings
       tags:
       - poker-settings
   /organizations/{orgId}/profile-completion:
@@ -57501,7 +57502,7 @@ paths:
   /organizations/{orgId}/teams/{teamId}/wiki/links/broken:
     get:
       description: |-
-        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been
         deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
         something that is there but that the reader can't open is not reported.
       parameters:
@@ -63125,7 +63126,7 @@ paths:
   /organizations/{orgId}/wiki/links/broken:
     get:
       description: |-
-        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been
         deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
         something that is there but that the reader can't open is not reported.
       parameters:
@@ -75132,8 +75133,8 @@ paths:
       - workItem
   /projects/{projectId}/linkable-poker:
     get:
-      description: get the poker games the session user facilitates that aren't on
-        the project
+      description: get the Planning Poker games the session user facilitates that
+        aren't on the project
       parameters:
       - description: the project ID
         in: path
@@ -75169,7 +75170,7 @@ paths:
               type: object
       security:
       - ApiKeyAuth: []
-      summary: Get Linkable Project Poker
+      summary: Get Linkable Project Planning Poker Games
       tags:
       - project
   /projects/{projectId}/linkable-retros:
@@ -75617,13 +75618,13 @@ paths:
       - workItem
   /projects/{projectId}/poker:
     get:
-      description: Retrieve poker games for a specific project
+      description: Retrieve Planning Poker games for a specific project
       parameters:
       - description: a project team the new session belongs to
         in: query
         name: teamId
         type: string
-      - description: the project ID to get pokergames for
+      - description: the project ID to get Planning Poker games for
         in: path
         name: projectId
         required: true
@@ -75661,21 +75662,21 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Project Pokers
+      summary: Get Project Planning Poker Games
       tags:
       - projects
       - poker
     post:
       consumes:
       - application/json
-      description: Create a new poker game associated with a specific project
+      description: Create a new Planning Poker game associated with a specific project
       parameters:
-      - description: the project ID to associate the poker game with
+      - description: the project ID to associate the Planning Poker game with
         in: path
         name: projectId
         required: true
         type: string
-      - description: The poker game request body
+      - description: The Planning Poker game request body
         in: body
         name: body
         required: true
@@ -75707,13 +75708,13 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Project Poker
+      summary: Create Project Planning Poker Game
       tags:
       - projects
       - poker
   /projects/{projectId}/poker/{gameId}:
     delete:
-      description: Remove a poker game from the project
+      description: Remove a Planning Poker game from the project
       parameters:
       - description: the project ID
         in: path
@@ -75742,12 +75743,13 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Remove Project Poker
+      summary: Remove Project Planning Poker Game
       tags:
       - projects
       - poker
     post:
-      description: Link a poker game the session user facilitates to the project
+      description: Link a Planning Poker game the session user facilitates to the
+        project
       parameters:
       - description: the project ID
         in: path
@@ -75772,7 +75774,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Link Project Poker
+      summary: Link Project Planning Poker Game
       tags:
       - projects
       - poker
@@ -81022,7 +81024,7 @@ paths:
   /projects/{projectId}/wiki/links/broken:
     get:
       description: |-
-        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been
         deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
         something that is there but that the reader can't open is not reported.
       parameters:
@@ -86863,7 +86865,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: Adds the stories to a Poker Planning game the facilitator runs,
+      description: Adds the stories to a Planning Poker game the facilitator runs,
         or to a new one. The points a story is finalized with are written back to
         it.
       parameters:
@@ -86904,7 +86906,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Send Storyboard Stories to Poker
+      summary: Send Storyboard Stories to Planning Poker
       tags:
       - storyboard
   /storyboards/{storyboardId}/releases:
@@ -88800,7 +88802,7 @@ paths:
       - team
   /teams/{teamId}/battles:
     get:
-      description: Get a list of battles associated to the team
+      description: Get a list of Planning Poker games associated to the team
       parameters:
       - description: the team ID
         in: path
@@ -88823,12 +88825,12 @@ paths:
               type: object
       security:
       - ApiKeyAuth: []
-      summary: Get Team Battles
+      summary: Get Team Planning Poker Games
       tags:
       - team
   /teams/{teamId}/battles/{battleId}:
     delete:
-      description: Remove a poker game from the team
+      description: Remove a Planning Poker game from the team
       parameters:
       - description: the team ID
         in: path
@@ -88857,7 +88859,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Remove Team Poker
+      summary: Remove Team Planning Poker Game
       tags:
       - team
   /teams/{teamId}/checkin-timezone:
@@ -93266,7 +93268,7 @@ paths:
       - personaTemplate
   /teams/{teamId}/poker-settings:
     get:
-      description: get poker settings for a specific team
+      description: get Planning Poker settings for a specific team
       parameters:
       - description: Team ID
         in: path
@@ -93295,18 +93297,18 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Team Poker Settings
+      summary: Get Team Planning Poker Settings
       tags:
       - poker-settings
     post:
-      description: Creates new poker settings for a team
+      description: Creates new Planning Poker settings for a team
       parameters:
       - description: Team ID
         in: path
         name: teamId
         required: true
         type: string
-      - description: poker settings object to create
+      - description: Planning Poker settings object to create
         in: body
         name: settings
         required: true
@@ -93316,7 +93318,7 @@ paths:
       - application/json
       responses:
         "201":
-          description: returns created poker settings
+          description: returns created Planning Poker settings
           schema:
             allOf:
             - $ref: '#/definitions/http.standardJsonResponse'
@@ -93334,18 +93336,18 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Team Poker Settings
+      summary: Create Team Planning Poker Settings
       tags:
       - poker-settings
     put:
-      description: Updates poker settings for a specific team
+      description: Updates Planning Poker settings for a specific team
       parameters:
       - description: Team ID
         in: path
         name: teamId
         required: true
         type: string
-      - description: poker settings object to update
+      - description: Planning Poker settings object to update
         in: body
         name: settings
         required: true
@@ -93355,7 +93357,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: returns updated poker settings
+          description: returns updated Planning Poker settings
           schema:
             allOf:
             - $ref: '#/definitions/http.standardJsonResponse'
@@ -93373,7 +93375,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Update Team Poker Settings
+      summary: Update Team Planning Poker Settings
       tags:
       - poker-settings
   /teams/{teamId}/project-templates:
@@ -96107,7 +96109,7 @@ paths:
       - team
   /teams/{teamId}/users/{userId}/battles:
     post:
-      description: Create a poker game associated to the user
+      description: Create a Planning Poker game associated to the user
       parameters:
       - description: the user ID
         in: path
@@ -96118,7 +96120,7 @@ paths:
         in: path
         name: teamId
         type: string
-      - description: new poker game object
+      - description: new Planning Poker game object
         in: body
         name: battle
         schema:
@@ -96145,7 +96147,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Poker Game
+      summary: Create Planning Poker Game
       tags:
       - poker
   /teams/{teamId}/users/{userId}/disabled:
@@ -97729,7 +97731,7 @@ paths:
   /teams/{teamId}/wiki/links/broken:
     get:
       description: |-
-        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been
         deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
         something that is there but that the reader can't open is not reported.
       parameters:
@@ -101871,9 +101873,9 @@ paths:
       - user
   /users/{userId}/battles:
     get:
-      description: get list of poker games for the user
+      description: get list of Planning Poker games for the user
       parameters:
-      - description: the user ID to get poker games for
+      - description: the user ID to get Planning Poker games for
         in: path
         name: userId
         required: true
@@ -101911,18 +101913,18 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get PokerGames
+      summary: Get Planning Poker Games
       tags:
       - poker
     post:
-      description: Create a poker game associated to the user
+      description: Create a Planning Poker game associated to the user
       parameters:
       - description: the user ID
         in: path
         name: userId
         required: true
         type: string
-      - description: new poker game object
+      - description: new Planning Poker game object
         in: body
         name: battle
         schema:
@@ -101949,7 +101951,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Create Poker Game
+      summary: Create Planning Poker Game
       tags:
       - poker
   /users/{userId}/connections:

@@ -188,7 +188,7 @@ type Feature struct {
 	WikiEmbedServices []string `mapstructure:"wiki_embed_services"`
 	// ProjectFeedbackPortal lets project admins open a public feedback portal, which anyone with its address uses
 	ProjectFeedbackPortal bool `mapstructure:"project_feedback_portal"`
-	// StoryImageImport allows the images of Jira descriptions to be copied into Poker Planning stories
+	// StoryImageImport allows the images of Jira descriptions to be copied into Planning Poker stories
 	StoryImageImport bool `mapstructure:"story_image_import"`
 }
 

@@ -11,7 +11,7 @@
 
   onMount(() => {
     window.scrollTo(0, 0);
-    fetch(`${PathPrefix}/content/open-source_20261216.html`)
+    fetch(`${PathPrefix}/content/open-source_20261220.html`)
       .then(res => res.text())
       .then(data => {
         htmlContent = data;

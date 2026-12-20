@@ -89,7 +89,7 @@ use the demo team, so the first run seeds it as above.
 
 The `planning` scene shoots a team roadmap and an objective with its key results (`team_roadmap`,
 `team_objective_detail`). It plans over the Storefront project
-that the `projects` scene makes, so run them together: `-g "projects|planning"` also retakes the Poker Planning scenes
+that the `projects` scene makes, so run them together: `-g "projects|planning"` also retakes the Planning Poker scenes
 whose names match, so delete the pictures you don't want to keep before committing.
 
 The guide scene `projects, wiki and roadmaps` makes its own small Storefront project and writes `project-*.png` and

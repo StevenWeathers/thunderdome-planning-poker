@@ -9,7 +9,7 @@ const pokerGame = (name: string) => ({
   autoFinishVoting: false,
 });
 
-test.describe("Jira in Poker Planning", { tag: ["@integration", "@poker"] }, () => {
+test.describe("Jira in Planning Poker", { tag: ["@integration", "@poker"] }, () => {
   test("imports stories with their details, once each", async ({
     page,
     member,

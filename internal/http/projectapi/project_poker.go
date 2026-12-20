@@ -15,12 +15,12 @@ import (
 
 // handleGetProjectPokerGames retrieves poker games for a specific project
 //
-//	@Summary		Get Project Pokers
-//	@Description	Retrieve poker games for a specific project
+//	@Summary		Get Project Planning Poker Games
+//	@Description	Retrieve Planning Poker games for a specific project
 //	@Tags			projects,poker
 //	@Produce		json
 //	@Param			teamId		query	string	false	"a project team the new session belongs to"
-//	@Param			projectId	path	string	true	"the project ID to get pokergames for"
+//	@Param			projectId	path	string	true	"the project ID to get Planning Poker games for"
 //	@Param			limit		query	int		false	"Max number of results to return"
 //	@Param			offset		query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.Poker}
@@ -51,13 +51,13 @@ func (s *Service) handleGetProjectPokerGames() http.HandlerFunc {
 
 // handleCreateProjectPokerGame creates a new poker game associated with a specific project
 //
-//	@Summary		Create Project Poker
-//	@Description	Create a new poker game associated with a specific project
+//	@Summary		Create Project Planning Poker Game
+//	@Description	Create a new Planning Poker game associated with a specific project
 //	@Tags			projects,poker
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path	string						true	"the project ID to associate the poker game with"
-//	@Param			body		body	pokerapi.BattleRequestBody	true	"The poker game request body"
+//	@Param			projectId	path	string						true	"the project ID to associate the Planning Poker game with"
+//	@Param			body		body	pokerapi.BattleRequestBody	true	"The Planning Poker game request body"
 //	@Success		200			object	http.standardJsonResponse{data=thunderdome.Poker}
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		403			object	http.standardJsonResponse{}
@@ -195,8 +195,8 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 
 // handleProjectPokerGameRemove handles removing poker game from a project
 //
-//	@Summary		Remove Project Poker
-//	@Description	Remove a poker game from the project
+//	@Summary		Remove Project Planning Poker Game
+//	@Description	Remove a Planning Poker game from the project
 //	@Tags			projects,poker
 //	@Produce		json
 //	@Param			projectId	path	string	true	"the project ID"
@@ -238,8 +238,8 @@ func (s *Service) handleProjectPokerGameRemove() http.HandlerFunc {
 
 // handleLinkProjectPokerGame links an existing poker game to a project
 //
-//	@Summary		Link Project Poker
-//	@Description	Link a poker game the session user facilitates to the project
+//	@Summary		Link Project Planning Poker Game
+//	@Description	Link a Planning Poker game the session user facilitates to the project
 //	@Tags			projects,poker
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"

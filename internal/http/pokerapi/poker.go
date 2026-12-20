@@ -19,11 +19,11 @@ import (
 
 // handleGetUserGames looks up poker games associated with UserID
 //
-//	@Summary		Get PokerGames
-//	@Description	get list of poker games for the user
+//	@Summary		Get Planning Poker Games
+//	@Description	get list of Planning Poker games for the user
 //	@Tags			poker
 //	@Produce		json
-//	@Param			userId	path	string	true	"the user ID to get poker games for"
+//	@Param			userId	path	string	true	"the user ID to get Planning Poker games for"
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Poker}
@@ -83,15 +83,15 @@ func (b BattleRequestBody) VoteTimer() thunderdome.PokerVoteTimer {
 
 // handlePokerCreate handles creating a poker game
 //
-//	@Summary		Create Poker Game
-//	@Description	Create a poker game associated to the user
+//	@Summary		Create Planning Poker Game
+//	@Description	Create a Planning Poker game associated to the user
 //	@Tags			poker
 //	@Produce		json
 //	@Param			userId			path	string				true	"the user ID"
 //	@Param			orgId			path	string				false	"the organization ID"
 //	@Param			departmentId	path	string				false	"the department ID"
 //	@Param			teamId			path	string				false	"the team ID"
-//	@Param			battle			body	BattleRequestBody	false	"new poker game object"
+//	@Param			battle			body	BattleRequestBody	false	"new Planning Poker game object"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.Poker}
 //	@Failure		403				object	http.standardJsonResponse{}
 //	@Failure		500				object	http.standardJsonResponse{}
@@ -241,11 +241,11 @@ type copyGameRequestBody struct {
 
 // handlePokerCopy handles creating a poker game from an existing one
 //
-//	@Summary		Copy Poker Game
-//	@Description	Create a poker game for the user from a game they facilitate, with its settings and its stories without points or all of them
+//	@Summary		Copy Planning Poker Game
+//	@Description	Create a Planning Poker game for the user from a game they facilitate, with its settings and its stories without points or all of them
 //	@Tags			poker
 //	@Produce		json
-//	@Param			battleId	path	string				true	"the poker game ID to copy"
+//	@Param			battleId	path	string				true	"the Planning Poker game ID to copy"
 //	@Param			game		body	copyGameRequestBody	true	"name of the new game and which stories to bring"
 //	@Success		200			object	http.standardJsonResponse{data=thunderdome.Poker}
 //	@Failure		400			object	http.standardJsonResponse{}
@@ -304,13 +304,13 @@ func (s *Service) handlePokerCopy() http.HandlerFunc {
 
 // handleGetPokerGames gets a list of poker games
 //
-//	@Summary		Get Poker Games
-//	@Description	get list of poker games
+//	@Summary		Get Planning Poker Games
+//	@Description	get list of Planning Poker games
 //	@Tags			poker
 //	@Produce		json
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Param			active	query	boolean	false	"Only active poker games"
+//	@Param			active	query	boolean	false	"Only active Planning Poker games"
 //	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Poker}
 //	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -351,11 +351,11 @@ func (s *Service) handleGetPokerGames() http.HandlerFunc {
 
 // handleGetPokerGame gets the poker game by ID
 //
-//	@Summary		Get Poker Game
-//	@Description	get poker game by ID
+//	@Summary		Get Planning Poker Game
+//	@Description	get Planning Poker game by ID
 //	@Tags			poker
 //	@Produce		json
-//	@Param			battleId	path	string	true	"the poker game ID to get"
+//	@Param			battleId	path	string	true	"the Planning Poker game ID to get"
 //	@Success		200			object	http.standardJsonResponse{data=thunderdome.Poker}
 //	@Failure		403			object	http.standardJsonResponse{}
 //	@Failure		404			object	http.standardJsonResponse{}
@@ -408,9 +408,9 @@ type planRequestBody struct {
 
 // handlePokerStoryAdd handles adding a story to poker
 //
-//	@Summary		Create Poker Story
+//	@Summary		Create Planning Poker Story
 //	@Description	Creates a poker story
-//	@Param			battleId	path	string			true	"the poker game ID"
+//	@Param			battleId	path	string			true	"the Planning Poker game ID"
 //	@Param			plan		body	planRequestBody	true	"new story object"
 //	@Tags			poker
 //	@Produce		json
@@ -476,9 +476,9 @@ type storyUpdateRequestBody struct {
 
 // handlePokerStoryUpdate handles updating a poker story
 //
-//	@Summary		Update Poker Story
+//	@Summary		Update Planning Poker Story
 //	@Description	Updates a poker story
-//	@Param			battleId	path	string					true	"the poker game ID"
+//	@Param			battleId	path	string					true	"the Planning Poker game ID"
 //	@Param			planId		path	string					true	"the poker story ID"
 //	@Param			story		body	storyUpdateRequestBody	true	"updated story object"
 //	@Tags			poker
@@ -551,9 +551,9 @@ func (s *Service) handlePokerStoryUpdate(pokerSvc *poker.Service) http.HandlerFu
 
 // handlePokerStoryDelete handles deleting a story from poker
 //
-//	@Summary		Delete Poker Story
+//	@Summary		Delete Planning Poker Story
 //	@Description	Deletes a poker story
-//	@Param			battleId	path	string	true	"the poker game ID"
+//	@Param			battleId	path	string	true	"the Planning Poker game ID"
 //	@Param			planId		path	string	true	"the story ID"
 //	@Tags			poker
 //	@Produce		json
@@ -599,9 +599,9 @@ type endGameRequestBody struct {
 
 // handlePokerEndGame handles ending a poker game
 //
-//	@Summary		End Poker Game
-//	@Description	Ends a poker game
-//	@Param			battleId	path	string				true	"the poker game ID"
+//	@Summary		End Planning Poker Game
+//	@Description	Ends a Planning Poker game
+//	@Param			battleId	path	string				true	"the Planning Poker game ID"
 //	@Param			reason		body	endGameRequestBody	true	"reason for ending the game"
 //	@Tags			poker
 //	@Produce		json
@@ -662,9 +662,9 @@ func (s *Service) handlePokerEndGame(pokerSvc *poker.Service) http.HandlerFunc {
 
 // handlePokerDelete handles deleting a poker game
 //
-//	@Summary		Delete Poker Game
-//	@Description	Deletes a poker game
-//	@Param			battleId	path	string	true	"the poker game ID"
+//	@Summary		Delete Planning Poker Game
+//	@Description	Deletes a Planning Poker game
+//	@Param			battleId	path	string	true	"the Planning Poker game ID"
 //	@Tags			poker
 //	@Produce		json
 //	@Success		200	object	http.standardJsonResponse{}

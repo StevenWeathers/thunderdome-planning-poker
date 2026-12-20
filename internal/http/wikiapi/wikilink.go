@@ -35,7 +35,7 @@ func (s *Service) enabledLinkKinds() []string {
 // handleGetLinkTargets gets what a link can be made to
 //
 //	@Summary		Search Link Targets
-//	@Description	finds the work items, retros, storyboards and poker games the user can open that have the words searched
+//	@Description	finds the work items, retros, storyboards and Planning Poker games the user can open that have the words searched
 //	@Description	for in their title, or in a work item's key, for the picker that links to them from rich text
 //	@Tags			wiki
 //	@Produce		json
@@ -75,7 +75,7 @@ func (s *Service) handleGetLinkTargets() http.HandlerFunc {
 // handleGetWikiBrokenLinks gets the broken links report of a wiki
 //
 //	@Summary		Get Wiki Broken Links Report
-//	@Description	lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+//	@Description	lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been
 //	@Description	deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
 //	@Description	something that is there but that the reader can't open is not reported.
 //	@Tags			wiki

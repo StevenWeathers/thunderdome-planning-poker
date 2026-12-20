@@ -1,6 +1,6 @@
 import type { WorkItem } from '../../types/workitem';
 
-/** the most work items one request brings into a Poker Planning game */
+/** the most work items one request brings into a Planning Poker game */
 export const gameMaxItems = 100;
 
 /** the items offered as chosen for estimating: those without points, or all of them when each has some */

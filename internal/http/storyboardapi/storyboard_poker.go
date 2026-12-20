@@ -18,7 +18,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// storyboardPokerRequestBody is the stories to send to a Poker Planning game, and the game to add them to, or the
+// storyboardPokerRequestBody is the stories to send to a Planning Poker game, and the game to add them to, or the
 // name of a new one
 type storyboardPokerRequestBody struct {
 	StoryIDs []string `json:"storyIds" validate:"required,min=1,max=100,dive,uuid"`
@@ -28,10 +28,10 @@ type storyboardPokerRequestBody struct {
 	Name string `json:"name" validate:"max=256"`
 } //	@name	http.storyboardPokerRequestBody
 
-// handleStoryboardPokerSend handles sending stories of a storyboard to a Poker Planning game
+// handleStoryboardPokerSend handles sending stories of a storyboard to a Planning Poker game
 //
-//	@Summary		Send Storyboard Stories to Poker
-//	@Description	Adds the stories to a Poker Planning game the facilitator runs, or to a new one. The points a story is finalized with are written back to it.
+//	@Summary		Send Storyboard Stories to Planning Poker
+//	@Description	Adds the stories to a Planning Poker game the facilitator runs, or to a new one. The points a story is finalized with are written back to it.
 //	@Tags			storyboard
 //	@Accept			json
 //	@Produce		json

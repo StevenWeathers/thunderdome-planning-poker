@@ -54,7 +54,7 @@ var copyStatements = []string{
 }
 
 // moveStatements move chosen stories, with the same parameters. The stories keep their id, so that their comments,
-// attachments and links to Poker Planning stay with them. What is only meaningful on the board they leave, which is
+// attachments and links to Planning Poker stay with them. What is only meaningful on the board they leave, which is
 // how they depend on other stories, is let go.
 var moveStatements = []string{
 	`DELETE FROM thunderdome.storyboard_story_dependency

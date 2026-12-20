@@ -25,14 +25,14 @@
 
 Thunderdome brings your team's agile ceremonies into one place, for people in the same room or spread across time zones. Everything updates live for everyone, and it works on any device.
 
-### 🎯 Poker Planning
+### 🎯 Planning Poker
 
 Estimate stories together, live or on your own time.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/poker_results_20261212_dark.png">
-    <img src="ui/public/img/previews/poker_results_20261212_light.png" alt="Poker Planning results showing the vote distribution, a low consensus warning, who should explain first, vote reasons and a needs more info flag" width="720"/>
+    <img src="ui/public/img/previews/poker_results_20261212_light.png" alt="Planning Poker results showing the vote distribution, a low consensus warning, who should explain first, vote reasons and a needs more info flag" width="720"/>
   </picture>
 </p>
 
@@ -100,7 +100,7 @@ Track the work your ceremonies plan, from backlog to done.
 - **Boards and backlogs:** work items with types, statuses, priorities, points and assignees, on as many boards as your teams need
 - **Sprints, releases and a timeline:** a sprint for each team, and the dependencies between items
 - **Reports:** velocity, burndown, throughput, cycle time and timesheets
-- **Connected ceremonies:** point work items in Poker Planning and link retros and story maps
+- **Connected ceremonies:** point work items in Planning Poker and link retros and story maps
 - **More than tickets:** checklists, acceptance criteria, definitions of done, prioritization scoring, requirements, tech debt and incidents with postmortems
 - **Free to start,** with imports, custom workflows, forms, webhooks and attachments on paid plans
 

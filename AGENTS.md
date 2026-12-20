@@ -5,7 +5,7 @@ follow the newest comparable code and report the discrepancy.
 
 ## Project Overview
 
-Thunderdome is an open source agile collaboration app: planning poker, retrospectives, story mapping and team check-ins,
+Thunderdome is an open source agile collaboration app: Planning Poker, retrospectives, story mapping and team check-ins,
 with teams and organizations. A Go 1.27 backend (`net/http`, PostgreSQL 17, websockets) serves a Svelte 5 + TypeScript
 single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped inside one Go binary.
 
@@ -25,7 +25,7 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 - `internal/http/{authapi,orgapi,adminapi,integrationapi,reportapi,feedbackapi,availabilityapi,strategy,reviews,retroapi,storyboardapi,pokerapi,ritualapi,userapi,wikiapi,workitems,projectapi,mcpapi}/`:
   REST handlers and routes of signing in; of organizations, departments, teams and their members; of app
   administration; of connections to other tools; of project reports; of feedback portals; of availability and workload;
-  of goals and objectives; of reviews and growth; of retros; of storyboards; of Poker Planning; of team rituals
+  of goals and objectives; of reviews and growth; of retros; of storyboards; of Planning Poker; of team rituals
   (check-ins, health checks, shoutouts and the like); of user accounts; of wikis; of work items; of
   projects, sprints, releases and roadmaps; and of the MCP endpoint. New feature handlers that fit this shape go in
   packages like them, which import the shared packages below and never `internal/http`.
@@ -94,7 +94,7 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 
 ## Code Style & Conventions
 
-- Write "Poker Planning" in new text. The word order "Planning Poker" is protected. Don't mass-rename existing text.
+- Write "Planning Poker" in new text. One session is a "game".
 
 ### Go
 
@@ -198,7 +198,7 @@ CI also builds the app and runs the whole Playwright suite against Postgres 17, 
 - `npm run check --prefix ui` (type check) currently reports hundreds of errors and is not run by CI. Don't treat it as a
   gate or fix unrelated errors; avoid adding new ones in files you touch.
 - `task` build, dev and format commands rewrite files. Review `git status` afterwards.
-- "battle" means poker game, "plan" means poker story, "warrior" means user. Don't rename them in passing.
+- "battle" means Planning Poker game, "plan" means poker story, "warrior" means user. Don't rename them in passing.
 - JSON request bodies under `/api/` are size limited by middleware.
 - Scripts use a CSP nonce. New inline scripts or external origins need a policy change in `internal/http/setup.go`.
 - Don't break the public REST API without approval (see Git and releases); that requires a major version.
