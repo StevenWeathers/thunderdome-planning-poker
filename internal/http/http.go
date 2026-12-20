@@ -169,14 +169,18 @@ func (s *Service) handleIndex(filesystem fs.FS, uiConfig thunderdome.UIConfig) h
 			Nonce    string
 			// the address of this instance, so shared links and previews name it and not thunderdome.dev
 			BaseURL string
-			// SearchIndexing is whether search engines may index the page
-			SearchIndexing bool
+			// what the page says about itself to search engines and link previews
+			Page pageMeta
 		}
 		td := templateData{
-			UIConfig:       uiConfig,
-			Nonce:          nonce,
-			BaseURL:        s.baseURL(),
-			SearchIndexing: s.Config.SearchIndexing,
+			UIConfig: uiConfig,
+			Nonce:    nonce,
+			BaseURL:  s.baseURL(),
+			Page:     pageMetaFor(uiConfig.AppConfig, s.baseURL(), s.Config.PathPrefix, r.URL.Path),
+		}
+		// an instance that keeps search engines out does so for every page
+		if !s.Config.SearchIndexing {
+			td.Page.Robots = robotsUnlisted
 		}
 
 		err := tmpl.Execute(w, td)

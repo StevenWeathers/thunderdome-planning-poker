@@ -1,0 +1,113 @@
+package http
+
+import (
+	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+const (
+	robotsListed   = "index, follow"
+	robotsUnlisted = "noindex, nofollow"
+
+	defaultTitle       = "Thunderdome: Open Source Planning Poker, Retrospectives, Story Mapping & Daily Standups"
+	defaultDescription = "Free, open source Planning Poker, retrospectives, story mapping and async daily standups for agile teams, in the room or across time zones."
+)
+
+// pageMeta is what a page says about itself to search engines and link previews
+type pageMeta struct {
+	Title       string
+	Description string
+	// Canonical is the address of a page that may be listed, which is empty for the rest
+	Canonical string
+	Robots    string
+	// OGURL is the address a link preview names
+	OGURL string
+}
+
+// publicPage is a page anyone can open without signing in, which search engines may list
+type publicPage struct {
+	title       string
+	description string
+	// enabled says whether this instance has the page, by its features
+	enabled func(app thunderdome.AppConfig) bool
+}
+
+func always(thunderdome.AppConfig) bool { return true }
+
+// publicPages are the pages that may be listed, by their path after the path prefix. Everything else is behind a
+// sign in, so it is left out of search results.
+var publicPages = map[string]publicPage{
+	"/": {title: defaultTitle, description: defaultDescription, enabled: always},
+	"/games": {
+		title:       "Free Planning Poker for Agile Teams | Thunderdome",
+		description: "Estimate stories together with free, open source Planning Poker. Vote live or asynchronously, on any device, with no user limits.",
+		enabled:     func(a thunderdome.AppConfig) bool { return a.FeaturePoker },
+	},
+	"/retros": {
+		title:       "Online Retrospectives for Agile Teams | Thunderdome",
+		description: "Run guided retrospectives with templates, anonymous feedback, voting and action items that carry over to the next one. Free and open source.",
+		enabled:     func(a thunderdome.AppConfig) bool { return a.FeatureRetro },
+	},
+	"/storyboards": {
+		title:       "Story Mapping Tool for Product Teams | Thunderdome",
+		description: "Map the user journey with goals, steps and stories, plan by release and work together in real time. Free and open source.",
+		enabled:     func(a thunderdome.AppConfig) bool { return a.FeatureStoryboard },
+	},
+	"/projects": {
+		title:       "Project Boards, Sprints and Reports | Thunderdome",
+		description: "Boards, sprints, releases and reports for the work itself, in the same place as the games, retrospectives and storyboards that shape it.",
+		enabled:     func(a thunderdome.AppConfig) bool { return a.FeatureProject },
+	},
+	"/daily-standup": {
+		title:       "Async Daily Standup Tool | Thunderdome",
+		description: "Run an async daily standup. Teammates check in when their day starts, blockers stand out, and the team meets only for what needs talking about.",
+		enabled:     always,
+	},
+	"/for-teams": {
+		title:       "Team Goals, Services and Ways of Working | Thunderdome",
+		description: "Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.",
+		enabled:     always,
+	},
+	"/for-organizations": {
+		title:       "People, Skills and Growth for Organizations | Thunderdome",
+		description: "Structure, skills, reviews, growth and recognition, right beside the work your teams already plan in Thunderdome.",
+		enabled:     func(a thunderdome.AppConfig) bool { return a.OrganizationsEnabled },
+	},
+	"/subscriptions/pricing": {
+		title:       "Pricing | Thunderdome",
+		description: "Thunderdome's core tools are free and open source. Compare what the Team and Organization plans add.",
+		enabled:     func(a thunderdome.AppConfig) bool { return a.SubscriptionsEnabled },
+	},
+	"/open-source": {
+		title:       "Open Source | Thunderdome",
+		description: "Thunderdome is open source. Read how it is built and kept going, and how to run it yourself.",
+		enabled:     always,
+	},
+}
+
+// pageMetaFor says what to tell search engines and link previews about the page at the path, which is the whole path
+// of the request, honoring the path prefix and the base URL the instance is reached at. A page that isn't public gets
+// the default title and is not listed.
+func pageMetaFor(app thunderdome.AppConfig, baseURL string, prefix string, path string) pageMeta {
+	route := strings.TrimPrefix(path, prefix)
+	route = strings.TrimRight(route, "/")
+	if route == "" {
+		route = "/"
+	}
+
+	if page, ok := publicPages[route]; ok && page.enabled(app) {
+		address := baseURL + route
+		if route == "/" {
+			address = baseURL + "/"
+		}
+
+		return pageMeta{
+			Title: page.title, Description: page.description, Canonical: address, Robots: robotsListed, OGURL: address,
+		}
+	}
+
+	return pageMeta{
+		Title: "Thunderdome", Description: defaultDescription, Robots: robotsUnlisted, OGURL: baseURL + "/",
+	}
+}

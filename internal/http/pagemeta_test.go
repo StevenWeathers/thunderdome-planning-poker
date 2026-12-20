@@ -1,0 +1,121 @@
+package http
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"testing/fstest"
+
+	"github.com/stretchr/testify/assert"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+func TestPageMetaFor(t *testing.T) {
+	app := thunderdome.AppConfig{
+		FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true, OrganizationsEnabled: true,
+	}
+
+	tests := []struct {
+		name      string
+		app       thunderdome.AppConfig
+		base      string
+		prefix    string
+		path      string
+		title     string
+		canonical string
+		robots    string
+	}{
+		{"the home page", app, "https://example.com", "", "/", defaultTitle, "https://example.com/", robotsListed},
+		{"the daily standup page", app, "https://example.com", "", "/daily-standup",
+			"Async Daily Standup Tool | Thunderdome", "https://example.com/daily-standup", robotsListed},
+		{"a trailing slash", app, "https://example.com", "", "/daily-standup/",
+			"Async Daily Standup Tool | Thunderdome", "https://example.com/daily-standup", robotsListed},
+		{"a path prefix, which the base URL carries", app, "https://example.com/thunderdome", "/thunderdome",
+			"/thunderdome/retros", "Online Retrospectives for Agile Teams | Thunderdome",
+			"https://example.com/thunderdome/retros", robotsListed},
+		{"the home page under a path prefix", app, "https://example.com/thunderdome", "/thunderdome",
+			"/thunderdome", defaultTitle, "https://example.com/thunderdome/", robotsListed},
+		{"a page of a feature that is off", thunderdome.AppConfig{}, "https://example.com", "", "/games",
+			"Thunderdome", "", robotsUnlisted},
+		{"a page that needs subscriptions, where there are none", app, "https://example.com", "",
+			"/subscriptions/pricing", "Thunderdome", "", robotsUnlisted},
+		{"a page behind sign in", app, "https://example.com", "", "/team/6f1b0b9c-0000-0000-0000-000000000000/checkin",
+			"Thunderdome", "", robotsUnlisted},
+		{"a shared link, which is never listed or named", app, "https://example.com", "",
+			"/shared/roadmaps/secret-token", "Thunderdome", "", robotsUnlisted},
+		{"the dashboard", app, "https://example.com", "", "/dashboard", "Thunderdome", "", robotsUnlisted},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := pageMetaFor(tt.app, tt.base, tt.prefix, tt.path)
+
+			assert.Equal(t, tt.title, got.Title)
+			assert.Equal(t, tt.canonical, got.Canonical)
+			assert.Equal(t, tt.robots, got.Robots)
+			assert.NotEmpty(t, got.Description)
+		})
+	}
+}
+
+func TestPageMetaNamesTheAsyncDailyStandup(t *testing.T) {
+	page := pageMetaFor(thunderdome.AppConfig{}, "https://example.com", "", "/daily-standup")
+
+	assert.Contains(t, page.Title, "Daily Standup")
+	assert.Contains(t, page.Description, "daily standup")
+	assert.Contains(t, defaultDescription, "daily standups")
+}
+
+func TestHandleIndexTellsEachPageApart(t *testing.T) {
+	const index = `<title>{{.Page.Title}}</title><meta name="description" content="{{.Page.Description}}">` +
+		`<meta name="robots" content="{{.Page.Robots}}">` +
+		`{{- if .Page.Canonical}}<link rel="canonical" href="{{.Page.Canonical}}">{{- end}}` +
+		`<meta property="og:title" content="{{.Page.Title}}"><meta property="og:url" content="{{.Page.OGURL}}">`
+	s := &Service{
+		Config:          &Config{AppDomain: "example.com", SecureProtocol: true, PathPrefix: "/td", SearchIndexing: true},
+		AccountServices: AccountServices{AlertDataSvc: alertsStub{}},
+	}
+	handler := s.handleIndex(
+		fstest.MapFS{"index.html": {Data: []byte(index)}},
+		thunderdome.UIConfig{AppConfig: thunderdome.AppConfig{PathPrefix: "/td"}},
+	)
+
+	get := func(path string) string {
+		rr := httptest.NewRecorder()
+		handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, path, nil))
+		assert.Equal(t, http.StatusOK, rr.Code)
+
+		return rr.Body.String()
+	}
+
+	t.Run("a public page has its own title, description, canonical link and preview", func(t *testing.T) {
+		body := get("/td/daily-standup")
+
+		assert.Contains(t, body, `<title>Async Daily Standup Tool | Thunderdome</title>`)
+		assert.Contains(t, body, `content="index, follow"`)
+		assert.Contains(t, body, `<link rel="canonical" href="https://example.com/td/daily-standup">`)
+		assert.Contains(t, body, `<meta property="og:title" content="Async Daily Standup Tool | Thunderdome">`)
+		assert.Contains(t, body, `<meta property="og:url" content="https://example.com/td/daily-standup">`)
+		assert.Contains(t, body, "async daily standup", "the description is the page's own")
+	})
+
+	t.Run("an instance that keeps search engines out lists nothing", func(t *testing.T) {
+		off := &Service{
+			Config:          &Config{AppDomain: "example.com", PathPrefix: "/td"},
+			AccountServices: AccountServices{AlertDataSvc: alertsStub{}},
+		}
+		rr := httptest.NewRecorder()
+		off.handleIndex(fstest.MapFS{"index.html": {Data: []byte(index)}}, thunderdome.UIConfig{}).
+			ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/td/daily-standup", nil))
+
+		assert.Contains(t, rr.Body.String(), `content="noindex, nofollow"`)
+	})
+
+	t.Run("a page behind sign in is not listed and has no canonical link", func(t *testing.T) {
+		body := get("/td/team/abc/checkin")
+
+		assert.Contains(t, body, `content="noindex, nofollow"`)
+		assert.NotContains(t, body, `rel="canonical"`)
+		assert.NotContains(t, body, "abc", "the address is not echoed")
+	})
+}

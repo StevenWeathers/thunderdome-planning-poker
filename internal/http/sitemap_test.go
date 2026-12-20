@@ -31,7 +31,10 @@ func TestHandleSitemap(t *testing.T) {
 		{
 			name:   "only the pages of enabled features, under the base URL",
 			config: Config{AppDomain: "example.com", SecureProtocol: true, SearchIndexing: true, FeaturePoker: true},
-			want:   []string{"https://example.com/", "https://example.com/for-teams", "https://example.com/games"},
+			want: []string{
+				"https://example.com/", "https://example.com/for-teams", "https://example.com/daily-standup",
+				"https://example.com/games",
+			},
 		},
 		{
 			name: "every page when everything is enabled, behind the path prefix",
@@ -41,7 +44,8 @@ func TestHandleSitemap(t *testing.T) {
 				OrganizationsEnabled: true, SubscriptionsEnabled: true,
 			},
 			want: []string{
-				"https://example.com/td/", "https://example.com/td/for-teams", "https://example.com/td/games",
+				"https://example.com/td/", "https://example.com/td/for-teams", "https://example.com/td/daily-standup",
+				"https://example.com/td/games",
 				"https://example.com/td/retros", "https://example.com/td/storyboards", "https://example.com/td/projects",
 				"https://example.com/td/for-organizations", "https://example.com/td/subscriptions/pricing",
 			},

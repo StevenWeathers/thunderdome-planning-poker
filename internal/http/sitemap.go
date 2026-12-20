@@ -17,7 +17,7 @@ type sitemapDocument struct {
 // publicPagePaths are the paths, below the path prefix, of the public pages this instance serves. Pages behind
 // signing in are left out, and so are those of features that are turned off.
 func (s *Service) publicPagePaths() []string {
-	paths := []string{"/", "/for-teams"}
+	paths := []string{"/", "/for-teams", "/daily-standup"}
 	if s.Config.FeaturePoker {
 		paths = append(paths, "/games")
 	}

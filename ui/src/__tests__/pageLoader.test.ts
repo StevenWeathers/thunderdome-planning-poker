@@ -46,6 +46,19 @@ describe('pageLoader', () => {
     expect(onPage).toHaveBeenCalledWith({ route: First, params: { teamId: '1' }, name: 'team' });
   });
 
+  it('tells when a page is asked for, before it has loaded', async () => {
+    const onNavigate = vi.fn();
+    const { load, resolve } = deferred();
+    const loadPage = createPageLoader({ onPage: vi.fn(), onPending: vi.fn(), onError: vi.fn(), onNavigate });
+
+    const loading = loadPage(load, {}, 'team');
+
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    resolve({ default: First });
+    await loading;
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores a slow page that finishes after a newer navigation', async () => {
     const { loadPage, onPage } = setup();
     const slow = deferred();
