@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import CreateTeam from '../../components/team/CreateTeam.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import { ChevronRight } from '@lucide/svelte';
@@ -10,18 +10,14 @@
   import EntityTile from '../../components/global/EntityTile.svelte';
   import { logoSrc } from '../../components/global/entityColor';
   import { AppConfig, appRoutes } from '../../config';
-  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import { loadOrgStructure, orgStructureEnabled } from '../../components/organization/orgStructure.svelte';
   import RowCol from '../../components/table/RowCol.svelte';
   import TableRow from '../../components/table/TableRow.svelte';
   import HeadCol from '../../components/table/HeadCol.svelte';
   import Table from '../../components/table/Table.svelte';
-  import UsersList from '../../components/team/UsersList.svelte';
   import TableContainer from '../../components/table/TableContainer.svelte';
   import TableNav from '../../components/table/TableNav.svelte';
   import CrudActions from '../../components/table/CrudActions.svelte';
-  import InvitesList from '../../components/team/InvitesList.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -35,13 +31,8 @@
   }
 
   let { xfetch, router, notifications, organizationId, departmentId }: Props = $props();
-  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId }));
 
   const teamsPageLimit = 1000;
-  const usersPageLimit = 1000;
-  const deptPrefix = $derived(`/api/organizations/${organizationId}/departments/${departmentId}`);
-
-  let invitesList = $state();
 
   let organization = $state({
     id: '',
@@ -62,13 +53,10 @@
   let departmentRole = $state('');
   let organizationRole = $state('');
   let teams = $state<any[]>([]);
-  let users = $state<any[]>([]);
-  let invites: any[] = [];
   let showCreateTeam = $state(false);
   let showDeleteTeam = $state(false);
   let deleteTeamId = $state<string | null>(null);
   let teamsPage = 1;
-  let usersPage = 1;
 
   function toggleCreateTeam() {
     showCreateTeam = !showCreateTeam;
@@ -89,24 +77,9 @@
         departmentRole = result.data.departmentRole;
 
         getTeams();
-        getUsers();
       })
       .catch(function () {
         notifications.danger($LL.departmentGetError());
-      });
-  }
-
-  function getUsers() {
-    const usersOffset = (usersPage - 1) * usersPageLimit;
-    xfetch(
-      `/api/organizations/${organizationId}/departments/${departmentId}/users?limit=${usersPageLimit}&offset=${usersOffset}`,
-    )
-      .then(res => res.json())
-      .then(function (result) {
-        users = result.data;
-      })
-      .catch(function () {
-        notifications.danger($LL.teamGetUsersError());
       });
   }
 
@@ -197,7 +170,6 @@
       return;
     }
 
-    loadOrgStructure(`/api/organizations/${organizationId}`, xfetch);
     getDepartment();
   });
 
@@ -208,7 +180,7 @@
   <title>{$LL.department()} {department.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<PageLayout>
+<DepartmentPageLayout activePage="department" {organizationId} {departmentId}>
   <div class="mb-6 lg:mb-8 dark:text-white">
     <h1 class="text-3xl font-semibold font-rajdhani">
       <span class="uppercase">{$LL.department()}</span>
@@ -225,131 +197,9 @@
         {organization.name}
       </a>
     </div>
-    {#if visible('directory')}
-    <a
-      class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-      href="{appRoutes.organization}/{organizationId}/department/{departmentId}/directory"
-      data-testid="department-directory-link"
-    >
-      {$LL.directory()}
-    </a>
-    {/if}
-    {#if visible('shoutouts')}
-      <a
-        class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/shoutouts"
-        data-testid="department-shoutouts-link"
-      >
-        {$LL.shoutouts()}
-      </a>
-    {/if}
-    {#if isAdmin && visible('reviews')}
-      <a
-        class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/review-templates"
-        data-testid="department-review-templates-link"
-      >
-        {$LL.reviewTemplates()}
-      </a>
-    {/if}
-    {#if isAdmin && visible('reviews')}
-      <a
-        class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/review-cycles"
-        data-testid="department-review-cycles-link"
-      >
-        {$LL.reviewCycles()}
-      </a>
-    {/if}
-    {#if orgStructureEnabled(`/api/organizations/${organizationId}`)}
-      <a
-        class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/roles"
-        data-testid="department-roles-link"
-      >
-        {$LL.orgRoles()}
-      </a>
-    {/if}
-    {#if visible('wiki')}
-      <a
-        class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/wiki"
-        data-testid="department-wiki-link"
-      >
-        {$LL.wiki()}
-      </a>
-    {/if}
-    <a
-      class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-      href="{appRoutes.organization}/{organizationId}/department/{departmentId}/onboarding"
-      data-testid="department-onboarding-link"
-    >
-      {$LL.onboarding()}
-    </a>
-    {#if visible('projects')}
-      <a
-        class="text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/projects"
-        data-testid="department-projects-link"
-      >
-        {$LL.projects()}
-      </a>
-    {/if}
-    {#if visible('roadmaps')}
-      <a
-        class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/roadmaps"
-        data-testid="department-roadmaps-link"
-      >
-        {$LL.roadmaps()}
-      </a>
-    {/if}
-    {#if visible('services')}
-      <a
-        class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/services"
-        data-testid="department-services-link"
-      >
-        {$LL.services()}
-      </a>
-    {/if}
-    {#if visible('initiatives')}
-      <a
-        class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/initiatives"
-        data-testid="department-initiatives-link"
-      >
-        {$LL.initiatives()}
-      </a>
-    {/if}
-    {#if visible('objectives')}
-      <a
-        class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/objectives"
-        data-testid="department-objectives-link"
-      >
-        {$LL.objectives()}
-      </a>
-    {/if}
-    {#if visible('availability')}
-      <a
-        class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/holidays"
-        data-testid="department-holidays-link"
-      >
-        {$LL.holidays()}
-      </a>
-    {/if}
-      <a
-        class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/settings"
-        data-testid="department-settings-link"
-      >
-        {$LL.settings()}
-      </a>
   </div>
 
-  <div class="w-full mb-6 lg:mb-8">
+  <div class="w-full">
     <TableContainer>
       <TableNav
         title={$LL.teams()}
@@ -412,31 +262,6 @@
     </TableContainer>
   </div>
 
-  {#if isAdmin}
-    <div class="w-full mb-6 lg:mb-8">
-      <InvitesList
-        {xfetch}
-        {router}
-        {notifications}
-        pageType="department"
-        teamPrefix={deptPrefix}
-        bind:this={invitesList}
-      />
-    </div>
-  {/if}
-
-  <UsersList
-    {users}
-    {getUsers}
-    {xfetch}
-    {notifications}
-    {isAdmin}
-    pageType="department"
-    orgId={organizationId}
-    deptId={departmentId}
-    teamPrefix="/api/organizations/{organizationId}/departments/{departmentId}"
-  />
-
   {#if showCreateTeam}
     <CreateTeam toggleCreate={toggleCreateTeam} handleCreate={createTeamHandler} />
   {/if}
@@ -458,4 +283,4 @@
       confirmBtnText={$LL.deleteTeam()}
     />
   {/if}
-</PageLayout>
+</DepartmentPageLayout>

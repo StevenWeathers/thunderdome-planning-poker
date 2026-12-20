@@ -5,7 +5,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import CreateDepartment from '../../components/team/CreateDepartment.svelte';
@@ -96,7 +96,7 @@
   <title>{$LL.settings()} {department.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<PageLayout>
+<DepartmentPageLayout activePage="settings" {organizationId} {departmentId}>
   <div class="flex mb-6 lg:mb-8 dark:text-white">
     <div class="flex-1">
     <h1 class="text-3xl font-semibold font-rajdhani">
@@ -178,4 +178,4 @@
       confirmBtnText={$LL.deleteDepartment()}
     />
   {/if}
-</PageLayout>
+</DepartmentPageLayout>

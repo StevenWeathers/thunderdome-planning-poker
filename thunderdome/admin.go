@@ -67,32 +67,46 @@ type ApplicationStats struct {
 	WorkItemLast30DaysCount       int `json:"workItemLast30DaysCount"`
 	// WorkItemCountsByType is keyed by the key of a built-in item type, e.g. "bug". Custom types are only counted
 	// in CustomItemTypeCount and CustomTypeWorkItemCount, as their names are user content.
-	WorkItemCountsByType       map[string]int `json:"workItemCountsByType"`
-	CustomItemTypeCount        int            `json:"customItemTypeCount"`
-	CustomTypeWorkItemCount    int            `json:"customTypeWorkItemCount"`
-	SprintCount                int            `json:"sprintCount"`
-	ReleaseCount               int            `json:"releaseCount"`
-	CustomFieldCount           int            `json:"customFieldCount"`
-	SavedViewCount             int            `json:"savedViewCount"`
-	ProjectTemplateCount       int            `json:"projectTemplateCount"`
-	WorkItemTemplateCount      int            `json:"workItemTemplateCount"`
-	FormSubmissionCount        int            `json:"formSubmissionCount"`
-	AttachmentCount            int            `json:"attachmentCount"`
-	AttachmentStorageBytes     int64          `json:"attachmentStorageBytes"`
-	WikiSpaceCount             int            `json:"wikiSpaceCount"`
-	WikiPageCount              int            `json:"wikiPageCount"`
-	WikiPageLast30DaysCount    int            `json:"wikiPageLast30DaysCount"`
-	RoadmapCount               int            `json:"roadmapCount"`
-	ServiceCount               int            `json:"serviceCount"`
-	InitiativeCount            int            `json:"initiativeCount"`
-	ObjectiveCount             int            `json:"objectiveCount"`
-	WorkingAgreementCount      int            `json:"workingAgreementCount"`
-	AvailabilityEntryCount     int            `json:"availabilityEntryCount"`
-	FeedbackPostCount          int            `json:"feedbackPostCount"`
-	IncidentCount              int            `json:"incidentCount"`
-	ProjectWebhookCount        int            `json:"projectWebhookCount"`
-	CodeWebhookCount           int            `json:"codeWebhookCount"`
-	IntegrationConnectionCount int            `json:"integrationConnectionCount"`
+	WorkItemCountsByType          map[string]int `json:"workItemCountsByType"`
+	CustomItemTypeCount           int            `json:"customItemTypeCount"`
+	CustomTypeWorkItemCount       int            `json:"customTypeWorkItemCount"`
+	SprintCount                   int            `json:"sprintCount"`
+	ReleaseCount                  int            `json:"releaseCount"`
+	CustomFieldCount              int            `json:"customFieldCount"`
+	SavedViewCount                int            `json:"savedViewCount"`
+	ProjectTemplateCount          int            `json:"projectTemplateCount"`
+	WorkItemTemplateCount         int            `json:"workItemTemplateCount"`
+	FormSubmissionCount           int            `json:"formSubmissionCount"`
+	AttachmentCount               int            `json:"attachmentCount"`
+	AttachmentStorageBytes        int64          `json:"attachmentStorageBytes"`
+	WikiSpaceCount                int            `json:"wikiSpaceCount"`
+	WikiPageCount                 int            `json:"wikiPageCount"`
+	WikiPageLast30DaysCount       int            `json:"wikiPageLast30DaysCount"`
+	RoadmapCount                  int            `json:"roadmapCount"`
+	ServiceCount                  int            `json:"serviceCount"`
+	InitiativeCount               int            `json:"initiativeCount"`
+	ObjectiveCount                int            `json:"objectiveCount"`
+	WorkingAgreementCount         int            `json:"workingAgreementCount"`
+	AvailabilityEntryCount        int            `json:"availabilityEntryCount"`
+	FeedbackPostCount             int            `json:"feedbackPostCount"`
+	IncidentCount                 int            `json:"incidentCount"`
+	ProjectWebhookCount           int            `json:"projectWebhookCount"`
+	CodeWebhookCount              int            `json:"codeWebhookCount"`
+	IntegrationConnectionCount    int            `json:"integrationConnectionCount"`
+	AssignedOrganizationRoleCount int            `json:"assignedOrganizationRoleCount"`
+	ReportingLineCount            int            `json:"reportingLineCount"`
+	SkillCount                    int            `json:"skillCount"`
+	MemberSkillCount              int            `json:"memberSkillCount"`
+	CredentialRecordCount         int            `json:"credentialRecordCount"`
+	DisabledMemberCount           int            `json:"disabledMemberCount"`
+	ReviewCycleCount              int            `json:"reviewCycleCount"`
+	SubmittedReviewCount          int            `json:"submittedReviewCount"`
+	OneOnOneMeetingCount          int            `json:"oneOnOneMeetingCount"`
+	PersonalGoalCount             int            `json:"personalGoalCount"`
+	CompetencyCount               int            `json:"competencyCount"`
+	ShoutoutCount                 int            `json:"shoutoutCount"`
+	PrivateFeedbackCount          int            `json:"privateFeedbackCount"`
+	OrganizationWebhookCount      int            `json:"organizationWebhookCount"`
 	// IntegrationConnectionsByProvider is keyed by provider, e.g. "jira_cloud", "linear"
 	IntegrationConnectionsByProvider map[string]int `json:"integrationConnectionsByProvider"`
 }

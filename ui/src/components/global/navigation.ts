@@ -19,6 +19,7 @@ export type NavSection = (typeof navSections)[number];
 export type NavScope =
   | { type: 'admin' }
   | { type: 'organization'; organizationId: string }
+  | { type: 'department'; organizationId: string; departmentId: string }
   | { type: 'team'; teamId: string; organizationId?: string; departmentId?: string }
   | { type: 'project'; projectId: string };
 
@@ -58,7 +59,7 @@ export function groupNavItems(items: NavItem[]): NavGroup[] {
 
 /** whether the item is the page the user is on */
 export function isActiveItem(item: NavItem, activePage: string): boolean {
-  return activePage === item.name.toLowerCase().replace(' ', '-');
+  return activePage.toLowerCase() === item.name.toLowerCase().replace(' ', '-');
 }
 
 // what a user closed is kept in the browser, for each menu and each user, as the sections differ by scope

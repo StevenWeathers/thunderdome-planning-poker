@@ -3,7 +3,7 @@
   import { ChevronRight } from '@lucide/svelte';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import ObjectivesList from '../../components/objective/ObjectivesList.svelte';
   import ObjectiveDetail from '../../components/objective/ObjectiveDetail.svelte';
   import { objectiveOwner } from '../../components/objective/objectiveScope';
@@ -105,7 +105,7 @@
     {@render content()}
   </OrgPageLayout>
 {:else}
-  <PageLayout>
+  <DepartmentPageLayout activePage="Objectives" organizationId={organizationId ?? ''} departmentId={departmentId ?? ''}>
     {@render content()}
-  </PageLayout>
+  </DepartmentPageLayout>
 {/if}

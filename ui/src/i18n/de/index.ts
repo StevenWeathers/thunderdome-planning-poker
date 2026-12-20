@@ -5022,6 +5022,9 @@ const de: Translation = {
   parkingLotParkThis: 'Parken',
   parkingLotParkThisLabel: 'Dies auf dem Parkplatz parken',
   parkingLotParked: 'Auf dem Parkplatz geparkt.',
+  parkingLotParkedWithoutItem: 'Ohne das Arbeitselement geparkt, da es nicht verknüpft werden konnte.',
+  parkingLotWhichWorkItem: 'Welches Arbeitselement?',
+  parkingLotBlockedOn: 'Blockiert durch {key:string}',
   parkingLotSaved: 'Parkplatz-Thema gespeichert.',
   parkingLotSaveError: 'Das Parkplatz-Thema konnte nicht gespeichert werden.',
   parkingLotLoadError: 'Der Parkplatz konnte nicht geladen werden.',
@@ -6965,6 +6968,22 @@ const de: Translation = {
   orgsLandingAdminBadgeWebhooks: 'Webhooks: Organisationstarif',
   pricingPeopleWhyNoWebhooks:
     'Sich um Menschen zu kümmern ist kostenlos. Bezahlen Sie, wenn Sie eigene Fragen stellen möchten.',
+  adminStatsGroupPeople: 'Personen',
+  adminStatsGroupReviewsGrowth: 'Beurteilungen und Entwicklung',
+  adminStatAssignedRoles: 'Zugewiesene Rollen',
+  adminStatReportingLines: 'Berichtslinien',
+  adminStatSkills: 'Fähigkeiten',
+  adminStatMemberSkills: 'Fähigkeiten in Profilen',
+  adminStatCertificationRecords: 'Zertifikatsnachweise',
+  adminStatDisabledMembers: 'Deaktivierte Mitglieder',
+  adminStatReviewCycles: 'Beurteilungszyklen',
+  adminStatSubmittedReviews: 'Eingereichte Beurteilungen',
+  adminStatOneOnOneMeetings: 'Abgehaltene 1:1-Gespräche',
+  adminStatPersonalGoals: 'Persönliche Ziele',
+  adminStatCompetencies: 'Kompetenzen',
+  adminStatShoutouts: 'Shoutouts',
+  adminStatPrivateFeedback: 'Privates Feedback',
+  adminStatOrganizationWebhooks: 'Organisations-Webhooks',
 };
 
 export default de;

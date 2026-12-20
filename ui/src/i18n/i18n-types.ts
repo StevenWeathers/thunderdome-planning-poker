@@ -19511,6 +19511,19 @@ type RootTranslation = {
 	 */
 	parkingLotParked: string
 	/**
+	 * P​a​r​k​e​d​ ​w​i​t​h​o​u​t​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​,​ ​w​h​i​c​h​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​i​n​k​e​d​.
+	 */
+	parkingLotParkedWithoutItem: string
+	/**
+	 * W​h​i​c​h​ ​w​o​r​k​ ​i​t​e​m​?
+	 */
+	parkingLotWhichWorkItem: string
+	/**
+	 * B​l​o​c​k​e​d​ ​o​n​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	parkingLotBlockedOn: RequiredParams<'key'>
+	/**
 	 * S​a​v​e​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
 	 */
 	parkingLotSaved: string
@@ -26933,6 +26946,70 @@ type RootTranslation = {
 	 * L​o​o​k​i​n​g​ ​a​f​t​e​r​ ​y​o​u​r​ ​p​e​o​p​l​e​ ​i​s​ ​f​r​e​e​.​ ​P​a​y​ ​w​h​e​n​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​a​s​k​ ​y​o​u​r​ ​o​w​n​ ​r​e​v​i​e​w​ ​q​u​e​s​t​i​o​n​s​.
 	 */
 	pricingPeopleWhyNoWebhooks: string
+	/**
+	 * P​e​o​p​l​e
+	 */
+	adminStatsGroupPeople: string
+	/**
+	 * R​e​v​i​e​w​s​ ​a​n​d​ ​G​r​o​w​t​h
+	 */
+	adminStatsGroupReviewsGrowth: string
+	/**
+	 * A​s​s​i​g​n​e​d​ ​R​o​l​e​s
+	 */
+	adminStatAssignedRoles: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​L​i​n​e​s
+	 */
+	adminStatReportingLines: string
+	/**
+	 * S​k​i​l​l​s
+	 */
+	adminStatSkills: string
+	/**
+	 * S​k​i​l​l​s​ ​o​n​ ​P​r​o​f​i​l​e​s
+	 */
+	adminStatMemberSkills: string
+	/**
+	 * C​e​r​t​i​f​i​c​a​t​i​o​n​ ​R​e​c​o​r​d​s
+	 */
+	adminStatCertificationRecords: string
+	/**
+	 * D​i​s​a​b​l​e​d​ ​M​e​m​b​e​r​s
+	 */
+	adminStatDisabledMembers: string
+	/**
+	 * R​e​v​i​e​w​ ​C​y​c​l​e​s
+	 */
+	adminStatReviewCycles: string
+	/**
+	 * R​e​v​i​e​w​s​ ​S​u​b​m​i​t​t​e​d
+	 */
+	adminStatSubmittedReviews: string
+	/**
+	 * 1​:​1​ ​M​e​e​t​i​n​g​s​ ​H​e​l​d
+	 */
+	adminStatOneOnOneMeetings: string
+	/**
+	 * P​e​r​s​o​n​a​l​ ​G​o​a​l​s
+	 */
+	adminStatPersonalGoals: string
+	/**
+	 * C​o​m​p​e​t​e​n​c​i​e​s
+	 */
+	adminStatCompetencies: string
+	/**
+	 * S​h​o​u​t​o​u​t​s
+	 */
+	adminStatShoutouts: string
+	/**
+	 * P​r​i​v​a​t​e​ ​F​e​e​d​b​a​c​k
+	 */
+	adminStatPrivateFeedback: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​W​e​b​h​o​o​k​s
+	 */
+	adminStatOrganizationWebhooks: string
 }
 
 export type TranslationFunctions = {
@@ -45783,6 +45860,18 @@ export type TranslationFunctions = {
 	 */
 	parkingLotParked: () => LocalizedString
 	/**
+	 * Parked without the work item, which couldn't be linked.
+	 */
+	parkingLotParkedWithoutItem: () => LocalizedString
+	/**
+	 * Which work item?
+	 */
+	parkingLotWhichWorkItem: () => LocalizedString
+	/**
+	 * Blocked on {key}
+	 */
+	parkingLotBlockedOn: (arg: { key: string }) => LocalizedString
+	/**
 	 * Saved the parking lot topic.
 	 */
 	parkingLotSaved: () => LocalizedString
@@ -52966,6 +53055,70 @@ export type TranslationFunctions = {
 	 * Looking after your people is free. Pay when you want to ask your own review questions.
 	 */
 	pricingPeopleWhyNoWebhooks: () => LocalizedString
+	/**
+	 * People
+	 */
+	adminStatsGroupPeople: () => LocalizedString
+	/**
+	 * Reviews and Growth
+	 */
+	adminStatsGroupReviewsGrowth: () => LocalizedString
+	/**
+	 * Assigned Roles
+	 */
+	adminStatAssignedRoles: () => LocalizedString
+	/**
+	 * Reporting Lines
+	 */
+	adminStatReportingLines: () => LocalizedString
+	/**
+	 * Skills
+	 */
+	adminStatSkills: () => LocalizedString
+	/**
+	 * Skills on Profiles
+	 */
+	adminStatMemberSkills: () => LocalizedString
+	/**
+	 * Certification Records
+	 */
+	adminStatCertificationRecords: () => LocalizedString
+	/**
+	 * Disabled Members
+	 */
+	adminStatDisabledMembers: () => LocalizedString
+	/**
+	 * Review Cycles
+	 */
+	adminStatReviewCycles: () => LocalizedString
+	/**
+	 * Reviews Submitted
+	 */
+	adminStatSubmittedReviews: () => LocalizedString
+	/**
+	 * 1:1 Meetings Held
+	 */
+	adminStatOneOnOneMeetings: () => LocalizedString
+	/**
+	 * Personal Goals
+	 */
+	adminStatPersonalGoals: () => LocalizedString
+	/**
+	 * Competencies
+	 */
+	adminStatCompetencies: () => LocalizedString
+	/**
+	 * Shoutouts
+	 */
+	adminStatShoutouts: () => LocalizedString
+	/**
+	 * Private Feedback
+	 */
+	adminStatPrivateFeedback: () => LocalizedString
+	/**
+	 * Organization Webhooks
+	 */
+	adminStatOrganizationWebhooks: () => LocalizedString
 }
 
 export type Formatters = {}

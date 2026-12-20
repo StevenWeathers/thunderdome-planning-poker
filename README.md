@@ -92,8 +92,8 @@ Track the work your ceremonies plan, from backlog to done.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/project_board_20261214_dark.png">
-    <img src="ui/public/img/previews/project_board_20261214_light.png" alt="A sprint board with progress, quick filters and cards for each work item" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/project_board_20261220_dark.png">
+    <img src="ui/public/img/previews/project_board_20261220_light.png" alt="A sprint board with progress, quick filters and cards for each work item" width="720"/>
   </picture>
 </p>
 
@@ -110,8 +110,8 @@ See how the work of every project adds up, and why you are doing it.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/team_roadmap_20261217_dark.png">
-    <img src="ui/public/img/previews/team_roadmap_20261217_light.png" alt="A roadmap with a health update and a timeline of epics and a release" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/team_roadmap_20261220_dark.png">
+    <img src="ui/public/img/previews/team_roadmap_20261220_light.png" alt="A roadmap with a health update and a timeline of epics and a release" width="720"/>
   </picture>
 </p>
 
@@ -123,8 +123,8 @@ See how the work of every project adds up, and why you are doing it.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/team_objective_detail_20261217_dark.png">
-    <img src="ui/public/img/previews/team_objective_detail_20261217_light.png" alt="An objective with its key results, their progress and a check-in history" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/team_objective_detail_20261220_dark.png">
+    <img src="ui/public/img/previews/team_objective_detail_20261220_light.png" alt="An objective with its key results, their progress and a check-in history" width="720"/>
   </picture>
 </p>
 
@@ -134,8 +134,8 @@ Keep how you work in writing, beside the work.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/project_wiki_20261214_dark.png">
-    <img src="ui/public/img/previews/project_wiki_20261214_light.png" alt="A project wiki page with a tree of pages and a decision linking the work" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/project_wiki_20261220_dark.png">
+    <img src="ui/public/img/previews/project_wiki_20261220_light.png" alt="A project wiki page with a tree of pages and a decision linking the work" width="720"/>
   </picture>
 </p>
 

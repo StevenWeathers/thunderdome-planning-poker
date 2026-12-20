@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
 
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import OnboardingTemplates from '../../components/onboarding/OnboardingTemplates.svelte';
@@ -115,7 +115,7 @@
     {@render content()}
   </OrgPageLayout>
 {:else}
-  <PageLayout>
+  <DepartmentPageLayout activePage="Onboarding" organizationId={organizationId ?? ''} departmentId={departmentId ?? ''}>
     {@render content()}
-  </PageLayout>
+  </DepartmentPageLayout>
 {/if}

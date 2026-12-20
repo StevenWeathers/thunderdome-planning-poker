@@ -7,6 +7,7 @@
   import ScopeHeader from './ScopeHeader.svelte';
   import {
     groupNavItems,
+    isActiveItem,
     loadCollapsedSections,
     loadRailChoice,
     saveCollapsedSections,
@@ -35,7 +36,7 @@
   let drawer: HTMLElement | undefined = $state();
 
   const groups = $derived(groupNavItems(menuItems));
-  const activeLabel = $derived(menuItems.find(item => item.enabled && item.name.toLowerCase().replace(' ', '-') === activePage)?.label);
+  const activeLabel = $derived(menuItems.find(item => item.enabled && isActiveItem(item, activePage))?.label);
 
   function toggleRail() {
     rail = !rail;

@@ -24,6 +24,7 @@
   import Picker from '../../components/timezone-picker/Picker.svelte';
   import { getWebsocketAddress } from '../../websocketUtil';
   import type { TeamUser, TeamCheckin as BaseTeamCheckin } from '../../types/team';
+  import type { LinkedItem } from '../../types/workitem';
   import type { UserDisplay } from '../../types/user';
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -646,29 +647,46 @@
     request.then((res: Response) => res.json()).catch(() => notifications.danger($LL.checkinCommentError()));
   }
 
-  // parks what a person wrote under discuss or blockers, which is the description of the item
-  function handleParkThis(checkin: TeamCheckin, field: 'discuss' | 'blockers') {
+  // parks what a person wrote under discuss or blockers, which is the description of the item, with the work item
+  // it is about if any
+  async function handleParkThis(checkin: TeamCheckin, field: 'discuss' | 'blockers', item?: LinkedItem) {
     const text = checkin[field];
-    const title = titleFromText(text);
+    // without text only the key names it, as teammates who can't open the work item read the title too
+    const title = titleFromText(text) || (item ? $LL.parkingLotBlockedOn({ key: item.itemKey }) : '');
     if (!title) {
       return;
     }
 
-    xfetch(`${teamPrefix}/parking-lot`, {
-      method: 'POST',
-      body: {
-        title,
-        description: text,
-        severity: field === 'blockers' ? 'high' : 'medium',
-        checkinId: checkin.id,
-      },
-    })
-      .then((res: Response) => res.json())
-      .then(() => {
+    const park = async (workItemId?: string) => {
+      const res = await xfetch(`${teamPrefix}/parking-lot`, {
+        method: 'POST',
+        body: {
+          title,
+          description: text,
+          severity: field === 'blockers' ? 'high' : 'medium',
+          checkinId: checkin.id,
+          workItemId,
+        },
+      });
+      await res.json();
+    };
+
+    try {
+      try {
+        await park(item?.id);
         notifications.success($LL.parkingLotParked());
-        parkingLotVersion++;
-      })
-      .catch(() => notifications.danger($LL.parkingLotSaveError()));
+      } catch (error: any) {
+        // some items that can be seen can't be linked, such as those of an archived project
+        if (!item || error?.[1]?.status !== 400) {
+          throw error;
+        }
+        await park();
+        notifications.warning($LL.parkingLotParkedWithoutItem());
+      }
+      parkingLotVersion++;
+    } catch {
+      notifications.danger($LL.parkingLotSaveError());
+    }
   }
 
   // opens the check-in an item was raised from, on its day

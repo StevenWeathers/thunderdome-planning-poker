@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
@@ -122,7 +122,7 @@
     {@render content()}
   </OrgPageLayout>
 {:else}
-  <PageLayout>
+  <DepartmentPageLayout activePage="roadmaps" organizationId={organizationId ?? ''} departmentId={departmentId ?? ''}>
     {@render content()}
-  </PageLayout>
+  </DepartmentPageLayout>
 {/if}
