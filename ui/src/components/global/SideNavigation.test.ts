@@ -5,7 +5,7 @@ import { Users, Settings, BookOpen } from '@lucide/svelte';
 
 import SideNavigation from './SideNavigation.svelte';
 import { resetScopeNames } from './ScopeHeader.svelte';
-import { groupNavItems, loadCollapsedSections, type NavItem } from './navigation';
+import { groupNavItems, isActiveItem, loadCollapsedSections, type NavItem } from './navigation';
 import { user } from '../../stores';
 import type { SessionUser } from '../../types/user';
 
@@ -36,6 +36,13 @@ describe('groupNavItems', () => {
 
     expect(groups.map(group => group.key)).toEqual(['', 'knowledge', 'settings']);
     expect(groups[1].items.map(item => item.name)).toEqual(['Wiki']);
+  });
+});
+
+describe('isActiveItem', () => {
+  it('matches a page named with capitals', () => {
+    expect(isActiveItem(items[1], 'Wiki')).toBe(true);
+    expect(isActiveItem(items[0], 'Wiki')).toBe(false);
   });
 });
 

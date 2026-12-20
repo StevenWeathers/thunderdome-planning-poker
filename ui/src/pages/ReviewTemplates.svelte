@@ -6,11 +6,10 @@
   import LL from '../i18n/i18n-svelte';
   import { appRoutes } from '../config';
   import { validateUserIsRegistered } from '../validationUtils';
-  import PageLayout from '../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../components/organization/DepartmentPageLayout.svelte';
   import OrgPageLayout from '../components/organization/OrgPageLayout.svelte';
   import TeamPageLayout from '../components/team/TeamPageLayout.svelte';
-  import FeatureHiddenNotice from '../components/settings/FeatureHiddenNotice.svelte';
-  import { scopeApiPrefix, useScopeFeatures } from '../components/settings/featureVisibility.svelte';
+  import { scopeApiPrefix } from '../components/settings/featureVisibility.svelte';
   import ReviewTemplates from '../components/reviewTemplate/ReviewTemplates.svelte';
 
   import type { NotificationService } from '../types/notifications';
@@ -28,7 +27,6 @@
   let { xfetch, router, notifications, organizationId, departmentId, teamId }: Props = $props();
 
   const prefix = $derived(scopeApiPrefix({ organizationId, departmentId, teamId }));
-  const visible = useScopeFeatures(() => prefix);
 
   let name = $state('');
   let subscribed = $state(false);
@@ -79,13 +77,9 @@
     {@render body()}
   </TeamPageLayout>
 {:else if departmentId}
-  <PageLayout>
-    {#if visible.hidden('reviews')}
-      <FeatureHiddenNotice />
-    {:else}
-      {@render body()}
-    {/if}
-  </PageLayout>
+  <DepartmentPageLayout activePage="ReviewTemplates" organizationId={organizationId!} {departmentId}>
+    {@render body()}
+  </DepartmentPageLayout>
 {:else}
   <OrgPageLayout activePage="ReviewTemplates" organizationId={organizationId!}>
     {@render body()}

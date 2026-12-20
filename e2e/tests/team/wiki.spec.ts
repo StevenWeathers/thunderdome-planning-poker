@@ -50,7 +50,7 @@ test.describe("Organization, department and team wikis", { tag: ["@team"] }, () 
 
     // the department's, from its page, with none of the organization's pages
     await page.goto(departmentPath);
-    await page.getByTestId("department-wiki-link").click();
+    await page.getByTestId("department-nav-item").filter({ hasText: "Wiki" }).click();
     await expect(wiki.pages).toContainText("No pages yet.");
     await wiki.addPageButton.click();
     await wiki.write("Department notes", "For the department");

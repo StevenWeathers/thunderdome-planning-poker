@@ -6,7 +6,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
-  import PageLayout from '../../components/PageLayout.svelte';
+  import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
   import Workload from '../../components/project/Workload.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -56,7 +56,7 @@
   <title>{$LL.workload()} {department.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<PageLayout>
+<DepartmentPageLayout activePage="projects" {organizationId} {departmentId}>
   <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white">
     <span class="uppercase">{$LL.department()}</span>
     <ChevronRight class="w-8 h-8 inline-block" />
@@ -73,4 +73,4 @@
   {#if loaded}
     <Workload {xfetch} {notifications} apiPrefix={deptPrefix} subscribed={organization.subscribed} />
   {/if}
-</PageLayout>
+</DepartmentPageLayout>

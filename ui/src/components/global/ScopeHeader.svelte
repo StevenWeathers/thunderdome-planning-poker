@@ -58,6 +58,19 @@
 
         return result?.data?.organization && { name: result.data.organization.name, parents: [] };
       }
+      case 'department': {
+        const { organizationId, departmentId } = scope;
+        const result = await get(scopeApiPrefix({ organizationId, departmentId }));
+        const { department, organization } = result?.data ?? {};
+        if (!department) {
+          return undefined;
+        }
+        const parents = organization
+          ? [{ name: organization.name, href: `${appRoutes.organization}/${organizationId}` }]
+          : [];
+
+        return { name: department.name, parents };
+      }
       case 'team': {
         const { organizationId, departmentId, teamId } = scope;
         const [team, organization, department] = await Promise.all([
@@ -121,6 +134,10 @@
     if (scope.type === 'organization') {
       url = `/api/users/${userId}/organizations`;
       href = id => `${appRoutes.organization}/${id}`;
+    } else if (scope.type === 'department') {
+      const { organizationId } = scope;
+      url = `/api/organizations/${organizationId}/departments`;
+      href = id => `${appRoutes.organization}/${organizationId}/department/${id}`;
     } else if (scope.type === 'project') {
       url = `/api/users/${userId}/projects?limit=100`;
       href = id => `${appRoutes.projects}/${id}`;
@@ -169,6 +186,7 @@
     {
       admin: $LL.navScopeAdmin(),
       organization: $LL.navScopeOrganization(),
+      department: $LL.navScopeDepartment(),
       team: $LL.navScopeTeam(),
       project: $LL.navScopeProject(),
     }[scope.type],
@@ -177,7 +195,9 @@
     currentId ??
       (scope.type === 'organization'
         ? scope.organizationId
-        : scope.type === 'team'
+        : scope.type === 'department'
+          ? scope.departmentId
+          : scope.type === 'team'
           ? scope.teamId
           : scope.type === 'project'
             ? scope.projectId

@@ -346,6 +346,9 @@
   router.on(`${appRoutes.organization}/:organizationId/team/:teamId/digest`, params => {
     showPage(() => import('./pages/team/TeamDigest.svelte'), params, 'team-digest');
   });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/users`, params => {
+    showPage(() => import('./pages/department/DepartmentUsers.svelte'), params, 'department-users');
+  });
   router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/roles`, params => {
     showPage(() => import('./pages/department/DepartmentRoles.svelte'), params, 'department-roles');
   });
