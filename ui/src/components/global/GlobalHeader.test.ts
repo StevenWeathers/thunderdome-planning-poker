@@ -48,12 +48,13 @@ describe('GlobalHeader projects link', () => {
     expect(page.getByRole('link', { name: 'My work' }).query()).toBeNull();
   });
 
-  it('shows My Work as well to registered users', async () => {
+  it('leaves Projects and My Work to the dashboard once signed in', async () => {
     user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
     setup();
 
-    await expect.element(page.getByTestId('nav-projects')).toBeInTheDocument();
-    await expect.element(page.getByRole('link', { name: 'My work' }).first()).toBeInTheDocument();
+    await expect.element(page.getByRole('link', { name: 'Organizations & Teams' }).first()).toBeVisible();
+    expect(page.getByTestId('nav-projects').query()).toBeNull();
+    expect(page.getByRole('link', { name: 'My work' }).query()).toBeNull();
   });
 });
 
@@ -105,7 +106,7 @@ describe('GlobalHeader with Projects off', () => {
     user.delete();
   });
 
-  it('still leads to My Work, by the link and by G then M', async () => {
+  it('keeps a My Work link in the nav, and G then M', async () => {
     const { router } = setup();
     await expect.element(page.getByRole('link', { name: 'My work' }).first()).toHaveAttribute('href', '/my-work');
 
@@ -185,7 +186,7 @@ describe('GlobalHeader organizations link', () => {
     user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
     setup();
 
-    await expect.element(page.getByTestId('nav-projects')).toBeInTheDocument();
+    await expect.element(page.getByRole('link', { name: 'Organizations & Teams' }).first()).toBeVisible();
     expect(page.getByRole('link', { name: 'For Organizations' }).query()).toBeNull();
   });
 });
@@ -205,7 +206,7 @@ describe('GlobalHeader daily standup link', () => {
     user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
     setup();
 
-    await expect.element(page.getByRole('link', { name: 'Orgs & Teams' }).first()).toBeVisible();
+    await expect.element(page.getByRole('link', { name: 'Organizations & Teams' }).first()).toBeVisible();
     expect(page.getByRole('link', { name: 'Daily Standup' }).query()).toBeNull();
   });
 });
@@ -220,19 +221,21 @@ describe('GlobalHeader teams link', () => {
     user.delete();
   });
 
-  it('is named Orgs & Teams where organizations are on', async () => {
+  it('is named Organizations & Teams where organizations are on', async () => {
     setup();
 
-    await expect.element(page.getByRole('link', { name: 'Orgs & Teams' }).first()).toHaveAttribute('href', '/teams');
+    await expect
+      .element(page.getByRole('link', { name: 'Organizations & Teams' }).first())
+      .toHaveAttribute('href', '/teams');
   });
 
-  it('is named Orgs & Teams in the mobile menu', async () => {
+  it('is named Organizations & Teams in the mobile menu', async () => {
     await page.viewport(390, 800);
     setup();
 
     await page.getByRole('button', { name: 'Open main menu' }).click();
 
-    await expect.element(page.getByRole('link', { name: 'Orgs & Teams' }).last()).toBeVisible();
+    await expect.element(page.getByRole('link', { name: 'Organizations & Teams' }).last()).toBeVisible();
   });
 
   it('stays Teams where organizations are off', async () => {
@@ -242,6 +245,6 @@ describe('GlobalHeader teams link', () => {
     await expect
       .element(page.getByRole('link', { name: 'Teams', exact: true }).first())
       .toHaveAttribute('href', '/teams');
-    expect(page.getByRole('link', { name: 'Orgs & Teams' }).query()).toBeNull();
+    expect(page.getByRole('link', { name: 'Organizations & Teams' }).query()).toBeNull();
   });
 });

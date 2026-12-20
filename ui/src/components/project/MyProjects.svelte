@@ -51,12 +51,12 @@
   onMount(() => getProjects(0));
 </script>
 
-{#if fullPage || projects.length > 0}
+{#if loaded}
   <section class="mb-8" data-testid="my-projects">
     <div class="mb-4 flex items-center justify-between gap-4">
       <h2 class="text-2xl font-bold text-slate-900 dark:text-white">{$LL.myProjects()}</h2>
-      {#if !fullPage && count > projects.length}
-        <a class="font-semibold text-blue-600 dark:text-sky-400" href={appRoutes.projects}>
+      {#if !fullPage && count > 0}
+        <a class="font-semibold text-blue-600 dark:text-sky-400" href={appRoutes.projects} data-testid="my-projects-link">
           {$LL.projectViewAll({ count })}
         </a>
       {/if}
@@ -73,7 +73,12 @@
       </label>
     {/if}
     {#if loaded && projects.length === 0}
-      <p class="text-slate-600 dark:text-slate-400">{$LL.projectNoneYet()}</p>
+      <p class="text-slate-600 dark:text-slate-400">
+        {$LL.projectNoneYet()}
+        {#if !fullPage}
+          <a class="font-semibold text-blue-600 dark:text-sky-400" href={appRoutes.projects} data-testid="my-projects-link">{$LL.projects()}</a>
+        {/if}
+      </p>
     {/if}
     <ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       {#each projects as project (project.id)}

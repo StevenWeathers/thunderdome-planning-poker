@@ -2247,7 +2247,7 @@ type RootTranslation = {
 	 */
 	organizations: string
 	/**
-	 * O​r​g​s​ ​&​ ​T​e​a​m​s
+	 * O​r​g​a​n​i​z​a​t​i​o​n​s​ ​&​ ​T​e​a​m​s
 	 */
 	orgsAndTeams: string
 	/**
@@ -29897,7 +29897,7 @@ export type TranslationFunctions = {
 	 */
 	organizations: () => LocalizedString
 	/**
-	 * Orgs & Teams
+	 * Organizations & Teams
 	 */
 	orgsAndTeams: () => LocalizedString
 	/**

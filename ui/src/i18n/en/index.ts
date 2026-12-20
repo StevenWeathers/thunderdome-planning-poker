@@ -583,7 +583,7 @@ const en: BaseTranslation = {
   organizationName: 'Organization Name',
   organizationNamePlaceholder: 'Enter an organization name',
   organizations: 'Organizations',
-  orgsAndTeams: 'Orgs & Teams',
+  orgsAndTeams: 'Organizations & Teams',
   organizationsAndTeams: 'Organizations and Teams',
   organizationSave: 'Save Organization',
   owner: 'Owner',

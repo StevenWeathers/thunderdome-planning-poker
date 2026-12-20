@@ -236,12 +236,13 @@
             {$LL.storyboards()}
           </a>
         {/if}
-        {#if $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
+        <!-- signed in users reach My work and Projects from the dashboard; My work keeps a link where Projects is off -->
+        {#if !FeatureProject && $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
           <a href={appRoutes.myWork} class={currentPage === 'my-work' ? activePageClass : pageClass}>
             {$LL.myWork()}
           </a>
         {/if}
-        {#if FeatureProject}
+        {#if FeatureProject && !$user.id}
           <a
             href={appRoutes.projects}
             class={currentPage === 'projects' ? activePageClass : pageClass}
@@ -391,7 +392,7 @@
             {$LL.storyboards()}
           </a>
         {/if}
-        {#if $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
+        {#if !FeatureProject && $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
           <a
             href={appRoutes.myWork}
             class="{currentPage === 'my-work'
@@ -402,7 +403,7 @@
             {$LL.myWork()}
           </a>
         {/if}
-        {#if FeatureProject}
+        {#if FeatureProject && !$user.id}
           <a
             href={appRoutes.projects}
             class="{currentPage === 'projects'
