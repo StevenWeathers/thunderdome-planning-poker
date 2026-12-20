@@ -581,7 +581,7 @@ const ru: Translation = {
   organizationName: 'Organization Name',
   organizationNamePlaceholder: 'Enter an organization name',
   organizations: 'Organizations',
-  orgsAndTeams: 'Орг. и команды',
+  orgsAndTeams: 'Организации и команды',
   organizationsAndTeams: 'Organizations and Teams',
   organizationSave: 'Save Organization',
   owner: 'Owner',
