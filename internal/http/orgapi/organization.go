@@ -927,6 +927,44 @@ func (s *Service) handleGetOrganizationPlace() http.HandlerFunc {
 	}
 }
 
+// handleGetOrganizationAttention gets what awaits the admins of an organization
+//
+//	@Summary		Get Organization Needs Attention
+//	@Description	get what awaits an organization admin: invites, members on no team, teams with no admin, expiring credentials and onboardings in progress
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string	true	"the organization ID"
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.OrganizationAttention}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/needs-attention [get]
+func (s *Service) handleGetOrganizationAttention() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.Config.OrganizationsEnabled {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "ORGANIZATIONS_DISABLED"))
+			return
+		}
+		ctx := r.Context()
+		orgID := r.PathValue("orgId")
+		if idErr := validate.Var(orgID, "required,uuid"); idErr != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
+			return
+		}
+
+		attention, err := s.OrganizationDataSvc.OrganizationAttention(ctx, orgID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleGetOrganizationAttention error", zap.Error(err),
+				zap.String("session_user_id", web.SessionUserID(r)), zap.String("organization_id", orgID))
+			web.Failure(w, http.StatusInternalServerError, err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, attention, nil)
+	}
+}
+
 // handleOrganizationMetrics gets the metrics for a specific organization
 //
 //	@Summary		Get Organization Metrics
