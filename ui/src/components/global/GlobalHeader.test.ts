@@ -54,6 +54,24 @@ describe('GlobalHeader projects link', () => {
   });
 });
 
+describe('GlobalHeader logo', () => {
+  afterEach(() => user.delete());
+
+  it('leads signed out visitors to the landing page', async () => {
+    setup();
+
+    await expect.element(page.getByTestId('nav-logo')).toHaveAttribute('href', '/');
+  });
+
+  it('leads signed in users to the dashboard, which has no link of its own', async () => {
+    user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
+    setup();
+
+    await expect.element(page.getByTestId('nav-logo')).toHaveAttribute('href', '/dashboard');
+    expect(page.getByRole('link', { name: 'Dashboard' }).query()).toBeNull();
+  });
+});
+
 describe('GlobalHeader with Projects off', () => {
   beforeEach(() => {
     AppConfig.FeatureProject = false;
