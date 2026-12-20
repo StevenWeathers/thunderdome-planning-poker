@@ -116,6 +116,20 @@ describe('Admin dashboard', () => {
       integrationConnectionCount: 6,
       integrationConnectionsByProvider: { linear: 4, jira_cloud: 2 },
       projectWebhookCount: 15,
+      assignedOrganizationRoleCount: 401,
+      reportingLineCount: 402,
+      skillCount: 403,
+      memberSkillCount: 404,
+      credentialRecordCount: 405,
+      disabledMemberCount: 406,
+      reviewCycleCount: 407,
+      submittedReviewCount: 408,
+      oneOnOneMeetingCount: 409,
+      personalGoalCount: 410,
+      competencyCount: 411,
+      shoutoutCount: 412,
+      privateFeedbackCount: 413,
+      organizationWebhookCount: 414,
       workItemLast30DaysCount: 33,
     };
     const xfetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ data: stats }) });
@@ -138,5 +152,19 @@ describe('Admin dashboard', () => {
     expect(labelFor('4')).toBe('Linear');
     expect(labelFor('15')).toBe('Project Webhooks');
     expect(labelFor('33')).toBe('New Work Items');
+    expect(labelFor('401')).toBe('Assigned Roles');
+    expect(labelFor('402')).toBe('Reporting Lines');
+    expect(labelFor('403')).toBe('Skills');
+    expect(labelFor('404')).toBe('Skills on Profiles');
+    expect(labelFor('405')).toBe('Certification Records');
+    expect(labelFor('406')).toBe('Disabled Members');
+    expect(labelFor('407')).toBe('Review Cycles');
+    expect(labelFor('408')).toBe('Reviews Submitted');
+    expect(labelFor('409')).toBe('1:1 Meetings Held');
+    expect(labelFor('410')).toBe('Personal Goals');
+    expect(labelFor('411')).toBe('Competencies');
+    expect(labelFor('412')).toBe('Shoutouts');
+    expect(labelFor('413')).toBe('Private Feedback');
+    expect(labelFor('414')).toBe('Organization Webhooks');
   });
 });

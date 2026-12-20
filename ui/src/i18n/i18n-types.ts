@@ -26925,6 +26925,70 @@ type RootTranslation = {
 	 * W​e​b​h​o​o​k​s​ ​f​o​r​ ​p​e​o​p​l​e​ ​a​n​d​ ​s​t​r​u​c​t​u​r​e​ ​c​h​a​n​g​e​s
 	 */
 	pricingPlanOrgWebhooks: string
+	/**
+	 * P​e​o​p​l​e
+	 */
+	adminStatsGroupPeople: string
+	/**
+	 * R​e​v​i​e​w​s​ ​a​n​d​ ​G​r​o​w​t​h
+	 */
+	adminStatsGroupReviewsGrowth: string
+	/**
+	 * A​s​s​i​g​n​e​d​ ​R​o​l​e​s
+	 */
+	adminStatAssignedRoles: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​L​i​n​e​s
+	 */
+	adminStatReportingLines: string
+	/**
+	 * S​k​i​l​l​s
+	 */
+	adminStatSkills: string
+	/**
+	 * S​k​i​l​l​s​ ​o​n​ ​P​r​o​f​i​l​e​s
+	 */
+	adminStatMemberSkills: string
+	/**
+	 * C​e​r​t​i​f​i​c​a​t​i​o​n​ ​R​e​c​o​r​d​s
+	 */
+	adminStatCertificationRecords: string
+	/**
+	 * D​i​s​a​b​l​e​d​ ​M​e​m​b​e​r​s
+	 */
+	adminStatDisabledMembers: string
+	/**
+	 * R​e​v​i​e​w​ ​C​y​c​l​e​s
+	 */
+	adminStatReviewCycles: string
+	/**
+	 * R​e​v​i​e​w​s​ ​S​u​b​m​i​t​t​e​d
+	 */
+	adminStatSubmittedReviews: string
+	/**
+	 * 1​:​1​ ​M​e​e​t​i​n​g​s​ ​H​e​l​d
+	 */
+	adminStatOneOnOneMeetings: string
+	/**
+	 * P​e​r​s​o​n​a​l​ ​G​o​a​l​s
+	 */
+	adminStatPersonalGoals: string
+	/**
+	 * C​o​m​p​e​t​e​n​c​i​e​s
+	 */
+	adminStatCompetencies: string
+	/**
+	 * S​h​o​u​t​o​u​t​s
+	 */
+	adminStatShoutouts: string
+	/**
+	 * P​r​i​v​a​t​e​ ​F​e​e​d​b​a​c​k
+	 */
+	adminStatPrivateFeedback: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​W​e​b​h​o​o​k​s
+	 */
+	adminStatOrganizationWebhooks: string
 }
 
 export type TranslationFunctions = {
@@ -52950,6 +53014,70 @@ export type TranslationFunctions = {
 	 * Webhooks for people and structure changes
 	 */
 	pricingPlanOrgWebhooks: () => LocalizedString
+	/**
+	 * People
+	 */
+	adminStatsGroupPeople: () => LocalizedString
+	/**
+	 * Reviews and Growth
+	 */
+	adminStatsGroupReviewsGrowth: () => LocalizedString
+	/**
+	 * Assigned Roles
+	 */
+	adminStatAssignedRoles: () => LocalizedString
+	/**
+	 * Reporting Lines
+	 */
+	adminStatReportingLines: () => LocalizedString
+	/**
+	 * Skills
+	 */
+	adminStatSkills: () => LocalizedString
+	/**
+	 * Skills on Profiles
+	 */
+	adminStatMemberSkills: () => LocalizedString
+	/**
+	 * Certification Records
+	 */
+	adminStatCertificationRecords: () => LocalizedString
+	/**
+	 * Disabled Members
+	 */
+	adminStatDisabledMembers: () => LocalizedString
+	/**
+	 * Review Cycles
+	 */
+	adminStatReviewCycles: () => LocalizedString
+	/**
+	 * Reviews Submitted
+	 */
+	adminStatSubmittedReviews: () => LocalizedString
+	/**
+	 * 1:1 Meetings Held
+	 */
+	adminStatOneOnOneMeetings: () => LocalizedString
+	/**
+	 * Personal Goals
+	 */
+	adminStatPersonalGoals: () => LocalizedString
+	/**
+	 * Competencies
+	 */
+	adminStatCompetencies: () => LocalizedString
+	/**
+	 * Shoutouts
+	 */
+	adminStatShoutouts: () => LocalizedString
+	/**
+	 * Private Feedback
+	 */
+	adminStatPrivateFeedback: () => LocalizedString
+	/**
+	 * Organization Webhooks
+	 */
+	adminStatOrganizationWebhooks: () => LocalizedString
 }
 
 export type Formatters = {}

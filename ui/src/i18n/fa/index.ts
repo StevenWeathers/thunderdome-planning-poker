@@ -6800,6 +6800,22 @@ const fa: Translation = {
   pricingPlanFreePeople: 'نمودار سازمانی، مهارت‌ها، ارزیابی‌ها و جلسه‌های ۱:۱',
   pricingPlanTeamReviews: 'قالب‌های ارزیابی اختصاصی',
   pricingPlanOrgWebhooks: 'وب‌هوک برای تغییرات افراد و ساختار',
+  adminStatsGroupPeople: 'افراد',
+  adminStatsGroupReviewsGrowth: 'ارزیابی‌ها و رشد',
+  adminStatAssignedRoles: 'نقش‌های واگذارشده',
+  adminStatReportingLines: 'خطوط گزارش‌دهی',
+  adminStatSkills: 'مهارت‌ها',
+  adminStatMemberSkills: 'مهارت‌های ثبت‌شده در نمایه‌ها',
+  adminStatCertificationRecords: 'سوابق گواهینامه',
+  adminStatDisabledMembers: 'اعضای غیرفعال',
+  adminStatReviewCycles: 'چرخه‌های ارزیابی',
+  adminStatSubmittedReviews: 'ارزیابی‌های ثبت‌شده',
+  adminStatOneOnOneMeetings: 'جلسه‌های ۱:۱ برگزارشده',
+  adminStatPersonalGoals: 'اهداف شخصی',
+  adminStatCompetencies: 'شایستگی‌ها',
+  adminStatShoutouts: 'تشویق‌ها',
+  adminStatPrivateFeedback: 'بازخورد خصوصی',
+  adminStatOrganizationWebhooks: 'وب‌هوک‌های سازمان',
 };
 
 export default fa;

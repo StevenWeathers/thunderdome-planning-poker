@@ -145287,6 +145287,9 @@ const docTemplate = `{
                 "apikeyCount": {
                     "type": "integer"
                 },
+                "assignedOrganizationRoleCount": {
+                    "type": "integer"
+                },
                 "attachmentCount": {
                     "type": "integer"
                 },
@@ -145305,6 +145308,12 @@ const docTemplate = `{
                 "colorLegendTemplateCount": {
                     "type": "integer"
                 },
+                "competencyCount": {
+                    "type": "integer"
+                },
+                "credentialRecordCount": {
+                    "type": "integer"
+                },
                 "customFieldCount": {
                     "type": "integer"
                 },
@@ -145315,6 +145324,9 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "departmentCount": {
+                    "type": "integer"
+                },
+                "disabledMemberCount": {
                     "type": "integer"
                 },
                 "estimationScaleCount": {
@@ -145345,7 +145357,13 @@ const docTemplate = `{
                         "type": "integer"
                     }
                 },
+                "memberSkillCount": {
+                    "type": "integer"
+                },
                 "objectiveCount": {
+                    "type": "integer"
+                },
+                "oneOnOneMeetingCount": {
                     "type": "integer"
                 },
                 "openSupportTicketCount": {
@@ -145381,10 +145399,19 @@ const docTemplate = `{
                 "organizationRetroTemplateCount": {
                     "type": "integer"
                 },
+                "organizationWebhookCount": {
+                    "type": "integer"
+                },
                 "personaTemplateCount": {
                     "type": "integer"
                 },
+                "personalGoalCount": {
+                    "type": "integer"
+                },
                 "planCount": {
+                    "type": "integer"
+                },
+                "privateFeedbackCount": {
                     "type": "integer"
                 },
                 "projectCount": {
@@ -145424,6 +145451,9 @@ const docTemplate = `{
                 "releaseCount": {
                     "type": "integer"
                 },
+                "reportingLineCount": {
+                    "type": "integer"
+                },
                 "retroActionCommentCount": {
                     "type": "integer"
                 },
@@ -145448,6 +145478,9 @@ const docTemplate = `{
                 "retroTemplateCount": {
                     "type": "integer"
                 },
+                "reviewCycleCount": {
+                    "type": "integer"
+                },
                 "roadmapCount": {
                     "type": "integer"
                 },
@@ -145455,6 +145488,12 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "serviceCount": {
+                    "type": "integer"
+                },
+                "shoutoutCount": {
+                    "type": "integer"
+                },
+                "skillCount": {
                     "type": "integer"
                 },
                 "sprintCount": {
@@ -145476,6 +145515,9 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "storyboardStoryCount": {
+                    "type": "integer"
+                },
+                "submittedReviewCount": {
                     "type": "integer"
                 },
                 "teamCheckinsCount": {

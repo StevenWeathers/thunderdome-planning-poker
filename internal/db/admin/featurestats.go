@@ -18,7 +18,7 @@ type featureStatsCache struct {
 	stats   thunderdome.ApplicationStats
 }
 
-// addFeatureStats fills the counts of the Projects, wiki, planning and integration features.
+// addFeatureStats fills the counts of the Projects, wiki, planning, people and integration features.
 // These are aggregate counts only, no user content or personal data.
 func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.ApplicationStats) error {
 	d.featureCache.mu.Lock()
@@ -58,9 +58,26 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
     (SELECT COUNT(*) FROM thunderdome.user_availability),
     (SELECT COUNT(*) FROM thunderdome.feedback_post),
     (SELECT COUNT(*) FROM thunderdome.project_item_incident),
-    (SELECT COUNT(*) FROM thunderdome.project_webhook),
+    (SELECT COUNT(*) FROM thunderdome.project_webhook WHERE people_organization_id IS NULL),
     (SELECT COUNT(*) FROM thunderdome.project_code_webhook),
-    (SELECT COUNT(*) FROM thunderdome.integration_connection)
+    (SELECT COUNT(*) FROM thunderdome.integration_connection),
+    (SELECT COUNT(*) FROM thunderdome.organization_user_role),
+    (SELECT COUNT(*) FROM thunderdome.organization_reporting_link WHERE ended_at IS NULL),
+    (SELECT COUNT(*) FROM thunderdome.organization_skill WHERE status = 'active'),
+    (SELECT COUNT(*) FROM thunderdome.organization_member_skill),
+    (SELECT COUNT(*) FROM thunderdome.organization_member_credential),
+    (SELECT COUNT(*) FROM (
+        SELECT user_id FROM thunderdome.organization_user WHERE disabled_date IS NOT NULL
+        UNION SELECT user_id FROM thunderdome.department_user WHERE disabled_date IS NOT NULL
+        UNION SELECT user_id FROM thunderdome.team_user WHERE disabled_date IS NOT NULL) disabled),
+    (SELECT COUNT(*) FROM thunderdome.review_cycle),
+    (SELECT COUNT(*) FROM thunderdome.review_pairing WHERE submitted_date IS NOT NULL),
+    (SELECT COUNT(*) FROM thunderdome.one_on_one_meeting WHERE closed_at IS NOT NULL),
+    (SELECT COUNT(*) FROM thunderdome.goal),
+    (SELECT COUNT(*) FROM thunderdome.competency),
+    (SELECT COUNT(*) FROM thunderdome.shoutout),
+    (SELECT COUNT(*) FROM thunderdome.private_feedback),
+    (SELECT COUNT(*) FROM thunderdome.project_webhook WHERE people_organization_id IS NOT NULL)
 	`).Scan(
 		&fs.RegisteredUserLast30DaysCount,
 		&fs.ProjectLast30DaysCount,
@@ -91,6 +108,20 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
 		&fs.ProjectWebhookCount,
 		&fs.CodeWebhookCount,
 		&fs.IntegrationConnectionCount,
+		&fs.AssignedOrganizationRoleCount,
+		&fs.ReportingLineCount,
+		&fs.SkillCount,
+		&fs.MemberSkillCount,
+		&fs.CredentialRecordCount,
+		&fs.DisabledMemberCount,
+		&fs.ReviewCycleCount,
+		&fs.SubmittedReviewCount,
+		&fs.OneOnOneMeetingCount,
+		&fs.PersonalGoalCount,
+		&fs.CompetencyCount,
+		&fs.ShoutoutCount,
+		&fs.PrivateFeedbackCount,
+		&fs.OrganizationWebhookCount,
 	)
 	if err != nil {
 		return fmt.Errorf("unable to get feature stats: %w", err)
@@ -164,5 +195,19 @@ func copyFeatureStats(dst, src *thunderdome.ApplicationStats) {
 	dst.ProjectWebhookCount = src.ProjectWebhookCount
 	dst.CodeWebhookCount = src.CodeWebhookCount
 	dst.IntegrationConnectionCount = src.IntegrationConnectionCount
+	dst.AssignedOrganizationRoleCount = src.AssignedOrganizationRoleCount
+	dst.ReportingLineCount = src.ReportingLineCount
+	dst.SkillCount = src.SkillCount
+	dst.MemberSkillCount = src.MemberSkillCount
+	dst.CredentialRecordCount = src.CredentialRecordCount
+	dst.DisabledMemberCount = src.DisabledMemberCount
+	dst.ReviewCycleCount = src.ReviewCycleCount
+	dst.SubmittedReviewCount = src.SubmittedReviewCount
+	dst.OneOnOneMeetingCount = src.OneOnOneMeetingCount
+	dst.PersonalGoalCount = src.PersonalGoalCount
+	dst.CompetencyCount = src.CompetencyCount
+	dst.ShoutoutCount = src.ShoutoutCount
+	dst.PrivateFeedbackCount = src.PrivateFeedbackCount
+	dst.OrganizationWebhookCount = src.OrganizationWebhookCount
 	dst.IntegrationConnectionsByProvider = src.IntegrationConnectionsByProvider
 }
