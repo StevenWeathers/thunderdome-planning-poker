@@ -312,6 +312,20 @@ func InsertProject(ctx context.Context, tx *sql.Tx, project *thunderdome.Project
 		}
 	}
 
+	return seedTimeCategories(ctx, tx, project.ID)
+}
+
+// seedTimeCategories gives a new project the time categories every project starts with
+func seedTimeCategories(ctx context.Context, tx *sql.Tx, projectID string) error {
+	for i, category := range thunderdome.DefaultTimeCategories {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_time_category (project_id, name, color, sort_order) VALUES ($1, $2, $3, $4)`,
+			projectID, category.Name, category.Color, i+1,
+		); err != nil {
+			return fmt.Errorf("create project time categories error: %w", err)
+		}
+	}
+
 	return nil
 }
 
