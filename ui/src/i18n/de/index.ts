@@ -6894,7 +6894,8 @@ const de: Translation = {
   orgsLandingReviewsDescription:
     'Planen Sie einen Zyklus, sehen Sie den Fortschritt und geben Sie Ergebnisse erst frei, wenn sie fertig sind.',
   orgsLandingReviewsFeature1: 'Selbst-, Führungs-, Peer- und Aufwärtsbeurteilungen mit mitgelieferten Vorlagen',
-  orgsLandingReviewsFeature2: 'Kolleginnen und Kollegen sehen Peer-Feedback zusammengefasst, erst ab drei Antworten',
+  orgsLandingReviewsFeature2:
+    'In einem Beurteilungszyklus wird Peer-Feedback zusammengefasst und ohne Namen gezeigt, erst ab drei Antworten',
   orgsLandingReviewsFeature3: 'Wer nur Admin ist, sieht nicht, was geschrieben wurde',
   orgsLandingReviewsProject: 'Projekt-Peer-Reviews für ein abgeschlossenes Projekt, einen Meilenstein oder ein Release',
   orgsLandingReviewsPaid: 'Eigene Beurteilungsvorlagen gehören zu den Team- und Organisationstarifen',
@@ -6964,6 +6965,9 @@ const de: Translation = {
   pricingPlanFreePeople: 'Organigramm, Fähigkeiten, Beurteilungen und 1:1-Gespräche',
   pricingPlanTeamReviews: 'Eigene Beurteilungsvorlagen',
   pricingPlanOrgWebhooks: 'Webhooks für Änderungen an Personen und Struktur',
+  orgsLandingAdminBadgeWebhooks: 'Webhooks: Organisationstarif',
+  pricingPeopleWhyNoWebhooks:
+    'Sich um Menschen zu kümmern ist kostenlos. Bezahlen Sie, wenn Sie eigene Fragen stellen möchten.',
   adminStatsGroupPeople: 'Personen',
   adminStatsGroupReviewsGrowth: 'Beurteilungen und Entwicklung',
   adminStatAssignedRoles: 'Zugewiesene Rollen',

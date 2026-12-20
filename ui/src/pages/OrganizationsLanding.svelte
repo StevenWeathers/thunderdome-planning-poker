@@ -10,7 +10,13 @@
 
   onMount(() => window.scrollTo(0, 0));
 
-  const { FeatureProject, FeatureProjectWebhooks, SubscriptionsEnabled } = AppConfig;
+  const { FeatureProject, FeatureProjectWebhooks, OrgSSOEnabled, SubscriptionsEnabled } = AppConfig;
+
+  // names what in the administration section takes the Organization plan
+  const adminBadge = () => {
+    if (OrgSSOEnabled) return FeatureProjectWebhooks ? $LL.orgsLandingAdminBadge() : $LL.orgsLandingAdminBadgeSso();
+    return FeatureProjectWebhooks ? $LL.orgsLandingAdminBadgeWebhooks() : undefined;
+  };
 
   interface Section {
     id: string;
@@ -79,11 +85,11 @@
       features: [
         $LL.orgsLandingAdminFeature1(),
         $LL.orgsLandingAdminFeature2(),
-        $LL.orgsLandingAdminSso(),
+        ...(OrgSSOEnabled ? [$LL.orgsLandingAdminSso()] : []),
         ...(FeatureProjectWebhooks ? [$LL.orgsLandingAdminWebhooks()] : []),
       ],
       shot: { name: 'org_overview', alt: $LL.orgsLandingAdminAlt() },
-      badge: FeatureProjectWebhooks ? $LL.orgsLandingAdminBadge() : $LL.orgsLandingAdminBadgeSso(),
+      badge: adminBadge(),
     },
   ]);
 </script>

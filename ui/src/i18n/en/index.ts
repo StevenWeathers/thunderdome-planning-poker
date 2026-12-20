@@ -6763,7 +6763,7 @@ const en: BaseTranslation = {
     'Set up a cycle, follow its progress and release the results only when they are ready.',
   orgsLandingReviewsFeature1: 'Self, reporting line, peer and upward reviews, with built-in templates',
   orgsLandingReviewsFeature2:
-    'People see peer feedback combined and without names, and only once at least three have answered',
+    'In a review cycle, people see peer feedback combined and without names, and only once at least three have answered',
   orgsLandingReviewsFeature3: 'Being an admin alone never shows what was written',
   orgsLandingReviewsProject: 'Project peer reviews for a finished project, milestone or release',
   orgsLandingReviewsPaid: 'Your own review templates are part of the Team and Organization plans',
@@ -6830,6 +6830,8 @@ const en: BaseTranslation = {
   pricingPlanFreePeople: 'Org chart, skills, reviews and 1:1s',
   pricingPlanTeamReviews: 'Your own review templates',
   pricingPlanOrgWebhooks: 'Webhooks for people and structure changes',
+  orgsLandingAdminBadgeWebhooks: 'Webhooks: Organization plan',
+  pricingPeopleWhyNoWebhooks: 'Looking after your people is free. Pay when you want to ask your own review questions.',
   adminStatsGroupPeople: 'People',
   adminStatsGroupReviewsGrowth: 'Reviews and Growth',
   adminStatAssignedRoles: 'Assigned Roles',

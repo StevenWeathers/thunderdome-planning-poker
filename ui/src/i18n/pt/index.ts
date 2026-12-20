@@ -6825,7 +6825,7 @@ const pt: Translation = {
     'Crie um ciclo, acompanhe o progresso e publique os resultados só quando estiverem prontos.',
   orgsLandingReviewsFeature1: 'Autoavaliações, da chefia, entre pares e ascendentes, com modelos incluídos',
   orgsLandingReviewsFeature2:
-    'O feedback dos pares aparece combinado e sem nomes, apenas com pelo menos três respostas',
+    'Num ciclo de avaliação, o feedback dos pares aparece combinado e sem nomes, apenas com pelo menos três respostas',
   orgsLandingReviewsFeature3: 'Ser administrador não basta para ver o que foi escrito',
   orgsLandingReviewsProject: 'Avaliações entre pares de um projeto, marco ou lançamento concluído',
   orgsLandingReviewsPaid: 'Os seus próprios modelos de avaliação fazem parte dos planos Team e Organization',
@@ -6891,6 +6891,8 @@ const pt: Translation = {
   pricingPlanFreePeople: 'Organograma, competências, avaliações e reuniões 1:1',
   pricingPlanTeamReviews: 'Os seus próprios modelos de avaliação',
   pricingPlanOrgWebhooks: 'Webhooks para alterações de pessoas e estrutura',
+  orgsLandingAdminBadgeWebhooks: 'Webhooks: plano Organization',
+  pricingPeopleWhyNoWebhooks: 'Cuidar das pessoas é gratuito. Pague quando quiser fazer as suas próprias perguntas.',
   adminStatsGroupPeople: 'Pessoas',
   adminStatsGroupReviewsGrowth: 'Avaliações e crescimento',
   adminStatAssignedRoles: 'Funções atribuídas',
