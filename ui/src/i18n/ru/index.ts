@@ -4962,6 +4962,12 @@ const ru: Translation = {
   parkingLotParkedWithoutItem: 'Отложено без рабочего элемента: не удалось его привязать.',
   parkingLotWhichWorkItem: 'Какой рабочий элемент?',
   parkingLotBlockedOn: 'Заблокировано: {key:string}',
+  checkinOut: 'Отсутствуют',
+  checkinFlagItem: 'Пометить {key:string} как заблокированный',
+  checkinFlagAlready: '{key:string} уже помечен.',
+  checkinFlagNote:
+    'Текст о препятствиях станет причиной пометки. Его смогут прочитать все, кто видит проект, даже те, кто не видит чек-ины этой команды.',
+  checkinFlagError: 'Чек-ин сохранён, но не удалось пометить {key:string}.',
   parkingLotSaved: 'Тема на парковке сохранена.',
   parkingLotSaveError: 'Не удалось сохранить тему на парковке.',
   parkingLotLoadError: 'Не удалось загрузить парковку.',

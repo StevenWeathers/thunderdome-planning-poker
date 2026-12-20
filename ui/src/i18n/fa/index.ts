@@ -4918,6 +4918,12 @@ const fa: Translation = {
   parkingLotParkedWithoutItem: 'بدون آیتم کاری پارک شد، چون پیوند دادن آن ممکن نبود.',
   parkingLotWhichWorkItem: 'کدام آیتم کاری؟',
   parkingLotBlockedOn: 'مسدود شده توسط {key:string}',
+  checkinOut: 'غایب',
+  checkinFlagItem: '{key:string} را مسدود علامت بزن',
+  checkinFlagAlready: '{key:string} از قبل علامت‌گذاری شده است.',
+  checkinFlagNote:
+    'متن موانع شما دلیل علامت می‌شود. هر کسی که پروژه را می‌بیند می‌تواند آن را بخواند، حتی کسانی که چک‌این‌های این تیم را نمی‌بینند.',
+  checkinFlagError: 'چک‌این ذخیره شد، اما علامت‌گذاری {key:string} ممکن نشد.',
   parkingLotSaved: 'موضوع پارکینگ ذخیره شد.',
   parkingLotSaveError: 'ذخیره موضوع پارکینگ ممکن نشد.',
   parkingLotLoadError: 'بارگذاری پارکینگ ممکن نشد.',

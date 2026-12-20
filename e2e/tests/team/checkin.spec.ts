@@ -147,6 +147,64 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await expect(parked).toContainText("Second blocker");
     });
 
+    test("shows someone on time off as out", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E OUT TEAM");
+      const day = (offset: number) =>
+        new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+      const res = await registeredPage.page.request.post(
+        `/api/teams/${team.id}/users/${registeredPage.user.id}/time-off`,
+        { data: { startDate: day(-2), endDate: day(2) } },
+      );
+      expect(res.ok()).toBeTruthy();
+
+      await teamPage.goto(team.id);
+
+      await expect(teamPage.page.locator('[data-testid="checkin-out"]')).toContainText(
+        registeredPage.user.name,
+      );
+    });
+
+    test("flags a blocker work item when ticked", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E FLAGGED BLOCKER TEAM");
+      const request = registeredPage.page.request;
+      const post = async (url: string, data: object) => {
+        const res = await request.post(url, { data });
+        expect(res.ok()).toBeTruthy();
+        return (await res.json()).data;
+      };
+      const project = await post(`/api/teams/${team.id}/projects`, {
+        name: "Flagged Blockers",
+        projectKey: "FB" + Date.now().toString(36).slice(-6).toUpperCase(),
+      });
+      const lookups = (await (await request.get(`/api/projects/${project.id}/item-lookups`)).json())
+        .data;
+      const item = await post(`/api/projects/${project.id}/items`, {
+        title: "Stuck on the vendor",
+        typeId: lookups.types[0].id,
+      });
+
+      await teamPage.goto(team.id);
+      await teamPage.page.locator('[data-testid="check-in"]').click();
+      await teamPage.page.locator("#blockers >> p").fill("Vendor has not replied");
+      const picker = teamPage.page.locator('[data-testid="checkin-work-item-picker-blockers"]');
+      await picker.locator("input").fill(item.itemKey);
+      await picker.locator('[data-testid="checkin-work-item-result"]').first().click();
+      await teamPage.page
+        .getByRole("checkbox", { name: `Flag ${item.itemKey} as blocked` })
+        .check();
+      await teamPage.page.locator("data-testid=save").click();
+      await expect(teamPage.page.locator('[data-testid="checkin"]')).toBeVisible();
+
+      await expect
+        .poll(async () => {
+          const res = await request.get(`/api/projects/${project.id}/items/${item.id}`);
+          return (await res.json()).data.flag?.reason;
+        })
+        .toBe("Vendor has not replied");
+    });
+
     test("can checkin once today", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
 

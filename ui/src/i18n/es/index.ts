@@ -4998,6 +4998,12 @@ const es: Translation = {
   parkingLotParkedWithoutItem: 'Aparcado sin el elemento de trabajo, que no se pudo vincular.',
   parkingLotWhichWorkItem: '¿Qué elemento de trabajo?',
   parkingLotBlockedOn: 'Bloqueado por {key:string}',
+  checkinOut: 'Ausentes',
+  checkinFlagItem: 'Marcar {key:string} como bloqueado',
+  checkinFlagAlready: '{key:string} ya está marcado.',
+  checkinFlagNote:
+    'El texto de tus bloqueos será el motivo de la marca. Todos los que ven el proyecto pueden leerlo, incluso quienes no ven los check-ins de este equipo.',
+  checkinFlagError: 'Check-in guardado, pero no se pudo marcar {key:string}.',
   parkingLotSaved: 'Tema del aparcamiento guardado.',
   parkingLotSaveError: 'No se pudo guardar el tema del aparcamiento.',
   parkingLotLoadError: 'No se pudo cargar el aparcamiento.',

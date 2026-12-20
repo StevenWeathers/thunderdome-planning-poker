@@ -5003,6 +5003,12 @@ const it: Translation = {
   parkingLotParkedWithoutItem: "Parcheggiato senza l'elemento di lavoro, che non è stato possibile collegare.",
   parkingLotWhichWorkItem: 'Quale elemento di lavoro?',
   parkingLotBlockedOn: 'Bloccato da {key:string}',
+  checkinOut: 'Assenti',
+  checkinFlagItem: 'Segnala {key:string} come bloccato',
+  checkinFlagAlready: '{key:string} è già segnalato.',
+  checkinFlagNote:
+    'Il testo dei tuoi blocchi diventa il motivo della segnalazione. Chiunque veda il progetto può leggerlo, anche chi non vede i check-in di questo team.',
+  checkinFlagError: 'Check-in salvato, ma non è stato possibile segnalare {key:string}.',
   parkingLotSaved: 'Argomento del parcheggio salvato.',
   parkingLotSaveError: "Impossibile salvare l'argomento del parcheggio.",
   parkingLotLoadError: 'Impossibile caricare il parcheggio.',

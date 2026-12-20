@@ -5029,6 +5029,12 @@ const fr: Translation = {
   parkingLotParkedWithoutItem: "Mis de côté sans l'élément de travail, qui n'a pas pu être lié.",
   parkingLotWhichWorkItem: 'Quel élément de travail ?',
   parkingLotBlockedOn: 'Bloqué par {key:string}',
+  checkinOut: 'Absents',
+  checkinFlagItem: 'Signaler {key:string} comme bloqué',
+  checkinFlagAlready: '{key:string} est déjà signalé.',
+  checkinFlagNote:
+    'Le texte de vos blocages devient le motif du signalement. Toute personne qui voit le projet peut le lire, y compris celles qui ne voient pas les check-ins de cette équipe.',
+  checkinFlagError: "Check-in enregistré, mais {key:string} n'a pas pu être signalé.",
   parkingLotSaved: 'Sujet du parking enregistré.',
   parkingLotSaveError: "Impossible d'enregistrer le sujet du parking.",
   parkingLotLoadError: 'Impossible de charger le parking.',
