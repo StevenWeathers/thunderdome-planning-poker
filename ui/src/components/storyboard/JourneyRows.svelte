@@ -7,6 +7,7 @@
     StoryboardPersona,
   } from '../../types/storyboard';
   import { useViewOnly } from '../global/viewOnly';
+  import { useSharedBoard } from './sharedBoard';
   import {
     JOURNEY_EMOTIONS,
     JOURNEY_ROWS,
@@ -28,6 +29,8 @@
   let { goal, journey, personas, widthOf, collapsed, sendSocketEvent }: Props = $props();
 
   const viewOnly = useViewOnly();
+  // a shared storyboard shows what is written as text, all of which can be read and printed
+  const shared = useSharedBoard();
 
   const rowLabel = (row: StoryboardJourneyRow) => {
     switch (row) {
@@ -43,6 +46,13 @@
         return $LL.storyboardJourneyOpportunity();
     }
   };
+
+  const emotionLabel = (level: number) =>
+    level === 1
+      ? `1 · ${$LL.storyboardJourneyUnhappy()}`
+      : level === 5
+        ? `5 · ${$LL.storyboardJourneyHappy()}`
+        : String(level);
 
   // rows that say whose emotion or pain it is
   const withPersona = (row: StoryboardJourneyRow) => row === 'emotion' || row === 'pain_point';
@@ -73,6 +83,24 @@
           class="flex flex-col gap-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 p-2 bg-gray-50 dark:bg-gray-800/50"
           data-testid="journey-column"
         >
+          {#if shared}
+            {#each JOURNEY_ROWS as row (row)}
+              {@const cell = journeyCell(journey, goalColumn.id, row)}
+              {@const persona = personas.find(entry => entry.id === cell.personaId)}
+              {#if cell.text || cell.emotion}
+                <div data-testid="journey-cell" data-row={row}>
+                  <div class="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                    {rowLabel(row)}
+                  </div>
+                  <div class="whitespace-pre-line break-words text-sm text-gray-800 dark:text-gray-100">
+                    {#if cell.emotion}<div>{emotionLabel(cell.emotion)}</div>{/if}
+                    {cell.text}
+                    {#if persona}<div class="text-gray-600 dark:text-gray-400">{persona.name}</div>{/if}
+                  </div>
+                </div>
+              {/if}
+            {/each}
+          {:else}
           {#each JOURNEY_ROWS as row (row)}
             {@const cell = journeyCell(journey, goalColumn.id, row)}
             {@const id = `journey-${goalColumn.id}-${row}`}
@@ -92,11 +120,7 @@
                   <option value="0">-</option>
                   {#each JOURNEY_EMOTIONS as level (level)}
                     <option value={String(level)}>
-                      {level === 1
-                        ? `1 · ${$LL.storyboardJourneyUnhappy()}`
-                        : level === 5
-                          ? `5 · ${$LL.storyboardJourneyHappy()}`
-                          : level}
+                      {emotionLabel(level)}
                     </option>
                   {/each}
                 </select>
@@ -128,6 +152,7 @@
               {/if}
             </div>
           {/each}
+          {/if}
         </div>
       {/if}
     </div>

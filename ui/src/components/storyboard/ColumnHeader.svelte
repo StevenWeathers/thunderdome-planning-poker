@@ -7,6 +7,7 @@
   import { hasNoPersona } from './filters';
   import ColumnPersonasModal from './ColumnPersonasModal.svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import { useSharedBoard } from './sharedBoard';
   import { useBoardView } from './boardView.svelte';
   import { useSendToPoker } from './sendToPoker';
 
@@ -47,6 +48,7 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  const shared = useSharedBoard();
   const view = useBoardView();
   const sendToPoker = useSendToPoker();
   // stories a brainstorm still hides from some can't be sent
@@ -108,7 +110,8 @@
     >
       {columnName}
     </span>
-    {#if personas.length > 0 && hasNoPersona(goal, goalColumn)}
+    <!-- a nudge to whoever builds the map, not something for its readers -->
+    {#if !shared && personas.length > 0 && hasNoPersona(goal, goalColumn)}
       <span
         class="text-amber-500 dark:text-amber-400"
         title={$LL.storyboardNoPersonaWarning()}

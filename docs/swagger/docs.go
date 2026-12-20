@@ -26254,7 +26254,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -26290,7 +26290,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -26325,6 +26326,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -34045,7 +34052,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -34075,7 +34082,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -34110,6 +34118,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -46856,6 +46870,563 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/outbound-webhooks": {
+            "get": {
+                "description": "gets the addresses an organization tells of changes to its people, never their secrets.\nOrganization admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Organization Outbound Webhooks",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ProjectWebhook"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds an address that an organization tells of changes to its people, signing what it sends with a\nsecret that is in the response only and can't be read again. Events are member.roles_changed,\nmember.reporting_line_changed, member.joined, member.left, member.disabled and member.enabled, which\ncarry IDs and what changed only. An organization has at most 10. Organization admins only, and the\norganization must be subscribed when subscriptions are on.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Create Organization Outbound Webhook",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the address and events",
+                        "name": "webhook",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.projectWebhookRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectWebhook"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/outbound-webhooks/{webhookId}": {
+            "put": {
+                "description": "changes where an outbound webhook is sent, what, and whether it is on. Organization admins only, and\nthe organization must be subscribed when subscriptions are on to turn one on.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Update Organization Outbound Webhook",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the webhook ID",
+                        "name": "webhookId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the address, events and whether it is on",
+                        "name": "webhook",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.projectWebhookRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectWebhook"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes an outbound webhook and what was waiting to be sent to it. Organization admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Delete Organization Outbound Webhook",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the webhook ID",
+                        "name": "webhookId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/outbound-webhooks/{webhookId}/deliveries": {
+            "get": {
+                "description": "gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30\ndays. Organization admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Organization Outbound Webhook Deliveries",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the webhook ID",
+                        "name": "webhookId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, at most 50",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WebhookDelivery"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver": {
+            "post": {
+                "description": "queues what was sent in a delivery to be sent again, as a new delivery. Organization admins only, and\nthe organization must be subscribed when subscriptions are on.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Redeliver Organization Outbound Webhook Delivery",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the webhook ID",
+                        "name": "webhookId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the delivery ID",
+                        "name": "deliveryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/outbound-webhooks/{webhookId}/ping": {
+            "post": {
+                "description": "queues a ping event for an outbound webhook, to try its address and secret. Organization admins only,\nand the organization must be subscribed when subscriptions are on.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Test Organization Outbound Webhook",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the webhook ID",
+                        "name": "webhookId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/outbound-webhooks/{webhookId}/secret": {
+            "post": {
+                "description": "replaces the secret an outbound webhook is signed with, so that the old one stops working. The new\nsecret is in the response only. Organization admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Rotate Organization Outbound Webhook Secret",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the webhook ID",
+                        "name": "webhookId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectWebhook"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -62793,7 +63364,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -62823,7 +63394,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -62858,6 +63430,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -71229,7 +71807,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -71253,7 +71831,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -71288,6 +71867,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -98950,7 +99535,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -98974,7 +99559,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -99009,6 +99595,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -107299,6 +107891,65 @@ const docTemplate = `{
                 }
             }
         },
+        "/shared/storyboards/{token}": {
+            "get": {
+                "description": "gets a storyboard shared by a view only link. No authentication; rate limited by client address.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Get Shared Storyboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Share token",
+                        "name": "token",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SharedStoryboard"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/shared/wiki-pages/{token}": {
             "get": {
                 "description": "gets a page by the token of its public link, for anyone who has it. Links into the app become their\ntext, and nothing says who wrote the page. For a link that covers sub pages it also lists the pages\nbelow it, and links to those lead to them.",
@@ -109396,6 +110047,200 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/share": {
+            "get": {
+                "description": "gets the token of a storyboard's view only link, empty when it isn't shared. For those who can\ncreate or remove it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Get Storyboard Share",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.storyboardShareResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "gives a storyboard a view only link that anyone who has it can read, without signing in. A new link\nreplaces the old one. For registered facilitators, who on a team storyboard are also members or admins\nof the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Share Storyboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.storyboardShareResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a storyboard's view only link, which stops working at once. For those who can create one and,\non a team storyboard, the admins of the team.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Stop Sharing Storyboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -124871,7 +125716,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/wiki/export": {
             "get": {
-                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
+                "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
                 "produces": [
                     "application/zip"
                 ],
@@ -124895,7 +125740,8 @@ const docTemplate = `{
                     {
                         "enum": [
                             "notion",
-                            "confluence"
+                            "confluence",
+                            "html"
                         ],
                         "type": "string",
                         "description": "the tool to shape the zip for, plain Markdown without",
@@ -124930,6 +125776,12 @@ const docTemplate = `{
                     },
                     "413": {
                         "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -142666,6 +143518,23 @@ const docTemplate = `{
                 }
             }
         },
+        "http.storyboardShareResponse": {
+            "type": "object",
+            "properties": {
+                "canCreate": {
+                    "description": "CanCreate is whether the user may create a link, or replace the one there is",
+                    "type": "boolean"
+                },
+                "needsSubscription": {
+                    "description": "NeedsSubscription is set when the user could create a link if someone subscribed",
+                    "type": "boolean"
+                },
+                "token": {
+                    "description": "Token is empty when the storyboard isn't shared. The link is the app's /shared/storyboards/{token} page.",
+                    "type": "string"
+                }
+            }
+        },
         "http.storyboardSnapshotRequestBody": {
             "type": "object",
             "required": [
@@ -155240,6 +156109,278 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.SharedStoryboard": {
+            "type": "object",
+            "properties": {
+                "color_legend": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardColor"
+                    }
+                },
+                "goals": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardGoal"
+                    }
+                },
+                "journey": {
+                    "description": "Journey is left out while the journey rows are off",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.SharedStoryboardJourney"
+                        }
+                    ]
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardLabel"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "personas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardPersona"
+                    }
+                },
+                "releases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardRelease"
+                    }
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardColor": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "legend": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardColumn": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "personas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardPersona"
+                    }
+                },
+                "sort_order": {
+                    "type": "string"
+                },
+                "stories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardStory"
+                    }
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardCriterion": {
+            "type": "object",
+            "properties": {
+                "done": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardGoal": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardColumn"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "personas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardPersona"
+                    }
+                },
+                "sort_order": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardJourney": {
+            "type": "object",
+            "properties": {
+                "cells": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardJourneyCell"
+                    }
+                },
+                "enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardJourneyCell": {
+            "type": "object",
+            "properties": {
+                "columnId": {
+                    "type": "string"
+                },
+                "emotion": {
+                    "type": "integer"
+                },
+                "personaId": {
+                    "type": "string"
+                },
+                "row": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardLabel": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardPersona": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardRelease": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "sortOrder": {
+                    "type": "string"
+                },
+                "targetDate": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedStoryboardStory": {
+            "type": "object",
+            "properties": {
+                "closed": {
+                    "type": "boolean"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "criteria": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardCriterion"
+                    }
+                },
+                "depends_on": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "due_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "label_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "points": {
+                    "type": "string"
+                },
+                "release_id": {
+                    "type": "string"
+                },
+                "sort_order": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "status_key": {
+                    "description": "StatusKey is set for a global project status, which is shown translated",
+                    "type": "string"
+                },
+                "status_name": {
+                    "description": "StatusName is the name of the project status the story was given, empty for the default statuses",
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.SharedWikiPage": {
             "type": "object",
             "properties": {
@@ -156111,6 +157252,10 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.StoryboardGoal"
                     }
+                },
+                "hasPublicLink": {
+                    "description": "HasPublicLink is set while anyone with the storyboard's share link can read it",
+                    "type": "boolean"
                 },
                 "id": {
                     "type": "string"

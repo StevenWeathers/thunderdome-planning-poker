@@ -58,12 +58,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.passkeyLoginLimiter = newIPLimiter(30, time.Minute)
 	a.reauthLimiter = newIPLimiter(5, 15*time.Minute)
 	a.passwordChangeLimiter = newIPLimiter(5, 15*time.Minute)
+	a.wikiSiteExportLimiter = newIPLimiter(10, 15*time.Minute)
 	a.verifyResendLimiter = newIPLimiter(10, 15*time.Minute)
 	a.orgSSOPublicLimiter = newIPLimiter(30, time.Minute)
 	a.orgSSOAdminLimiter = newIPLimiter(20, 15*time.Minute)
 	a.feedbackPostLimiter = newIPLimiter(max(a.Config.FeedbackPostLimit, 1), time.Hour)
 	a.feedbackVoteLimiter = newIPLimiter(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
 	a.feedbackReadLimiter = newIPLimiter(120, time.Minute)
+	a.storyboardShareLimiter = newIPLimiter(sharedStoryboardLimit, sharedStoryboardWindow)
 	a.feedbackVoterLimiter = newIPLimiter(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
 	a.feedbackDuplicates = newDuplicateGuard(time.Duration(a.Config.FeedbackGuard.DuplicateWindowMinutes) * time.Minute)
 	if a.Config.OrgSSOEnabled && a.OrgSSOProviders == nil {
@@ -476,6 +478,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 	router.Handle("GET "+prefix+"/api/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
+
+	// outbound webhooks telling of an organization's people, which are a paid feature
+	if a.Config.FeatureProjectWebhooks && a.Config.OrganizationsEnabled {
+		a.organizationWebhookRoutes(router, prefix+"/api/organizations/{orgId}",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
+	}
 
 	// organization roles
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationRoles()))))
@@ -1047,6 +1055,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/storyboard-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamStoryboardTemplateDelete())))))
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/storyboard-templates/available", a.userOnly(a.teamUserOnly(a.handleGetAvailableTeamStoryboardTemplates())))
 
+		// A storyboard's view only link. The shared page is read by anyone with it, the token being the secret; with the
+		// setting off none can be made or read, though they can still be removed.
+		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/share", a.userOnly(a.handleGetStoryboardShare()))
+		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/share", a.userOnly(a.handleStoryboardShareCreate(storyboardSvc)))
+		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/share", a.userOnly(a.handleStoryboardShareDelete(storyboardSvc)))
+		router.Handle("GET "+prefix+"/api/shared/storyboards/{token}", a.handleGetSharedStoryboard())
 		// Storyboard operations
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}", a.userOnly(a.handleStoryboardDelete(storyboardSvc)))
 		// Storyboard goal operations
@@ -1875,6 +1889,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	var handler http.Handler = router
 	handler = a.requestBodyLimit(handler, prefix)
 	handler = a.panicRecovery(handler)
+	handler = redactShareTokens(handler, prefix)
 	handler = otelhttp.NewHandler(handler, "thunderdome")
 	handler = cspMiddleware(handler, secureMiddleware, prefix, a.Config.ExternalAPIEnabled)
 

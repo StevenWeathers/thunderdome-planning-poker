@@ -3418,6 +3418,21 @@ definitions:
     required:
     - name
     type: object
+  http.storyboardShareResponse:
+    properties:
+      canCreate:
+        description: CanCreate is whether the user may create a link, or replace the
+          one there is
+        type: boolean
+      needsSubscription:
+        description: NeedsSubscription is set when the user could create a link if
+          someone subscribed
+        type: boolean
+      token:
+        description: Token is empty when the storyboard isn't shared. The link is
+          the app's /shared/storyboards/{token} page.
+        type: string
+    type: object
   http.storyboardSnapshotRequestBody:
     properties:
       name:
@@ -12379,6 +12394,185 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.SharedStoryboard:
+    properties:
+      color_legend:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardColor'
+        type: array
+      goals:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardGoal'
+        type: array
+      journey:
+        allOf:
+        - $ref: '#/definitions/thunderdome.SharedStoryboardJourney'
+        description: Journey is left out while the journey rows are off
+      labels:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardLabel'
+        type: array
+      name:
+        type: string
+      personas:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardPersona'
+        type: array
+      releases:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardRelease'
+        type: array
+    type: object
+  thunderdome.SharedStoryboardColor:
+    properties:
+      color:
+        type: string
+      legend:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardColumn:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      personas:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardPersona'
+        type: array
+      sort_order:
+        type: string
+      stories:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardStory'
+        type: array
+    type: object
+  thunderdome.SharedStoryboardCriterion:
+    properties:
+      done:
+        type: boolean
+      id:
+        type: string
+      text:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardGoal:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardColumn'
+        type: array
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      personas:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardPersona'
+        type: array
+      sort_order:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardJourney:
+    properties:
+      cells:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardJourneyCell'
+        type: array
+      enabled:
+        type: boolean
+    type: object
+  thunderdome.SharedStoryboardJourneyCell:
+    properties:
+      columnId:
+        type: string
+      emotion:
+        type: integer
+      personaId:
+        type: string
+      row:
+        type: string
+      text:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardLabel:
+    properties:
+      color:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardPersona:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      role:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardRelease:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      sortOrder:
+        type: string
+      targetDate:
+        type: string
+    type: object
+  thunderdome.SharedStoryboardStory:
+    properties:
+      closed:
+        type: boolean
+      color:
+        type: string
+      content:
+        type: string
+      criteria:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardCriterion'
+        type: array
+      depends_on:
+        items:
+          type: string
+        type: array
+      due_date:
+        type: string
+      id:
+        type: string
+      label_ids:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      points:
+        type: string
+      release_id:
+        type: string
+      sort_order:
+        type: string
+      status:
+        type: string
+      status_key:
+        description: StatusKey is set for a global project status, which is shown
+          translated
+        type: string
+      status_name:
+        description: StatusName is the name of the project status the story was given,
+          empty for the default statuses
+        type: string
+    type: object
   thunderdome.SharedWikiPage:
     properties:
       bodyHtml:
@@ -13003,6 +13197,10 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.StoryboardGoal'
         type: array
+      hasPublicLink:
+        description: HasPublicLink is set while anyone with the storyboard's share
+          link can read it
+        type: boolean
       id:
         type: string
       joinCode:
@@ -32532,6 +32730,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -32556,6 +32758,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -32580,6 +32783,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -37619,6 +37826,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -37639,6 +37850,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -37663,6 +37875,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -45863,6 +46079,370 @@ paths:
       summary: Update Onboarding Template
       tags:
       - onboarding
+  /organizations/{orgId}/outbound-webhooks:
+    get:
+      description: |-
+        gets the addresses an organization tells of changes to its people, never their secrets.
+        Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectWebhook'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Outbound Webhooks
+      tags:
+      - organization
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an address that an organization tells of changes to its people, signing what it sends with a
+        secret that is in the response only and can't be read again. Events are member.roles_changed,
+        member.reporting_line_changed, member.joined, member.left, member.disabled and member.enabled, which
+        carry IDs and what changed only. An organization has at most 10. Organization admins only, and the
+        organization must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the address and events
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Organization Outbound Webhook
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}:
+    delete:
+      description: removes an outbound webhook and what was waiting to be sent to
+        it. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization Outbound Webhook
+      tags:
+      - organization
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes where an outbound webhook is sent, what, and whether it is on. Organization admins only, and
+        the organization must be subscribed when subscriptions are on to turn one on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the address, events and whether it is on
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Organization Outbound Webhook
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}/deliveries:
+    get:
+      description: |-
+        gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30
+        days. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WebhookDelivery'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Outbound Webhook Deliveries
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver:
+    post:
+      description: |-
+        queues what was sent in a delivery to be sent again, as a new delivery. Organization admins only, and
+        the organization must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the delivery ID
+        in: path
+        name: deliveryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Redeliver Organization Outbound Webhook Delivery
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}/ping:
+    post:
+      description: |-
+        queues a ping event for an outbound webhook, to try its address and secret. Organization admins only,
+        and the organization must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Organization Outbound Webhook
+      tags:
+      - organization
+  /organizations/{orgId}/outbound-webhooks/{webhookId}/secret:
+    post:
+      description: |-
+        replaces the secret an outbound webhook is signed with, so that the old one stops working. The new
+        secret is in the response only. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Organization Outbound Webhook Secret
+      tags:
+      - organization
   /organizations/{orgId}/persona-templates:
     get:
       description: get list of persona templates for an organization
@@ -55969,6 +56549,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -55989,6 +56573,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -56013,6 +56598,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -61463,6 +62052,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -61479,6 +62072,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -61503,6 +62097,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -79351,6 +79949,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -79367,6 +79969,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -79391,6 +79994,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -84777,6 +85384,43 @@ paths:
       summary: Get Shared Roadmap
       tags:
       - roadmap
+  /shared/storyboards/{token}:
+    get:
+      description: gets a storyboard shared by a view only link. No authentication;
+        rate limited by client address.
+      parameters:
+      - description: Share token
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SharedStoryboard'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Storyboard
+      tags:
+      - storyboard
   /shared/wiki-pages/{token}:
     get:
       description: |-
@@ -86122,6 +86766,132 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Storyboard Release Update
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/share:
+    delete:
+      description: |-
+        removes a storyboard's view only link, which stops working at once. For those who can create one and,
+        on a team storyboard, the admins of the team.
+      parameters:
+      - description: Storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Storyboard
+      tags:
+      - storyboard
+    get:
+      description: |-
+        gets the token of a storyboard's view only link, empty when it isn't shared. For those who can
+        create or remove it.
+      parameters:
+      - description: Storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.storyboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storyboard Share
+      tags:
+      - storyboard
+    post:
+      description: |-
+        gives a storyboard a view only link that anyone who has it can read, without signing in. A new link
+        replaces the old one. For registered facilitators, who on a team storyboard are also members or admins
+        of the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.
+      parameters:
+      - description: Storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.storyboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Storyboard
       tags:
       - storyboard
   /storyboards/{storyboardId}/snapshots:
@@ -95886,6 +96656,10 @@ paths:
         page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
         makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
         importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+        html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+        breadcrumbs and links between pages, an index.html to start from, and the images, files and
+        stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+        A person can make 10 of these in 15 minutes.
         Pages the person can't read are left out. The zip is written as it is made, and what would take
         up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
         whole wiki.
@@ -95902,6 +96676,7 @@ paths:
         enum:
         - notion
         - confluence
+        - html
         in: query
         name: format
         type: string
@@ -95926,6 +96701,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "413":
           description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":

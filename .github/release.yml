@@ -2,8 +2,12 @@ changelog:
   exclude:
     labels:
       - ignore-for-release
+      - merge-commit
+      - duplicate
     authors:
       - octocat
+      - dependabot
+      - github-actions
   categories:
     - title: Breaking Changes 🛠
       labels:
@@ -13,6 +17,14 @@ changelog:
       labels:
         - Semver-Minor
         - enhancement
+    - title: 🐛 Bug Fixes
+      labels:
+        - fix
+        - bug
+        - bugfix
+    - title: Dependencies 👒
+      labels:
+        - dependencies
     - title: Other Changes
       labels:
         - "*"

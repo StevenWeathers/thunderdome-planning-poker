@@ -1294,6 +1294,34 @@ Teams can be simple, or they can be within Organizations and Departments.
 
 - Name
 
+#### Organization webhooks
+
+An organization can tell another system, such as an HR tool or your own service, when its people change. Admins add a
+webhook on the organization's settings page, under **Outbound webhooks**: enter the address (http or https), tick the
+events and copy the signing secret, which is shown once.
+
+![Organization webhooks](img/organization-webhooks.png)
+
+| Event | Sent when | Also carries |
+|---|---|---|
+| `member.joined` | Someone becomes a member of the organization | |
+| `member.left` | A member leaves, is removed or deletes their account | |
+| `member.disabled`, `member.enabled` | A member is disabled or enabled in the organization. Disabling someone in one department or team only sends nothing | |
+| `member.roles_changed` | The roles a member holds, or which one is primary, change | `roles`, with `from` and `to` lists of `roleId` and `primary` |
+| `member.reporting_line_changed` | Who a member reports to, or is supported by, changes | `leads`, with `from` and `to` lists of `leadId`, `roleId` (left out once the role is removed), `kind` (`reporting` or `support`) and `primary` |
+
+The body is JSON with the `event`, when it was noticed (`createdAt`), the `organization` and the `member`, both by ID
+only. No names, contact details or review data are sent; look them up with the API. Someone who joins with roles or a
+lead already set also sends the events for those, with an empty `from`.
+
+The server looks for changes every ten seconds, however they were made, so a change that is undone before it looks sends
+nothing. Changes made while an organization has no webhook turned on are never sent.
+
+Signing, headers, retries, the delivery log, **Send test** and turning off a failing address work as for
+[outbound webhooks](#outbound-webhooks) of projects, with up to 10 per organization. They need the organization's
+subscription when subscriptions are on, and `feature.project_outbound_webhooks` on. The API is
+`/api/organizations/{orgId}/outbound-webhooks`.
+
 #### Organization SSO
 
 Organization admins can let members sign in through the organization's own identity provider (OpenID Connect) from
@@ -2636,7 +2664,7 @@ organization, department, team and project has one of its own. It is on unless t
   takes its title and icon from the front matter.
 - **Export wiki for Notion** and **Export wiki for Confluence** (admins) and **Export page for Notion** and **Export
   page for Confluence** (anyone who can read the wiki, on any page) download a zip shaped for the tool, with the same
-  limits and rate limits as the Markdown export. Each reader gets only the pages they may read, so restricted pages
+  size limit as the Markdown export. Each reader gets only the pages they may read, so restricted pages
   they can't open are left out. For **Notion**, the zip has the same folders, images and files as the Markdown export,
   each page's first heading is its title (with its icon), and its owner, labels, review date and verification follow
   as a list; use Notion's Import, choose Text & Markdown, and pick the zip. For **Confluence**, the zip is what its
@@ -2647,6 +2675,21 @@ organization, department, team and project has one of its own. It is on unless t
   out (`_export-summary.md` for Notion, an Export summary page for Confluence), by page where it differs: comments,
   history, watchers, public links, covers, decision record and runbook fields, and formatting the tool can't say.
   Pushing pages straight to either tool is not part of this. Exports are free.
+- **Export wiki as HTML site** (admins) and **Export page and subpages as HTML site** (anyone who can read the wiki, on
+  any page) download a zip of a website that needs no app, for an archive, a handover or a static host. Unzip it and
+  open `index.html`. There is a file for each page, in folders that follow the tree, with a navigation tree,
+  breadcrumbs and working links between pages. Images, files and the stylesheet are in `_assets`, and the pages ask
+  nothing of any other server, so an image from another site becomes a link to it. In a wiki of more than 250 pages,
+  each page's navigation shows the top pages and its own branch, and `index.html` lists every page.
+  - Each page shows its cover, icon, image captions, owner, labels, review date, verification and decision record. Tables, task lists, code
+    blocks, callouts, columns, toggles (open, so that they print) and the other blocks are laid out, and printing a page
+    leaves out the navigation.
+  - Blocks that read live, such as work item tables and cards, reports, decision logs, child pages and included pages,
+    are a snapshot of what the person exporting can see at that moment. A page's first 50 are shown.
+  - Pages the person can't read are left out, as are comments and history. Links to pages that aren't in the
+    zip, and to other places in the app, are left as their text. Equations and diagrams stay as they are written.
+  - The text the export adds, such as property names, is in English.
+  - The size limit is that of the Markdown export, and each person can make 10 HTML sites in 15 minutes. It is free.
 - Who reads and writes depends on whose wiki it is. Viewers only ever read.
 
   | Wiki of | Who reads | Who writes |

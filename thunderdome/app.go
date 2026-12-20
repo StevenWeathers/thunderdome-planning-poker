@@ -65,6 +65,7 @@ type AppConfig struct {
 	FeatureStoryboardAttachments bool
 	FeatureProjectWebhooks       bool
 	FeatureWiki                  bool
+	FeatureStoryboardPublicLinks bool
 	FeatureWikiPublicLinks       bool
 	// FeatureWikiEmbeds is whether pages may embed content of other services, WikiEmbedServices the ones allowed
 	FeatureWikiEmbeds           bool

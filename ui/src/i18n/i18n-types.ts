@@ -6048,6 +6048,98 @@ type RootTranslation = {
 	 */
 	storyboardShareViewHelp: string
 	/**
+	 * S​h​a​r​e​ ​v​i​e​w​ ​o​n​l​y​ ​l​i​n​k
+	 */
+	storyboardShareLink: string
+	/**
+	 * A​n​y​o​n​e​ ​w​i​t​h​ ​t​h​e​ ​l​i​n​k​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​ ​b​o​a​r​d​ ​w​i​t​h​o​u​t​ ​s​i​g​n​i​n​g​ ​i​n​,​ ​e​v​e​n​ ​i​f​ ​i​t​ ​h​a​s​ ​a​ ​j​o​i​n​ ​c​o​d​e​.​ ​D​e​s​c​r​i​p​t​i​o​n​s​ ​a​p​p​e​a​r​ ​a​s​ ​w​r​i​t​t​e​n​,​ ​i​n​c​l​u​d​i​n​g​ ​l​i​n​k​s​,​ ​i​m​a​g​e​s​ ​a​n​d​ ​n​a​m​e​s​.
+	 */
+	storyboardShareHint: string
+	/**
+	 * V​i​e​w​ ​o​n​l​y​ ​l​i​n​k
+	 */
+	storyboardShareUrl: string
+	/**
+	 * C​r​e​a​t​e​ ​l​i​n​k
+	 */
+	storyboardShareCreate: string
+	/**
+	 * R​e​p​l​a​c​e​ ​l​i​n​k
+	 */
+	storyboardShareNew: string
+	/**
+	 * R​e​m​o​v​e​ ​l​i​n​k
+	 */
+	storyboardShareStop: string
+	/**
+	 * C​o​p​y​ ​l​i​n​k
+	 */
+	storyboardShareCopy: string
+	/**
+	 * L​i​n​k​ ​c​o​p​i​e​d​.
+	 */
+	storyboardShareCopied: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​o​p​y​ ​t​h​e​ ​l​i​n​k​.
+	 */
+	storyboardShareCopyFailed: string
+	/**
+	 * T​h​e​ ​l​i​n​k​ ​w​a​s​ ​r​e​m​o​v​e​d​.
+	 */
+	storyboardShareStopped: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​l​i​n​k​.
+	 */
+	storyboardShareError: string
+	/**
+	 * Y​o​u​ ​c​a​n​'​t​ ​m​a​n​a​g​e​ ​t​h​i​s​ ​b​o​a​r​d​'​s​ ​l​i​n​k​.
+	 */
+	storyboardShareForbidden: string
+	/**
+	 * C​r​e​a​t​i​n​g​ ​a​ ​l​i​n​k​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	storyboardShareNeedsSubscription: string
+	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k​ ​o​n
+	 */
+	storyboardPublicLinkOn: string
+	/**
+	 * T​h​i​s​ ​b​o​a​r​d​ ​i​s​n​'​t​ ​s​h​a​r​e​d​,​ ​o​r​ ​i​t​s​ ​l​i​n​k​ ​h​a​s​ ​c​h​a​n​g​e​d​.
+	 */
+	storyboardSharedNotFound: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​b​o​a​r​d​.
+	 */
+	storyboardSharedError: string
+	/**
+	 * R​e​f​r​e​s​h
+	 */
+	storyboardSharedRefresh: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​b​e​e​n​ ​a​d​d​e​d​ ​t​o​ ​t​h​i​s​ ​b​o​a​r​d​ ​y​e​t​.
+	 */
+	storyboardSharedEmpty: string
+	/**
+	 * W​a​i​t​s​ ​o​n
+	 */
+	storyboardSharedWaitsOn: string
+	/**
+	 * B​l​o​c​k​s
+	 */
+	storyboardSharedBlocks: string
+	/**
+	 * c​r​e​a​t​e​d​ ​a​ ​v​i​e​w​ ​o​n​l​y​ ​l​i​n​k
+	 */
+	storyboardEventShareLinkCreated: string
+	/**
+	 * r​e​p​l​a​c​e​d​ ​t​h​e​ ​v​i​e​w​ ​o​n​l​y​ ​l​i​n​k
+	 */
+	storyboardEventShareLinkReplaced: string
+	/**
+	 * r​e​m​o​v​e​d​ ​t​h​e​ ​v​i​e​w​ ​o​n​l​y​ ​l​i​n​k
+	 */
+	storyboardEventShareLinkRemoved: string
+	/**
 	 * H​i​d​d​e​n​ ​u​n​t​i​l​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​r​e​v​e​a​l​s​ ​i​t
 	 */
 	storyboardStoryHidden: string
@@ -9446,6 +9538,14 @@ type RootTranslation = {
 	 * E​x​p​o​r​t​ ​p​a​g​e​ ​f​o​r​ ​C​o​n​f​l​u​e​n​c​e
 	 */
 	wikiExportPageConfluence: string
+	/**
+	 * E​x​p​o​r​t​ ​w​i​k​i​ ​a​s​ ​H​T​M​L​ ​s​i​t​e
+	 */
+	wikiExportSite: string
+	/**
+	 * E​x​p​o​r​t​ ​p​a​g​e​ ​a​n​d​ ​s​u​b​p​a​g​e​s​ ​a​s​ ​H​T​M​L​ ​s​i​t​e
+	 */
+	wikiExportPageSite: string
 	/**
 	 * O​r​g​a​n​i​z​e
 	 */
@@ -17307,6 +17407,50 @@ type RootTranslation = {
 	 * A​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​h​a​v​e​ ​1​0​ ​w​e​b​h​o​o​k​s​.
 	 */
 	projectWebhooksLimit: string
+	/**
+	 * O​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s
+	 */
+	organizationWebhooksTitle: string
+	/**
+	 * T​e​l​l​ ​a​n​o​t​h​e​r​ ​s​y​s​t​e​m​ ​w​h​e​n​ ​m​e​m​b​e​r​s​,​ ​t​h​e​i​r​ ​r​o​l​e​s​ ​o​r​ ​t​h​e​i​r​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​c​h​a​n​g​e​.​ ​O​n​l​y​ ​I​D​s​ ​a​n​d​ ​w​h​a​t​ ​c​h​a​n​g​e​d​ ​a​r​e​ ​s​e​n​t​,​ ​s​i​g​n​e​d​ ​w​i​t​h​ ​t​h​e​ ​s​e​c​r​e​t​ ​s​h​o​w​n​ ​w​h​e​n​ ​a​ ​w​e​b​h​o​o​k​ ​i​s​ ​m​a​d​e​.
+	 */
+	organizationWebhooksDescription: string
+	/**
+	 * O​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​a​r​e​ ​f​o​r​ ​s​u​b​s​c​r​i​b​e​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​.
+	 */
+	organizationWebhooksSubscribe: string
+	/**
+	 * T​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​a​s​ ​n​o​ ​o​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​y​e​t​.
+	 */
+	organizationWebhooksNone: string
+	/**
+	 * A​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​c​a​n​ ​h​a​v​e​ ​1​0​ ​w​e​b​h​o​o​k​s​.
+	 */
+	organizationWebhooksLimit: string
+	/**
+	 * M​e​m​b​e​r​ ​r​o​l​e​s​ ​c​h​a​n​g​e​d
+	 */
+	webhookEventMemberRolesChanged: string
+	/**
+	 * M​e​m​b​e​r​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​ ​c​h​a​n​g​e​d
+	 */
+	webhookEventMemberReportingLineChanged: string
+	/**
+	 * M​e​m​b​e​r​ ​j​o​i​n​e​d
+	 */
+	webhookEventMemberJoined: string
+	/**
+	 * M​e​m​b​e​r​ ​l​e​f​t
+	 */
+	webhookEventMemberLeft: string
+	/**
+	 * M​e​m​b​e​r​ ​d​i​s​a​b​l​e​d
+	 */
+	webhookEventMemberDisabled: string
+	/**
+	 * M​e​m​b​e​r​ ​e​n​a​b​l​e​d
+	 */
+	webhookEventMemberEnabled: string
 	/**
 	 * W​o​r​k​ ​i​t​e​m​ ​c​r​e​a​t​e​d
 	 */
@@ -32169,6 +32313,98 @@ export type TranslationFunctions = {
 	 */
 	storyboardShareViewHelp: () => LocalizedString
 	/**
+	 * Share view only link
+	 */
+	storyboardShareLink: () => LocalizedString
+	/**
+	 * Anyone with the link can read this board without signing in, even if it has a join code. Descriptions appear as written, including links, images and names.
+	 */
+	storyboardShareHint: () => LocalizedString
+	/**
+	 * View only link
+	 */
+	storyboardShareUrl: () => LocalizedString
+	/**
+	 * Create link
+	 */
+	storyboardShareCreate: () => LocalizedString
+	/**
+	 * Replace link
+	 */
+	storyboardShareNew: () => LocalizedString
+	/**
+	 * Remove link
+	 */
+	storyboardShareStop: () => LocalizedString
+	/**
+	 * Copy link
+	 */
+	storyboardShareCopy: () => LocalizedString
+	/**
+	 * Link copied.
+	 */
+	storyboardShareCopied: () => LocalizedString
+	/**
+	 * Couldn't copy the link.
+	 */
+	storyboardShareCopyFailed: () => LocalizedString
+	/**
+	 * The link was removed.
+	 */
+	storyboardShareStopped: () => LocalizedString
+	/**
+	 * Couldn't change the link.
+	 */
+	storyboardShareError: () => LocalizedString
+	/**
+	 * You can't manage this board's link.
+	 */
+	storyboardShareForbidden: () => LocalizedString
+	/**
+	 * Creating a link needs a subscription.
+	 */
+	storyboardShareNeedsSubscription: () => LocalizedString
+	/**
+	 * Public link on
+	 */
+	storyboardPublicLinkOn: () => LocalizedString
+	/**
+	 * This board isn't shared, or its link has changed.
+	 */
+	storyboardSharedNotFound: () => LocalizedString
+	/**
+	 * Couldn't load the board.
+	 */
+	storyboardSharedError: () => LocalizedString
+	/**
+	 * Refresh
+	 */
+	storyboardSharedRefresh: () => LocalizedString
+	/**
+	 * Nothing has been added to this board yet.
+	 */
+	storyboardSharedEmpty: () => LocalizedString
+	/**
+	 * Waits on
+	 */
+	storyboardSharedWaitsOn: () => LocalizedString
+	/**
+	 * Blocks
+	 */
+	storyboardSharedBlocks: () => LocalizedString
+	/**
+	 * created a view only link
+	 */
+	storyboardEventShareLinkCreated: () => LocalizedString
+	/**
+	 * replaced the view only link
+	 */
+	storyboardEventShareLinkReplaced: () => LocalizedString
+	/**
+	 * removed the view only link
+	 */
+	storyboardEventShareLinkRemoved: () => LocalizedString
+	/**
 	 * Hidden until the facilitator reveals it
 	 */
 	storyboardStoryHidden: () => LocalizedString
@@ -35480,6 +35716,14 @@ export type TranslationFunctions = {
 	 * Export page for Confluence
 	 */
 	wikiExportPageConfluence: () => LocalizedString
+	/**
+	 * Export wiki as HTML site
+	 */
+	wikiExportSite: () => LocalizedString
+	/**
+	 * Export page and subpages as HTML site
+	 */
+	wikiExportPageSite: () => LocalizedString
 	/**
 	 * Organize
 	 */
@@ -43028,6 +43272,50 @@ export type TranslationFunctions = {
 	 * A project can have 10 webhooks.
 	 */
 	projectWebhooksLimit: () => LocalizedString
+	/**
+	 * Outbound webhooks
+	 */
+	organizationWebhooksTitle: () => LocalizedString
+	/**
+	 * Tell another system when members, their roles or their reporting lines change. Only IDs and what changed are sent, signed with the secret shown when a webhook is made.
+	 */
+	organizationWebhooksDescription: () => LocalizedString
+	/**
+	 * Outbound webhooks are for subscribed organizations.
+	 */
+	organizationWebhooksSubscribe: () => LocalizedString
+	/**
+	 * This organization has no outbound webhooks yet.
+	 */
+	organizationWebhooksNone: () => LocalizedString
+	/**
+	 * An organization can have 10 webhooks.
+	 */
+	organizationWebhooksLimit: () => LocalizedString
+	/**
+	 * Member roles changed
+	 */
+	webhookEventMemberRolesChanged: () => LocalizedString
+	/**
+	 * Member reporting line changed
+	 */
+	webhookEventMemberReportingLineChanged: () => LocalizedString
+	/**
+	 * Member joined
+	 */
+	webhookEventMemberJoined: () => LocalizedString
+	/**
+	 * Member left
+	 */
+	webhookEventMemberLeft: () => LocalizedString
+	/**
+	 * Member disabled
+	 */
+	webhookEventMemberDisabled: () => LocalizedString
+	/**
+	 * Member enabled
+	 */
+	webhookEventMemberEnabled: () => LocalizedString
 	/**
 	 * Work item created
 	 */

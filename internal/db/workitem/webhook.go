@@ -302,7 +302,8 @@ func (s *Service) WebhookDeliveryClaim(ctx context.Context, retryDelay time.Dura
 				ON od.id = COALESCE(w2.department_id, p.department_id, t.department_id)
 			WHERE sub.active = TRUE AND sub.expires > CURRENT_TIMESTAMP
 				AND (sub.team_id = COALESCE(w2.team_id, p.team_id) OR sub.organization_id = COALESCE(
-					w2.organization_id, p.organization_id, t.organization_id, od.organization_id)))`
+					w2.organization_id, w2.people_organization_id, p.organization_id, t.organization_id,
+					od.organization_id)))`
 	}
 
 	rows, err := s.DB.QueryContext(ctx,

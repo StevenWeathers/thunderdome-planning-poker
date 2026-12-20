@@ -11,6 +11,10 @@ before:
     - go generate ./...
 builds:
   - env: [ CGO_ENABLED=0 ]
+    # Inlining copies every handler into http.New(), taking about 5 GB per target to compile,
+    # which runs the release runner out of memory.
+    gcflags:
+      - "github.com/StevenWeathers/thunderdome-planning-poker/internal/http=-l"
     goos:
       - linux
       - windows

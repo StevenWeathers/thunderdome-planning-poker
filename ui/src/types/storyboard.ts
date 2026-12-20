@@ -31,6 +31,8 @@ export type Storyboard = {
   journey?: StoryboardJourney;
   /** new stories start from the "As a, I want, so that" template */
   storyTemplate?: boolean;
+  /** anyone with the share link can read the board */
+  hasPublicLink?: boolean;
   /** the server tells the person joining they may edit and delete anyone's comments */
   canModerateComments?: boolean;
 };
@@ -126,6 +128,10 @@ export type StoryboardStory = {
   status: StoryboardStoryStatus;
   /** the project status the story was given, null for the default statuses */
   status_id?: string | null;
+  /** the name of the project status, on a shared storyboard only */
+  status_name?: string;
+  /** set for a global project status, on a shared storyboard only */
+  status_key?: string;
   /** the release the story is scheduled into, null while it is unscheduled */
   release_id?: string | null;
   /** the user the story is assigned to */
@@ -340,4 +346,19 @@ export type StoryboardTransferTarget = {
   id: string;
   name: string;
   goals: { id: string; name: string; columns: { id: string; name: string }[] }[];
+};
+
+/** a storyboard as its view only link gives it: the map, and nothing about people */
+export type SharedStoryboard = {
+  name: string;
+  goals: (Omit<StoryboardGoal, 'default_story_color' | 'columns'> & {
+    columns: (Omit<StoryboardColumn, 'default_story_color' | 'stories'> & {
+      stories: Omit<StoryboardStory, 'link' | 'comments' | 'notes'>[];
+    })[];
+  })[];
+  releases: StoryboardRelease[];
+  personas: StoryboardPersona[];
+  labels: StoryboardLabel[];
+  color_legend: ColorLegend[];
+  journey?: StoryboardJourney;
 };

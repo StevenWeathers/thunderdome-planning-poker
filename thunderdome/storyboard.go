@@ -99,6 +99,8 @@ type Storyboard struct {
 	Journey *StoryboardJourney `json:"journey"`
 	// StoryTemplate makes new stories start from the "As a, I want, so that" template
 	StoryTemplate bool `json:"storyTemplate"`
+	// HasPublicLink is set while anyone with the storyboard's share link can read it
+	HasPublicLink bool `json:"hasPublicLink"`
 	// CanModerateComments is sent only to the person joining, telling them they may edit and delete anyone's
 	// comments
 	CanModerateComments bool `json:"canModerateComments,omitempty"`

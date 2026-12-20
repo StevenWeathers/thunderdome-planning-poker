@@ -27,6 +27,8 @@
     description?: string;
     subscribe?: string;
     none?: string;
+    /** said when no more can be added, that of a project when left out */
+    limitMessage?: string;
     /** false for a project without a subscription, which can look after its webhooks but not add or send */
     paid?: boolean;
   }
@@ -42,6 +44,7 @@
     description,
     subscribe,
     none,
+    limitMessage,
     paid = true,
   }: Props = $props();
 
@@ -207,6 +210,7 @@
     {eventChoices}
     {defaultEvents}
     webhook={editing}
+    {limitMessage}
     onSaved={saved}
     onClose={() => {
       adding = false;

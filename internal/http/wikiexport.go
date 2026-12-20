@@ -94,6 +94,21 @@ func wikiExportNotes(page *thunderdome.WikiPage, lost []string) []wikiexport.Not
 	return notes
 }
 
+// startWikiExport sends the headers of the zip, named after what is in it and the tool it is for
+func startWikiExport(w http.ResponseWriter, name string, target string) {
+	name = strings.TrimSpace(unsafeFileName.ReplaceAllString(name, "-"))
+	if target != wikiexport.TargetMarkdown {
+		name += "-" + target
+	}
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(exportTimeout))
+	h := w.Header()
+	h.Set("Content-Type", "application/zip")
+	h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name + ".zip"}))
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Cache-Control", "private, no-store")
+	w.WriteHeader(http.StatusOK)
+}
+
 // handleWikiExport downloads a wiki, or a page and those below it, as a zip of Markdown files
 //
 //	@Summary		Export Wiki as Zip
@@ -105,6 +120,10 @@ func wikiExportNotes(page *thunderdome.WikiPage, lost []string) []wikiexport.Not
 //	@Description	page's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer
 //	@Description	makes a space of, a file for each page and a folder of its images beside it, without the tree, which the
 //	@Description	importer can't read. Either says what was left out, in _export-summary.md or on a page of the space.
+//	@Description	html is a static site that needs no app: a file of HTML for each page with a navigation tree,
+//	@Description	breadcrumbs and links between pages, an index.html to start from, and the images, files and
+//	@Description	stylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.
+//	@Description	A person can make 10 of these in 15 minutes.
 //	@Description	Pages the person can't read are left out. The zip is written as it is made, and what would take
 //	@Description	up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
 //	@Description	whole wiki.
@@ -115,12 +134,13 @@ func wikiExportNotes(page *thunderdome.WikiPage, lost []string) []wikiexport.Not
 //	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
 //	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
 //	@Param			pageId			query		string	false	"the page to export with those below it, the whole wiki without"
-//	@Param			format			query		string	false	"the tool to shape the zip for, plain Markdown without"	Enums(notion, confluence)
+//	@Param			format			query		string	false	"the tool to shape the zip for, plain Markdown without"	Enums(notion, confluence, html)
 //	@Success		200				{file}		file
 //	@Failure		400				{object}	standardJsonResponse{}
 //	@Failure		403				{object}	standardJsonResponse{}
 //	@Failure		404				{object}	standardJsonResponse{}
 //	@Failure		413				{object}	standardJsonResponse{}
+//	@Failure		429				{object}	standardJsonResponse{}
 //	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/export [get]
@@ -162,6 +182,10 @@ func (s *Service) handleWikiExport(pathName string) http.HandlerFunc {
 		}
 		if err != nil {
 			s.wikiFailure(w, r, "export wiki", err)
+			return
+		}
+		if target == wikiexport.TargetHTML {
+			s.exportWikiSite(w, r, wikiID, pages, rootID)
 			return
 		}
 		entries := wikiexport.LayoutAs(pages, rootID, wikiexport.Ext(target))
@@ -252,17 +276,7 @@ func (s *Service) handleWikiExport(pathName string) http.HandlerFunc {
 		if rootID != "" {
 			fileName = entries[0].Page.Title
 		}
-		fileName = strings.TrimSpace(unsafeFileName.ReplaceAllString(fileName, "-"))
-		if target != wikiexport.TargetMarkdown {
-			fileName += "-" + target
-		}
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(exportTimeout))
-		h := w.Header()
-		h.Set("Content-Type", "application/zip")
-		h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": fileName + ".zip"}))
-		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("Cache-Control", "private, no-store")
-		w.WriteHeader(http.StatusOK)
+		startWikiExport(w, fileName, target)
 
 		if target == wikiexport.TargetConfluence {
 			err = s.writeConfluenceExport(ctx, w, wikiID, space, entries, images, notes)
@@ -275,6 +289,20 @@ func (s *Service) handleWikiExport(pathName string) http.HandlerFunc {
 				zap.String("path", sanitizeUserInputForLogs(r.URL.Path)))
 		}
 	}
+}
+
+// wikiExportFileData gets the bytes of an image or file
+func (s *Service) wikiExportFileData(ctx context.Context, wikiID string, file *thunderdome.WikiExportFile) ([]byte, error) {
+	if file.Image {
+		image, err := s.WikiDataSvc.GetImage(ctx, wikiID, file.ID)
+		if err != nil {
+			return nil, err
+		}
+		return image.Data, nil
+	}
+	_, data, err := s.WikiDataSvc.GetAttachment(ctx, wikiID, file.ID)
+
+	return data, err
 }
 
 // writeWikiExport writes the pages, then the images and files they use, one at a time
@@ -314,18 +342,9 @@ func (s *Service) writeWikiExport(ctx context.Context, w http.ResponseWriter, wi
 	}
 
 	for _, file := range files {
-		var data []byte
-		if file.Image {
-			image, err := s.WikiDataSvc.GetImage(ctx, wikiID, file.ID)
-			if err != nil {
-				return err
-			}
-			data = image.Data
-		} else {
-			var err error
-			if _, data, err = s.WikiDataSvc.GetAttachment(ctx, wikiID, file.ID); err != nil {
-				return err
-			}
+		data, err := s.wikiExportFileData(ctx, wikiID, file)
+		if err != nil {
+			return err
 		}
 		out, err := archive.Create(paths.Files[file.ID])
 		if err != nil {

@@ -11,6 +11,9 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 
 - Priorities: SaaS first, self-hosted second, always open source. Require only Postgres; no cloud-specific features.
 - **Do not add AI-driven features.** The project does not accept them (see [README](README.md)).
+- Decide whether each new feature is free or paid (subscription) on the hosted service, and ask if unsure. Third-party
+  integrations and file upload features are always paid. The existing exception is images in Projects and wikis, which
+  have a free 100 MB allowance.
 
 ## Repository Map
 
@@ -78,6 +81,8 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 
 ## Code Style & Conventions
 
+- Write "Poker Planning" in new text. The word order "Planning Poker" is protected. Don't mass-rename existing text.
+
 ### Go
 
 - Follow Effective Go and Go Code Review Comments. Format with `goimports`; lint rules are in `.golangci.yml`.
@@ -93,6 +98,9 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 
 - Use `database/sql` with parameterized SQL against `thunderdome.<table>`. Put new logic in queries and Go, not new
   stored procedures.
+- Keep the timestamp goose gives a new migration, unless it changes schema added by a migration numbered later: some are
+  numbered into 2027. A fresh database runs migrations in number order, so renumber yours to sort after the one it
+  depends on.
 - Scope writes by owner and record (`WHERE organization_id = $1 AND id = $2`).
 - Read membership from the `active_organization_user`, `active_department_user`, `active_team_user` and
   `active_project_user` views, so
@@ -113,6 +121,8 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 - Register team resources on each applicable path: `/api/teams/{teamId}`, `/api/organizations/{orgId}/teams/{teamId}`,
   `/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}`.
 - Match neighboring routes for feature flags and `subscribed...Only` middleware.
+- Put a security restriction that could break existing instances behind a setting that defaults to off. Ask before
+  adding a setting for a restriction nobody should need to turn off.
 - Register websocket events in the game's `New`; add facilitator-only events to the facilitator set too.
 - Add settings in `internal/config` with a default, pass them through `cmd/serve.go`, and document them in
   `docs/CONFIGURATION.md`.
@@ -143,6 +153,8 @@ Add or update tests for every feature and bug fix. No coverage threshold is conf
 - **UI:** `vitest-browser-svelte` `render` with `vitest/browser`; `ui/vitest.setup.ts` loads English.
 - **E2E:** use page objects and fixtures; keep tests atomic and parallel safe. Setup seeds the database directly
   (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`; defaults match `docker-compose.yml`).
+- **Local E2E runs:** use a fresh database and the feature flags in
+  [start-app](.github/actions/start-app/action.yml), and rerun failures alone before treating them as regressions.
 
 Before finishing:
 
@@ -176,7 +188,7 @@ CI also builds the app and runs the whole Playwright suite against Postgres 17, 
 - "battle" means poker game, "plan" means poker story, "warrior" means user. Don't rename them in passing.
 - JSON request bodies under `/api/` are size limited by middleware.
 - Scripts use a CSP nonce. New inline scripts or external origins need a policy change in `internal/http/http.go`.
-- Avoid breaking the public REST API; that requires a major version.
+- Don't break the public REST API without approval (see Git and releases); that requires a major version.
 
 **Environment**
 
@@ -187,9 +199,17 @@ CI also builds the app and runs the whole Playwright suite against Postgres 17, 
 
 **Git and releases**
 
-- Commit or push only when asked. Target `main`.  Never add a co-author to the commit for the LLM Agent.
+- When asked to implement an issue, assign it to the maintainer running you (`gh issue edit <issue> --add-assignee @me`),
+  then commit, push and open a PR without waiting to be asked. Otherwise commit or push only when asked.
+- Target `main`. Never add a co-author or other LLM agent attribution to commits or PR descriptions.
+- Label each PR you open with its release label (see `.github/release.yml`): `enhancement`, `bug` (bug fixes),
+  `dependencies` or `breaking-change`. Create `breaking-change` if the repository doesn't have it yet.
+- Breaking changes are rare and need the maintainer's approval before you make them. A change is breaking only if it
+  breaks an existing contract in the public Swagger; new APIs and new fields are not breaking.
 - Follow the issue style in history: `feat-<issue> Short description`, body `This resolves #<issue> by ...`.
-- Keep PRs small, keep every section of the PR template, and add screenshots for visual changes.
+- Keep PRs small and keep every section of the PR template.
+- PRs that include UI changes require screenshots in the PR.
+- Before committing new files or folders, check `git status --ignored` so an ignore rule doesn't silently drop them.
 - Keep comments brief and about why. Review all generated code ([CONTRIBUTING](docs/CONTRIBUTING.md)).
 - The maintainer cuts releases with git tags; GitHub Actions then runs GoReleaser. The maintainer also manages
   deployments. Don't create or push tags, publish releases or deploy.

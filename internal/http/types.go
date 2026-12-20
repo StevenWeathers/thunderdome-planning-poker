@@ -140,6 +140,8 @@ type Config struct {
 	FeatureProjectWebhooks bool
 	// FeatureWiki gives projects a wiki
 	FeatureWiki bool
+	// FeatureStoryboardPublicLinks lets facilitators give storyboards links that are read without signing in
+	FeatureStoryboardPublicLinks bool
 	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in
 	FeatureWikiPublicLinks bool
 	// WikiEmbeds is what pages may embed, nothing when it is nil
@@ -217,6 +219,8 @@ type Service struct {
 	reauthLimiter *ipLimiter
 	// passwordChangeLimiter bounds guesses of the current password made with a session, by user, set by New
 	passwordChangeLimiter *ipLimiter
+	// wikiSiteExportLimiter bounds how often a person renders a wiki as a static site, by user, set by New
+	wikiSiteExportLimiter *ipLimiter
 	// verifyResendLimiter bounds the public requests for a verification email, by client address, set by New
 	verifyResendLimiter *ipLimiter
 	// orgSSOPublicLimiter bounds the public requests of organization SSO sign ins, by client address, set by New
@@ -226,9 +230,10 @@ type Service struct {
 	orgSSOAdminLimiter *ipLimiter
 	// feedbackPostLimiter, feedbackVoteLimiter and feedbackReadLimiter bound what the public sends to feedback portals,
 	// by client address, set by New
-	feedbackPostLimiter *ipLimiter
-	feedbackVoteLimiter *ipLimiter
-	feedbackReadLimiter *ipLimiter
+	feedbackPostLimiter    *ipLimiter
+	feedbackVoteLimiter    *ipLimiter
+	feedbackReadLimiter    *ipLimiter
+	storyboardShareLimiter *ipLimiter
 	// feedbackVoterLimiter counts votes by who casts them, feedbackDuplicates remembers what clients posted
 	feedbackVoterLimiter *ipLimiter
 	feedbackDuplicates   *duplicateGuard
@@ -287,6 +292,7 @@ type Service struct {
 	SubscriptionSvc            *subscription.Service
 	ProjectDataSvc             ProjectDataSvc
 	WikiDataSvc                WikiDataSvc
+	OrganizationWebhookDataSvc OrganizationWebhookDataSvc
 	HealthCheckDataSvc         HealthCheckDataSvc
 	NotificationDataSvc        NotificationDataSvc
 	InviteCodeDataSvc          InviteCodeDataSvc
@@ -994,6 +1000,10 @@ type ColorLegendTemplateDataSvc interface {
 }
 
 type StoryboardDataSvc interface {
+	GetStoryboardShare(ctx context.Context, storyboardID string) (string, error)
+	CreateStoryboardShare(ctx context.Context, storyboardID string) (token string, replaced bool, err error)
+	DeleteStoryboardShare(ctx context.Context, storyboardID string) (bool, error)
+	GetSharedStoryboard(ctx context.Context, token string) (*thunderdome.SharedStoryboard, error)
 	CreateStoryboard(ctx context.Context, ownerID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID string, colorLegend []*thunderdome.Color) (*thunderdome.Storyboard, error)
 	TeamCreateStoryboard(ctx context.Context, TeamID string, ownerID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID string, colorLegend []*thunderdome.Color) (*thunderdome.Storyboard, error)
 	EditStoryboard(storyboardID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID *string) error
@@ -1568,6 +1578,17 @@ type RoadmapDataSvc interface {
 	ListRoadmapViews(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) ([]*thunderdome.RoadmapSavedView, error)
 	CreateRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapSavedViewInput) (*thunderdome.RoadmapSavedView, error)
 	DeleteRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewID string) error
+}
+
+type OrganizationWebhookDataSvc interface {
+	ListOrganizationWebhooks(ctx context.Context, organizationID string) ([]*thunderdome.ProjectWebhook, error)
+	CreateOrganizationWebhook(ctx context.Context, organizationID string, userID string, url string, events []string) (*thunderdome.ProjectWebhook, error)
+	UpdateOrganizationWebhook(ctx context.Context, organizationID string, webhookID string, url string, events []string, active bool) (*thunderdome.ProjectWebhook, error)
+	DeleteOrganizationWebhook(ctx context.Context, organizationID string, webhookID string) error
+	RotateOrganizationWebhookSecret(ctx context.Context, organizationID string, webhookID string) (*thunderdome.ProjectWebhook, error)
+	PingOrganizationWebhook(ctx context.Context, organizationID string, webhookID string) error
+	ListOrganizationWebhookDeliveries(ctx context.Context, organizationID string, webhookID string, limit int, offset int) ([]*thunderdome.WebhookDelivery, int, error)
+	RedeliverOrganizationWebhook(ctx context.Context, organizationID string, webhookID string, deliveryID string) error
 }
 
 type WikiDataSvc interface {

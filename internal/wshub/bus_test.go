@@ -155,3 +155,23 @@ func subscribed(bus *MemoryBus, namespace string, room string) bool {
 
 	return len(bus.rooms[[2]string{namespace, room}]) > 0
 }
+
+// slowBus takes a while to subscribe, as a networked bus may
+type slowBus struct{ *MemoryBus }
+
+func (b slowBus) Subscribe(namespace string, room string, handle func(Envelope)) (func(), error) {
+	time.Sleep(50 * time.Millisecond)
+
+	return b.MemoryBus.Subscribe(namespace, room, handle)
+}
+
+func TestRegisterFollowsTheRoomFirst(t *testing.T) {
+	bus := slowBus{NewMemoryBus()}
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{Namespace: "poker"}})
+	hub.bus = bus
+	go hub.Run()
+
+	hub.Register(Subscription{Conn: Connection{send: make(chan []byte, 8)}, RoomID: "room1", UserID: "alice"})
+
+	assert.True(t, bus.Has("poker", "room1"))
+}
