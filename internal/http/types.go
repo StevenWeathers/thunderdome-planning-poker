@@ -45,7 +45,6 @@ const (
 	contextKeyUserType        = web.ContextKeyUserType
 	apiKeyHeaderName          = access.APIKeyHeader
 	contextKeyAPIKeyAuth      = web.ContextKeyAPIKeyAuth
-	contextKeyDelegatedUser   = web.ContextKeyDelegatedUser
 	contextKeyInviteByCode    = web.ContextKeyInviteByCode
 	contextKeyUserTeamRoles   = web.ContextKeyUserTeamRoles
 	contextKeyOrgRole         = web.ContextKeyOrgRole
@@ -328,7 +327,7 @@ type Service struct {
 type standardJsonResponse web.Response
 
 // pagination meta structure for query result pagination
-type pagination web.Pagination
+type pagination web.Pagination //nolint:unused // the annotations name it
 
 type CookieManager interface {
 	feedbackapi.Cookie

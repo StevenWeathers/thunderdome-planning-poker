@@ -1,4 +1,4 @@
-package http
+package mcpapi
 
 import (
 	"net/http"
@@ -6,6 +6,7 @@ import (
 	"sort"
 	"testing"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +21,7 @@ type mcpRecorder struct {
 }
 
 func (m *mcpRecorder) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	m.method, m.path, m.query, m.key = r.Method, r.URL.Path, r.URL.RawQuery, r.Header.Get(apiKeyHeaderName)
+	m.method, m.path, m.query, m.key = r.Method, r.URL.Path, r.URL.RawQuery, r.Header.Get(access.APIKeyHeader)
 	w.Header().Set("Content-Type", "application/json")
 	_, _ = w.Write([]byte(`{"success":true,"data":[],"meta":{}}`))
 }
