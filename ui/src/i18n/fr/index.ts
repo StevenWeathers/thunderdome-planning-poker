@@ -53,8 +53,8 @@ const fr: Translation = {
   apiKeys: 'Clés API',
   applicationStatsError: "Erreur lors de la récupération des statistiques de l'application",
   appName: 'Thunderdome',
-  appPreviewAlt: 'Aperçu de Thunderdome, expérience UI de Poker Planning Agile',
-  appSubtitle: 'Poker Planning, Rétros et Story Mapping Open Source',
+  appPreviewAlt: 'Aperçu de Thunderdome, expérience UI de Planning Poker Agile',
+  appSubtitle: 'Planning Poker, Rétros et Story Mapping Open Source',
   appVersion: 'version {version}',
   associateTeam: 'Equipe associée',
   authError: "Erreur lors de la tentative d'authentification de l'utilisateur",
@@ -208,6 +208,7 @@ const fr: Translation = {
   finalPoints: 'Points finaux',
   flag: 'Indicateur',
   footerAuthoredBy: 'Créé avec ❤️ par {authorOpen}Steven Weathers{authorClose}',
+  footerTrademark: 'Planning Poker® est une marque déposée de Mountain Goat Software, LLC.',
   forgotPassword: 'Mot de passe oublié ?',
   forgotPasswordSubtext:
     'Ne vous inquiétez pas ! Entrez simplement votre mail et nous vous enverrons les instructions pour réinitialiser votre mot de passe.',
@@ -409,7 +410,7 @@ const fr: Translation = {
   landingFeatureOpenSourceTitle: 'Open Source',
   landingSalesPitch:
     "Collaboration d'équipe à distance avec estimation de stories Agile, rétrospective de sprint, story mapping et enregistrement d'équipe asynchrone.",
-  landingTitle: 'Thunderdome est une application de Poker Planning Agile',
+  landingTitle: 'Thunderdome est une application de Planning Poker Agile',
   landingGetStarted: 'Commencer',
   landingOpenTeams: 'Ouvrir vos équipes',
   landingToolPlanningName: 'Feuilles de route et initiatives',

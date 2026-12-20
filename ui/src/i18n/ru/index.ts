@@ -207,6 +207,7 @@ const ru: Translation = {
   finalPoints: 'Итого голосов',
   flag: 'Flag',
   footerAuthoredBy: 'Создано с ❤️ {authorOpen}Steven Weathers{authorClose}',
+  footerTrademark: 'Planning Poker® — зарегистрированный товарный знак Mountain Goat Software, LLC.',
   forgotPassword: 'Forgot Your Password?',
   forgotPasswordSubtext: `Don't fret! Just enter your email and we will send you instructions to reset your password.`,
   returnToLogin: 'Return to Login',

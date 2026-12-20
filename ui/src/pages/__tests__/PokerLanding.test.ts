@@ -20,7 +20,7 @@ describe('Poker Landing page', () => {
   it('sets its own title', async () => {
     render(PokerLanding);
 
-    await expect.poll(() => document.title).toBe('Poker Planning | Thunderdome');
+    await expect.poll(() => document.title).toBe('Planning Poker | Thunderdome');
   });
 
   it('says which plans include custom scales', async () => {

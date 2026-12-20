@@ -77,7 +77,7 @@
   }
 
   const tools: Tool[] = $derived([
-    { id: 'poker', icon: Target, name: 'Poker Planning', summary: 'Estimate together, live or on your own time.' },
+    { id: 'poker', icon: Target, name: 'Planning Poker', summary: 'Estimate together, live or on your own time.' },
     {
       id: 'retro',
       icon: RefreshCw,
@@ -177,7 +177,7 @@
 <main class="bg-gray-100 dark:bg-gray-900">
   <HeroSection
     title={`<span class="block bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span>${randomSlogan}`}
-    subtitle="Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make planning poker, retrospectives, and story mapping actually work for remote and in-person teams."
+    subtitle="Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make Planning Poker, retrospectives, and story mapping actually work for remote and in-person teams."
     primaryCta={$user.id ? 'Start Planning' : 'Get Started Free'}
     primaryHref={$user.id ? appRoutes.games : appRoutes.register}
     secondaryCta="Explore Features"
@@ -232,7 +232,7 @@
           `<strong>Flexible scales:</strong> Use Fibonacci, T-shirt sizes, or create custom ranges that fit your workflow${customNote}`,
           '<strong>Bring your backlog:</strong> Import stories from another game or a story map, so refinement picks up where planning left off',
         ]}
-        shot={{ name: 'poker_results', alt: 'Poker Planning results showing how the team voted' }}
+        shot={{ name: 'poker_results', alt: 'Planning Poker results showing how the team voted' }}
         cta={{ label: $user.id ? $LL.battleCreate() : 'Try Planning Poker', href: appRoutes.games }}
       />
     </div>
@@ -315,7 +315,7 @@
             '<strong>Boards and backlogs:</strong> Work items with types, statuses, priorities, points and assignees, on as many boards as your teams need',
             '<strong>Sprints, releases and roadmaps:</strong> Run a sprint for each team at once, then follow progress on the timeline',
             '<strong>Reports that matter:</strong> Velocity, cycle time and timesheets for the whole project',
-            '<strong>Connected ceremonies:</strong> Point work items in Poker Planning and link retros and story maps',
+            '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retros and story maps',
             ...(FeatureWiki
               ? ['<strong>A wiki beside the work:</strong> Write specs, decisions and how-tos, and link them to work items by key']
               : []),
@@ -399,7 +399,7 @@
           features={[
             '<strong>Ask about your work:</strong> Find work items by key, search every project, and check sprints, releases and reports without leaving your editor or chat',
             `<strong>Keep work items current:</strong> Create and update work items${FeatureWiki ? ' and wiki pages' : ''} as you, with your assistant asking before it changes anything`,
-            '<strong>Hands off the ceremonies:</strong> Poker games, retros, story maps, check-ins and health checks can be read, but voting and feedback stay with people',
+            '<strong>Hands off the ceremonies:</strong> Planning Poker games, retros, story maps, check-ins and health checks can be read, but voting and feedback stay with people',
             '<strong>Your key, your limits:</strong> Agents sign in with one of your API keys and can only do what you can',
           ]}
           badge={paidPlans}
@@ -433,12 +433,12 @@
         description="Connect your accounts once, then move stories and results between Thunderdome and the tools where your team tracks work."
         tools={['Jira', 'GitHub', 'GitLab', 'Linear', 'Forgejo', 'Confluence']}
         features={[
-          '<strong>Import issues</strong> into Poker Planning, and into Projects from Jira, GitHub, GitLab, Forgejo or Linear, or a CSV or Jira XML file',
+          '<strong>Import issues</strong> into Planning Poker, and into Projects from Jira, GitHub, GitLab, Forgejo or Linear, or a CSV or Jira XML file',
           '<strong>Write estimates back</strong> to Jira or Linear once the team agrees',
           '<strong>Create Jira issues</strong> from retro action items and story map stories',
           '<strong>Publish retrospectives</strong> to Confluence or GitLab Wiki as a new page',
         ]}
-        shot={{ name: 'poker_import', alt: 'Choosing where to import Poker Planning stories from' }}
+        shot={{ name: 'poker_import', alt: 'Choosing where to import Planning Poker stories from' }}
       />
     </div>
   </div>

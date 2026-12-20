@@ -36,7 +36,7 @@
     ],
     solutionTitle: 'With Thunderdome Projects',
     solutionItems: [
-      'Points from Poker Planning land on the work item',
+      'Points from Planning Poker land on the work item',
       'Action items and story map stories become work items',
       'A board and reports that show where things stand',
       'Everything in the arena your team already uses',
@@ -138,12 +138,12 @@
       description:
         'Work items are what your games, retros and story maps are about, so they stay linked instead of copied around.',
       features: [
-        '<strong>Point work items in Poker Planning:</strong> The agreed points are saved on the item, with a history of who saved them',
+        '<strong>Point work items in Planning Poker:</strong> The agreed points are saved on the item, with a history of who saved them',
         '<strong>Turn feedback into work:</strong> Make a retro action item or a story map story into a work item',
         `<strong>Bring your backlog over:</strong> Import from Jira, GitHub, GitLab, Forgejo or Linear, or from a CSV or Jira XML file${planNote}`,
         '<strong>Ask your AI tools:</strong> Look up and update work items from your own editor or chat over MCP',
       ],
-      shot: { name: 'poker_import', alt: 'Choosing where to import Poker Planning stories from, including a project' },
+      shot: { name: 'poker_import', alt: 'Choosing where to import Planning Poker stories from, including a project' },
     },
   ];
 
