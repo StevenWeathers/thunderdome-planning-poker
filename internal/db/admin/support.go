@@ -148,6 +148,20 @@ func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.S
 		return fmt.Errorf("update support ticket error: %w", err)
 	}
 
+	// checked after the update, which keeps a reply from arriving until this is saved
+	if ticket.ResolvedAt != nil && ticket.SeenAt != nil {
+		var repliedSince bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.support_ticket_message
+			WHERE ticket_id = $1 AND NOT from_admin AND created_at > $2)`, ticket.ID, ticket.SeenAt,
+		).Scan(&repliedSince); err != nil {
+			return fmt.Errorf("update support ticket error: %w", err)
+		}
+		if repliedSince {
+			return thunderdome.ErrSupportTicketChanged
+		}
+	}
+
 	if ticket.ResolvedAt != nil && ticket.Resolution != nil && *ticket.Resolution != "" {
 		if resolutionID != nil {
 			_, err = tx.ExecContext(ctx,

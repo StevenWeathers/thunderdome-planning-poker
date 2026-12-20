@@ -18,6 +18,9 @@ const SupportTicketMessageMaxLength = 2500
 // ErrSupportTicketNoSubmitter is returned when replying to a ticket that nobody can read the reply on
 var ErrSupportTicketNoSubmitter = errors.New("SUPPORT_TICKET_SUBMITTER_DELETED")
 
+// ErrSupportTicketChanged is returned when resolving a ticket whose submitter has replied since it was looked at
+var ErrSupportTicketChanged = errors.New("SUPPORT_TICKET_CHANGED")
+
 // SupportTicketMessage is a reply on a support ticket, as shown to its submitter
 type SupportTicketMessage struct {
 	ID        string    `json:"id"`
@@ -52,6 +55,8 @@ type SupportTicket struct {
 	Resolution *string `json:"resolution"`
 	// AwaitingReply is whether an open ticket is waiting on an admin's reply
 	AwaitingReply bool `json:"awaitingReply"`
+	// SeenAt is when the ticket an update is made from was last changed, to not resolve one with a newer reply
+	SeenAt *time.Time `json:"-"`
 	// Messages are the replies, oldest first, only included when getting one ticket
 	Messages []*AdminSupportTicketMessage `json:"messages,omitempty"`
 }

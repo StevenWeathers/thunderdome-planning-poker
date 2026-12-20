@@ -62,6 +62,7 @@
       notes,
       markResolved,
       resolution: markResolved ? resolution : undefined,
+      seenAt: ticket.updatedAt || undefined,
     });
   }
 </script>
@@ -129,7 +130,7 @@
     <div>
       <Checkbox bind:checked={markResolved} label="Mark as Resolved" id="markResolved" name="markResolved" />
     </div>
-    {#if markResolved}
+    {#if markResolved && ticket.userId !== null}
       <div>
         <label for="resolution" class="block font-medium text-gray-700 dark:text-gray-200 mb-1"
           >{$LL.supportTicketResolution()}</label

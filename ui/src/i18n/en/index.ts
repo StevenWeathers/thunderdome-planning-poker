@@ -1864,6 +1864,7 @@ const en: BaseTranslation = {
   supportTickets: 'Support Tickets',
   supportTicketDeleteConfirmation: 'Are you sure you want to delete this support ticket? This action cannot be undone.',
   supportTicketDelete: 'Delete Ticket',
+  supportTicketChanged: 'The submitter replied since you opened this ticket. Read the reply and try again.',
   supportTicketResolution: 'Resolution',
   supportTicketResolutionHelp: 'The submitter can read this. Leave it empty to change nothing.',
   supportTicketReplies: 'Replies',

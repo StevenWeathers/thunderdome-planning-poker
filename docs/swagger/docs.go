@@ -2616,6 +2616,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -144423,6 +144429,10 @@ const docTemplate = `{
                     "description": "Resolution is told to the submitter, left as it is when empty",
                     "type": "string",
                     "maxLength": 2500
+                },
+                "seenAt": {
+                    "description": "SeenAt is the updatedAt of the ticket as it was loaded. When given, resolving is refused if the submitter has\nreplied since",
+                    "type": "string"
                 }
             }
         },

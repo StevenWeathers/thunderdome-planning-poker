@@ -1873,6 +1873,7 @@ const pt: Translation = {
   supportTicketDeleteConfirmation:
     'Tem certeza de que deseja excluir este ticket de suporte? Esta ação não pode ser desfeita.',
   supportTicketDelete: 'Excluir Ticket',
+  supportTicketChanged: 'Chegou uma resposta desde que você abriu este ticket. Leia e tente novamente.',
   supportTicketResolution: 'Solução',
   supportTicketResolutionHelp: 'Quem enviou o ticket pode ler isto. Deixe em branco para não mudar nada.',
   supportTicketReplies: 'Respostas',

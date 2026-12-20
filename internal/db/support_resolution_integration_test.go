@@ -78,4 +78,20 @@ func TestSupportTicketResolution(t *testing.T) {
 	assert.Nil(t, save(false, "ignored while open").Resolution)
 	assert.Len(t, seen().Messages, 3)
 	assert.Nil(t, save(true, "").Resolution, "resolving again doesn't bring the old one back")
+
+	// an admin's form left open while the submitter replies doesn't resolve it over the reply
+	seenAt := save(false, "").UpdatedAt
+	_, err = users.ReplyToUserSupportTicket(ctx, ownerID, created.ID, "One more thing")
+	require.NoError(t, err)
+	now := time.Now()
+	stale := &thunderdome.SupportTicket{ID: created.ID, FullName: "Ada", Email: "ada@example.com",
+		Inquiry: "It does not work", ResolvedAt: &now, ResolvedBy: &adminID, SeenAt: &seenAt}
+	err = admins.UpdateSupportTicket(ctx, stale)
+	assert.ErrorIs(t, err, thunderdome.ErrSupportTicketChanged)
+	assert.Nil(t, seen().ResolvedAt)
+
+	latest := save(false, "").UpdatedAt
+	stale.SeenAt = &latest
+	err = admins.UpdateSupportTicket(ctx, stale)
+	assert.NoError(t, err)
 }

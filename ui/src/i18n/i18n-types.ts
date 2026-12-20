@@ -7404,6 +7404,10 @@ type RootTranslation = {
 	 */
 	supportTicketDelete: string
 	/**
+	 * T​h​e​ ​s​u​b​m​i​t​t​e​r​ ​r​e​p​l​i​e​d​ ​s​i​n​c​e​ ​y​o​u​ ​o​p​e​n​e​d​ ​t​h​i​s​ ​t​i​c​k​e​t​.​ ​R​e​a​d​ ​t​h​e​ ​r​e​p​l​y​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	supportTicketChanged: string
+	/**
 	 * R​e​s​o​l​u​t​i​o​n
 	 */
 	supportTicketResolution: string
@@ -34327,6 +34331,10 @@ export type TranslationFunctions = {
 	 * Delete Ticket
 	 */
 	supportTicketDelete: () => LocalizedString
+	/**
+	 * The submitter replied since you opened this ticket. Read the reply and try again.
+	 */
+	supportTicketChanged: () => LocalizedString
 	/**
 	 * Resolution
 	 */

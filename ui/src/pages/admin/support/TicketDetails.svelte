@@ -86,7 +86,14 @@
         getSupportTicket();
         toggleUpdateTicket();
       })
-      .catch(function () {
+      .catch(function (error: [unknown, Response?]) {
+        // the form is closed so that what is now there is seen before trying again
+        if (error?.[1]?.status === 409) {
+          notifications.danger($LL.supportTicketChanged());
+          getSupportTicket();
+          toggleUpdateTicket();
+          return;
+        }
         notifications.danger($LL.updateSupportTicketError());
       });
   }

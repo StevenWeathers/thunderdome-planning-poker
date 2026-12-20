@@ -3604,6 +3604,11 @@ definitions:
         description: Resolution is told to the submitter, left as it is when empty
         maxLength: 2500
         type: string
+      seenAt:
+        description: |-
+          SeenAt is the updatedAt of the ticket as it was loaded. When given, resolving is refused if the submitter has
+          replied since
+        type: string
     required:
     - email
     - fullName
@@ -17981,6 +17986,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
