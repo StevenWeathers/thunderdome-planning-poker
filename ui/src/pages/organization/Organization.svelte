@@ -20,6 +20,7 @@
   } from '@lucide/svelte';
   import DirectionCard from '../../components/organization/DirectionCard.svelte';
   import DeliveryHealthCard from '../../components/organization/DeliveryHealthCard.svelte';
+  import NeedsAttentionCard from '../../components/organization/NeedsAttentionCard.svelte';
   import ThisWeekCard from '../../components/organization/ThisWeekCard.svelte';
   import YourPlaceCard from '../../components/organization/YourPlaceCard.svelte';
   import MetricsDisplay, { type MetricItem } from '../../components/global/MetricsDisplay.svelte';
@@ -142,6 +143,9 @@
     <EntityTile name={organization.name} color={organization.color} logo={logoSrc(`/api/organizations/${organization.id}`, organization.logoVersion)} size="2xl" class="align-middle me-2" />{organization.name}
   </h1>
 
+  {#if role === 'ADMIN'}
+    <NeedsAttentionCard {xfetch} {notifications} {organizationId} />
+  {/if}
   <YourPlaceCard {xfetch} {notifications} {organizationId} />
   <ThisWeekCard {xfetch} {notifications} {organizationId} />
   <DirectionCard {xfetch} {notifications} {organizationId} />

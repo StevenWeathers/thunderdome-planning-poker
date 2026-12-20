@@ -23,17 +23,28 @@ const metrics = {
   recent_team_checkin_count: 130,
 };
 
+const attention = {
+  pendingInvites: [],
+  expiredInvites: [],
+  membersWithoutTeam: [],
+  teamsWithoutAdmin: [],
+  expiringCredentials: 0,
+  onboardings: [],
+};
+
 // each test has an organization of its own, as what one hides is remembered
-function setup(id: string, { failing = false } = {}) {
+function setup(id: string, { failing = false, role = 'MEMBER' } = {}) {
   const xfetch = vi.fn((url: string) => {
     if (failing && url.endsWith('/metrics')) {
       return Promise.reject([new Error('nope'), { status: 500 }]);
     }
     const data = url.endsWith('/metrics')
       ? metrics
-      : url === `/api/organizations/${id}`
-        ? { organization: { id, name: 'Acme' }, role: 'MEMBER' }
-        : [];
+      : url.endsWith('/needs-attention')
+        ? attention
+        : url === `/api/organizations/${id}`
+          ? { organization: { id, name: 'Acme' }, role }
+          : [];
 
     return Promise.resolve({ json: () => Promise.resolve({ data, meta: { count: 0 } }) } as Response);
   });
@@ -48,6 +59,8 @@ const recent = () => page.getByRole('region', { name: 'Last 30 days' });
 
 describe('Organization', () => {
   const flags = { ...AppConfig };
+  const asked = (xfetch: ReturnType<typeof setup>['xfetch'], path: string) =>
+    xfetch.mock.calls.some(([url]) => url.endsWith(path));
 
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
@@ -93,5 +106,14 @@ describe('Organization', () => {
     const { notifications } = setup('o4', { failing: true });
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Failed to get organization metrics'));
+  });
+
+  it('asks what needs attention for admins only', async () => {
+    const member = setup('org-member');
+    await expect.element(totals()).toBeVisible();
+    expect(asked(member.xfetch, '/needs-attention')).toBe(false);
+
+    const admin = setup('org-admin', { role: 'ADMIN' });
+    await vi.waitFor(() => expect(asked(admin.xfetch, '/needs-attention')).toBe(true));
   });
 });

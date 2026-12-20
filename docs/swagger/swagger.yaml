@@ -9524,6 +9524,55 @@ definitions:
       updatedDate:
         type: string
     type: object
+  thunderdome.OrganizationAttention:
+    properties:
+      expiredInvites:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationAttentionPlace'
+        type: array
+      expiringCredentials:
+        description: ExpiringCredentials counts the records that have expired or soon
+          will, none while profiles are off
+        type: integer
+      membersWithoutTeam:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationAttentionMember'
+        type: array
+      onboardings:
+        description: Onboardings are the teams with checklists in progress
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationAttentionPlace'
+        type: array
+      pendingInvites:
+        description: PendingInvites and ExpiredInvites are by where they were sent
+          from, expired ones for as long as they are kept
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationAttentionPlace'
+        type: array
+      teamsWithoutAdmin:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationAttentionPlace'
+        type: array
+    type: object
+  thunderdome.OrganizationAttentionMember:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.OrganizationAttentionPlace:
+    properties:
+      count:
+        type: integer
+      departmentId:
+        description: DepartmentID is the department itself, or that of a team in one
+        type: string
+      name:
+        type: string
+      teamId:
+        type: string
+    type: object
   thunderdome.OrganizationCredential:
     properties:
       id:
@@ -45337,6 +45386,45 @@ paths:
       summary: Get Organization Metrics
       tags:
       - admin
+  /organizations/{orgId}/needs-attention:
+    get:
+      description: 'get what awaits an organization admin: invites, members on no
+        team, teams with no admin, expiring credentials and onboardings in progress'
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationAttention'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Needs Attention
+      tags:
+      - organization
   /organizations/{orgId}/objective-parents:
     get:
       description: |-

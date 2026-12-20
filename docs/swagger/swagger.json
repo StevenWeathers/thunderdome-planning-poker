@@ -45679,6 +45679,70 @@
                 ]
             }
         },
+        "/organizations/{orgId}/needs-attention": {
+            "get": {
+                "description": "get what awaits an organization admin: invites, members on no team, teams with no admin, expiring credentials and onboardings in progress",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Organization Needs Attention",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.OrganizationAttention"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/objective-parents": {
             "get": {
                 "description": "get the objectives of a team, department or organization and of the ones above it that the person can\nopen, which an objective of it may roll up to",
@@ -152076,6 +152140,76 @@
                     "type": "boolean"
                 },
                 "updatedDate": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.OrganizationAttention": {
+            "type": "object",
+            "properties": {
+                "expiredInvites": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationAttentionPlace"
+                    }
+                },
+                "expiringCredentials": {
+                    "description": "ExpiringCredentials counts the records that have expired or soon will, none while profiles are off",
+                    "type": "integer"
+                },
+                "membersWithoutTeam": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationAttentionMember"
+                    }
+                },
+                "onboardings": {
+                    "description": "Onboardings are the teams with checklists in progress",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationAttentionPlace"
+                    }
+                },
+                "pendingInvites": {
+                    "description": "PendingInvites and ExpiredInvites are by where they were sent from, expired ones for as long as they are kept",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationAttentionPlace"
+                    }
+                },
+                "teamsWithoutAdmin": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationAttentionPlace"
+                    }
+                }
+            }
+        },
+        "thunderdome.OrganizationAttentionMember": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.OrganizationAttentionPlace": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "departmentId": {
+                    "description": "DepartmentID is the department itself, or that of a team in one",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "teamId": {
                     "type": "string"
                 }
             }

@@ -65,3 +65,19 @@ export type OrganizationPlace = {
   managers: OrganizationPlacePerson[];
   reports: OrganizationPlacePerson[];
 };
+
+export type OrganizationAttentionPlace = {
+  departmentId?: string;
+  teamId?: string;
+  name: string;
+  count: number;
+};
+
+export type OrganizationAttention = {
+  pendingInvites: OrganizationAttentionPlace[];
+  expiredInvites: OrganizationAttentionPlace[];
+  membersWithoutTeam: { id: string; name: string }[];
+  teamsWithoutAdmin: OrganizationAttentionPlace[];
+  expiringCredentials: number;
+  onboardings: OrganizationAttentionPlace[];
+};

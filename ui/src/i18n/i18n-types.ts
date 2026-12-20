@@ -2112,6 +2112,38 @@ type RootTranslation = {
 	 */
 	organizationThisWeekError: string
 	/**
+	 * N​e​e​d​s​ ​a​t​t​e​n​t​i​o​n
+	 */
+	organizationAttentionTitle: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​w​h​a​t​ ​n​e​e​d​s​ ​a​t​t​e​n​t​i​o​n
+	 */
+	organizationAttentionError: string
+	/**
+	 * P​e​n​d​i​n​g​ ​i​n​v​i​t​e​s
+	 */
+	organizationAttentionPendingInvites: string
+	/**
+	 * E​x​p​i​r​e​d​ ​i​n​v​i​t​e​s
+	 */
+	organizationAttentionExpiredInvites: string
+	/**
+	 * M​e​m​b​e​r​s​ ​o​n​ ​n​o​ ​t​e​a​m
+	 */
+	organizationAttentionNoTeam: string
+	/**
+	 * T​e​a​m​s​ ​w​i​t​h​ ​n​o​ ​a​d​m​i​n
+	 */
+	organizationAttentionNoAdmin: string
+	/**
+	 * E​x​p​i​r​i​n​g​ ​c​r​e​d​e​n​t​i​a​l​s
+	 */
+	organizationAttentionCredentials: string
+	/**
+	 * O​n​b​o​a​r​d​i​n​g​s​ ​i​n​ ​p​r​o​g​r​e​s​s
+	 */
+	organizationAttentionOnboardings: string
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​e​a​m​s
 	 */
 	organizationGetTeamsError: string
@@ -28550,6 +28582,38 @@ export type TranslationFunctions = {
 	 * Failed to get what's happening this week
 	 */
 	organizationThisWeekError: () => LocalizedString
+	/**
+	 * Needs attention
+	 */
+	organizationAttentionTitle: () => LocalizedString
+	/**
+	 * Failed to get what needs attention
+	 */
+	organizationAttentionError: () => LocalizedString
+	/**
+	 * Pending invites
+	 */
+	organizationAttentionPendingInvites: () => LocalizedString
+	/**
+	 * Expired invites
+	 */
+	organizationAttentionExpiredInvites: () => LocalizedString
+	/**
+	 * Members on no team
+	 */
+	organizationAttentionNoTeam: () => LocalizedString
+	/**
+	 * Teams with no admin
+	 */
+	organizationAttentionNoAdmin: () => LocalizedString
+	/**
+	 * Expiring credentials
+	 */
+	organizationAttentionCredentials: () => LocalizedString
+	/**
+	 * Onboardings in progress
+	 */
+	organizationAttentionOnboardings: () => LocalizedString
 	/**
 	 * Error getting organization teams
 	 */

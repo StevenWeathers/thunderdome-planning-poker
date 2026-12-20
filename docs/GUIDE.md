@@ -1294,6 +1294,18 @@ Teams can be simple, or they can be within Organizations and Departments.
 
 - Name
 
+#### Organization page
+
+The Organization page shows where you fit, what is happening and what needs attention. Each card is left out when it
+has nothing to show.
+
+- **This week** shows the organization's holidays in the next 30 days, the shoutouts shared with the organization in the
+  last 7 days, and the open review cycles you take part in.
+- **Needs attention**, for organization admins only, counts what awaits them and links to where it is resolved: pending
+  invites, expired ones (kept for 30 days), members on no team, teams with no admin, credentials that have expired or
+  expire within 60 days (while organization profiles are on), and onboardings in progress. Disabled members aren't
+  counted.
+
 #### Organization webhooks
 
 An organization can tell another system, such as an HR tool or your own service, when its people change. Admins add a
