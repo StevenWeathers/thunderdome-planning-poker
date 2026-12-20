@@ -12,8 +12,12 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
 
 	wikidb "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -121,7 +125,8 @@ func mcpWikiSession(t *testing.T, stub *mcpWikiStub, role string) *mcp.ClientSes
 	t.Helper()
 	validate = validator.New()
 	stub.render = &wikidb.Service{HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
-	svc := wikiService(stub.wikiStub)
+	svc := &wikiapi.Service{Guard: &access.Guard{Logger: otelzap.New(zap.NewNop())}, Config: &wikiapi.Config{},
+		Logger: otelzap.New(zap.NewNop())}
 	svc.WikiDataSvc = stub
 	member := func(h http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
@@ -131,7 +136,7 @@ func mcpWikiSession(t *testing.T, stub *mcpWikiStub, role string) *mcp.ClientSes
 		}
 	}
 	router := http.NewServeMux()
-	svc.wikiRoutes(router, "/api/projects/{projectId}/wiki", "projectId", member, member)
+	svc.RegisterWikiRoutes(router, "/api/projects/{projectId}/wiki", "projectId", member, member)
 
 	return mcpDirectSession(t, &Config{FeatureWiki: true, FeatureProject: true}, router)
 }

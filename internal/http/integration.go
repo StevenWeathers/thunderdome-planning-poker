@@ -6,14 +6,15 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/pokerapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // IntegrationSvc manages connections to other tools, applying who may use them
 type IntegrationSvc interface {
+	wikiapi.IntegrationSvc
 	pokerapi.IntegrationSvc
 	workitems.IntegrationSvc
 	Providers() []integration.Descriptor
@@ -30,15 +31,6 @@ type IntegrationSvc interface {
 	CurrentImport(ctx context.Context, projectID string) (thunderdome.ProjectImport, error)
 	ImportMappingOptions(ctx context.Context, projectID string, importID string, canCreate bool) (thunderdome.ImportMappingOptions, error)
 	SaveImportMapping(ctx context.Context, projectID string, importID string, canCreate bool, mapping thunderdome.ImportMapping) (thunderdome.ImportPreview, error)
-	Spaces(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
-	Pages(ctx context.Context, actor integration.Actor, connectionID string, spaceKey string, query string) ([]thunderdome.PageParent, error)
-	PublishPage(ctx context.Context, actor integration.Actor, connectionID string, page thunderdome.NewPage) (thunderdome.PublishedPage, error)
-	// ReadSpace reads the pages of a wiki space, to be imported
-	ReadSpace(ctx context.Context, actor integration.Actor, connectionID string, spaceKey string, max int) (wikiimport.Source, error)
-	// WikiPages lists the pages a connection can read, to choose which to import into a wiki
-	WikiPages(ctx context.Context, actor integration.Actor, connectionID string) ([]wikiimport.NotionPage, error)
-	// ReadWikiPages reads the pages chosen, and those under them, to be imported into a wiki
-	ReadWikiPages(ctx context.Context, actor integration.Actor, connectionID string, pageIDs []string) (wikiimport.Source, error)
 	SetStoriesNotifier(notify func(pokerID string))
 	// Used and Rejected record the outcome of a call made with a connection
 	Used(ctx context.Context, connectionID string, usedFor string)

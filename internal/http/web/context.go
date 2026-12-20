@@ -39,3 +39,12 @@ var ScopeFeaturePathNames = map[thunderdome.ScopeFeatureKind]string{
 	// projects run peer reviews, and hide no features this way
 	thunderdome.ReviewScopeProject: "projectId",
 }
+
+// ViewerID is the user whose access limits what a request lists, empty for a global admin who sees everything
+func ViewerID(r *http.Request) string {
+	if userType, _ := r.Context().Value(ContextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		return ""
+	}
+
+	return SessionUserID(r)
+}

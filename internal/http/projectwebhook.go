@@ -2,22 +2,14 @@ package http
 
 import (
 	"net/http"
-	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 )
 
-// webhookDeliveriesMaxLimit is the most deliveries one page of an endpoint's log holds
-const webhookDeliveriesMaxLimit = 50
+// shared with the wiki handlers
+const webhookDeliveriesMaxLimit = web.WebhookDeliveriesMaxLimit
 
-type projectWebhookRequestBody struct {
-	URL    string   `json:"url"`
-	Events []string `json:"events"`
-	// Active turns the webhook on or off, it is on when left out
-	Active *bool `json:"active"`
-}
-
-func (b *projectWebhookRequestBody) trim() {
-	b.URL = strings.TrimSpace(b.URL)
-}
+type projectWebhookRequestBody = web.ProjectWebhookRequestBody
 
 // handleGetProjectWebhooks gets the outbound webhooks of a project
 //
@@ -78,7 +70,7 @@ func (s *Service) handleProjectWebhookCreate() http.HandlerFunc {
 		if !s.decodeBody(w, r, &body) {
 			return
 		}
-		body.trim()
+		body.Trim()
 		if !s.confirmProjectSubscribed(w, r, ids[0]) {
 			return
 		}
@@ -122,7 +114,7 @@ func (s *Service) handleProjectWebhookUpdate() http.HandlerFunc {
 		if !s.decodeBody(w, r, &body) {
 			return
 		}
-		body.trim()
+		body.Trim()
 		active := body.Active == nil || *body.Active
 		// turning one off is always allowed, so that a subscription ending doesn't leave it running
 		if active && !s.confirmProjectSubscribed(w, r, ids[0]) {

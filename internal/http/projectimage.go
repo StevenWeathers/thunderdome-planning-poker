@@ -5,12 +5,12 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-type projectImageResponse struct {
-	ID string `json:"id"`
-}
+// projectImageResponse is shared with the wiki handlers
+type projectImageResponse = web.ProjectImageResponse
 
 // isImageUpload matches the route that uploads a project's image, which takes a larger body than JSON requests and
 // applies its own limit after confirming who is asking

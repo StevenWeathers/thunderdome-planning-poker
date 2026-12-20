@@ -101,7 +101,7 @@ func (s *Service) handleOrganizationWebhookCreate() http.HandlerFunc {
 		if !s.decodeBody(w, r, &body) {
 			return
 		}
-		body.trim()
+		body.Trim()
 		if !s.confirmOrganizationWebhookSubscribed(w, r, ids[0]) {
 			return
 		}
@@ -146,7 +146,7 @@ func (s *Service) handleOrganizationWebhookUpdate() http.HandlerFunc {
 		if !s.decodeBody(w, r, &body) {
 			return
 		}
-		body.trim()
+		body.Trim()
 		active := body.Active == nil || *body.Active
 		// turning one off is always allowed, so that a subscription ending doesn't leave it running
 		if active && !s.confirmOrganizationWebhookSubscribed(w, r, ids[0]) {
