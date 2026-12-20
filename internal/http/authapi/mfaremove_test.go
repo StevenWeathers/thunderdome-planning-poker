@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"context"
@@ -14,6 +14,8 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -83,7 +85,7 @@ func TestHandleMFARemove(t *testing.T) {
 				Logger:      otelzap.New(zap.NewNop()),
 			}
 			r := httptest.NewRequest(http.MethodDelete, "/", strings.NewReader(tt.body))
-			r = r.WithContext(context.WithValue(r.Context(), contextKeyUserID, "user-id"))
+			r = r.WithContext(context.WithValue(r.Context(), web.ContextKeyUserID, "user-id"))
 			w := httptest.NewRecorder()
 
 			s.handleMFARemove()(w, r)
@@ -96,11 +98,11 @@ func TestHandleMFARemove(t *testing.T) {
 
 	t.Run("guesses are limited", func(t *testing.T) {
 		auth := &mfaRemoveAuthStub{reauthErr: thunderdome.ErrReauthFailed}
-		s := &Service{Config: &Config{}, AuthDataSvc: auth, reauthLimiter: newIPLimiter(1, time.Minute),
+		s := &Service{Config: &Config{}, AuthDataSvc: auth, reauthLimiter: ratelimit.New(1, time.Minute),
 			Logger: otelzap.New(zap.NewNop())}
 		call := func() int {
 			r := httptest.NewRequest(http.MethodDelete, "/", strings.NewReader(`{"password":"x"}`))
-			r = r.WithContext(context.WithValue(r.Context(), contextKeyUserID, "user-id"))
+			r = r.WithContext(context.WithValue(r.Context(), web.ContextKeyUserID, "user-id"))
 			w := httptest.NewRecorder()
 			s.handleMFARemove()(w, r)
 			return w.Code

@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"context"
@@ -9,12 +9,13 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 type magicLinkRequestBody struct {
 	Email string `json:"email" validate:"required,email,max=320"`
-}
+} //	@name	http.magicLinkRequestBody
 
 // handleMagicLinkRequest emails a login link, responding the same whether or not an account exists
 //
@@ -24,9 +25,9 @@ type magicLinkRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			request	body	magicLinkRequestBody	true	"magic link request object"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/auth/magic-link [post]
 func (s *Service) handleMagicLinkRequest() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -34,20 +35,20 @@ func (s *Service) handleMagicLinkRequest() http.HandlerFunc {
 
 		var body magicLinkRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		body.Email = strings.TrimSpace(body.Email)
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		request, err := s.AuthDataSvc.CreateMagicLink(ctx, body.Email, s.Config.MagicLinkRequired)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMagicLinkRequest error", zap.Error(err),
-				zap.String("user_email", sanitizeUserInputForLogs(body.Email)))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+				zap.String("user_email", web.SanitizeForLogs(body.Email)))
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -61,17 +62,17 @@ func (s *Service) handleMagicLinkRequest() http.HandlerFunc {
 			// only log, a failure response would reveal something about the account
 			if emailErr != nil {
 				s.Logger.Ctx(ctx).Error("handleMagicLinkRequest error sending email", zap.Error(emailErr),
-					zap.String("user_email", sanitizeUserInputForLogs(request.Email)))
+					zap.String("user_email", web.SanitizeForLogs(request.Email)))
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type magicLinkLoginRequestBody struct {
 	Token string `json:"token" validate:"required,max=128"`
-}
+} //	@name	http.magicLinkLoginRequestBody
 
 // handleMagicLinkLogin logs the user in with a magic link token
 //
@@ -81,10 +82,10 @@ type magicLinkLoginRequestBody struct {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			credentials	body	magicLinkLoginRequestBody	true	"magic link login object"
-//	@Success		200			object	standardJsonResponse{data=loginResponse}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		401			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=loginResponse}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		401			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/auth/magic-link/login [post]
 func (s *Service) handleMagicLinkLogin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -92,24 +93,24 @@ func (s *Service) handleMagicLinkLogin() http.HandlerFunc {
 
 		var body magicLinkLoginRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		authedUser, credential, sessionID, err := s.AuthDataSvc.AuthUserMagicLink(ctx, body.Token)
 		if errors.Is(err, thunderdome.ErrMagicLinkInvalid) {
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, err.Error()))
 			return
 		} else if errors.Is(err, thunderdome.ErrSSORequired) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
 			return
 		} else if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMagicLinkLogin error", zap.Error(err))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -125,12 +126,12 @@ func (s *Service) handleMagicLinkLogin() http.HandlerFunc {
 			if cookieErr := s.Cookie.CreateSessionCookie(w, sessionID); cookieErr != nil {
 				s.Logger.Ctx(ctx).Error("handleMagicLinkLogin error", zap.Error(cookieErr),
 					zap.String("session_user_id", authedUser.ID))
-				s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, "INVALID_COOKIE"))
+				web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, "INVALID_COOKIE"))
 				return
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, res, nil)
+		web.Success(w, http.StatusOK, res, nil)
 	}
 }
 
@@ -143,6 +144,6 @@ func (s *Service) sendRegistrationLink(ctx context.Context, userID string, userN
 	}
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("sendRegistrationLink error", zap.Error(err),
-			zap.String("user_email", sanitizeUserInputForLogs(userEmail)))
+			zap.String("user_email", web.SanitizeForLogs(userEmail)))
 	}
 }

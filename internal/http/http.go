@@ -21,6 +21,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/oauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 
@@ -56,18 +57,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	var a = &apiService
 	a.outbound = newOutboundClient(a.Config)
-	a.passkeyLoginLimiter = newIPLimiter(30, time.Minute)
-	a.reauthLimiter = newIPLimiter(5, 15*time.Minute)
-	a.passwordChangeLimiter = newIPLimiter(5, 15*time.Minute)
-	a.wikiSiteExportLimiter = newIPLimiter(10, 15*time.Minute)
-	a.verifyResendLimiter = newIPLimiter(10, 15*time.Minute)
-	a.orgSSOPublicLimiter = newIPLimiter(30, time.Minute)
-	a.orgSSOAdminLimiter = newIPLimiter(20, 15*time.Minute)
-	a.feedbackPostLimiter = newIPLimiter(max(a.Config.FeedbackPostLimit, 1), time.Hour)
-	a.feedbackVoteLimiter = newIPLimiter(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
-	a.feedbackReadLimiter = newIPLimiter(120, time.Minute)
-	a.storyboardShareLimiter = newIPLimiter(sharedStoryboardLimit, sharedStoryboardWindow)
-	a.feedbackVoterLimiter = newIPLimiter(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
+	a.wikiSiteExportLimiter = ratelimit.New(10, 15*time.Minute)
+	a.feedbackPostLimiter = ratelimit.New(max(a.Config.FeedbackPostLimit, 1), time.Hour)
+	a.feedbackVoteLimiter = ratelimit.New(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
+	a.feedbackReadLimiter = ratelimit.New(120, time.Minute)
+	a.storyboardShareLimiter = ratelimit.New(sharedStoryboardLimit, sharedStoryboardWindow)
+	a.feedbackVoterLimiter = ratelimit.New(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
 	a.feedbackDuplicates = newDuplicateGuard(time.Duration(a.Config.FeedbackGuard.DuplicateWindowMinutes) * time.Minute)
 	if a.Config.OrgSSOEnabled && a.OrgSSOProviders == nil {
 		a.OrgSSOProviders = &orgsso.Providers{Client: orgsso.NewClient(a.Config.OrgSSOAllowedPrefixes, nil)}
@@ -162,10 +157,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 
 	// user authentication, profile
+	signIn := a.signIn()
 	if a.Config.LdapEnabled {
-		router.Handle("POST "+prefix+"/api/auth/ldap", a.handleLdapLogin())
+		signIn.RegisterLdapRoutes(router, prefix)
 	} else if a.Config.HeaderAuthEnabled {
-		router.Handle("GET "+prefix+"/api/auth", a.handleHeaderLogin())
+		signIn.RegisterHeaderRoutes(router, prefix)
 	} else if a.Config.OIDCAuth.Enabled {
 		authProviderConfigs = append(authProviderConfigs, thunderdome.AuthProviderConfig{
 			ProviderName:           a.Config.OIDCAuth.ProviderName,
@@ -186,43 +182,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 				RequestedIDTokenClaims: a.Config.GoogleAuth.RequestedIDTokenClaims,
 			})
 		}
-		if !a.Config.MagicLinkRequired {
-			router.Handle("POST "+prefix+"/api/auth", a.handleLogin())
-			router.Handle("POST "+prefix+"/api/auth/forgot-password", a.handleForgotPassword())
-			router.Handle("PATCH "+prefix+"/api/auth/reset-password", a.handleResetPassword())
-			router.Handle("PATCH "+prefix+"/api/auth/update-password", a.userOnly(a.handleUpdatePassword()))
-		}
-		if a.Config.MagicLinkEnabled {
-			router.Handle("POST "+prefix+"/api/auth/magic-link", a.handleMagicLinkRequest())
-			router.Handle("POST "+prefix+"/api/auth/magic-link/login", a.handleMagicLinkLogin())
-		}
-		if a.Config.PasskeyEnabled && a.WebAuthn != nil {
-			router.Handle("POST "+prefix+"/api/auth/passkey/login/begin", a.handlePasskeyLoginBegin())
-			router.Handle("POST "+prefix+"/api/auth/passkey/login/finish", a.handlePasskeyLoginFinish())
-			router.Handle("GET "+prefix+"/api/auth/passkeys", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyList()))))
-			router.Handle("POST "+prefix+"/api/auth/passkeys/register/begin", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyRegisterBegin()))))
-			router.Handle("POST "+prefix+"/api/auth/passkeys/register/finish", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyRegisterFinish()))))
-			router.Handle("DELETE "+prefix+"/api/auth/passkeys/{passkeyId}", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyDelete()))))
-		}
-		router.Handle("PATCH "+prefix+"/api/auth/verify", a.handleAccountVerification())
-		if a.Config.RequireVerifiedEmail {
-			router.Handle("POST "+prefix+"/api/auth/verify/resend", a.handleVerificationResend())
-		}
-		router.Handle("POST "+prefix+"/api/auth/register", a.handleUserRegistration())
-		if a.Config.OrgSSOEnabled && a.OrgSSODataSvc != nil {
-			a.registerOrgSSORoutes(router, prefix)
-		}
-		router.Handle("GET "+prefix+"/api/auth/invite/team/{inviteId}", a.inviteByCode(thunderdome.InviteKindTeam, true, a.handleGetTeamInviteByID()))
-		router.Handle("GET "+prefix+"/api/auth/invite/department/{inviteId}", a.inviteByCode(thunderdome.InviteKindDepartment, true, a.handleGetDepartmentInviteByID()))
-		router.Handle("GET "+prefix+"/api/auth/invite/organization/{inviteId}", a.inviteByCode(thunderdome.InviteKindOrganization, true, a.handleGetOrganizationInviteByID()))
+		signIn.RegisterAccountRoutes(router, prefix)
 	}
-	router.Handle("POST "+prefix+"/api/auth/mfa", a.handleMFALogin())
-	router.Handle("DELETE "+prefix+"/api/auth/mfa", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handleMFARemove()))))
-	router.Handle("POST "+prefix+"/api/auth/mfa/setup/generate", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handleMFASetupGenerate()))))
-	router.Handle("POST "+prefix+"/api/auth/mfa/setup/validate", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handleMFASetupValidate()))))
-	router.Handle("POST "+prefix+"/api/auth/guest", a.handleCreateGuestUser())
+	signIn.RegisterSessionRoutes(router, prefix)
 	router.Handle("GET "+prefix+"/api/auth/user", a.userOnly(a.handleSessionUserProfile()))
-	router.Handle("DELETE "+prefix+"/api/auth/logout", a.handleLogout())
 	// user(s)
 	router.Handle("GET "+prefix+"/api/users/{userId}", a.userOnly(a.entityUserOnly(a.handleUserProfile())))
 	router.Handle("PUT "+prefix+"/api/users/{userId}", a.userOnly(a.entityUserOnly(a.handleUserProfileUpdate())))
@@ -701,17 +664,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/demote", a.userOnly(a.adminOnly(a.handleUserDemote())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/disable", a.userOnly(a.adminOnly(a.handleUserDisable())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/enable", a.userOnly(a.adminOnly(a.handleUserEnable())))
-	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/verify", a.userOnly(a.adminOnly(a.handleAdminVerifyUser())))
-	if a.Config.PasskeyEnabled && a.WebAuthn != nil {
-		router.Handle("GET "+prefix+"/api/admin/users/{userId}/passkeys", a.userOnly(a.adminOnly(a.handleAdminPasskeyList())))
-		router.Handle("DELETE "+prefix+"/api/admin/users/{userId}/passkeys/{passkeyId}", a.userOnly(a.adminOnly(a.handleAdminPasskeyDelete())))
-	}
+	signIn.RegisterAdminRoutes(router, prefix)
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/password", a.userOnly(a.adminOnly(a.handleAdminUpdateUserPassword())))
 	router.Handle("GET "+prefix+"/api/admin/organizations", a.userOnly(a.adminOnly(a.handleGetOrganizations())))
-	// they change how an organization's members sign in, so need a signed in session, not an API key
-	router.Handle("GET "+prefix+"/api/admin/organization-sso", a.userOnly(a.signedInOnly(a.adminOnly(a.handleAdminGetOrgSSO()))))
-	router.Handle("POST "+prefix+"/api/admin/organizations/{orgId}/sso/unenforce", a.userOnly(a.signedInOnly(a.adminOnly(a.handleAdminOrgSSOUnenforce()))))
-	router.Handle("POST "+prefix+"/api/admin/organizations/{orgId}/sso/disable", a.userOnly(a.signedInOnly(a.adminOnly(a.handleAdminOrgSSODisable()))))
 	router.Handle("GET "+prefix+"/api/admin/teams", a.userOnly(a.adminOnly(a.handleGetTeams())))
 	router.Handle("GET "+prefix+"/api/admin/apikeys", a.userOnly(a.adminOnly(a.handleGetAPIKeys())))
 	router.Handle("GET "+prefix+"/api/admin/search/users/email", a.userOnly(a.adminOnly(a.handleSearchRegisteredUsersByEmail())))
@@ -1009,9 +964,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		mcpEndpoint := a.subscribedUserOnly(a.handleMCP(router))
 		handler := a.userOnly(mcpEndpoint)
 		// apps may also sign in with OAuth, for the MCP endpoint alone
-		if a.mcpOAuthEnabled() {
-			a.registerMCPOAuthRoutes(router, prefix)
-			handler = a.mcpSignIn(handler, mcpEndpoint)
+		if signIn.MCPOAuthEnabled() {
+			signIn.RegisterMCPOAuthRoutes(router, prefix)
+			handler = signIn.MCPSignIn(handler, mcpEndpoint)
 		}
 		router.Handle(prefix+"/api/mcp", handler)
 	}
@@ -1556,36 +1511,6 @@ func (s *Service) baseURL() string {
 // workItemURL is the address of a work item's page
 func (s *Service) workItemURL(projectID string, itemID string) string {
 	return fmt.Sprintf("%s/projects/%s/items/%s", s.baseURL(), projectID, itemID)
-}
-
-// registerOrgSSORoutes serves organizations' single sign-on. Its admin routes need an organization admin's signed in
-// session, as they change how the organization's members sign in.
-func (s *Service) registerOrgSSORoutes(router *http.ServeMux, prefix string) {
-	router.Handle("POST "+prefix+"/api/auth/sso/discover", s.handleOrgSSODiscover())
-	router.Handle("POST "+prefix+"/api/auth/sso/confirm", s.handleOrgSSOConfirm())
-	router.Handle("POST "+prefix+"/api/auth/sso/link-pass/mfa", s.handleOrgSSOLinkPassMFA())
-	router.Handle("POST "+prefix+"/api/auth/sso/link-pass/start", s.handleOrgSSOLinkPassStart())
-	router.Handle("GET "+prefix+"/oauth/org/{orgId}/login", s.handleOrgSSOLogin())
-	router.Handle("GET "+prefix+"/oauth/org/{orgId}/callback", s.handleOrgSSOCallback())
-
-	admin := func(h http.HandlerFunc) http.HandlerFunc {
-		return s.userOnly(s.signedInOnly(s.orgAdminOnly(s.subscribedOrgOnly(h))))
-	}
-	sso := prefix + "/api/organizations/{orgId}/sso"
-	router.Handle("GET "+sso, admin(s.handleGetOrgSSO()))
-	router.Handle("PUT "+sso, admin(s.handleSaveOrgSSO()))
-	router.Handle("DELETE "+sso, admin(s.handleDeleteOrgSSO()))
-	router.Handle("PATCH "+sso+"/status", admin(s.handleOrgSSOStatus()))
-	router.Handle("POST "+sso+"/test", admin(s.handleOrgSSOTest()))
-	router.Handle("GET "+sso+"/audit", admin(s.handleGetOrgSSOAudit()))
-	router.Handle("POST "+sso+"/domains", admin(s.handleOrgSSODomainAdd()))
-	router.Handle("POST "+sso+"/domains/{domainId}/verify", admin(s.handleOrgSSODomainVerify()))
-	router.Handle("DELETE "+sso+"/domains/{domainId}", admin(s.handleOrgSSODomainDelete()))
-
-	router.Handle("GET "+prefix+"/api/users/{userId}/sso",
-		s.userOnly(s.signedInOnly(s.entityUserOnly(s.registeredUserOnly(s.handleGetUserOrgSSO())))))
-	router.Handle("POST "+prefix+"/api/users/{userId}/sso/{orgId}/link",
-		s.userOnly(s.signedInOnly(s.registeredUserOnly(s.handleOrgSSOLinkStart()))))
 }
 
 func (s *Service) registerOauthProviderEndpoints(router *http.ServeMux, prefix string, providers []thunderdome.AuthProviderConfig) {

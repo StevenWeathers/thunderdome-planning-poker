@@ -472,3 +472,7 @@ func TestMCPOAuthRegistrationRoute(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	assert.Contains(t, rec.Body.String(), "invalid_client_metadata")
 }
+
+type mcpOAuthRedirectResponse struct {
+	RedirectURL string `json:"redirectUrl"`
+}

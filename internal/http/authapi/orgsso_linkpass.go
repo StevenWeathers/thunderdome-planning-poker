@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"crypto/rand"
@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
@@ -22,7 +23,7 @@ const (
 
 type orgSSOLinkPassMFARequestBody struct {
 	Passcode string `json:"passcode" validate:"required,max=16"`
-}
+} //	@name	http.orgSSOLinkPassMFARequestBody
 
 // offerOrgSSOLinkPass answers a password sign in that was right but refused because the organization of the
 // account's email domain requires its SSO. Instead of a session, the browser gets a short lived, single use pass
@@ -31,7 +32,7 @@ type orgSSOLinkPassMFARequestBody struct {
 func (s *Service) offerOrgSSOLinkPass(w http.ResponseWriter, r *http.Request, required *thunderdome.SSORequiredError) {
 	ctx := r.Context()
 	refuse := func() {
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
 	}
 	if !s.Config.OrgSSOEnabled || s.OrgSSODataSvc == nil {
 		refuse()
@@ -73,7 +74,7 @@ func (s *Service) offerOrgSSOLinkPass(w http.ResponseWriter, r *http.Request, re
 	if required.MFARequired {
 		code = ssoLinkMFARequired
 	}
-	s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, code))
+	web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, code))
 }
 
 // handleOrgSSOLinkPassMFA takes the two-factor passcode of the account holding a link pass
@@ -86,33 +87,33 @@ func (s *Service) offerOrgSSOLinkPass(w http.ResponseWriter, r *http.Request, re
 //	@Tags			auth
 //	@Produce		json
 //	@Param			passcode	body	orgSSOLinkPassMFARequestBody	true	"the two-factor passcode"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		401			object	standardJsonResponse{}
-//	@Failure		429			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		401			object	http.standardJsonResponse{}
+//	@Failure		429			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/auth/sso/link-pass/mfa [post]
 func (s *Service) handleOrgSSOLinkPassMFA() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		if !s.orgSSOPublicAllowed(r) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
 			return
 		}
 
 		var body orgSSOLinkPassMFARequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		token, _ := s.Cookie.GetCookie(w, r, orgSSOLinkPassCookie)
 		if token == "" {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
 			return
 		}
 		pass, err := s.OrgSSODataSvc.GetLinkPass(ctx, token)
@@ -120,7 +121,7 @@ func (s *Service) handleOrgSSOLinkPassMFA() http.HandlerFunc {
 			if err != nil && !errors.Is(err, thunderdome.ErrOrgSSOLinkPassInvalid) {
 				s.Logger.Ctx(ctx).Error("handleOrgSSOLinkPassMFA error", zap.Error(err))
 			}
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
 			return
 		}
 
@@ -135,11 +136,11 @@ func (s *Service) handleOrgSSOLinkPassMFA() http.HandlerFunc {
 						zap.String("user_id", pass.UserID))
 				}
 			}
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err != nil {
-			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, "INVALID_AUTHENTICATOR_TOKEN"))
+			web.Failure(w, http.StatusUnauthorized, web.Errorf(web.EINVALID, "INVALID_AUTHENTICATOR_TOKEN"))
 			return
 		}
 
@@ -147,11 +148,11 @@ func (s *Service) handleOrgSSOLinkPassMFA() http.HandlerFunc {
 			if !errors.Is(err, thunderdome.ErrOrgSSOLinkPassInvalid) {
 				s.Logger.Ctx(ctx).Error("handleOrgSSOLinkPassMFA error", zap.Error(err))
 			}
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -165,23 +166,23 @@ func (s *Service) handleOrgSSOLinkPassMFA() http.HandlerFunc {
 //	@Description	client address.
 //	@Tags			auth
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{data=orgSSOStartResponse}
-//	@Failure		400	object	standardJsonResponse{}
-//	@Failure		403	object	standardJsonResponse{}
-//	@Failure		429	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=orgSSOStartResponse}
+//	@Failure		400	object	http.standardJsonResponse{}
+//	@Failure		403	object	http.standardJsonResponse{}
+//	@Failure		429	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Router			/auth/sso/link-pass/start [post]
 func (s *Service) handleOrgSSOLinkPassStart() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		if !s.orgSSOPublicAllowed(r) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "RATE_LIMITED"))
 			return
 		}
 
 		token, _ := s.Cookie.GetCookie(w, r, orgSSOLinkPassCookie)
 		if token == "" {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
 			return
 		}
 		pass, err := s.OrgSSODataSvc.ConsumeLinkPass(ctx, token)
@@ -189,7 +190,7 @@ func (s *Service) handleOrgSSOLinkPassStart() http.HandlerFunc {
 			if !errors.Is(err, thunderdome.ErrOrgSSOLinkPassInvalid) {
 				s.Logger.Ctx(ctx).Error("handleOrgSSOLinkPassStart error", zap.Error(err))
 			}
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOrgSSOLinkPassInvalid.Error()))
 			return
 		}
 		s.Cookie.DeleteCookie(w, orgSSOLinkPassCookie)
@@ -205,10 +206,10 @@ func (s *Service) handleOrgSSOLinkPassStart() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Warn("handleOrgSSOLinkPassStart error", zap.Error(err),
 				zap.String("organization_id", pass.OrganizationID))
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrOrgSSOUnavailable.Error()))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrOrgSSOUnavailable.Error()))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, orgSSOStartResponse{AuthorizeURL: authorizeURL}, nil)
+		web.Success(w, http.StatusOK, orgSSOStartResponse{AuthorizeURL: authorizeURL}, nil)
 	}
 }

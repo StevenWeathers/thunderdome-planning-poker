@@ -10,6 +10,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -55,8 +56,8 @@ func (s *Service) feedbackPortalProject(w http.ResponseWriter, r *http.Request) 
 }
 
 // feedbackAllowed counts a public request against a limiter, by client address. It writes the failure response.
-func (s *Service) feedbackAllowed(w http.ResponseWriter, r *http.Request, limiter *ipLimiter) bool {
-	if limiter == nil || limiter.allow(clientAddr(r, s.Config.TrustedProxies), time.Now()) {
+func (s *Service) feedbackAllowed(w http.ResponseWriter, r *http.Request, limiter *ratelimit.Limiter) bool {
+	if limiter == nil || limiter.Allow(ratelimit.ClientAddr(r, s.Config.TrustedProxies), time.Now()) {
 		return true
 	}
 	s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, thunderdome.ErrFeedbackRateLimited.Error()))
@@ -801,7 +802,7 @@ func (s *Service) handlePublicFeedbackPostCreate() http.HandlerFunc {
 			}
 			input.Hold = true
 		}
-		if s.feedbackDuplicates.repeated(clientAddr(r, s.Config.TrustedProxies), projectID, texts, time.Now()) {
+		if s.feedbackDuplicates.repeated(ratelimit.ClientAddr(r, s.Config.TrustedProxies), projectID, texts, time.Now()) {
 			s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockDuplicate, thunderdome.ErrFeedbackDuplicate)
 			return
 		}
@@ -878,7 +879,7 @@ func (s *Service) handlePublicFeedbackVote(add bool) http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrFeedbackPostInvalid.Error()))
 			return
 		}
-		if !s.feedbackVoterLimiter.allow(voter.Key, time.Now()) {
+		if !s.feedbackVoterLimiter.Allow(voter.Key, time.Now()) {
 			s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockVoter, thunderdome.ErrFeedbackRateLimited)
 			return
 		}

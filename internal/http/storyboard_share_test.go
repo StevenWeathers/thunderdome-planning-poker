@@ -15,6 +15,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -288,7 +289,7 @@ func TestGetSharedStoryboard(t *testing.T) {
 
 	t.Run("repeated requests from an address are limited", func(t *testing.T) {
 		s := shareService(&shareStoryboardStub{}, &shareTeamStub{})
-		s.storyboardShareLimiter = newIPLimiter(2, sharedStoryboardWindow)
+		s.storyboardShareLimiter = ratelimit.New(2, sharedStoryboardWindow)
 		assert.Equal(t, http.StatusOK, get(s, shareToken).Code)
 		assert.Equal(t, http.StatusNotFound, get(s, "guess").Code)
 		assert.Equal(t, http.StatusTooManyRequests, get(s, shareToken).Code)

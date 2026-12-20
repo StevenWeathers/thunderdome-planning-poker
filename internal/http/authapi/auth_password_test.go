@@ -1,4 +1,4 @@
-package http
+package authapi
 
 import (
 	"bytes"
@@ -15,6 +15,8 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -79,7 +81,7 @@ func TestHandleUpdatePassword(t *testing.T) {
 			email := &passwordEmailStub{}
 			s := &Service{
 				Config: &Config{}, AuthDataSvc: store, Email: email, Logger: otelzap.New(zap.NewNop()),
-				passwordChangeLimiter: newIPLimiter(5, 15*time.Minute),
+				passwordChangeLimiter: ratelimit.New(5, 15*time.Minute),
 			}
 
 			code, errCode := callUpdatePassword(t, s, userID, tt.body)
@@ -101,7 +103,7 @@ func TestHandleUpdatePassword(t *testing.T) {
 		store := &passwordChangeStub{}
 		s := &Service{
 			Config: &Config{}, AuthDataSvc: store, Email: &passwordEmailStub{}, Logger: otelzap.New(zap.NewNop()),
-			passwordChangeLimiter: newIPLimiter(2, time.Minute),
+			passwordChangeLimiter: ratelimit.New(2, time.Minute),
 		}
 		wrong := map[string]string{"currentPassword": "guess", "password1": "new-password", "password2": "new-password"}
 
@@ -125,7 +127,7 @@ func callUpdatePassword(t *testing.T, s *Service, userID string, body map[string
 	raw, err := json.Marshal(body)
 	require.NoError(t, err)
 	r := httptest.NewRequest(http.MethodPatch, "/", bytes.NewReader(raw))
-	r = r.WithContext(context.WithValue(r.Context(), contextKeyUserID, userID))
+	r = r.WithContext(context.WithValue(r.Context(), web.ContextKeyUserID, userID))
 	w := httptest.NewRecorder()
 
 	s.handleUpdatePassword()(w, r)

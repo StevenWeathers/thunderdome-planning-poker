@@ -16,6 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap/zaptest/observer"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -396,7 +398,9 @@ func TestRequestBodyLimitPreservesNormalSizedJSONRequests(t *testing.T) {
 func TestRequestBodyLimitAllowsMalformedJSONResponsesToStayBadRequest(t *testing.T) {
 	validate = validator.New()
 	service := &Service{}
-	handler := service.requestBodyLimit(service.handleLogin(), "")
+	mux := http.NewServeMux()
+	(&authapi.Service{Config: &authapi.Config{}, Guard: &access.Guard{}, InviteByCode: service.inviteByCode}).RegisterAccountRoutes(mux, "")
+	handler := service.requestBodyLimit(mux, "")
 
 	req := httptest.NewRequest(http.MethodPost, "/api/auth", strings.NewReader("{"))
 	rr := httptest.NewRecorder()
