@@ -31,7 +31,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Work Items from Retrospectives and Storyboards](#work-items-from-retrospectives-and-storyboards)
 - [Retrospectives](#retrospectives)
   - [Create a Retro](#create-a-retro)
-- [Storyboards](#storyboards)
+- [Story Mapping](#story-mapping)
   - [Goals](#goals)
   - [Columns](#columns)
   - [Add Story](#add-story)
@@ -376,7 +376,7 @@ _Other integrations coming soon._
 
 This is the Thunderdome, but you are free to leave. We will erase all data about you.
 
-**This is permanent:** All Planning Poker sessions, retros, story maps, and orgs/teams directly owned by your account will also
+**This is permanent:** All Planning Poker sessions, retros, storyboards, and orgs/teams directly owned by your account will also
 be deleted.
 
 ![Delete Account](img/delete-account.png)
@@ -930,7 +930,7 @@ time. Lowering the votes per user while voting leaves the votes already cast in 
 and can remove votes. Only a facilitator can move the retro to another phase, and going back from Vote or later to
 Group or earlier asks for confirmation first, since moving on from Group to Vote clears every vote.
 
-## Storyboards
+## Story Mapping
 
 Stories are units of work that need to be sized.
 
@@ -2170,8 +2170,8 @@ group is kept in the address, as in `?settings=work-items`, so a link opens it.
 ![Settings](img/settings.png)
 
 - **Planning Poker:** the default game settings and custom estimation scales.
-- **Retro:** the default retrospective settings, retro templates and tags.
-- **Storyboard:** color legend and persona templates.
+- **Retrospectives:** the default retrospective settings, retro templates and tags.
+- **Story Mapping:** color legend and persona templates.
 - **Work items:** [types, statuses and priorities](#item-types-statuses-and-priorities) and
   [workflow rules](#workflow-rules).
 - **Health Checks:** health check templates.
@@ -2187,7 +2187,7 @@ organization is deleted from the organization's **Teams** page, or from its depa
 
 A team that only runs retros doesn't need to see Roadmaps, Services, Health Checks and the rest. Admins of an
 organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
-a checkbox each for **Planning Poker**, **Retrospectives**, **Storyboards**, **Checkins**, **Health Checks**, **Working
+a checkbox each for **Planning Poker**, **Retrospectives**, **Story Mapping**, **Checkins**, **Health Checks**, **Working
 Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki**,
 **Projects**, **Shoutouts**, **Private feedback**, **Goals**, **1:1s**, **Competencies** and **Growth**.
 
@@ -3053,7 +3053,7 @@ than 200 posts wait for approval at a time. The limits can be changed, see [Conf
 ### Turn off features a Project doesn't use
 
 Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,
-Timeline, Roadmaps, Reports, Time tracking, Planning Poker, Retrospectives, Storyboards, Wiki, Traceability, Incidents, Services,
+Timeline, Roadmaps, Reports, Time tracking, Planning Poker, Retrospectives, Story Mapping, Wiki, Traceability, Incidents, Services,
 Feedback and Dependencies. Everything is on to begin with.
 
 - A feature that is off loses its sidebar link and pages, and its fields elsewhere. For example, without Releases work

@@ -42,7 +42,7 @@ Estimate stories together, live or on your own time.
 - **Wrap up:** a game summary with CSV and markdown export, and a clone of the game for the next session
 - **Asynchronous voting** with an optional deadline, for teams who can't all be online at once
 - **Estimation scales** such as Fibonacci and T-shirt sizes, plus custom ones
-- **Bring your backlog:** import stories from other games, story maps, or Jira, GitHub, GitLab, Linear and Forgejo, and write points back to Jira or Linear
+- **Bring your backlog:** import stories from other games, storyboards, or Jira, GitHub, GitLab, Linear and Forgejo, and write points back to Jira or Linear
 
 ### 🔄 Sprint Retrospectives
 
@@ -76,7 +76,7 @@ Plan releases around the user journey instead of a flat backlog.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/storyboard_overview_20261207_dark.png">
-    <img src="ui/public/img/previews/storyboard_overview_20261207_light.png" alt="A story map with goals, columns and two releases of pointed stories" width="720"/>
+    <img src="ui/public/img/previews/storyboard_overview_20261207_light.png" alt="A storyboard with goals, columns and two releases of pointed stories" width="720"/>
   </picture>
 </p>
 
@@ -100,7 +100,7 @@ Track the work your ceremonies plan, from backlog to done.
 - **Boards and backlogs:** work items with types, statuses, priorities, points and assignees, on as many boards as your teams need
 - **Sprints, releases and a timeline:** a sprint for each team, and the dependencies between items
 - **Reports:** velocity, burndown, throughput, cycle time and timesheets
-- **Connected ceremonies:** point work items in Planning Poker and link retrospectives and story maps
+- **Connected ceremonies:** point work items in Planning Poker and link retrospectives and storyboards
 - **More than tickets:** checklists, acceptance criteria, definitions of done, prioritization scoring, requirements, tech debt and incidents with postmortems
 - **Free to start,** with imports, custom workflows, forms, webhooks and attachments on paid plans
 

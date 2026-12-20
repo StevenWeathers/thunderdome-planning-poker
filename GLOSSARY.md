@@ -9,6 +9,10 @@ storyboards, check-ins and projects.
 A live Planning Poker session in which a team estimates **Stories**.
 _Avoid_: Battle
 
+**Storyboard**:
+One board of the **Story Mapping** feature, on which a team lays out its stories.
+_Avoid_: Story map
+
 **Story**:
 A piece of work estimated in a **Planning Poker game**.
 _Avoid_: Plan

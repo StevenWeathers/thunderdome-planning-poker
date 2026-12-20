@@ -115,7 +115,7 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 	if c.config.FeatureStoryboard {
 		mcp.AddTool(server, &mcp.Tool{
 			Name: "list_storyboards",
-			Description: "List storyboards (user story maps) the person is in, or those of one team, with the IDs " +
+			Description: "List Story Mapping storyboards the person is in, or those of one team, with the IDs " +
 				"get_storyboard takes",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpTeamPageInput) (*mcp.CallToolResult, any, error) {
@@ -123,7 +123,7 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 		})
 		mcp.AddTool(server, &mcp.Tool{
 			Name:        "get_storyboard",
-			Description: "Get one storyboard (user story map) with its goals, columns and stories",
+			Description: "Get one Story Mapping storyboard with its goals, columns and stories",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpStoryboardInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet, "/storyboards/"+url.PathEscape(in.StoryboardID), nil, nil))
