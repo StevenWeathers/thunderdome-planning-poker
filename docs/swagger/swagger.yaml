@@ -46604,6 +46604,48 @@ paths:
       summary: Rotate Organization Outbound Webhook Secret
       tags:
       - organization
+  /organizations/{orgId}/people/export:
+    get:
+      description: |-
+        A zip of CSV files with the user ID, email and external ID of each person in every one: members,
+        teams (department and team memberships), reporting-lines, skills and certifications. It holds what
+        organization admins see in the app, contact details members hide included, and can't be imported.
+        The files and columns of roles and reporting lines are left out while organization structure is off,
+        and those of profiles, skills and certifications while profiles are off.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Organization People
+      tags:
+      - organization
   /organizations/{orgId}/persona-templates:
     get:
       description: get list of persona templates for an organization

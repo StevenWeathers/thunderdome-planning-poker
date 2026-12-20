@@ -553,6 +553,10 @@ const de: Translation = {
   organizationMetricsPeople: 'Personen',
   organizationMetricsPokerGames: 'Poker-Planning-Partien',
   organizationMetricsError: 'Organisationsmetriken konnten nicht geladen werden',
+  orgExportPeople: 'Personen exportieren',
+  orgExportPeopleBusy:
+    'Die Personen dieser Organisation werden bereits exportiert. Versuchen Sie es gleich noch einmal.',
+  orgExportPeopleError: 'Die Personen der Organisation konnten nicht exportiert werden',
   organizationPlaceTitle: 'Ihr Platz',
   organizationPlaceReportsTo: 'Berichtet an',
   organizationPlaceError: 'Ihr Platz in der Organisation konnte nicht geladen werden',

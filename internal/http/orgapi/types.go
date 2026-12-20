@@ -122,6 +122,7 @@ type EmailSvc interface {
 
 // DirectoryDataSvc is what these handlers need of it
 type DirectoryDataSvc interface {
+	OrganizationPeopleExport(ctx context.Context, organizationID string) (*thunderdome.OrganizationPeople, error)
 	DirectoryProfileGet(ctx context.Context, userID string) (*thunderdome.DirectoryProfile, error)
 	DirectoryProfileSave(ctx context.Context, userID string, profile *thunderdome.DirectoryProfile) error
 	DirectoryPage(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, int, error)

@@ -92,9 +92,13 @@ func (d *Service) OrganizationCredentialsExpiring(ctx context.Context, organizat
 
 // OrganizationCredentialExport gets every record an admin may see
 func (d *Service) OrganizationCredentialExport(ctx context.Context, organizationID string) ([]thunderdome.CredentialExportRow, error) {
+	return credentialExport(ctx, d.DB, organizationID)
+}
+
+func credentialExport(ctx context.Context, q querier, organizationID string) ([]thunderdome.CredentialExportRow, error) {
 	records := make([]thunderdome.CredentialExportRow, 0)
-	rows, err := d.DB.QueryContext(ctx,
-		`SELECT COALESCE(ou.external_id, ''), COALESCE(u.email, ''), u.name, c.kind, c.name, c.issuer,
+	rows, err := q.QueryContext(ctx,
+		`SELECT u.id, COALESCE(ou.external_id, ''), COALESCE(u.email, ''), u.name, c.kind, c.name, c.issuer,
 			COALESCE(to_char(c.earned_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(c.expiry_date, 'YYYY-MM-DD'), ''),
 			c.credential_number, c.url, c.verified_at IS NOT NULL,
 			COALESCE((SELECT jsonb_agg(s.name ORDER BY lower(s.name))
@@ -115,7 +119,7 @@ func (d *Service) OrganizationCredentialExport(ctx context.Context, organization
 	for rows.Next() {
 		var r thunderdome.CredentialExportRow
 		var skills []byte
-		if err := rows.Scan(&r.ExternalID, &r.Email, &r.Name, &r.Record.Kind, &r.Record.Name, &r.Record.Issuer,
+		if err := rows.Scan(&r.UserID, &r.ExternalID, &r.Email, &r.Name, &r.Record.Kind, &r.Record.Name, &r.Record.Issuer,
 			&r.Record.EarnedDate, &r.Record.ExpiryDate, &r.Record.CredentialNumber, &r.Record.URL, &r.Verified,
 			&skills); err != nil {
 			return nil, fmt.Errorf("credential export scan error: %w", err)

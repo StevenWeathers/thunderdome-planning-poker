@@ -6,6 +6,7 @@ export class OrganizationPage {
   readonly createTeamButton: Locator;
   readonly departmentNameFormField: Locator;
   readonly teamNameField: Locator;
+  readonly exportPeopleButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -19,6 +20,7 @@ export class OrganizationPage {
       'form[name="createDepartment"] [name="departmentName"]',
     );
     this.teamNameField = page.locator('form[name="createTeam"] [name="teamName"]');
+    this.exportPeopleButton = page.getByRole("button", { name: "Export people" });
   }
 
   async goto(id) {

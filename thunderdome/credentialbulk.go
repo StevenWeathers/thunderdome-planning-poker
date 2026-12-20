@@ -49,6 +49,7 @@ type ProfileImportResult struct {
 
 // CredentialExportRow is a certification record as an organization admin may export it
 type CredentialExportRow struct {
+	UserID     string
 	ExternalID string
 	Email      string
 	Name       string
