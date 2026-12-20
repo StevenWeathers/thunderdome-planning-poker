@@ -544,6 +544,8 @@ const en: BaseTranslation = {
   organizationPlaceTitle: 'Your place',
   organizationPlaceReportsTo: 'Reports to',
   organizationPlaceError: 'Failed to get your place',
+  organizationDirectionTitle: 'Direction',
+  organizationDirectionError: "Failed to get the organization's direction",
   organizationGetTeamsError: 'Error getting organization teams',
   organizationGetUsersError: 'Error getting organization users',
   organizationName: 'Organization Name',
