@@ -8,6 +8,8 @@
   import Toggle from '../forms/Toggle.svelte';
   import { AppConfig } from '../../config';
   import CheckinWorkItemPicker, { type ChosenItem } from './CheckinWorkItemPicker.svelte';
+  import CheckinBlockerFlags from './CheckinBlockerFlags.svelte';
+  import { flagBlockers } from './flagBlockers';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -59,7 +61,7 @@
   const chosenFor = (field: CheckinWorkItem['field']): ChosenItem[] =>
     named(field)
       .filter(entry => !entry.item.restricted)
-      .map(entry => ({ id: entry.item.id, itemKey: entry.item.itemKey, title: entry.item.title }));
+      .map(({ item }) => ({ id: item.id, projectId: item.projectId, itemKey: item.itemKey, title: item.title }));
   const keptFor = (field: CheckinWorkItem['field']) =>
     named(field)
       .filter(entry => entry.item.restricted)
@@ -76,6 +78,8 @@
   };
 
   let isSubmitting = $state(false);
+  // the blocker work items ticked to be flagged when the check-in is saved
+  let toFlag = $state<string[]>([]);
   let lastCheckin = $state({
     id: '',
     yesterday: '',
@@ -146,6 +150,15 @@
       const checkinSaved = await submitCheckinRequest();
       if (!checkinSaved) {
         return;
+      }
+
+      const failed = await flagBlockers(
+        xfetch,
+        chosen.blockers.filter(item => toFlag.includes(item.id)),
+        blockers,
+      );
+      for (const item of failed) {
+        notifications.warning($LL.checkinFlagError({ key: item.itemKey }));
       }
 
       toggleCheckin();
@@ -475,6 +488,7 @@
               bind:selected={chosen.blockers}
               keptKeys={kept.blockers}
             />
+            <CheckinBlockerFlags items={chosen.blockers} {xfetch} bind:ticked={toFlag} />
           </div>
         {/if}
       </div>

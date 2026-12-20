@@ -233,3 +233,104 @@ describe('the check-in form', () => {
     expect(saved(xfetch).body).not.toHaveProperty('workItems');
   });
 });
+
+describe('Checkin flagging blocker work items', () => {
+  const blockers = '<p>Waiting on the <strong>vendor</strong></p>';
+
+  function renderForm(options: { role?: string; flags?: Record<string, object>; refuse?: boolean } = {}) {
+    const flags = { ...options.flags };
+    let reads = 0;
+    const xfetch = vi.fn().mockImplementation((url: string, request?: any) => {
+      if (url === '/api/projects/p1') {
+        return json({ meta: { role: options.role ?? 'MEMBER' } });
+      }
+      const item = url.match(/\/items\/(i\d)$/)?.[1];
+      if (item) {
+        reads++;
+        return json({ flag: flags[item] ?? null });
+      }
+      if (url.endsWith('/flag') && options.refuse) {
+        return Promise.reject(['', new Response('{}', { status: 409 })]);
+      }
+
+      return url.includes('/last') ? Promise.resolve({ status: 204 } as Response) : json({});
+    });
+    const notifications = { danger: vi.fn(), success: vi.fn(), warning: vi.fn() };
+    const toggleCheckin = vi.fn();
+    render(Checkin, {
+      userId: 'user-1',
+      checkinId: 'c1',
+      blockers,
+      xfetch,
+      toggleCheckin,
+      notifications: notifications as any,
+      teamPrefix: '/api/teams/t1',
+      workItems: [linked('blockers', 'i1', 'APP-1', 'Vendor') as any],
+    });
+    const flagged = () => xfetch.mock.calls.filter(([url]) => (url as string).endsWith('/flag'));
+
+    return { flags, flagged, notifications, toggleCheckin, reads: () => reads };
+  }
+
+  const tick = () => page.getByRole('checkbox', { name: 'Flag APP-1 as blocked' });
+  const save = () => page.getByTestId('save').click();
+
+  it('is off until ticked, and says who can read the reason', async () => {
+    const { flagged, toggleCheckin } = renderForm();
+
+    await expect.element(tick()).not.toBeChecked();
+    await expect.element(page.getByTestId('checkin-flag-note')).toHaveTextContent("can't see this team's check-ins");
+    await save();
+
+    await vi.waitFor(() => expect(toggleCheckin).toHaveBeenCalled());
+    expect(flagged()).toEqual([]);
+  });
+
+  it('flags a ticked item with the blockers as plain text', async () => {
+    const { flagged } = renderForm();
+
+    await tick().click();
+    await save();
+
+    await vi.waitFor(() =>
+      expect(flagged()).toEqual([
+        ['/api/projects/p1/items/i1/flag', { method: 'PUT', body: { reason: 'Waiting on the vendor' } }],
+      ]),
+    );
+  });
+
+  it('says one is already flagged, and offers nothing', async () => {
+    renderForm({ flags: { i1: { reason: 'Theirs' } } });
+
+    await expect.element(page.getByTestId('checkin-blocker-flagged')).toHaveTextContent('APP-1 is already flagged.');
+    expect(page.getByTestId('checkin-flag-note').query()).toBeNull();
+  });
+
+  it('leaves alone one flagged after it was ticked', async () => {
+    const { flags, flagged, toggleCheckin } = renderForm();
+
+    await tick().click();
+    flags.i1 = { reason: 'Theirs' };
+    await save();
+
+    await vi.waitFor(() => expect(toggleCheckin).toHaveBeenCalled());
+    expect(flagged()).toEqual([]);
+  });
+
+  it('is not offered to a project viewer', async () => {
+    const { reads } = renderForm({ role: 'VIEWER' });
+
+    await vi.waitFor(() => expect(reads()).toBeGreaterThan(0));
+    expect(page.getByTestId('checkin-blocker-flags').query()).toBeNull();
+  });
+
+  it('says when flagging fails, with the check-in saved', async () => {
+    const { notifications, toggleCheckin } = renderForm({ refuse: true });
+
+    await tick().click();
+    await save();
+
+    await vi.waitFor(() => expect(toggleCheckin).toHaveBeenCalled());
+    expect(notifications.warning).toHaveBeenCalledWith("Saved the check-in, but couldn't flag APP-1.");
+  });
+});

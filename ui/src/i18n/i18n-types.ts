@@ -19524,6 +19524,29 @@ type RootTranslation = {
 	 */
 	parkingLotBlockedOn: RequiredParams<'key'>
 	/**
+	 * O​u​t
+	 */
+	checkinOut: string
+	/**
+	 * F​l​a​g​ ​{​k​e​y​}​ ​a​s​ ​b​l​o​c​k​e​d
+	 * @param {string} key
+	 */
+	checkinFlagItem: RequiredParams<'key'>
+	/**
+	 * {​k​e​y​}​ ​i​s​ ​a​l​r​e​a​d​y​ ​f​l​a​g​g​e​d​.
+	 * @param {string} key
+	 */
+	checkinFlagAlready: RequiredParams<'key'>
+	/**
+	 * Y​o​u​r​ ​b​l​o​c​k​e​r​s​ ​t​e​x​t​ ​b​e​c​o​m​e​s​ ​t​h​e​ ​f​l​a​g​ ​r​e​a​s​o​n​.​ ​E​v​e​r​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​s​e​e​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​r​e​a​d​ ​i​t​,​ ​i​n​c​l​u​d​i​n​g​ ​p​e​o​p​l​e​ ​w​h​o​ ​c​a​n​'​t​ ​s​e​e​ ​t​h​i​s​ ​t​e​a​m​'​s​ ​c​h​e​c​k​-​i​n​s​.
+	 */
+	checkinFlagNote: string
+	/**
+	 * S​a​v​e​d​ ​t​h​e​ ​c​h​e​c​k​-​i​n​,​ ​b​u​t​ ​c​o​u​l​d​n​'​t​ ​f​l​a​g​ ​{​k​e​y​}​.
+	 * @param {string} key
+	 */
+	checkinFlagError: RequiredParams<'key'>
+	/**
 	 * S​a​v​e​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
 	 */
 	parkingLotSaved: string
@@ -45871,6 +45894,26 @@ export type TranslationFunctions = {
 	 * Blocked on {key}
 	 */
 	parkingLotBlockedOn: (arg: { key: string }) => LocalizedString
+	/**
+	 * Out
+	 */
+	checkinOut: () => LocalizedString
+	/**
+	 * Flag {key} as blocked
+	 */
+	checkinFlagItem: (arg: { key: string }) => LocalizedString
+	/**
+	 * {key} is already flagged.
+	 */
+	checkinFlagAlready: (arg: { key: string }) => LocalizedString
+	/**
+	 * Your blockers text becomes the flag reason. Everyone who can see the project can read it, including people who can't see this team's check-ins.
+	 */
+	checkinFlagNote: () => LocalizedString
+	/**
+	 * Saved the check-in, but couldn't flag {key}.
+	 */
+	checkinFlagError: (arg: { key: string }) => LocalizedString
 	/**
 	 * Saved the parking lot topic.
 	 */
