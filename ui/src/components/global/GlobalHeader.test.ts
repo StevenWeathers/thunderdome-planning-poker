@@ -10,7 +10,7 @@ import GlobalHeader from './GlobalHeader.svelte';
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
 
-  return { ...config, AppConfig: { ...config.AppConfig, FeatureProject: true } };
+  return { ...config, AppConfig: { ...config.AppConfig, FeatureProject: true, OrganizationsEnabled: true } };
 });
 
 function setup(profile: object = {}) {
@@ -104,5 +104,25 @@ describe('GlobalHeader mobile menu', () => {
     document.body.click();
 
     await expect.element(page.getByRole('button', { name: 'Open main menu' })).toBeInTheDocument();
+  });
+});
+
+describe('GlobalHeader organizations link', () => {
+  afterEach(() => user.delete());
+
+  it('leads signed out visitors to the For Organizations page', async () => {
+    setup();
+
+    await expect
+      .element(page.getByRole('link', { name: 'For Organizations' }).first())
+      .toHaveAttribute('href', '/for-organizations');
+  });
+
+  it('is not shown to signed in users', async () => {
+    user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
+    setup();
+
+    await expect.element(page.getByTestId('nav-projects')).toBeInTheDocument();
+    expect(page.getByRole('link', { name: 'For Organizations' }).query()).toBeNull();
   });
 });

@@ -84,6 +84,7 @@ const appRoutes = {
   adminHealthCheckTemplates: `${adminPrefix}/health-check-templates`,
   adminProjects: `${adminPrefix}/projects`,
   forTeams: `${PathPrefix}/for-teams`,
+  forOrganizations: `${PathPrefix}/for-organizations`,
   subscriptionPricing: `${PathPrefix}/subscriptions/pricing`,
   subscriptionConfirmation: `${PathPrefix}/subscriptions/confirmation`,
   privacyPolicy: `${PathPrefix}/privacy-policy`,
