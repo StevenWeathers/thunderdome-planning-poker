@@ -74,6 +74,15 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, sb *check
 	router.Handle("PUT "+prefix+"/api/teams/{teamId}/parking-lot/{itemId}/status", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleParkingLotStatus(sb))))
 	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/parking-lot/{itemId}", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.Guard.TeamAdminOnly(s.handleParkingLotDelete(sb)))))
 
+	// the team's active sprints, shown on its check-in page
+	for _, teamPath := range []string{
+		"/api/teams/{teamId}",
+		"/api/organizations/{orgId}/teams/{teamId}",
+		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+	} {
+		router.Handle("GET "+prefix+teamPath+"/sprint-summary", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleSprintSummary())))
+	}
+
 	// the guided stand-up of a team, which its members step through together
 	for _, teamPath := range []string{
 		"/api/teams/{teamId}",

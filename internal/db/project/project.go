@@ -594,3 +594,9 @@ func (s *Service) deleteProjects(ctx context.Context, where string, args ...any)
 
 	return nil
 }
+
+// TeamEligible is the condition that a team attached to a project may still work in it, for queries outside this
+// package
+func TeamEligible(projectAlias string, teamAlias string) string {
+	return teamEligible(projectAlias, teamAlias)
+}

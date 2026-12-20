@@ -124147,6 +124147,67 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/sprint-summary": {
+            "get": {
+                "description": "Gets the team's active sprints in the projects the user can open, with the items that are flagged,\nblocked or haven't moved for a while. Empty where Projects are off.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Get Team Sprint Summary",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.TeamSprintSummary"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/standup": {
             "get": {
                 "description": "Gets the guided stand-up the team is stepping through, with no data when none is running",
@@ -157844,6 +157905,28 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.SprintAttentionItem": {
+            "type": "object",
+            "properties": {
+                "blocked": {
+                    "description": "Blocked says an unfinished item blocks this one, which may be one the viewer can't open",
+                    "type": "boolean"
+                },
+                "flagReason": {
+                    "type": "string"
+                },
+                "flagged": {
+                    "type": "boolean"
+                },
+                "item": {
+                    "$ref": "#/definitions/thunderdome.LinkedItem"
+                },
+                "staleDays": {
+                    "description": "StaleDays is how long it has been in progress without its status changing, zero when not long enough to tell of",
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.SprintBurndown": {
             "type": "object",
             "properties": {
@@ -159434,6 +159517,24 @@ const docTemplate = `{
                 },
                 "user_count": {
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TeamSprintSummary": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "description": "Items are the unfinished ones that need attention: blocked, then flagged, then the longest without moving",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SprintAttentionItem"
+                    }
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "sprint": {
+                    "$ref": "#/definitions/thunderdome.Sprint"
                 }
             }
         },

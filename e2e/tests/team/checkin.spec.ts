@@ -326,6 +326,32 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await follower.close();
     });
 
+    test("shows the team's active sprint", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E SPRINT TEAM");
+      const create = async (path: string, data: object) => {
+        const res = await registeredPage.page.request.post(path, { data });
+        expect(res.ok(), await res.text()).toBeTruthy();
+        return (await res.json()).data;
+      };
+      const project = await create(`/api/teams/${team.id}/projects`, {
+        name: "Check-in Sprint",
+        projectKey: "CSP",
+      });
+      const sprints = `/api/projects/${project.id}/sprints`;
+      const sprint = await create(sprints, { name: "Sprint 1", goal: "Ship the summary" });
+      await create(`${sprints}/${sprint.id}/start`, {
+        startDate: "2026-01-05",
+        endDate: "2027-01-05",
+      });
+      await teamPage.goto(team.id);
+
+      const summary = teamPage.page.getByTestId("sprint-summary");
+      await expect(summary).toContainText("Ship the summary");
+      await summary.getByTestId("sprint-summary-toggle").click();
+      await expect(summary).not.toContainText("Ship the summary");
+    });
+
     test("keeps the reminder an admin turns on", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
       const team = await registeredPage.createTeam("E2E REMINDER TEAM");

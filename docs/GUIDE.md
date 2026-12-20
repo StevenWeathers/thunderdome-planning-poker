@@ -1947,6 +1947,16 @@ discuss come first, then those who missed their goals, and everyone with nothing
 Expand a row for the whole check-in, with the same actions as its card. The [keyboard shortcuts](#keyboard-shortcuts-for-team-checkins)
 work on rows too.
 
+##### Sprint summary
+
+Where the team has an active sprint, the check-in page shows its goal, the days left and its progress, by story points
+where the sprint has them and by items otherwise. Below are the unfinished items that need attention: those blocked by
+an unfinished item, those flagged, and those in progress for 5 days or more without a status change. It shows the
+sprint as it is now, whichever day's check-ins are shown.
+
+Only sprints of projects you can open are shown: the team's own sprints, and sprints without a team in a project the
+team works in. Select **Sprint** to collapse it. It is hidden when there is no active sprint or Projects are off.
+
 ##### Guided stand-up
 
 For a team that meets live, **Start stand-up** goes through the check-ins of the day shown, one person at a time:

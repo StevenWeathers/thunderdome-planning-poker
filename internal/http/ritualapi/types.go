@@ -76,6 +76,7 @@ type TeamDataSvc interface {
 
 // WorkItemDataSvc is what team rituals need of it
 type WorkItemDataSvc interface {
+	TeamSprintSummaries(ctx context.Context, viewer thunderdome.ItemViewer, teamID string) ([]*thunderdome.TeamSprintSummary, error)
 	GetLinkedItems(ctx context.Context, viewer thunderdome.ItemViewer, itemIDs []string) (map[string]*thunderdome.LinkedItem, error)
 }
 
