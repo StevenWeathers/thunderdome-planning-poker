@@ -1,3 +1,4 @@
+import { flushSync, mount, unmount } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 import { describe, expect, it, vi } from 'vitest';
 import RichText from './RichText.svelte';
@@ -24,5 +25,15 @@ describe('RichText', () => {
 
     await import('../forms/codeHighlight');
     expect(container.querySelector('pre')?.innerHTML).toBe('MOVE A TO B');
+  });
+
+  it('can be removed before the highlighter has arrived', async () => {
+    const view = mount(RichText, { target: document.body, props: { html: '<pre data-language="go">func a()</pre>' } });
+    flushSync();
+    unmount(view);
+
+    // an error thrown once it arrives fails the run
+    await import('../forms/codeHighlight');
+    await new Promise(resolve => setTimeout(resolve));
   });
 });
