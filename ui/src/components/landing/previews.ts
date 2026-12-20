@@ -8,6 +8,12 @@ export const previewStamp = '20261205';
 // Add a name here after retaking one scene, and fold them into previewStamp the next time the whole set is taken.
 export const previewStamps: Record<string, string> = {
   mcp: '20261212',
+  org_chart: '20261220',
+  org_growth: '20261220',
+  org_overview: '20261220',
+  org_reviews: '20261220',
+  org_shoutouts: '20261220',
+  org_skills: '20261220',
   poker_async: '20261212',
   poker_create: '20261212',
   poker_game: '20261212',

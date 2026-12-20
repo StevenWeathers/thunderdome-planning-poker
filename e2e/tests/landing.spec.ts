@@ -31,3 +31,24 @@ test(
     );
   },
 );
+
+test(
+  "Organizations landing page is public and linked from the header",
+  { tag: "@landing" },
+  async ({ page }) => {
+    await page.getByRole("link", { name: "For Organizations" }).first().click();
+
+    await expect(page).toHaveURL(/\/for-organizations$/);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "The People Behind Every Team, in One Place",
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Know Who Knows What" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create Your Organization" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+  },
+);

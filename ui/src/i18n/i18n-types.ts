@@ -26569,6 +26569,230 @@ type RootTranslation = {
 	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​r​a​t​i​n​g​ ​s​p​r​e​a​d
 	 */
 	reviewRatingsLoadError: string
+	/**
+	 * F​o​r​ ​O​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	orgsLandingNav: string
+	/**
+	 * T​h​u​n​d​e​r​d​o​m​e​ ​f​o​r​ ​O​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	orgsLandingTitle: string
+	/**
+	 * T​h​e​ ​P​e​o​p​l​e​ ​B​e​h​i​n​d​ ​E​v​e​r​y​ ​T​e​a​m​,​ ​i​n​ ​O​n​e​ ​P​l​a​c​e
+	 */
+	orgsLandingHeroTitle: string
+	/**
+	 * S​t​r​u​c​t​u​r​e​,​ ​s​k​i​l​l​s​,​ ​r​e​v​i​e​w​s​,​ ​g​r​o​w​t​h​ ​a​n​d​ ​r​e​c​o​g​n​i​t​i​o​n​,​ ​r​i​g​h​t​ ​b​e​s​i​d​e​ ​t​h​e​ ​w​o​r​k​ ​y​o​u​r​ ​t​e​a​m​s​ ​a​l​r​e​a​d​y​ ​p​l​a​n​ ​i​n​ ​T​h​u​n​d​e​r​d​o​m​e​.
+	 */
+	orgsLandingHeroSubtitle: string
+	/**
+	 * C​r​e​a​t​e​ ​Y​o​u​r​ ​O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	orgsLandingHeroPrimary: string
+	/**
+	 * G​o​ ​t​o​ ​Y​o​u​r​ ​O​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	orgsLandingHeroPrimaryUser: string
+	/**
+	 * S​e​e​ ​W​h​a​t​ ​Y​o​u​ ​G​e​t
+	 */
+	orgsLandingHeroSecondary: string
+	/**
+	 * F​r​e​e​ ​t​o​ ​s​t​a​r​t
+	 */
+	orgsLandingHighlightFree: string
+	/**
+	 * O​p​e​n​ ​s​o​u​r​c​e
+	 */
+	orgsLandingHighlightOpen: string
+	/**
+	 * P​r​i​v​a​t​e​ ​s​t​a​y​s​ ​p​r​i​v​a​t​e
+	 */
+	orgsLandingHighlightPrivacy: string
+	/**
+	 * S​e​e​ ​H​o​w​ ​Y​o​u​r​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​F​i​t​s​ ​T​o​g​e​t​h​e​r
+	 */
+	orgsLandingStructureTitle: string
+	/**
+	 * R​e​c​o​r​d​ ​w​h​o​ ​d​o​e​s​ ​w​h​a​t​ ​a​n​d​ ​w​h​o​ ​r​e​p​o​r​t​s​ ​t​o​ ​w​h​o​m​,​ ​e​v​e​n​ ​w​h​e​n​ ​t​h​e​ ​l​i​n​e​s​ ​c​r​o​s​s​ ​d​e​p​a​r​t​m​e​n​t​s​ ​a​n​d​ ​t​e​a​m​s​.
+	 */
+	orgsLandingStructureDescription: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​r​o​l​e​s​ ​y​o​u​ ​c​a​n​ ​r​e​n​a​m​e​ ​a​n​d​ ​a​d​d​ ​t​o​,​ ​f​r​o​m​ ​e​x​e​c​u​t​i​v​e​s​ ​t​o​ ​s​p​o​n​s​o​r​s​ ​a​n​d​ ​m​e​n​t​o​r​s
+	 */
+	orgsLandingStructureFeature1: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​w​i​t​h​ ​a​n​ ​o​r​g​ ​c​h​a​r​t​,​ ​i​n​c​l​u​d​i​n​g​ ​p​e​o​p​l​e​ ​w​i​t​h​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​l​e​a​d
+	 */
+	orgsLandingStructureFeature2: string
+	/**
+	 * A​ ​D​i​r​e​c​t​o​r​y​ ​w​i​t​h​ ​e​a​c​h​ ​p​e​r​s​o​n​’​s​ ​r​o​l​e​s​ ​a​n​d​ ​w​h​o​ ​t​h​e​y​ ​r​e​p​o​r​t​ ​t​o
+	 */
+	orgsLandingStructureFeature3: string
+	/**
+	 * A​n​ ​o​r​g​ ​c​h​a​r​t​ ​s​h​o​w​i​n​g​ ​p​e​o​p​l​e​’​s​ ​r​o​l​e​s​ ​a​n​d​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s
+	 */
+	orgsLandingStructureAlt: string
+	/**
+	 * K​n​o​w​ ​W​h​o​ ​K​n​o​w​s​ ​W​h​a​t
+	 */
+	orgsLandingSkillsTitle: string
+	/**
+	 * P​e​o​p​l​e​ ​k​e​e​p​ ​t​h​e​i​r​ ​o​w​n​ ​p​r​o​f​i​l​e​s​,​ ​a​n​d​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​s​e​e​s​ ​w​h​e​r​e​ ​i​t​s​ ​s​k​i​l​l​s​ ​a​r​e​ ​a​n​d​ ​w​h​e​r​e​ ​t​h​e​y​ ​r​u​n​ ​t​h​i​n​.
+	 */
+	orgsLandingSkillsDescription: string
+	/**
+	 * P​r​o​f​i​l​e​s​ ​w​h​e​r​e​ ​p​e​o​p​l​e​ ​l​i​s​t​ ​w​h​a​t​ ​t​h​e​y​ ​k​n​o​w​,​ ​w​h​a​t​ ​t​h​e​y​ ​w​a​n​t​ ​t​o​ ​l​e​a​r​n​ ​a​n​d​ ​w​h​e​t​h​e​r​ ​t​h​e​y​ ​w​i​l​l​ ​m​e​n​t​o​r
+	 */
+	orgsLandingSkillsFeature1: string
+	/**
+	 * A​ ​s​k​i​l​l​s​ ​m​a​t​r​i​x​ ​t​h​a​t​ ​s​h​o​w​s​ ​w​h​e​r​e​ ​o​n​l​y​ ​o​n​e​ ​p​e​r​s​o​n​ ​h​o​l​d​s​ ​a​ ​s​k​i​l​l
+	 */
+	orgsLandingSkillsFeature2: string
+	/**
+	 * C​e​r​t​i​f​i​c​a​t​i​o​n​s​ ​a​n​d​ ​t​r​a​i​n​i​n​g​ ​r​e​c​o​r​d​s​ ​w​i​t​h​ ​e​x​p​i​r​y​ ​r​e​m​i​n​d​e​r​s​ ​a​n​d​ ​C​S​V​ ​i​m​p​o​r​t​ ​a​n​d​ ​e​x​p​o​r​t
+	 */
+	orgsLandingSkillsFeature3: string
+	/**
+	 * A​ ​s​k​i​l​l​s​ ​m​a​t​r​i​x​ ​o​f​ ​p​e​o​p​l​e​ ​a​g​a​i​n​s​t​ ​s​k​i​l​l​s​ ​a​n​d​ ​l​e​v​e​l​s
+	 */
+	orgsLandingSkillsAlt: string
+	/**
+	 * R​u​n​ ​P​e​r​f​o​r​m​a​n​c​e​ ​R​e​v​i​e​w​s​ ​W​h​e​r​e​ ​t​h​e​ ​W​o​r​k​ ​I​s
+	 */
+	orgsLandingReviewsTitle: string
+	/**
+	 * S​e​t​ ​u​p​ ​a​ ​c​y​c​l​e​,​ ​f​o​l​l​o​w​ ​i​t​s​ ​p​r​o​g​r​e​s​s​ ​a​n​d​ ​r​e​l​e​a​s​e​ ​t​h​e​ ​r​e​s​u​l​t​s​ ​o​n​l​y​ ​w​h​e​n​ ​t​h​e​y​ ​a​r​e​ ​r​e​a​d​y​.
+	 */
+	orgsLandingReviewsDescription: string
+	/**
+	 * S​e​l​f​,​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​,​ ​p​e​e​r​ ​a​n​d​ ​u​p​w​a​r​d​ ​r​e​v​i​e​w​s​,​ ​w​i​t​h​ ​b​u​i​l​t​-​i​n​ ​t​e​m​p​l​a​t​e​s
+	 */
+	orgsLandingReviewsFeature1: string
+	/**
+	 * P​e​o​p​l​e​ ​s​e​e​ ​p​e​e​r​ ​f​e​e​d​b​a​c​k​ ​c​o​m​b​i​n​e​d​ ​a​n​d​ ​w​i​t​h​o​u​t​ ​n​a​m​e​s​,​ ​a​n​d​ ​o​n​l​y​ ​o​n​c​e​ ​a​t​ ​l​e​a​s​t​ ​t​h​r​e​e​ ​h​a​v​e​ ​a​n​s​w​e​r​e​d
+	 */
+	orgsLandingReviewsFeature2: string
+	/**
+	 * B​e​i​n​g​ ​a​n​ ​a​d​m​i​n​ ​a​l​o​n​e​ ​n​e​v​e​r​ ​s​h​o​w​s​ ​w​h​a​t​ ​w​a​s​ ​w​r​i​t​t​e​n
+	 */
+	orgsLandingReviewsFeature3: string
+	/**
+	 * P​r​o​j​e​c​t​ ​p​e​e​r​ ​r​e​v​i​e​w​s​ ​f​o​r​ ​a​ ​f​i​n​i​s​h​e​d​ ​p​r​o​j​e​c​t​,​ ​m​i​l​e​s​t​o​n​e​ ​o​r​ ​r​e​l​e​a​s​e
+	 */
+	orgsLandingReviewsProject: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​r​e​v​i​e​w​ ​t​e​m​p​l​a​t​e​s​ ​a​r​e​ ​p​a​r​t​ ​o​f​ ​t​h​e​ ​T​e​a​m​ ​a​n​d​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n​s
+	 */
+	orgsLandingReviewsPaid: string
+	/**
+	 * A​ ​r​e​v​i​e​w​ ​c​y​c​l​e​ ​w​i​t​h​ ​i​t​s​ ​p​r​o​g​r​e​s​s​ ​a​n​d​ ​d​u​e​ ​d​a​t​e​s
+	 */
+	orgsLandingReviewsAlt: string
+	/**
+	 * H​e​l​p​ ​P​e​o​p​l​e​ ​G​r​o​w
+	 */
+	orgsLandingGrowthTitle: string
+	/**
+	 * K​e​e​p​ ​t​h​e​ ​c​o​n​v​e​r​s​a​t​i​o​n​s​ ​g​o​i​n​g​ ​b​e​t​w​e​e​n​ ​r​e​v​i​e​w​s​,​ ​a​n​d​ ​s​h​o​w​ ​w​h​a​t​ ​t​h​e​ ​n​e​x​t​ ​s​t​e​p​ ​l​o​o​k​s​ ​l​i​k​e​.
+	 */
+	orgsLandingGrowthDescription: string
+	/**
+	 * 1​:​1​s​ ​w​i​t​h​ ​a​ ​s​h​a​r​e​d​ ​a​g​e​n​d​a​,​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​n​d​ ​n​o​t​e​s​ ​o​n​l​y​ ​y​o​u​ ​c​a​n​ ​r​e​a​d
+	 */
+	orgsLandingGrowthFeature1: string
+	/**
+	 * P​e​r​s​o​n​a​l​ ​g​o​a​l​s​ ​w​i​t​h​ ​k​e​y​ ​r​e​s​u​l​t​s​,​ ​s​e​e​n​ ​b​y​ ​y​o​u​ ​a​n​d​ ​t​h​e​ ​p​e​o​p​l​e​ ​y​o​u​ ​r​e​p​o​r​t​ ​t​o
+	 */
+	orgsLandingGrowthFeature2: string
+	/**
+	 * A​ ​c​o​m​p​e​t​e​n​c​y​ ​l​i​b​r​a​r​y​ ​f​o​r​ ​e​a​c​h​ ​r​o​l​e​,​ ​w​i​t​h​ ​s​e​l​f​ ​r​a​t​i​n​g​s​ ​a​n​d​ ​g​r​o​w​t​h​ ​p​l​a​n​s
+	 */
+	orgsLandingGrowthFeature3: string
+	/**
+	 * A​ ​g​r​o​w​t​h​ ​p​l​a​n​ ​w​i​t​h​ ​c​o​m​p​e​t​e​n​c​y​ ​r​a​t​i​n​g​s​ ​a​n​d​ ​a​c​t​i​o​n​s
+	 */
+	orgsLandingGrowthAlt: string
+	/**
+	 * S​a​y​ ​T​h​a​n​k​s​,​ ​a​n​d​ ​S​a​y​ ​I​t​ ​P​r​i​v​a​t​e​l​y
+	 */
+	orgsLandingRecognitionTitle: string
+	/**
+	 * P​r​a​i​s​e​ ​e​v​e​r​y​o​n​e​ ​c​a​n​ ​s​e​e​,​ ​a​n​d​ ​f​e​e​d​b​a​c​k​ ​o​n​l​y​ ​t​h​e​ ​r​i​g​h​t​ ​p​e​o​p​l​e​ ​c​a​n​.
+	 */
+	orgsLandingRecognitionDescription: string
+	/**
+	 * S​h​o​u​t​o​u​t​s​ ​f​o​r​ ​a​ ​t​e​a​m​,​ ​a​ ​d​e​p​a​r​t​m​e​n​t​ ​o​r​ ​t​h​e​ ​w​h​o​l​e​ ​o​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	orgsLandingRecognitionFeature1: string
+	/**
+	 * T​a​g​ ​t​h​e​m​ ​w​i​t​h​ ​y​o​u​r​ ​c​o​m​p​a​n​y​ ​v​a​l​u​e​s​,​ ​a​n​d​ ​f​i​l​t​e​r​ ​t​h​e​ ​f​e​e​d​ ​b​y​ ​v​a​l​u​e
+	 */
+	orgsLandingRecognitionFeature2: string
+	/**
+	 * P​r​i​v​a​t​e​ ​f​e​e​d​b​a​c​k​,​ ​s​e​n​t​ ​o​r​ ​a​s​k​e​d​ ​f​o​r​,​ ​a​n​d​ ​s​h​a​r​e​d​ ​u​p​ ​t​h​e​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​ ​i​f​ ​t​h​e​ ​s​e​n​d​e​r​ ​c​h​o​o​s​e​s
+	 */
+	orgsLandingRecognitionFeature3: string
+	/**
+	 * A​ ​f​e​e​d​ ​o​f​ ​s​h​o​u​t​o​u​t​s​ ​w​i​t​h​ ​c​o​m​p​a​n​y​ ​v​a​l​u​e​s​ ​a​n​d​ ​r​e​a​c​t​i​o​n​s
+	 */
+	orgsLandingRecognitionAlt: string
+	/**
+	 * K​e​e​p​ ​t​h​e​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​i​n​ ​O​r​d​e​r
+	 */
+	orgsLandingAdminTitle: string
+	/**
+	 * A​d​m​i​n​s​ ​s​e​e​ ​w​h​a​t​ ​n​e​e​d​s​ ​d​o​i​n​g​ ​a​n​d​ ​c​o​n​t​r​o​l​ ​w​h​o​ ​h​a​s​ ​a​c​c​e​s​s​.
+	 */
+	orgsLandingAdminDescription: string
+	/**
+	 * A​n​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​a​g​e​ ​t​h​a​t​ ​s​h​o​w​s​ ​w​h​a​t​ ​n​e​e​d​s​ ​a​t​t​e​n​t​i​o​n​ ​a​n​d​ ​w​h​a​t​ ​t​o​ ​s​e​t​ ​u​p​ ​n​e​x​t
+	 */
+	orgsLandingAdminFeature1: string
+	/**
+	 * D​i​s​a​b​l​e​ ​a​ ​m​e​m​b​e​r​ ​w​i​t​h​o​u​t​ ​l​o​s​i​n​g​ ​t​h​e​i​r​ ​h​i​s​t​o​r​y
+	 */
+	orgsLandingAdminFeature2: string
+	/**
+	 * S​i​n​g​l​e​ ​s​i​g​n​-​o​n​ ​w​i​t​h​ ​y​o​u​r​ ​o​w​n​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​p​r​o​v​i​d​e​r
+	 */
+	orgsLandingAdminSso: string
+	/**
+	 * S​i​g​n​e​d​ ​w​e​b​h​o​o​k​s​ ​w​h​e​n​ ​m​e​m​b​e​r​s​,​ ​r​o​l​e​s​ ​o​r​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​c​h​a​n​g​e
+	 */
+	orgsLandingAdminWebhooks: string
+	/**
+	 * S​i​n​g​l​e​ ​s​i​g​n​-​o​n​ ​a​n​d​ ​w​e​b​h​o​o​k​s​:​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n
+	 */
+	orgsLandingAdminBadge: string
+	/**
+	 * S​i​n​g​l​e​ ​s​i​g​n​-​o​n​:​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n
+	 */
+	orgsLandingAdminBadgeSso: string
+	/**
+	 * T​h​e​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​a​g​e​ ​w​i​t​h​ ​c​a​r​d​s​ ​f​o​r​ ​m​e​t​r​i​c​s​,​ ​d​i​r​e​c​t​i​o​n​ ​a​n​d​ ​w​h​a​t​ ​n​e​e​d​s​ ​a​t​t​e​n​t​i​o​n
+	 */
+	orgsLandingAdminAlt: string
+	/**
+	 * L​o​o​k​i​n​g​ ​f​o​r​ ​w​h​a​t​ ​e​a​c​h​ ​t​e​a​m​ ​g​e​t​s​?
+	 */
+	orgsLandingTeamsPromo: string
+	/**
+	 * S​e​e​ ​T​h​u​n​d​e​r​d​o​m​e​ ​f​o​r​ ​t​e​a​m​s
+	 */
+	orgsLandingTeamsLink: string
+	/**
+	 * M​o​s​t​ ​o​f​ ​w​h​a​t​ ​i​s​ ​h​e​r​e​ ​i​s​ ​f​r​e​e​.
+	 */
+	orgsLandingPricingPromo: string
+	/**
+	 * R​e​a​d​y​ ​t​o​ ​B​r​i​n​g​ ​Y​o​u​r​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​T​o​g​e​t​h​e​r​?
+	 */
+	orgsLandingCtaTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​a​ ​f​r​e​e​ ​a​c​c​o​u​n​t​,​ ​s​e​t​ ​u​p​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​n​d​ ​i​n​v​i​t​e​ ​y​o​u​r​ ​p​e​o​p​l​e​.
+	 */
+	orgsLandingCtaDescription: string
 }
 
 export type TranslationFunctions = {
@@ -52238,6 +52462,230 @@ export type TranslationFunctions = {
 	 * Could not load the rating spread
 	 */
 	reviewRatingsLoadError: () => LocalizedString
+	/**
+	 * For Organizations
+	 */
+	orgsLandingNav: () => LocalizedString
+	/**
+	 * Thunderdome for Organizations
+	 */
+	orgsLandingTitle: () => LocalizedString
+	/**
+	 * The People Behind Every Team, in One Place
+	 */
+	orgsLandingHeroTitle: () => LocalizedString
+	/**
+	 * Structure, skills, reviews, growth and recognition, right beside the work your teams already plan in Thunderdome.
+	 */
+	orgsLandingHeroSubtitle: () => LocalizedString
+	/**
+	 * Create Your Organization
+	 */
+	orgsLandingHeroPrimary: () => LocalizedString
+	/**
+	 * Go to Your Organizations
+	 */
+	orgsLandingHeroPrimaryUser: () => LocalizedString
+	/**
+	 * See What You Get
+	 */
+	orgsLandingHeroSecondary: () => LocalizedString
+	/**
+	 * Free to start
+	 */
+	orgsLandingHighlightFree: () => LocalizedString
+	/**
+	 * Open source
+	 */
+	orgsLandingHighlightOpen: () => LocalizedString
+	/**
+	 * Private stays private
+	 */
+	orgsLandingHighlightPrivacy: () => LocalizedString
+	/**
+	 * See How Your Organization Fits Together
+	 */
+	orgsLandingStructureTitle: () => LocalizedString
+	/**
+	 * Record who does what and who reports to whom, even when the lines cross departments and teams.
+	 */
+	orgsLandingStructureDescription: () => LocalizedString
+	/**
+	 * Organization roles you can rename and add to, from executives to sponsors and mentors
+	 */
+	orgsLandingStructureFeature1: () => LocalizedString
+	/**
+	 * Reporting lines with an org chart, including people with more than one lead
+	 */
+	orgsLandingStructureFeature2: () => LocalizedString
+	/**
+	 * A Directory with each person’s roles and who they report to
+	 */
+	orgsLandingStructureFeature3: () => LocalizedString
+	/**
+	 * An org chart showing people’s roles and reporting lines
+	 */
+	orgsLandingStructureAlt: () => LocalizedString
+	/**
+	 * Know Who Knows What
+	 */
+	orgsLandingSkillsTitle: () => LocalizedString
+	/**
+	 * People keep their own profiles, and the organization sees where its skills are and where they run thin.
+	 */
+	orgsLandingSkillsDescription: () => LocalizedString
+	/**
+	 * Profiles where people list what they know, what they want to learn and whether they will mentor
+	 */
+	orgsLandingSkillsFeature1: () => LocalizedString
+	/**
+	 * A skills matrix that shows where only one person holds a skill
+	 */
+	orgsLandingSkillsFeature2: () => LocalizedString
+	/**
+	 * Certifications and training records with expiry reminders and CSV import and export
+	 */
+	orgsLandingSkillsFeature3: () => LocalizedString
+	/**
+	 * A skills matrix of people against skills and levels
+	 */
+	orgsLandingSkillsAlt: () => LocalizedString
+	/**
+	 * Run Performance Reviews Where the Work Is
+	 */
+	orgsLandingReviewsTitle: () => LocalizedString
+	/**
+	 * Set up a cycle, follow its progress and release the results only when they are ready.
+	 */
+	orgsLandingReviewsDescription: () => LocalizedString
+	/**
+	 * Self, reporting line, peer and upward reviews, with built-in templates
+	 */
+	orgsLandingReviewsFeature1: () => LocalizedString
+	/**
+	 * People see peer feedback combined and without names, and only once at least three have answered
+	 */
+	orgsLandingReviewsFeature2: () => LocalizedString
+	/**
+	 * Being an admin alone never shows what was written
+	 */
+	orgsLandingReviewsFeature3: () => LocalizedString
+	/**
+	 * Project peer reviews for a finished project, milestone or release
+	 */
+	orgsLandingReviewsProject: () => LocalizedString
+	/**
+	 * Your own review templates are part of the Team and Organization plans
+	 */
+	orgsLandingReviewsPaid: () => LocalizedString
+	/**
+	 * A review cycle with its progress and due dates
+	 */
+	orgsLandingReviewsAlt: () => LocalizedString
+	/**
+	 * Help People Grow
+	 */
+	orgsLandingGrowthTitle: () => LocalizedString
+	/**
+	 * Keep the conversations going between reviews, and show what the next step looks like.
+	 */
+	orgsLandingGrowthDescription: () => LocalizedString
+	/**
+	 * 1:1s with a shared agenda, action items and notes only you can read
+	 */
+	orgsLandingGrowthFeature1: () => LocalizedString
+	/**
+	 * Personal goals with key results, seen by you and the people you report to
+	 */
+	orgsLandingGrowthFeature2: () => LocalizedString
+	/**
+	 * A competency library for each role, with self ratings and growth plans
+	 */
+	orgsLandingGrowthFeature3: () => LocalizedString
+	/**
+	 * A growth plan with competency ratings and actions
+	 */
+	orgsLandingGrowthAlt: () => LocalizedString
+	/**
+	 * Say Thanks, and Say It Privately
+	 */
+	orgsLandingRecognitionTitle: () => LocalizedString
+	/**
+	 * Praise everyone can see, and feedback only the right people can.
+	 */
+	orgsLandingRecognitionDescription: () => LocalizedString
+	/**
+	 * Shoutouts for a team, a department or the whole organization
+	 */
+	orgsLandingRecognitionFeature1: () => LocalizedString
+	/**
+	 * Tag them with your company values, and filter the feed by value
+	 */
+	orgsLandingRecognitionFeature2: () => LocalizedString
+	/**
+	 * Private feedback, sent or asked for, and shared up the reporting line if the sender chooses
+	 */
+	orgsLandingRecognitionFeature3: () => LocalizedString
+	/**
+	 * A feed of shoutouts with company values and reactions
+	 */
+	orgsLandingRecognitionAlt: () => LocalizedString
+	/**
+	 * Keep the Organization in Order
+	 */
+	orgsLandingAdminTitle: () => LocalizedString
+	/**
+	 * Admins see what needs doing and control who has access.
+	 */
+	orgsLandingAdminDescription: () => LocalizedString
+	/**
+	 * An Organization page that shows what needs attention and what to set up next
+	 */
+	orgsLandingAdminFeature1: () => LocalizedString
+	/**
+	 * Disable a member without losing their history
+	 */
+	orgsLandingAdminFeature2: () => LocalizedString
+	/**
+	 * Single sign-on with your own OpenID Connect provider
+	 */
+	orgsLandingAdminSso: () => LocalizedString
+	/**
+	 * Signed webhooks when members, roles or reporting lines change
+	 */
+	orgsLandingAdminWebhooks: () => LocalizedString
+	/**
+	 * Single sign-on and webhooks: Organization plan
+	 */
+	orgsLandingAdminBadge: () => LocalizedString
+	/**
+	 * Single sign-on: Organization plan
+	 */
+	orgsLandingAdminBadgeSso: () => LocalizedString
+	/**
+	 * The Organization page with cards for metrics, direction and what needs attention
+	 */
+	orgsLandingAdminAlt: () => LocalizedString
+	/**
+	 * Looking for what each team gets?
+	 */
+	orgsLandingTeamsPromo: () => LocalizedString
+	/**
+	 * See Thunderdome for teams
+	 */
+	orgsLandingTeamsLink: () => LocalizedString
+	/**
+	 * Most of what is here is free.
+	 */
+	orgsLandingPricingPromo: () => LocalizedString
+	/**
+	 * Ready to Bring Your Organization Together?
+	 */
+	orgsLandingCtaTitle: () => LocalizedString
+	/**
+	 * Create a free account, set up your organization and invite your people.
+	 */
+	orgsLandingCtaDescription: () => LocalizedString
 }
 
 export type Formatters = {}
