@@ -1,18 +1,20 @@
-package http
+package ritualapi
 
 import (
 	"net/http"
 	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 )
 
 type companyValueRequestBody struct {
 	Name string `json:"name" validate:"required,max=64"`
-}
+} //	@name	http.companyValueRequestBody
 
 func (s *Service) registerCompanyValueRoutes(router *http.ServeMux, prefix string) {
 	handle := func(method string, path string, h http.HandlerFunc) {
 		router.Handle(method+" "+prefix+"/api/organizations/{orgId}/company-values"+path,
-			s.userOnly(s.registeredUserOnly(s.orgAdminOnly(h))))
+			s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.Guard.OrgAdminOnly(h))))
 	}
 	handle("GET", "", s.handleGetCompanyValues())
 	handle("POST", "", s.handleCreateCompanyValue())
@@ -23,12 +25,12 @@ func (s *Service) registerCompanyValueRoutes(router *http.ServeMux, prefix strin
 // companyValueBody reads, trims and checks a value
 func (s *Service) companyValueBody(w http.ResponseWriter, r *http.Request) (string, bool) {
 	body := companyValueRequestBody{}
-	if !s.decodeBody(w, r, &body) {
+	if !web.DecodeBody(w, r, &body) {
 		return "", false
 	}
 	body.Name = strings.TrimSpace(body.Name)
 	if err := validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return "", false
 	}
 
@@ -42,14 +44,14 @@ func (s *Service) companyValueBody(w http.ResponseWriter, r *http.Request) (stri
 //	@Tags			shoutout
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.CompanyValue}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.CompanyValue}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/company-values [get]
 func (s *Service) handleGetCompanyValues() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId")
+		ids, ok := web.PathIDs(w, r, "orgId")
 		if !ok {
 			return
 		}
@@ -60,7 +62,7 @@ func (s *Service) handleGetCompanyValues() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, values, nil)
+		web.Success(w, http.StatusOK, values, nil)
 	}
 }
 
@@ -73,15 +75,15 @@ func (s *Service) handleGetCompanyValues() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string					true	"the organization ID"
 //	@Param			value	body		companyValueRequestBody	true	"the value"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.CompanyValue}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.CompanyValue}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/company-values [post]
 func (s *Service) handleCreateCompanyValue() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId")
+		ids, ok := web.PathIDs(w, r, "orgId")
 		if !ok {
 			return
 		}
@@ -96,7 +98,7 @@ func (s *Service) handleCreateCompanyValue() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, value, nil)
+		web.Success(w, http.StatusOK, value, nil)
 	}
 }
 
@@ -110,16 +112,16 @@ func (s *Service) handleCreateCompanyValue() http.HandlerFunc {
 //	@Param			orgId	path		string					true	"the organization ID"
 //	@Param			valueId	path		string					true	"the value ID"
 //	@Param			value	body		companyValueRequestBody	true	"the value"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/company-values/{valueId} [put]
 func (s *Service) handleUpdateCompanyValue() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "valueId")
+		ids, ok := web.PathIDs(w, r, "orgId", "valueId")
 		if !ok {
 			return
 		}
@@ -133,7 +135,7 @@ func (s *Service) handleUpdateCompanyValue() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -145,15 +147,15 @@ func (s *Service) handleUpdateCompanyValue() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			valueId	path		string	true	"the value ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/company-values/{valueId} [delete]
 func (s *Service) handleDeleteCompanyValue() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "valueId")
+		ids, ok := web.PathIDs(w, r, "orgId", "valueId")
 		if !ok {
 			return
 		}
@@ -163,6 +165,6 @@ func (s *Service) handleDeleteCompanyValue() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

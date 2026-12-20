@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"context"
@@ -14,6 +14,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -51,8 +52,8 @@ func parkingLotService(stub *parkingLotStub, linked *linkedItemsStub, projects b
 func parkingLotRequest(method string, target string, body string) *http.Request {
 	r := httptest.NewRequest(method, target, strings.NewReader(body))
 	r.SetPathValue("teamId", parkingLotTeamID)
-	ctx := context.WithValue(r.Context(), contextKeyUserID, "viewer")
-	ctx = context.WithValue(ctx, contextKeyUserType, "")
+	ctx := context.WithValue(r.Context(), web.ContextKeyUserID, "viewer")
+	ctx = context.WithValue(ctx, web.ContextKeyUserType, "")
 
 	return r.WithContext(ctx)
 }

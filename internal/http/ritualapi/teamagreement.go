@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"encoding/json"
@@ -9,6 +9,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -19,7 +20,7 @@ type teamAgreementItemRequest struct {
 	Title    string `json:"title" validate:"required,max=200"`
 	Text     string `json:"text" validate:"max=2000"`
 	Category string `json:"category" validate:"omitempty,oneof=meetings communication work quality decisions other"`
-}
+} //	@name	http.teamAgreementItemRequest
 
 type teamAgreementRequestBody struct {
 	// Version is the one that was changed, 0 for a team's first
@@ -28,36 +29,36 @@ type teamAgreementRequestBody struct {
 	Items []teamAgreementItemRequest `json:"items" validate:"max=50,dive"`
 	// Note says why it was changed
 	Note string `json:"note" validate:"max=500"`
-}
+} //	@name	http.teamAgreementRequestBody
 
 type teamAgreementAcknowledgeRequestBody struct {
 	// Version is the one that was read
 	Version int `json:"version" validate:"required,min=1"`
-}
+} //	@name	http.teamAgreementAcknowledgeRequestBody
 
 type teamAgreementSettingsRequestBody struct {
 	// ReviewMonths is how many months there are between reviews, 0 for none
 	ReviewMonths int `json:"reviewMonths" validate:"oneof=0 1 3 6 12"`
 	// RetroPrompt is whether the team's retros open with a prompt to review the agreement
 	RetroPrompt bool `json:"retroPrompt"`
-}
+} //	@name	http.teamAgreementSettingsRequestBody
 
 // teamAgreementFailure writes the response to what went wrong with a team's agreement
 func (s *Service) teamAgreementFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrAgreementInvalid):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrAgreementConflict):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 	case errors.Is(err, thunderdome.ErrAgreementNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	case errors.Is(err, thunderdome.ErrAgreementNotMember):
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
 			zap.String("team_id", r.PathValue("teamId")),
-			zap.Any("session_user_id", r.Context().Value(contextKeyUserID)))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+			zap.Any("session_user_id", r.Context().Value(web.ContextKeyUserID)))
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
 }
 
@@ -65,7 +66,7 @@ func (s *Service) teamAgreementFailure(w http.ResponseWriter, r *http.Request, a
 func (s *Service) teamAgreementTeam(w http.ResponseWriter, r *http.Request) (string, bool) {
 	teamID := r.PathValue("teamId")
 	if err := validate.Var(teamID, "required,uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return "", false
 	}
 
@@ -79,7 +80,7 @@ func (s *Service) readTeamAgreementBody(w http.ResponseWriter, r *http.Request, 
 		err = json.Unmarshal(raw, v)
 	}
 	if err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return false
 	}
 	if body, ok := v.(*teamAgreementRequestBody); ok {
@@ -90,7 +91,7 @@ func (s *Service) readTeamAgreementBody(w http.ResponseWriter, r *http.Request, 
 		}
 	}
 	if err := validate.Struct(v); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return false
 	}
 
@@ -105,7 +106,7 @@ func (s *Service) respondTeamAgreement(w http.ResponseWriter, r *http.Request, a
 		return
 	}
 
-	s.Success(w, r, http.StatusOK, agreement, nil)
+	web.Success(w, http.StatusOK, agreement, nil)
 }
 
 // handleGetTeamAgreement handles getting the working agreement of a team
@@ -115,9 +116,9 @@ func (s *Service) respondTeamAgreement(w http.ResponseWriter, r *http.Request, a
 //	@Tags			team
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.TeamAgreement}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.TeamAgreement}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/agreement [get]
 func (s *Service) handleGetTeamAgreement() http.HandlerFunc {
@@ -137,9 +138,9 @@ func (s *Service) handleGetTeamAgreement() http.HandlerFunc {
 //	@Param			teamId	path	string	true	"the team ID"
 //	@Param			limit	query	int		false	"Max number of results to return, up to 50"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.AgreementVersion}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.AgreementVersion}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/agreement/versions [get]
 func (s *Service) handleGetTeamAgreementVersions() http.HandlerFunc {
@@ -148,7 +149,7 @@ func (s *Service) handleGetTeamAgreementVersions() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 		limit = min(limit, thunderdome.AgreementMaxVersionsPage)
 
 		versions, count, err := s.AgreementDataSvc.AgreementVersions(r.Context(), teamID, limit, offset)
@@ -157,7 +158,7 @@ func (s *Service) handleGetTeamAgreementVersions() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, versions, &pagination{Count: count, Offset: offset, Limit: limit})
+		web.Success(w, http.StatusOK, versions, &web.Pagination{Count: count, Offset: offset, Limit: limit})
 	}
 }
 
@@ -170,11 +171,11 @@ func (s *Service) handleGetTeamAgreementVersions() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId		path	string						true	"the team ID"
 //	@Param			agreement	body	teamAgreementRequestBody	true	"all of the agreements, and the version they were changed from"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.TeamAgreement}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		409			object	standardJsonResponse{}	"someone else changed it since"
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.TeamAgreement}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		409			object	http.standardJsonResponse{}	"someone else changed it since"
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/agreement [put]
 func (s *Service) handleTeamAgreementSave() http.HandlerFunc {
@@ -197,13 +198,13 @@ func (s *Service) handleTeamAgreementSave() http.HandlerFunc {
 			})
 		}
 
-		agreement, err := s.AgreementDataSvc.AgreementSave(ctx, teamID, ctx.Value(contextKeyUserID).(string), in)
+		agreement, err := s.AgreementDataSvc.AgreementSave(ctx, teamID, ctx.Value(web.ContextKeyUserID).(string), in)
 		if err != nil {
 			s.teamAgreementFailure(w, r, "handleTeamAgreementSave", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, agreement, nil)
+		web.Success(w, http.StatusOK, agreement, nil)
 	}
 }
 
@@ -216,12 +217,12 @@ func (s *Service) handleTeamAgreementSave() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId	path	string								true	"the team ID"
 //	@Param			version	body	teamAgreementAcknowledgeRequestBody	true	"the version that was read"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.TeamAgreement}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}	"it changed since it was read"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.TeamAgreement}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}	"it changed since it was read"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/agreement/acknowledge [post]
 func (s *Service) handleTeamAgreementAcknowledge() http.HandlerFunc {
@@ -235,7 +236,7 @@ func (s *Service) handleTeamAgreementAcknowledge() http.HandlerFunc {
 		if !s.readTeamAgreementBody(w, r, &body) {
 			return
 		}
-		userID := ctx.Value(contextKeyUserID).(string)
+		userID := ctx.Value(web.ContextKeyUserID).(string)
 		if err := s.AgreementDataSvc.AgreementAcknowledge(ctx, teamID, userID, body.Version); err != nil {
 			s.teamAgreementFailure(w, r, "handleTeamAgreementAcknowledge", err)
 			return
@@ -252,10 +253,10 @@ func (s *Service) handleTeamAgreementAcknowledge() http.HandlerFunc {
 //	@Tags			team
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.TeamAgreement}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.TeamAgreement}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/agreement/review [post]
 func (s *Service) handleTeamAgreementReview() http.HandlerFunc {
@@ -265,7 +266,7 @@ func (s *Service) handleTeamAgreementReview() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		if err := s.AgreementDataSvc.AgreementReview(ctx, teamID, ctx.Value(contextKeyUserID).(string)); err != nil {
+		if err := s.AgreementDataSvc.AgreementReview(ctx, teamID, ctx.Value(web.ContextKeyUserID).(string)); err != nil {
 			s.teamAgreementFailure(w, r, "handleTeamAgreementReview", err)
 			return
 		}
@@ -283,11 +284,11 @@ func (s *Service) handleTeamAgreementReview() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId		path	string								true	"the team ID"
 //	@Param			settings	body	teamAgreementSettingsRequestBody	true	"the settings"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.TeamAgreement}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		404			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.TeamAgreement}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/agreement/settings [put]
 func (s *Service) handleTeamAgreementSettings() http.HandlerFunc {

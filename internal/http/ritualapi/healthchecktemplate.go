@@ -1,9 +1,10 @@
-package http
+package ritualapi
 
 import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -11,13 +12,13 @@ type healthCheckAreaRequestBody struct {
 	Name      string `json:"name" validate:"required,max=128"`
 	Healthy   string `json:"healthy" validate:"max=500"`
 	Unhealthy string `json:"unhealthy" validate:"max=500"`
-}
+} //	@name	http.healthCheckAreaRequestBody
 
 type healthCheckTemplateRequestBody struct {
 	Name        string                       `json:"name" validate:"required,max=255"`
 	Description string                       `json:"description" validate:"max=2000"`
 	Areas       []healthCheckAreaRequestBody `json:"areas" validate:"required,min=1,max=20,unique=Name,dive"`
-}
+} //	@name	http.healthCheckTemplateRequestBody
 
 // normalize trims surrounding whitespace so that blank values fail validation
 func (b *healthCheckTemplateRequestBody) normalize() {
@@ -34,9 +35,9 @@ func (b *healthCheckTemplateRequestBody) normalize() {
 func (s *Service) listHealthCheckTemplates(pathParam string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// persona template scoping applies to any template owned by an organization or team
-		organizationID, teamID, err := personaTemplateScope(r, pathParam)
+		organizationID, teamID, err := web.TemplateScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -46,7 +47,7 @@ func (s *Service) listHealthCheckTemplates(pathParam string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, templates, nil)
+		web.Success(w, http.StatusOK, templates, nil)
 	}
 }
 
@@ -54,11 +55,11 @@ func (s *Service) listHealthCheckTemplates(pathParam string) http.HandlerFunc {
 func (s *Service) saveHealthCheckTemplate(pathParam string, update bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
-		organizationID, teamID, err := personaTemplateScope(r, pathParam)
+		organizationID, teamID, err := web.TemplateScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -72,7 +73,7 @@ func (s *Service) saveHealthCheckTemplate(pathParam string, update bool) http.Ha
 		if update {
 			template.ID = r.PathValue("templateId")
 			if err := validate.Var(template.ID, "required,uuid"); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
@@ -83,7 +84,7 @@ func (s *Service) saveHealthCheckTemplate(pathParam string, update bool) http.Ha
 		}
 		request.normalize()
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -106,21 +107,21 @@ func (s *Service) saveHealthCheckTemplate(pathParam string, update bool) http.Ha
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, template, nil)
+		web.Success(w, http.StatusOK, template, nil)
 	}
 }
 
 func (s *Service) deleteHealthCheckTemplate(pathParam string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		organizationID, teamID, err := personaTemplateScope(r, pathParam)
+		organizationID, teamID, err := web.TemplateScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		templateID := r.PathValue("templateId")
 		if err := validate.Var(templateID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -129,7 +130,7 @@ func (s *Service) deleteHealthCheckTemplate(pathParam string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -140,16 +141,16 @@ func (s *Service) deleteHealthCheckTemplate(pathParam string) http.HandlerFunc {
 //	@Tags			healthCheck
 //	@Produce		json
 //	@Param			teamId	path		string	true	"Team ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.HealthCheckTemplate}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.HealthCheckTemplate}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-check-templates/available [get]
 func (s *Service) handleGetAvailableHealthCheckTemplates() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -159,7 +160,7 @@ func (s *Service) handleGetAvailableHealthCheckTemplates() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, templates, nil)
+		web.Success(w, http.StatusOK, templates, nil)
 	}
 }
 
@@ -169,9 +170,9 @@ func (s *Service) handleGetAvailableHealthCheckTemplates() http.HandlerFunc {
 //	@Description	Gets global default health check templates
 //	@Tags			healthCheck
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.HealthCheckTemplate}
-//	@Failure		400	{object}	standardJsonResponse{}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.HealthCheckTemplate}
+//	@Failure		400	{object}	http.standardJsonResponse{}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/health-check-templates [get]
 func (s *Service) handleGetAdminHealthCheckTemplates() http.HandlerFunc {
@@ -185,9 +186,9 @@ func (s *Service) handleGetAdminHealthCheckTemplates() http.HandlerFunc {
 //	@Tags			healthCheck
 //	@Produce		json
 //	@Param			template	body		healthCheckTemplateRequestBody	true	"health check template object"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.HealthCheckTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.HealthCheckTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/health-check-templates [post]
 func (s *Service) handleAdminHealthCheckTemplateCreate() http.HandlerFunc {
@@ -202,10 +203,10 @@ func (s *Service) handleAdminHealthCheckTemplateCreate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			templateId	path		string							true	"the health check template ID"
 //	@Param			template	body		healthCheckTemplateRequestBody	true	"health check template object"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.HealthCheckTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.HealthCheckTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/health-check-templates/{templateId} [put]
 func (s *Service) handleAdminHealthCheckTemplateUpdate() http.HandlerFunc {
@@ -219,10 +220,10 @@ func (s *Service) handleAdminHealthCheckTemplateUpdate() http.HandlerFunc {
 //	@Tags			healthCheck
 //	@Produce		json
 //	@Param			templateId	path		string	true	"the health check template ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/health-check-templates/{templateId} [delete]
 func (s *Service) handleAdminHealthCheckTemplateDelete() http.HandlerFunc {
@@ -236,9 +237,9 @@ func (s *Service) handleAdminHealthCheckTemplateDelete() http.HandlerFunc {
 //	@Tags			healthCheck
 //	@Produce		json
 //	@Param			orgId	path		string	true	"Organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.HealthCheckTemplate}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.HealthCheckTemplate}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/health-check-templates [get]
 func (s *Service) handleGetOrganizationHealthCheckTemplates() http.HandlerFunc {
@@ -253,9 +254,9 @@ func (s *Service) handleGetOrganizationHealthCheckTemplates() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId		path		string							true	"Organization ID"
 //	@Param			template	body		healthCheckTemplateRequestBody	true	"health check template object"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.HealthCheckTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.HealthCheckTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/health-check-templates [post]
 func (s *Service) handleOrganizationHealthCheckTemplateCreate() http.HandlerFunc {
@@ -271,10 +272,10 @@ func (s *Service) handleOrganizationHealthCheckTemplateCreate() http.HandlerFunc
 //	@Param			orgId		path		string							true	"Organization ID"
 //	@Param			templateId	path		string							true	"the health check template ID"
 //	@Param			template	body		healthCheckTemplateRequestBody	true	"health check template object"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.HealthCheckTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.HealthCheckTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/health-check-templates/{templateId} [put]
 func (s *Service) handleOrganizationHealthCheckTemplateUpdate() http.HandlerFunc {
@@ -289,10 +290,10 @@ func (s *Service) handleOrganizationHealthCheckTemplateUpdate() http.HandlerFunc
 //	@Produce		json
 //	@Param			orgId		path		string	true	"Organization ID"
 //	@Param			templateId	path		string	true	"the health check template ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/health-check-templates/{templateId} [delete]
 func (s *Service) handleOrganizationHealthCheckTemplateDelete() http.HandlerFunc {
@@ -306,9 +307,9 @@ func (s *Service) handleOrganizationHealthCheckTemplateDelete() http.HandlerFunc
 //	@Tags			healthCheck
 //	@Produce		json
 //	@Param			teamId	path		string	true	"Team ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.HealthCheckTemplate}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.HealthCheckTemplate}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-check-templates [get]
 func (s *Service) handleGetTeamHealthCheckTemplates() http.HandlerFunc {
@@ -323,9 +324,9 @@ func (s *Service) handleGetTeamHealthCheckTemplates() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId		path		string							true	"Team ID"
 //	@Param			template	body		healthCheckTemplateRequestBody	true	"health check template object"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.HealthCheckTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.HealthCheckTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-check-templates [post]
 func (s *Service) handleTeamHealthCheckTemplateCreate() http.HandlerFunc {
@@ -341,10 +342,10 @@ func (s *Service) handleTeamHealthCheckTemplateCreate() http.HandlerFunc {
 //	@Param			teamId		path		string							true	"Team ID"
 //	@Param			templateId	path		string							true	"the health check template ID"
 //	@Param			template	body		healthCheckTemplateRequestBody	true	"health check template object"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.HealthCheckTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.HealthCheckTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-check-templates/{templateId} [put]
 func (s *Service) handleTeamHealthCheckTemplateUpdate() http.HandlerFunc {
@@ -359,10 +360,10 @@ func (s *Service) handleTeamHealthCheckTemplateUpdate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId		path		string	true	"Team ID"
 //	@Param			templateId	path		string	true	"the health check template ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/health-check-templates/{templateId} [delete]
 func (s *Service) handleTeamHealthCheckTemplateDelete() http.HandlerFunc {

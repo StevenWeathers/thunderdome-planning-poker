@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"context"
@@ -14,6 +14,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -68,7 +69,7 @@ func agreementCall(stub *agreementStub, handler func(*Service) http.HandlerFunc,
 	r := httptest.NewRequest(http.MethodPost, target, strings.NewReader(body))
 	r.SetPathValue("teamId", teamID)
 	w := httptest.NewRecorder()
-	handler(s)(w, r.WithContext(context.WithValue(r.Context(), contextKeyUserID, "member")))
+	handler(s)(w, r.WithContext(context.WithValue(r.Context(), web.ContextKeyUserID, "member")))
 
 	return w
 }

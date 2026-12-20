@@ -12,6 +12,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ritualapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
@@ -373,7 +374,7 @@ type OrgSSODataSvc interface {
 }
 
 type CheckinDataSvc interface {
-	CheckinList(ctx context.Context, teamID string, Date string) ([]*thunderdome.TeamCheckin, error)
+	ritualapi.CheckinDataSvc
 	CheckinCreate(ctx context.Context, teamID string, userId string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinUpdate(ctx context.Context, teamID string, userId string, checkinId string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinDelete(ctx context.Context, teamID string, userId string, checkinId string) error
@@ -382,15 +383,10 @@ type CheckinDataSvc interface {
 	CheckinCommentReactionDelete(ctx context.Context, teamID string, userID string, reactionID string) error
 	CheckinCommentEdit(ctx context.Context, teamID string, userId string, commentId string, comment string) error
 	CheckinCommentDelete(ctx context.Context, teamID string, userId string, commentId string) error
-	CheckinLastByUser(ctx context.Context, teamID string, userId string, date string) (*thunderdome.TeamCheckin, error)
-	KudoList(ctx context.Context, teamID string, date string) ([]*thunderdome.TeamKudo, error)
-	KudoGet(ctx context.Context, teamID string, kudoID string) (*thunderdome.TeamKudo, error)
 	KudoCreate(ctx context.Context, teamID string, userID string, targetUserID string, kudosDate string, comment string) (*thunderdome.TeamKudo, error)
 	KudoUpdate(ctx context.Context, teamID string, userID string, kudoID string, targetUserID string, kudosDate string, comment string) (*thunderdome.TeamKudo, error)
 	KudoDelete(ctx context.Context, teamID string, userID string, kudoID string) error
-	ParkingLotList(ctx context.Context, teamID string, history bool, limit int, offset int) ([]*thunderdome.ParkingLotItem, int, error)
 	ParkingLotGet(ctx context.Context, teamID string, itemID string) (*thunderdome.ParkingLotItem, error)
-	ParkingLotSummary(ctx context.Context, teamID string) (*thunderdome.ParkingLotSummary, error)
 	ParkingLotCreate(ctx context.Context, teamID string, userID string, in thunderdome.ParkingLotItemInput) (*thunderdome.ParkingLotItem, error)
 	ParkingLotUpdate(ctx context.Context, teamID string, userID string, itemID string, in thunderdome.ParkingLotItemInput) (*thunderdome.ParkingLotItem, error)
 	ParkingLotSetStatus(ctx context.Context, teamID string, userID string, itemID string, status string, resolution string) (*thunderdome.ParkingLotItem, error)
@@ -460,10 +456,10 @@ type OrganizationDataSvc interface {
 }
 
 type TeamDataSvc interface {
+	ritualapi.TeamDataSvc
 	storyboardapi.TeamDataSvc
 	ViewerSessionScope(ctx context.Context, sessionType thunderdome.SessionType, sessionID string,
 		userID string) (*thunderdome.SessionScope, error)
-	TeamGetByID(ctx context.Context, teamID string) (*thunderdome.Team, error)
 	TeamListByUser(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
 	TeamListByUserNonOrg(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
 	TeamCreate(ctx context.Context, userID string, teamName string, color string) (*thunderdome.Team, error)
@@ -471,7 +467,6 @@ type TeamDataSvc interface {
 	TeamUpdateCheckinTimezone(ctx context.Context, teamID string, timezone string) error
 	TeamAddUser(ctx context.Context, teamID string, userID string, role string) (string, error)
 	TeamUserList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.TeamUser, int, error)
-	TeamActiveUserList(ctx context.Context, teamID string, limit int) ([]*thunderdome.TeamUser, error)
 	TeamUpdateUser(ctx context.Context, teamID string, userID string, role string, title *string, notes *string) (string, error)
 	TeamSetUserDisabled(ctx context.Context, actorID string, teamID string, userID string, disabled bool) error
 	TeamRemoveUser(ctx context.Context, teamID string, userID string) error
@@ -505,21 +500,8 @@ type EntityLogoDataSvc interface {
 // PrivateFeedbackDataSvc is declared beside its handlers
 type PrivateFeedbackDataSvc = reviews.PrivateFeedbackDataSvc
 
-// ShoutoutDataSvc keeps public praise, and checks who may see and change it
-type ShoutoutDataSvc interface {
-	ShoutoutAudiences(ctx context.Context, userID string) ([]*thunderdome.ShoutoutAudience, error)
-	ShoutoutPeople(ctx context.Context, userID string, audienceType string, audienceID string) ([]*thunderdome.ShoutoutUser, error)
-	ShoutoutFeed(ctx context.Context, userID string, audienceType string, audienceID string, valueID string, limit int, offset int) ([]*thunderdome.Shoutout, int, error)
-	ShoutoutCreate(ctx context.Context, userID string, audienceType string, audienceID string, recipientIDs []string, message string, valueIDs []string) (string, error)
-	CompanyValues(ctx context.Context, orgID string) ([]*thunderdome.CompanyValue, error)
-	CompanyValueCreate(ctx context.Context, orgID string, name string) (*thunderdome.CompanyValue, error)
-	CompanyValueUpdate(ctx context.Context, orgID string, valueID string, name string) error
-	CompanyValueDelete(ctx context.Context, orgID string, valueID string) error
-	ShoutoutDelete(ctx context.Context, userID string, shoutoutID string) error
-	ShoutoutSetHidden(ctx context.Context, userID string, shoutoutID string, hidden bool) error
-	ShoutoutReact(ctx context.Context, userID string, shoutoutID string, reaction string) error
-	ShoutoutUnreact(ctx context.Context, userID string, shoutoutID string, reactionID string) error
-}
+// ShoutoutDataSvc is declared beside its handlers
+type ShoutoutDataSvc = ritualapi.ShoutoutDataSvc
 
 // ReviewTemplateDataSvc is declared beside its handlers
 type ReviewTemplateDataSvc = reviews.ReviewTemplateDataSvc
@@ -895,6 +877,7 @@ type StoryboardDataSvc interface {
 }
 
 type EmailService interface {
+	ritualapi.EmailService
 	authapi.EmailService
 	SendDeleteConfirmation(userName string, userEmail string) error
 	SendTeamInvite(TeamName string, userEmail string, code string) error
@@ -908,11 +891,11 @@ type EmailService interface {
 	SendEmailChangeConfirmation(userName string, userEmail string, newEmail string) error
 	SendNewEmailVerification(userName string, newEmail string, token string) error
 	SendNewTicketToAdmins(adminUser thunderdome.User, ticketID string) error
-	SendHealthCheckInvite(userName string, userEmail string, teamName string, healthCheckName string, deadline time.Time, teamID string, healthCheckID string) error
 }
 
 // WorkItemDataSvc represents the interface for work items and the values they pick from
 type WorkItemDataSvc interface {
+	ritualapi.WorkItemDataSvc
 	workitems.WorkItemDataSvc
 	poker.WorkItemDataSvc
 	CheckGameItems(ctx context.Context, projectID string, userID string, itemIDs []string) error
@@ -993,7 +976,6 @@ type WorkItemDataSvc interface {
 	CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage,
 		maxTotalBytes int64) (string, error)
 	GetImage(ctx context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error)
-	GetLinkedItems(ctx context.Context, viewer thunderdome.ItemViewer, itemIDs []string) (map[string]*thunderdome.LinkedItem, error)
 
 	GetProjectDefinition(ctx context.Context, projectID string) (*thunderdome.ProjectDefinition, error)
 	CreateDefinitionCriterion(ctx context.Context, projectID string, userID string, input thunderdome.DefinitionCriterionInput) (*thunderdome.DefinitionCriterion, error)
@@ -1090,23 +1072,8 @@ type ProjectDataSvc interface {
 	RemovePokerGame(ctx context.Context, projectID string, pokerID string) error
 }
 
-type HealthCheckDataSvc interface {
-	HealthCheckList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.HealthCheck, int, error)
-	HealthCheckGet(ctx context.Context, teamID string, healthCheckID string) (*thunderdome.HealthCheck, error)
-	HealthCheckCreate(ctx context.Context, teamID string, templateID string, name string, deadline time.Time, createdBy string) (string, error)
-	HealthCheckUpdate(ctx context.Context, teamID string, healthCheckID string, name string, deadline time.Time) error
-	HealthCheckClose(ctx context.Context, teamID string, healthCheckID string) error
-	HealthCheckDelete(ctx context.Context, teamID string, healthCheckID string) error
-	HealthCheckResponseSubmit(ctx context.Context, teamID string, healthCheckID string, userID string, answers []*thunderdome.HealthCheckAnswer) error
-	HealthCheckUserResponse(ctx context.Context, healthCheckID string, userID string) ([]*thunderdome.HealthCheckAnswer, error)
-	HealthCheckResponses(ctx context.Context, healthCheckID string) ([][]*thunderdome.HealthCheckAnswer, error)
-	HealthCheckPendingUsers(ctx context.Context, teamID string, healthCheckID string) ([]*thunderdome.HealthCheckParticipant, error)
-	HealthCheckTemplateList(ctx context.Context, organizationID string, teamID string) ([]*thunderdome.HealthCheckTemplate, error)
-	HealthCheckTemplatesAvailable(ctx context.Context, teamID string) ([]*thunderdome.HealthCheckTemplate, error)
-	HealthCheckTemplateCreate(ctx context.Context, template *thunderdome.HealthCheckTemplate) error
-	HealthCheckTemplateUpdate(ctx context.Context, template *thunderdome.HealthCheckTemplate) error
-	HealthCheckTemplateDelete(ctx context.Context, organizationID string, teamID string, templateID string) error
-}
+// HealthCheckDataSvc is declared beside its handlers
+type HealthCheckDataSvc = ritualapi.HealthCheckDataSvc
 
 type NotificationDataSvc interface {
 	GetUserNotifications(ctx context.Context, userID string, includeInvites bool, includeProjects bool) ([]*thunderdome.Notification, error)
@@ -1450,15 +1417,8 @@ type CatalogDataSvc interface {
 	ListProjectServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]*thunderdome.CatalogService, error)
 }
 
-// AgreementDataSvc represents the interface for the working agreements of teams
-type AgreementDataSvc interface {
-	AgreementGet(ctx context.Context, teamID string) (*thunderdome.TeamAgreement, error)
-	AgreementVersions(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.AgreementVersion, int, error)
-	AgreementSave(ctx context.Context, teamID string, userID string, in thunderdome.AgreementInput) (*thunderdome.TeamAgreement, error)
-	AgreementAcknowledge(ctx context.Context, teamID string, userID string, version int) error
-	AgreementSetSettings(ctx context.Context, teamID string, settings thunderdome.AgreementSettings) error
-	AgreementReview(ctx context.Context, teamID string, userID string) error
-}
+// AgreementDataSvc is declared beside its handlers
+type AgreementDataSvc = ritualapi.AgreementDataSvc
 
 // AvailabilityDataSvc represents the interface for when people work, their time off and holidays
 type AvailabilityDataSvc interface {

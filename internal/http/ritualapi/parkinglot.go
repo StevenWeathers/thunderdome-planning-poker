@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/checkin"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
@@ -29,7 +30,7 @@ func (s *Service) addParkingLotWorkItems(ctx context.Context, items []*thunderdo
 		return nil
 	}
 
-	userType, _ := ctx.Value(contextKeyUserType).(string)
+	userType, _ := ctx.Value(web.ContextKeyUserType).(string)
 	found, err := s.WorkItemDataSvc.GetLinkedItems(ctx,
 		thunderdome.ItemViewer{UserID: sessionUserID, IsAdmin: userType == thunderdome.AdminUserType}, ids)
 	if err != nil {
@@ -49,11 +50,11 @@ func (s *Service) addParkingLotWorkItems(ctx context.Context, items []*thunderdo
 func (s *Service) parkingLotFailure(w http.ResponseWriter, r *http.Request, err error) bool {
 	switch {
 	case errors.Is(err, thunderdome.ErrParkingLotItemInvalid) || err.Error() == "REQUIRES_TEAM_USER":
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrParkingLotItemNotAllowed):
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, err.Error()))
 	case errors.Is(err, thunderdome.ErrParkingLotItemNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	default:
 		return false
 	}
@@ -65,7 +66,7 @@ func (s *Service) parkingLotFailure(w http.ResponseWriter, r *http.Request, err 
 func (s *Service) parkingLotPathIDs(w http.ResponseWriter, r *http.Request, withItem bool) (string, string, bool) {
 	teamID := r.PathValue("teamId")
 	if err := validate.Var(teamID, "required,uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return "", "", false
 	}
 	if !withItem {
@@ -73,7 +74,7 @@ func (s *Service) parkingLotPathIDs(w http.ResponseWriter, r *http.Request, with
 	}
 	itemID := r.PathValue("itemId")
 	if err := validate.Var(itemID, "required,uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return "", "", false
 	}
 
@@ -94,18 +95,18 @@ type parkingLotItemRequestBody struct {
 	// WorkItemID is the work item it is linked to, empty for none and left out to keep the one it has. Only used
 	// where Projects are on.
 	WorkItemID *string `json:"workItemId" validate:"-"`
-}
+} //	@name	http.parkingLotItemRequestBody
 
 // readParkingLotItemBody reads, trims and validates the body of a request, writing the failure response
 func (s *Service) readParkingLotItemBody(w http.ResponseWriter, r *http.Request) (parkingLotItemRequestBody, bool) {
 	var body parkingLotItemRequestBody
 	raw, err := io.ReadAll(r.Body)
 	if err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return body, false
 	}
 	if err = json.Unmarshal(raw, &body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return body, false
 	}
 	body.Title = strings.TrimSpace(body.Title)
@@ -114,12 +115,12 @@ func (s *Service) readParkingLotItemBody(w http.ResponseWriter, r *http.Request)
 	}
 	if body.WorkItemID != nil && *body.WorkItemID != "" {
 		if err = validate.Var(*body.WorkItemID, "uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return body, false
 		}
 	}
 	if err = validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return body, false
 	}
 
@@ -149,14 +150,14 @@ func (s *Service) parkingLotResult(ctx context.Context, result any, sessionUserI
 //	@Param			status	query	string	false	"open (default) or history"
 //	@Param			limit	query	int		false	"the most items to give, up to 100, which is 20 if not given"
 //	@Param			offset	query	int		false	"how many items to skip"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.ParkingLotItem,meta=pagination}
-//	@Failure		400		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.ParkingLotItem,meta=http.pagination}
+//	@Failure		400		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/parking-lot [get]
 func (s *Service) handleParkingLotList() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID, _, ok := s.parkingLotPathIDs(w, r, false)
 		if !ok {
 			return
@@ -168,10 +169,10 @@ func (s *Service) handleParkingLotList() http.HandlerFunc {
 		case "history":
 			history = true
 		default:
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_PARKING_LOT_STATUS"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_PARKING_LOT_STATUS"))
 			return
 		}
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 		limit = min(limit, thunderdome.ParkingLotHistoryMaxPage)
 		if !history {
 			// the open items are all given, as the page is the whole of the parking lot
@@ -185,11 +186,11 @@ func (s *Service) handleParkingLotList() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleParkingLotList error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, items, &pagination{Count: total, Limit: limit, Offset: offset})
+		web.Success(w, http.StatusOK, items, &web.Pagination{Count: total, Limit: limit, Offset: offset})
 	}
 }
 
@@ -200,7 +201,7 @@ func (s *Service) handleParkingLotList() http.HandlerFunc {
 //	@Tags			team
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.ParkingLotSummary}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.ParkingLotSummary}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/parking-lot/summary [get]
 func (s *Service) handleParkingLotSummary() http.HandlerFunc {
@@ -214,11 +215,11 @@ func (s *Service) handleParkingLotSummary() http.HandlerFunc {
 		summary, err := s.CheckinDataSvc.ParkingLotSummary(ctx, teamID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleParkingLotSummary error", zap.Error(err), zap.String("team_id", teamID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, summary, nil)
+		web.Success(w, http.StatusOK, summary, nil)
 	}
 }
 
@@ -230,14 +231,14 @@ func (s *Service) handleParkingLotSummary() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId	path	string						true	"the team ID"
 //	@Param			item	body	parkingLotItemRequestBody	true	"the item"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.ParkingLotItem}
-//	@Failure		400		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.ParkingLotItem}
+//	@Failure		400		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/parking-lot [post]
 func (s *Service) handleParkingLotCreate(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID, _, ok := s.parkingLotPathIDs(w, r, false)
 		if !ok {
 			return
@@ -249,7 +250,7 @@ func (s *Service) handleParkingLotCreate(tc *checkin.Service) http.HandlerFunc {
 
 		event, err := json.Marshal(body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		result, err := tc.APIEvent(ctx, teamID, sessionUserID, "parking_lot_create", string(event))
@@ -262,11 +263,11 @@ func (s *Service) handleParkingLotCreate(tc *checkin.Service) http.HandlerFunc {
 			}
 			s.Logger.Ctx(ctx).Error("handleParkingLotCreate error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -279,15 +280,15 @@ func (s *Service) handleParkingLotCreate(tc *checkin.Service) http.HandlerFunc {
 //	@Param			teamId	path	string						true	"the team ID"
 //	@Param			itemId	path	string						true	"the item ID"
 //	@Param			item	body	parkingLotItemRequestBody	true	"the item"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.ParkingLotItem}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.ParkingLotItem}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/parking-lot/{itemId} [put]
 func (s *Service) handleParkingLotUpdate(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID, itemID, ok := s.parkingLotPathIDs(w, r, true)
 		if !ok {
 			return
@@ -300,7 +301,7 @@ func (s *Service) handleParkingLotUpdate(tc *checkin.Service) http.HandlerFunc {
 
 		event, err := json.Marshal(body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		result, err := tc.APIEvent(ctx, teamID, sessionUserID, "parking_lot_update", string(event))
@@ -313,11 +314,11 @@ func (s *Service) handleParkingLotUpdate(tc *checkin.Service) http.HandlerFunc {
 			}
 			s.Logger.Ctx(ctx).Error("handleParkingLotUpdate error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("item_id", itemID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -326,7 +327,7 @@ type parkingLotStatusRequestBody struct {
 	ItemID     string `json:"itemId" swaggerignore:"true"`
 	Status     string `json:"status" validate:"required,oneof=open resolved dropped"`
 	Resolution string `json:"resolution" validate:"max=2000"`
-}
+} //	@name	http.parkingLotStatusRequestBody
 
 // handleParkingLotStatus handles resolving or dropping an item of a team's parking lot, or opening it again
 //
@@ -337,15 +338,15 @@ type parkingLotStatusRequestBody struct {
 //	@Param			teamId	path	string						true	"the team ID"
 //	@Param			itemId	path	string						true	"the item ID"
 //	@Param			status	body	parkingLotStatusRequestBody	true	"the status"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.ParkingLotItem}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.ParkingLotItem}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/parking-lot/{itemId}/status [put]
 func (s *Service) handleParkingLotStatus(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID, itemID, ok := s.parkingLotPathIDs(w, r, true)
 		if !ok {
 			return
@@ -354,23 +355,23 @@ func (s *Service) handleParkingLotStatus(tc *checkin.Service) http.HandlerFunc {
 		var body parkingLotStatusRequestBody
 		raw, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err = json.Unmarshal(raw, &body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		body.Resolution = strings.TrimSpace(body.Resolution)
 		if err = validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		body.ItemID = itemID
 
 		event, err := json.Marshal(body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		result, err := tc.APIEvent(ctx, teamID, sessionUserID, "parking_lot_status", string(event))
@@ -383,11 +384,11 @@ func (s *Service) handleParkingLotStatus(tc *checkin.Service) http.HandlerFunc {
 			}
 			s.Logger.Ctx(ctx).Error("handleParkingLotStatus error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("item_id", itemID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -399,15 +400,15 @@ func (s *Service) handleParkingLotStatus(tc *checkin.Service) http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
 //	@Param			itemId	path	string	true	"the item ID"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/parking-lot/{itemId} [delete]
 func (s *Service) handleParkingLotDelete(tc *checkin.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID, itemID, ok := s.parkingLotPathIDs(w, r, true)
 		if !ok {
 			return
@@ -417,7 +418,7 @@ func (s *Service) handleParkingLotDelete(tc *checkin.Service) http.HandlerFunc {
 			ItemID string `json:"itemId"`
 		}{ItemID: itemID})
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if _, err = tc.APIEvent(ctx, teamID, sessionUserID, "parking_lot_delete", string(event)); err != nil {
@@ -426,10 +427,10 @@ func (s *Service) handleParkingLotDelete(tc *checkin.Service) http.HandlerFunc {
 			}
 			s.Logger.Ctx(ctx).Error("handleParkingLotDelete error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("item_id", itemID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

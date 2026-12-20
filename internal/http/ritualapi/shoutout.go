@@ -1,4 +1,4 @@
-package http
+package ritualapi
 
 import (
 	"errors"
@@ -7,6 +7,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -20,19 +21,19 @@ type shoutoutCreateRequestBody struct {
 	Message string `json:"message" validate:"required"`
 	// ValueIDs are up to 5 of the company values offered for who it is shared with
 	ValueIDs []string `json:"valueIds" validate:"max=5,dive,uuid"`
-}
+} //	@name	http.shoutoutCreateRequestBody
 
 type shoutoutHiddenRequestBody struct {
 	Hidden *bool `json:"hidden" validate:"required"`
-}
+} //	@name	http.shoutoutHiddenRequestBody
 
 type shoutoutReactionRequestBody struct {
 	Reaction string `json:"reaction" validate:"required"`
-}
+} //	@name	http.shoutoutReactionRequestBody
 
 func (s *Service) registerShoutoutRoutes(router *http.ServeMux, prefix string) {
 	handle := func(pattern string, path string, h http.HandlerFunc) {
-		router.Handle(pattern+" "+prefix+"/api/shoutouts"+path, s.userOnly(s.registeredUserOnly(h)))
+		router.Handle(pattern+" "+prefix+"/api/shoutouts"+path, s.Guard.UserOnly(s.Guard.RegisteredUserOnly(h)))
 	}
 	s.registerCompanyValueRoutes(router, prefix)
 	handle("GET", "", s.handleShoutoutFeed())
@@ -50,22 +51,22 @@ func (s *Service) shoutoutFailure(w http.ResponseWriter, r *http.Request, action
 	case errors.Is(err, thunderdome.ErrShoutoutInvalid), errors.Is(err, thunderdome.ErrShoutoutRecipientInvalid),
 		errors.Is(err, thunderdome.ErrCompanyValueInvalid), errors.Is(err, thunderdome.ErrCompanyValueExists),
 		errors.Is(err, thunderdome.ErrCompanyValueLimit):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrShoutoutNotFound), errors.Is(err, thunderdome.ErrCompanyValueNotFound),
 		errors.Is(err, thunderdome.ErrShoutoutAudienceNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	case errors.Is(err, thunderdome.ErrShoutoutNotAllowed):
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
-			zap.String("session_user_id", sessionUserID(r)))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+			zap.String("session_user_id", web.SessionUserID(r)))
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
 }
 
 // shoutoutBody reads, trims and checks a request body
 func (s *Service) shoutoutBody(w http.ResponseWriter, r *http.Request, into any) bool {
-	if !s.decodeBody(w, r, into) {
+	if !web.DecodeBody(w, r, into) {
 		return false
 	}
 	switch body := into.(type) {
@@ -75,7 +76,7 @@ func (s *Service) shoutoutBody(w http.ResponseWriter, r *http.Request, into any)
 		body.Reaction = strings.TrimSpace(body.Reaction)
 	}
 	if err := validate.Struct(into); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return false
 	}
 
@@ -89,7 +90,7 @@ func (s *Service) shoutoutAudience(w http.ResponseWriter, r *http.Request, audie
 		err = validate.Var(audienceID, "required,uuid")
 	}
 	if err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return false
 	}
 
@@ -110,14 +111,14 @@ func (s *Service) shoutoutAudience(w http.ResponseWriter, r *http.Request, audie
 //	@Param			valueId			query		string	false	"only shoutouts carrying this company value"
 //	@Param			limit			query		int		false	"Max number of results to return, up to 100"
 //	@Param			offset			query		int		false	"Starting point to return rows from"
-//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.Shoutout,meta=pagination}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.Shoutout,meta=http.pagination}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts [get]
 func (s *Service) handleShoutoutFeed() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 		limit = min(limit, shoutoutFeedMaxLimit)
 		query := r.URL.Query()
 		audienceType, audienceID := query.Get("audienceType"), query.Get("audienceId")
@@ -128,19 +129,19 @@ func (s *Service) handleShoutoutFeed() http.HandlerFunc {
 		valueID := query.Get("valueId")
 		if valueID != "" {
 			if err := validate.Var(valueID, "uuid"); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
 
-		entries, count, err := s.ShoutoutDataSvc.ShoutoutFeed(r.Context(), sessionUserID(r),
+		entries, count, err := s.ShoutoutDataSvc.ShoutoutFeed(r.Context(), web.SessionUserID(r),
 			audienceType, audienceID, valueID, limit, offset)
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutFeed", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, entries, &pagination{Count: count, Limit: limit, Offset: offset})
+		web.Success(w, http.StatusOK, entries, &web.Pagination{Count: count, Limit: limit, Offset: offset})
 	}
 }
 
@@ -150,19 +151,19 @@ func (s *Service) handleShoutoutFeed() http.HandlerFunc {
 //	@Description	lists the organizations, departments and teams the signed in user belongs to that have shoutouts on
 //	@Tags			shoutout
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.ShoutoutAudience}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.ShoutoutAudience}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/audiences [get]
 func (s *Service) handleShoutoutAudiences() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		audiences, err := s.ShoutoutDataSvc.ShoutoutAudiences(r.Context(), sessionUserID(r))
+		audiences, err := s.ShoutoutDataSvc.ShoutoutAudiences(r.Context(), web.SessionUserID(r))
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutAudiences", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, audiences, nil)
+		web.Success(w, http.StatusOK, audiences, nil)
 	}
 }
 
@@ -174,10 +175,10 @@ func (s *Service) handleShoutoutAudiences() http.HandlerFunc {
 //	@Produce		json
 //	@Param			audienceType	path		string	true	"team, department or organization"
 //	@Param			audienceId		path		string	true	"the ID of it"
-//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.ShoutoutUser}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		403				object		standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.ShoutoutUser}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		403				object		http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/audiences/{audienceType}/{audienceId}/people [get]
 func (s *Service) handleShoutoutPeople() http.HandlerFunc {
@@ -187,13 +188,13 @@ func (s *Service) handleShoutoutPeople() http.HandlerFunc {
 			return
 		}
 
-		people, err := s.ShoutoutDataSvc.ShoutoutPeople(r.Context(), sessionUserID(r), audienceType, audienceID)
+		people, err := s.ShoutoutDataSvc.ShoutoutPeople(r.Context(), web.SessionUserID(r), audienceType, audienceID)
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutPeople", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, people, nil)
+		web.Success(w, http.StatusOK, people, nil)
 	}
 }
 
@@ -205,11 +206,11 @@ func (s *Service) handleShoutoutPeople() http.HandlerFunc {
 //	@Accept			json
 //	@Produce		json
 //	@Param			shoutout	body		shoutoutCreateRequestBody	true	"the shoutout"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		403			object		standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		403			object		http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts [post]
 func (s *Service) handleShoutoutCreate() http.HandlerFunc {
@@ -219,14 +220,14 @@ func (s *Service) handleShoutoutCreate() http.HandlerFunc {
 			return
 		}
 
-		id, err := s.ShoutoutDataSvc.ShoutoutCreate(r.Context(), sessionUserID(r),
+		id, err := s.ShoutoutDataSvc.ShoutoutCreate(r.Context(), web.SessionUserID(r),
 			body.AudienceType, body.AudienceID, body.RecipientIDs, body.Message, body.ValueIDs)
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutCreate", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, map[string]string{"id": id}, nil)
+		web.Success(w, http.StatusOK, map[string]string{"id": id}, nil)
 	}
 }
 
@@ -237,25 +238,25 @@ func (s *Service) handleShoutoutCreate() http.HandlerFunc {
 //	@Tags			shoutout
 //	@Produce		json
 //	@Param			shoutoutId	path		string	true	"the shoutout ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/{shoutoutId} [delete]
 func (s *Service) handleShoutoutDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "shoutoutId")
+		ids, ok := web.PathIDs(w, r, "shoutoutId")
 		if !ok {
 			return
 		}
 
-		if err := s.ShoutoutDataSvc.ShoutoutDelete(r.Context(), sessionUserID(r), ids[0]); err != nil {
+		if err := s.ShoutoutDataSvc.ShoutoutDelete(r.Context(), web.SessionUserID(r), ids[0]); err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutDelete", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -269,15 +270,15 @@ func (s *Service) handleShoutoutDelete() http.HandlerFunc {
 //	@Produce		json
 //	@Param			shoutoutId	path		string						true	"the shoutout ID"
 //	@Param			hidden		body		shoutoutHiddenRequestBody	true	"whether it is hidden"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/{shoutoutId}/hidden [put]
 func (s *Service) handleShoutoutHidden() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "shoutoutId")
+		ids, ok := web.PathIDs(w, r, "shoutoutId")
 		if !ok {
 			return
 		}
@@ -286,12 +287,12 @@ func (s *Service) handleShoutoutHidden() http.HandlerFunc {
 			return
 		}
 
-		if err := s.ShoutoutDataSvc.ShoutoutSetHidden(r.Context(), sessionUserID(r), ids[0], *body.Hidden); err != nil {
+		if err := s.ShoutoutDataSvc.ShoutoutSetHidden(r.Context(), web.SessionUserID(r), ids[0], *body.Hidden); err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutHidden", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -304,16 +305,16 @@ func (s *Service) handleShoutoutHidden() http.HandlerFunc {
 //	@Produce		json
 //	@Param			shoutoutId	path		string						true	"the shoutout ID"
 //	@Param			reaction	body		shoutoutReactionRequestBody	true	"the reaction"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		403			object		standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		403			object		http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/{shoutoutId}/reactions [post]
 func (s *Service) handleShoutoutReactionAdd() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "shoutoutId")
+		ids, ok := web.PathIDs(w, r, "shoutoutId")
 		if !ok {
 			return
 		}
@@ -322,12 +323,12 @@ func (s *Service) handleShoutoutReactionAdd() http.HandlerFunc {
 			return
 		}
 
-		if err := s.ShoutoutDataSvc.ShoutoutReact(r.Context(), sessionUserID(r), ids[0], body.Reaction); err != nil {
+		if err := s.ShoutoutDataSvc.ShoutoutReact(r.Context(), web.SessionUserID(r), ids[0], body.Reaction); err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutReactionAdd", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -339,24 +340,24 @@ func (s *Service) handleShoutoutReactionAdd() http.HandlerFunc {
 //	@Produce		json
 //	@Param			shoutoutId	path		string	true	"the shoutout ID"
 //	@Param			reactionId	path		string	true	"the reaction ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		403			object		standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		403			object		http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/{shoutoutId}/reactions/{reactionId} [delete]
 func (s *Service) handleShoutoutReactionDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "shoutoutId", "reactionId")
+		ids, ok := web.PathIDs(w, r, "shoutoutId", "reactionId")
 		if !ok {
 			return
 		}
 
-		if err := s.ShoutoutDataSvc.ShoutoutUnreact(r.Context(), sessionUserID(r), ids[0], ids[1]); err != nil {
+		if err := s.ShoutoutDataSvc.ShoutoutUnreact(r.Context(), web.SessionUserID(r), ids[0], ids[1]); err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutReactionDelete", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
