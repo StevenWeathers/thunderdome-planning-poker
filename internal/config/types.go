@@ -44,6 +44,8 @@ type Http struct {
 	WebsocketSubdomain     string `mapstructure:"websocket_subdomain"`
 	// TrustedProxies are the addresses or CIDR ranges of proxies whose X-Forwarded-For entries name the client
 	TrustedProxies []string `mapstructure:"trusted_proxies"`
+	// SearchIndexing lets search engines index the public pages, listed by sitemap.xml
+	SearchIndexing bool `mapstructure:"search_indexing"`
 }
 
 // Admin is the application admin configuration

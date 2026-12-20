@@ -169,11 +169,14 @@ func (s *Service) handleIndex(filesystem fs.FS, uiConfig thunderdome.UIConfig) h
 			Nonce    string
 			// the address of this instance, so shared links and previews name it and not thunderdome.dev
 			BaseURL string
+			// SearchIndexing is whether search engines may index the page
+			SearchIndexing bool
 		}
 		td := templateData{
-			UIConfig: uiConfig,
-			Nonce:    nonce,
-			BaseURL:  s.baseURL(),
+			UIConfig:       uiConfig,
+			Nonce:          nonce,
+			BaseURL:        s.baseURL(),
+			SearchIndexing: s.Config.SearchIndexing,
 		}
 
 		err := tmpl.Execute(w, td)

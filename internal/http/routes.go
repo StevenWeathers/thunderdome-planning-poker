@@ -301,6 +301,8 @@ func (s *Service) registerStaticRoutes(router *http.ServeMux, prefix string, FSS
 	// health check for load balancers, k8s, etc...
 	router.Handle(prefix+"/healthz", s.handleHealthCheck())
 	router.Handle(prefix+"/readyz", s.handleReadyCheck())
+	router.Handle("GET "+prefix+"/robots.txt", s.handleRobots())
+	router.Handle("GET "+prefix+"/sitemap.xml", s.handleSitemap())
 	router.Handle("GET "+prefix+"/api/{$}", s.handleApiIndex())
 	router.Handle("GET "+prefix+"/api/version", s.handleGetAppVersion())
 

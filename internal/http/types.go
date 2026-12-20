@@ -87,6 +87,8 @@ type Config struct {
 	AppDomain string
 	// PathPrefix allows the application to be run on a shared domain
 	PathPrefix string
+	// SearchIndexing lets search engines index the public pages
+	SearchIndexing bool
 	// SecureProtocol whether the application is accessed through HTTPS
 	SecureProtocol bool
 	// Whether the external API is enabled
