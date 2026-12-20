@@ -554,6 +554,8 @@ const it: Translation = {
   organizationPlaceError: 'Impossibile ottenere il tuo posto',
   organizationDirectionTitle: 'Direzione',
   organizationDirectionError: "Impossibile ottenere la direzione dell'organizzazione",
+  organizationDeliveryHealthTitle: 'Stato delle consegne',
+  organizationDeliveryHealthError: "Impossibile ottenere lo stato delle consegne dell'organizzazione",
   organizationGetTeamsError: "Errore durante il recupero dei team dell'organizzazione",
   organizationGetUsersError: "Errore durante il recupero degli utenti dell'organizzazione",
   organizationName: "Nome dell'organizzazione",

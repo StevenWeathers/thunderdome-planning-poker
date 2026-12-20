@@ -542,6 +542,8 @@ const fa: Translation = {
   organizationPlaceError: 'دریافت جایگاه شما ناموفق بود',
   organizationDirectionTitle: 'جهت‌گیری',
   organizationDirectionError: 'دریافت جهت‌گیری سازمان ناموفق بود',
+  organizationDeliveryHealthTitle: 'سلامت تحویل',
+  organizationDeliveryHealthError: 'دریافت سلامت تحویل سازمان ناموفق بود',
   organizationGetTeamsError: 'خطا در دریافت تیم‌های سازمان',
   organizationGetUsersError: 'خطا در دریافت کاربران سازمان',
   organizationName: 'نام سازمان',

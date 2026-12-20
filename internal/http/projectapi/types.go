@@ -173,6 +173,7 @@ type ProjectDataSvc interface {
 	GetProjectAvailableUsers(ctx context.Context, projectID string) ([]*thunderdome.ProjectUser, error)
 
 	// Organization-scoped operations
+	GetOrganizationProjectsInTrouble(ctx context.Context, organizationID string, viewerID string) ([]*thunderdome.TroubledProject, error)
 	GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error)
 	UpdateOrganizationProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteOrganizationProject(ctx context.Context, orgID string, projectID string) error

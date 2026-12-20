@@ -550,6 +550,8 @@ const pt: Translation = {
   organizationPlaceError: 'Falha ao obter o seu lugar',
   organizationDirectionTitle: 'Rumo',
   organizationDirectionError: 'Falha ao obter o rumo da organização',
+  organizationDeliveryHealthTitle: 'Saúde das entregas',
+  organizationDeliveryHealthError: 'Falha ao obter a saúde das entregas da organização',
   organizationGetTeamsError: 'Erro ao obter equipes da organização',
   organizationGetUsersError: 'Erro ao obter usuários da organização',
   organizationName: 'Nome da organização',

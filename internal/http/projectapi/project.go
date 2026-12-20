@@ -74,6 +74,15 @@ func (b scopedProjectRequestBody) toProject(isUpdate bool) (*thunderdome.Project
 	return project, nil
 }
 
+// viewerID is whose access narrows a listing of projects, empty for a global admin who can open them all
+func viewerID(r *http.Request) string {
+	if userType, _ := r.Context().Value(web.ContextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		return ""
+	}
+
+	return sessionUserID(r)
+}
+
 // listProjectsFor responds with a page of the projects of the entity named in the path. The viewer ID limits them to
 // what the session user can open, it is empty for global admins.
 func (s *Service) listProjectsFor(w http.ResponseWriter, r *http.Request, pathName string,
@@ -85,12 +94,7 @@ func (s *Service) listProjectsFor(w http.ResponseWriter, r *http.Request, pathNa
 	}
 	limit, offset := web.LimitOffset(r)
 
-	viewerID, _ := r.Context().Value(web.ContextKeyUserID).(string)
-	if userType, _ := r.Context().Value(web.ContextKeyUserType).(string); userType == thunderdome.AdminUserType {
-		viewerID = ""
-	}
-
-	projects, count, err := list(ids[0], viewerID, limit, offset, projectListOptions(r, sessionUserID(r)))
+	projects, count, err := list(ids[0], viewerID(r), limit, offset, projectListOptions(r, sessionUserID(r)))
 	if err != nil {
 		failure.Reporter{Logger: s.Logger}.Project(w, r, "list projects", err, zap.String(pathName, ids[0]))
 		return

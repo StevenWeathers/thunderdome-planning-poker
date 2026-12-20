@@ -48419,6 +48419,67 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/projects-in-trouble": {
+            "get": {
+                "description": "get the active projects of an organization, its departments and teams, that the session user can open\nand whose latest status update is at risk or off track, the worst first and then the newest, at most 50",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Get Organization Projects In Trouble",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.TroubledProject"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/projects/{projectId}": {
             "put": {
                 "description": "Updates an Organization Project",
@@ -158884,6 +158945,33 @@ const docTemplate = `{
                 "withoutRequirementTruncated": {
                     "description": "WithoutRequirementTruncated is set when there is more of it than is listed",
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.TroubledProject": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "health": {
+                    "type": "string"
+                },
+                "healthDate": {
+                    "description": "HealthDate is when the update giving the health was posted",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "logoVersion": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "projectKey": {
+                    "type": "string"
                 }
             }
         },

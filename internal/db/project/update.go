@@ -37,6 +37,45 @@ func (s *Service) ListProjectUpdates(ctx context.Context, projectID string) ([]*
 	return updates, nil
 }
 
+// GetOrganizationProjectsInTrouble gets the active projects of an organization, its departments and teams, that the
+// viewer can open and whose latest status update is at risk or off track, the worst first and then the newest.
+// An empty viewer can open them all.
+func (s *Service) GetOrganizationProjectsInTrouble(ctx context.Context, organizationID string, viewerID string) ([]*thunderdome.TroubledProject, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT project.id, project.project_key, project.name, project.color, project.logo_version,
+			latest.health, latest.created_at
+		FROM thunderdome.project
+		CROSS JOIN LATERAL (
+			SELECT pu.health, pu.created_at FROM thunderdome.project_update pu WHERE pu.project_id = project.id
+			ORDER BY pu.created_at DESC, pu.id LIMIT 1
+		) latest
+		WHERE latest.health IN ($3, $4)
+			AND `+OwnerProjects("organization_id", "$1")+`
+			AND `+Active+` AND `+visibleTo("$2")+`
+		ORDER BY latest.health = $4 DESC, latest.created_at DESC, project.id
+		LIMIT $5`,
+		organizationID, viewerID, thunderdome.RoadmapHealthAtRisk, thunderdome.RoadmapHealthOffTrack,
+		thunderdome.TroubledProjectsLimit)
+	if err != nil {
+		return nil, fmt.Errorf("list projects in trouble error: %w", err)
+	}
+	defer rows.Close()
+
+	projects := make([]*thunderdome.TroubledProject, 0)
+	for rows.Next() {
+		p := &thunderdome.TroubledProject{}
+		if err := rows.Scan(&p.ID, &p.ProjectKey, &p.Name, &p.Color, &p.LogoVersion, &p.Health, &p.HealthDate); err != nil {
+			return nil, fmt.Errorf("scan project in trouble error: %w", err)
+		}
+		projects = append(projects, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list projects in trouble error: %w", err)
+	}
+
+	return projects, nil
+}
+
 // CreateProjectUpdate posts a status update on a project. The input must be normalized.
 func (s *Service) CreateProjectUpdate(ctx context.Context, projectID string, userID string,
 	input thunderdome.ProjectUpdateInput,

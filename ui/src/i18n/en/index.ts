@@ -546,6 +546,8 @@ const en: BaseTranslation = {
   organizationPlaceError: 'Failed to get your place',
   organizationDirectionTitle: 'Direction',
   organizationDirectionError: "Failed to get the organization's direction",
+  organizationDeliveryHealthTitle: 'Delivery health',
+  organizationDeliveryHealthError: "Failed to get the organization's delivery health",
   organizationGetTeamsError: 'Error getting organization teams',
   organizationGetUsersError: 'Error getting organization users',
   organizationName: 'Organization Name',

@@ -558,6 +558,8 @@ const de: Translation = {
   organizationPlaceError: 'Ihr Platz in der Organisation konnte nicht geladen werden',
   organizationDirectionTitle: 'Ausrichtung',
   organizationDirectionError: 'Die Ausrichtung der Organisation konnte nicht geladen werden',
+  organizationDeliveryHealthTitle: 'Projektstatus',
+  organizationDeliveryHealthError: 'Der Projektstatus der Organisation konnte nicht geladen werden',
   organizationGetTeamsError: 'Fehler beim Abrufen der Teams der Organisation',
   organizationGetUsersError: 'Fehler beim Abrufen der Benutzer der Organisation',
   organizationName: 'Organisationsname',
