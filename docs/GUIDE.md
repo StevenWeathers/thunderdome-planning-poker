@@ -1947,6 +1947,16 @@ discuss come first, then those who missed their goals, and everyone with nothing
 Expand a row for the whole check-in, with the same actions as its card. The [keyboard shortcuts](#keyboard-shortcuts-for-team-checkins)
 work on rows too.
 
+##### Reminders to check in
+
+A team admin can turn on a daily reminder with **Check-in reminder** and choose its time, in the team's check-in time
+zone (UTC when the team has none). Members who haven't checked in are reminded in the app, and by email when the
+instance sends email and their address is verified. No one is reminded on a day they don't work (Monday to Friday
+unless they set their availability otherwise), during time off or on a holiday, and viewers and disabled members never
+are. A time that has already passed when it is saved starts the next day.
+
+Each person can turn check-in reminders off under **Notifications** on their profile.
+
 ##### Who is out
 
 Team members who aren't working on the day shown are listed as **Out** and aren't counted as missing from the

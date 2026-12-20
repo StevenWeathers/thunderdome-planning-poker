@@ -14,6 +14,7 @@
   import ConnectedApps from '../../components/user/ConnectedApps.svelte';
   import SecuritySettings, { securityPasswordAvailable } from '../../components/user/SecuritySettings.svelte';
   import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
+  import CheckinReminderPreference from '../../components/user/CheckinReminderPreference.svelte';
   import DirectoryProfileForm from '../../components/user/DirectoryProfileForm.svelte';
   import OrgSSOLinks from '../../components/user/OrgSSOLinks.svelte';
   import Connections from '../../components/integration/Connections.svelte';
@@ -62,7 +63,7 @@
         id: 'notifications' as Tab,
         label: $LL.profileTabNotifications(),
         icon: Bell as Component,
-        enabled: showEmailPreferences,
+        enabled: !isGuest,
       },
       { id: 'connections' as Tab, label: $LL.profileTabConnections(), icon: Plug as Component, enabled: true },
       { id: 'security' as Tab, label: $LL.profileTabSecurity(), icon: ShieldCheck as Component, enabled: securityAvailable },
@@ -327,7 +328,10 @@
       <DirectoryProfileForm {xfetch} {notifications} userId={$user.id} />
     {:else if activeTab === 'notifications'}
       <div class="max-w-3xl">
-        <ItemEmailPreferences {xfetch} {notifications} userId={$user.id} />
+        <CheckinReminderPreference {xfetch} {notifications} userId={$user.id} />
+        {#if showEmailPreferences}
+          <ItemEmailPreferences {xfetch} {notifications} userId={$user.id} />
+        {/if}
       </div>
     {:else if activeTab === 'connections'}
       <div class="space-y-10">

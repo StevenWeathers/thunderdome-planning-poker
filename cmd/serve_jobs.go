@@ -10,6 +10,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/agreementreminder"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/checkinreminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
@@ -76,6 +77,13 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	if c.Smtp.Enabled {
 		go (&teamdigest.Runner{Store: data.teams, Email: emailSvc, Logger: logger, WithProjects: c.Feature.Project}).Run(context.Background())
 	}
+
+	// reminds the members of teams that turned it on to check in, in the app and, with SMTP on, by email
+	reminders := &checkinreminder.Runner{Store: data.checkins, Logger: logger}
+	if c.Smtp.Enabled {
+		reminders.Email = emailSvc
+	}
+	go reminders.Run(context.Background())
 
 	// tells the addresses projects set up of what happens in them, and keeps trying those that fail
 	if c.Feature.ProjectOutboundWebhooks {

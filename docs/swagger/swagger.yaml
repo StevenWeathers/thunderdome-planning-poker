@@ -287,6 +287,17 @@ definitions:
       yesterday:
         type: string
     type: object
+  http.checkinReminderRequestBody:
+    properties:
+      enabled:
+        type: boolean
+      sendTime:
+        description: SendTime is the time of day, HH:MM, in the team's check-in time
+          zone
+        type: string
+    required:
+    - sendTime
+    type: object
   http.checkinUpdateRequestBody:
     properties:
       blockers:
@@ -5025,6 +5036,22 @@ definitions:
       reaction:
         type: string
       user_id:
+        type: string
+    type: object
+  thunderdome.CheckinReminderPreference:
+    properties:
+      reminders:
+        type: boolean
+    type: object
+  thunderdome.CheckinReminderSetting:
+    properties:
+      enabled:
+        type: boolean
+      sendTime:
+        description: SendTime is the time of day, HH:MM, in the time zone
+        type: string
+      timeZone:
+        description: TimeZone is the team's check-in time zone, UTC when it has none
         type: string
     type: object
   thunderdome.CheckinWorkItem:
@@ -88904,6 +88931,87 @@ paths:
       summary: Remove Team Planning Poker Game
       tags:
       - team
+  /teams/{teamId}/checkin-reminder:
+    get:
+      description: Gets when the team's members are reminded to check in, for its
+        admins
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CheckinReminderSetting'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Check-in Reminder
+      tags:
+      - team
+    put:
+      consumes:
+      - application/json
+      description: Saves when the team's members are reminded to check in, by email
+        and in the app
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the reminder
+        in: body
+        name: reminder
+        required: true
+        schema:
+          $ref: '#/definitions/http.checkinReminderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CheckinReminderSetting'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Check-in Reminder
+      tags:
+      - team
   /teams/{teamId}/checkin-timezone:
     put:
       description: Sets the time zone team check-ins default to, an empty timeZone
@@ -103549,6 +103657,86 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get User Notifications
+      tags:
+      - user
+  /users/{userId}/notifications/checkin-reminders:
+    get:
+      description: Gets whether the user is reminded to check in with their teams
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CheckinReminderPreference'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Check-in Reminder Preference
+      tags:
+      - user
+    put:
+      consumes:
+      - application/json
+      description: Saves whether the user is reminded to check in with their teams,
+        by email and in the app
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the preference
+        in: body
+        name: preference
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CheckinReminderPreference'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CheckinReminderPreference'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Check-in Reminder Preference
       tags:
       - user
   /users/{userId}/notifications/dismiss:

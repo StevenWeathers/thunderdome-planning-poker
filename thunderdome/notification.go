@@ -50,13 +50,15 @@ const (
 	NotificationTypeCheckinReply          = "CHECKIN_REPLY"
 	// NotificationTypeCheckinParkingAssigned is about a parking lot item of a team's check-ins assigned to someone
 	NotificationTypeCheckinParkingAssigned = "CHECKIN_PARKING_ASSIGNED"
-	NotificationTypeRetroMentioned         = "RETRO_MENTIONED"
-	NotificationTypeRetroReply             = "RETRO_REPLY"
-	NotificationTypeRoadmapHealth          = "ROADMAP_HEALTH"
-	NotificationTypeProjectHealth          = "PROJECT_HEALTH"
-	NotificationTypeWikiMentioned          = "WIKI_MENTIONED"
-	NotificationTypeWikiCommentMentioned   = "WIKI_COMMENT_MENTIONED"
-	NotificationTypeWikiCommentReply       = "WIKI_COMMENT_REPLY"
+	// NotificationTypeCheckinReminder reminds a member to check in, the team being the reference
+	NotificationTypeCheckinReminder      = "CHECKIN_REMINDER"
+	NotificationTypeRetroMentioned       = "RETRO_MENTIONED"
+	NotificationTypeRetroReply           = "RETRO_REPLY"
+	NotificationTypeRoadmapHealth        = "ROADMAP_HEALTH"
+	NotificationTypeProjectHealth        = "PROJECT_HEALTH"
+	NotificationTypeWikiMentioned        = "WIKI_MENTIONED"
+	NotificationTypeWikiCommentMentioned = "WIKI_COMMENT_MENTIONED"
+	NotificationTypeWikiCommentReply     = "WIKI_COMMENT_REPLY"
 	// the changes to a wiki page its watchers are told of
 	NotificationTypeWikiPageUpdated   = "WIKI_PAGE_UPDATED"
 	NotificationTypeWikiPageCommented = "WIKI_PAGE_COMMENTED"
@@ -119,6 +121,7 @@ var RetroNotificationTypes = []string{NotificationTypeRetroMentioned, Notificati
 // reference ID names the team
 var CheckinNotificationTypes = []string{
 	NotificationTypeCheckinMentioned, NotificationTypeCheckinReply, NotificationTypeCheckinParkingAssigned,
+	NotificationTypeCheckinReminder,
 }
 
 // ReviewReminderNotificationTypes are the reminders of reviews to write, whose reference ID names the cycle
@@ -155,6 +158,9 @@ const (
 // Changes to watched items (status, comments, archiving and restoring) share one.
 func ItemEmailGroup(notificationType string) string {
 	switch notificationType {
+	// emailed by what sends it, not from the queue
+	case NotificationTypeCheckinReminder:
+		return ""
 	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested,
 		NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
 		NotificationTypeReviewOverdue:

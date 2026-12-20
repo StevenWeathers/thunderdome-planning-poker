@@ -11,6 +11,8 @@ import (
 type CheckinDataSvc interface {
 	CheckinList(ctx context.Context, teamID string, Date string) ([]*thunderdome.TeamCheckin, error)
 	CheckinLastByUser(ctx context.Context, teamID string, userId string, date string) (*thunderdome.TeamCheckin, error)
+	CheckinReminderGet(ctx context.Context, teamID string) (*thunderdome.CheckinReminderSetting, error)
+	CheckinReminderSave(ctx context.Context, teamID string, enabled bool, sendTime string, now time.Time) (*thunderdome.CheckinReminderSetting, error)
 	KudoList(ctx context.Context, teamID string, date string) ([]*thunderdome.TeamKudo, error)
 	KudoGet(ctx context.Context, teamID string, kudoID string) (*thunderdome.TeamKudo, error)
 	ParkingLotList(ctx context.Context, teamID string, history bool, limit int, offset int) ([]*thunderdome.ParkingLotItem, int, error)

@@ -33,17 +33,18 @@ type Service struct {
 	Config *Config
 	Logger *otelzap.Logger
 
-	Cookie              CookieManager
-	Email               EmailService
-	UserDataSvc         UserDataSvc
-	AuthDataSvc         AuthDataSvc
-	AdminDataSvc        AdminDataSvc
-	ApiKeyDataSvc       APIKeyDataSvc
-	DigestDataSvc       DigestDataSvc
-	NotificationDataSvc NotificationDataSvc
-	OrganizationDataSvc OrganizationDataSvc
-	TeamDataSvc         TeamDataSvc
-	ProjectDataSvc      ProjectDataSvc
+	Cookie                 CookieManager
+	Email                  EmailService
+	UserDataSvc            UserDataSvc
+	AuthDataSvc            AuthDataSvc
+	AdminDataSvc           AdminDataSvc
+	ApiKeyDataSvc          APIKeyDataSvc
+	DigestDataSvc          DigestDataSvc
+	NotificationDataSvc    NotificationDataSvc
+	CheckinReminderDataSvc CheckinReminderDataSvc
+	OrganizationDataSvc    OrganizationDataSvc
+	TeamDataSvc            TeamDataSvc
+	ProjectDataSvc         ProjectDataSvc
 
 	// DisconnectUser ends a user's live connections
 	DisconnectUser func(userID string)

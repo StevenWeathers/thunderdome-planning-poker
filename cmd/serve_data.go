@@ -83,6 +83,7 @@ type dataServices struct {
 	orgSSO        *orgSSOData.Service
 	invites       *invitecode.Service
 	teams         *team.Service
+	checkins      *team.CheckinService
 	organizations *team.OrganizationService
 	projects      *project.Service
 	notifications *notification.Service
@@ -261,6 +262,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 		orgSSO:        orgSSODataSvc,
 		invites:       inviteCodeDataSvc,
 		teams:         teamService,
+		checkins:      checkinService,
 		organizations: organizationService,
 		projects:      projectDataSvc,
 		notifications: notificationDataSvc,

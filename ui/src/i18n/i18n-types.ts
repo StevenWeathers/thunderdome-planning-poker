@@ -19605,6 +19605,59 @@ type RootTranslation = {
 	 */
 	checkinNothingToRaise: RequiredParams<'count'>
 	/**
+	 * C​h​e​c​k​-​i​n​ ​r​e​m​i​n​d​e​r
+	 */
+	checkinReminder: string
+	/**
+	 * R​e​m​i​n​d​s​ ​m​e​m​b​e​r​s​ ​w​h​o​ ​h​a​v​e​n​'​t​ ​c​h​e​c​k​e​d​ ​i​n​,​ ​b​y​ ​e​m​a​i​l​ ​w​h​e​r​e​ ​i​t​ ​i​s​ ​s​e​t​ ​u​p​ ​a​n​d​ ​i​n​ ​t​h​e​ ​a​p​p​.​ ​I​t​ ​s​k​i​p​s​ ​e​a​c​h​ ​p​e​r​s​o​n​'​s​ ​d​a​y​s​ ​o​f​f​,​ ​t​i​m​e​ ​o​f​f​ ​a​n​d​ ​h​o​l​i​d​a​y​s​.
+	 */
+	checkinReminderDescription: string
+	/**
+	 * R​e​m​i​n​d​ ​t​h​e​ ​t​e​a​m​ ​t​o​ ​c​h​e​c​k​ ​i​n
+	 */
+	checkinReminderEnabled: string
+	/**
+	 * T​i​m​e
+	 */
+	checkinReminderTime: string
+	/**
+	 * I​n​ ​t​h​e​ ​t​e​a​m​ ​c​h​e​c​k​-​i​n​ ​t​i​m​e​ ​z​o​n​e​:​ ​{​t​i​m​e​z​o​n​e​}
+	 * @param {string} timezone
+	 */
+	checkinReminderZone: RequiredParams<'timezone'>
+	/**
+	 * C​h​e​c​k​-​i​n​ ​r​e​m​i​n​d​e​r​ ​s​a​v​e​d
+	 */
+	checkinReminderSaved: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​t​h​e​ ​c​h​e​c​k​-​i​n​ ​r​e​m​i​n​d​e​r
+	 */
+	checkinReminderGetError: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​t​h​e​ ​c​h​e​c​k​-​i​n​ ​r​e​m​i​n​d​e​r
+	 */
+	checkinReminderSaveError: string
+	/**
+	 * R​e​m​i​n​d​ ​m​e​ ​t​o​ ​c​h​e​c​k​ ​i​n​,​ ​f​o​r​ ​t​e​a​m​s​ ​t​h​a​t​ ​t​u​r​n​ ​r​e​m​i​n​d​e​r​s​ ​o​n
+	 */
+	checkinReminderPreference: string
+	/**
+	 * R​e​m​i​n​d​e​r​ ​p​r​e​f​e​r​e​n​c​e​ ​s​a​v​e​d
+	 */
+	checkinReminderPreferenceSaved: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​y​o​u​r​ ​r​e​m​i​n​d​e​r​ ​p​r​e​f​e​r​e​n​c​e
+	 */
+	checkinReminderPreferenceGetError: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​y​o​u​r​ ​r​e​m​i​n​d​e​r​ ​p​r​e​f​e​r​e​n​c​e
+	 */
+	checkinReminderPreferenceSaveError: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​n​'​t​ ​c​h​e​c​k​e​d​ ​i​n​ ​t​o​d​a​y
+	 */
+	notificationCheckinReminder: string
+	/**
 	 * S​a​v​e​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
 	 */
 	parkingLotSaved: string
@@ -46024,6 +46077,58 @@ export type TranslationFunctions = {
 	 * Nothing to raise ({count}):
 	 */
 	checkinNothingToRaise: (arg: { count: number }) => LocalizedString
+	/**
+	 * Check-in reminder
+	 */
+	checkinReminder: () => LocalizedString
+	/**
+	 * Reminds members who haven't checked in, by email where it is set up and in the app. It skips each person's days off, time off and holidays.
+	 */
+	checkinReminderDescription: () => LocalizedString
+	/**
+	 * Remind the team to check in
+	 */
+	checkinReminderEnabled: () => LocalizedString
+	/**
+	 * Time
+	 */
+	checkinReminderTime: () => LocalizedString
+	/**
+	 * In the team check-in time zone: {timezone}
+	 */
+	checkinReminderZone: (arg: { timezone: string }) => LocalizedString
+	/**
+	 * Check-in reminder saved
+	 */
+	checkinReminderSaved: () => LocalizedString
+	/**
+	 * Error getting the check-in reminder
+	 */
+	checkinReminderGetError: () => LocalizedString
+	/**
+	 * Error saving the check-in reminder
+	 */
+	checkinReminderSaveError: () => LocalizedString
+	/**
+	 * Remind me to check in, for teams that turn reminders on
+	 */
+	checkinReminderPreference: () => LocalizedString
+	/**
+	 * Reminder preference saved
+	 */
+	checkinReminderPreferenceSaved: () => LocalizedString
+	/**
+	 * Error getting your reminder preference
+	 */
+	checkinReminderPreferenceGetError: () => LocalizedString
+	/**
+	 * Error saving your reminder preference
+	 */
+	checkinReminderPreferenceSaveError: () => LocalizedString
+	/**
+	 * You haven't checked in today
+	 */
+	notificationCheckinReminder: () => LocalizedString
 	/**
 	 * Saved the parking lot topic.
 	 */

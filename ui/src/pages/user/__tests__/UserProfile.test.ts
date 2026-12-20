@@ -182,6 +182,8 @@ describe('UserProfile page', () => {
     await userEvent.keyboard('{ArrowRight}');
     await expect.element(page.getByRole('tab', { name: 'Directory' })).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('tab', { name: 'Notifications' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
 
     await expect.element(page.getByRole('tab', { name: 'External Connections' })).toHaveFocus();
     await expect
@@ -244,10 +246,12 @@ describe('UserProfile page', () => {
     await expect.element(page.getByTestId('item-email-preferences')).toBeVisible();
   });
 
-  it('has no notifications tab when work item emails are off', async () => {
+  it('keeps the check-in reminder choice when emails are off, as reminders show in the app', async () => {
     show();
-    await expect.element(page.getByTestId('profile-name')).toBeVisible();
-    expect(page.getByRole('tab', { name: 'Notifications' }).query()).toBeNull();
+    await userEvent.click(page.getByRole('tab', { name: 'Notifications' }));
+
+    await expect.element(page.getByTestId('checkin-reminder-preference')).toBeVisible();
+    expect(page.getByTestId('item-email-preferences').query()).toBeNull();
   });
 
   it('has no notifications tab for a guest', async () => {

@@ -54,6 +54,12 @@ type NotificationDataSvc interface {
 	SetItemEmailPreferences(ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences) error
 }
 
+// CheckinReminderDataSvc is what user accounts need of it
+type CheckinReminderDataSvc interface {
+	CheckinReminderPreferenceGet(ctx context.Context, userID string) (thunderdome.CheckinReminderPreference, error)
+	CheckinReminderPreferenceSave(ctx context.Context, userID string, preference thunderdome.CheckinReminderPreference) error
+}
+
 // TeamDataSvc is what user accounts need of it
 type TeamDataSvc interface {
 	TeamAddUser(ctx context.Context, teamID string, userID string, role string) (string, error)
