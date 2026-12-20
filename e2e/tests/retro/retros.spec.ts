@@ -2,7 +2,7 @@ import { test } from "@fixtures/user-sessions";
 import { expect } from "@playwright/test";
 import { RetrosPage } from "@fixtures/pages/retros-page";
 
-const pageTitle = "My Retros";
+const pageTitle = "My Retrospectives";
 
 test.describe("Retros page", { tag: ["@retro"] }, () => {
   test.describe("Unauthenticated user", { tag: ["@unauthenticated"] }, () => {

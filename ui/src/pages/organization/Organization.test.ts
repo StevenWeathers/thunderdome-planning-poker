@@ -79,7 +79,7 @@ describe('Organization', () => {
     await expect.element(totals()).toHaveTextContent(/People\s*41\s*Departments\s*3\s*Teams\s*7\s*Projects\s*5/);
     await expect
       .element(recent())
-      .toHaveTextContent(/Planning Poker games\s*12\s*Retros\s*8\s*Storyboards\s*2\s*Team Checkins\s*130/);
+      .toHaveTextContent(/Planning Poker games\s*12\s*Retrospectives\s*8\s*Storyboards\s*2\s*Team Checkins\s*130/);
     await expect.element(page.getByText('900')).not.toBeInTheDocument();
     await expect.element(page.getByText('Retro Templates')).not.toBeInTheDocument();
     await expect.element(page.getByText('Custom Estimation Scales')).not.toBeInTheDocument();

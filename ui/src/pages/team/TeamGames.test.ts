@@ -72,7 +72,7 @@ describe('TeamGames', () => {
     AppConfig.FeatureRetro = true;
     setup('retros');
 
-    const link = page.getByRole('link', { name: 'Retros' });
+    const link = page.getByRole('link', { name: 'Retrospectives' });
     await expect.element(link).toHaveAttribute('href', '/team/t1/retros');
     await expect.element(link).toHaveClass(/bg-indigo-500/);
     AppConfig.FeatureRetro = retroEnabled;
@@ -86,7 +86,7 @@ describe('TeamGames', () => {
 
     await expect.element(page.getByTestId('feature-hidden')).toBeVisible();
     expect(page.getByTestId('team-games-list').query()).toBeNull();
-    expect(page.getByRole('link', { name: 'Retros' }).query()).toBeNull();
+    expect(page.getByRole('link', { name: 'Retrospectives' }).query()).toBeNull();
 
     rememberScopeFeatures('/api/teams/t1', { hidden: [], inherited: [] });
     AppConfig.FeatureRetro = retroEnabled;

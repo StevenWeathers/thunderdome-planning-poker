@@ -86,7 +86,7 @@ test.describe("Retro page", { tag: ["@retro"] }, () => {
 
     await bp.page.click('[data-testid="retro-settings"]');
     await bp.page.click('[data-testid="retro-leave"]');
-    await expect(bp.page.locator("h1")).toHaveText("My Retros");
+    await expect(bp.page.locator("h1")).toHaveText("My Retrospectives");
   });
 
   test("delete retro confirmation cancel does not delete retro", async ({ registeredPage }) => {
@@ -110,7 +110,7 @@ test.describe("Retro page", { tag: ["@retro"] }, () => {
     await bp.retroDeleteBtn.click();
     await bp.retroDeleteConfirmBtn.click();
 
-    await expect(bp.page.locator("h1")).toHaveText("My Retros");
+    await expect(bp.page.locator("h1")).toHaveText("My Retrospectives");
   });
 
   test("facilitator can advance phases", async ({ registeredPage }) => {
