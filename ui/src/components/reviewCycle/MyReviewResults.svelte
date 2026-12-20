@@ -9,11 +9,11 @@
   import { localDay, reportCsv } from '../report/reportCsv';
   import { reviewExportRows } from './reviewExport';
   import RatingSpread from './RatingSpread.svelte';
-  import { formatDay } from './reviewCycles';
+  import { formatDay, resultStanding } from './reviewCycles';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { ReviewResultCycle, ReviewResultRow } from '../../types/reviewCycle';
+  import type { ReviewResultCycle } from '../../types/reviewCycle';
 
   interface Props {
     xfetch: ApiClient;
@@ -26,6 +26,7 @@
   /** whose history is shown, everyone's when empty */
   let personId = $state('');
   let exporting = $state(false);
+  let loaded = $state(false);
   /** the cycle whose rating spread is open */
   let reportId = $state('');
 
@@ -55,18 +56,12 @@
       .finally(() => (exporting = false));
   }
 
-  const standing = (row: ReviewResultRow) => {
-    if (row.canShare) return $LL.reviewResultsToShare();
-    if (row.acknowledged) return $LL.reviewResultsAcknowledged();
-
-    return row.shared ? $LL.reviewResultsShared() : $LL.reviewResultsNotShared();
-  };
-
   onMount(() => {
     xfetch('/api/my-review-results')
       .then(res => res.json())
       .then(result => {
         cycles = result.data;
+        loaded = true;
       })
       .catch(() => {
         notifications.danger($LL.reviewResultsLoadError());
@@ -74,12 +69,11 @@
   });
 </script>
 
-{#if cycles.length}
-  <section class="mb-6" aria-labelledby="my-review-results">
+<section class="mb-6" aria-labelledby="my-review-results">
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-      <h2 id="my-review-results" class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+      <h1 id="my-review-results" class="text-3xl font-semibold font-rajdhani uppercase dark:text-white">
         {$LL.reviewResultsTitle()}
-      </h2>
+      </h1>
       {#if canExport}
         <HollowButton onClick={exportMine} disabled={exporting} testid="review-export">
           {$LL.reviewExport()}
@@ -99,6 +93,9 @@
         </SelectInput>
       </div>
     {/if}
+    {#if loaded && cycles.length === 0}
+      <p class="text-gray-600 dark:text-gray-400">{$LL.reviewResultsNone()}</p>
+    {/if}
     <ul class="space-y-3">
       {#each shown as cycle (cycle.id)}
         <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="review-result-cycle">
@@ -117,7 +114,7 @@
                 >
                   {person.own ? $LL.reviewResultsOwn() : person.name}
                 </a>
-                <span class="text-sm text-gray-600 dark:text-gray-400">{standing(person)}</span>
+                <span class="text-sm text-gray-600 dark:text-gray-400">{resultStanding($LL, person)}</span>
               </li>
             {/each}
           </ul>
@@ -140,4 +137,3 @@
       {/each}
     </ul>
   </section>
-{/if}

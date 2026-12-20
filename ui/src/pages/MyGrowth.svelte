@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { GraduationCap, MessageSquareLock, PartyPopper, Sprout, Target, Users } from '@lucide/svelte';
+  import { ClipboardCheck, GraduationCap, MessageSquareLock, PartyPopper, Sprout, Target, Users } from '@lucide/svelte';
 
   import { user } from '../stores';
   import LL from '../i18n/i18n-svelte';
@@ -14,9 +14,11 @@
   import OneOnOnesOverview from '../components/growth/overview/OneOnOnesOverview.svelte';
   import GoalsOverview from '../components/growth/overview/GoalsOverview.svelte';
   import GrowthOverview from '../components/growth/overview/GrowthOverview.svelte';
+  import ReviewResultsOverview from '../components/growth/overview/ReviewResultsOverview.svelte';
   import { fetchData } from '../components/growth/overview/fetchData';
 
   import type { ApiClient } from '../types/apiclient';
+  import type { ReviewResultCycle } from '../types/reviewCycle';
 
   interface Props {
     xfetch: ApiClient;
@@ -33,6 +35,9 @@
   /** the organizations offering each, null where that couldn't be read, unset until it is known */
   let lists = $state.raw<Record<Kind, Organization[] | null>>();
   let chosen = $state('');
+  /** the person's review results, null where they couldn't be read */
+  let results = $state.raw<ReviewResultCycle[] | null>([]);
+  const latest = $derived([...(results ?? [])].sort((a, b) => b.periodEnd.localeCompare(a.periodEnd))[0]);
 
   const organizations = $derived(
     [
@@ -58,6 +63,10 @@
     Promise.all([list('goal'), list('growth'), list('competency')]).then(([goal, growth, competency]) => {
       lists = { goal, growth, competency };
     });
+    fetchData<ReviewResultCycle[]>(xfetch, '/api/my-review-results').then(
+      found => (results = found),
+      () => (results = null),
+    );
   });
 
   const development = $derived(offers('goal') || offers('growth') || offers('competency'));
@@ -88,6 +97,22 @@
           <MyGrowthCard title={$LL.shoutouts()} href={appRoutes.shoutouts} icon={PartyPopper} testid="shoutouts">
             <ShoutoutsOverview {xfetch} />
           </MyGrowthCard>
+          {#if latest || results === null}
+            <MyGrowthCard
+              title={$LL.reviewResultsTitle()}
+              href={appRoutes.reviewResults}
+              icon={ClipboardCheck}
+              testid="review-results"
+            >
+              <div class="mt-2 space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                {#if latest}
+                  <ReviewResultsOverview cycle={latest} />
+                {:else}
+                  <p class="text-gray-500 dark:text-gray-400">{$LL.myGrowthLoadError()}</p>
+                {/if}
+              </div>
+            </MyGrowthCard>
+          {/if}
         </div>
       </section>
 

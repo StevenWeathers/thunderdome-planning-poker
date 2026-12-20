@@ -7,4 +7,5 @@ export const myGrowthPages = [
   'goals',
   'growth',
   'competencies',
+  'review-results',
 ];

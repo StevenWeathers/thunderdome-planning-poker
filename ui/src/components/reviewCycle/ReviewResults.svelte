@@ -87,7 +87,7 @@
   </div>
 {/snippet}
 
-<a class="text-blue-600 hover:underline dark:text-sky-400" href={appRoutes.myWork}>{$LL.reviewBackToMine()}</a>
+<a class="text-blue-600 hover:underline dark:text-sky-400" href={appRoutes.reviewResults}>{$LL.reviewResultsBack()}</a>
 
 {#if notFound}
   <p class="mt-4 text-gray-600 dark:text-gray-400">{$LL.reviewResultsNotFound()}</p>

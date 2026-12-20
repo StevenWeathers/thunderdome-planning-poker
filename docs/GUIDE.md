@@ -1727,7 +1727,8 @@ or running a cycle shows no content.
   what you can open.
 - **Export my reviews** saves your shared results as a CSV file, as you see them on screen. Do it while you are still a
   member: leaving ends your access.
-- **Review results** under **My work** lists whose results you can open. Who can:
+- **Review results** on [My Growth](#my-growth) lists whose results you can open. Those waiting for you to share are also
+  under **Results to share** on **My work**. Who can:
   - **The person reviewed**, once their results are shared. They see their self and reporting line reviews, without
     questions marked as hidden from them, and peer and upward reviews without names.
   - **Their reporting lead**, who sees who each peer was.
@@ -1794,7 +1795,8 @@ have none, and each organization, department or team can turn **Company values**
 
 **My Growth** in the menu under your picture brings your feedback and development together, for registered users:
 
-- **Feedback**: [private feedback](#private-feedback) and [shoutouts](#shoutouts)
+- **Feedback**: [private feedback](#private-feedback), [shoutouts](#shoutouts) and, once you have any,
+  [review results](#review-results)
 - **Conversations**: [1:1s](#11s)
 - **Development**: [goals](#personal-goals), [growth](#growth) and [competencies](#competencies), each shown when an
   organization of yours offers it
@@ -1807,6 +1809,7 @@ Each card gives a short overview:
   waiting on you
 - **Goals**: the goals whose period you are in, with their progress
 - **Growth**: the open action items of your plan
+- **Review results**: the most recent cycle
 
 Goals, growth and competencies belong to an organization, so if you are in several you pick one for the page.
 

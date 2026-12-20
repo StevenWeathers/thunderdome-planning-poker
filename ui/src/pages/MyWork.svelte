@@ -3,7 +3,7 @@
   import PageLayout from '../components/PageLayout.svelte';
   import QueryViews from '../components/work/QueryViews.svelte';
   import MyReviews from '../components/reviewCycle/MyReviews.svelte';
-  import MyReviewResults from '../components/reviewCycle/MyReviewResults.svelte';
+  import ResultsToShare from '../components/reviewCycle/ResultsToShare.svelte';
   import MyOnboarding from '../components/onboarding/MyOnboarding.svelte';
   import { user } from '../stores';
   import { validateUserIsRegistered } from '../validationUtils';
@@ -38,7 +38,7 @@
   {#if registered}
     <MyOnboarding {xfetch} {notifications} />
     <MyReviews {xfetch} {notifications} />
-    <MyReviewResults {xfetch} {notifications} />
+    <ResultsToShare {xfetch} {notifications} />
     <QueryViews {xfetch} {notifications} />
   {/if}
 </PageLayout>
