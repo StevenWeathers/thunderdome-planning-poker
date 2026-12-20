@@ -60,7 +60,7 @@
     const own = scope !== 'department';
     const all: { id: Group; label: string; enabled: boolean }[] = [
       { id: 'poker', label: $LL.settingsPoker(), enabled: own && AppConfig.FeaturePoker },
-      { id: 'retro', label: $LL.retro(), enabled: own && AppConfig.FeatureRetro },
+      { id: 'retro', label: $LL.retros(), enabled: own && AppConfig.FeatureRetro },
       { id: 'storyboard', label: $LL.storyboard(), enabled: own && AppConfig.FeatureStoryboard },
       { id: 'work-items', label: $LL.workItems(), enabled: AppConfig.FeatureProject },
       { id: 'health-check', label: $LL.healthChecks(), enabled: own && AppConfig.FeatureHealthCheck },

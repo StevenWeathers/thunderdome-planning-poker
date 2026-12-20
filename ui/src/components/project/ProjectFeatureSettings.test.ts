@@ -75,7 +75,7 @@ describe('ProjectFeatureSettings', () => {
 
   it('leaves out what the instance does not have, keeping how it was set', async () => {
     const { xfetch } = open(['retros']);
-    expect(box('Retros').query()).toBeNull();
+    expect(box('Retrospectives').query()).toBeNull();
 
     await userEvent.click(page.getByTestId('project-features-save'));
 

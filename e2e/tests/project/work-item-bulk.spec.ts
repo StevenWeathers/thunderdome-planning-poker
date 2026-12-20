@@ -55,7 +55,7 @@ test.describe("Project work item bulk changes", { tag: ["@project"] }, () => {
     );
     await page.getByTestId("project-retros-all").click();
     await expect(page).toHaveURL(`/projects/${projectId}/retros`);
-    await expect(page.getByRole("heading", { level: 1, name: "Retros" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Retrospectives" })).toBeVisible();
 
     await items.goto(projectId);
     await page.getByRole("checkbox", { name: "Select BULK-1" }).check();

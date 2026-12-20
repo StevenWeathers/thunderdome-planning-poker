@@ -1314,7 +1314,7 @@ type RootTranslation = {
 	 */
 	projectNoneYet: string
 	/**
-	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​d​e​l​e​t​e​d​.​ ​I​t​s​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
+	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​d​e​l​e​t​e​d​.​ ​I​t​s​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
 	 */
 	projectRemoveDescription: string
 	/**
@@ -1980,7 +1980,7 @@ type RootTranslation = {
 	 */
 	mfaTokenPlaceholder: string
 	/**
-	 * M​y​ ​R​e​t​r​o​s
+	 * M​y​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s
 	 */
 	myRetros: string
 	/**
@@ -3312,7 +3312,7 @@ type RootTranslation = {
 	 */
 	retroRemoveSuccess: string
 	/**
-	 * R​e​t​r​o​s
+	 * R​e​t​r​o​s​p​e​c​t​i​v​e​s
 	 */
 	retros: string
 	/**
@@ -4207,7 +4207,7 @@ type RootTranslation = {
 	 */
 	yesterdayPlaceholder: string
 	/**
-	 * Y​o​u​r​ ​R​e​t​r​o​s
+	 * Y​o​u​r​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s
 	 */
 	yourRetros: string
 	/**
@@ -9998,7 +9998,7 @@ type RootTranslation = {
 	 */
 	wikiBrokenLinks: string
 	/**
-	 * L​i​n​k​s​ ​i​n​ ​t​h​e​s​e​ ​p​a​g​e​s​ ​t​o​ ​p​a​g​e​s​,​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​r​e​t​r​o​s​,​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​n​d​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s​ ​t​h​a​t​ ​h​a​v​e​ ​b​e​e​n​ ​d​e​l​e​t​e​d​.
+	 * L​i​n​k​s​ ​i​n​ ​t​h​e​s​e​ ​p​a​g​e​s​ ​t​o​ ​p​a​g​e​s​,​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​n​d​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s​ ​t​h​a​t​ ​h​a​v​e​ ​b​e​e​n​ ​d​e​l​e​t​e​d​.
 	 */
 	wikiBrokenLinksHint: string
 	/**
@@ -12346,7 +12346,7 @@ type RootTranslation = {
 	 */
 	itemEmailGroupWork: string
 	/**
-	 * R​e​t​r​o​s
+	 * R​e​t​r​o​s​p​e​c​t​i​v​e​s
 	 */
 	itemEmailGroupRetros: string
 	/**
@@ -28345,7 +28345,7 @@ export type TranslationFunctions = {
 	 */
 	projectNoneYet: () => LocalizedString
 	/**
-	 * Removing a project cannot be undone. Its work items are deleted. Its Planning Poker games, retros and storyboards are kept.
+	 * Removing a project cannot be undone. Its work items are deleted. Its Planning Poker games, retrospectives and storyboards are kept.
 	 */
 	projectRemoveDescription: () => LocalizedString
 	/**
@@ -28993,7 +28993,7 @@ export type TranslationFunctions = {
 	 */
 	mfaTokenPlaceholder: () => LocalizedString
 	/**
-	 * My Retros
+	 * My Retrospectives
 	 */
 	myRetros: () => LocalizedString
 	/**
@@ -30281,7 +30281,7 @@ export type TranslationFunctions = {
 	 */
 	retroRemoveSuccess: () => LocalizedString
 	/**
-	 * Retros
+	 * Retrospectives
 	 */
 	retros: () => LocalizedString
 	/**
@@ -31137,7 +31137,7 @@ export type TranslationFunctions = {
 	 */
 	yesterdayPlaceholder: () => LocalizedString
 	/**
-	 * Your Retros
+	 * Your Retrospectives
 	 */
 	yourRetros: () => LocalizedString
 	/**
@@ -36755,7 +36755,7 @@ export type TranslationFunctions = {
 	 */
 	wikiBrokenLinks: () => LocalizedString
 	/**
-	 * Links in these pages to pages, work items, retros, storyboards and Planning Poker games that have been deleted.
+	 * Links in these pages to pages, work items, retrospectives, storyboards and Planning Poker games that have been deleted.
 	 */
 	wikiBrokenLinksHint: () => LocalizedString
 	/**
@@ -39031,7 +39031,7 @@ export type TranslationFunctions = {
 	 */
 	itemEmailGroupWork: () => LocalizedString
 	/**
-	 * Retros
+	 * Retrospectives
 	 */
 	itemEmailGroupRetros: () => LocalizedString
 	/**
