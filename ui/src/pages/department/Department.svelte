@@ -15,11 +15,9 @@
   import TableRow from '../../components/table/TableRow.svelte';
   import HeadCol from '../../components/table/HeadCol.svelte';
   import Table from '../../components/table/Table.svelte';
-  import UsersList from '../../components/team/UsersList.svelte';
   import TableContainer from '../../components/table/TableContainer.svelte';
   import TableNav from '../../components/table/TableNav.svelte';
   import CrudActions from '../../components/table/CrudActions.svelte';
-  import InvitesList from '../../components/team/InvitesList.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -35,10 +33,6 @@
   let { xfetch, router, notifications, organizationId, departmentId }: Props = $props();
 
   const teamsPageLimit = 1000;
-  const usersPageLimit = 1000;
-  const deptPrefix = $derived(`/api/organizations/${organizationId}/departments/${departmentId}`);
-
-  let invitesList = $state();
 
   let organization = $state({
     id: '',
@@ -59,13 +53,10 @@
   let departmentRole = $state('');
   let organizationRole = $state('');
   let teams = $state<any[]>([]);
-  let users = $state<any[]>([]);
-  let invites: any[] = [];
   let showCreateTeam = $state(false);
   let showDeleteTeam = $state(false);
   let deleteTeamId = $state<string | null>(null);
   let teamsPage = 1;
-  let usersPage = 1;
 
   function toggleCreateTeam() {
     showCreateTeam = !showCreateTeam;
@@ -86,24 +77,9 @@
         departmentRole = result.data.departmentRole;
 
         getTeams();
-        getUsers();
       })
       .catch(function () {
         notifications.danger($LL.departmentGetError());
-      });
-  }
-
-  function getUsers() {
-    const usersOffset = (usersPage - 1) * usersPageLimit;
-    xfetch(
-      `/api/organizations/${organizationId}/departments/${departmentId}/users?limit=${usersPageLimit}&offset=${usersOffset}`,
-    )
-      .then(res => res.json())
-      .then(function (result) {
-        users = result.data;
-      })
-      .catch(function () {
-        notifications.danger($LL.teamGetUsersError());
       });
   }
 
@@ -223,7 +199,7 @@
     </div>
   </div>
 
-  <div class="w-full mb-6 lg:mb-8">
+  <div class="w-full">
     <TableContainer>
       <TableNav
         title={$LL.teams()}
@@ -285,31 +261,6 @@
       </Table>
     </TableContainer>
   </div>
-
-  {#if isAdmin}
-    <div class="w-full mb-6 lg:mb-8">
-      <InvitesList
-        {xfetch}
-        {router}
-        {notifications}
-        pageType="department"
-        teamPrefix={deptPrefix}
-        bind:this={invitesList}
-      />
-    </div>
-  {/if}
-
-  <UsersList
-    {users}
-    {getUsers}
-    {xfetch}
-    {notifications}
-    {isAdmin}
-    pageType="department"
-    orgId={organizationId}
-    deptId={departmentId}
-    teamPrefix="/api/organizations/{organizationId}/departments/{departmentId}"
-  />
 
   {#if showCreateTeam}
     <CreateTeam toggleCreate={toggleCreateTeam} handleCreate={createTeamHandler} />

@@ -14,6 +14,7 @@
   import { loadOrgStructure, orgStructureEnabled } from './orgStructure.svelte';
   import {
     Network,
+    User,
     Contact,
     BadgeCheck,
     UserPlus,
@@ -101,6 +102,14 @@
             label: $LL.department(),
             path: routePrefix,
             icon: Network,
+            enabled: true,
+          },
+          {
+            name: 'Users',
+            section: 'people',
+            label: $LL.users(),
+            path: `${routePrefix}/users`,
+            icon: User,
             enabled: true,
           },
           {

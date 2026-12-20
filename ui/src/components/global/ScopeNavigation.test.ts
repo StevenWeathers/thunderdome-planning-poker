@@ -67,6 +67,9 @@ describe('the navigation of each scope', () => {
     expect(page.getByRole('link', { name: 'Settings' }).element().getAttribute('href')).toBe(
       '/organization/o2/department/d2/settings',
     );
+    expect(page.getByRole('link', { name: 'Users' }).element().getAttribute('href')).toBe(
+      '/organization/o2/department/d2/users',
+    );
     await expect.element(page.getByRole('link', { name: 'Review templates' })).toBeVisible();
   });
 
