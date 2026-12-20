@@ -1331,6 +1331,10 @@ type RootTranslation = {
 	 */
 	projectNoneYet: string
 	/**
+	 * P​r​o​j​e​c​t​s​ ​b​e​l​o​n​g​ ​t​o​ ​y​o​u​r​ ​t​e​a​m​s​.​ ​O​p​e​n​ ​a​ ​t​e​a​m​ ​t​o​ ​s​t​a​r​t​ ​o​n​e​,​ ​o​r​ ​a​s​k​ ​t​o​ ​b​e​ ​a​d​d​e​d​ ​t​o​ ​a​ ​p​r​o​j​e​c​t​ ​t​h​a​t​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	projectNoneYetHint: string
+	/**
 	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​d​e​l​e​t​e​d​.​ ​I​t​s​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
 	 */
 	projectRemoveDescription: string
@@ -29000,6 +29004,10 @@ export type TranslationFunctions = {
 	 * You have no projects yet.
 	 */
 	projectNoneYet: () => LocalizedString
+	/**
+	 * Projects belong to your teams. Open a team to start one, or ask to be added to a project that already exists.
+	 */
+	projectNoneYetHint: () => LocalizedString
 	/**
 	 * Removing a project cannot be undone. Its work items are deleted. Its Planning Poker games, retrospectives and storyboards are kept.
 	 */

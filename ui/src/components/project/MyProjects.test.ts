@@ -17,11 +17,12 @@ function show(data: object[], count = data.length) {
 describe('MyProjects on the dashboard', () => {
   afterEach(() => user.delete());
 
-  it('points to the Projects page when there are none yet', async () => {
+  it('explains where projects come from and leads to Organizations & Teams', async () => {
     show([]);
 
     await expect.element(page.getByText('You have no projects yet.')).toBeVisible();
-    await expect.element(page.getByTestId('my-projects-link')).toHaveAttribute('href', '/projects');
+    await expect.element(page.getByText('Projects belong to your teams.', { exact: false })).toBeVisible();
+    await expect.element(page.getByTestId('my-projects-empty-cta')).toHaveAttribute('href', '/teams');
   });
 
   it('always offers view all, even when every project is shown', async () => {

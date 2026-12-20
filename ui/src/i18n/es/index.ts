@@ -338,6 +338,8 @@ const es: Translation = {
   projectLeaveError: 'No se pudo salir del proyecto.',
   projectViewAll: 'Ver todos ({count})',
   projectNoneYet: 'Aún no tienes proyectos.',
+  projectNoneYetHint:
+    'Los proyectos pertenecen a tus equipos. Abre un equipo para crear uno, o pide que te añadan a un proyecto existente.',
   projectRemoveDescription:
     'Eliminar un proyecto no se puede deshacer. Sus elementos de trabajo se borran; sus partidas de Planning Poker, retrospectivas y storyboards se conservan.',
   projectKeyPermanent: 'La clave no se puede cambiar una vez creado el proyecto.',

@@ -336,6 +336,8 @@ const en: BaseTranslation = {
   projectLeaveError: "Couldn't leave the project.",
   projectViewAll: 'View all ({count:number})',
   projectNoneYet: 'You have no projects yet.',
+  projectNoneYetHint:
+    'Projects belong to your teams. Open a team to start one, or ask to be added to a project that already exists.',
   projectRemoveDescription:
     'Removing a project cannot be undone. Its work items are deleted. Its Planning Poker games, retrospectives and storyboards are kept.',
   projectKeyPermanent: "The key can't be changed after the project is created.",

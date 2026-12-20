@@ -340,6 +340,8 @@ const de: Translation = {
   projectLeaveError: 'Das Projekt konnte nicht verlassen werden.',
   projectViewAll: 'Alle anzeigen ({count})',
   projectNoneYet: 'Sie haben noch keine Projekte.',
+  projectNoneYetHint:
+    'Projekte gehören zu Ihren Teams. Öffnen Sie ein Team, um eines zu starten, oder bitten Sie darum, zu einem bestehenden Projekt hinzugefügt zu werden.',
   projectRemoveDescription:
     'Das Entfernen eines Projekts kann nicht rückgängig gemacht werden. Seine Arbeitselemente werden gelöscht, Planning-Poker-Partien, Retrospektiven und Storyboards bleiben erhalten.',
   projectKeyPermanent: 'Der Schlüssel kann nach dem Erstellen des Projekts nicht geändert werden.',
