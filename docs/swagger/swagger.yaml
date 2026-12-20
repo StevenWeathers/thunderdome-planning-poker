@@ -10377,6 +10377,27 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.PendingCeremonyOccurrence:
+    properties:
+      categoryColor:
+        type: string
+      categoryId:
+        type: string
+      categoryName:
+        type: string
+      ceremonyId:
+        type: string
+      date:
+        type: string
+      durationMinutes:
+        type: integer
+      endsAt:
+        type: string
+      startsAt:
+        type: string
+      title:
+        type: string
+    type: object
   thunderdome.PersonaTemplate:
     properties:
       createdAt:
@@ -16455,6 +16476,13 @@ definitions:
         type: string
       title:
         type: string
+    type: object
+  workitems.ceremonyConfirmRequestBody:
+    properties:
+      minutes:
+        description: Minutes is how long they were there, the length of the ceremony
+          when it is left out
+        type: integer
     type: object
 info:
   contact:
@@ -68867,6 +68895,165 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project Ceremony Occurrences
+      tags:
+      - workItem
+  /projects/{projectId}/ceremonies/{ceremonyId}/occurrences/{date}/confirm:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        logs time for an occurrence of a ceremony the person attended, one of their pending ceremonies.
+        Minutes are the length of the ceremony unless given, up to 1440.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the ceremony ID
+        in: path
+        name: ceremonyId
+        required: true
+        type: string
+      - description: the day, YYYY-MM-DD, in the ceremony's time zone
+        in: path
+        name: date
+        required: true
+        type: string
+      - description: the minutes
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/workitems.ceremonyConfirmRequestBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TimeEntry'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Confirm Project Ceremony Occurrence
+      tags:
+      - workItem
+  /projects/{projectId}/ceremonies/{ceremonyId}/occurrences/{date}/skip:
+    post:
+      description: records that the person didn't attend an occurrence of a ceremony,
+        so it isn't asked about again
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the ceremony ID
+        in: path
+        name: ceremonyId
+        required: true
+        type: string
+      - description: the day, YYYY-MM-DD, in the ceremony's time zone
+        in: path
+        name: date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Skip Project Ceremony Occurrence
+      tags:
+      - workItem
+  /projects/{projectId}/ceremony-occurrences/pending:
+    get:
+      description: |-
+        lists the occurrences of the project's ceremonies the person is asked about, which ended within the last
+        14 days and haven't been confirmed or skipped. Nothing is logged until they confirm it.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.PendingCeremonyOccurrence'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Pending Project Ceremonies
       tags:
       - workItem
   /projects/{projectId}/code-webhook:

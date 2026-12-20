@@ -160,6 +160,9 @@ type WorkItemDataSvc interface {
 	DeleteCeremony(ctx context.Context, projectID string, ceremonyID string) error
 	GetCeremony(ctx context.Context, projectID string, ceremonyID string) (*thunderdome.ProjectCeremony, error)
 	CancelCeremonyOccurrence(ctx context.Context, projectID string, ceremonyID string, day time.Time, userID string, cancelled bool) (*thunderdome.ProjectCeremony, error)
+	ListPendingCeremonies(ctx context.Context, projectID string, userID string, now time.Time) ([]*thunderdome.PendingCeremonyOccurrence, error)
+	ConfirmCeremonyOccurrence(ctx context.Context, projectID string, ceremonyID string, userID string, day time.Time, minutes int, now time.Time) (*thunderdome.TimeEntry, error)
+	SkipCeremonyOccurrence(ctx context.Context, projectID string, ceremonyID string, userID string, day time.Time, now time.Time) error
 }
 
 // IntegrationSvc is what the work item handlers need of it

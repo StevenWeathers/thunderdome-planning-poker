@@ -430,3 +430,86 @@ func TestProjectCeremonyOccurrenceRoutes(t *testing.T) {
 		assert.NotContains(t, rec.Body.String(), `"date":"2026-12-05"`, "a Saturday")
 	})
 }
+
+type pendingStub struct {
+	WorkItemDataSvc
+	err     error
+	minutes int
+	user    string
+	skipped bool
+}
+
+func (s *pendingStub) ListPendingCeremonies(_ context.Context, _ string, userID string, _ time.Time,
+) ([]*thunderdome.PendingCeremonyOccurrence, error) {
+	s.user = userID
+	return []*thunderdome.PendingCeremonyOccurrence{{CeremonyID: "r1", Title: "Daily standup", Date: "2026-12-17"}}, s.err
+}
+
+func (s *pendingStub) ConfirmCeremonyOccurrence(_ context.Context, _ string, _ string, userID string, _ time.Time,
+	minutes int, _ time.Time,
+) (*thunderdome.TimeEntry, error) {
+	s.user, s.minutes = userID, minutes
+	return &thunderdome.TimeEntry{ID: "e1", Minutes: 15}, s.err
+}
+
+func (s *pendingStub) SkipCeremonyOccurrence(_ context.Context, _ string, _ string, _ string, _ time.Time, _ time.Time,
+) error {
+	s.skipped = true
+	return s.err
+}
+
+func TestProjectPendingCeremonyRoutes(t *testing.T) {
+	one := "/api/projects/" + scopeProjectID + "/ceremonies/" + scopeItemID + "/occurrences/2026-12-17"
+
+	tests := []struct {
+		name    string
+		method  string
+		path    string
+		body    string
+		member  bool
+		err     error
+		status  int
+		minutes int
+		skipped bool
+	}{
+		{"a member lists theirs", http.MethodGet, "/api/projects/" + scopeProjectID + "/ceremony-occurrences/pending", "", true, nil, http.StatusOK, 0, false},
+		{"an outsider can't list", http.MethodGet, "/api/projects/" + scopeProjectID + "/ceremony-occurrences/pending", "", false, nil, http.StatusForbidden, 0, false},
+		{"confirm without minutes", http.MethodPost, one + "/confirm", "", true, nil, http.StatusCreated, 0, false},
+		{"confirm with minutes", http.MethodPost, one + "/confirm", `{"minutes":25}`, true, nil, http.StatusCreated, 25, false},
+		{"too long", http.MethodPost, one + "/confirm", `{"minutes":25}`, true, thunderdome.ErrTimeEntryInvalid, http.StatusBadRequest, 25, false},
+		{"already answered", http.MethodPost, one + "/confirm", "", true, thunderdome.ErrCeremonyOccurrenceNotPending, http.StatusConflict, 0, false},
+		{"no such ceremony", http.MethodPost, one + "/confirm", "", true, thunderdome.ErrCeremonyNotFound, http.StatusNotFound, 0, false},
+		{"not a day", http.MethodPost, "/api/projects/" + scopeProjectID + "/ceremonies/" + scopeItemID + "/occurrences/soon/confirm", "", true, nil, http.StatusBadRequest, 0, false},
+		{"an outsider can't confirm", http.MethodPost, one + "/confirm", "", false, nil, http.StatusForbidden, 0, false},
+		{"skip", http.MethodPost, one + "/skip", "", true, nil, http.StatusOK, 0, true},
+		{"skip twice", http.MethodPost, one + "/skip", "", true, thunderdome.ErrCeremonyOccurrenceNotPending, http.StatusConflict, 0, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &pendingStub{err: tt.err}
+			rec := httptest.NewRecorder()
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			if tt.body != "" {
+				req.Header.Set("Content-Type", "application/json")
+			}
+
+			timeEntryHandler(tt.member, "MEMBER", &timeEntryStub{WorkItemDataSvc: stub}).ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.minutes, stub.minutes)
+			assert.Equal(t, tt.skipped, stub.skipped)
+		})
+	}
+
+	t.Run("the list is the signed in person's own", func(t *testing.T) {
+		stub := &pendingStub{}
+		rec := httptest.NewRecorder()
+
+		timeEntryHandler(true, "MEMBER", &timeEntryStub{WorkItemDataSvc: stub}).
+			ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/projects/"+scopeProjectID+"/ceremony-occurrences/pending", nil))
+
+		assert.NotEmpty(t, stub.user)
+		assert.Contains(t, rec.Body.String(), `"title":"Daily standup"`)
+	})
+}

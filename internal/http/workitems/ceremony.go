@@ -3,6 +3,7 @@ package workitems
 import (
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -302,5 +303,131 @@ func (s *Service) ceremonyOccurrenceChange(cancelled bool) http.HandlerFunc {
 		}
 
 		web.Success(w, http.StatusOK, ceremony, nil)
+	}
+}
+
+// handleGetPendingCeremonies lists the ceremonies the person is asked to confirm or skip
+//
+//	@Summary		Get Pending Project Ceremonies
+//	@Description	lists the occurrences of the project's ceremonies the person is asked about, which ended within the last
+//	@Description	14 days and haven't been confirmed or skipped. Nothing is logged until they confirm it.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.PendingCeremonyOccurrence}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/ceremony-occurrences/pending [get]
+func (s *Service) handleGetPendingCeremonies() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
+		pending, err := s.WorkItemDataSvc.ListPendingCeremonies(r.Context(), ids[0], userID, time.Now().UTC())
+		if err != nil {
+			s.failures().WorkItem(w, r, "list pending ceremonies", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, pending, nil)
+	}
+}
+
+type ceremonyConfirmRequestBody struct {
+	// Minutes is how long they were there, the length of the ceremony when it is left out
+	Minutes int `json:"minutes"`
+}
+
+// handleCeremonyOccurrenceConfirm logs the time of an occurrence the person attended
+//
+//	@Summary		Confirm Project Ceremony Occurrence
+//	@Description	logs time for an occurrence of a ceremony the person attended, one of their pending ceremonies.
+//	@Description	Minutes are the length of the ceremony unless given, up to 1440.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string						true	"the project ID"
+//	@Param			ceremonyId	path		string						true	"the ceremony ID"
+//	@Param			date		path		string						true	"the day, YYYY-MM-DD, in the ceremony's time zone"
+//	@Param			body		body		ceremonyConfirmRequestBody	false	"the minutes"
+//	@Success		201			{object}	http.standardJsonResponse{data=thunderdome.TimeEntry}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/ceremonies/{ceremonyId}/occurrences/{date}/confirm [post]
+func (s *Service) handleCeremonyOccurrenceConfirm() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "ceremonyId")
+		if !ok {
+			return
+		}
+		day, err := thunderdome.NewCeremonyOccurrenceDay(r.PathValue("date"))
+		if err != nil {
+			s.failures().WorkItem(w, r, "read ceremony occurrence day", err)
+			return
+		}
+		var body ceremonyConfirmRequestBody
+		// the minutes may be left out, along with the body
+		if r.ContentLength != 0 && !web.DecodeBody(w, r, &body) {
+			return
+		}
+
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
+		entry, err := s.WorkItemDataSvc.ConfirmCeremonyOccurrence(r.Context(), ids[0], ids[1], userID, day, body.Minutes,
+			time.Now().UTC())
+		if err != nil {
+			s.failures().WorkItem(w, r, "confirm ceremony occurrence", err)
+			return
+		}
+
+		web.Success(w, http.StatusCreated, entry, nil)
+	}
+}
+
+// handleCeremonyOccurrenceSkip records that the person didn't attend an occurrence
+//
+//	@Summary		Skip Project Ceremony Occurrence
+//	@Description	records that the person didn't attend an occurrence of a ceremony, so it isn't asked about again
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			ceremonyId	path		string	true	"the ceremony ID"
+//	@Param			date		path		string	true	"the day, YYYY-MM-DD, in the ceremony's time zone"
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/ceremonies/{ceremonyId}/occurrences/{date}/skip [post]
+func (s *Service) handleCeremonyOccurrenceSkip() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "ceremonyId")
+		if !ok {
+			return
+		}
+		day, err := thunderdome.NewCeremonyOccurrenceDay(r.PathValue("date"))
+		if err != nil {
+			s.failures().WorkItem(w, r, "read ceremony occurrence day", err)
+			return
+		}
+
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
+		if err := s.WorkItemDataSvc.SkipCeremonyOccurrence(r.Context(), ids[0], ids[1], userID, day,
+			time.Now().UTC()); err != nil {
+			s.failures().WorkItem(w, r, "skip ceremony occurrence", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

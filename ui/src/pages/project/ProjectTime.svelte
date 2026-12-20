@@ -3,6 +3,7 @@
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import TimeEntryForm from '../../components/project/TimeEntryForm.svelte';
+  import PendingCeremonies from '../../components/project/PendingCeremonies.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import TextInput from '../../components/forms/TextInput.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -179,6 +180,10 @@
     </div>
 
     {#if ready}
+      {#if !meta.archivedAt}
+        <PendingCeremonies {xfetch} {notifications} {projectId} onconfirmed={load} />
+      {/if}
+
       {#if openCategories.length === 0}
         <p class="mb-4 text-gray-700 dark:text-gray-300" data-testid="project-time-no-categories">
           {$LL.projectTimeNoCategories()}
