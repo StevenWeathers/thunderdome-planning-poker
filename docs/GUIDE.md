@@ -3936,9 +3936,10 @@ imported one area at a time. Importing the same project again adds only the work
 
 Both look across every project you can open, and are for registered users.
 
-- **My work**, in the top navigation, holds everything waiting on you: onboarding checklists, reviews, open retro
-  action items and your work items. Retro action items need Retrospectives, and work items need Projects. The dashboard
-  shows a few of your open action items and assigned items.
+- **My work**, in the top navigation, holds everything waiting on you: onboarding checklists, reviews, review
+  results waiting for you to share, open retro action items and your work items. Retro action items need
+  Retrospectives, and work items need Projects. The dashboard shows a few of your open action items and assigned
+  items.
 - The work items on **My work** open on the items **Assigned to me**, with **Reported by me** and **Watching**
   beside them in the view picker. They are views like any other (see the **My work** entry under Query), so done items
   are left out by their query and archived items always are.
