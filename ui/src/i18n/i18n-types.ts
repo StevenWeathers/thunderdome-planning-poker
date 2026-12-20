@@ -15047,6 +15047,171 @@ type RootTranslation = {
 	 */
 	projectTimeCategoryInUse: string
 	/**
+	 * C​e​r​e​m​o​n​i​e​s
+	 */
+	ceremoniesTitle: string
+	/**
+	 * M​e​e​t​i​n​g​s​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​h​o​l​d​s​ ​a​g​a​i​n​ ​a​n​d​ ​a​g​a​i​n​,​ ​s​u​c​h​ ​a​s​ ​a​ ​s​t​a​n​d​u​p​.​ ​M​e​m​b​e​r​s​ ​c​o​n​f​i​r​m​ ​t​h​e​ ​o​n​e​s​ ​t​h​e​y​ ​a​t​t​e​n​d​e​d​ ​t​o​ ​l​o​g​ ​t​h​e​i​r​ ​t​i​m​e​.
+	 */
+	ceremoniesDescription: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​c​e​r​e​m​o​n​i​e​s​ ​y​e​t​.
+	 */
+	ceremoniesNone: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​c​e​r​e​m​o​n​i​e​s​.
+	 */
+	ceremoniesLoadError: string
+	/**
+	 * A​d​d​ ​c​e​r​e​m​o​n​y
+	 */
+	ceremonyAdd: string
+	/**
+	 * E​d​i​t​ ​c​e​r​e​m​o​n​y
+	 */
+	ceremonyEdit: string
+	/**
+	 * T​i​t​l​e
+	 */
+	ceremonyName: string
+	/**
+	 * D​u​r​a​t​i​o​n
+	 */
+	ceremonyDuration: string
+	/**
+	 * S​t​a​r​t​s​ ​a​t
+	 */
+	ceremonyStartTime: string
+	/**
+	 * T​i​m​e​ ​z​o​n​e
+	 */
+	ceremonyTimeZone: string
+	/**
+	 * H​e​l​d​ ​o​n
+	 */
+	ceremonyWeekdays: string
+	/**
+	 * M​o​n​d​a​y​ ​t​o​ ​F​r​i​d​a​y
+	 */
+	ceremonyPresetWeekdays: string
+	/**
+	 * E​v​e​r​y​ ​d​a​y
+	 */
+	ceremonyPresetEveryDay: string
+	/**
+	 * R​e​p​e​a​t​s
+	 */
+	ceremonyRepeats: string
+	/**
+	 * E​v​e​r​y​ ​w​e​e​k
+	 */
+	ceremonyEveryWeek: string
+	/**
+	 * E​v​e​r​y​ ​{​c​o​u​n​t​}​ ​w​e​e​k​s
+	 * @param {number} count
+	 */
+	ceremonyEveryNWeeks: RequiredParams<'count'>
+	/**
+	 * F​i​r​s​t​ ​d​a​y
+	 */
+	ceremonyStartDate: string
+	/**
+	 * L​a​s​t​ ​d​a​y​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	ceremonyEndDate: string
+	/**
+	 * W​h​o​ ​i​s​ ​a​s​k​e​d
+	 */
+	ceremonyAttendees: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t
+	 */
+	ceremonyEveryone: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​p​e​o​p​l​e​ ​I​ ​c​h​o​o​s​e
+	 */
+	ceremonyChosen: string
+	/**
+	 * H​e​l​d​ ​(​c​l​e​a​r​ ​t​o​ ​p​a​u​s​e​)
+	 */
+	ceremonyActive: string
+	/**
+	 * P​a​u​s​e​d
+	 */
+	ceremonyPaused: string
+	/**
+	 * {​d​a​y​s​}​ ​a​t​ ​{​t​i​m​e​}​ ​(​{​z​o​n​e​}​)​,​ ​{​d​u​r​a​t​i​o​n​}
+	 * @param {string} days
+	 * @param {string} duration
+	 * @param {string} time
+	 * @param {string} zone
+	 */
+	ceremonySummary: RequiredParams<'days' | 'duration' | 'time' | 'zone'>
+	/**
+	 * U​p​c​o​m​i​n​g
+	 */
+	ceremonyUpcoming: string
+	/**
+	 * U​p​c​o​m​i​n​g​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	ceremonyUpcomingTitle: RequiredParams<'title'>
+	/**
+	 * I​t​ ​i​s​ ​n​o​t​ ​h​e​l​d​ ​i​n​ ​t​h​e​ ​n​e​x​t​ ​6​0​ ​d​a​y​s​.
+	 */
+	ceremonyUpcomingNone: string
+	/**
+	 * C​a​l​l​ ​o​f​f
+	 */
+	ceremonyCallOff: string
+	/**
+	 * B​r​i​n​g​ ​b​a​c​k
+	 */
+	ceremonyRestore: string
+	/**
+	 * C​e​r​e​m​o​n​y​ ​s​a​v​e​d​.
+	 */
+	ceremonySaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​e​r​e​m​o​n​y​.
+	 */
+	ceremonySaveError: string
+	/**
+	 * C​e​r​e​m​o​n​y​ ​d​e​l​e​t​e​d​.
+	 */
+	ceremonyDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​c​e​r​e​m​o​n​y​.
+	 */
+	ceremonyDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​{​t​i​t​l​e​}​?​ ​T​i​m​e​ ​a​l​r​e​a​d​y​ ​l​o​g​g​e​d​ ​f​r​o​m​ ​i​t​ ​s​t​a​y​s​.
+	 * @param {string} title
+	 */
+	ceremonyDeleteConfirm: RequiredParams<'title'>
+	/**
+	 * C​h​e​c​k​ ​t​h​e​ ​t​i​t​l​e​,​ ​t​i​m​e​,​ ​t​i​m​e​ ​z​o​n​e​,​ ​w​e​e​k​d​a​y​s​ ​a​n​d​ ​p​e​o​p​l​e​,​ ​a​n​d​ ​t​h​a​t​ ​t​h​e​ ​c​a​t​e​g​o​r​y​ ​t​a​k​e​s​ ​t​i​m​e​.
+	 */
+	ceremonyInvalid: string
+	/**
+	 * A​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​h​a​v​e​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​c​e​r​e​m​o​n​i​e​s​.
+	 * @param {number} max
+	 */
+	ceremonyLimit: RequiredParams<'max'>
+	/**
+	 * T​h​i​s​ ​c​e​r​e​m​o​n​y​ ​w​a​s​ ​a​l​r​e​a​d​y​ ​d​e​l​e​t​e​d​.
+	 */
+	ceremonyGone: string
+	/**
+	 * T​h​e​ ​c​e​r​e​m​o​n​y​ ​i​s​ ​n​o​t​ ​h​e​l​d​ ​o​n​ ​t​h​a​t​ ​d​a​y​.
+	 */
+	ceremonyOccurrenceInvalid: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​p​e​r​s​o​n​|​p​e​o​p​l​e​}​}
+	 * @param {number} count
+	 */
+	ceremonyAttendeesCount: RequiredParams<'count'>
+	/**
 	 * M​y​ ​w​o​r​k
 	 */
 	myWork: string
@@ -42525,6 +42690,162 @@ export type TranslationFunctions = {
 	 * This category has time logged against it. Archive it instead.
 	 */
 	projectTimeCategoryInUse: () => LocalizedString
+	/**
+	 * Ceremonies
+	 */
+	ceremoniesTitle: () => LocalizedString
+	/**
+	 * Meetings the project holds again and again, such as a standup. Members confirm the ones they attended to log their time.
+	 */
+	ceremoniesDescription: () => LocalizedString
+	/**
+	 * There are no ceremonies yet.
+	 */
+	ceremoniesNone: () => LocalizedString
+	/**
+	 * Failed to load the ceremonies.
+	 */
+	ceremoniesLoadError: () => LocalizedString
+	/**
+	 * Add ceremony
+	 */
+	ceremonyAdd: () => LocalizedString
+	/**
+	 * Edit ceremony
+	 */
+	ceremonyEdit: () => LocalizedString
+	/**
+	 * Title
+	 */
+	ceremonyName: () => LocalizedString
+	/**
+	 * Duration
+	 */
+	ceremonyDuration: () => LocalizedString
+	/**
+	 * Starts at
+	 */
+	ceremonyStartTime: () => LocalizedString
+	/**
+	 * Time zone
+	 */
+	ceremonyTimeZone: () => LocalizedString
+	/**
+	 * Held on
+	 */
+	ceremonyWeekdays: () => LocalizedString
+	/**
+	 * Monday to Friday
+	 */
+	ceremonyPresetWeekdays: () => LocalizedString
+	/**
+	 * Every day
+	 */
+	ceremonyPresetEveryDay: () => LocalizedString
+	/**
+	 * Repeats
+	 */
+	ceremonyRepeats: () => LocalizedString
+	/**
+	 * Every week
+	 */
+	ceremonyEveryWeek: () => LocalizedString
+	/**
+	 * Every {count} weeks
+	 */
+	ceremonyEveryNWeeks: (arg: { count: number }) => LocalizedString
+	/**
+	 * First day
+	 */
+	ceremonyStartDate: () => LocalizedString
+	/**
+	 * Last day (optional)
+	 */
+	ceremonyEndDate: () => LocalizedString
+	/**
+	 * Who is asked
+	 */
+	ceremonyAttendees: () => LocalizedString
+	/**
+	 * Everyone in the project
+	 */
+	ceremonyEveryone: () => LocalizedString
+	/**
+	 * Only the people I choose
+	 */
+	ceremonyChosen: () => LocalizedString
+	/**
+	 * Held (clear to pause)
+	 */
+	ceremonyActive: () => LocalizedString
+	/**
+	 * Paused
+	 */
+	ceremonyPaused: () => LocalizedString
+	/**
+	 * {days} at {time} ({zone}), {duration}
+	 */
+	ceremonySummary: (arg: { days: string, duration: string, time: string, zone: string }) => LocalizedString
+	/**
+	 * Upcoming
+	 */
+	ceremonyUpcoming: () => LocalizedString
+	/**
+	 * Upcoming {title}
+	 */
+	ceremonyUpcomingTitle: (arg: { title: string }) => LocalizedString
+	/**
+	 * It is not held in the next 60 days.
+	 */
+	ceremonyUpcomingNone: () => LocalizedString
+	/**
+	 * Call off
+	 */
+	ceremonyCallOff: () => LocalizedString
+	/**
+	 * Bring back
+	 */
+	ceremonyRestore: () => LocalizedString
+	/**
+	 * Ceremony saved.
+	 */
+	ceremonySaved: () => LocalizedString
+	/**
+	 * Failed to save the ceremony.
+	 */
+	ceremonySaveError: () => LocalizedString
+	/**
+	 * Ceremony deleted.
+	 */
+	ceremonyDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the ceremony.
+	 */
+	ceremonyDeleteError: () => LocalizedString
+	/**
+	 * Delete {title}? Time already logged from it stays.
+	 */
+	ceremonyDeleteConfirm: (arg: { title: string }) => LocalizedString
+	/**
+	 * Check the title, time, time zone, weekdays and people, and that the category takes time.
+	 */
+	ceremonyInvalid: () => LocalizedString
+	/**
+	 * A project can have at most {max} ceremonies.
+	 */
+	ceremonyLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * This ceremony was already deleted.
+	 */
+	ceremonyGone: () => LocalizedString
+	/**
+	 * The ceremony is not held on that day.
+	 */
+	ceremonyOccurrenceInvalid: () => LocalizedString
+	/**
+	 * {count} {{person|people}}
+	 */
+	ceremonyAttendeesCount: (arg: { count: number }) => LocalizedString
 	/**
 	 * My work
 	 */

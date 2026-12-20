@@ -29,3 +29,42 @@ export type TimeEntry = {
   description: string;
   createdAt: string;
 };
+
+/** a meeting a project holds again and again, such as a standup */
+export type ProjectCeremony = {
+  id: string;
+  projectId: string;
+  categoryId: string;
+  categoryName: string;
+  categoryColor: string;
+  title: string;
+  durationMinutes: number;
+  /** HH:MM on a 24 hour clock, in timeZone */
+  startTime: string;
+  /** an IANA zone such as America/New_York */
+  timeZone: string;
+  /** 0 for Sunday to 6 for Saturday */
+  weekdays: number[];
+  /** 1 for every week, 2 for every other week */
+  intervalWeeks: number;
+  /** YYYY-MM-DD */
+  startDate: string;
+  /** YYYY-MM-DD, empty when it has none */
+  endDate: string;
+  active: boolean;
+  allMembers: boolean;
+  attendees: ItemAssignee[];
+  /** days called off, YYYY-MM-DD */
+  cancelledDates: string[];
+  createdAt: string;
+};
+
+/** one time a ceremony is held */
+export type CeremonyOccurrence = {
+  ceremonyId: string;
+  /** YYYY-MM-DD in the ceremony's time zone */
+  date: string;
+  startsAt: string;
+  endsAt: string;
+  cancelled: boolean;
+};

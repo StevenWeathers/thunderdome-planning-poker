@@ -5160,6 +5160,23 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.CeremonyOccurrence:
+    properties:
+      cancelled:
+        description: Cancelled is whether it was called off, which leaves the rest
+          of the series alone
+        type: boolean
+      ceremonyId:
+        type: string
+      date:
+        description: Date is the day it is held on in the ceremony's time zone, YYYY-MM-DD
+        type: string
+      endsAt:
+        type: string
+      startsAt:
+        description: StartsAt and EndsAt are the moments it begins and ends
+        type: string
+    type: object
   thunderdome.CheckinComment:
     properties:
       checkin_id:
@@ -10727,6 +10744,12 @@ definitions:
       attendees:
         items:
           $ref: '#/definitions/thunderdome.ItemAssignee'
+        type: array
+      cancelledDates:
+        description: CancelledDates are the days it is not held on though its weekdays
+          say it is, YYYY-MM-DD
+        items:
+          type: string
         type: array
       categoryColor:
         type: string
@@ -68675,6 +68698,175 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Project Ceremony
+      tags:
+      - workItem
+  /projects/{projectId}/ceremonies/{ceremonyId}/cancellations/{date}:
+    delete:
+      description: brings back an occurrence of a ceremony that was called off
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the ceremony ID
+        in: path
+        name: ceremonyId
+        required: true
+        type: string
+      - description: the day, YYYY-MM-DD, in the ceremony's time zone
+        in: path
+        name: date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectCeremony'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Project Ceremony Occurrence
+      tags:
+      - workItem
+    put:
+      description: calls off the ceremony on one day it would be held, such as a holiday,
+        without ending the series
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the ceremony ID
+        in: path
+        name: ceremonyId
+        required: true
+        type: string
+      - description: the day, YYYY-MM-DD, in the ceremony's time zone
+        in: path
+        name: date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectCeremony'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Cancel Project Ceremony Occurrence
+      tags:
+      - workItem
+  /projects/{projectId}/ceremonies/{ceremonyId}/occurrences:
+    get:
+      description: |-
+        lists the times a ceremony is held from the first to the last day, up to 366 days apart. The days are
+        dates in the ceremony's own time zone, and occurrences called off are listed as cancelled.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the ceremony ID
+        in: path
+        name: ceremonyId
+        required: true
+        type: string
+      - description: the first day, YYYY-MM-DD
+        in: query
+        name: from
+        required: true
+        type: string
+      - description: the last day, YYYY-MM-DD
+        in: query
+        name: to
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CeremonyOccurrence'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Ceremony Occurrences
       tags:
       - workItem
   /projects/{projectId}/code-webhook:

@@ -28,6 +28,8 @@ var (
 	ErrCeremonyNotFound = errors.New("CEREMONY_NOT_FOUND")
 	// ErrCeremonyInvalid is returned when the title, the time, the days or the people of a ceremony can't be used
 	ErrCeremonyInvalid = errors.New("CEREMONY_INVALID")
+	// ErrCeremonyOccurrenceInvalid is returned when cancelling a day the ceremony is not held on
+	ErrCeremonyOccurrenceInvalid = errors.New("CEREMONY_OCCURRENCE_INVALID")
 	// ErrCeremonyLimitReached is returned when the project has as many ceremonies as it may
 	ErrCeremonyLimitReached = errors.New("CEREMONY_LIMIT_REACHED")
 )
@@ -59,7 +61,9 @@ type ProjectCeremony struct {
 	// AllMembers is whether everyone with access to the project is asked, or only the Attendees
 	AllMembers bool            `json:"allMembers"`
 	Attendees  []*ItemAssignee `json:"attendees"`
-	CreatedAt  time.Time       `json:"createdAt"`
+	// CancelledDates are the days it is not held on though its weekdays say it is, YYYY-MM-DD
+	CancelledDates []string  `json:"cancelledDates"`
+	CreatedAt      time.Time `json:"createdAt"`
 }
 
 // CeremonyInput is what is needed to make or change a ceremony
@@ -146,6 +150,16 @@ func LoadCeremonyZone(name string) (*time.Location, error) {
 	return location, nil
 }
 
+// NewCeremonyOccurrenceDay reads the day of an occurrence, YYYY-MM-DD
+func NewCeremonyOccurrenceDay(value string) (time.Time, error) {
+	day, err := time.Parse(time.DateOnly, strings.TrimSpace(value))
+	if err != nil || day.Year() < 1 {
+		return time.Time{}, ErrCeremonyOccurrenceInvalid
+	}
+
+	return day, nil
+}
+
 // CeremonyWeekdaysMask writes the weekdays, 0 for Sunday to 6 for Saturday, as one bit each
 func CeremonyWeekdaysMask(weekdays []int) int {
 	mask := 0
@@ -176,6 +190,8 @@ type CeremonyOccurrence struct {
 	// StartsAt and EndsAt are the moments it begins and ends
 	StartsAt time.Time `json:"startsAt"`
 	EndsAt   time.Time `json:"endsAt"`
+	// Cancelled is whether it was called off, which leaves the rest of the series alone
+	Cancelled bool `json:"cancelled"`
 }
 
 // Occurrences lists the times the ceremony is held from the first to the last day, which are dates in its own time
@@ -222,6 +238,7 @@ func (c *ProjectCeremony) Occurrences(from time.Time, to time.Time) []CeremonyOc
 				Date:       day.Format(time.DateOnly),
 				StartsAt:   startsAt.UTC(),
 				EndsAt:     startsAt.Add(time.Duration(c.DurationMinutes) * time.Minute).UTC(),
+				Cancelled:  slices.Contains(c.CancelledDates, day.Format(time.DateOnly)),
 			})
 		}
 		day = day.AddDate(0, 0, 1)

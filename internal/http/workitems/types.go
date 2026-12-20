@@ -2,6 +2,7 @@ package workitems
 
 import (
 	"context"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -157,6 +158,8 @@ type WorkItemDataSvc interface {
 	CreateCeremony(ctx context.Context, projectID string, userID string, input thunderdome.CeremonyInput) (*thunderdome.ProjectCeremony, error)
 	UpdateCeremony(ctx context.Context, projectID string, ceremonyID string, input thunderdome.CeremonyInput) (*thunderdome.ProjectCeremony, error)
 	DeleteCeremony(ctx context.Context, projectID string, ceremonyID string) error
+	GetCeremony(ctx context.Context, projectID string, ceremonyID string) (*thunderdome.ProjectCeremony, error)
+	CancelCeremonyOccurrence(ctx context.Context, projectID string, ceremonyID string, day time.Time, userID string, cancelled bool) (*thunderdome.ProjectCeremony, error)
 }
 
 // IntegrationSvc is what the work item handlers need of it
