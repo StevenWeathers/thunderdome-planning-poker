@@ -79,7 +79,7 @@ func (s *Service) mayRollUp(r *http.Request, orgID string, objectiveID string) b
 	if objectiveID == "" {
 		return false
 	}
-	objectives, err := s.GoalDataSvc.GoalObjectives(r.Context(), web.SessionUserID(r), orgID)
+	objectives, err := s.goals.GoalObjectives(r.Context(), web.SessionUserID(r), orgID)
 	if err != nil {
 		return false
 	}
@@ -136,7 +136,7 @@ func (s *Service) goalInput(w http.ResponseWriter, r *http.Request) (thunderdome
 //	@Router			/goal-organizations [get]
 func (s *Service) handleGetGoalOrganizations() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		found, err := s.GoalDataSvc.GoalOrganizations(r.Context(), web.SessionUserID(r))
+		found, err := s.goals.GoalOrganizations(r.Context(), web.SessionUserID(r))
 		if err != nil {
 			s.failures().WorkItem(w, r, "list goal organizations", err)
 			return
@@ -175,7 +175,7 @@ func (s *Service) handleGetGoals() http.HandlerFunc {
 			return
 		}
 
-		found, err := s.GoalDataSvc.Goals(r.Context(), web.SessionUserID(r), ids[0], userID)
+		found, err := s.goals.Goals(r.Context(), web.SessionUserID(r), ids[0], userID)
 		if err != nil {
 			s.failures().WorkItem(w, r, "list goals", err)
 			return
@@ -207,7 +207,7 @@ func (s *Service) handleGetGoal() http.HandlerFunc {
 			return
 		}
 
-		found, err := s.GoalDataSvc.Goal(r.Context(), web.SessionUserID(r), ids[0], ids[1])
+		found, err := s.goals.Goal(r.Context(), web.SessionUserID(r), ids[0], ids[1])
 		if err != nil {
 			s.failures().WorkItem(w, r, "get goal", err)
 			return
@@ -243,7 +243,7 @@ func (s *Service) handleCreateGoal() http.HandlerFunc {
 			return
 		}
 
-		id, err := s.GoalDataSvc.CreateGoal(r.Context(), web.SessionUserID(r), ids[0], input,
+		id, err := s.goalWrites.CreateGoal(r.Context(), web.SessionUserID(r), ids[0], input,
 			s.mayRollUp(r, ids[0], input.ObjectiveID))
 		if err != nil {
 			s.failures().WorkItem(w, r, "create goal", err)
@@ -255,7 +255,7 @@ func (s *Service) handleCreateGoal() http.HandlerFunc {
 
 // respondGoal answers a change with the goal as it now is
 func (s *Service) respondGoal(w http.ResponseWriter, r *http.Request, orgID string, goalID string) {
-	found, err := s.GoalDataSvc.Goal(r.Context(), web.SessionUserID(r), orgID, goalID)
+	found, err := s.goals.Goal(r.Context(), web.SessionUserID(r), orgID, goalID)
 	if err != nil {
 		s.failures().WorkItem(w, r, "get goal", err)
 		return
@@ -291,7 +291,7 @@ func (s *Service) handleUpdateGoal() http.HandlerFunc {
 			return
 		}
 
-		if err := s.GoalDataSvc.UpdateGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1], input,
+		if err := s.goalWrites.UpdateGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1], input,
 			s.mayRollUp(r, ids[0], input.ObjectiveID)); err != nil {
 			s.failures().WorkItem(w, r, "update goal", err)
 			return
@@ -322,7 +322,7 @@ func (s *Service) handleDeleteGoal() http.HandlerFunc {
 			return
 		}
 
-		if err := s.GoalDataSvc.DeleteGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1]); err != nil {
+		if err := s.goalWrites.DeleteGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1]); err != nil {
 			s.failures().WorkItem(w, r, "delete goal", err)
 			return
 		}
@@ -358,7 +358,7 @@ func (s *Service) handleGoalCheckIn() http.HandlerFunc {
 			return
 		}
 
-		if err := s.GoalDataSvc.CheckInGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1], checkIn); err != nil {
+		if err := s.goalWrites.CheckInGoal(r.Context(), web.SessionUserID(r), ids[0], ids[1], checkIn); err != nil {
 			s.failures().WorkItem(w, r, "check in to goal", err)
 			return
 		}
@@ -401,7 +401,7 @@ func (s *Service) handleSaveGoalKeyResult() http.HandlerFunc {
 			return
 		}
 
-		if err := s.GoalDataSvc.SaveGoalKeyResult(r.Context(), web.SessionUserID(r), ids[0], ids[1], keyResultID,
+		if err := s.goalKeyResults.SaveGoalKeyResult(r.Context(), web.SessionUserID(r), ids[0], ids[1], keyResultID,
 			input); err != nil {
 			s.failures().WorkItem(w, r, "save goal key result", err)
 			return
@@ -433,7 +433,7 @@ func (s *Service) handleDeleteGoalKeyResult() http.HandlerFunc {
 			return
 		}
 
-		if err := s.GoalDataSvc.DeleteGoalKeyResult(r.Context(), web.SessionUserID(r), ids[0], ids[1],
+		if err := s.goalKeyResults.DeleteGoalKeyResult(r.Context(), web.SessionUserID(r), ids[0], ids[1],
 			ids[2]); err != nil {
 			s.failures().WorkItem(w, r, "delete goal key result", err)
 			return
@@ -462,7 +462,7 @@ func (s *Service) handleGetGoalObjectives() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		found, err := s.GoalDataSvc.GoalObjectives(r.Context(), web.SessionUserID(r), ids[0])
+		found, err := s.goals.GoalObjectives(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
 			s.failures().WorkItem(w, r, "list goal objectives", err)
 			return
@@ -493,7 +493,7 @@ func (s *Service) handleGetReviewGoals() http.HandlerFunc {
 			return
 		}
 
-		found, err := s.GoalDataSvc.ReviewGoals(r.Context(), web.SessionUserID(r), ids[0])
+		found, err := s.goals.ReviewGoals(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
 			s.failures().WorkItem(w, r, "list review goals", err)
 			return

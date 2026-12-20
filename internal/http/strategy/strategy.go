@@ -30,11 +30,28 @@ type Service struct {
 	Guard                *access.Guard
 	Logger               *otelzap.Logger
 	SubscriptionsEnabled bool
-	GoalDataSvc          GoalDataSvc
-	ObjectiveDataSvc     ObjectiveDataSvc
-	InitiativeDataSvc    InitiativeDataSvc
 	OrganizationDataSvc  Organizations
 	TeamDataSvc          Teams
+
+	// what Use sets, by what the handlers do with it
+	goals            GoalReader
+	goalWrites       GoalWriter
+	goalKeyResults   GoalKeyResultWriter
+	objectives       ObjectiveReader
+	objectiveWrites  ObjectiveWriter
+	keyResults       KeyResultWriter
+	keyResultLinks   KeyResultLinker
+	initiatives      InitiativeReader
+	initiativeWrites InitiativeWriter
+	initiativeItems  InitiativeGrouper
+	initiativeTeams  InitiativePlacer
 }
 
 func (s *Service) failures() failure.Reporter { return failure.Reporter{Logger: s.Logger} }
+
+// Use sets where goals, objectives and initiatives are kept, needed before serving requests
+func (s *Service) Use(goals GoalDataSvc, objectives ObjectiveDataSvc, initiatives InitiativeDataSvc) {
+	s.goals, s.goalWrites, s.goalKeyResults = goals, goals, goals
+	s.objectives, s.objectiveWrites, s.keyResults, s.keyResultLinks = objectives, objectives, objectives, objectives
+	s.initiatives, s.initiativeWrites, s.initiativeItems, s.initiativeTeams = initiatives, initiatives, initiatives, initiatives
+}

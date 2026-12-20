@@ -55,7 +55,7 @@ func (s *Service) handleGetProjectItemInitiatives() http.HandlerFunc {
 			return
 		}
 
-		initiatives, err := s.InitiativeDataSvc.ListItemInitiatives(r.Context(), ids[0], ids[1], access.ItemViewer(r))
+		initiatives, err := s.initiatives.ListItemInitiatives(r.Context(), ids[0], ids[1], access.ItemViewer(r))
 		if err != nil {
 			s.initiativeFailure(w, r, "list item initiatives", err)
 			return
@@ -151,7 +151,7 @@ func (s *Service) handleGetInitiatives(pathName string) http.HandlerFunc {
 			return
 		}
 
-		initiatives, err := s.InitiativeDataSvc.ListInitiatives(r.Context(), scope, access.ItemViewer(r), filter)
+		initiatives, err := s.initiatives.ListInitiatives(r.Context(), scope, access.ItemViewer(r), filter)
 		if err != nil {
 			s.initiativeFailure(w, r, "list initiatives", err)
 			return
@@ -196,7 +196,7 @@ func (s *Service) handleGetInitiativePlan(pathName string) http.HandlerFunc {
 			from, to = start.Format(time.DateOnly), start.AddDate(0, 3, -1).Format(time.DateOnly)
 		}
 
-		plan, err := s.InitiativeDataSvc.GetInitiativePlan(r.Context(), scope, access.ItemViewer(r), from, to)
+		plan, err := s.initiatives.GetInitiativePlan(r.Context(), scope, access.ItemViewer(r), from, to)
 		if err != nil {
 			s.initiativeFailure(w, r, "get initiative plan", err)
 			return
@@ -234,7 +234,7 @@ func (s *Service) handleGetInitiative(pathName string) http.HandlerFunc {
 			return
 		}
 
-		detail, err := s.InitiativeDataSvc.GetInitiative(r.Context(), scope, access.ItemViewer(r), ids[0])
+		detail, err := s.initiatives.GetInitiative(r.Context(), scope, access.ItemViewer(r), ids[0])
 		if err != nil {
 			s.initiativeFailure(w, r, "get initiative", err)
 			return
@@ -272,7 +272,7 @@ func (s *Service) handleInitiativeCreate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		created, err := s.InitiativeDataSvc.CreateInitiative(r.Context(), scope, access.ItemViewer(r), input)
+		created, err := s.initiativeWrites.CreateInitiative(r.Context(), scope, access.ItemViewer(r), input)
 		if err != nil {
 			s.initiativeFailure(w, r, "create initiative", err)
 			return
@@ -317,7 +317,7 @@ func (s *Service) handleInitiativeUpdate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		updated, err := s.InitiativeDataSvc.UpdateInitiative(r.Context(), scope, access.ItemViewer(r), ids[0], input)
+		updated, err := s.initiativeWrites.UpdateInitiative(r.Context(), scope, access.ItemViewer(r), ids[0], input)
 		if err != nil {
 			s.initiativeFailure(w, r, "update initiative", err)
 			return
@@ -355,7 +355,7 @@ func (s *Service) handleInitiativeDelete(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.InitiativeDataSvc.DeleteInitiative(r.Context(), scope, ids[0]); err != nil {
+		if err := s.initiativeWrites.DeleteInitiative(r.Context(), scope, ids[0]); err != nil {
 			s.initiativeFailure(w, r, "delete initiative", err)
 			return
 		}
@@ -394,7 +394,7 @@ func (s *Service) handleGetInitiativeCandidates(pathName string) http.HandlerFun
 			return
 		}
 
-		candidates, err := s.InitiativeDataSvc.ListInitiativeCandidates(r.Context(), scope, access.ItemViewer(r), ids[0],
+		candidates, err := s.initiativeItems.ListInitiativeCandidates(r.Context(), scope, access.ItemViewer(r), ids[0],
 			r.URL.Query().Get("q"))
 		if err != nil {
 			s.initiativeFailure(w, r, "list initiative candidates", err)
@@ -445,7 +445,7 @@ func (s *Service) handleInitiativeItemAdd(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.InitiativeDataSvc.AddInitiativeItem(r.Context(), scope, access.ItemViewer(r), ids[0], body.ID,
+		if err := s.initiativeItems.AddInitiativeItem(r.Context(), scope, access.ItemViewer(r), ids[0], body.ID,
 			body.TeamID); err != nil {
 			s.initiativeFailure(w, r, "add initiative item", err)
 			return
@@ -495,7 +495,7 @@ func (s *Service) handleInitiativeItemPlace(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.InitiativeDataSvc.PlaceInitiativeItem(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1],
+		if err := s.initiativeItems.PlaceInitiativeItem(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1],
 			body.TeamID); err != nil {
 			s.initiativeFailure(w, r, "place initiative item", err)
 			return
@@ -534,7 +534,7 @@ func (s *Service) handleInitiativeItemRemove(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.InitiativeDataSvc.RemoveInitiativeItem(r.Context(), scope, ids[0], ids[1]); err != nil {
+		if err := s.initiativeItems.RemoveInitiativeItem(r.Context(), scope, ids[0], ids[1]); err != nil {
 			s.initiativeFailure(w, r, "remove initiative item", err)
 			return
 		}
@@ -573,7 +573,7 @@ func (s *Service) handleInitiativeTeamPlace(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.InitiativeDataSvc.PlaceInitiativeTeam(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1]); err != nil {
+		if err := s.initiativeTeams.PlaceInitiativeTeam(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1]); err != nil {
 			s.initiativeFailure(w, r, "place initiative", err)
 			return
 		}
@@ -612,7 +612,7 @@ func (s *Service) handleInitiativeTeamRemove(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.InitiativeDataSvc.RemoveInitiativeTeam(r.Context(), scope, ids[0], ids[1]); err != nil {
+		if err := s.initiativeTeams.RemoveInitiativeTeam(r.Context(), scope, ids[0], ids[1]); err != nil {
 			s.initiativeFailure(w, r, "unplace initiative", err)
 			return
 		}

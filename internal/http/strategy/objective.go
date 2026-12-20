@@ -204,7 +204,7 @@ func (s *Service) handleGetObjectives(pathName string) http.HandlerFunc {
 			return
 		}
 
-		objectives, err := s.ObjectiveDataSvc.ListObjectives(r.Context(), scope, access.ItemViewer(r), filter)
+		objectives, err := s.objectives.ListObjectives(r.Context(), scope, access.ItemViewer(r), filter)
 		if err != nil {
 			s.objectiveFailure(w, r, "list objectives", err)
 			return
@@ -237,7 +237,7 @@ func (s *Service) handleGetObjectiveParents(pathName string) http.HandlerFunc {
 			return
 		}
 
-		options, err := s.ObjectiveDataSvc.ListParentOptions(r.Context(), scope, access.ItemViewer(r))
+		options, err := s.objectives.ListParentOptions(r.Context(), scope, access.ItemViewer(r))
 		if err != nil {
 			s.objectiveFailure(w, r, "list objective parents", err)
 			return
@@ -276,7 +276,7 @@ func (s *Service) handleGetObjective(pathName string) http.HandlerFunc {
 			return
 		}
 
-		detail, err := s.ObjectiveDataSvc.GetObjective(r.Context(), scope, access.ItemViewer(r), ids[0])
+		detail, err := s.objectives.GetObjective(r.Context(), scope, access.ItemViewer(r), ids[0])
 		if err != nil {
 			s.objectiveFailure(w, r, "get objective", err)
 			return
@@ -314,7 +314,7 @@ func (s *Service) handleObjectiveCreate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		created, err := s.ObjectiveDataSvc.CreateObjective(r.Context(), scope, access.ItemViewer(r), input)
+		created, err := s.objectiveWrites.CreateObjective(r.Context(), scope, access.ItemViewer(r), input)
 		if err != nil {
 			s.objectiveFailure(w, r, "create objective", err)
 			return
@@ -359,7 +359,7 @@ func (s *Service) handleObjectiveUpdate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		updated, err := s.ObjectiveDataSvc.UpdateObjective(r.Context(), scope, access.ItemViewer(r), ids[0], input)
+		updated, err := s.objectiveWrites.UpdateObjective(r.Context(), scope, access.ItemViewer(r), ids[0], input)
 		if err != nil {
 			s.objectiveFailure(w, r, "update objective", err)
 			return
@@ -398,7 +398,7 @@ func (s *Service) handleObjectiveDelete(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.DeleteObjective(r.Context(), scope, ids[0]); err != nil {
+		if err := s.objectiveWrites.DeleteObjective(r.Context(), scope, ids[0]); err != nil {
 			s.objectiveFailure(w, r, "delete objective", err)
 			return
 		}
@@ -443,7 +443,7 @@ func (s *Service) handleObjectiveCheckIn(pathName string) http.HandlerFunc {
 			return
 		}
 
-		update, err := s.ObjectiveDataSvc.CheckIn(r.Context(), scope, access.ItemViewer(r), ids[0], checkIn)
+		update, err := s.objectiveWrites.CheckIn(r.Context(), scope, access.ItemViewer(r), ids[0], checkIn)
 		if err != nil {
 			s.objectiveFailure(w, r, "check in to objective", err)
 			return
@@ -488,7 +488,7 @@ func (s *Service) handleKeyResultCreate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		created, err := s.ObjectiveDataSvc.AddKeyResult(r.Context(), scope, ids[0], input)
+		created, err := s.keyResults.AddKeyResult(r.Context(), scope, ids[0], input)
 		if err != nil {
 			s.objectiveFailure(w, r, "create key result", err)
 			return
@@ -534,7 +534,7 @@ func (s *Service) handleKeyResultUpdate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		updated, err := s.ObjectiveDataSvc.UpdateKeyResult(r.Context(), scope, ids[0], ids[1], input)
+		updated, err := s.keyResults.UpdateKeyResult(r.Context(), scope, ids[0], ids[1], input)
 		if err != nil {
 			s.objectiveFailure(w, r, "update key result", err)
 			return
@@ -573,7 +573,7 @@ func (s *Service) handleKeyResultDelete(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.DeleteKeyResult(r.Context(), scope, ids[0], ids[1]); err != nil {
+		if err := s.keyResults.DeleteKeyResult(r.Context(), scope, ids[0], ids[1]); err != nil {
 			s.objectiveFailure(w, r, "delete key result", err)
 			return
 		}
@@ -613,7 +613,7 @@ func (s *Service) handleGetKeyResultCandidates(pathName string) http.HandlerFunc
 			return
 		}
 
-		candidates, err := s.ObjectiveDataSvc.ListCandidates(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1],
+		candidates, err := s.keyResultLinks.ListCandidates(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1],
 			r.URL.Query().Get("q"))
 		if err != nil {
 			s.objectiveFailure(w, r, "list key result candidates", err)
@@ -665,7 +665,7 @@ func (s *Service) handleKeyResultRelatedAdd(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.AddRelated(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1], body.ID); err != nil {
+		if err := s.keyResultLinks.AddRelated(r.Context(), scope, access.ItemViewer(r), ids[0], ids[1], body.ID); err != nil {
 			s.objectiveFailure(w, r, "link key result", err)
 			return
 		}
@@ -704,7 +704,7 @@ func (s *Service) handleKeyResultRelatedRemove(pathName string) http.HandlerFunc
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.RemoveRelated(r.Context(), scope, ids[0], ids[1], ids[2]); err != nil {
+		if err := s.keyResultLinks.RemoveRelated(r.Context(), scope, ids[0], ids[1], ids[2]); err != nil {
 			s.objectiveFailure(w, r, "unlink key result", err)
 			return
 		}
@@ -734,7 +734,7 @@ func (s *Service) handleGetProjectItemObjectives() http.HandlerFunc {
 			return
 		}
 
-		objectives, err := s.ObjectiveDataSvc.ListItemObjectives(r.Context(), ids[0], ids[1], access.ItemViewer(r))
+		objectives, err := s.objectives.ListItemObjectives(r.Context(), ids[0], ids[1], access.ItemViewer(r))
 		if err != nil {
 			s.objectiveFailure(w, r, "list item objectives", err)
 			return
