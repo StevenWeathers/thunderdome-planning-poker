@@ -12,6 +12,7 @@
   import LL from '../../i18n/i18n-svelte';
 
   import type { TeamUser, TeamCheckin as BaseTeamCheckin } from '../../types/team';
+  import type { LinkedItem } from '../../types/workitem';
   import type { UserDisplay } from '../../types/user';
 
   interface TeamCheckin extends Omit<BaseTeamCheckin, 'user'> {
@@ -26,8 +27,8 @@
     // starts with the comments open, as a link to one does
     openComments?: boolean;
     userMap: Map<string, UserDisplay>;
-    // parks what is written under discuss or blockers, which isn't offered when not given
-    onPark?: (checkin: TeamCheckin, field: 'discuss' | 'blockers') => void;
+    // parks what is under discuss or blockers, with the work item it is about if any. Not offered when not given.
+    onPark?: (checkin: TeamCheckin, field: 'discuss' | 'blockers', item?: LinkedItem) => void;
     onToggleSummary: (checkin: TeamCheckin) => void;
     onEdit: (checkin: TeamCheckin) => void;
     onDelete: (checkinId: string) => void;
@@ -59,6 +60,21 @@
   }: Props = $props();
 
   const blocked = $derived(isBlocked(checkin));
+  // the blocking work items a parked topic can link, which are those the person can open
+  const blockerItems = $derived(
+    (checkin.workItems ?? [])
+      .filter(entry => entry.field === 'blockers' && !entry.item.restricted)
+      .map(entry => entry.item),
+  );
+  let choosingItem = $state(false);
+
+  function parkBlocker() {
+    if (blockerItems.length > 1) {
+      choosingItem = !choosingItem;
+      return;
+    }
+    onPark?.(checkin, 'blockers', blockerItems[0]);
+  }
 
   const viewOnly = useViewOnly();
 
@@ -71,7 +87,8 @@
     class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
     aria-label={$LL.parkingLotParkThisLabel()}
     data-testid="checkin-park-{field}"
-    onclick={() => onPark?.(checkin, field)}
+    aria-expanded={field === 'blockers' && blockerItems.length > 1 ? choosingItem : undefined}
+    onclick={() => (field === 'blockers' ? parkBlocker() : onPark?.(checkin, field))}
   >
     <CircleParking class="h-4 w-4" aria-hidden="true" />
     {$LL.parkingLotParkThis()}
@@ -285,8 +302,26 @@
                   testid="checkin-blockers"
                 />
             <CheckinWorkItemList workItems={checkin.workItems} field="blockers" />
-            {#if onPark && checkin.blockers !== ''}
+            {#if onPark && (checkin.blockers !== '' || blockerItems.length > 0)}
               {@render parkButton('blockers')}
+              {#if choosingItem && blockerItems.length > 1}
+                <div class="space-y-1" role="group" aria-label={$LL.parkingLotWhichWorkItem()} data-testid="checkin-park-choices">
+                  <p class="text-sm text-slate-700 dark:text-slate-300">{$LL.parkingLotWhichWorkItem()}</p>
+                  {#each blockerItems as item (item.id)}
+                    <button
+                      type="button"
+                      class="block w-full truncate rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-start text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      dir="auto"
+                      onclick={() => {
+                        choosingItem = false;
+                        onPark?.(checkin, 'blockers', item);
+                      }}
+                    >
+                      <span class="me-1 font-mono font-semibold" dir="ltr">{item.itemKey}</span>{item.title}
+                    </button>
+                  {/each}
+                </div>
+              {/if}
             {/if}
           </section>
         {/if}

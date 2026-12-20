@@ -1989,6 +1989,9 @@ their own and in those of an organization or department.
 - Under a person's **Blockers** or **Discuss**, **Park this** makes a topic from what they wrote: its first words are
   the title, the whole text is the description, and it links back to that check-in. Blockers are parked as high
   severity, the rest as medium.
+- Where [Projects](#projects) are on, parking a blocker links the work item named under it, or asks which one when
+  several are named. A blocker with only a work item can be parked too, and its title gives just the item's key. An
+  item that can't be linked, such as one in an archived project, is left off.
 - Open topics stay until they are resolved or dropped, whatever the day. They are sorted by severity, then by how long
   they have been parked, which each shows in days.
 - **Resolve** and **Drop** take a note on what was decided. They move the topic to the **History**, with who closed it
