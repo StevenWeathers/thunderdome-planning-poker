@@ -1,6 +1,6 @@
 <script module lang="ts">
   /** a work item chosen for a check-in */
-  export type ChosenItem = { id: string; itemKey: string; title: string };
+  export type ChosenItem = { id: string; projectId: string; itemKey: string; title: string };
 </script>
 
 <script lang="ts">
@@ -85,7 +85,10 @@
     if (full || selected.some(chosen => chosen.id === found.id)) {
       return;
     }
-    selected = [...selected, { id: found.id, itemKey: found.itemKey, title: found.title }];
+    selected = [
+      ...selected,
+      { id: found.id, projectId: found.projectId, itemKey: found.itemKey, title: found.title },
+    ];
     query = '';
     results = [];
     searched = false;

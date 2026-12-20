@@ -4977,6 +4977,11 @@ const pt: Translation = {
   parkingLotWhichWorkItem: 'Qual item de trabalho?',
   parkingLotBlockedOn: 'Bloqueado por {key:string}',
   checkinOut: 'Ausentes',
+  checkinFlagItem: 'Sinalizar {key:string} como bloqueado',
+  checkinFlagAlready: '{key:string} já está sinalizado.',
+  checkinFlagNote:
+    'O texto dos seus bloqueios passa a ser o motivo do sinal. Todos os que veem o projeto podem lê-lo, mesmo quem não vê os check-ins desta equipe.',
+  checkinFlagError: 'Check-in salvo, mas não foi possível sinalizar {key:string}.',
   parkingLotSaved: 'Assunto do estacionamento salvo.',
   parkingLotSaveError: 'Não foi possível salvar o assunto do estacionamento.',
   parkingLotLoadError: 'Não foi possível carregar o estacionamento.',

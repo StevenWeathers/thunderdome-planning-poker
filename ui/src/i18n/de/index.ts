@@ -5026,6 +5026,11 @@ const de: Translation = {
   parkingLotWhichWorkItem: 'Welches Arbeitselement?',
   parkingLotBlockedOn: 'Blockiert durch {key:string}',
   checkinOut: 'Abwesend',
+  checkinFlagItem: '{key:string} als blockiert markieren',
+  checkinFlagAlready: '{key:string} ist bereits markiert.',
+  checkinFlagNote:
+    'Dein Text zu den Blockern wird zum Grund der Markierung. Alle, die das Projekt sehen, können ihn lesen, auch wenn sie die Check-ins dieses Teams nicht sehen.',
+  checkinFlagError: 'Check-in gespeichert, aber {key:string} konnte nicht markiert werden.',
   parkingLotSaved: 'Parkplatz-Thema gespeichert.',
   parkingLotSaveError: 'Das Parkplatz-Thema konnte nicht gespeichert werden.',
   parkingLotLoadError: 'Der Parkplatz konnte nicht geladen werden.',
