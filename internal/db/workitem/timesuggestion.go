@@ -16,7 +16,7 @@ import (
 type timeSuggestionSource func(ctx context.Context, s *Service, projectID string, userID string, since time.Time,
 ) ([]*thunderdome.TimeSuggestion, error)
 
-var timeSuggestionSources = []timeSuggestionSource{pokerSuggestions, retroSuggestions}
+var timeSuggestionSources = []timeSuggestionSource{pokerSuggestions, retroSuggestions, storyboardSuggestions}
 
 // pokerSuggestions are the finished games linked to the project the person played in. The time is the voting on its
 // stories, else the length of the game.
@@ -234,6 +234,39 @@ func retroSuggestions(ctx context.Context, s *Service, projectID string, userID 
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list retro time suggestions error: %w", err)
+	}
+
+	return suggestions, nil
+}
+
+// storyboardSuggestions are the storyboards linked to the project the person took part in that were updated in the
+// window. A storyboard keeps no duration, so the minutes are left for the person to say, and it is suggested for the
+// day it was last updated.
+func storyboardSuggestions(ctx context.Context, s *Service, projectID string, userID string, since time.Time,
+) ([]*thunderdome.TimeSuggestion, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT b.id, COALESCE(b.name, ''), b.updated_date
+		FROM thunderdome.storyboard b
+		JOIN thunderdome.project_storyboard pb ON pb.storyboard_id = b.id AND pb.project_id = $1
+		JOIN thunderdome.storyboard_user bu ON bu.storyboard_id = b.id AND bu.user_id = $2
+		WHERE b.updated_date >= $3`,
+		projectID, userID, since)
+	if err != nil {
+		return nil, fmt.Errorf("list storyboard time suggestions error: %w", err)
+	}
+	defer rows.Close()
+
+	suggestions := make([]*thunderdome.TimeSuggestion, 0)
+	for rows.Next() {
+		suggestion := &thunderdome.TimeSuggestion{SourceType: thunderdome.TimeSourceStoryboard}
+		if err := rows.Scan(&suggestion.SourceID, &suggestion.Name, &suggestion.EndedAt); err != nil {
+			return nil, fmt.Errorf("scan storyboard time suggestion error: %w", err)
+		}
+		suggestion.StartedAt = suggestion.EndedAt
+		suggestions = append(suggestions, suggestion)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list storyboard time suggestions error: %w", err)
 	}
 
 	return suggestions, nil

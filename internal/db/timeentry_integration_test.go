@@ -842,3 +842,64 @@ func TestTimeSuggestionsFromRetros(t *testing.T) {
 		assert.Equal(t, done, sourceID)
 	})
 }
+
+func TestTimeSuggestionsFromStoryboards(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	sam := insertUser(t, d)
+	alex := insertUser(t, d)
+	created := &thunderdome.Project{ProjectKey: "BRDS", Name: "boards", TeamID: &f.team}
+	require.NoError(t, projects.CreateProject(ctx, created))
+	categories, err := items.ListTimeCategories(ctx, created.ID, false)
+	require.NoError(t, err)
+
+	now := time.Date(2026, 12, 18, 17, 0, 0, 0, time.UTC)
+	board := func(name string, linked bool, updated time.Time) string {
+		id := insertID(t, d, `INSERT INTO thunderdome.storyboard (owner_id, name, created_date, updated_date)
+			VALUES ($1, $2, $3, $3) RETURNING id`, sam, name, updated)
+		if linked {
+			insertID(t, d, `INSERT INTO thunderdome.project_storyboard (storyboard_id, project_id) VALUES ($1, $2) RETURNING storyboard_id`, id, created.ID)
+		}
+		insertID(t, d, `INSERT INTO thunderdome.storyboard_user (storyboard_id, user_id) VALUES ($1, $2) RETURNING user_id`, id, sam)
+
+		return id
+	}
+	mapped := board("Onboarding map", true, now.Add(-26*time.Hour))
+	board("Not in the project", false, now.Add(-26*time.Hour))
+	board("Long ago", true, now.AddDate(0, 0, -30))
+
+	list := func(user string) []*thunderdome.TimeSuggestion {
+		suggestions, err := items.ListTimeSuggestions(ctx, created.ID, user, now)
+		require.NoError(t, err)
+		return suggestions
+	}
+
+	t.Run("a participant gets the boards of the project updated in the last 14 days, without minutes", func(t *testing.T) {
+		got := list(sam)
+
+		require.Len(t, got, 1)
+		assert.Equal(t, thunderdome.TimeSourceStoryboard, got[0].SourceType)
+		assert.Equal(t, mapped, got[0].SourceID)
+		assert.Nil(t, got[0].Minutes, "a storyboard keeps no duration")
+		assert.True(t, got[0].EndedAt.Equal(now.Add(-26*time.Hour)), "the day it was updated")
+		assert.Equal(t, categories[2].ID, got[0].CategoryID, "Refinement")
+	})
+
+	t.Run("someone who didn't take part isn't asked", func(t *testing.T) {
+		assert.Empty(t, list(alex))
+	})
+
+	t.Run("confirming logs the minutes the person gave, on the day it was updated", func(t *testing.T) {
+		entry, err := items.ConfirmTimeSuggestion(ctx, created.ID, sam, thunderdome.TimeSourceStoryboard, mapped,
+			thunderdome.TimeSuggestionConfirmation{CategoryID: categories[2].ID, Minutes: 90, Description: "mapped onboarding"}, now)
+
+		require.NoError(t, err)
+		assert.Equal(t, 90, entry.Minutes)
+		assert.Equal(t, "mapped onboarding", entry.Description)
+		assert.True(t, entry.StartedAt.Equal(now.Add(-26*time.Hour)))
+		assert.Empty(t, list(sam))
+	})
+}
