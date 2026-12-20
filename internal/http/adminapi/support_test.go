@@ -43,7 +43,7 @@ func TestHandleSupportTicketReply(t *testing.T) {
 	}{
 		{name: "replied", body: `{"body":"Try again"}`, code: http.StatusOK},
 		{name: "empty", body: `{"body":" "}`, code: http.StatusBadRequest},
-		{name: "too long", body: `{"body":"` + strings.Repeat("a", 2501) + `"}`, code: http.StatusBadRequest},
+		{name: "too long", body: `{"body":"` + strings.Repeat("a", thunderdome.SupportTicketMessageMaxLength+1) + `"}`, code: http.StatusBadRequest},
 		{name: "no ticket", body: `{"body":"hi"}`, err: thunderdome.ErrSupportTicketNotFound, code: http.StatusNotFound},
 		{name: "submitter deleted", body: `{"body":"hi"}`, err: thunderdome.ErrSupportTicketNoSubmitter,
 			code: http.StatusConflict},
@@ -67,4 +67,24 @@ func TestHandleSupportTicketReply(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestHandleSupportTicketReplyIsRateLimited(t *testing.T) {
+	validate = validator.New()
+	s := &Service{Logger: otelzap.New(zap.NewNop()), AdminDataSvc: &supportReplyAdminStub{}}
+	handler := s.handleSupportTicketReply()
+	send := func() int {
+		ctx := context.WithValue(context.Background(), web.ContextKeyUserID, "9b2d4c6e-1f3a-4b5c-8d7e-0a1b2c3d4e5f")
+		req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(`{"body":"hi"}`))
+		req.SetPathValue("ticketId", "7d444840-9dc0-11d1-b245-5ffdce74fad2")
+		rec := httptest.NewRecorder()
+		handler(rec, req)
+
+		return rec.Code
+	}
+
+	for range adminReplyLimit {
+		assert.Equal(t, http.StatusOK, send())
+	}
+	assert.Equal(t, http.StatusTooManyRequests, send())
 }

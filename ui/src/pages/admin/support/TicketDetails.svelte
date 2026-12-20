@@ -93,8 +93,9 @@
   async function reply(body: string) {
     try {
       await xfetch(`/api/admin/support-tickets/${ticketId}/replies`, { body: { body } });
-    } catch {
-      notifications.danger($LL.supportTicketReplyError());
+    } catch (error: unknown) {
+      const status = (error as [unknown, Response?])?.[1]?.status;
+      notifications.danger(status === 429 ? $LL.supportTicketReplyTooMany() : $LL.supportTicketReplyError());
       return false;
     }
     await getSupportTicket();

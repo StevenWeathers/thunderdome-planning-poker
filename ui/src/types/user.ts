@@ -1,3 +1,5 @@
+import type { SupportTicketMessage } from './support';
+
 export type User = {
   avatar: string;
   company: string;
@@ -20,8 +22,6 @@ export type User = {
   updatedDate: string;
   verified: boolean;
   theme: string;
-  awaitingReply?: boolean;
-  messages?: import('./support').SupportTicketMessage[];
 };
 
 export type UserAPIKey = {
@@ -49,6 +49,8 @@ export type SupportTicket = {
   notes: string | null;
   createdAt: string;
   updatedAt: string;
+  awaitingReply?: boolean;
+  messages?: SupportTicketMessage[];
 };
 
 export type SessionUser = {

@@ -216,7 +216,7 @@ func TestHandleUserSupportTicketReply(t *testing.T) {
 	}{
 		{name: "replied", body: `{"body":" It's <still> broken "}`, code: http.StatusOK, stored: "It's <still> broken"},
 		{name: "empty", body: `{"body":"  "}`, code: http.StatusBadRequest},
-		{name: "too long", body: `{"body":"` + strings.Repeat("a", 2501) + `"}`, code: http.StatusBadRequest},
+		{name: "too long", body: `{"body":"` + strings.Repeat("a", thunderdome.SupportTicketMessageMaxLength+1) + `"}`, code: http.StatusBadRequest},
 		{name: "not json", body: `nope`, code: http.StatusBadRequest},
 		{name: "as someone else", body: `{"body":"hi"}`, userID: otherAdminID, code: http.StatusForbidden},
 		{name: "not theirs", body: `{"body":"hi"}`, err: thunderdome.ErrSupportTicketNotFound, code: http.StatusNotFound,
