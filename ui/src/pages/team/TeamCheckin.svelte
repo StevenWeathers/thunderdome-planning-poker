@@ -81,7 +81,6 @@
   let showCheckin = $state(false);
   let showKudos = $state(false);
   let now = $state(new Date());
-  let maxNegativeDate = $state<string>('');
   let selectedDate = $state<string>('');
   let selectedCheckin = $state<TeamCheckin | null>(null);
   let stats = $state({
@@ -145,26 +144,29 @@
   let userMap: Map<string, UserDisplay> = $state(new Map());
   let checkinDateInput: HTMLInputElement | null = $state(null);
 
-  // a link to a comment names the check-in too, whose comments open once it has loaded
+  // a comment link names the check-in too, whose comments open once it has loaded
   let linkedCheckinId = $state('');
   // the day the address last named, to tell its changes from other history entries of this page
   let addressDate: string | null = null;
   let pagePath = '';
   // a day named on arrival is shown, even while a stand-up goes through another
-  let keepDay = false;
+  let holdAddressDay = false;
 
   const today = $derived(formatDayForInput(now, timezone));
+  // as far back as the date picker goes
+  const maxNegativeDate = $derived(formatDayForInput(subtractDays(now, 60), timezone));
+  // read afresh, as `today` can be a minute behind
+  const latestDay = () => formatDayForInput(new Date(), timezone);
 
   // the day the address names if it can be shown, today if not. A link to a check-in reaches as far back as it was made.
   function showAddressDay(): void {
     const { date, checkinId } = readAddress();
-    const current = formatDayForInput(new Date(), timezone);
+    const current = latestDay();
     const valid = date !== null && isDay(date) && date <= current && (checkinId !== '' || date >= maxNegativeDate);
 
     selectedDate = valid ? date : current;
     linkedCheckinId = valid ? checkinId : '';
     addressDate = valid ? date : null;
-    keepDay = valid;
     writeAddress(addressDate);
   }
 
@@ -228,7 +230,6 @@
 
   function syncDateBounds(referenceDate: Date, targetTimezone: string, resetSelectedDate = false): void {
     now = referenceDate;
-    maxNegativeDate = formatDayForInput(subtractDays(referenceDate, 60), targetTimezone);
 
     if (resetSelectedDate) {
       selectedDate = formatDayForInput(referenceDate, targetTimezone);
@@ -268,7 +269,8 @@
 
   // no earlier than the picker goes, and no later than today
   function showDay(day: string): void {
-    if (!selectedDate || day === selectedDate || (day < maxNegativeDate && day < selectedDate) || day > formatDayForInput(new Date(), timezone)) {
+    const tooOld = day < maxNegativeDate && day < selectedDate;
+    if (!selectedDate || day === selectedDate || tooOld || day > latestDay()) {
       return;
     }
     chooseDay(day);
@@ -284,7 +286,7 @@
   function handlePickDay(event: Event & { currentTarget: HTMLInputElement }): void {
     const input = event.currentTarget;
     // a cleared or typed in day that can't be shown leaves the one that is
-    if (isDay(input.value) && input.value <= formatDayForInput(new Date(), timezone)) {
+    if (isDay(input.value) && input.value <= latestDay()) {
       chooseDay(input.value);
     } else {
       input.value = selectedDate;
@@ -292,7 +294,7 @@
   }
 
   function showToday(): void {
-    showDay(formatDayForInput(new Date(), timezone));
+    showDay(latestDay());
   }
 
   function checkInOrEdit(): void {
@@ -802,10 +804,10 @@
         standup = result.data?.userIds ? result.data : null;
         if (!standup) {
           leftStandup = false;
-        } else if (started && !keepDay && !leftStandup && standup.date !== selectedDate) {
+        } else if (started && !holdAddressDay && !leftStandup && standup.date !== selectedDate) {
           chooseDay(standup.date);
         }
-        keepDay = false;
+        holdAddressDay = false;
       })
       .catch(function () {
         notifications.danger($LL.standupError());
@@ -1009,10 +1011,13 @@
     const clock = setInterval(() => (now = new Date()), 60_000);
     window.addEventListener('popstate', handleHistoryChange);
     window.addEventListener('pushstate', handleHistoryChange);
+    // the router replaces the entry for a link to the very page shown
+    window.addEventListener('replacestate', handleHistoryChange);
     return () => {
       clearInterval(clock);
       window.removeEventListener('popstate', handleHistoryChange);
       window.removeEventListener('pushstate', handleHistoryChange);
+      window.removeEventListener('replacestate', handleHistoryChange);
     };
   });
 
@@ -1027,6 +1032,7 @@
       timezone = team.checkinTimezone || timezone;
       syncDateBounds(new Date(), timezone);
       showAddressDay();
+      holdAddressDay = addressDate !== null;
       refreshDailyData();
       getStandup();
     });

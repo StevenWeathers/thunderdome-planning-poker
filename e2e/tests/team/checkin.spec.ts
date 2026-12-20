@@ -70,6 +70,8 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
 
       await page.goto("/dashboard");
       await teamPage.goto(team.id);
+      // the day is chosen once the team has loaded
+      await expect(teamPage.datePicker).not.toHaveValue("");
       await expect(teamPage.nextDay).toBeDisabled();
       const today = await teamPage.datePicker.inputValue();
       expect(dayParam()).toBeNull();

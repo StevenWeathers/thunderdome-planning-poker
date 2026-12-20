@@ -19,13 +19,13 @@ vi.mock('../../lib/sockette', () => ({
 
 const day = (ago: number) => formatDayForInput(subtractDays(new Date(), ago), getTimezoneName());
 
-function renderPage(standup: object | null = null) {
+function renderPage(standup: () => object | null = () => null) {
   const xfetch = vi.fn().mockImplementation((url: string) => {
     let body: any = { data: [], meta: { count: 0 } };
     if (url === '/api/teams/team-1') {
       body = { data: { team: { id: 'team-1', name: 'Squad' }, teamRole: 'MEMBER' } };
     } else if (url === '/api/teams/team-1/standup') {
-      body = { data: standup };
+      body = { data: standup() };
     }
 
     return Promise.resolve(new Response(JSON.stringify(body)));
@@ -150,9 +150,27 @@ describe('Team check-in date in the address', () => {
     await vi.waitFor(() => expect(shown()).toBe(day(3)));
   });
 
+  it('still follows a stand-up that starts after moving around the page', async () => {
+    const standup = { date: day(0), userIds: ['user-1'], position: 0 };
+    let running: object | null = null;
+    const { shown, asked } = renderPage(() => running);
+    await vi.waitFor(() => expect(shown()).toBe(day(0)));
+
+    // as the router does for a link to the page shown
+    open(`?date=${day(3)}`);
+    window.dispatchEvent(new Event('replacestate'));
+    await vi.waitFor(() => expect(shown()).toBe(day(3)));
+
+    running = standup;
+    const before = asked().length;
+    socket.send('standup_updated');
+    await vi.waitFor(() => expect(asked().slice(before)).toContain(day(0)));
+    expect(params().get('date')).toBe(day(0));
+  });
+
   it('stays on the day the address names during a stand-up of another day', async () => {
     open(`?date=${day(3)}`);
-    const { shown, asked } = renderPage({ date: day(0), userIds: ['user-1'], position: 0 });
+    const { shown, asked } = renderPage(() => ({ date: day(0), userIds: ['user-1'], position: 0 }));
 
     await expect.element(page.getByTestId('standup-banner')).toBeVisible();
     socket.send('standup_updated');

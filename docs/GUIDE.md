@@ -1967,8 +1967,9 @@ The check-in page opens on today. Choose another day with the date picker, or st
 beside the date, or with **[** and **]**. You can go back 60 days, and not past today.
 
 The day you choose stays in the page's address (`?date=YYYY-MM-DD`), so refreshing keeps it and you can send the link to a
-teammate. An address naming no day, a future one or one further back than the date picker allows shows today. Changing
-days adds nothing to the browser's history, so **Back** still leaves the page.
+teammate. An address naming no day, a future one or one further back than the date picker allows shows today. Links to a
+comment or from the parking lot open their day however old it is, though refreshing one older than 60 days shows today.
+Changing days adds nothing to the browser's history, so **Back** still leaves the page.
 
 ##### Table view
 
