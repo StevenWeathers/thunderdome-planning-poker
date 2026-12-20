@@ -6879,6 +6879,27 @@ const es: Translation = {
   orgsLandingPricingPromo: 'Casi todo lo que ves aquí es gratis.',
   orgsLandingCtaTitle: '¿Listo para unir a tu organización?',
   orgsLandingCtaDescription: 'Crea una cuenta gratis, configura tu organización e invita a tu gente.',
+  landingToolOrganizationsName: 'Personas y organizaciones',
+  landingToolOrganizationsSummary: 'Roles, habilidades, evaluaciones y reconocimiento para toda la organización.',
+  landingOrganizationsTitle: 'Más que ceremonias: las personas detrás',
+  landingOrganizationsDescription: 'Reúne a tus equipos en una organización y cuida de las personas que los forman.',
+  landingOrganizationsStructure: 'Roles, líneas jerárquicas, organigrama y matriz de habilidades',
+  landingOrganizationsReviews: 'Evaluaciones de desempeño, reuniones 1:1, objetivos personales y planes de desarrollo',
+  landingOrganizationsRecognition: 'Reconocimientos con los valores de tu empresa y comentarios privados',
+  landingOrganizationsCta: 'Descubre Thunderdome para organizaciones',
+  teamsLandingRecognitionTitle: 'Reconoce el buen trabajo',
+  teamsLandingRecognitionDescription: 'Da las gracias en público y comenta en privado.',
+  teamsLandingRecognitionFeature1: 'Reconocimientos a una o varias personas, con reacciones y un muro',
+  teamsLandingRecognitionFeature2: 'Los kudos de los check-ins aparecen en el mismo muro, visibles solo para el equipo',
+  teamsLandingRecognitionFeature3: 'Comentarios privados, enviados o solicitados',
+  teamsLandingGrowthTitle: 'Mantén vivas las conversaciones de desarrollo',
+  teamsLandingGrowthDescription:
+    'Para equipos de una organización: las conversaciones entre dos personas y lo que sale de ellas.',
+  teamsLandingGrowthFeature1: 'Reuniones 1:1 con agenda compartida; las tareas pendientes pasan a la siguiente',
+  teamsLandingGrowthFeature2: 'Notas privadas que solo lee su autor',
+  teamsLandingGrowthFeature3: 'Valoración de competencias y un plan de desarrollo para cada persona',
+  teamsLandingOrgsPromo: '¿Diriges una organización?',
+  teamsLandingOrgsLink: 'Ver Thunderdome para organizaciones',
 };
 
 export default es;

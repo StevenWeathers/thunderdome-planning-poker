@@ -6925,6 +6925,28 @@ const de: Translation = {
   orgsLandingCtaTitle: 'Bereit, Ihre Organisation zusammenzubringen?',
   orgsLandingCtaDescription:
     'Erstellen Sie ein kostenloses Konto, legen Sie Ihre Organisation an und laden Sie Ihre Leute ein.',
+  landingToolOrganizationsName: 'Menschen und Organisationen',
+  landingToolOrganizationsSummary: 'Rollen, Fähigkeiten, Beurteilungen und Anerkennung für die ganze Organisation.',
+  landingOrganizationsTitle: 'Mehr als Zeremonien: die Menschen dahinter',
+  landingOrganizationsDescription:
+    'Bringen Sie Ihre Teams in einer Organisation zusammen und unterstützen Sie die Menschen darin.',
+  landingOrganizationsStructure: 'Organisationsrollen, Berichtslinien, Organigramm und eine Kompetenzmatrix',
+  landingOrganizationsReviews: 'Leistungsbeurteilungen, 1:1-Gespräche, persönliche Ziele und Entwicklungspläne',
+  landingOrganizationsRecognition: 'Shoutouts mit Ihren Unternehmenswerten und privates Feedback',
+  landingOrganizationsCta: 'Thunderdome für Organisationen entdecken',
+  teamsLandingRecognitionTitle: 'Gute Arbeit anerkennen',
+  teamsLandingRecognitionDescription: 'Danken Sie öffentlich und geben Sie privat Rückmeldung.',
+  teamsLandingRecognitionFeature1: 'Shoutouts an eine oder mehrere Personen, mit Reaktionen und Feed',
+  teamsLandingRecognitionFeature2: 'Kudos aus Check-ins erscheinen im selben Feed, sichtbar nur für das Team',
+  teamsLandingRecognitionFeature3: 'Privates Feedback, gesendet oder erbeten',
+  teamsLandingGrowthTitle: 'Entwicklungsgespräche am Laufen halten',
+  teamsLandingGrowthDescription:
+    'Für Teams in einer Organisation: die Gespräche zwischen zwei Menschen und was daraus folgt.',
+  teamsLandingGrowthFeature1: '1:1-Gespräche mit gemeinsamer Agenda, offene Aufgaben werden übernommen',
+  teamsLandingGrowthFeature2: 'Private Notizen, die nur ihre Verfasserin oder ihr Verfasser liest',
+  teamsLandingGrowthFeature3: 'Kompetenzbewertungen und ein Entwicklungsplan für jede Person',
+  teamsLandingOrgsPromo: 'Führen Sie eine Organisation?',
+  teamsLandingOrgsLink: 'Thunderdome für Organisationen ansehen',
 };
 
 export default de;

@@ -6792,6 +6792,27 @@ const en: BaseTranslation = {
   orgsLandingPricingPromo: 'Most of what is here is free.',
   orgsLandingCtaTitle: 'Ready to Bring Your Organization Together?',
   orgsLandingCtaDescription: 'Create a free account, set up your organization and invite your people.',
+  landingToolOrganizationsName: 'People and Organizations',
+  landingToolOrganizationsSummary: 'Roles, skills, reviews and recognition for the whole organization.',
+  landingOrganizationsTitle: 'More Than Ceremonies: the People Behind Them',
+  landingOrganizationsDescription: 'Bring your teams together in an organization, and look after the people in them.',
+  landingOrganizationsStructure: 'Organization roles, reporting lines, an org chart and a skills matrix',
+  landingOrganizationsReviews: 'Performance reviews, 1:1s, personal goals and growth plans',
+  landingOrganizationsRecognition: 'Shoutouts with your company values, and private feedback',
+  landingOrganizationsCta: 'Explore Thunderdome for Organizations',
+  teamsLandingRecognitionTitle: 'Recognize Good Work',
+  teamsLandingRecognitionDescription: 'Say thanks in the open, and give feedback in private.',
+  teamsLandingRecognitionFeature1: 'Shoutouts to one or more teammates, with reactions and a feed',
+  teamsLandingRecognitionFeature2: 'Check-in kudos appear in the same feed, visible only to the team',
+  teamsLandingRecognitionFeature3: 'Private feedback, sent or asked for',
+  teamsLandingGrowthTitle: 'Keep Growth Conversations Going',
+  teamsLandingGrowthDescription:
+    'For teams in an organization: the conversations between two people, and what comes of them.',
+  teamsLandingGrowthFeature1: '1:1s with a shared agenda, where unfinished actions carry over',
+  teamsLandingGrowthFeature2: 'Private notes only their author can read',
+  teamsLandingGrowthFeature3: 'Competency ratings and a growth plan for each person',
+  teamsLandingOrgsPromo: 'Running an organization?',
+  teamsLandingOrgsLink: 'See Thunderdome for organizations',
 };
 
 export default en;
