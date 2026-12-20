@@ -232,10 +232,16 @@ describe('MyGrowth overviews', () => {
 
     await expect.element(card('goals')).toHaveTextContent('Ship billing');
     await expect.element(card('growth')).toBeVisible();
+    await expect
+      .element(card('growth').getByRole('link', { name: 'Growth' }))
+      .toHaveAttribute('href', '/growth?organization=o1');
 
     await userEvent.selectOptions(picker, 'o2');
 
     await expect.element(card('goals')).toHaveTextContent('Globex goal');
+    await expect
+      .element(card('goals').getByRole('link', { name: 'Goals' }))
+      .toHaveAttribute('href', '/goals?organization=o2');
     // Globex offers neither
     expect(card('growth').query()).toBeNull();
     expect(card('competencies').query()).toBeNull();

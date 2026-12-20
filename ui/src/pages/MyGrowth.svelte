@@ -16,6 +16,7 @@
   import GrowthOverview from '../components/growth/overview/GrowthOverview.svelte';
   import ReviewResultsOverview from '../components/growth/overview/ReviewResultsOverview.svelte';
   import { fetchData } from '../components/growth/overview/fetchData';
+  import { withOrganization } from '../components/growth/myGrowth';
 
   import type { ApiClient } from '../types/apiclient';
   import type { ReviewResultCycle } from '../types/reviewCycle';
@@ -152,7 +153,7 @@
           {#key organizationId}
             <div class={cards}>
               {#if offers('goal')}
-                <MyGrowthCard title={$LL.goals()} href={appRoutes.goals} icon={Target} testid="goals">
+                <MyGrowthCard title={$LL.goals()} href={withOrganization(appRoutes.goals, organizationId)} icon={Target} testid="goals">
                   {#if organizationId}
                     <GoalsOverview {xfetch} {organizationId} />
                   {:else}
@@ -161,7 +162,7 @@
                 </MyGrowthCard>
               {/if}
               {#if offers('growth')}
-                <MyGrowthCard title={$LL.growth()} href={appRoutes.growth} icon={Sprout} testid="growth">
+                <MyGrowthCard title={$LL.growth()} href={withOrganization(appRoutes.growth, organizationId)} icon={Sprout} testid="growth">
                   {#if organizationId}
                     <GrowthOverview {xfetch} {organizationId} />
                   {:else}
@@ -172,7 +173,7 @@
               {#if offers('competency')}
                 <MyGrowthCard
                   title={$LL.competencies()}
-                  href={appRoutes.competencies}
+                  href={withOrganization(appRoutes.competencies, organizationId)}
                   icon={GraduationCap}
                   testid="competencies"
                 />

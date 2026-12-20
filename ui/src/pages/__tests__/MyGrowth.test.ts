@@ -36,9 +36,9 @@ describe('MyGrowth page', () => {
       ['Private feedback', '/private-feedback'],
       ['Shoutouts', '/shoutouts'],
       ['1:1s', '/one-on-ones'],
-      ['Goals', '/goals'],
-      ['Growth', '/growth'],
-      ['Competencies', '/competencies'],
+      ['Goals', '/goals?organization=o1'],
+      ['Growth', '/growth?organization=o1'],
+      ['Competencies', '/competencies?organization=o1'],
     ]) {
       await expect.element(card(name)).toHaveAttribute('href', href);
     }
@@ -66,7 +66,7 @@ describe('MyGrowth page', () => {
   it('keeps the card when whether it is offered cannot be read', async () => {
     setup({ goal: new Error('down'), growth: [] });
 
-    await expect.element(card('Goals')).toHaveAttribute('href', '/goals');
+    await expect.element(card('Goals')).toHaveAttribute('href', '/goals?organization=o1');
     await expect.element(card('Competencies')).toBeVisible();
     expect(card('Growth').query()).toBeNull();
   });

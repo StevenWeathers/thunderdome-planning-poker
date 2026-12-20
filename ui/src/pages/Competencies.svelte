@@ -6,6 +6,7 @@
   import { appRoutes } from '../config';
   import { validateUserIsRegistered } from '../validationUtils';
   import PageLayout from '../components/PageLayout.svelte';
+  import { organizationFromAddress } from '../components/growth/myGrowth';
   import SelectInput from '../components/forms/SelectInput.svelte';
   import CompetencyLibrary from '../components/competency/CompetencyLibrary.svelte';
 
@@ -35,7 +36,7 @@
       .then(res => res.json())
       .then(result => {
         organizations = result.data;
-        organizationId = result.data[0]?.id ?? '';
+        organizationId = organizationFromAddress(window.location.search, result.data);
       })
       .catch(() => notifications.danger($LL.competencyLoadError()));
   });
