@@ -6,8 +6,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/home_20261208_dark.png">
-    <img src="ui/public/img/previews/home_20261208_light.png" alt="Thunderdome Preview" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/home_20261220_dark.png">
+    <img src="ui/public/img/previews/home_20261220_light.png" alt="Thunderdome Preview" width="720"/>
   </picture>
 </p>
 
@@ -31,8 +31,8 @@ Estimate stories together, live or on your own time.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/poker_results_20261212_dark.png">
-    <img src="ui/public/img/previews/poker_results_20261212_light.png" alt="Planning Poker results showing the vote distribution, a low consensus warning, who should explain first, vote reasons and a needs more info flag" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/poker_results_20261220_dark.png">
+    <img src="ui/public/img/previews/poker_results_20261220_light.png" alt="Planning Poker results showing the vote distribution, a low consensus warning, who should explain first, vote reasons and a needs more info flag" width="720"/>
   </picture>
 </p>
 
@@ -50,8 +50,8 @@ Turn honest feedback into action items that get done.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/retro_discuss_20261208_dark.png">
-    <img src="ui/public/img/previews/retro_discuss_20261208_light.png" alt="A retrospective discussing the most voted theme, with action items beside it" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/retro_discuss_20261220_dark.png">
+    <img src="ui/public/img/previews/retro_discuss_20261220_light.png" alt="A retrospective discussing the most voted theme, with action items beside it" width="720"/>
   </picture>
 </p>
 
@@ -64,8 +64,8 @@ Turn honest feedback into action items that get done.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/retro_trends_20261208_dark.png">
-    <img src="ui/public/img/previews/retro_trends_20261208_light.png" alt="Team retro trends: participation, action item completion, ROTI and recurring tags" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/retro_trends_20261220_dark.png">
+    <img src="ui/public/img/previews/retro_trends_20261220_light.png" alt="Team retro trends: participation, action item completion, ROTI and recurring tags" width="720"/>
   </picture>
 </p>
 
@@ -75,8 +75,8 @@ Plan releases around the user journey instead of a flat backlog.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/storyboard_overview_20261207_dark.png">
-    <img src="ui/public/img/previews/storyboard_overview_20261207_light.png" alt="A storyboard with goals, columns and two releases of pointed stories" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/storyboard_overview_20261220_dark.png">
+    <img src="ui/public/img/previews/storyboard_overview_20261220_light.png" alt="A storyboard with goals, columns and two releases of pointed stories" width="720"/>
   </picture>
 </p>
 

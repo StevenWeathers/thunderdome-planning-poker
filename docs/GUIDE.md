@@ -2545,7 +2545,8 @@ When a subscription ends nothing is removed. Items keep their custom types, stat
 offered for new use, and the project offers all the defaults, including hidden ones. Outside members keep their access.
 A project holding more than 100 MB of images takes no new ones.
 
-The **Projects** link in the top navigation lists every project you can open.
+**View all** in the **My Projects** section of the dashboard opens the Projects page, which lists every project you
+can open. With none yet, the section says so and leads to **Organizations & Teams**, where projects are made.
 
 ### Create a Project
 
@@ -3953,7 +3954,8 @@ imported one area at a time. Importing the same project again adds only the work
 
 Both look across every project you can open, and are for registered users.
 
-- **My work**, in the top navigation, holds everything waiting on you: onboarding checklists, reviews, review
+- **My work** holds everything waiting on you. Open it with **View all** in the dashboard's **My work** section, or
+  with `g` then `m`. It holds: onboarding checklists, reviews, review
   results waiting for you to share, open retro action items and your work items. Retro action items need
   Retrospectives, and work items need Projects. The dashboard shows a few of your open action items and assigned
   items.

@@ -11,9 +11,13 @@ describe('previewSources', () => {
   });
 
   it('gives the pictures that were retaken on their own their own date', () => {
-    const [name, stamp] = Object.entries(previewStamps)[0];
+    previewStamps.retaken_alone = '20200101';
 
-    expect(previewSources(name).light).toBe(`/img/previews/${name}_${stamp}_light.png`);
-    expect(stamp).not.toBe(previewStamp);
+    try {
+      expect(previewSources('retaken_alone').light).toBe('/img/previews/retaken_alone_20200101_light.png');
+      expect(previewSources('never_retaken').light).toContain(previewStamp);
+    } finally {
+      delete previewStamps.retaken_alone;
+    }
   });
 });
