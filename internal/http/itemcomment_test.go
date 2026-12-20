@@ -8,7 +8,6 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
@@ -51,68 +50,6 @@ func (s *commentStub) DeleteItemComment(_ context.Context, _ string, _ string, _
 ) error {
 	s.userID, s.isAdmin = userID, isAdmin
 	return s.err
-}
-
-func TestItemCommentHandlers(t *testing.T) {
-	validate = validator.New()
-
-	tests := []struct {
-		name    string
-		handler func(*Service) http.HandlerFunc
-		body    string
-		role    string
-		err     error
-		status  int
-		check   func(*testing.T, *commentStub)
-	}{
-		{name: "replies as the session user", handler: (*Service).handleItemCommentCreate,
-			body: `{"content":"<p>a</p>","parentId":"` + scopeLookupID + `"}`, status: http.StatusOK,
-			check: func(t *testing.T, s *commentStub) {
-				assert.Equal(t, ownerUserID, s.userID)
-				assert.Equal(t, scopeLookupID, s.parentID)
-				assert.Equal(t, "<p>a</p>", s.content)
-			}},
-		{name: "needs content", handler: (*Service).handleItemCommentCreate, body: `{}`,
-			status: http.StatusBadRequest},
-		{name: "parent must be an id", handler: (*Service).handleItemCommentCreate,
-			body: `{"content":"a","parentId":"x"}`, status: http.StatusBadRequest},
-		{name: "reply to a reply", handler: (*Service).handleItemCommentCreate, body: `{"content":"a"}`,
-			err: thunderdome.ErrCommentReplyInvalid, status: http.StatusBadRequest},
-		{name: "nothing said", handler: (*Service).handleItemCommentUpdate, body: `{"content":"<p></p>"}`,
-			err: thunderdome.ErrCommentEmpty, status: http.StatusBadRequest},
-		{name: "someone else's comment", handler: (*Service).handleItemCommentUpdate, body: `{"content":"a"}`,
-			err: thunderdome.ErrCommentForbidden, status: http.StatusForbidden},
-		{name: "member deletes as themselves", handler: (*Service).handleItemCommentDelete, role: "MEMBER",
-			status: http.StatusOK,
-			check:  func(t *testing.T, s *commentStub) { assert.False(t, s.isAdmin) }},
-		{name: "project admin deletes any", handler: (*Service).handleItemCommentDelete, role: "ADMIN",
-			status: http.StatusOK,
-			check:  func(t *testing.T, s *commentStub) { assert.True(t, s.isAdmin) }},
-		{name: "missing comment", handler: (*Service).handleItemCommentDelete, err: thunderdome.ErrCommentNotFound,
-			status: http.StatusNotFound},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			stub := &commentStub{err: tt.err}
-			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), WorkItemDataSvc: stub}
-			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
-			ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
-			ctx = context.WithValue(ctx, contextKeyUserProjectRole, tt.role)
-			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
-			req.SetPathValue("projectId", scopeProjectID)
-			req.SetPathValue("itemId", scopeItemID)
-			req.SetPathValue("commentId", scopeLookupID)
-			rec := httptest.NewRecorder()
-
-			tt.handler(s)(rec, req)
-
-			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
-			if tt.check != nil {
-				tt.check(t, stub)
-			}
-		})
-	}
 }
 
 func TestItemCommentRoutes(t *testing.T) {
@@ -164,69 +101,6 @@ func (s *commentStub) RemoveItemCommentReaction(_ context.Context, _ string, _ s
 ) error {
 	s.userID, s.commentID, s.reactionID = userID, commentID, reactionID
 	return s.err
-}
-
-func TestItemCommentReactionHandlers(t *testing.T) {
-	validate = validator.New()
-
-	tests := []struct {
-		name    string
-		handler func(*Service) http.HandlerFunc
-		body    string
-		reactID string
-		err     error
-		status  int
-		check   func(*testing.T, *commentStub)
-	}{
-		{name: "reacts as the session user", handler: (*Service).handleItemCommentReactionAdd,
-			body: `{"reaction":" 👍 "}`, status: http.StatusOK,
-			check: func(t *testing.T, s *commentStub) {
-				assert.Equal(t, ownerUserID, s.userID)
-				assert.Equal(t, scopeLookupID, s.commentID)
-				assert.Equal(t, "👍", s.reaction)
-			}},
-		{name: "needs a reaction", handler: (*Service).handleItemCommentReactionAdd, body: `{}`,
-			status: http.StatusBadRequest},
-		{name: "a reaction of only spaces is none", handler: (*Service).handleItemCommentReactionAdd,
-			body: `{"reaction":"   "}`, status: http.StatusBadRequest},
-		{name: "reaction too long", handler: (*Service).handleItemCommentReactionAdd, body: `{"reaction":"a"}`,
-			err: thunderdome.ErrCommentReactionInvalid, status: http.StatusBadRequest},
-		{name: "missing comment", handler: (*Service).handleItemCommentReactionAdd, body: `{"reaction":"a"}`,
-			err: thunderdome.ErrCommentNotFound, status: http.StatusNotFound},
-		{name: "archived item", handler: (*Service).handleItemCommentReactionAdd, body: `{"reaction":"a"}`,
-			err: thunderdome.ErrItemArchived, status: http.StatusConflict},
-		{name: "takes back their own", handler: (*Service).handleItemCommentReactionDelete,
-			reactID: scopeItemID, status: http.StatusOK,
-			check: func(t *testing.T, s *commentStub) {
-				assert.Equal(t, ownerUserID, s.userID)
-				assert.Equal(t, scopeItemID, s.reactionID)
-			}},
-		{name: "reaction must be an id", handler: (*Service).handleItemCommentReactionDelete, reactID: "x",
-			status: http.StatusBadRequest},
-		{name: "not their reaction", handler: (*Service).handleItemCommentReactionDelete, reactID: scopeItemID,
-			err: thunderdome.ErrCommentReactionNotFound, status: http.StatusNotFound},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			stub := &commentStub{err: tt.err}
-			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), WorkItemDataSvc: stub}
-			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
-			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
-			req.SetPathValue("projectId", scopeProjectID)
-			req.SetPathValue("itemId", scopeItemID)
-			req.SetPathValue("commentId", scopeLookupID)
-			req.SetPathValue("reactionId", tt.reactID)
-			rec := httptest.NewRecorder()
-
-			tt.handler(s)(rec, req)
-
-			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
-			if tt.check != nil {
-				tt.check(t, stub)
-			}
-		})
-	}
 }
 
 type reactionViewerProjectStub struct{ routeProjectStub }

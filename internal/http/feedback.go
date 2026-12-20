@@ -471,9 +471,9 @@ type feedbackWorkItemResponse struct {
 //	@Tags			feedback
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string			true	"the project ID"
-//	@Param			postId		path		string			true	"the post ID"
-//	@Param			item		body		itemRequestBody	true	"the new item"
+//	@Param			projectId	path		string					true	"the project ID"
+//	@Param			postId		path		string					true	"the post ID"
+//	@Param			item		body		http.itemRequestBody	true	"the new item"
 //	@Success		200			{object}	standardJsonResponse{data=feedbackWorkItemResponse}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		403			{object}	standardJsonResponse{}
@@ -488,7 +488,7 @@ func (s *Service) handleFeedbackPostWorkItem() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		input, ok := s.itemInput(w, r)
+		input, ok := s.workItems().ItemInput(w, r)
 		if !ok {
 			return
 		}

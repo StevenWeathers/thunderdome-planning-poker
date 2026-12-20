@@ -34,7 +34,7 @@ func (s *Service) projectTemplateInput(w http.ResponseWriter, r *http.Request, n
 // listProjectTemplates gets the templates available to the organization, department or team in the route
 func (s *Service) listProjectTemplates(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		scope, ok := s.itemScope(w, r, pathName)
+		scope, ok := s.workItems().ItemScope(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -52,7 +52,7 @@ func (s *Service) listProjectTemplates(pathName string) http.HandlerFunc {
 // renameProjectTemplate renames a template of the organization, department or team in the route
 func (s *Service) renameProjectTemplate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		scope, ok := s.itemScope(w, r, pathName)
+		scope, ok := s.workItems().ItemScope(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -78,7 +78,7 @@ func (s *Service) renameProjectTemplate(pathName string) http.HandlerFunc {
 // deleteProjectTemplate removes a template of the organization, department or team in the route
 func (s *Service) deleteProjectTemplate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		scope, ok := s.itemScope(w, r, pathName)
+		scope, ok := s.workItems().ItemScope(w, r, pathName)
 		if !ok {
 			return
 		}

@@ -30,6 +30,10 @@ func (s *estimateSvcStub) QueueEstimate(context.Context, string, string, string)
 	return nil
 }
 
+type facilitationStub struct{ refused error }
+
+func (s facilitationStub) CanAddStories(context.Context, string, string) error { return s.refused }
+
 func TestPokerEstimatesAreForFacilitators(t *testing.T) {
 	validate = validator.New()
 
@@ -46,7 +50,7 @@ func TestPokerEstimatesAreForFacilitators(t *testing.T) {
 				req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, ownerUserID))
 				res := httptest.NewRecorder()
 
-				handler(s, &importerStub{refused: refused})(res, req)
+				handler(s, facilitationStub{refused: refused})(res, req)
 
 				assert.Equal(t, refused == nil, stub.called)
 				if refused != nil {
