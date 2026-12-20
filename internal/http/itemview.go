@@ -154,12 +154,3 @@ func (s *Service) handleItemViewDelete() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
-
-// isProjectAdmin says whether the request was made by an admin of the project or of the app
-func (s *Service) isProjectAdmin(r *http.Request) bool {
-	ctx := r.Context()
-	userType, _ := ctx.Value(contextKeyUserType).(string)
-	role, _ := ctx.Value(contextKeyUserProjectRole).(string)
-
-	return userType == thunderdome.AdminUserType || role == thunderdome.AdminUserType
-}

@@ -179,17 +179,6 @@ func (s *Service) mcpSignIn(withAPIKey http.HandlerFunc, next http.HandlerFunc) 
 	}
 }
 
-// withDelegatedUser signs a request in as the person an app acts for. Like an API key, it may not do what only the
-// person themselves may.
-func withDelegatedUser(ctx context.Context, user *thunderdome.User) context.Context {
-	ctx = context.WithValue(ctx, contextKeyDelegatedUser, user)
-	ctx = context.WithValue(ctx, contextKeyUserID, user.ID)
-	ctx = context.WithValue(ctx, contextKeyUserType, user.Type)
-	ctx = context.WithValue(ctx, contextKeyAPIKeyAuth, true)
-
-	return context.WithValue(ctx, contextKeySSOOrganizationID, user.SSOOrganizationID)
-}
-
 // mcpOAuthBlocked returns why a person may not connect an app, or an empty string when they may. The same rules hold
 // for API keys on the MCP endpoint.
 func (s *Service) mcpOAuthBlocked(ctx context.Context, userID string) (string, error) {
