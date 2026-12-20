@@ -6853,6 +6853,27 @@ const pt: Translation = {
   orgsLandingPricingPromo: 'A maior parte do que aqui está é gratuita.',
   orgsLandingCtaTitle: 'Pronto para unir a sua organização?',
   orgsLandingCtaDescription: 'Crie uma conta gratuita, configure a organização e convide as pessoas.',
+  landingToolOrganizationsName: 'Pessoas e organizações',
+  landingToolOrganizationsSummary: 'Funções, competências, avaliações e reconhecimento para toda a organização.',
+  landingOrganizationsTitle: 'Mais do que cerimónias: as pessoas por trás',
+  landingOrganizationsDescription: 'Junte as equipas numa organização e cuide das pessoas que as compõem.',
+  landingOrganizationsStructure: 'Funções, linhas de reporte, organograma e matriz de competências',
+  landingOrganizationsReviews: 'Avaliações de desempenho, reuniões 1:1, objetivos pessoais e planos de crescimento',
+  landingOrganizationsRecognition: 'Reconhecimentos com os valores da empresa e feedback privado',
+  landingOrganizationsCta: 'Explorar o Thunderdome para organizações',
+  teamsLandingRecognitionTitle: 'Reconheça o bom trabalho',
+  teamsLandingRecognitionDescription: 'Agradeça em público e dê feedback em privado.',
+  teamsLandingRecognitionFeature1: 'Reconhecimentos a um ou vários colegas, com reações e um mural',
+  teamsLandingRecognitionFeature2: 'Os kudos dos check-ins aparecem no mesmo mural, visíveis só à equipa',
+  teamsLandingRecognitionFeature3: 'Feedback privado, enviado ou pedido',
+  teamsLandingGrowthTitle: 'Mantenha as conversas sobre crescimento',
+  teamsLandingGrowthDescription:
+    'Para equipas numa organização: as conversas entre duas pessoas e o que delas resulta.',
+  teamsLandingGrowthFeature1: 'Reuniões 1:1 com agenda partilhada, em que as ações por concluir transitam',
+  teamsLandingGrowthFeature2: 'Notas privadas que só o autor lê',
+  teamsLandingGrowthFeature3: 'Avaliação de competências e um plano de crescimento para cada pessoa',
+  teamsLandingOrgsPromo: 'Gere uma organização?',
+  teamsLandingOrgsLink: 'Ver o Thunderdome para organizações',
 };
 
 export default pt;

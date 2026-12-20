@@ -4,6 +4,7 @@
   import {
     BookOpen,
     Bot,
+    Building,
     CalendarCheck,
     FolderKanban,
     HeartPulse,
@@ -40,6 +41,7 @@
     FeatureProject,
     FeatureWiki,
     FeatureMCP,
+    OrganizationsEnabled,
     SubscriptionsEnabled,
   } = AppConfig;
 
@@ -63,6 +65,7 @@
   const goalsIndex = planningIndex + 1;
   const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 3 : 0);
   const mcpIndex = wikiIndex + (FeatureWiki ? 1 : 0);
+  const organizationsIndex = mcpIndex + (FeatureMCP ? 1 : 0);
 
   const randomSlogan = slogans[Math.floor(Math.random() * slogans.length)];
 
@@ -143,6 +146,16 @@
             icon: Bot,
             name: 'AI Agents',
             summary: 'Let your own AI tools look up your work, while the team stays in charge.',
+          },
+        ]
+      : []),
+    ...(OrganizationsEnabled
+      ? [
+          {
+            id: 'organizations',
+            icon: Building,
+            name: $LL.landingToolOrganizationsName(),
+            summary: $LL.landingToolOrganizationsSummary(),
           },
         ]
       : []),
@@ -393,6 +406,23 @@
           badgeHref={paidPlans ? appRoutes.subscriptionPricing : undefined}
           shot={{ name: 'mcp', alt: 'Connecting an AI agent from the profile page, with the server address and an example configuration' }}
           cta={{ label: $user.id ? 'Connect an Agent' : 'Get Started', href: $user.id ? `${appRoutes.profile}?tab=connections` : appRoutes.register }}
+        />
+      </div>
+    {/if}
+
+    {#if OrganizationsEnabled}
+      <div id="organizations" class="scroll-mt-8" data-testid="landing-organizations">
+        <FeatureSection
+          index={organizationsIndex}
+          title={$LL.landingOrganizationsTitle()}
+          description={$LL.landingOrganizationsDescription()}
+          features={[
+            $LL.landingOrganizationsStructure(),
+            $LL.landingOrganizationsReviews(),
+            $LL.landingOrganizationsRecognition(),
+          ]}
+          shot={{ name: 'org_overview', alt: $LL.orgsLandingAdminAlt() }}
+          cta={{ label: $LL.landingOrganizationsCta(), href: appRoutes.forOrganizations }}
         />
       </div>
     {/if}

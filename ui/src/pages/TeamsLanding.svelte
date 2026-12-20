@@ -11,7 +11,7 @@
   onMount(() => window.scrollTo(0, 0));
 
   // availability feeds the capacity of sprints, so it comes with Projects
-  const { FeatureProject, SubscriptionsEnabled } = AppConfig;
+  const { FeatureProject, OrganizationsEnabled, SubscriptionsEnabled } = AppConfig;
 
   interface Section {
     id: string;
@@ -106,6 +106,33 @@
         ],
         shot: { name: 'team_onboarding', alt: $LL.teamsLandingOnboardingAlt() },
       },
+      {
+        id: 'recognition',
+        title: $LL.teamsLandingRecognitionTitle(),
+        description: $LL.teamsLandingRecognitionDescription(),
+        features: [
+          $LL.teamsLandingRecognitionFeature1(),
+          $LL.teamsLandingRecognitionFeature2(),
+          $LL.teamsLandingRecognitionFeature3(),
+        ],
+        shot: { name: 'org_shoutouts', alt: $LL.orgsLandingRecognitionAlt() },
+      },
+      // 1:1s and growth are between the members of an organization
+      ...(OrganizationsEnabled
+        ? [
+            {
+              id: 'growth',
+              title: $LL.teamsLandingGrowthTitle(),
+              description: $LL.teamsLandingGrowthDescription(),
+              features: [
+                $LL.teamsLandingGrowthFeature1(),
+                $LL.teamsLandingGrowthFeature2(),
+                $LL.teamsLandingGrowthFeature3(),
+              ],
+              shot: { name: 'org_growth', alt: $LL.orgsLandingGrowthAlt() },
+            },
+          ]
+        : []),
       ...(FeatureProject
         ? [
             {
@@ -155,6 +182,18 @@
         />
       </div>
     {/each}
+
+    {#if OrganizationsEnabled}
+      <p class="text-center text-lg text-gray-600 dark:text-gray-400">
+        {$LL.teamsLandingOrgsPromo()}
+        <a
+          href={appRoutes.forOrganizations}
+          class="font-bold text-indigo-500 dark:text-indigo-300 hover:text-yellow-thunder dark:hover:text-yellow-thunder"
+        >
+          {$LL.teamsLandingOrgsLink()}
+        </a>
+      </p>
+    {/if}
 
     {#if SubscriptionsEnabled}
       <p class="text-center text-lg text-gray-600 dark:text-gray-400">

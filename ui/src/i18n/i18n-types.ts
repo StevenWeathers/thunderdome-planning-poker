@@ -26793,6 +26793,86 @@ type RootTranslation = {
 	 * C​r​e​a​t​e​ ​a​ ​f​r​e​e​ ​a​c​c​o​u​n​t​,​ ​s​e​t​ ​u​p​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​n​d​ ​i​n​v​i​t​e​ ​y​o​u​r​ ​p​e​o​p​l​e​.
 	 */
 	orgsLandingCtaDescription: string
+	/**
+	 * P​e​o​p​l​e​ ​a​n​d​ ​O​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	landingToolOrganizationsName: string
+	/**
+	 * R​o​l​e​s​,​ ​s​k​i​l​l​s​,​ ​r​e​v​i​e​w​s​ ​a​n​d​ ​r​e​c​o​g​n​i​t​i​o​n​ ​f​o​r​ ​t​h​e​ ​w​h​o​l​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​.
+	 */
+	landingToolOrganizationsSummary: string
+	/**
+	 * M​o​r​e​ ​T​h​a​n​ ​C​e​r​e​m​o​n​i​e​s​:​ ​t​h​e​ ​P​e​o​p​l​e​ ​B​e​h​i​n​d​ ​T​h​e​m
+	 */
+	landingOrganizationsTitle: string
+	/**
+	 * B​r​i​n​g​ ​y​o​u​r​ ​t​e​a​m​s​ ​t​o​g​e​t​h​e​r​ ​i​n​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​,​ ​a​n​d​ ​l​o​o​k​ ​a​f​t​e​r​ ​t​h​e​ ​p​e​o​p​l​e​ ​i​n​ ​t​h​e​m​.
+	 */
+	landingOrganizationsDescription: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​r​o​l​e​s​,​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​,​ ​a​n​ ​o​r​g​ ​c​h​a​r​t​ ​a​n​d​ ​a​ ​s​k​i​l​l​s​ ​m​a​t​r​i​x
+	 */
+	landingOrganizationsStructure: string
+	/**
+	 * P​e​r​f​o​r​m​a​n​c​e​ ​r​e​v​i​e​w​s​,​ ​1​:​1​s​,​ ​p​e​r​s​o​n​a​l​ ​g​o​a​l​s​ ​a​n​d​ ​g​r​o​w​t​h​ ​p​l​a​n​s
+	 */
+	landingOrganizationsReviews: string
+	/**
+	 * S​h​o​u​t​o​u​t​s​ ​w​i​t​h​ ​y​o​u​r​ ​c​o​m​p​a​n​y​ ​v​a​l​u​e​s​,​ ​a​n​d​ ​p​r​i​v​a​t​e​ ​f​e​e​d​b​a​c​k
+	 */
+	landingOrganizationsRecognition: string
+	/**
+	 * E​x​p​l​o​r​e​ ​T​h​u​n​d​e​r​d​o​m​e​ ​f​o​r​ ​O​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	landingOrganizationsCta: string
+	/**
+	 * R​e​c​o​g​n​i​z​e​ ​G​o​o​d​ ​W​o​r​k
+	 */
+	teamsLandingRecognitionTitle: string
+	/**
+	 * S​a​y​ ​t​h​a​n​k​s​ ​i​n​ ​t​h​e​ ​o​p​e​n​,​ ​a​n​d​ ​g​i​v​e​ ​f​e​e​d​b​a​c​k​ ​i​n​ ​p​r​i​v​a​t​e​.
+	 */
+	teamsLandingRecognitionDescription: string
+	/**
+	 * S​h​o​u​t​o​u​t​s​ ​t​o​ ​o​n​e​ ​o​r​ ​m​o​r​e​ ​t​e​a​m​m​a​t​e​s​,​ ​w​i​t​h​ ​r​e​a​c​t​i​o​n​s​ ​a​n​d​ ​a​ ​f​e​e​d
+	 */
+	teamsLandingRecognitionFeature1: string
+	/**
+	 * C​h​e​c​k​-​i​n​ ​k​u​d​o​s​ ​a​p​p​e​a​r​ ​i​n​ ​t​h​e​ ​s​a​m​e​ ​f​e​e​d​,​ ​v​i​s​i​b​l​e​ ​o​n​l​y​ ​t​o​ ​t​h​e​ ​t​e​a​m
+	 */
+	teamsLandingRecognitionFeature2: string
+	/**
+	 * P​r​i​v​a​t​e​ ​f​e​e​d​b​a​c​k​,​ ​s​e​n​t​ ​o​r​ ​a​s​k​e​d​ ​f​o​r
+	 */
+	teamsLandingRecognitionFeature3: string
+	/**
+	 * K​e​e​p​ ​G​r​o​w​t​h​ ​C​o​n​v​e​r​s​a​t​i​o​n​s​ ​G​o​i​n​g
+	 */
+	teamsLandingGrowthTitle: string
+	/**
+	 * F​o​r​ ​t​e​a​m​s​ ​i​n​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​:​ ​t​h​e​ ​c​o​n​v​e​r​s​a​t​i​o​n​s​ ​b​e​t​w​e​e​n​ ​t​w​o​ ​p​e​o​p​l​e​,​ ​a​n​d​ ​w​h​a​t​ ​c​o​m​e​s​ ​o​f​ ​t​h​e​m​.
+	 */
+	teamsLandingGrowthDescription: string
+	/**
+	 * 1​:​1​s​ ​w​i​t​h​ ​a​ ​s​h​a​r​e​d​ ​a​g​e​n​d​a​,​ ​w​h​e​r​e​ ​u​n​f​i​n​i​s​h​e​d​ ​a​c​t​i​o​n​s​ ​c​a​r​r​y​ ​o​v​e​r
+	 */
+	teamsLandingGrowthFeature1: string
+	/**
+	 * P​r​i​v​a​t​e​ ​n​o​t​e​s​ ​o​n​l​y​ ​t​h​e​i​r​ ​a​u​t​h​o​r​ ​c​a​n​ ​r​e​a​d
+	 */
+	teamsLandingGrowthFeature2: string
+	/**
+	 * C​o​m​p​e​t​e​n​c​y​ ​r​a​t​i​n​g​s​ ​a​n​d​ ​a​ ​g​r​o​w​t​h​ ​p​l​a​n​ ​f​o​r​ ​e​a​c​h​ ​p​e​r​s​o​n
+	 */
+	teamsLandingGrowthFeature3: string
+	/**
+	 * R​u​n​n​i​n​g​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​?
+	 */
+	teamsLandingOrgsPromo: string
+	/**
+	 * S​e​e​ ​T​h​u​n​d​e​r​d​o​m​e​ ​f​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	teamsLandingOrgsLink: string
 }
 
 export type TranslationFunctions = {
@@ -52686,6 +52766,86 @@ export type TranslationFunctions = {
 	 * Create a free account, set up your organization and invite your people.
 	 */
 	orgsLandingCtaDescription: () => LocalizedString
+	/**
+	 * People and Organizations
+	 */
+	landingToolOrganizationsName: () => LocalizedString
+	/**
+	 * Roles, skills, reviews and recognition for the whole organization.
+	 */
+	landingToolOrganizationsSummary: () => LocalizedString
+	/**
+	 * More Than Ceremonies: the People Behind Them
+	 */
+	landingOrganizationsTitle: () => LocalizedString
+	/**
+	 * Bring your teams together in an organization, and look after the people in them.
+	 */
+	landingOrganizationsDescription: () => LocalizedString
+	/**
+	 * Organization roles, reporting lines, an org chart and a skills matrix
+	 */
+	landingOrganizationsStructure: () => LocalizedString
+	/**
+	 * Performance reviews, 1:1s, personal goals and growth plans
+	 */
+	landingOrganizationsReviews: () => LocalizedString
+	/**
+	 * Shoutouts with your company values, and private feedback
+	 */
+	landingOrganizationsRecognition: () => LocalizedString
+	/**
+	 * Explore Thunderdome for Organizations
+	 */
+	landingOrganizationsCta: () => LocalizedString
+	/**
+	 * Recognize Good Work
+	 */
+	teamsLandingRecognitionTitle: () => LocalizedString
+	/**
+	 * Say thanks in the open, and give feedback in private.
+	 */
+	teamsLandingRecognitionDescription: () => LocalizedString
+	/**
+	 * Shoutouts to one or more teammates, with reactions and a feed
+	 */
+	teamsLandingRecognitionFeature1: () => LocalizedString
+	/**
+	 * Check-in kudos appear in the same feed, visible only to the team
+	 */
+	teamsLandingRecognitionFeature2: () => LocalizedString
+	/**
+	 * Private feedback, sent or asked for
+	 */
+	teamsLandingRecognitionFeature3: () => LocalizedString
+	/**
+	 * Keep Growth Conversations Going
+	 */
+	teamsLandingGrowthTitle: () => LocalizedString
+	/**
+	 * For teams in an organization: the conversations between two people, and what comes of them.
+	 */
+	teamsLandingGrowthDescription: () => LocalizedString
+	/**
+	 * 1:1s with a shared agenda, where unfinished actions carry over
+	 */
+	teamsLandingGrowthFeature1: () => LocalizedString
+	/**
+	 * Private notes only their author can read
+	 */
+	teamsLandingGrowthFeature2: () => LocalizedString
+	/**
+	 * Competency ratings and a growth plan for each person
+	 */
+	teamsLandingGrowthFeature3: () => LocalizedString
+	/**
+	 * Running an organization?
+	 */
+	teamsLandingOrgsPromo: () => LocalizedString
+	/**
+	 * See Thunderdome for organizations
+	 */
+	teamsLandingOrgsLink: () => LocalizedString
 }
 
 export type Formatters = {}
