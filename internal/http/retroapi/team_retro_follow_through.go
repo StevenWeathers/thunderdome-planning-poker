@@ -1,4 +1,4 @@
-package http
+package retroapi
 
 import (
 	"net/http"
@@ -6,6 +6,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -21,19 +22,19 @@ import (
 //	@Param			retroId			query	string	false	"Only the open actions of this retro"
 //	@Param			excludeRetroId	query	string	false	"Leave out the actions of this retro, such as the one being run"
 //	@Param			workItems		query	boolean	false	"Count an action as done when the work item made from it has a done status"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.RetroFollowThrough}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.RetroFollowThrough}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-follow-through [get]
 func (s *Service) handleGetTeamRetroFollowThrough() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		teamID := r.PathValue("teamId")
 		if idErr := validate.Var(teamID, "required,uuid"); idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -42,7 +43,7 @@ func (s *Service) handleGetTeamRetroFollowThrough() http.HandlerFunc {
 		if raw := params.Get("limit"); raw != "" {
 			parsed, err := strconv.Atoi(raw)
 			if err != nil || parsed < 1 || parsed > thunderdome.RetroFollowThroughMaxLimit {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_LIMIT"))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_LIMIT"))
 				return
 			}
 			query.Limit = parsed
@@ -52,7 +53,7 @@ func (s *Service) handleGetTeamRetroFollowThrough() http.HandlerFunc {
 		} {
 			if value := params.Get(name); value != "" {
 				if idErr := validate.Var(value, "uuid"); idErr != nil {
-					s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_"+name))
+					web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_"+name))
 					return
 				}
 				*target = value
@@ -64,10 +65,10 @@ func (s *Service) handleGetTeamRetroFollowThrough() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetTeamRetroFollowThrough error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, report, nil)
+		web.Success(w, http.StatusOK, report, nil)
 	}
 }

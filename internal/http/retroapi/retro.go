@@ -1,4 +1,4 @@
-package http
+package retroapi
 
 import (
 	"context"
@@ -11,11 +11,15 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retro"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-type retroCreateRequestBody struct {
+// CreateRequestBody is a new retro, which a project creates too
+type CreateRequestBody struct {
 	RetroName            string `json:"retroName" example:"sprint 10 retro" validate:"required"`
 	JoinCode             string `json:"joinCode" example:"iammadmax"`
 	FacilitatorCode      string `json:"facilitatorCode" example:"likeaboss"`
@@ -32,10 +36,10 @@ type retroCreateRequestBody struct {
 	SkipPrimeDirective    bool                          `json:"skipPrimeDirective"`
 	TemplateID            *string                       `json:"templateId"`
 	ProjectIds            []string                      `json:"projectIds"`
-}
+} //	@name	http.retroCreateRequestBody
 
-// flowSettings gathers the per phase time limits and whether items are anonymous
-func (nr retroCreateRequestBody) flowSettings() thunderdome.RetroFlowSettings {
+// FlowSettings gathers the per phase time limits and whether items are anonymous
+func (nr CreateRequestBody) FlowSettings() thunderdome.RetroFlowSettings {
 	return thunderdome.RetroFlowSettings{
 		PhaseLimits:     thunderdome.LimitsOrLegacy(nr.PhaseTimeLimits, nr.PhaseTimeLimitMin),
 		AnonymousItems:  nr.AnonymousItems,
@@ -49,14 +53,14 @@ func (nr retroCreateRequestBody) flowSettings() thunderdome.RetroFlowSettings {
 //	@Description	Create a retro associated to the user
 //	@Tags			retro
 //	@Produce		json
-//	@Param			userId			path	string					true	"the user ID"
-//	@Param			orgId			path	string					false	"the organization ID"
-//	@Param			departmentId	path	string					false	"the department ID"
-//	@Param			teamId			path	string					false	"the team ID"
-//	@Param			retro			body	retroCreateRequestBody	false	"new retro object"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.Retro}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Param			userId			path	string						true	"the user ID"
+//	@Param			orgId			path	string						false	"the organization ID"
+//	@Param			departmentId	path	string						false	"the department ID"
+//	@Param			teamId			path	string						false	"the team ID"
+//	@Param			retro			body	http.retroCreateRequestBody	false	"new retro object"
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.Retro}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/retros [post]
 //	@Router			/teams/{teamId}/users/{userId}/retros [post]
@@ -65,40 +69,40 @@ func (nr retroCreateRequestBody) flowSettings() thunderdome.RetroFlowSettings {
 func (s *Service) handleRetroCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		teamID := r.PathValue("teamId")
-		if teamID == "" && s.Config.RequireTeams {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "RETRO_CREATION_REQUIRES_TEAM"))
+		if teamID == "" && s.RequireTeams {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "RETRO_CREATION_REQUIRES_TEAM"))
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
-		var nr = retroCreateRequestBody{}
+		var nr = CreateRequestBody{}
 		jsonErr := json.Unmarshal(body, &nr)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(nr)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
-		if !s.confirmProjectAccess(w, r, nr.ProjectIds) {
+		if !s.Guard.ConfirmProjectAccess(w, r, nr.ProjectIds) {
 			return
 		}
 
@@ -119,8 +123,8 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 		var err error
 
 		// if retro created with team association and user is not a team user or admin, return 403
-		if teamID != "" && !isTeamUserOrAnAdmin(r) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
+		if teamID != "" && !access.IsTeamUserOrAnAdmin(r) {
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
 			return
 		}
 
@@ -128,7 +132,7 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 			return
 		}
 
-		newRetro, err = s.RetroDataSvc.CreateRetro(ctx, userID, teamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, thunderdome.NormalizeBrainstormVisibility(nr.BrainstormVisibility), nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID, nr.flowSettings())
+		newRetro, err = s.RetroDataSvc.CreateRetro(ctx, userID, teamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, thunderdome.NormalizeBrainstormVisibility(nr.BrainstormVisibility), nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID, nr.FlowSettings())
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroCreate error", zap.Error(err),
 				zap.String("entity_user_id", userID),
@@ -154,7 +158,7 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, newRetro, nil)
+		web.Success(w, http.StatusOK, newRetro, nil)
 	}
 }
 
@@ -165,9 +169,9 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 //	@Tags			retro
 //	@Produce		json
 //	@Param			retroId	path	string	true	"the retro ID"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.RetroMentionable}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.RetroMentionable}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/mentionable [get]
 func (s *Service) handleRetroMentionable() http.HandlerFunc {
@@ -175,18 +179,18 @@ func (s *Service) handleRetroMentionable() http.HandlerFunc {
 		ctx := r.Context()
 		retroID := r.PathValue("retroId")
 		if err := validate.Var(retroID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		people, err := s.RetroDataSvc.GetRetroMentionable(ctx, retroID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroMentionable error", zap.Error(err), zap.String("retro_id", retroID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, people, nil)
+		web.Success(w, http.StatusOK, people, nil)
 	}
 }
 
@@ -197,9 +201,9 @@ func (s *Service) handleRetroMentionable() http.HandlerFunc {
 //	@Tags			retro
 //	@Produce		json
 //	@Param			retroId	path	string	true	"the retro ID to get"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.Retro}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.Retro}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId} [get]
 func (s *Service) handleRetroGet() http.HandlerFunc {
@@ -208,13 +212,13 @@ func (s *Service) handleRetroGet() http.HandlerFunc {
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
-		userType := r.Context().Value(contextKeyUserType).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
+		userType := r.Context().Value(web.ContextKeyUserType).(string)
 
-		if !s.confirmSessionReader(w, r, thunderdome.SessionTypeRetro, retroID) {
+		if !s.Guard.ConfirmSessionReader(w, r, thunderdome.SessionTypeRetro, retroID) {
 			return
 		}
 
@@ -229,13 +233,13 @@ func (s *Service) handleRetroGet() http.HandlerFunc {
 		if re.JoinCode != "" {
 			userErr := s.RetroDataSvc.GetRetroUserActiveStatus(retroID, sessionUserID)
 			if userErr != nil && userErr.Error() != "DUPLICATE_RETRO_USER" && userType != thunderdome.AdminUserType {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "USER_MUST_JOIN_RETRO"))
+				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "USER_MUST_JOIN_RETRO"))
 				return
 			}
 		}
 
 		// the same as over the websocket, no one is shown what the retro keeps from them
-		s.Success(w, r, http.StatusOK, re.View().RedactRetro(re, sessionUserID), nil)
+		web.Success(w, http.StatusOK, re.View().RedactRetro(re, sessionUserID), nil)
 	}
 }
 
@@ -248,19 +252,19 @@ func (s *Service) handleRetroGet() http.HandlerFunc {
 //	@Param			userId	path	string	true	"the user ID to get retros for"
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.Retro}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Retro}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/retros [get]
 func (s *Service) handleRetrosGetByUser() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -270,13 +274,13 @@ func (s *Service) handleRetrosGetByUser() http.HandlerFunc {
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, retros, meta)
+		web.Success(w, http.StatusOK, retros, meta)
 	}
 }
 
@@ -291,22 +295,22 @@ func (s *Service) handleRetrosGetByUser() http.HandlerFunc {
 //	@Param			limit		query	int		false	"Max number of results to return"
 //	@Param			offset		query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Param			completed	query	boolean	false	"Only completed retro actions"
-//	@Success		200			object	standardJsonResponse{data=[]thunderdome.RetroAction}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.RetroAction}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/retro-actions [get]
 func (s *Service) handleGetUserRetroActions() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-		limit, offset := getLimitOffsetFromRequest(r)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
+		limit, offset := web.LimitOffset(r)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -315,7 +319,7 @@ func (s *Service) handleGetUserRetroActions() http.HandlerFunc {
 		if teamID != "" {
 			idErr = validate.Var(teamID, "uuid")
 			if idErr != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 				return
 			}
 		}
@@ -326,17 +330,17 @@ func (s *Service) handleGetUserRetroActions() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleGetUserRetroActions error", zap.Error(err),
 				zap.Int("limit", limit), zap.Int("offset", offset), zap.Bool("completed", completed),
 				zap.String("entity_user_id", userID), zap.String("team_id", teamID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, actions, meta)
+		web.Success(w, http.StatusOK, actions, meta)
 	}
 }
 
@@ -349,15 +353,15 @@ func (s *Service) handleGetUserRetroActions() http.HandlerFunc {
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Param			active	query	boolean	false	"Only active retros"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.Retro}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Retro}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros [get]
 func (s *Service) handleGetRetros() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-		limit, offset := getLimitOffsetFromRequest(r)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
+		limit, offset := web.LimitOffset(r)
 		query := r.URL.Query()
 		var err error
 		var count int
@@ -374,17 +378,17 @@ func (s *Service) handleGetRetros() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleGetRetros error", zap.Error(err),
 				zap.Int("limit", limit), zap.Int("offset", offset), zap.Bool("retro_active", active),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, retros, meta)
+		web.Success(w, http.StatusOK, retros, meta)
 	}
 }
 
@@ -393,7 +397,7 @@ type actionUpdateRequestBody struct {
 	Completed bool    `json:"completed" example:"false"`
 	Content   string  `json:"content" example:"update documentation" validate:"required"`
 	DueDate   *string `json:"dueDate" example:"2027-03-01"`
-}
+} //	@name	http.actionUpdateRequestBody
 
 // handleRetroActionUpdate handles updating a retro action item
 //
@@ -404,9 +408,9 @@ type actionUpdateRequestBody struct {
 //	@Param			actionItem	body	actionUpdateRequestBody	true	"updated action item"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId} [put]
 func (s *Service) handleRetroActionUpdate(retroSvc *retro.Service) http.HandlerFunc {
@@ -417,32 +421,32 @@ func (s *Service) handleRetroActionUpdate(retroSvc *retro.Service) http.HandlerF
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		jsonErr := json.Unmarshal(body, &ra)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		ra.ActionID = actionID
 		inputErr := validate.Struct(ra)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		updatedActionJson, _ := json.Marshal(ra)
@@ -452,11 +456,11 @@ func (s *Service) handleRetroActionUpdate(retroSvc *retro.Service) http.HandlerF
 			s.Logger.Ctx(ctx).Error("handleRetroActionUpdate error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("session_user_id", sessionUserID),
 				zap.String("action_id", actionID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -468,9 +472,9 @@ func (s *Service) handleRetroActionUpdate(retroSvc *retro.Service) http.HandlerF
 //	@Param			actionId	path	string	true	"the action ID"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId} [delete]
 func (s *Service) handleRetroActionDelete(retroSvc *retro.Service) http.HandlerFunc {
@@ -480,16 +484,16 @@ func (s *Service) handleRetroActionDelete(retroSvc *retro.Service) http.HandlerF
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		type actionItem struct {
 			ActionID string `json:"id"`
@@ -501,18 +505,18 @@ func (s *Service) handleRetroActionDelete(retroSvc *retro.Service) http.HandlerF
 			s.Logger.Ctx(ctx).Error("handleRetroActionDelete error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("session_user_id", sessionUserID),
 				zap.String("action_id", actionID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type actionAddAssigneeRequestBody struct {
 	ActionID string `json:"id" swaggerignore:"true" validate:"required,uuid"`
 	UserID   string `json:"user_id" validate:"required,uuid"`
-}
+} //	@name	http.actionAddAssigneeRequestBody
 
 // handleRetroActionAssigneeAdd handles adding a retro action assignee
 //
@@ -523,9 +527,9 @@ type actionAddAssigneeRequestBody struct {
 //	@Param			actionItem	body	actionAddAssigneeRequestBody	true	"updated action item"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/assignees [post]
 func (s *Service) handleRetroActionAssigneeAdd(retroSvc *retro.Service) http.HandlerFunc {
@@ -536,32 +540,32 @@ func (s *Service) handleRetroActionAssigneeAdd(retroSvc *retro.Service) http.Han
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		jsonErr := json.Unmarshal(body, &ra)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		ra.ActionID = actionID
 		inputErr := validate.Struct(ra)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		updatedActionJson, _ := json.Marshal(ra)
@@ -571,18 +575,18 @@ func (s *Service) handleRetroActionAssigneeAdd(retroSvc *retro.Service) http.Han
 			s.Logger.Ctx(ctx).Error("handleRetroActionAssigneeAdd error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("session_user_id", sessionUserID),
 				zap.String("action_id", actionID), zap.String("action_user_id", ra.UserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type actionRemoveAssigneeRequestBody struct {
 	ActionID string `json:"id" swaggerignore:"true" validate:"required,uuid"`
 	UserID   string `json:"user_id" validate:"required,uuid"`
-}
+} //	@name	http.actionRemoveAssigneeRequestBody
 
 // handleRetroActionAssigneeRemove handles removing a retro action assignee
 //
@@ -593,9 +597,9 @@ type actionRemoveAssigneeRequestBody struct {
 //	@Param			actionItem	body	actionRemoveAssigneeRequestBody	true	"updated action item"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/assignees [delete]
 func (s *Service) handleRetroActionAssigneeRemove(retroSvc *retro.Service) http.HandlerFunc {
@@ -606,32 +610,32 @@ func (s *Service) handleRetroActionAssigneeRemove(retroSvc *retro.Service) http.
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		jsonErr := json.Unmarshal(body, &ra)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		ra.ActionID = actionID
 		inputErr := validate.Struct(ra)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		updatedActionJson, _ := json.Marshal(ra)
@@ -641,11 +645,11 @@ func (s *Service) handleRetroActionAssigneeRemove(retroSvc *retro.Service) http.
 			s.Logger.Ctx(ctx).Error("handleRetroActionAssigneeRemove error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("session_user_id", sessionUserID),
 				zap.String("action_id", actionID), zap.String("action_user_id", ra.UserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -653,7 +657,7 @@ type actionCommentRequestBody struct {
 	Comment string `json:"comment" validate:"required"`
 	// ParentID is the comment this replies to, left out for one that starts a thread
 	ParentID string `json:"parentId" validate:"omitempty,uuid"`
-}
+} //	@name	http.actionCommentRequestBody
 
 // handleRetroActionCommentAdd handles adding a comment to a retro action item
 //
@@ -664,9 +668,9 @@ type actionCommentRequestBody struct {
 //	@Param			actionItem	body	actionCommentRequestBody	true	"action comment"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments [post]
 func (s *Service) handleRetroActionCommentAdd(retroSvc *retro.Service) http.HandlerFunc {
@@ -677,48 +681,48 @@ func (s *Service) handleRetroActionCommentAdd(retroSvc *retro.Service) http.Hand
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		jsonErr := json.Unmarshal(body, &ra)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(ra)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		action, err := s.RetroDataSvc.RetroActionCommentAdd(retroID, actionID, sessionUserID, ra.Comment, ra.ParentID)
 		if err != nil {
-			if s.retroCommentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
+			if s.retroCommentFailure(w, r, err) || failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentAdd error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("session_user_id", sessionUserID),
 				zap.String("action_id", actionID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
-		s.Success(w, r, http.StatusOK, action, nil)
+		web.Success(w, http.StatusOK, action, nil)
 	}
 }
 
@@ -732,67 +736,67 @@ func (s *Service) handleRetroActionCommentAdd(retroSvc *retro.Service) http.Hand
 //	@Param			actionItem	body	actionCommentRequestBody	true	"action comment"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId} [put]
 func (s *Service) handleRetroActionCommentEdit(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var ra = actionCommentRequestBody{}
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		commentID := r.PathValue("commentId")
 		idErr = validate.Var(commentID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		jsonErr := json.Unmarshal(body, &ra)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(ra)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		action, err := s.RetroDataSvc.RetroActionCommentEdit(retroID, actionID, commentID, sessionUserID, ra.Comment)
 		if err != nil {
-			if s.retroCommentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
+			if s.retroCommentFailure(w, r, err) || failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentEdit error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("action_id", actionID),
 				zap.String("comment_id", commentID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
-		s.Success(w, r, http.StatusOK, action, nil)
+		web.Success(w, http.StatusOK, action, nil)
 	}
 }
 
@@ -805,49 +809,49 @@ func (s *Service) handleRetroActionCommentEdit(retroSvc *retro.Service) http.Han
 //	@Param			commentId	path	string	true	"the comment ID"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId} [post]
 func (s *Service) handleRetroActionCommentDelete(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		commentID := r.PathValue("commentId")
 		idErr = validate.Var(commentID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		action, err := s.RetroDataSvc.RetroActionCommentDelete(retroID, actionID, commentID, sessionUserID)
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentDelete error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("action_id", actionID),
 				zap.String("comment_id", commentID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
-		s.Success(w, r, http.StatusOK, action, nil)
+		web.Success(w, http.StatusOK, action, nil)
 	}
 }
 
@@ -855,7 +859,7 @@ func (s *Service) handleRetroActionCommentDelete(retroSvc *retro.Service) http.H
 // reporting whether it did
 func (s *Service) retroCommentFailure(w http.ResponseWriter, r *http.Request, err error) bool {
 	if errors.Is(err, thunderdome.ErrRetroCommentInvalid) || errors.Is(err, thunderdome.ErrRetroCommentParentInvalid) {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 
 		return true
 	}
@@ -865,7 +869,7 @@ func (s *Service) retroCommentFailure(w http.ResponseWriter, r *http.Request, er
 
 type actionCommentReactionRequestBody struct {
 	Reaction string `json:"reaction" validate:"required,max=32"`
-}
+} //	@name	http.actionCommentReactionRequestBody
 
 // handleRetroActionCommentReactionAdd handles adding the user's reaction to a retro action item comment
 //
@@ -877,68 +881,68 @@ type actionCommentReactionRequestBody struct {
 //	@Param			reaction	body	actionCommentReactionRequestBody	true	"comment reaction"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		404	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		404	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions [post]
 func (s *Service) handleRetroActionCommentReactionAdd(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var rb = actionCommentReactionRequestBody{}
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		commentID := r.PathValue("commentId")
 		idErr = validate.Var(commentID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		jsonErr := json.Unmarshal(body, &rb)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 		rb.Reaction = strings.TrimSpace(rb.Reaction)
 
 		inputErr := validate.Struct(rb)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		actions, err := s.RetroDataSvc.RetroActionCommentReactionAdd(retroID, actionID, commentID, sessionUserID, rb.Reaction)
 		if err != nil {
-			if s.retroCommentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
+			if s.retroCommentFailure(w, r, err) || failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentReactionAdd error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("action_id", actionID),
 				zap.String("comment_id", commentID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
-		s.Success(w, r, http.StatusOK, actions, nil)
+		web.Success(w, http.StatusOK, actions, nil)
 	}
 }
 
@@ -952,56 +956,56 @@ func (s *Service) handleRetroActionCommentReactionAdd(retroSvc *retro.Service) h
 //	@Param			reactionId	path	string	true	"the reaction ID"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions/{reactionId} [delete]
 func (s *Service) handleRetroActionCommentReactionDelete(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		actionID := r.PathValue("actionId")
 		idErr = validate.Var(actionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		commentID := r.PathValue("commentId")
 		idErr = validate.Var(commentID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		reactionID := r.PathValue("reactionId")
 		idErr = validate.Var(reactionID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		actions, err := s.RetroDataSvc.RetroActionCommentReactionDelete(retroID, actionID, commentID, reactionID, sessionUserID)
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if failure.Ownership(w, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentReactionDelete error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("action_id", actionID),
 				zap.String("comment_id", commentID), zap.String("reaction_id", reactionID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
-		s.Success(w, r, http.StatusOK, actions, nil)
+		web.Success(w, http.StatusOK, actions, nil)
 	}
 }
 
@@ -1012,9 +1016,9 @@ func (s *Service) handleRetroActionCommentReactionDelete(retroSvc *retro.Service
 //	@Param			retroId	path	string	true	"the retro ID"
 //	@Tags			retro
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId} [delete]
 func (s *Service) handleRetroDelete(retroSvc *retro.Service) http.HandlerFunc {
@@ -1024,20 +1028,20 @@ func (s *Service) handleRetroDelete(retroSvc *retro.Service) http.HandlerFunc {
 		retroID := r.PathValue("retroId")
 		idErr := validate.Var(retroID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		_, err := retroSvc.APIEvent(ctx, retroID, sessionUserID, "concede_retro", "")
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroDelete error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 

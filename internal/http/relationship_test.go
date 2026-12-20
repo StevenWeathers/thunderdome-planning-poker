@@ -93,15 +93,6 @@ func (s scaleStub) GetEstimationScale(context.Context, string) (*thunderdome.Est
 	return &thunderdome.EstimationScale{OrganizationID: s.organizationID, TeamID: s.teamID}, nil
 }
 
-type templateStub struct {
-	RetroTemplateDataSvc
-	organizationID string
-}
-
-func (s templateStub) GetTemplateByID(context.Context, string) (*thunderdome.RetroTemplate, error) {
-	return &thunderdome.RetroTemplate{OrganizationID: &s.organizationID}, nil
-}
-
 func TestConfirmSettingsReferences(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -131,17 +122,10 @@ func TestConfirmSettingsReferences(t *testing.T) {
 		})
 	}
 
-	t.Run("template of another organization", func(t *testing.T) {
-		s := &Service{Logger: otelzap.New(zap.NewNop()), RetroTemplateDataSvc: templateStub{organizationID: otherUserID}}
-
-		assert.False(t, s.confirmSettingsTemplate(httptest.NewRecorder(), organizationRequest(), ptr(scopeProjectID)))
-	})
-
 	t.Run("nothing chosen", func(t *testing.T) {
 		s := &Service{}
 
 		assert.True(t, s.confirmSettingsScale(httptest.NewRecorder(), organizationRequest(), nil))
-		assert.True(t, s.confirmSettingsTemplate(httptest.NewRecorder(), organizationRequest(), ptr("")))
 	})
 }
 

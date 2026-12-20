@@ -292,23 +292,6 @@ func getWebsocketConnectSrc(secureProtocol bool, websocketSubdomain string, appD
 	return fmt.Sprintf("%s%s%s", wcs, sub, appDomain)
 }
 
-func retroTemplateBuildFormatFromRequest(requestFormat retroTemplateFormatRequestBody) *thunderdome.RetroTemplateFormat {
-	tf := &thunderdome.RetroTemplateFormat{
-		Columns: make([]thunderdome.RetroTemplateFormatColumn, 0),
-	}
-
-	for _, col := range requestFormat.Columns {
-		tf.Columns = append(tf.Columns, thunderdome.RetroTemplateFormatColumn{
-			Name:  col.Name,
-			Label: col.Label,
-			Color: col.Color,
-			Icon:  col.Icon,
-		})
-	}
-
-	return tf
-}
-
 // containsLink checks if the input string contains a link
 func containsLink(input string) bool {
 	urlPattern := `((http|https):\/\/[a-zA-Z0-9\-._~:/?#[\]@!$&'()*+,;=]+)`

@@ -1,4 +1,4 @@
-package http
+package retroapi
 
 import (
 	"context"
@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -54,7 +54,6 @@ func (s retroNextTeamStub) TeamUserRoleByUserID(context.Context, string, string)
 }
 
 func TestHandleRetroNext(t *testing.T) {
-	validate = validator.New()
 
 	source := func(mutate func(*thunderdome.Retro)) *thunderdome.Retro {
 		r := &thunderdome.Retro{
@@ -116,8 +115,8 @@ func TestHandleRetroNext(t *testing.T) {
 			if userType == "" {
 				userType = thunderdome.RegisteredUserType
 			}
-			ctx := context.WithValue(req.Context(), contextKeyUserID, "session-user")
-			req = req.WithContext(context.WithValue(ctx, contextKeyUserType, userType))
+			ctx := context.WithValue(req.Context(), web.ContextKeyUserID, "session-user")
+			req = req.WithContext(context.WithValue(ctx, web.ContextKeyUserType, userType))
 			w := httptest.NewRecorder()
 
 			s.handleRetroNext()(w, req)
@@ -132,8 +131,8 @@ func TestHandleRetroNext(t *testing.T) {
 		s := &Service{RetroDataSvc: stub, TeamDataSvc: retroNextTeamStub{}, Logger: otelzap.New(zap.NewNop())}
 		req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"retroName":" Sprint 12 "}`))
 		req.SetPathValue("retroId", nextRetroID)
-		ctx := context.WithValue(req.Context(), contextKeyUserID, "session-user")
-		req = req.WithContext(context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType))
+		ctx := context.WithValue(req.Context(), web.ContextKeyUserID, "session-user")
+		req = req.WithContext(context.WithValue(ctx, web.ContextKeyUserType, thunderdome.RegisteredUserType))
 
 		s.handleRetroNext()(httptest.NewRecorder(), req)
 

@@ -3,31 +3,13 @@ package http
 import (
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
+
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
-
-// ownedByRequestScope reports whether a scale or template may be used by the request: it is public,
-// or it belongs to the team in the path or to that team's organization. Without a team in the path
-// it has to belong to the organization in the path itself.
-func ownedByRequestScope(r *http.Request, isPublic bool, organizationID string, teamID string) bool {
-	if isPublic {
-		return true
-	}
-
-	pathTeamID := r.PathValue("teamId")
-	if pathTeamID == "" {
-		return teamID == "" && organizationID != "" && organizationID == r.PathValue("orgId")
-	}
-	if teamID == pathTeamID {
-		return true
-	}
-
-	roles, ok := r.Context().Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
-
-	return ok && organizationID != "" && roles.OrganizationID != nil && *roles.OrganizationID == organizationID
-}
 
 // confirmSettingsScale rejects default settings naming a scale their scope can't use. It writes the failure response.
 func (s *Service) confirmSettingsScale(w http.ResponseWriter, r *http.Request, scaleID *string) bool {
@@ -42,34 +24,6 @@ func (s *Service) confirmSettingsScale(w http.ResponseWriter, r *http.Request, s
 	}
 	if err != nil || !ownedByRequestScope(r, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "ESTIMATION_SCALE_NOT_FOUND"))
-		return false
-	}
-
-	return true
-}
-
-// confirmSettingsTemplate is confirmRetroTemplate for default settings, where choosing a template is optional
-func (s *Service) confirmSettingsTemplate(w http.ResponseWriter, r *http.Request, templateID *string) bool {
-	return templateID == nil || *templateID == "" || s.confirmRetroTemplate(w, r, *templateID)
-}
-
-// confirmRetroTemplate rejects the request unless the retro may use the template. It writes the failure response.
-func (s *Service) confirmRetroTemplate(w http.ResponseWriter, r *http.Request, templateID string) bool {
-	ctx := r.Context()
-	template, err := s.RetroTemplateDataSvc.GetTemplateByID(ctx, templateID)
-	if err != nil {
-		s.Logger.Ctx(ctx).Warn("confirmRetroTemplate error", zap.Error(err), zap.String("template_id", templateID))
-	}
-
-	var organizationID, teamID string
-	if err == nil && template.OrganizationID != nil {
-		organizationID = *template.OrganizationID
-	}
-	if err == nil && template.TeamID != nil {
-		teamID = *template.TeamID
-	}
-	if err != nil || !ownedByRequestScope(r, template.IsPublic, organizationID, teamID) {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "RETRO_TEMPLATE_NOT_FOUND"))
 		return false
 	}
 
@@ -141,3 +95,9 @@ func (s *Service) ownInvitesAccess() func(http.HandlerFunc) http.HandlerFunc {
 func (s *Service) confirmOutsideInvite(w http.ResponseWriter, r *http.Request, projectID string) bool {
 	return s.confirmProjectSubscribed(w, r, projectID)
 }
+
+// ownedByRequestScope is shared with the retro handlers
+var ownedByRequestScope = access.OwnedByRequestScope
+
+// retroCreateRequestBody is declared beside the retro handlers
+type retroCreateRequestBody = retroapi.CreateRequestBody

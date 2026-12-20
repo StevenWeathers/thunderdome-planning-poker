@@ -1,4 +1,4 @@
-package http
+package retroapi
 
 import (
 	"encoding/json"
@@ -9,12 +9,13 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 type retroNextRequestBody struct {
 	RetroName string `json:"retroName" example:"sprint 11 retro" validate:"required,max=256"`
-}
+} //	@name	http.retroNextRequestBody
 
 // handleRetroNext starts the next retro of a completed one
 //
@@ -26,57 +27,57 @@ type retroNextRequestBody struct {
 //	@Produce		json
 //	@Param			retroId	path	string					true	"the completed retro ID"
 //	@Param			retro	body	retroNextRequestBody	true	"the name of the new retro"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.Retro}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.Retro}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/next [post]
 func (s *Service) handleRetroNext() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-		userType, _ := ctx.Value(contextKeyUserType).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
+		userType, _ := ctx.Value(web.ContextKeyUserType).(string)
 		retroID := r.PathValue("retroId")
 		if idErr := validate.Var(retroID, "required,uuid"); idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 		var nr retroNextRequestBody
 		if jsonErr := json.Unmarshal(body, &nr); jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 		nr.RetroName = strings.TrimSpace(nr.RetroName)
 		if inputErr := validate.Struct(nr); inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		source, err := s.RetroDataSvc.RetroGetByID(retroID, sessionUserID)
 		if err != nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "RETRO_NOT_FOUND"))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "RETRO_NOT_FOUND"))
 			return
 		}
 		isAdmin := userType == thunderdome.AdminUserType
 		if !isAdmin && !slices.Contains(source.Facilitators, sessionUserID) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
 			return
 		}
 		if source.Phase != "completed" {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "RETRO_NOT_COMPLETED"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "RETRO_NOT_COMPLETED"))
 			return
 		}
 		// the team and its templates are the team's to give to a retro, so someone who has left it can't start one there
 		if source.TeamID != "" && !isAdmin {
 			if _, roleErr := s.TeamDataSvc.TeamUserRoleByUserID(ctx, sessionUserID, source.TeamID); roleErr != nil {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
+				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
 				return
 			}
 		}
@@ -93,10 +94,10 @@ func (s *Service) handleRetroNext() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroNext error", zap.Error(err), zap.String("retro_id", retroID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, next, nil)
+		web.Success(w, http.StatusOK, next, nil)
 	}
 }
