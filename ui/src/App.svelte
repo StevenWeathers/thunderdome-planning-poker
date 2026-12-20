@@ -97,10 +97,21 @@
   let pageFailed = $state(false);
   let pageRequested = false;
 
+  // the first page keeps the title the server sent for its address
+  let firstNavigation = true;
+
   const loadPage = createPageLoader({
     onPage: page => (currentPage = page),
     onPending: pending => (pagePending = pending),
     onError: failed => (pageFailed = failed),
+    // a page that sets no title of its own shouldn't keep the last page's
+    onNavigate: () => {
+      if (firstNavigation) {
+        firstNavigation = false;
+        return;
+      }
+      document.title = $LL.appName();
+    },
   });
 
   function showPage(load: ModuleLoader, params: any, name: string) {

@@ -497,6 +497,17 @@ further left were written by the client and are ignored.
 - Set it to `[]` in the config file to ignore `X-Forwarded-For` entirely (an empty environment variable counts as
   unset).
 
+### Search engines and link previews
+
+The server gives each public page its own title, description, canonical link and Open Graph tags: the home page, the
+Planning Poker, retrospectives, story mapping and projects pages, the daily standup, teams and organizations pages,
+pricing (where subscriptions are on) and open source pages. Pages of features that are turned off aren't listed. The
+canonical and preview addresses are built from `http.domain`, `http.secure_protocol` and `http.path_prefix`, so set
+them to the address people use.
+
+Every other address, which is behind a sign in or holds a shared link, is served with `noindex, nofollow`, no canonical
+link and a plain title, and its path is never repeated in the page.
+
 ## Open Telemetry Tracing
 
 Thunderdome features [Open Telemetry](https://opentelemetry.io/) tracing to aid in monitoring application performance.

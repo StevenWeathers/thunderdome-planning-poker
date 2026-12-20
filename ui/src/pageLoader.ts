@@ -11,6 +11,8 @@ export interface PageLoaderOptions {
   // true while a page has been loading long enough to be worth showing a loader
   onPending: (pending: boolean) => void;
   onError: (failed: boolean) => void;
+  // called when a page is asked for, before it loads, so what belonged to the last one can be reset
+  onNavigate?: () => void;
   reload?: () => void;
   pendingDelayMs?: number;
 }
@@ -44,7 +46,14 @@ function clearReloadGuard(key: string) {
   }
 }
 
-export function createPageLoader({ onPage, onPending, onError, reload, pendingDelayMs = 200 }: PageLoaderOptions) {
+export function createPageLoader({
+  onPage,
+  onPending,
+  onError,
+  onNavigate,
+  reload,
+  pendingDelayMs = 200,
+}: PageLoaderOptions) {
   let latestRequest = 0;
   let pendingTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -56,6 +65,7 @@ export function createPageLoader({ onPage, onPending, onError, reload, pendingDe
   return async function loadPage(load: ModuleLoader, params: any, name: string): Promise<void> {
     const request = ++latestRequest;
 
+    onNavigate?.();
     clearTimeout(pendingTimer);
     onError(false);
     pendingTimer = setTimeout(() => onPending(true), pendingDelayMs);
