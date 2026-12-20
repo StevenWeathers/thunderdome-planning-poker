@@ -3033,6 +3033,9 @@ Admins of a project, and of the team, department or organization that owns it, c
   that on the Notifications tab of your Profile, by email. **Stop following** ends it. Admins of the project and of its
   owner are told, without following, when an update changes the health. A first update saying **On track** is not news.
 - An archived project can be read but takes no new updates.
+- The **Delivery health** card on the Organization page lists the projects of the organization, its departments and
+  teams whose latest update is **Off track** or **At risk**, off track first and then the newest, up to 50. It shows
+  only projects you can open, leaves out archived ones, and is not there when there are none.
 - Through the [API](#api-access), `GET` and `POST` `/api/projects/{projectId}/updates`, `DELETE`
   `/api/projects/{projectId}/updates/{updateId}`, and `GET`, `PUT` and `DELETE` `/api/projects/{projectId}/watch`. The
   project has a `health`.

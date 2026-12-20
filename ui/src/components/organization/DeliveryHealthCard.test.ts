@@ -51,7 +51,9 @@ describe('DeliveryHealthCard', () => {
     const items = card().getByRole('listitem');
     await expect.element(items.nth(0)).toHaveTextContent('Billing');
     await expect.element(items.nth(0)).toHaveTextContent('Off track');
-    await expect.element(items.nth(0)).toHaveTextContent(new Date(projects[0].healthDate).toLocaleDateString());
+    await expect
+      .element(items.nth(0))
+      .toHaveTextContent(new Date(projects[0].healthDate).toLocaleDateString('en', { dateStyle: 'medium' }));
     await expect.element(items.nth(1)).toHaveTextContent('Search');
     await expect.element(items.nth(1)).toHaveTextContent('At risk');
     await expect.element(page.getByRole('link', { name: 'Billing' })).toHaveAttribute('href', '/projects/p1');

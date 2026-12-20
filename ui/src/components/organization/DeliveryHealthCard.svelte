@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import LL from '../../i18n/i18n-svelte';
+  import LL, { locale } from '../../i18n/i18n-svelte';
   import OverviewCard from './OverviewCard.svelte';
   import ProjectKeyTag from '../global/ProjectKeyTag.svelte';
   import RoadmapHealthBadge from '../roadmap/RoadmapHealthBadge.svelte';
@@ -65,7 +65,7 @@
           <span class="ms-auto flex items-center gap-2">
             <RoadmapHealthBadge health={project.health} />
             <time datetime={project.healthDate} class="text-sm text-gray-600 dark:text-gray-400">
-              {new Date(project.healthDate).toLocaleDateString()}
+              {new Date(project.healthDate).toLocaleDateString($locale, { dateStyle: 'medium' })}
             </time>
           </span>
         </li>

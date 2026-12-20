@@ -42,10 +42,7 @@ func (s *Service) ListProjectUpdates(ctx context.Context, projectID string) ([]*
 // An empty viewer can open them all.
 func (s *Service) GetOrganizationProjectsInTrouble(ctx context.Context, organizationID string, viewerID string) ([]*thunderdome.TroubledProject, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`WITH org_department AS (
-			SELECT id FROM thunderdome.organization_department WHERE organization_id = $1
-		)
-		SELECT project.id, project.project_key, project.name, project.color, project.logo_version,
+		`SELECT project.id, project.project_key, project.name, project.color, project.logo_version,
 			latest.health, latest.created_at
 		FROM thunderdome.project
 		CROSS JOIN LATERAL (
@@ -53,10 +50,7 @@ func (s *Service) GetOrganizationProjectsInTrouble(ctx context.Context, organiza
 			ORDER BY pu.created_at DESC, pu.id LIMIT 1
 		) latest
 		WHERE latest.health IN ($3, $4)
-			AND (project.organization_id = $1
-				OR project.department_id IN (SELECT id FROM org_department)
-				OR project.team_id IN (SELECT id FROM thunderdome.team
-					WHERE organization_id = $1 OR department_id IN (SELECT id FROM org_department)))
+			AND `+OwnerProjects("organization_id", "$1")+`
 			AND `+Active+` AND `+visibleTo("$2")+`
 		ORDER BY latest.health = $4 DESC, latest.created_at DESC, project.id
 		LIMIT $5`,

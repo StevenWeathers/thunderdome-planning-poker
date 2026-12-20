@@ -67,6 +67,19 @@ func TestOrganizationProjectsInTrouble(t *testing.T) {
 		assert.Equal(t, []string{f.teamProject}, list(member))
 	})
 
+	t.Run("organization admins and public projects", func(t *testing.T) {
+		userWithRole := func(role string) string {
+			id := insertUser(t, d)
+			exec(`INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, $3)`,
+				f.org, id, role)
+			return id
+		}
+		assert.Equal(t, []string{f.teamProject, f.deptProject, f.orgProject}, list(userWithRole("ADMIN")))
+
+		exec(`UPDATE thunderdome.project SET is_public = TRUE WHERE id = $1`, f.orgProject)
+		assert.Equal(t, []string{f.orgProject}, list(userWithRole("MEMBER")))
+	})
+
 	t.Run("the latest update decides", func(t *testing.T) {
 		update(f.teamProject, thunderdome.RoadmapHealthOnTrack, day(5))
 		update(f.orgProject, thunderdome.RoadmapHealthOffTrack, day(6))
