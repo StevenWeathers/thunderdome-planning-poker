@@ -91,7 +91,7 @@
       description:
         'Skip the copy and paste. Pull stories in from wherever they live, then send the points back when the team agrees.',
       features: [
-        '<strong>From Thunderdome:</strong> Import stories from another game or a story map',
+        '<strong>From Thunderdome:</strong> Import stories from another game or a storyboard',
         ...(AppConfig.FeatureProject ? ['<strong>From your projects:</strong> Point work items straight from a project'] : []),
         `<strong>From connected tools:</strong> Import issues from Jira, GitHub, GitLab, Linear or Forgejo${paidNote}`,
         `<strong>Write estimates back:</strong> Send agreed points to Jira or Linear${paidNote}`,

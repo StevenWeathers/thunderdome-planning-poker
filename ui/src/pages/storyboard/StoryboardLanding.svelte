@@ -20,7 +20,7 @@
     primaryCta: 'Start Mapping for Free',
     secondaryCta: 'See How It Works',
     highlights: ['Goals, steps and stories', 'Release lanes and progress', 'Real-time collaboration'],
-    shot: { name: 'storyboard', alt: 'A story map with goals, journey steps and color-coded stories' },
+    shot: { name: 'storyboard', alt: 'A storyboard with goals, journey steps and color-coded stories' },
   };
 
   const problemSolutionData = {
@@ -48,7 +48,7 @@
     {
       title: 'Build Stories Visually, Not Just Verbally',
       description:
-        "Skip the endless spreadsheets. Create story maps that actually show how your product flows from the user's perspective.",
+        "Skip the endless spreadsheets. Create storyboards that actually show how your product flows from the user's perspective.",
       features: [
         '<strong>Intuitive drag-and-drop:</strong> Reorganize stories as easily as moving sticky notes',
         "<strong>Smart organization:</strong> Goals, columns and personas that adapt to your team's workflow",
@@ -56,7 +56,7 @@
         '<strong>Plan releases:</strong> Switch to one lane for each release, with the points and progress of every goal in it',
         '<strong>Size each goal:</strong> Point stories on your estimation scale and see the total for each',
       ],
-      shot: { name: 'storyboard_overview', alt: 'A full story map with two releases of pointed stories' },
+      shot: { name: 'storyboard_overview', alt: 'A full storyboard with two releases of pointed stories' },
     },
     {
       title: 'Map Together, Ship Faster',
@@ -69,7 +69,7 @@
         '<strong>Run the workshop:</strong> A countdown timer, brainstorms that keep ideas hidden until you reveal them, and dot voting',
         '<strong>Keep the thread:</strong> Reply to comments, react with emoji and  the people who should see them',
       ],
-      shot: { name: 'storyboard_users', alt: 'Personas and the people currently working on a story map' },
+      shot: { name: 'storyboard_users', alt: 'Personas and the people currently working on a storyboard' },
     },
     {
       title: 'Stories That Actually Tell a Story',
@@ -111,7 +111,7 @@
     title: 'Ready to Map Your Way to Better Products?',
     description:
       'Stop guessing what to build next. Start with story mapping and build products your users will love—backed by data, driven by user needs.',
-    primaryCta: 'Create Your First Story Map',
+    primaryCta: 'Create Your First Storyboard',
     secondaryCta: 'Sign In to Continue',
   };
 </script>

@@ -11,11 +11,11 @@ describe('Storyboard Landing page', () => {
     await expect.poll(() => document.title).toBe('Story Mapping | Thunderdome');
   });
 
-  it('shows the story map in the hero', async () => {
+  it('shows the storyboard in the hero', async () => {
     render(StoryboardLanding);
 
     await expect
-      .element(page.getByAltText('A story map with goals, journey steps and color-coded stories').first())
+      .element(page.getByAltText('A storyboard with goals, journey steps and color-coded stories').first())
       .toHaveAttribute('loading', 'eager');
     await expect.element(page.getByText('Release lanes and progress')).toBeInTheDocument();
   });

@@ -164,7 +164,7 @@
       premium: [
         { text: 'Create Jira issues from stories', tier: 'individual' },
         { text: 'Attach files to stories', tier: 'individual' },
-        { text: 'Custom story map persona, color legend and storyboard templates', tier: 'team' },
+        { text: 'Custom persona, color legend and storyboard templates', tier: 'team' },
       ],
       why: "Start every map with your team's personas, legend and structure already in place, keep files with the stories, and turn them into Jira issues once they're ready.",
     },
@@ -334,7 +334,7 @@
     {
       icon: SwatchBook,
       title: 'Make every session your own',
-      text: 'Custom estimation scales, retro templates and tags, story map personas and default settings for your team.',
+      text: 'Custom estimation scales, retro templates and tags, storyboard personas and default settings for your team.',
     },
     ...(FeatureHealthCheck
       ? [
@@ -494,7 +494,7 @@
           </SubscribeButton>
           <ul class="space-y-4">
             {@render planItem(Zap, 'Individual features for every team member, plus', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300', true)}
-            {@render planItem(SwatchBook, 'Custom scales, retro templates, tags and story map templates', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+            {@render planItem(SwatchBook, 'Custom scales, retro templates, tags and storyboard templates', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {@render planItem(Settings, 'Team default settings for new sessions', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {#if FeatureHealthCheck}
               {@render planItem(HeartPulse, 'Squad Health Checks', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
