@@ -255,37 +255,6 @@ func (s *Service) authAndCreateUserHeader(ctx context.Context, username string, 
 	return authedUser, sessionId, nil
 }
 
-// isTeamUserOrAnAdmin determines if the request user is a team user
-// or team admin, or department admin (if applicable), or organization admin (if applicable), or application admin
-func isTeamUserOrAnAdmin(r *http.Request) bool {
-	ctx := r.Context()
-	teamUserRoles := ctx.Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
-	var emptyRole = ""
-	orgRole := teamUserRoles.OrganizationRole
-	if orgRole == nil {
-		orgRole = &emptyRole
-	}
-	departmentRole := teamUserRoles.DepartmentRole
-	if departmentRole == nil {
-		departmentRole = &emptyRole
-	}
-	teamRole := teamUserRoles.TeamRole
-	if teamRole == nil {
-		teamRole = &emptyRole
-	}
-
-	userType := ctx.Value(contextKeyUserType).(string)
-	var isAdmin = userType == thunderdome.AdminUserType
-	if departmentRole != nil && *departmentRole == thunderdome.AdminUserType {
-		isAdmin = true
-	}
-	if orgRole != nil && *orgRole == thunderdome.AdminUserType {
-		isAdmin = true
-	}
-
-	return isAdmin || *teamRole != ""
-}
-
 // get the index template from embedded filesystem
 func (s *Service) getIndexTemplate(filesystem fs.FS) *template.Template {
 	ctx := context.Background()

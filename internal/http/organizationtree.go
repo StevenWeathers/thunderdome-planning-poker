@@ -9,12 +9,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// requestIsGlobalAdmin is whether the user making the request administers the instance
-func requestIsGlobalAdmin(r *http.Request) bool {
-	userType, _ := r.Context().Value(contextKeyUserType).(string)
-	return userType == thunderdome.AdminUserType
-}
-
 func (s *Service) organizationTreeFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
 		zap.String("organization_id", r.PathValue("orgId")),

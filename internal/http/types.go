@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/mcpoauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
@@ -27,7 +28,7 @@ import (
 const (
 	contextKeyUserID          = web.ContextKeyUserID
 	contextKeyUserType        = web.ContextKeyUserType
-	apiKeyHeaderName          = "X-API-Key"
+	apiKeyHeaderName          = access.APIKeyHeader
 	contextKeyAPIKeyAuth      = web.ContextKeyAPIKeyAuth
 	contextKeyDelegatedUser   = web.ContextKeyDelegatedUser
 	contextKeyInviteByCode    = web.ContextKeyInviteByCode

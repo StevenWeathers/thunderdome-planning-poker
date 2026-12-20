@@ -23,6 +23,8 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 - `internal/http/`: REST handlers, routes (`http.go`), middleware, service interfaces (`types.go`).
 - `internal/http/{poker,retro,storyboard,checkin}/`: websocket services, built on `internal/wshub/`.
 - `internal/http/web/`: request decoding, responses, error codes and context keys shared by REST handlers.
+- `internal/http/access/`: the checks of who may make a request. Keep handler-wrapping checks `//go:noinline`; copied
+  into every route they take gigabytes to compile.
 - `internal/config/`: Viper configuration. Other `internal/` packages: email, auth helpers, sanitizing, webhooks.
 - `ui/src/`: `pages/` (routes), `components/` (by domain; shared in `global/`, `forms/`, `table/`), `types/`, `i18n/`.
   Read [ui/AGENTS.md](ui/AGENTS.md) before UI work.
