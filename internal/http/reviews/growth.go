@@ -1,9 +1,10 @@
-package http
+package reviews
 
 import (
 	"context"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -13,7 +14,7 @@ type growthRatingRequestBody struct {
 	CompetencyID string `json:"competencyId" validate:"required,uuid"`
 	// Level is 0 to take a rating back
 	Level int `json:"level" validate:"min=0,max=10"`
-}
+} //	@name	http.growthRatingRequestBody
 
 type growthActionRequestBody struct {
 	UserID       string `json:"userId" validate:"omitempty,uuid"`
@@ -22,20 +23,20 @@ type growthActionRequestBody struct {
 	CompetencyID string `json:"competencyId"`
 	SkillID      string `json:"skillId"`
 	DueDate      string `json:"dueDate"`
-}
+} //	@name	http.growthActionRequestBody
 
 type growthDoneRequestBody struct {
 	UserID string `json:"userId" validate:"omitempty,uuid"`
 	Done   bool   `json:"done"`
-}
+} //	@name	http.growthDoneRequestBody
 
 // registerGrowthRoutes adds the routes of ratings and growth plans. The data service decides who sees and changes each.
 func (s *Service) registerGrowthRoutes(router *http.ServeMux, prefix string) {
 	member := func(h http.HandlerFunc) http.HandlerFunc {
-		return s.userOnly(s.registeredUserOnly(h))
+		return s.Guard.UserOnly(s.Guard.RegisteredUserOnly(h))
 	}
 	route := func(method string, path string, h http.HandlerFunc) {
-		router.Handle(method+" "+prefix+"/api/organizations/{orgId}"+path, member(s.orgUserOnly(h)))
+		router.Handle(method+" "+prefix+"/api/organizations/{orgId}"+path, member(s.Guard.OrgUserOnly(h)))
 	}
 
 	router.Handle("GET "+prefix+"/api/growth-organizations", member(s.handleGetGrowthOrganizations()))
@@ -45,45 +46,45 @@ func (s *Service) registerGrowthRoutes(router *http.ServeMux, prefix string) {
 	route("POST", "/growth/actions", s.handleAddGrowthAction())
 	route("PUT", "/growth/actions/{actionId}", s.handleSetGrowthActionDone())
 	route("DELETE", "/growth/actions/{actionId}", s.handleDeleteGrowthAction())
-}
+} //	@name	http.growthDoneRequestBody
 
 // growthChange reads a change to someone's growth and answers with their profile once made
 func (s *Service) growthChange(w http.ResponseWriter, r *http.Request, action string, body any,
 	userID func() string, change func(ctx context.Context, actorID string, orgID string, userID string) error,
 ) {
-	ids, ok := s.pathIDs(w, r, "orgId")
+	ids, ok := web.PathIDs(w, r, "orgId")
 	if !ok {
 		return
 	}
 	if body != nil {
-		if !s.decodeBody(w, r, body) {
+		if !web.DecodeBody(w, r, body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 	}
 	whose := userID()
 	if whose == "" {
-		whose = sessionUser(r)
+		whose = web.SessionUserID(r)
 	} else if err := validate.Var(whose, "uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return
 	}
 	if change != nil {
-		if err := change(r.Context(), sessionUser(r), ids[0], whose); err != nil {
-			s.workItemFailure(w, r, action, err)
+		if err := change(r.Context(), web.SessionUserID(r), ids[0], whose); err != nil {
+			s.failures().WorkItem(w, r, action, err)
 			return
 		}
 	}
-	profile, err := s.GrowthDataSvc.Profile(r.Context(), sessionUser(r), ids[0], whose)
+	profile, err := s.GrowthDataSvc.Profile(r.Context(), web.SessionUserID(r), ids[0], whose)
 	if err != nil {
-		s.workItemFailure(w, r, "get growth", err)
+		s.failures().WorkItem(w, r, "get growth", err)
 		return
 	}
 
-	s.Success(w, r, http.StatusOK, profile, nil)
+	web.Success(w, http.StatusOK, profile, nil)
 }
 
 // handleGetGrowthOrganizations lists where the person has a growth plan
@@ -92,19 +93,19 @@ func (s *Service) growthChange(w http.ResponseWriter, r *http.Request, action st
 //	@Description	the organizations the person has a growth plan in
 //	@Tags			growth
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.GrowthOrganization}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.GrowthOrganization}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/growth-organizations [get]
 func (s *Service) handleGetGrowthOrganizations() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		found, err := s.GrowthDataSvc.Organizations(r.Context(), sessionUser(r))
+		found, err := s.GrowthDataSvc.Organizations(r.Context(), web.SessionUserID(r))
 		if err != nil {
-			s.workItemFailure(w, r, "list growth organizations", err)
+			s.failures().WorkItem(w, r, "list growth organizations", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -115,24 +116,24 @@ func (s *Service) handleGetGrowthOrganizations() http.HandlerFunc {
 //	@Tags			growth
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.GrowthPerson}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.GrowthPerson}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/growth-people [get]
 func (s *Service) handleGetGrowthPeople() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId")
+		ids, ok := web.PathIDs(w, r, "orgId")
 		if !ok {
 			return
 		}
-		found, err := s.GrowthDataSvc.People(r.Context(), sessionUser(r), ids[0])
+		found, err := s.GrowthDataSvc.People(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
-			s.workItemFailure(w, r, "list growth people", err)
+			s.failures().WorkItem(w, r, "list growth people", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -144,10 +145,10 @@ func (s *Service) handleGetGrowthPeople() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			userId	query		string	false	"whose, the person asking when left out"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.GrowthProfile}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.GrowthProfile}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/growth [get]
 func (s *Service) handleGetGrowth() http.HandlerFunc {
@@ -164,11 +165,11 @@ func (s *Service) handleGetGrowth() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string					true	"the organization ID"
 //	@Param			rating	body		growthRatingRequestBody	true	"rating"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.GrowthProfile}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.GrowthProfile}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/growth/ratings [put]
 func (s *Service) handleRateGrowth() http.HandlerFunc {
@@ -189,12 +190,12 @@ func (s *Service) handleRateGrowth() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string					true	"the organization ID"
 //	@Param			action	body		growthActionRequestBody	true	"action"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.GrowthProfile}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		409		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.GrowthProfile}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		409		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/growth/actions [post]
 func (s *Service) handleAddGrowthAction() http.HandlerFunc {
@@ -223,16 +224,16 @@ func (s *Service) handleAddGrowthAction() http.HandlerFunc {
 //	@Param			orgId		path		string					true	"the organization ID"
 //	@Param			actionId	path		string					true	"the action ID"
 //	@Param			done		body		growthDoneRequestBody	true	"done"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.GrowthProfile}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.GrowthProfile}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/growth/actions/{actionId} [put]
 func (s *Service) handleSetGrowthActionDone() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "actionId")
+		ids, ok := web.PathIDs(w, r, "actionId")
 		if !ok {
 			return
 		}
@@ -253,16 +254,16 @@ func (s *Service) handleSetGrowthActionDone() http.HandlerFunc {
 //	@Param			orgId		path		string	true	"the organization ID"
 //	@Param			actionId	path		string	true	"the action ID"
 //	@Param			userId		query		string	false	"whose plan, the person asking when left out"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.GrowthProfile}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.GrowthProfile}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/growth/actions/{actionId} [delete]
 func (s *Service) handleDeleteGrowthAction() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "actionId")
+		ids, ok := web.PathIDs(w, r, "actionId")
 		if !ok {
 			return
 		}

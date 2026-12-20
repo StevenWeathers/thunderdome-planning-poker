@@ -1,8 +1,6 @@
 package http
 
 import (
-	"net/http"
-
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
 )
 
@@ -19,5 +17,3 @@ func (s *Service) strategy() *strategy.Service {
 		TeamDataSvc:          s.TeamDataSvc,
 	}
 }
-
-func sessionUser(r *http.Request) string { return sessionUserID(r) }

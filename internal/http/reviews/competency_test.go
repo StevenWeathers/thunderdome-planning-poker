@@ -1,4 +1,4 @@
-package http
+package reviews
 
 import (
 	"context"
@@ -11,6 +11,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -61,12 +62,11 @@ func TestCompetencyHandlers(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			department := ""
 			s := &Service{
-				Config:            &Config{},
 				Logger:            otelzap.New(zap.NewNop()),
 				CompetencyDataSvc: competencyStub{err: tt.err, department: &department},
 			}
 			req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(tt.body))
-			req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, ownerUserID))
+			req = req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, ownerUserID))
 			req.SetPathValue("orgId", scopeOrgID)
 			handler := s.handleSaveCompetency()
 			if !tt.save {
@@ -100,10 +100,10 @@ func (s competencySkillStub) Save(_ context.Context, _ string, _ string, _ strin
 func TestCompetencySkillRequest(t *testing.T) {
 	save := func(body string) (*thunderdome.CompetencyInput, int) {
 		saved := &thunderdome.CompetencyInput{}
-		s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()),
+		s := &Service{Logger: otelzap.New(zap.NewNop()),
 			CompetencyDataSvc: competencySkillStub{saved: saved}}
 		req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
-		req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, ownerUserID))
+		req = req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, ownerUserID))
 		req.SetPathValue("orgId", scopeOrgID)
 		res := httptest.NewRecorder()
 		s.handleSaveCompetency()(res, req)

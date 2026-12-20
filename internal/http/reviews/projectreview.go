@@ -1,4 +1,4 @@
-package http
+package reviews
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/reviewstarter"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -26,13 +27,13 @@ type projectReviewRequestBody struct {
 	Starter    string `json:"starter"`
 	// Locale is the language a starter is taken in
 	Locale string `json:"locale"`
-}
+} //	@name	http.projectReviewRequestBody
 
 // projectReviewTemplates lists the saved templates for project reviews of whoever owns the project, none without a
 // subscription
 func (s *Service) projectReviewTemplates(ctx context.Context, projectID string) ([]*thunderdome.ReviewTemplate, error) {
-	if ctx.Value(contextKeyUserType) != thunderdome.AdminUserType {
-		paid, err := s.projectIsPaid(ctx, projectID)
+	if ctx.Value(web.ContextKeyUserType) != thunderdome.AdminUserType {
+		paid, err := s.Guard.ProjectIsPaid(ctx, projectID)
 		if err != nil || !paid {
 			return []*thunderdome.ReviewTemplate{}, err
 		}
@@ -62,7 +63,7 @@ func (s *Service) projectReviewTemplates(ctx context.Context, projectID string) 
 	return slices.DeleteFunc(templates, func(t *thunderdome.ReviewTemplate) bool {
 		return !slices.Contains(t.ReviewTypes, thunderdome.ReviewTypeProject)
 	}), nil
-}
+} //	@name	http.projectReviewRequestBody
 
 // forProjectReview asks a project template's questions of both the reviews a project runs
 func forProjectReview(content thunderdome.ReviewTemplateContent) thunderdome.ReviewTemplateContent {
@@ -86,25 +87,25 @@ func forProjectReview(content thunderdome.ReviewTemplateContent) thunderdome.Rev
 //	@Tags			review-cycles
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ReviewCycle}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.ReviewCycle}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/reviews [get]
 func (s *Service) handleGetProjectReviews() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		ids, ok := web.PathIDs(w, r, "projectId")
 		if !ok {
 			return
 		}
 
-		found, err := s.ReviewCycleDataSvc.ProjectReviews(r.Context(), ids[0], sessionUserID(r))
+		found, err := s.ReviewCycleDataSvc.ProjectReviews(r.Context(), ids[0], web.SessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetProjectReviews", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -115,14 +116,14 @@ func (s *Service) handleGetProjectReviews() http.HandlerFunc {
 //	@Tags			review-cycles
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ReviewTemplate}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.ReviewTemplate}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/review-templates [get]
 func (s *Service) handleGetProjectReviewTemplates() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		ids, ok := web.PathIDs(w, r, "projectId")
 		if !ok {
 			return
 		}
@@ -133,7 +134,7 @@ func (s *Service) handleGetProjectReviewTemplates() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -144,14 +145,14 @@ func (s *Service) handleGetProjectReviewTemplates() http.HandlerFunc {
 //	@Tags			review-cycles
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
-//	@Success		200			{object}	standardJsonResponse{data=map[string]int}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=map[string]int}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/review-participants [get]
 func (s *Service) handleGetProjectReviewParticipants() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		ids, ok := web.PathIDs(w, r, "projectId")
 		if !ok {
 			return
 		}
@@ -162,7 +163,7 @@ func (s *Service) handleGetProjectReviewParticipants() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, map[string]int{"count": count}, nil)
+		web.Success(w, http.StatusOK, map[string]int{"count": count}, nil)
 	}
 }
 
@@ -175,21 +176,21 @@ func (s *Service) handleGetProjectReviewParticipants() http.HandlerFunc {
 //	@Produce		json
 //	@Param			projectId	path		string						true	"the project ID"
 //	@Param			review		body		projectReviewRequestBody	true	"the review"
-//	@Success		200			{object}	standardJsonResponse{data=map[string]string}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=map[string]string}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/reviews [post]
 func (s *Service) handleCreateProjectReview() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		ids, ok := web.PathIDs(w, r, "projectId")
 		if !ok {
 			return
 		}
 		body := projectReviewRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		body.Name, body.DueDate, body.Starter = strings.TrimSpace(body.Name), strings.TrimSpace(body.DueDate),
@@ -203,7 +204,7 @@ func (s *Service) handleCreateProjectReview() http.HandlerFunc {
 			err = settings.Normalize()
 		}
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -227,18 +228,18 @@ func (s *Service) handleCreateProjectReview() http.HandlerFunc {
 			content, version = forProjectReview(templates[i].ReviewTemplateContent), templates[i].Version
 		}
 		if !ok || !asksEveryType(content, projectReviewTypes) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrReviewCycleInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrReviewCycleInvalid.Error()))
 			return
 		}
 
-		id, err := s.ReviewCycleDataSvc.ProjectReviewCreate(r.Context(), ids[0], sessionUserID(r), settings,
+		id, err := s.ReviewCycleDataSvc.ProjectReviewCreate(r.Context(), ids[0], web.SessionUserID(r), settings,
 			body.Anonymous, content, body.TemplateID, version)
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleCreateProjectReview", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, map[string]string{"id": id}, nil)
+		web.Success(w, http.StatusOK, map[string]string{"id": id}, nil)
 	}
 }
 
@@ -250,26 +251,26 @@ func (s *Service) handleCreateProjectReview() http.HandlerFunc {
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			cycleId		path		string	true	"the review ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ReviewCycleDetail}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ReviewCycleDetail}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/reviews/{cycleId} [get]
 func (s *Service) handleGetProjectReview() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId", "cycleId")
+		ids, ok := web.PathIDs(w, r, "projectId", "cycleId")
 		if !ok {
 			return
 		}
 
-		found, err := s.ReviewCycleDataSvc.ProjectReview(r.Context(), ids[0], ids[1], sessionUserID(r))
+		found, err := s.ReviewCycleDataSvc.ProjectReview(r.Context(), ids[0], ids[1], web.SessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetProjectReview", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -283,35 +284,35 @@ func (s *Service) handleGetProjectReview() http.HandlerFunc {
 //	@Param			projectId	path		string						true	"the project ID"
 //	@Param			cycleId		path		string						true	"the review ID"
 //	@Param			pairings	body		reviewPairingsRequestBody	true	"who reviews whom"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/reviews/{cycleId}/pairings [post]
 func (s *Service) handleAddProjectReviewPairings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId", "cycleId")
+		ids, ok := web.PathIDs(w, r, "projectId", "cycleId")
 		if !ok {
 			return
 		}
 		body := reviewPairingsRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.ReviewCycleDataSvc.ProjectReviewAddPairings(r.Context(), ids[0], ids[1], sessionUserID(r),
+		if err := s.ReviewCycleDataSvc.ProjectReviewAddPairings(r.Context(), ids[0], ids[1], web.SessionUserID(r),
 			body.Pairings); err != nil {
 			s.reviewCycleFailure(w, r, "handleAddProjectReviewPairings", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -335,6 +336,6 @@ func (s *Service) registerProjectReviewRoutes(router *http.ServeMux, prefix stri
 	} {
 		method, path, _ := strings.Cut(route, " ")
 		router.Handle(method+" "+prefix+"/api/projects/{projectId}"+path,
-			s.userOnly(s.registeredUserOnly(s.projectAdminOnlyAnyState(h))))
+			s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.Guard.ProjectAdminOnlyAnyState(h))))
 	}
 }
