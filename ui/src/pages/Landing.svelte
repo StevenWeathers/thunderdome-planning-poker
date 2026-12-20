@@ -230,7 +230,7 @@
           '<strong>See where the team stands:</strong> Vote distribution, agreement and a nudge to talk when consensus is low, naming who should explain first',
           '<strong>Keep the why:</strong> A short reason with each vote, discussion notes, and a summary with CSV and markdown export when the game ends',
           `<strong>Flexible scales:</strong> Use Fibonacci, T-shirt sizes, or create custom ranges that fit your workflow${customNote}`,
-          '<strong>Bring your backlog:</strong> Import stories from another game or a story map, so refinement picks up where planning left off',
+          '<strong>Bring your backlog:</strong> Import stories from another game or a storyboard, so refinement picks up where planning left off',
         ]}
         shot={{ name: 'poker_results', alt: 'Planning Poker results showing how the team voted' }}
         cta={{ label: $user.id ? $LL.battleCreate() : 'Try Planning Poker', href: appRoutes.games }}
@@ -257,7 +257,7 @@
     <div id="storyboard" class="scroll-mt-8">
       <FeatureSection
         index={2}
-        title="Story Maps That Tell the Real Story"
+        title="Storyboards That Tell the Real Story"
         description="Stop building features in isolation. Visualize the complete user journey and prioritize what actually matters to your users."
         features={[
           '<strong>Intuitive drag-and-drop:</strong> Reorganize stories as easily as moving sticky notes across your map',
@@ -266,8 +266,8 @@
           '<strong>Rich story details:</strong> Keep descriptions, acceptance criteria, assignees, due dates, points and threaded comments together where the whole team can see them',
           '<strong>Run the workshop:</strong> Timers, hidden brainstorms and dot voting, plus import, export and snapshots to keep every version',
         ]}
-        shot={{ name: 'storyboard', alt: 'Story map with release goals, user journey columns and personas' }}
-        cta={{ label: $user.id ? 'Create Story Map' : 'Try Story Mapping', href: appRoutes.storyboards }}
+        shot={{ name: 'storyboard', alt: 'Storyboard with release goals, user journey columns and personas' }}
+        cta={{ label: $user.id ? 'Create Storyboard' : 'Try Story Mapping', href: appRoutes.storyboards }}
       />
     </div>
 
@@ -315,7 +315,7 @@
             '<strong>Boards and backlogs:</strong> Work items with types, statuses, priorities, points and assignees, on as many boards as your teams need',
             '<strong>Sprints, releases and roadmaps:</strong> Run a sprint for each team at once, then follow progress on the timeline',
             '<strong>Reports that matter:</strong> Velocity, cycle time and timesheets for the whole project',
-            '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives and story maps',
+            '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives and storyboards',
             ...(FeatureWiki
               ? ['<strong>A wiki beside the work:</strong> Write specs, decisions and how-tos, and link them to work items by key']
               : []),
@@ -399,7 +399,7 @@
           features={[
             '<strong>Ask about your work:</strong> Find work items by key, search every project, and check sprints, releases and reports without leaving your editor or chat',
             `<strong>Keep work items current:</strong> Create and update work items${FeatureWiki ? ' and wiki pages' : ''} as you, with your assistant asking before it changes anything`,
-            '<strong>Hands off the ceremonies:</strong> Planning Poker games, retrospectives, story maps, check-ins and health checks can be read, but voting and feedback stay with people',
+            '<strong>Hands off the ceremonies:</strong> Planning Poker games, retrospectives, storyboards, check-ins and health checks can be read, but voting and feedback stay with people',
             '<strong>Your key, your limits:</strong> Agents sign in with one of your API keys and can only do what you can',
           ]}
           badge={paidPlans}
@@ -435,7 +435,7 @@
         features={[
           '<strong>Import issues</strong> into Planning Poker, and into Projects from Jira, GitHub, GitLab, Forgejo or Linear, or a CSV or Jira XML file',
           '<strong>Write estimates back</strong> to Jira or Linear once the team agrees',
-          '<strong>Create Jira issues</strong> from retro action items and story map stories',
+          '<strong>Create Jira issues</strong> from retro action items and storyboard stories',
           '<strong>Publish retrospectives</strong> to Confluence or GitLab Wiki as a new page',
         ]}
         shot={{ name: 'poker_import', alt: 'Choosing where to import Planning Poker stories from' }}

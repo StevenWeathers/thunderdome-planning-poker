@@ -100,7 +100,7 @@ describe('Pricing page', () => {
     for (const feature of [
       'Custom estimation scales for Planning Poker and Story Mapping',
       'Custom tags for retrospective brainstorm items',
-      'Custom story map persona, color legend and storyboard templates',
+      'Custom persona, color legend and storyboard templates',
       'Attach files to stories',
       'Squad Health Checks with anonymous responses and custom templates',
       'Share custom templates, tags and estimation scales across all your teams',

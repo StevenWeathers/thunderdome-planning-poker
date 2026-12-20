@@ -17,7 +17,7 @@
   const heroData = {
     title: `Keep the Work Your Team Plans Moving with <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span> Projects`,
     subtitle:
-      'Boards, sprints, releases and reports for the work itself, in the same place as the games, retrospectives and story maps that shape it.',
+      'Boards, sprints, releases and reports for the work itself, in the same place as the games, retrospectives and storyboards that shape it.',
     primaryCta: 'Start Your First Project',
     secondaryCta: 'See What You Get',
     highlights: ['Free to start', 'Live for everyone on the board', 'Connected to your ceremonies'],
@@ -37,7 +37,7 @@
     solutionTitle: 'With Thunderdome Projects',
     solutionItems: [
       'Points from Planning Poker land on the work item',
-      'Action items and story map stories become work items',
+      'Action items and storyboard stories become work items',
       'A board and reports that show where things stand',
       'Everything in the arena your team already uses',
     ],
@@ -136,10 +136,10 @@
     {
       title: 'Connected to Every Ceremony',
       description:
-        'Work items are what your games, retrospectives and story maps are about, so they stay linked instead of copied around.',
+        'Work items are what your games, retrospectives and storyboards are about, so they stay linked instead of copied around.',
       features: [
         '<strong>Point work items in Planning Poker:</strong> The agreed points are saved on the item, with a history of who saved them',
-        '<strong>Turn feedback into work:</strong> Make a retro action item or a story map story into a work item',
+        '<strong>Turn feedback into work:</strong> Make a retro action item or a storyboard story into a work item',
         `<strong>Bring your backlog over:</strong> Import from Jira, GitHub, GitLab, Forgejo or Linear, or from a CSV or Jira XML file${planNote}`,
         '<strong>Ask your AI tools:</strong> Look up and update work items from your own editor or chat over MCP',
       ],
@@ -161,7 +161,7 @@
       },
       {
         title: 'Work That Is Not Lost',
-        description: 'Estimates, retro action items and story map stories end up as work items someone owns',
+        description: 'Estimates, retro action items and storyboard stories end up as work items someone owns',
       },
     ],
   };
