@@ -80,6 +80,7 @@ func (s *Service) handleSupportTicketReply() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleSupportTicketReply error", zap.Error(err), zap.String("ticket_id", ticketID))
 			web.Failure(w, http.StatusInternalServerError, err)
 		default:
+			s.notifySupportTicketSubmitter(ctx, ticketID, thunderdome.NotificationTypeSupportTicketAnswered)
 			web.Success(w, http.StatusOK, message, nil)
 		}
 	}

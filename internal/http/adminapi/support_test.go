@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
@@ -53,7 +54,8 @@ func TestHandleSupportTicketReply(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			data := &supportReplyAdminStub{err: tt.err}
-			s := &Service{Logger: otelzap.New(zap.NewNop()), AdminDataSvc: data}
+			notified := &submitterNotifyStub{}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), AdminDataSvc: data, NotificationDataSvc: notified}
 			ctx := context.WithValue(context.Background(), web.ContextKeyUserID, adminID)
 			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
 			req.SetPathValue("ticketId", ticketID)
@@ -64,6 +66,9 @@ func TestHandleSupportTicketReply(t *testing.T) {
 			assert.Equal(t, tt.code, rec.Code)
 			if tt.code == http.StatusOK {
 				assert.Equal(t, adminID, data.author)
+				assert.Equal(t, []string{thunderdome.NotificationTypeSupportTicketAnswered}, notified.types)
+			} else {
+				assert.Empty(t, notified.types)
 			}
 		})
 	}
@@ -71,7 +76,8 @@ func TestHandleSupportTicketReply(t *testing.T) {
 
 func TestHandleSupportTicketReplyIsRateLimited(t *testing.T) {
 	validate = validator.New()
-	s := &Service{Logger: otelzap.New(zap.NewNop()), AdminDataSvc: &supportReplyAdminStub{}}
+	s := &Service{Logger: otelzap.New(zap.NewNop()), AdminDataSvc: &supportReplyAdminStub{},
+		NotificationDataSvc: &submitterNotifyStub{}}
 	handler := s.handleSupportTicketReply()
 	send := func() int {
 		ctx := context.WithValue(context.Background(), web.ContextKeyUserID, "9b2d4c6e-1f3a-4b5c-8d7e-0a1b2c3d4e5f")
@@ -91,12 +97,13 @@ func TestHandleSupportTicketReplyIsRateLimited(t *testing.T) {
 
 type supportUpdateStub struct {
 	AdminDataSvc
+	news  bool
 	saved *thunderdome.SupportTicket
 }
 
-func (s *supportUpdateStub) UpdateSupportTicket(_ context.Context, ticket *thunderdome.SupportTicket) error {
+func (s *supportUpdateStub) UpdateSupportTicket(_ context.Context, ticket *thunderdome.SupportTicket) (bool, error) {
 	s.saved = ticket
-	return nil
+	return s.news, nil
 }
 
 func TestHandleUpdateSupportTicketResolution(t *testing.T) {
@@ -130,5 +137,56 @@ func TestHandleUpdateSupportTicketResolution(t *testing.T) {
 				assert.Equal(t, tt.want, data.saved.Resolution)
 			}
 		})
+	}
+}
+
+type submitterNotifyStub struct {
+	NotificationDataSvc
+	email string
+	types []string
+}
+
+func (s *submitterNotifyStub) NotifySupportTicketSubmitter(
+	_ context.Context, _ string, notificationType string, _ string,
+) (string, error) {
+	s.types = append(s.types, notificationType)
+	return s.email, nil
+}
+
+type submitterEmailStub struct {
+	EmailSvc
+	sent chan bool
+}
+
+func (s *submitterEmailStub) SendSupportTicketUpdate(_ string, _ string, resolved bool) error {
+	s.sent <- resolved
+	return nil
+}
+
+func TestHandleUpdateSupportTicketTellsSubmitter(t *testing.T) {
+	validate = validator.New()
+	for _, news := range []bool{true, false} {
+		notified := &submitterNotifyStub{email: "ada@example.com"}
+		email := &submitterEmailStub{sent: make(chan bool, 1)}
+		s := &Service{Logger: otelzap.New(zap.NewNop()), AdminDataSvc: &supportUpdateStub{news: news},
+			NotificationDataSvc: notified, Email: email}
+		ctx := context.WithValue(context.Background(), web.ContextKeyUserID, "9b2d4c6e-1f3a-4b5c-8d7e-0a1b2c3d4e5f")
+		req := httptest.NewRequestWithContext(ctx, http.MethodPut, "/", strings.NewReader(
+			`{"fullName":"Ada","email":"ada@example.com","inquiry":"help","markResolved":true}`))
+		req.SetPathValue("ticketId", "7d444840-9dc0-11d1-b245-5ffdce74fad2")
+
+		s.handleUpdateSupportTicket()(httptest.NewRecorder(), req)
+
+		if news {
+			assert.Equal(t, []string{thunderdome.NotificationTypeSupportTicketResolved}, notified.types)
+			select {
+			case resolved := <-email.sent:
+				assert.True(t, resolved)
+			case <-time.After(time.Second):
+				t.Fatal("no email sent")
+			}
+		} else {
+			assert.Empty(t, notified.types)
+		}
 	}
 }

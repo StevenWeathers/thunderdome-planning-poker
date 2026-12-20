@@ -7408,6 +7408,14 @@ type RootTranslation = {
 	 */
 	supportTicketChanged: string
 	/**
+	 * S​u​p​p​o​r​t​ ​r​e​p​l​i​e​d​ ​t​o​ ​y​o​u​r​ ​t​i​c​k​e​t
+	 */
+	notificationSupportTicketAnswered: string
+	/**
+	 * Y​o​u​r​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​w​a​s​ ​r​e​s​o​l​v​e​d
+	 */
+	notificationSupportTicketResolved: string
+	/**
 	 * R​e​s​o​l​u​t​i​o​n
 	 */
 	supportTicketResolution: string
@@ -34335,6 +34343,14 @@ export type TranslationFunctions = {
 	 * The submitter replied since you opened this ticket. Read the reply and try again.
 	 */
 	supportTicketChanged: () => LocalizedString
+	/**
+	 * Support replied to your ticket
+	 */
+	notificationSupportTicketAnswered: () => LocalizedString
+	/**
+	 * Your support ticket was resolved
+	 */
+	notificationSupportTicketResolved: () => LocalizedString
 	/**
 	 * Resolution
 	 */

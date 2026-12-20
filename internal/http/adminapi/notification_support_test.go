@@ -48,9 +48,9 @@ func (s *supportAdminStub) GetSupportTicketByID(context.Context, string) (*thund
 	return &thunderdome.SupportTicket{ID: supportTicketID, AssignedTo: s.assignedTo}, nil
 }
 
-func (s *supportAdminStub) UpdateSupportTicket(_ context.Context, ticket *thunderdome.SupportTicket) error {
+func (s *supportAdminStub) UpdateSupportTicket(_ context.Context, ticket *thunderdome.SupportTicket) (bool, error) {
 	s.updated = ticket
-	return s.updateErr
+	return false, s.updateErr
 }
 
 func (s *supportAdminStub) ListAdminUsers(context.Context, int, int) ([]*thunderdome.User, int, error) {

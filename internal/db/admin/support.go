@@ -118,12 +118,25 @@ func (d *Service) ReplyToSupportTicket(
 // UpdateSupportTicket updates an existing support ticket. One that is already resolved and stays so keeps when it
 // was resolved and by whom. A Resolution is given to the submitter by ResolvedBy, or replaces the current one, which
 // is left as it is without one. Reopening the ticket keeps it in the thread only.
-func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) error {
+// It reports whether there is news for the submitter: the ticket was resolved, or first given its resolution.
+func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) (bool, error) {
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("update support ticket error: %w", err)
+		return false, fmt.Errorf("update support ticket error: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+
+	var wasResolved bool
+	err = tx.QueryRowContext(ctx,
+		`SELECT resolved_at IS NOT NULL FROM thunderdome.support_ticket WHERE id = $1 FOR UPDATE`, ticket.ID,
+	).Scan(&wasResolved)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("update support ticket error: %w", err)
+	}
+	news := ticket.ResolvedAt != nil && !wasResolved
 
 	var resolutionID *string
 	err = tx.QueryRowContext(ctx,
@@ -141,11 +154,8 @@ func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.S
 		ticket.ResolvedBy,
 		ticket.ID,
 	).Scan(&resolutionID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil
-	}
 	if err != nil {
-		return fmt.Errorf("update support ticket error: %w", err)
+		return false, fmt.Errorf("update support ticket error: %w", err)
 	}
 
 	// checked after the update, which keeps a reply from arriving until this is saved
@@ -155,10 +165,10 @@ func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.S
 			`SELECT EXISTS (SELECT 1 FROM thunderdome.support_ticket_message
 			WHERE ticket_id = $1 AND NOT from_admin AND created_at > $2)`, ticket.ID, ticket.SeenAt,
 		).Scan(&repliedSince); err != nil {
-			return fmt.Errorf("update support ticket error: %w", err)
+			return false, fmt.Errorf("update support ticket error: %w", err)
 		}
 		if repliedSince {
-			return thunderdome.ErrSupportTicketChanged
+			return false, thunderdome.ErrSupportTicketChanged
 		}
 	}
 
@@ -168,6 +178,7 @@ func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.S
 				`UPDATE thunderdome.support_ticket_message SET body = $2 WHERE id = $1`,
 				resolutionID, *ticket.Resolution)
 		} else {
+			news = true
 			_, err = tx.ExecContext(ctx,
 				`WITH m AS (
 					INSERT INTO thunderdome.support_ticket_message (ticket_id, user_id, from_admin, body, is_resolution)
@@ -177,15 +188,15 @@ func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.S
 				ticket.ID, ticket.ResolvedBy, *ticket.Resolution)
 		}
 		if err != nil {
-			return fmt.Errorf("update support ticket resolution error: %w", err)
+			return false, fmt.Errorf("update support ticket resolution error: %w", err)
 		}
 	}
 
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("update support ticket error: %w", err)
+		return false, fmt.Errorf("update support ticket error: %w", err)
 	}
 
-	return nil
+	return news, nil
 }
 
 // DeleteSupportTicket deletes a support ticket by its ID
