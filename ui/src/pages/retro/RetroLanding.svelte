@@ -27,7 +27,7 @@
   const problemSolutionData = {
     title: "Why Most Retrospectives Don't Work",
     subtitle: 'And how to build a culture of continuous improvement instead.',
-    problemTitle: 'Typical Retro Problems',
+    problemTitle: 'Typical Retrospective Problems',
     problemItems: [
       'Same issues discussed every sprint',
       'Action items that never get done',
@@ -131,7 +131,7 @@
       shot: { name: 'retro_results', alt: 'A finished retrospective with its ROTI score and results to export' },
     },
     {
-      title: 'See Whether Retros Are Working',
+      title: 'See Whether Retrospectives Are Working',
       description:
         'One retro is a snapshot. Your team page shows the trend across its latest completed retros, so you can tell whether the effort is paying off.',
       features: [

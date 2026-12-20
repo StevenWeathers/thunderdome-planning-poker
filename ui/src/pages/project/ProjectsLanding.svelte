@@ -17,7 +17,7 @@
   const heroData = {
     title: `Keep the Work Your Team Plans Moving with <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span> Projects`,
     subtitle:
-      'Boards, sprints, releases and reports for the work itself, in the same place as the games, retros and story maps that shape it.',
+      'Boards, sprints, releases and reports for the work itself, in the same place as the games, retrospectives and story maps that shape it.',
     primaryCta: 'Start Your First Project',
     secondaryCta: 'See What You Get',
     highlights: ['Free to start', 'Live for everyone on the board', 'Connected to your ceremonies'],
@@ -136,7 +136,7 @@
     {
       title: 'Connected to Every Ceremony',
       description:
-        'Work items are what your games, retros and story maps are about, so they stay linked instead of copied around.',
+        'Work items are what your games, retrospectives and story maps are about, so they stay linked instead of copied around.',
       features: [
         '<strong>Point work items in Planning Poker:</strong> The agreed points are saved on the item, with a history of who saved them',
         '<strong>Turn feedback into work:</strong> Make a retro action item or a story map story into a work item',
