@@ -66,7 +66,7 @@ describe('ImportModal', () => {
 
     await expect.element(page.getByRole('heading', { name: 'Import Stories' })).toBeVisible();
     await expect.element(page.getByTestId('import-from-work-items')).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Another game' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Another Planning Poker game' })).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Storyboard' })).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'CSV file' })).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Jira XML' })).toBeVisible();
@@ -100,7 +100,7 @@ describe('ImportModal', () => {
     const { xfetch } = setup({ rank: 'GUEST', workItems: false });
 
     await expect.element(page.getByText('Log in to connect other tools')).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Another game' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Another Planning Poker game' })).toBeVisible();
     expect(connectionCalls(xfetch)).toBe(0);
   });
 
@@ -108,7 +108,7 @@ describe('ImportModal', () => {
     const { xfetch } = setup({ subscribed: false });
 
     await expect.element(page.getByTestId('import-from-work-items')).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Another game' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Another Planning Poker game' })).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Storyboard' })).toBeVisible();
     await expect.element(page.getByRole('link', { name: 'Subscribe' })).toBeVisible();
     expect(connectionCalls(xfetch)).toBe(0);
@@ -122,7 +122,7 @@ describe('ImportModal', () => {
     await expect.element(page.getByRole('heading', { name: 'Import from GitHub' })).toBeVisible();
     await expect.element(page.getByLabelText('Select a GitHub connection')).toBeVisible();
     await expect.element(page.getByTestId('import-back')).toHaveFocus();
-    expect(page.getByRole('button', { name: 'Another game' }).query()).toBeNull();
+    expect(page.getByRole('button', { name: 'Another Planning Poker game' }).query()).toBeNull();
 
     await userEvent.click(page.getByTestId('import-back'));
 
@@ -133,7 +133,7 @@ describe('ImportModal', () => {
   it('leaves out work items where there is no game to add them to', async () => {
     setup({ workItems: false });
 
-    await expect.element(page.getByRole('button', { name: 'Another game' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Another Planning Poker game' })).toBeVisible();
     expect(page.getByTestId('import-from-work-items').query()).toBeNull();
   });
 
@@ -141,7 +141,7 @@ describe('ImportModal', () => {
     Object.assign(AppConfig as any, { AllowCsvImport: false, AllowJiraImport: false });
     setup();
 
-    await expect.element(page.getByRole('button', { name: 'Another game' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Another Planning Poker game' })).toBeVisible();
     expect(page.getByRole('heading', { name: 'From a file' }).query()).toBeNull();
   });
 

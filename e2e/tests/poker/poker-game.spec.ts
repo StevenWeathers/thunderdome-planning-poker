@@ -160,7 +160,7 @@ test.describe("Poker Game page", { tag: ["@poker"] }, () => {
     await bp.goto(pokerAbandon.id);
 
     await bp.page.click('[data-testid="battle-abandon"]');
-    await expect(bp.page.locator("h1")).toHaveText("My Games");
+    await expect(bp.page.locator("h1")).toHaveText("My Planning Poker games");
   });
 
   test("should display existing stories", async ({ registeredPage }) => {
@@ -380,6 +380,6 @@ test.describe("Poker Game page", { tag: ["@poker"] }, () => {
     await bp.gameDeleteBtn.click();
     await bp.gameDeleteConfirmBtn.click();
 
-    await expect(bp.page.locator("h1")).toHaveText("My Games");
+    await expect(bp.page.locator("h1")).toHaveText("My Planning Poker games");
   });
 });

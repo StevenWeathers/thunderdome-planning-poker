@@ -300,7 +300,7 @@ type RootTranslation = {
 	 */
 	battleRemoveSuccess: string
 	/**
-	 * G​a​m​e​s
+	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r
 	 */
 	battles: string
 	/**
@@ -1310,7 +1310,7 @@ type RootTranslation = {
 	 */
 	projectNoneYet: string
 	/**
-	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​d​e​l​e​t​e​d​.​ ​I​t​s​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
+	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​d​e​l​e​t​e​d​.​ ​I​t​s​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
 	 */
 	projectRemoveDescription: string
 	/**
@@ -2068,7 +2068,7 @@ type RootTranslation = {
 	 */
 	organizationMetricsPeople: string
 	/**
-	 * P​o​k​e​r​ ​P​l​a​n​n​i​n​g​ ​g​a​m​e​s
+	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s
 	 */
 	organizationMetricsPokerGames: string
 	/**
@@ -4518,7 +4518,7 @@ type RootTranslation = {
 	 */
 	registeredUsers: string
 	/**
-	 * M​y​ ​G​a​m​e​s
+	 * M​y​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s
 	 */
 	myBattles: string
 	/**
@@ -5323,7 +5323,7 @@ type RootTranslation = {
 	 */
 	storyboardManageLabels: string
 	/**
-	 * S​e​n​d​ ​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 * S​e​n​d​ ​t​o​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r
 	 */
 	storyboardSendToPoker: string
 	/**
@@ -5339,7 +5339,7 @@ type RootTranslation = {
 	 */
 	storyboardSendToPokerSent: RequiredParams<'count' | 'name'>
 	/**
-	 * T​h​e​ ​s​t​o​r​i​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​e​n​t​ ​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 * T​h​e​ ​s​t​o​r​i​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​e​n​t​ ​t​o​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r
 	 */
 	storyboardSendToPokerError: string
 	/**
@@ -5384,7 +5384,7 @@ type RootTranslation = {
 	 */
 	storyboardSendToPokerSelected: string
 	/**
-	 * S​e​n​t​ ​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 * S​e​n​t​ ​t​o​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r
 	 */
 	storyboardSentToPoker: string
 	/**
@@ -5501,7 +5501,7 @@ type RootTranslation = {
 	 */
 	storyboardArchive: string
 	/**
-	 * A​r​c​h​i​v​e​d​ ​s​t​o​r​i​e​s​ ​a​r​e​ ​o​f​f​ ​t​h​e​ ​b​o​a​r​d​ ​a​n​d​ ​o​u​t​ ​o​f​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​,​ ​a​n​d​ ​c​a​n​ ​b​e​ ​r​e​s​t​o​r​e​d​ ​t​o​ ​w​h​e​r​e​ ​t​h​e​y​ ​w​e​r​e​.
+	 * A​r​c​h​i​v​e​d​ ​s​t​o​r​i​e​s​ ​a​r​e​ ​o​f​f​ ​t​h​e​ ​b​o​a​r​d​ ​a​n​d​ ​o​u​t​ ​o​f​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​,​ ​a​n​d​ ​c​a​n​ ​b​e​ ​r​e​s​t​o​r​e​d​ ​t​o​ ​w​h​e​r​e​ ​t​h​e​y​ ​w​e​r​e​.
 	 */
 	storyboardArchiveHelp: string
 	/**
@@ -7046,7 +7046,7 @@ type RootTranslation = {
 	 */
 	modalSetupMultifactorAuth: string
 	/**
-	 * E​d​i​t​ ​P​o​k​e​r​ ​G​a​m​e
+	 * E​d​i​t​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​G​a​m​e
 	 */
 	modalEditPokerGame: string
 	/**
@@ -7290,7 +7290,7 @@ type RootTranslation = {
 	 */
 	teamPage: string
 	/**
-	 * S​e​l​e​c​t​ ​a​ ​t​e​a​m​ ​t​o​ ​s​e​e​ ​y​o​u​r​ ​p​l​a​n​n​i​n​g​ ​p​o​k​e​r​ ​s​e​s​s​i​o​n​s​,​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​.
+	 * S​e​l​e​c​t​ ​a​ ​t​e​a​m​ ​t​o​ ​s​e​e​ ​y​o​u​r​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​s​e​s​s​i​o​n​s​,​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​.
 	 */
 	dashboardTeamsRequired: string
 	/**
@@ -7298,7 +7298,7 @@ type RootTranslation = {
 	 */
 	planningPokerSessions: string
 	/**
-	 * V​i​e​w​ ​a​l​l​ ​p​l​a​n​n​i​n​g​ ​p​o​k​e​r​ ​s​e​s​s​i​o​n​s
+	 * V​i​e​w​ ​a​l​l​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​s​e​s​s​i​o​n​s
 	 */
 	viewAllPokerSessions: string
 	/**
@@ -7320,7 +7320,7 @@ type RootTranslation = {
 	 */
 	trySelectingDifferentTeamForPoker: string
 	/**
-	 * S​t​a​r​t​ ​y​o​u​r​ ​f​i​r​s​t​ ​p​l​a​n​n​i​n​g​ ​p​o​k​e​r​ ​s​e​s​s​i​o​n
+	 * S​t​a​r​t​ ​y​o​u​r​ ​f​i​r​s​t​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​s​e​s​s​i​o​n
 	 */
 	startFirstPlanningPokerSession: string
 	/**
@@ -9966,7 +9966,7 @@ type RootTranslation = {
 	 */
 	linkKindStoryboard: string
 	/**
-	 * P​o​k​e​r​ ​g​a​m​e
+	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e
 	 */
 	linkKindGame: string
 	/**
@@ -9982,7 +9982,7 @@ type RootTranslation = {
 	 */
 	wikiBrokenLinks: string
 	/**
-	 * L​i​n​k​s​ ​i​n​ ​t​h​e​s​e​ ​p​a​g​e​s​ ​t​o​ ​p​a​g​e​s​,​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​r​e​t​r​o​s​,​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​n​d​ ​p​o​k​e​r​ ​g​a​m​e​s​ ​t​h​a​t​ ​h​a​v​e​ ​b​e​e​n​ ​d​e​l​e​t​e​d​.
+	 * L​i​n​k​s​ ​i​n​ ​t​h​e​s​e​ ​p​a​g​e​s​ ​t​o​ ​p​a​g​e​s​,​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​r​e​t​r​o​s​,​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​n​d​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s​ ​t​h​a​t​ ​h​a​v​e​ ​b​e​e​n​ ​d​e​l​e​t​e​d​.
 	 */
 	wikiBrokenLinksHint: string
 	/**
@@ -14876,7 +14876,7 @@ type RootTranslation = {
 	 */
 	workItemSelect: RequiredParams<'key'>
 	/**
-	 * C​r​e​a​t​e​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​ ​g​a​m​e
+	 * C​r​e​a​t​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e
 	 */
 	gameFromItemsCreate: string
 	/**
@@ -14921,7 +14921,7 @@ type RootTranslation = {
 	 */
 	importSourceWorkItemsHint: string
 	/**
-	 * A​n​o​t​h​e​r​ ​g​a​m​e
+	 * A​n​o​t​h​e​r​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e
 	 */
 	importSourceGame: string
 	/**
@@ -15073,7 +15073,7 @@ type RootTranslation = {
 	 */
 	connectionsEmpty: string
 	/**
-	 * C​o​n​n​e​c​t​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​,​ ​F​o​r​g​e​j​o​ ​o​r​ ​L​i​n​e​a​r​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​.
+	 * C​o​n​n​e​c​t​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​,​ ​F​o​r​g​e​j​o​ ​o​r​ ​L​i​n​e​a​r​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​.
 	 */
 	connectionsSubscribePitch: string
 	/**
@@ -18062,7 +18062,7 @@ type RootTranslation = {
 	 */
 	settings: string
 	/**
-	 * P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r
 	 */
 	settingsPoker: string
 	/**
@@ -22725,7 +22725,7 @@ type RootTranslation = {
 	 */
 	scopeFeaturesDescription: string
 	/**
-	 * P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r
 	 */
 	scopeFeaturesPoker: string
 	/**
@@ -27282,7 +27282,7 @@ export type TranslationFunctions = {
 	 */
 	battleRemoveSuccess: () => LocalizedString
 	/**
-	 * Games
+	 * Planning Poker
 	 */
 	battles: () => LocalizedString
 	/**
@@ -28282,7 +28282,7 @@ export type TranslationFunctions = {
 	 */
 	projectNoneYet: () => LocalizedString
 	/**
-	 * Removing a project cannot be undone. Its work items are deleted. Its games, retros and storyboards are kept.
+	 * Removing a project cannot be undone. Its work items are deleted. Its Planning Poker games, retros and storyboards are kept.
 	 */
 	projectRemoveDescription: () => LocalizedString
 	/**
@@ -29022,7 +29022,7 @@ export type TranslationFunctions = {
 	 */
 	organizationMetricsPeople: () => LocalizedString
 	/**
-	 * Poker Planning games
+	 * Planning Poker games
 	 */
 	organizationMetricsPokerGames: () => LocalizedString
 	/**
@@ -31384,7 +31384,7 @@ export type TranslationFunctions = {
 	 */
 	registeredUsers: () => LocalizedString
 	/**
-	 * My Games
+	 * My Planning Poker games
 	 */
 	myBattles: () => LocalizedString
 	/**
@@ -32160,7 +32160,7 @@ export type TranslationFunctions = {
 	 */
 	storyboardManageLabels: () => LocalizedString
 	/**
-	 * Send to Poker Planning
+	 * Send to Planning Poker
 	 */
 	storyboardSendToPoker: () => LocalizedString
 	/**
@@ -32172,7 +32172,7 @@ export type TranslationFunctions = {
 	 */
 	storyboardSendToPokerSent: (arg: { count: number, name: string }) => LocalizedString
 	/**
-	 * The stories could not be sent to Poker Planning
+	 * The stories could not be sent to Planning Poker
 	 */
 	storyboardSendToPokerError: () => LocalizedString
 	/**
@@ -32216,7 +32216,7 @@ export type TranslationFunctions = {
 	 */
 	storyboardSendToPokerSelected: () => LocalizedString
 	/**
-	 * Sent to Poker Planning
+	 * Sent to Planning Poker
 	 */
 	storyboardSentToPoker: () => LocalizedString
 	/**
@@ -32324,7 +32324,7 @@ export type TranslationFunctions = {
 	 */
 	storyboardArchive: () => LocalizedString
 	/**
-	 * Archived stories are off the board and out of Poker Planning, and can be restored to where they were.
+	 * Archived stories are off the board and out of Planning Poker, and can be restored to where they were.
 	 */
 	storyboardArchiveHelp: () => LocalizedString
 	/**
@@ -33812,7 +33812,7 @@ export type TranslationFunctions = {
 	 */
 	modalSetupMultifactorAuth: () => LocalizedString
 	/**
-	 * Edit Poker Game
+	 * Edit Planning Poker Game
 	 */
 	modalEditPokerGame: () => LocalizedString
 	/**
@@ -34056,7 +34056,7 @@ export type TranslationFunctions = {
 	 */
 	teamPage: () => LocalizedString
 	/**
-	 * Select a team to see your planning poker sessions, retrospectives, and storyboards.
+	 * Select a team to see your Planning Poker sessions, retrospectives, and storyboards.
 	 */
 	dashboardTeamsRequired: () => LocalizedString
 	/**
@@ -34064,7 +34064,7 @@ export type TranslationFunctions = {
 	 */
 	planningPokerSessions: () => LocalizedString
 	/**
-	 * View all planning poker sessions
+	 * View all Planning Poker sessions
 	 */
 	viewAllPokerSessions: () => LocalizedString
 	/**
@@ -34084,7 +34084,7 @@ export type TranslationFunctions = {
 	 */
 	trySelectingDifferentTeamForPoker: () => LocalizedString
 	/**
-	 * Start your first planning poker session
+	 * Start your first Planning Poker session
 	 */
 	startFirstPlanningPokerSession: () => LocalizedString
 	/**
@@ -36664,7 +36664,7 @@ export type TranslationFunctions = {
 	 */
 	linkKindStoryboard: () => LocalizedString
 	/**
-	 * Poker game
+	 * Planning Poker game
 	 */
 	linkKindGame: () => LocalizedString
 	/**
@@ -36680,7 +36680,7 @@ export type TranslationFunctions = {
 	 */
 	wikiBrokenLinks: () => LocalizedString
 	/**
-	 * Links in these pages to pages, work items, retros, storyboards and poker games that have been deleted.
+	 * Links in these pages to pages, work items, retros, storyboards and Planning Poker games that have been deleted.
 	 */
 	wikiBrokenLinksHint: () => LocalizedString
 	/**
@@ -41392,7 +41392,7 @@ export type TranslationFunctions = {
 	 */
 	workItemSelect: (arg: { key: string }) => LocalizedString
 	/**
-	 * Create Poker Planning game
+	 * Create Planning Poker game
 	 */
 	gameFromItemsCreate: () => LocalizedString
 	/**
@@ -41436,7 +41436,7 @@ export type TranslationFunctions = {
 	 */
 	importSourceWorkItemsHint: () => LocalizedString
 	/**
-	 * Another game
+	 * Another Planning Poker game
 	 */
 	importSourceGame: () => LocalizedString
 	/**
@@ -41584,7 +41584,7 @@ export type TranslationFunctions = {
 	 */
 	connectionsEmpty: () => LocalizedString
 	/**
-	 * Connect Jira, GitHub, GitLab, Forgejo or Linear to import your stories into Poker Planning.
+	 * Connect Jira, GitHub, GitLab, Forgejo or Linear to import your stories into Planning Poker.
 	 */
 	connectionsSubscribePitch: () => LocalizedString
 	/**
@@ -44436,7 +44436,7 @@ export type TranslationFunctions = {
 	 */
 	settings: () => LocalizedString
 	/**
-	 * Poker Planning
+	 * Planning Poker
 	 */
 	settingsPoker: () => LocalizedString
 	/**
@@ -48972,7 +48972,7 @@ export type TranslationFunctions = {
 	 */
 	scopeFeaturesDescription: () => LocalizedString
 	/**
-	 * Poker Planning
+	 * Planning Poker
 	 */
 	scopeFeaturesPoker: () => LocalizedString
 	/**
