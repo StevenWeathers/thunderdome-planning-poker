@@ -579,6 +579,7 @@ const fa: Translation = {
   organizationName: 'نام سازمان',
   organizationNamePlaceholder: 'نام سازمان را وارد کنید',
   organizations: 'سازمان‌ها',
+  orgsAndTeams: 'سازمان‌ها و تیم‌ها',
   organizationsAndTeams: 'سازمان‌ها و تیم‌ها',
   organizationSave: 'ذخیره سازمان',
   owner: 'مالک',

@@ -149,3 +149,39 @@ describe('GlobalHeader organizations link', () => {
     expect(page.getByRole('link', { name: 'For Organizations' }).query()).toBeNull();
   });
 });
+
+describe('GlobalHeader teams link', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
+  });
+
+  afterEach(() => {
+    AppConfig.OrganizationsEnabled = true;
+    user.delete();
+  });
+
+  it('is named Orgs & Teams where organizations are on', async () => {
+    setup();
+
+    await expect.element(page.getByRole('link', { name: 'Orgs & Teams' }).first()).toHaveAttribute('href', '/teams');
+  });
+
+  it('is named Orgs & Teams in the mobile menu', async () => {
+    await page.viewport(390, 800);
+    setup();
+
+    await page.getByRole('button', { name: 'Open main menu' }).click();
+
+    await expect.element(page.getByRole('link', { name: 'Orgs & Teams' }).last()).toBeVisible();
+  });
+
+  it('stays Teams where organizations are off', async () => {
+    AppConfig.OrganizationsEnabled = false;
+    setup();
+
+    await expect
+      .element(page.getByRole('link', { name: 'Teams', exact: true }).first())
+      .toHaveAttribute('href', '/teams');
+    expect(page.getByRole('link', { name: 'Orgs & Teams' }).query()).toBeNull();
+  });
+});
