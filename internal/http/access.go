@@ -155,17 +155,9 @@ func (s *Service) confirmParticipantRequest(w http.ResponseWriter, r *http.Reque
 	return s.guard().ConfirmParticipantRequest(w, r, sessionType, sessionID)
 }
 
-func (s *Service) confirmSessionReader(w http.ResponseWriter, r *http.Request,
-	sessionType thunderdome.SessionType, sessionID string,
-) bool {
-	return s.guard().ConfirmSessionReader(w, r, sessionType, sessionID)
-}
-
 func isReadRequest(r *http.Request) bool { return access.IsReadRequest(r) }
 
 func requestIsGlobalAdmin(r *http.Request) bool { return access.IsGlobalAdmin(r) }
-
-func isTeamUserOrAnAdmin(r *http.Request) bool { return access.IsTeamUserOrAnAdmin(r) }
 
 func withDelegatedUser(ctx context.Context, user *thunderdome.User) context.Context {
 	return access.WithDelegatedUser(ctx, user)

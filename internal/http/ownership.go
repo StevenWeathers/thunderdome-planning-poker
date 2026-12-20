@@ -6,29 +6,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 
-	"go.uber.org/zap"
-
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
-
-// confirmSettingsScale rejects default settings naming a scale their scope can't use. It writes the failure response.
-func (s *Service) confirmSettingsScale(w http.ResponseWriter, r *http.Request, scaleID *string) bool {
-	if scaleID == nil || *scaleID == "" {
-		return true
-	}
-
-	ctx := r.Context()
-	scale, err := s.PokerDataSvc.GetEstimationScale(ctx, *scaleID)
-	if err != nil {
-		s.Logger.Ctx(ctx).Warn("confirmSettingsScale error", zap.Error(err), zap.String("scale_id", *scaleID))
-	}
-	if err != nil || !ownedByRequestScope(r, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "ESTIMATION_SCALE_NOT_FOUND"))
-		return false
-	}
-
-	return true
-}
 
 // confirmTeamManager rejects renaming or deleting an organization team unless the user administers the organization
 // or the team's department; being a team admin is only enough for teams outside organizations.

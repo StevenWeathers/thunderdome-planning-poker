@@ -227,7 +227,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PUT "+prefix+"/api/users/{userId}/connections/{connectionId}/token", connections(a.entityUserOnly(a.handleReplaceUserConnectionToken())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/test", connections(a.entityUserOnly(a.handleTestUserConnection())))
 	router.Handle("DELETE "+prefix+"/api/users/{userId}/connections/{connectionId}", connections(a.entityUserOnly(a.handleDeleteUserConnection())))
-	router.Handle("PUT "+prefix+"/api/users/{userId}/connections/{connectionId}/access", connections(a.entityUserOnly(a.handleSetUserConnectionAccess())))
+	planning := a.pokerAPI()
+	planning.RegisterConnectionRoutes(router, prefix, connections)
 	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/spaces", connections(a.entityUserOnly(a.handleGetConnectionSpaces())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/spaces/{spaceKey}/pages", connections(a.entityUserOnly(a.handleGetConnectionSpacePages())))
 
@@ -277,14 +278,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	if a.Config.FeaturePoker {
 		items.RegisterPokerImportRoute(router, prefix, pokerSvc)
-		// copied into stories, so shown to whoever is in the game
-		router.Handle("GET "+prefix+"/api/battles/{battleId}/images/{imageId}", a.userOnly(a.handleGetPokerImage()))
-		sync := prefix + "/api/battles/{battleId}/estimate-sync"
-		router.Handle("GET "+sync, connections(a.handleGetPokerEstimates(pokerSvc)))
-		router.Handle("PUT "+sync, connections(a.handleSetPokerEstimates(pokerSvc)))
-		router.Handle("GET "+sync+"/stories/{planId}/fields", connections(a.handleGetPokerEstimateFields(pokerSvc)))
-		router.Handle("PUT "+sync+"/stories/{planId}/field", connections(a.handleSetPokerEstimateField(pokerSvc)))
-		router.Handle("POST "+sync+"/stories/{planId}/send", connections(a.handleSendPokerEstimate(pokerSvc)))
+		planning.RegisterEstimateRoutes(router, prefix, connections, pokerSvc)
 	}
 
 	if a.Config.ExternalAPIEnabled {
@@ -579,77 +573,15 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("DELETE "+prefix+"/api/maintenance/clean-guests", a.userOnly(a.adminOnly(a.handleCleanGuests())))
 	// poker games(s)
 	if a.Config.FeaturePoker {
-		router.Handle("POST "+prefix+"/api/users/{userId}/battles", a.userOnly(a.entityUserOnly(a.handlePokerCreate())))
-		router.Handle("GET "+prefix+"/api/users/{userId}/battles", a.userOnly(a.entityUserOnly(a.handleGetUserGames())))
+		planning.RegisterRoutes(router, prefix, pokerSvc)
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/battles", a.userOnly(a.teamUserOnly(a.handleGetTeamPokerGames())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/battles/{battleId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemovePokerGame()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/battles", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handlePokerCreate()))))
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/battles", a.userOnly(a.teamUserOnly(a.handleGetTeamPokerGames())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/battles/{battleId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemovePokerGame()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users/{userId}/battles", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handlePokerCreate()))))
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/battles", a.userOnly(a.teamUserOnly(a.handleGetTeamPokerGames())))
 		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/battles/{battleId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemovePokerGame()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/users/{userId}/battles", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handlePokerCreate()))))
 		router.Handle("DELETE "+prefix+"/api/maintenance/clean-battles", a.userOnly(a.adminOnly(a.handleCleanPokerGames())))
-		router.Handle("GET "+prefix+"/api/battles", a.userOnly(a.adminOnly(a.handleGetPokerGames())))
-		router.Handle("GET "+prefix+"/api/battles/{battleId}", a.userOnly(a.handleGetPokerGame()))
-		router.Handle("PATCH "+prefix+"/api/battles/{battleId}/end", a.userOnly(a.handlePokerEndGame(pokerSvc)))
-		router.Handle("POST "+prefix+"/api/battles/{battleId}/copy", a.userOnly(a.handlePokerCopy()))
-		router.Handle("DELETE "+prefix+"/api/battles/{battleId}", a.userOnly(a.handlePokerDelete(pokerSvc)))
-		router.Handle("POST "+prefix+"/api/battles/{battleId}/plans", a.userOnly(a.handlePokerStoryAdd(pokerSvc)))
-		router.Handle("PUT "+prefix+"/api/battles/{battleId}/plans/{planId}", a.userOnly(a.handlePokerStoryUpdate(pokerSvc)))
-		router.Handle("DELETE "+prefix+"/api/battles/{battleId}/plans/{planId}", a.userOnly(a.handlePokerStoryDelete(pokerSvc)))
 		router.Handle(prefix+"/api/arena/{battleId}", pokerSvc.ServeBattleWs())
-
-		// estimation scales
-		// Public estimation scale routes
-		router.Handle("GET "+prefix+"/api/estimation-scales/public", a.userOnly(a.handleGetPublicEstimationScales()))
-		router.Handle("GET "+prefix+"/api/estimation-scales/public/{scaleId}", a.userOnly(a.handleGetPublicEstimationScale()))
-
-		// Organization-specific estimation scale routes
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/estimation-scales", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationEstimationScales()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/estimation-scales", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationEstimationScaleCreate()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationEstimationScaleUpdate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationEstimationScaleDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamEstimationScales()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamEstimationScales()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleDelete())))))
-
-		// Team-specific estimation scale routes
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamEstimationScales()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleCreate())))))
-		router.Handle("PUT "+prefix+"/api/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleDelete())))))
-
-		// Admin estimation scale routes
-		router.Handle("GET "+prefix+"/api/admin/estimation-scales", a.userOnly(a.adminOnly(a.handleGetEstimationScales())))
-		router.Handle("POST "+prefix+"/api/admin/estimation-scales", a.userOnly(a.adminOnly(a.handleEstimationScaleCreate())))
-		router.Handle("PUT "+prefix+"/api/admin/estimation-scales/{scaleId}", a.userOnly(a.adminOnly(a.handleEstimationScaleUpdate())))
-		router.Handle("DELETE "+prefix+"/api/admin/estimation-scales/{scaleId}", a.userOnly(a.adminOnly(a.handleEstimationScaleDelete())))
-
-		// Organization-specific poker settings routes
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/poker-settings", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationPokerSettings()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/poker-settings", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleCreateOrganizationPokerSettings()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/poker-settings", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationPokerSettingsUpdate()))))
-
-		// Department-specific poker settings routes
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/poker-settings", a.userOnly(a.subscribedOrgOnly(a.departmentUserOnly(a.handleGetDepartmentPokerSettings()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/poker-settings", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleCreateDepartmentPokerSettings()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/poker-settings", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentPokerSettingsUpdate()))))
-
-		// Team-specific poker settings routes
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/poker-settings", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamPokerSettings()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/poker-settings", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleCreateTeamPokerSettings())))))
-		router.Handle("PUT "+prefix+"/api/teams/{teamId}/poker-settings", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPokerSettingsUpdate())))))
-
-		// Admin poker settings routes
-		router.Handle("GET "+prefix+"/api/admin/poker-settings/{id}", a.userOnly(a.adminOnly(a.handleGetPokerSettingsByID())))
-		router.Handle("DELETE "+prefix+"/api/admin/poker-settings/{id}", a.userOnly(a.adminOnly(a.handleDeletePokerSettings())))
 	}
 	// team health checks
 	if a.Config.FeatureHealthCheck {

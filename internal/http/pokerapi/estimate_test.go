@@ -1,4 +1,4 @@
-package http
+package pokerapi
 
 import (
 	"context"
@@ -12,6 +12,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -47,7 +48,7 @@ func TestPokerEstimatesAreForFacilitators(t *testing.T) {
 				req := httptest.NewRequest(http.MethodGet, "/", nil)
 				req.SetPathValue("battleId", childID)
 				req.SetPathValue("planId", childID)
-				req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, ownerUserID))
+				req = req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, ownerUserID))
 				res := httptest.NewRecorder()
 
 				handler(s, facilitationStub{refused: refused})(res, req)

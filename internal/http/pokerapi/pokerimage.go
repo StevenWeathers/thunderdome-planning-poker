@@ -1,4 +1,4 @@
-package http
+package pokerapi
 
 import (
 	"errors"
@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -18,49 +19,49 @@ import (
 //	@Param			battleId	path		string	true	"the poker game ID"
 //	@Param			imageId		path		string	true	"the image ID"
 //	@Success		200			{file}		file
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles/{battleId}/images/{imageId} [get]
 func (s *Service) handleGetPokerImage() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "battleId", "imageId") {
+		if _, ok := web.PathIDs(w, r, "battleId", "imageId"); !ok {
 			return
 		}
 		ctx := r.Context()
 		gameID := r.PathValue("battleId")
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
-		userType, _ := ctx.Value(contextKeyUserType).(string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(string)
+		userType, _ := ctx.Value(web.ContextKeyUserType).(string)
 
-		if !s.confirmSessionReader(w, r, thunderdome.SessionTypePoker, gameID) {
+		if !s.Guard.ConfirmSessionReader(w, r, thunderdome.SessionTypePoker, gameID) {
 			return
 		}
 
 		// whoever can read the game can read its images, which are part of what it shows
 		game, err := s.PokerDataSvc.GetGameByID(gameID, sessionUserID)
 		if err != nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "BATTLE_NOT_FOUND"))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "BATTLE_NOT_FOUND"))
 			return
 		}
 		if game.JoinCode != "" {
 			userErr := s.PokerDataSvc.GetUserActiveStatus(gameID, sessionUserID)
 			if userErr != nil && userErr.Error() != "DUPLICATE_BATTLE_USER" && userType != thunderdome.AdminUserType {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "USER_MUST_JOIN_BATTLE"))
+				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "USER_MUST_JOIN_BATTLE"))
 				return
 			}
 		}
 
 		image, err := s.PokerDataSvc.GetImportedImage(ctx, gameID, r.PathValue("imageId"))
 		if errors.Is(err, thunderdome.ErrImageNotFound) {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrImageNotFound.Error()))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, thunderdome.ErrImageNotFound.Error()))
 			return
 		} else if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(imageTransferTimeout))
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(web.ImageTransferTimeout))
 		w.Header().Set("Content-Type", image.ContentType)
 		w.Header().Set("Content-Length", strconv.Itoa(len(image.Data)))
 		w.Header().Set("X-Content-Type-Options", "nosniff")

@@ -1,10 +1,11 @@
-package http
+package pokerapi
 
 import (
 	"encoding/json"
 	"io"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"go.uber.org/zap"
@@ -17,7 +18,7 @@ type estimationScaleRequestBody struct {
 	Values       []string `json:"values" validate:"required,min=2"`
 	IsPublic     bool     `json:"isPublic"`
 	DefaultScale bool     `json:"defaultScale"`
-}
+} //	@name	http.estimationScaleRequestBody
 
 // handleGetEstimationScales gets a list of estimation scales
 //
@@ -27,31 +28,31 @@ type estimationScaleRequestBody struct {
 //	@Produce		json
 //	@Param			limit	query	int	false	"Max number of results to return"
 //	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.EstimationScale}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.EstimationScale}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/estimation-scales [get]
 func (s *Service) handleGetEstimationScales() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
-		limit, offset := getLimitOffsetFromRequest(r)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
+		limit, offset := web.LimitOffset(r)
 		scales, count, err := s.PokerDataSvc.GetEstimationScales(ctx, limit, offset)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetEstimationScales error", zap.Error(err),
 				zap.Int("limit", limit), zap.Int("offset", offset),
 				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, scales, meta)
+		web.Success(w, http.StatusOK, scales, meta)
 	}
 }
 
@@ -61,31 +62,31 @@ func (s *Service) handleGetEstimationScales() http.HandlerFunc {
 //	@Description	Creates an estimation scale
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			scale	body	estimationScaleRequestBody								true	"new estimation scale object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.EstimationScale}	"returns created estimation scale"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			scale	body	estimationScaleRequestBody									true	"new estimation scale object"
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.EstimationScale}	"returns created estimation scale"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/estimation-scales [post]
 func (s *Service) handleEstimationScaleCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		var scale = estimationScaleRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &scale)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(scale)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -104,11 +105,11 @@ func (s *Service) handleEstimationScaleCreate() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleEstimationScaleCreate error", zap.Error(err),
 				zap.String("scale_name", scale.Name), zap.String("scale_type", scale.ScaleType),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, createdScale, nil)
+		web.Success(w, http.StatusOK, createdScale, nil)
 	}
 }
 
@@ -118,40 +119,40 @@ func (s *Service) handleEstimationScaleCreate() http.HandlerFunc {
 //	@Description	Updates an Estimation Scale
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			scaleId	path	string													true	"the estimation scale ID to update"
-//	@Param			scale	body	estimationScaleRequestBody								true	"estimation scale object to update"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.EstimationScale}	"returns updated estimation scale"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			scaleId	path	string														true	"the estimation scale ID to update"
+//	@Param			scale	body	estimationScaleRequestBody									true	"estimation scale object to update"
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.EstimationScale}	"returns updated estimation scale"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/estimation-scales/{scaleId} [put]
 func (s *Service) handleEstimationScaleUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		scaleID := r.PathValue("scaleId")
 		idErr := validate.Var(scaleID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		var scale = estimationScaleRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &scale)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(scale)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -169,11 +170,11 @@ func (s *Service) handleEstimationScaleUpdate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleEstimationScaleUpdate error", zap.Error(err), zap.String("scale_id", scaleID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedScale, nil)
+		web.Success(w, http.StatusOK, updatedScale, nil)
 	}
 }
 
@@ -183,20 +184,20 @@ func (s *Service) handleEstimationScaleUpdate() http.HandlerFunc {
 //	@Description	Deletes an Estimation Scale
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			scaleId	path	string					true	"the estimation scale ID to delete"
-//	@Success		200		object	standardJsonResponse{}	"returns success message"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			scaleId	path	string						true	"the estimation scale ID to delete"
+//	@Success		200		object	http.standardJsonResponse{}	"returns success message"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/estimation-scales/{scaleId} [delete]
 func (s *Service) handleEstimationScaleDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		scaleID := r.PathValue("scaleId")
 		idErr := validate.Var(scaleID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -204,11 +205,11 @@ func (s *Service) handleEstimationScaleDelete() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleEstimationScaleDelete error", zap.Error(err), zap.String("scale_id", scaleID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, "Estimation scale deleted successfully", nil)
+		web.Success(w, http.StatusOK, "Estimation scale deleted successfully", nil)
 	}
 }
 
@@ -221,39 +222,39 @@ func (s *Service) handleEstimationScaleDelete() http.HandlerFunc {
 //	@Param			orgId	path	string	true	"Organization ID"
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.EstimationScale}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.EstimationScale}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/estimation-scales [get]
 func (s *Service) handleGetOrganizationEstimationScales() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 
 		scales, count, err := s.PokerDataSvc.GetOrganizationEstimationScales(ctx, orgID, limit, offset)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetOrganizationEstimationScales error", zap.Error(err),
 				zap.String("org_id", orgID), zap.Int("limit", limit), zap.Int("offset", offset),
 				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, scales, meta)
+		web.Success(w, http.StatusOK, scales, meta)
 	}
 }
 
@@ -262,7 +263,7 @@ type privateEstimationScaleRequestBody struct {
 	Description  string   `json:"description"`
 	Values       []string `json:"values" validate:"required,min=2"`
 	DefaultScale bool     `json:"defaultScale"`
-}
+} //	@name	http.privateEstimationScaleRequestBody
 
 // handleOrganizationEstimationScaleCreate creates a new estimation scale for a specific organization
 //
@@ -270,40 +271,40 @@ type privateEstimationScaleRequestBody struct {
 //	@Description	Creates an estimation scale for a specific organization
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			orgId	path	string													true	"Organization ID"
-//	@Param			scale	body	privateEstimationScaleRequestBody						true	"new estimation scale object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.EstimationScale}	"returns created estimation scale"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			orgId	path	string														true	"Organization ID"
+//	@Param			scale	body	privateEstimationScaleRequestBody							true	"new estimation scale object"
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.EstimationScale}	"returns created estimation scale"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/estimation-scales [post]
 func (s *Service) handleOrganizationEstimationScaleCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
 		var scale = privateEstimationScaleRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &scale)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(scale)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -323,11 +324,11 @@ func (s *Service) handleOrganizationEstimationScaleCreate() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleOrganizationEstimationScaleCreate error", zap.Error(err),
 				zap.String("org_id", orgID), zap.String("scale_name", scale.Name),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, createdScale, nil)
+		web.Success(w, http.StatusOK, createdScale, nil)
 	}
 }
 
@@ -340,39 +341,39 @@ func (s *Service) handleOrganizationEstimationScaleCreate() http.HandlerFunc {
 //	@Param			teamId	path	string	true	"Team ID"
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.EstimationScale}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.EstimationScale}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/estimation-scales [get]
 func (s *Service) handleGetTeamEstimationScales() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 
 		scales, count, err := s.PokerDataSvc.GetTeamEstimationScales(ctx, teamID, limit, offset)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetTeamEstimationScales error", zap.Error(err),
 				zap.String("team_id", teamID), zap.Int("limit", limit), zap.Int("offset", offset),
 				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, scales, meta)
+		web.Success(w, http.StatusOK, scales, meta)
 	}
 }
 
@@ -382,40 +383,40 @@ func (s *Service) handleGetTeamEstimationScales() http.HandlerFunc {
 //	@Description	Creates an estimation scale for a specific team
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			teamId	path	string													true	"Team ID"
-//	@Param			scale	body	privateEstimationScaleRequestBody						true	"new estimation scale object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.EstimationScale}	"returns created estimation scale"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			teamId	path	string														true	"Team ID"
+//	@Param			scale	body	privateEstimationScaleRequestBody							true	"new estimation scale object"
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.EstimationScale}	"returns created estimation scale"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/estimation-scales [post]
 func (s *Service) handleTeamEstimationScaleCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
 		var scale = privateEstimationScaleRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &scale)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(scale)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -435,11 +436,11 @@ func (s *Service) handleTeamEstimationScaleCreate() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleTeamEstimationScaleCreate error", zap.Error(err),
 				zap.String("team_id", teamID), zap.String("scale_name", scale.Name),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, createdScale, nil)
+		web.Success(w, http.StatusOK, createdScale, nil)
 	}
 }
 
@@ -451,29 +452,29 @@ func (s *Service) handleTeamEstimationScaleCreate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			limit	query	int	false	"Max number of results to return"
 //	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.EstimationScale}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.EstimationScale}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/estimation-scales/public [get]
 func (s *Service) handleGetPublicEstimationScales() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 
 		scales, count, err := s.PokerDataSvc.GetPublicEstimationScales(ctx, limit, offset)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetPublicEstimationScales error", zap.Error(err),
 				zap.Int("limit", limit), zap.Int("offset", offset))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, scales, meta)
+		web.Success(w, http.StatusOK, scales, meta)
 	}
 }
 
@@ -484,9 +485,9 @@ func (s *Service) handleGetPublicEstimationScales() http.HandlerFunc {
 //	@Tags			estimation-scale
 //	@Produce		json
 //	@Param			scaleId	path	string	true	"Estimation Scale ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.EstimationScale}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.EstimationScale}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/estimation-scales/public/{scaleId} [get]
 func (s *Service) handleGetPublicEstimationScale() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -495,7 +496,7 @@ func (s *Service) handleGetPublicEstimationScale() http.HandlerFunc {
 		scaleID := r.PathValue("scaleId")
 		scaleIDErr := validate.Var(scaleID, "required,uuid")
 		if scaleIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, scaleIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, scaleIDErr.Error()))
 			return
 		}
 
@@ -503,11 +504,11 @@ func (s *Service) handleGetPublicEstimationScale() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetPublicEstimationScale error", zap.Error(err),
 				zap.String("scale_id", scaleID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, scale, nil)
+		web.Success(w, http.StatusOK, scale, nil)
 	}
 }
 
@@ -517,26 +518,26 @@ func (s *Service) handleGetPublicEstimationScale() http.HandlerFunc {
 //	@Description	Deletes an Organization Estimation Scale
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			scaleId	path	string					true	"the estimation scale ID to delete"
-//	@Success		200		object	standardJsonResponse{}	"returns success message"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			scaleId	path	string						true	"the estimation scale ID to delete"
+//	@Success		200		object	http.standardJsonResponse{}	"returns success message"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organization/{orgId}/estimation-scales/{scaleId} [delete]
 func (s *Service) handleOrganizationEstimationScaleDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		scaleID := r.PathValue("scaleId")
 		scaleIDErr := validate.Var(scaleID, "required,uuid")
 		if scaleIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, scaleIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, scaleIDErr.Error()))
 			return
 		}
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
@@ -544,11 +545,11 @@ func (s *Service) handleOrganizationEstimationScaleDelete() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleOrganizationEstimationScaleDelete error", zap.Error(err), zap.String("scale_id", scaleID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, "Estimation scale deleted successfully", nil)
+		web.Success(w, http.StatusOK, "Estimation scale deleted successfully", nil)
 	}
 }
 
@@ -558,26 +559,26 @@ func (s *Service) handleOrganizationEstimationScaleDelete() http.HandlerFunc {
 //	@Description	Deletes an Team Estimation Scale
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			scaleId	path	string					true	"the estimation scale ID to delete"
-//	@Success		200		object	standardJsonResponse{}	"returns success message"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			scaleId	path	string						true	"the estimation scale ID to delete"
+//	@Success		200		object	http.standardJsonResponse{}	"returns success message"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/team/{teamId}/estimation-scales/{scaleId} [delete]
 func (s *Service) handleTeamEstimationScaleDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		scaleID := r.PathValue("scaleId")
 		scaleIDErr := validate.Var(scaleID, "required,uuid")
 		if scaleIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, scaleIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, scaleIDErr.Error()))
 			return
 		}
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
@@ -585,11 +586,11 @@ func (s *Service) handleTeamEstimationScaleDelete() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleTeamEstimationScaleDelete error", zap.Error(err), zap.String("scale_id", scaleID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, "Estimation scale deleted successfully", nil)
+		web.Success(w, http.StatusOK, "Estimation scale deleted successfully", nil)
 	}
 }
 
@@ -599,47 +600,47 @@ func (s *Service) handleTeamEstimationScaleDelete() http.HandlerFunc {
 //	@Description	Updates a Team Estimation Scale
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			teamId	path	string													true	"Team ID"
-//	@Param			scaleId	path	string													true	"the estimation scale ID to update"
-//	@Param			scale	body	privateEstimationScaleRequestBody						true	"estimation scale object to update"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.EstimationScale}	"returns updated estimation scale"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			teamId	path	string														true	"Team ID"
+//	@Param			scaleId	path	string														true	"the estimation scale ID to update"
+//	@Param			scale	body	privateEstimationScaleRequestBody							true	"estimation scale object to update"
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.EstimationScale}	"returns updated estimation scale"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/estimation-scales/{scaleId} [put]
 func (s *Service) handleTeamEstimationScaleUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		scaleID := r.PathValue("scaleId")
 		scaleIDErr := validate.Var(scaleID, "required,uuid")
 		if scaleIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, scaleIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, scaleIDErr.Error()))
 			return
 		}
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
 		var scale = privateEstimationScaleRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &scale)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(scale)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -659,11 +660,11 @@ func (s *Service) handleTeamEstimationScaleUpdate() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleEstimationScaleUpdate error", zap.Error(err),
 				zap.String("scale_id", scaleID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedScale, nil)
+		web.Success(w, http.StatusOK, updatedScale, nil)
 	}
 }
 
@@ -673,47 +674,47 @@ func (s *Service) handleTeamEstimationScaleUpdate() http.HandlerFunc {
 //	@Description	Updates an Organization Estimation Scale
 //	@Tags			estimation-scale
 //	@Produce		json
-//	@Param			orgId	path	string													true	"Organization ID"
-//	@Param			scaleId	path	string													true	"the estimation scale ID to update"
-//	@Param			scale	body	privateEstimationScaleRequestBody						true	"estimation scale object to update"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.EstimationScale}	"returns updated estimation scale"
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			orgId	path	string														true	"Organization ID"
+//	@Param			scaleId	path	string														true	"the estimation scale ID to update"
+//	@Param			scale	body	privateEstimationScaleRequestBody							true	"estimation scale object to update"
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.EstimationScale}	"returns updated estimation scale"
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{orgId}/estimation-scales/{scaleId} [put]
 func (s *Service) handleOrganizationEstimationScaleUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		scaleID := r.PathValue("scaleId")
 		scaleIDErr := validate.Var(scaleID, "required,uuid")
 		if scaleIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, scaleIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, scaleIDErr.Error()))
 			return
 		}
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
 		var scale = privateEstimationScaleRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &scale)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(scale)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -733,10 +734,10 @@ func (s *Service) handleOrganizationEstimationScaleUpdate() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleEstimationScaleUpdate error", zap.Error(err),
 				zap.String("scale_id", scaleID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedScale, nil)
+		web.Success(w, http.StatusOK, updatedScale, nil)
 	}
 }

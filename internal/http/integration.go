@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/pokerapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
@@ -13,6 +14,7 @@ import (
 
 // IntegrationSvc manages connections to other tools, applying who may use them
 type IntegrationSvc interface {
+	pokerapi.IntegrationSvc
 	workitems.IntegrationSvc
 	Providers() []integration.Descriptor
 	List(ctx context.Context, actor integration.Actor, ownerID string) ([]thunderdome.Connection, error)
@@ -20,12 +22,6 @@ type IntegrationSvc interface {
 	ReplaceToken(ctx context.Context, actor integration.Actor, connectionID string, token string, expiresAt *time.Time) (thunderdome.Connection, error)
 	Test(ctx context.Context, actor integration.Actor, connectionID string) (thunderdome.ExternalAccount, error)
 	Delete(ctx context.Context, actor integration.Actor, ownerID string, connectionID string) error
-	SetAllowWrite(ctx context.Context, actor integration.Actor, connectionID string, allow bool) (thunderdome.Connection, error)
-	GameEstimates(ctx context.Context, pokerID string) (thunderdome.GameEstimates, error)
-	SetSendEstimates(ctx context.Context, pokerID string, enabled bool) error
-	QueueEstimate(ctx context.Context, pokerID string, userID string, storyID string) error
-	EstimateFields(ctx context.Context, actor integration.Actor, pokerID string, storyID string) ([]thunderdome.EstimateField, string, error)
-	SetEstimateField(ctx context.Context, actor integration.Actor, pokerID string, storyID string, fieldID string) error
 	StartImport(ctx context.Context, actor integration.Actor, projectID string, connectionID string, containerKey string) (thunderdome.ProjectImport, error)
 	StartFileImport(ctx context.Context, actor integration.Actor, projectID string, source thunderdome.ProjectImport, items []thunderdome.ImportItem) (thunderdome.ProjectImport, error)
 	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
