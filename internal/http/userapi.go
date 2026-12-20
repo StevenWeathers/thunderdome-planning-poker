@@ -28,8 +28,8 @@ func (s *Service) userAPI() *userapi.Service {
 		TeamDataSvc:         s.TeamDataSvc,
 		ProjectDataSvc:      s.ProjectDataSvc,
 		DisconnectUser:      s.disconnectUser,
-		InviteByCode:        s.inviteByCode,
-		OwnInvites:          s.ownInvitesAccess(),
-		VerifyInvitedUser:   s.verifyInvitedUser,
+		InviteByCode:        s.orgAPI().InviteByCode,
+		OwnInvites:          s.orgAPI().OwnInvitesAccess(),
+		VerifyInvitedUser:   s.orgAPI().VerifyInvitedUser,
 	}
 }

@@ -306,7 +306,7 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 			s.projectFailure(w, r, "invite project user", err, zap.String("project_id", projectID))
 		}
 
-		email, err := s.inviteEmail(ctx, body.Email)
+		email, err := s.orgAPI().InviteEmail(ctx, body.Email)
 		if err != nil {
 			fail(err)
 			return
@@ -349,7 +349,7 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 			fail(err)
 			return
 		}
-		err = s.sendInviteEmail(ctx, thunderdome.InviteKindProject, inviteID, func(code string) error {
+		err = s.orgAPI().SendInviteEmail(ctx, thunderdome.InviteKindProject, inviteID, func(code string) error {
 			return s.Email.SendProjectInvite(project.Name, email, code)
 		})
 		if err != nil {
@@ -440,7 +440,7 @@ func (s *Service) handleResendProjectUserInvite() http.HandlerFunc {
 			return
 		}
 
-		err = s.sendInviteEmail(ctx, thunderdome.InviteKindProject, invite.InviteID, func(code string) error {
+		err = s.orgAPI().SendInviteEmail(ctx, thunderdome.InviteKindProject, invite.InviteID, func(code string) error {
 			return s.Email.SendProjectInvite(invite.ProjectName, invite.Email, code)
 		})
 		if err != nil {
@@ -547,7 +547,7 @@ func (s *Service) handleUserProjectInvite() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
-		s.verifyInvitedUser(ctx, user)
+		s.orgAPI().VerifyInvitedUser(ctx, user)
 
 		project, err := s.ProjectDataSvc.GetProjectByID(ctx, invite.ProjectID)
 		if err == nil && project == nil {
@@ -629,4 +629,10 @@ func (s *Service) handleGetUserProjects() http.HandlerFunc {
 
 		s.Success(w, r, http.StatusOK, projects, &pagination{Count: count, Offset: offset, Limit: limit})
 	}
+}
+
+// confirmOutsideInvite rejects inviting someone from outside a project's owner unless the project is subscribed, with
+// bypass for global admins. It writes the failure response.
+func (s *Service) confirmOutsideInvite(w http.ResponseWriter, r *http.Request, projectID string) bool {
+	return s.guard().ConfirmProjectSubscribed(w, r, projectID)
 }

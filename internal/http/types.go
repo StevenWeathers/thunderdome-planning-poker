@@ -9,6 +9,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/pokerapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
@@ -368,8 +369,8 @@ type AuthDataSvc interface {
 
 // OrgSSODataSvc stores organizations' single sign-on
 type OrgSSODataSvc interface {
+	orgapi.OrgSSODataSvc
 	authapi.OrgSSODataSvc
-	RevokeMemberAccess(ctx context.Context, orgID string, userID string, actorID string) (bool, error)
 }
 
 type CheckinDataSvc interface {
@@ -401,84 +402,31 @@ type JiraDataSvc interface {
 }
 
 type OrganizationDataSvc interface {
+	orgapi.OrganizationDataSvc
 	wikiapi.OrganizationDataSvc
 	userapi.OrganizationDataSvc
 	OrganizationPathExists(ctx context.Context, orgID string, departmentID string, teamID string) (bool, error)
-	OrganizationListByUser(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserOrganization
-	OrganizationCreate(ctx context.Context, userID string, orgName string, color string) (*thunderdome.Organization, error)
-	OrganizationUpdate(ctx context.Context, orgID string, orgName string, color string) (*thunderdome.Organization, error)
-	OrganizationUserList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.OrganizationUser
-	OrganizationSetUserDisabled(ctx context.Context, actorID string, orgID string, userID string, disabled bool) error
-	DepartmentSetUserDisabled(ctx context.Context, actorID string, departmentID string, userID string, disabled bool) error
-	OrganizationUpdateUser(ctx context.Context, orgID string, userID string, Role string, title *string, notes *string) (string, error)
-	OrganizationRemoveUser(ctx context.Context, organizationID string, userID string) error
-	OrganizationInviteUser(ctx context.Context, orgID string, Email string, Role string) (string, error)
-	OrganizationGetUserInvites(ctx context.Context, orgID string) ([]thunderdome.OrganizationUserInvite, error)
-	OrganizationRenewUserInvite(ctx context.Context, orgID string, inviteID string) (thunderdome.OrganizationUserInvite, error)
-	OrganizationTeamList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.Team
-	OrganizationTeamListByUser(ctx context.Context, orgID string, userID string, limit int, offset int) []*thunderdome.Team
-	OrganizationTeamCreate(ctx context.Context, orgID string, teamName string, color string) (*thunderdome.Team, error)
 	OrganizationTeamUserRole(ctx context.Context, userID string, orgID string, teamID string) (string, string, error)
-	OrganizationDelete(ctx context.Context, orgID string) error
 	OrganizationList(ctx context.Context, limit int, offset int) []*thunderdome.Organization
-	GetOrganizationMetrics(ctx context.Context, organizationID string) (*thunderdome.OrganizationMetrics, error)
-	OrganizationPlace(ctx context.Context, organizationID string, userID string) (*thunderdome.OrganizationPlace, error)
-	OrganizationDepartmentList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.Department
-	OrganizationDepartmentListByUser(ctx context.Context, orgID string, userID string, limit int, offset int) []*thunderdome.Department
-	DepartmentCreate(ctx context.Context, orgID string, orgName string, color string) (*thunderdome.Department, error)
-	DepartmentUpdate(ctx context.Context, deptID string, deptName string, color string) (*thunderdome.Department, error)
-	DepartmentTeamList(ctx context.Context, departmentID string, limit int, offset int) []*thunderdome.Team
-	DepartmentTeamListByUser(ctx context.Context, departmentID string, userID string, limit int, offset int) []*thunderdome.Team
-	DepartmentTeamCreate(ctx context.Context, departmentID string, teamName string, color string) (*thunderdome.Team, error)
-	DepartmentUserList(ctx context.Context, departmentID string, limit int, offset int) []*thunderdome.DepartmentUser
-	DepartmentUpdateUser(ctx context.Context, departmentID string, userID string, Role string, title *string, notes *string) (string, error)
-	DepartmentRemoveUser(ctx context.Context, departmentID string, userID string) error
 	DepartmentTeamUserRole(ctx context.Context, userID string, orgID string, departmentID string, teamID string) (string, string, string, error)
-	DepartmentDelete(ctx context.Context, departmentID string) error
-	DepartmentInviteUser(ctx context.Context, deptID string, email string, role string) (string, error)
-	DepartmentGetUserInvites(ctx context.Context, deptID string) ([]thunderdome.DepartmentUserInvite, error)
-	DepartmentRenewUserInvite(ctx context.Context, deptID string, inviteID string) (thunderdome.DepartmentUserInvite, error)
 }
 
 type TeamDataSvc interface {
+	orgapi.TeamDataSvc
 	wikiapi.TeamDataSvc
 	userapi.TeamDataSvc
 	ritualapi.TeamDataSvc
 	storyboardapi.TeamDataSvc
 	ViewerSessionScope(ctx context.Context, sessionType thunderdome.SessionType, sessionID string,
 		userID string) (*thunderdome.SessionScope, error)
-	TeamListByUser(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
-	TeamListByUserNonOrg(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
-	TeamCreate(ctx context.Context, userID string, teamName string, color string) (*thunderdome.Team, error)
-	TeamUpdate(ctx context.Context, teamID string, teamName string, color string) (*thunderdome.Team, error)
-	TeamUpdateCheckinTimezone(ctx context.Context, teamID string, timezone string) error
-	TeamUserList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.TeamUser, int, error)
-	TeamUpdateUser(ctx context.Context, teamID string, userID string, role string, title *string, notes *string) (string, error)
-	TeamSetUserDisabled(ctx context.Context, actorID string, teamID string, userID string, disabled bool) error
-	TeamRemoveUser(ctx context.Context, teamID string, userID string) error
-	TeamInviteUser(ctx context.Context, teamID string, Email string, role string) (string, error)
-	TeamGetUserInvites(ctx context.Context, teamId string) ([]thunderdome.TeamUserInvite, error)
-	TeamRenewUserInvite(ctx context.Context, teamID string, inviteID string) (thunderdome.TeamUserInvite, error)
-	TeamPokerList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.Poker, int)
 	TeamAddPoker(ctx context.Context, teamID string, pokerID string) error
-	TeamRemovePoker(ctx context.Context, teamID string, pokerID string) error
-	TeamDelete(ctx context.Context, teamID string) error
-	TeamRetroList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.Retro, int)
 	TeamAddRetro(ctx context.Context, teamID string, retroID string) error
-	TeamRemoveRetro(ctx context.Context, teamID string, retroID string) error
-	TeamStoryboardList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.Storyboard, int)
 	TeamAddStoryboard(ctx context.Context, teamID string, storyboardID string) error
-	TeamRemoveStoryboard(ctx context.Context, teamID string, storyboardID string) error
 	TeamList(ctx context.Context, limit int, offset int) ([]*thunderdome.Team, int)
-	GetTeamMetrics(ctx context.Context, teamID string) (*thunderdome.TeamMetrics, error)
 }
 
-// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
-type EntityLogoDataSvc interface {
-	SetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string, logo thunderdome.EntityLogo) (int64, error)
-	GetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) (*thunderdome.EntityLogo, error)
-	DeleteLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) error
-}
+// EntityLogoDataSvc is declared beside its handlers
+type EntityLogoDataSvc = orgapi.EntityLogoDataSvc
 
 // PrivateFeedbackDataSvc is declared beside its handlers
 type PrivateFeedbackDataSvc = reviews.PrivateFeedbackDataSvc
@@ -512,9 +460,9 @@ type SubscriptionDataSvc interface {
 }
 
 type UserDataSvc interface {
+	orgapi.UserDataSvc
 	userapi.UserDataSvc
 	GetGuestUserByID(ctx context.Context, userID string) (*thunderdome.User, error)
-	GetUserByEmail(ctx context.Context, email string) (*thunderdome.User, error)
 	GetRegisteredUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
 	SearchRegisteredUsersByEmail(ctx context.Context, email string, limit int, offset int) ([]*thunderdome.User, int, error)
 	CreateUser(ctx context.Context, userName string, email string, userPassword string) (newUser *thunderdome.User, verifyID string, registerErr error)
@@ -606,6 +554,7 @@ type PokerDataSvc interface {
 }
 
 type RetroDataSvc interface {
+	orgapi.RetroDataSvc
 	wikiapi.RetroDataSvc
 	retroapi.RetroDataSvc
 	EditRetro(retroID string, retroName string, joinCode string, facilitatorCode string, maxVotes int, brainstormVisibility string, phaseAutoAdvance bool, hideVotesDuringVoting bool, flow thunderdome.RetroFlowSettings) error
@@ -635,7 +584,6 @@ type RetroDataSvc interface {
 	UpdateRetroAction(retroID string, actionID string, content string, completed bool, dueDate *string) (Actions []*thunderdome.RetroAction, DeleteError error)
 	DeleteRetroAction(retroID string, userID string, actionID string) ([]*thunderdome.RetroAction, error)
 	GetRetroActions(retroID string) []*thunderdome.RetroAction
-	GetTeamRetroActions(teamID string, limit int, offset int, completed bool, excludeRetroID string) ([]*thunderdome.RetroAction, int, error)
 	CanUserAccessRetro(ctx context.Context, retroID string, userID string) (bool, error)
 	RetroActionAssigneeAdd(retroID string, actionID string, userID string) ([]*thunderdome.RetroAction, error)
 	RetroActionAssigneeDelete(retroID string, actionID string, userID string) ([]*thunderdome.RetroAction, error)
@@ -793,20 +741,19 @@ type StoryboardDataSvc interface {
 }
 
 type EmailService interface {
+	orgapi.EmailSvc
 	userapi.EmailService
 	ritualapi.EmailService
 	authapi.EmailService
-	SendTeamInvite(TeamName string, userEmail string, code string) error
 	SendProjectInvite(projectName string, userEmail string, code string) error
 	SendProjectAdded(projectName string, userEmail string, projectID string) error
-	SendOrganizationInvite(organizationName string, userEmail string, code string) error
-	SendDepartmentInvite(organizationName string, departmentName string, userEmail string, code string) error
 	// SendRetroOverview sends the retro overview (items, action items) email to attendees
 	SendRetroOverview(retro *thunderdome.Retro, template *thunderdome.RetroTemplate, userName string, userEmail string) error
 }
 
 // WorkItemDataSvc represents the interface for work items and the values they pick from
 type WorkItemDataSvc interface {
+	orgapi.WorkItemDataSvc
 	wikiapi.WorkItemDataSvc
 	ritualapi.WorkItemDataSvc
 	workitems.WorkItemDataSvc
@@ -912,6 +859,7 @@ type WorkItemDataSvc interface {
 
 // ProjectDataSvc represents the interface for project data operations
 type ProjectDataSvc interface {
+	orgapi.ProjectDataSvc
 	wikiapi.ProjectDataSvc
 	pokerapi.ProjectDataSvc
 	userapi.ProjectDataSvc
@@ -994,48 +942,14 @@ type NotificationDataSvc interface {
 	NotifyProjectUpdate(ctx context.Context, projectID string, actorID string, health string, userIDs []string) error
 }
 
-type OrganizationRoleDataSvc interface {
-	OrganizationRoleList(ctx context.Context, organizationID string, filter ...thunderdome.OrganizationRoleFilter) ([]*thunderdome.OrganizationRole, error)
-	OrganizationRoleMerge(ctx context.Context, actorID string, role *thunderdome.OrganizationRole, preview bool) (*thunderdome.OrganizationRoleMergeResult, error)
-	DepartmentUserRoleSet(ctx context.Context, actorID string, organizationID string, departmentID string, userID string, roleIDs []string) error
-	OrganizationRoleCreate(ctx context.Context, actorID string, role *thunderdome.OrganizationRole) error
-	OrganizationRoleUpdate(ctx context.Context, actorID string, role *thunderdome.OrganizationRole) error
-	OrganizationRoleDelete(ctx context.Context, actorID string, organizationID string, roleID string, replacementRoleID string, scope ...string) error
-	OrganizationRoleReorder(ctx context.Context, actorID string, organizationID string, roleIDs []string) error
-	OrganizationStructureSettings(ctx context.Context, organizationID string) (*thunderdome.OrganizationStructureSettings, error)
-	OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, settings thunderdome.OrganizationStructureSettings) error
-	OrganizationReportingImport(ctx context.Context, actorID string, organizationID string, rows []thunderdome.OrganizationReportingRow, preview bool) (*thunderdome.OrganizationImportResult, error)
-	OrganizationReportingExport(ctx context.Context, organizationID string) ([]string, []thunderdome.OrganizationReportingRow, error)
-	OrganizationContactFieldList(ctx context.Context, organizationID string) ([]*thunderdome.ContactField, error)
-	OrganizationContactFieldSave(ctx context.Context, field *thunderdome.ContactField) error
-	OrganizationContactFieldDelete(ctx context.Context, organizationID string, fieldID string) error
-	OrganizationContactFieldReorder(ctx context.Context, organizationID string, fieldIDs []string) error
-	OrganizationMemberContacts(ctx context.Context, organizationID string, userID string, admin bool) (*thunderdome.MemberContacts, error)
-	OrganizationMemberContactsSave(ctx context.Context, actorID string, organizationID string, userID string, admin bool, update thunderdome.MemberContactUpdate) error
-	OrganizationReportingSuggestions(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationReportingSuggestion, error)
-	OrganizationStructureLog(ctx context.Context, organizationID string, viewerID string, admin bool) ([]*thunderdome.OrganizationStructureLogEntry, error)
-	OrganizationReportingList(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) ([]*thunderdome.OrganizationReportingLink, error)
-	OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool, scope ...string) error
-	OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error
-	OrganizationReportingSetReviewHistory(ctx context.Context, actorID string, organizationID string, linkID string, granted bool) error
-	OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error
-	OrganizationUserRoleList(ctx context.Context, organizationID string, scope ...string) ([]*thunderdome.OrganizationUserRole, error)
-	OrganizationUserRoleSet(ctx context.Context, actorID string, organizationID string, userID string, roleIDs []string, primaryRoleID string, fillTitle bool) error
-}
+// OrganizationRoleDataSvc is declared beside its handlers
+type OrganizationRoleDataSvc = orgapi.OrganizationRoleDataSvc
 
-type UserTitleDataSvc interface {
-	UserTitleList(ctx context.Context, organizationID string, departmentID string, teamID string) ([]*thunderdome.UserTitle, error)
-	UserTitleCreate(ctx context.Context, title *thunderdome.UserTitle) error
-	UserTitleUpdate(ctx context.Context, title *thunderdome.UserTitle) error
-	UserTitleDelete(ctx context.Context, organizationID string, titleID string) error
-}
+// UserTitleDataSvc is declared beside its handlers
+type UserTitleDataSvc = orgapi.UserTitleDataSvc
 
-// InviteCodeDataSvc holds the codes in emailed invite links
-type InviteCodeDataSvc interface {
-	InviteCodeIssue(ctx context.Context, kind string, inviteID string) (string, error)
-	InviteCodeResolve(ctx context.Context, kind string, code string) (string, error)
-	InviteCodeVerifyEmail(ctx context.Context, userID string, email string) error
-}
+// InviteCodeDataSvc is declared beside its handlers
+type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
 
 // RoadmapDataSvc represents the interface for roadmaps and their items
 type RoadmapDataSvc interface {
@@ -1065,74 +979,22 @@ type RoadmapDataSvc interface {
 	DeleteRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewID string) error
 }
 
-type OrganizationWebhookDataSvc interface {
-	ListOrganizationWebhooks(ctx context.Context, organizationID string) ([]*thunderdome.ProjectWebhook, error)
-	CreateOrganizationWebhook(ctx context.Context, organizationID string, userID string, url string, events []string) (*thunderdome.ProjectWebhook, error)
-	UpdateOrganizationWebhook(ctx context.Context, organizationID string, webhookID string, url string, events []string, active bool) (*thunderdome.ProjectWebhook, error)
-	DeleteOrganizationWebhook(ctx context.Context, organizationID string, webhookID string) error
-	RotateOrganizationWebhookSecret(ctx context.Context, organizationID string, webhookID string) (*thunderdome.ProjectWebhook, error)
-	PingOrganizationWebhook(ctx context.Context, organizationID string, webhookID string) error
-	ListOrganizationWebhookDeliveries(ctx context.Context, organizationID string, webhookID string, limit int, offset int) ([]*thunderdome.WebhookDelivery, int, error)
-	RedeliverOrganizationWebhook(ctx context.Context, organizationID string, webhookID string, deliveryID string) error
-}
+// OrganizationWebhookDataSvc is declared beside its handlers
+type OrganizationWebhookDataSvc = orgapi.OrganizationWebhookDataSvc
 
 type WikiDataSvc interface {
 	wikiapi.WikiDataSvc
 	AddComment(ctx context.Context, wikiID string, pageID string, userID string, html string, parentID string) error
 }
 
-// SkillDataSvc manages the skill catalogs of organizations
-type SkillDataSvc interface {
-	OrganizationSkillCatalog(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) (*thunderdome.OrganizationSkillCatalog, error)
-	OrganizationSkillSettingsSave(ctx context.Context, organizationID string, openCatalog bool) error
-	OrganizationSkillCreate(ctx context.Context, organizationID string, userID string, globalAdmin bool, skill *thunderdome.OrganizationSkill) error
-	OrganizationSkillUpdate(ctx context.Context, organizationID string, skillID string, name string, category string) error
-	OrganizationSkillCategoryRename(ctx context.Context, organizationID string, from string, to string) error
-	OrganizationSkillStatusSet(ctx context.Context, organizationID string, skillID string, from string, to string) error
-	OrganizationSkillMerge(ctx context.Context, organizationID string, skillID string, intoID string) error
-	OrganizationSkillReject(ctx context.Context, organizationID string, actorID string, skillID string) error
-	OrganizationSkillStarterAdd(ctx context.Context, organizationID string) error
-	OrganizationSkillGet(ctx context.Context, organizationID string, skillID string) (*thunderdome.OrganizationSkill, error)
-	OrganizationSkillPeople(ctx context.Context, organizationID string, skillID string, learning bool, limit int, offset int) ([]*thunderdome.SkillPerson, int, error)
-	MemberSkillSet(ctx context.Context, organizationID string, userID string, update thunderdome.MemberSkillUpdate) error
-	MemberSkillRemove(ctx context.Context, organizationID string, actorID string, userID string, skillID string, globalAdmin bool) error
-}
+// SkillDataSvc is declared beside its handlers
+type SkillDataSvc = orgapi.SkillDataSvc
 
-// CredentialDataSvc manages certifications and training records
-type CredentialDataSvc interface {
-	OrganizationCredentialList(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) (*thunderdome.OrganizationCredentialList, error)
-	OrganizationCredentialSave(ctx context.Context, organizationID string, credential *thunderdome.OrganizationCredential) error
-	OrganizationCredentialDelete(ctx context.Context, organizationID string, credentialID string) error
-	MemberCredentialAdd(ctx context.Context, organizationID string, actorID string, userID string, globalAdmin bool, input thunderdome.MemberCredentialInput) (string, error)
-	MemberCredentialUpdate(ctx context.Context, organizationID string, userID string, recordID string, input thunderdome.MemberCredentialInput) error
-	MemberCredentialDelete(ctx context.Context, organizationID string, actorID string, userID string, recordID string, globalAdmin bool) error
-	MemberCredentialVerify(ctx context.Context, organizationID string, actorID string, userID string, recordID string, verified bool) error
-	OrganizationCredentialsExpiring(ctx context.Context, organizationID string, status string, limit int, offset int) ([]*thunderdome.ExpiringCredential, int, error)
-	OrganizationCredentialExport(ctx context.Context, organizationID string) ([]thunderdome.CredentialExportRow, error)
-	OrganizationCredentialImport(ctx context.Context, actorID string, organizationID string, rows []thunderdome.CredentialImportRow, preview bool) (*thunderdome.ProfileImportResult, error)
-	OrganizationSkillImport(ctx context.Context, organizationID string, rows []thunderdome.SkillImportRow, preview bool) (*thunderdome.ProfileImportResult, error)
-}
+// CredentialDataSvc is declared beside its handlers
+type CredentialDataSvc = orgapi.CredentialDataSvc
 
-// DirectoryDataSvc serves the people directory of teams, departments and organizations
-type DirectoryDataSvc interface {
-	DirectoryProfileGet(ctx context.Context, userID string) (*thunderdome.DirectoryProfile, error)
-	DirectoryProfileSave(ctx context.Context, userID string, profile *thunderdome.DirectoryProfile) error
-	DirectoryPage(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, int, error)
-	DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectorySkillFilter) ([]*thunderdome.DirectorySkill, int, error)
-	DirectorySkillMatrix(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.SkillMatrixFilter) (*thunderdome.SkillMatrix, error)
-	DirectoryFilterOptions(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool) (*thunderdome.DirectoryFilterOptions, error)
-	OrganizationTreeBranch(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, parent string, offset int) (*thunderdome.OrganizationTreeBranch, error)
-	OrganizationTreePath(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, userID string) ([]string, error)
-	DirectoryProfileContext(ctx context.Context, userID string) (*thunderdome.DirectoryProfileContext, error)
-	OrganizationProfileSettings(ctx context.Context, organizationID string, viewerID string) (*thunderdome.OrganizationProfileSettings, error)
-	OrganizationProfileSettingsSave(ctx context.Context, organizationID string, enabled bool, reviewMonths int) error
-	OrganizationProfileCompletion(ctx context.Context, organizationID string) (*thunderdome.OrganizationProfileCompletion, error)
-	MemberProfileGet(ctx context.Context, organizationID string, userID string, viewerID string, globalAdmin bool) (*thunderdome.MemberProfile, error)
-	MemberProfileSave(ctx context.Context, organizationID string, userID string, update thunderdome.MemberProfileUpdate) error
-	MemberProfileCopyAccount(ctx context.Context, organizationID string, userID string) error
-	MemberProfileStartDateSet(ctx context.Context, organizationID string, userID string, date string) error
-	MemberProfileSectionRemove(ctx context.Context, organizationID string, actorID string, userID string, section string) error
-}
+// DirectoryDataSvc is declared beside its handlers
+type DirectoryDataSvc = orgapi.DirectoryDataSvc
 
 // DigestDataSvc is declared beside its handlers
 type DigestDataSvc = userapi.DigestDataSvc
@@ -1181,21 +1043,8 @@ type GoalDataSvc = strategy.GoalDataSvc
 // ObjectiveDataSvc is declared beside its handlers
 type ObjectiveDataSvc = strategy.ObjectiveDataSvc
 
-// OnboardingDataSvc represents the interface for the onboarding checklists of teams
-type OnboardingDataSvc interface {
-	OnboardingTemplateList(ctx context.Context, owner thunderdome.OnboardingOwner) ([]*thunderdome.OnboardingTemplate, error)
-	OnboardingTemplatesForTeam(ctx context.Context, teamID string) ([]*thunderdome.OnboardingTemplate, error)
-	OnboardingTemplateCreate(ctx context.Context, owner thunderdome.OnboardingOwner, input thunderdome.OnboardingTemplateInput) (*thunderdome.OnboardingTemplate, error)
-	OnboardingTemplateUpdate(ctx context.Context, owner thunderdome.OnboardingOwner, templateID string, input thunderdome.OnboardingTemplateInput) (*thunderdome.OnboardingTemplate, error)
-	OnboardingTemplateDelete(ctx context.Context, owner thunderdome.OnboardingOwner, templateID string) error
-	OnboardingList(ctx context.Context, teamID string, userID string, all bool) ([]*thunderdome.Onboarding, error)
-	OnboardingListForUser(ctx context.Context, userID string) ([]*thunderdome.Onboarding, error)
-	OnboardingGet(ctx context.Context, teamID string, onboardingID string) (*thunderdome.Onboarding, error)
-	OnboardingStart(ctx context.Context, teamID string, startedBy string, input thunderdome.OnboardingStartInput) (*thunderdome.Onboarding, error)
-	OnboardingSetStep(ctx context.Context, teamID string, onboardingID string, stepID string, done bool, userID string) (*thunderdome.Onboarding, error)
-	OnboardingSetStepWorkItem(ctx context.Context, onboardingID string, stepID string, projectID string, itemID string) error
-	OnboardingDelete(ctx context.Context, teamID string, onboardingID string) error
-}
+// OnboardingDataSvc is declared beside its handlers
+type OnboardingDataSvc = orgapi.OnboardingDataSvc
 
 // FeedbackDataSvc represents the interface for the public feedback portals of projects
 type FeedbackDataSvc interface {

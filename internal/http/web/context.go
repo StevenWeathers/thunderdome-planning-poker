@@ -48,3 +48,6 @@ func ViewerID(r *http.Request) string {
 
 	return SessionUserID(r)
 }
+
+// IsAdminRole reports whether a team, department or organization role is an admin's
+func IsAdminRole(role *string) bool { return role != nil && *role == thunderdome.AdminUserType }

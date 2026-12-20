@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
@@ -225,3 +226,6 @@ func (s *Service) handleLinkProjectRetro() http.HandlerFunc {
 			})
 	}
 }
+
+// retroCreateRequestBody is declared beside the retro handlers
+type retroCreateRequestBody = retroapi.CreateRequestBody

@@ -17,8 +17,6 @@ import (
 // The helpers features share live in web, failure, connection and access, these names serve the handlers still in
 // this package
 
-const imageTransferTimeout = web.ImageTransferTimeout
-
 func readImageUpload(w http.ResponseWriter, r *http.Request) (thunderdome.ProjectImage, error) {
 	return web.ReadImageUpload(w, r)
 }
@@ -33,10 +31,6 @@ func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action
 
 func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action string, err error, fields ...zap.Field) {
 	s.failures().Project(w, r, action, err, fields...)
-}
-
-func (s *Service) memberFailure(w http.ResponseWriter, r *http.Request, err error) {
-	s.failures().Member(w, r, err)
 }
 
 func (s *Service) connectionFailure(w http.ResponseWriter, r *http.Request, action string, err error) {

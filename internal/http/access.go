@@ -157,8 +157,6 @@ func (s *Service) confirmParticipantRequest(w http.ResponseWriter, r *http.Reque
 
 func isReadRequest(r *http.Request) bool { return access.IsReadRequest(r) }
 
-func requestIsGlobalAdmin(r *http.Request) bool { return access.IsGlobalAdmin(r) }
-
 func withDelegatedUser(ctx context.Context, user *thunderdome.User) context.Context {
 	return access.WithDelegatedUser(ctx, user)
 }
