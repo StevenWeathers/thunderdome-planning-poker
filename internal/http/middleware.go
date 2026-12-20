@@ -8,17 +8,19 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/mcpapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/userapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
 )
 
 // written reviews run to many long answers
 const maxReviewRequestBodyBytes = int64(4 << 20)
 
-const maxJSONRequestBodyBytes = int64(65536)
+const maxJSONRequestBodyBytes = web.MaxJSONRequestBodyBytes
 
 func (s *Service) panicRecovery(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -41,7 +43,7 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 			(userapi.IsUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
 			(orgapi.IsEntityLogoUpload(r, prefix) && s.Config.FeatureLogoUploads) ||
 			projectapi.IsProjectImportFileUpload(r, prefix) || orgapi.IsReportingImport(r, prefix) || orgapi.IsProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
-			wikiapi.IsWikiBody(r, prefix, s.wikiConfig) || (isMCPRequest(r, prefix) && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled) {
+			wikiapi.IsWikiBody(r, prefix, s.wikiConfig) || (mcpapi.IsRequest(r, prefix) && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled) {
 			h.ServeHTTP(w, r)
 			return
 		}

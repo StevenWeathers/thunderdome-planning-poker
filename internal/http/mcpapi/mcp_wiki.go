@@ -1,4 +1,4 @@
-package http
+package mcpapi
 
 import (
 	"context"
@@ -11,6 +11,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -146,7 +147,7 @@ func (c *mcpCaller) addWikiTools(server *mcp.Server) {
 			return nil, nil, err
 		}
 
-		return mcpText(c.saveWikiPage(ctx, http.MethodPost, path, wikiPageCreateRequestBody{
+		return mcpText(c.saveWikiPage(ctx, http.MethodPost, path, wikiapi.WikiPageCreateRequestBody{
 			ParentID: in.ParentID, Title: in.Title, Format: thunderdome.WikiFormatMarkdown, Markdown: in.Markdown,
 		}))
 	})
@@ -226,14 +227,14 @@ func (c *mcpCaller) getWikiPage(ctx context.Context, path string) (string, error
 // wikiPageUpdate is the whole page to save for a change to some of it. A rich text page stays one, and takes Markdown
 // only when nothing of what it holds, or of the Markdown, would be lost on the way.
 func (c *mcpCaller) wikiPageUpdate(ctx context.Context, path string, in mcpUpdateWikiPageInput) (
-	wikiPageUpdateRequestBody, error,
+	wikiapi.WikiPageUpdateRequestBody, error,
 ) {
-	var body wikiPageUpdateRequestBody
+	var body wikiapi.WikiPageUpdateRequestBody
 	var page mcpWikiPage
 	if err := c.wikiData(ctx, http.MethodGet, path+"/"+url.PathEscape(in.PageID), nil, &page); err != nil {
 		return body, err
 	}
-	body = wikiPageUpdateRequestBody{Title: page.Title, Format: page.Format, Version: in.Version}
+	body = wikiapi.WikiPageUpdateRequestBody{Title: page.Title, Format: page.Format, Version: in.Version}
 	if in.Title != nil {
 		body.Title = *in.Title
 	}
@@ -252,18 +253,18 @@ func (c *mcpCaller) wikiPageUpdate(ctx context.Context, path string, in mcpUpdat
 	}
 
 	wiki := strings.TrimSuffix(path, "/pages")
-	var current wikiConversion
+	var current wikiapi.WikiConversion
 	if err := c.wikiData(ctx, http.MethodPost, wiki+"/convert",
-		wikiConvertRequestBody{BodyHTML: page.BodyHTML}, &current); err != nil {
+		wikiapi.WikiConvertRequestBody{BodyHTML: page.BodyHTML}, &current); err != nil {
 		return body, err
 	}
 	if len(current.Lost) > 0 {
 		return body, fmt.Errorf("this rich text page has formatting that Markdown can't hold (%s), so its text "+
 			"can only be changed in the app", strings.Join(current.Lost, ", "))
 	}
-	var rendered wikiPreview
+	var rendered wikiapi.WikiPreview
 	if err := c.wikiData(ctx, http.MethodPost, wiki+"/preview",
-		wikiPreviewRequestBody{Format: thunderdome.WikiFormatMarkdown, Markdown: *in.Markdown}, &rendered); err != nil {
+		wikiapi.WikiPreviewRequestBody{Format: thunderdome.WikiFormatMarkdown, Markdown: *in.Markdown}, &rendered); err != nil {
 		return body, err
 	}
 	if len(rendered.Lost) > 0 {

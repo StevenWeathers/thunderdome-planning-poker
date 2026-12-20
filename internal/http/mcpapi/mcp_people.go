@@ -1,4 +1,4 @@
-package http
+package mcpapi
 
 import (
 	"context"
@@ -11,6 +11,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -84,14 +85,14 @@ type mcpPersonDetail struct {
 }
 
 // getData reads a route into the data of its response
-func (c *mcpCaller) getData(ctx context.Context, path string, query url.Values, data any) (*pagination, error) {
+func (c *mcpCaller) getData(ctx context.Context, path string, query url.Values, data any) (*web.Pagination, error) {
 	response, err := c.callUpTo(ctx, mcpMaxPeopleSourceBytes, http.MethodGet, path, query, nil)
 	if err != nil {
 		return nil, err
 	}
 	envelope := struct {
-		Data any         `json:"data"`
-		Meta *pagination `json:"meta"`
+		Data any             `json:"data"`
+		Meta *web.Pagination `json:"meta"`
 	}{Data: data}
 	if err := json.Unmarshal([]byte(response), &envelope); err != nil {
 		return nil, fmt.Errorf("read response: %w", err)

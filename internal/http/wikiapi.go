@@ -2,16 +2,6 @@ package http
 
 import "github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
 
-// MCP's wiki tools build requests with the bodies of the wiki handlers
-type (
-	wikiPageCreateRequestBody = wikiapi.WikiPageCreateRequestBody
-	wikiPageUpdateRequestBody = wikiapi.WikiPageUpdateRequestBody
-	wikiPreviewRequestBody    = wikiapi.WikiPreviewRequestBody
-	wikiPreview               = wikiapi.WikiPreview
-	wikiConvertRequestBody    = wikiapi.WikiConvertRequestBody
-	wikiConversion            = wikiapi.WikiConversion
-)
-
 func (s *Service) wikiConfig() *wikiapi.Config {
 	return &wikiapi.Config{
 		AttachmentMaxBytes:         s.Config.AttachmentMaxBytes,
