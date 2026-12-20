@@ -16,7 +16,7 @@ import (
 type timeSuggestionSource func(ctx context.Context, s *Service, projectID string, userID string, since time.Time,
 ) ([]*thunderdome.TimeSuggestion, error)
 
-var timeSuggestionSources = []timeSuggestionSource{pokerSuggestions}
+var timeSuggestionSources = []timeSuggestionSource{pokerSuggestions, retroSuggestions}
 
 // pokerSuggestions are the finished games linked to the project the person played in. The time is the voting on its
 // stories, else the length of the game.
@@ -205,4 +205,36 @@ func (s *Service) DismissTimeSuggestion(ctx context.Context, projectID string, u
 	_, err := s.answerTimeSuggestion(ctx, projectID, userID, sourceType, sourceID, now, nil)
 
 	return err
+}
+
+// retroSuggestions are the completed retros linked to the project the person took part in. The time runs from the
+// start of the retro to when it was completed.
+func retroSuggestions(ctx context.Context, s *Service, projectID string, userID string, since time.Time,
+) ([]*thunderdome.TimeSuggestion, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT r.id, COALESCE(r.name, ''), r.created_date, r.updated_date
+		FROM thunderdome.retro r
+		JOIN thunderdome.project_retro pr ON pr.retro_id = r.id AND pr.project_id = $1
+		JOIN thunderdome.retro_user ru ON ru.retro_id = r.id AND ru.user_id = $2 AND ru.spectator = false
+		WHERE r.phase = 'completed' AND r.updated_date >= $3`,
+		projectID, userID, since)
+	if err != nil {
+		return nil, fmt.Errorf("list retro time suggestions error: %w", err)
+	}
+	defer rows.Close()
+
+	suggestions := make([]*thunderdome.TimeSuggestion, 0)
+	for rows.Next() {
+		suggestion := &thunderdome.TimeSuggestion{SourceType: thunderdome.TimeSourceRetro}
+		if err := rows.Scan(&suggestion.SourceID, &suggestion.Name, &suggestion.StartedAt, &suggestion.EndedAt); err != nil {
+			return nil, fmt.Errorf("scan retro time suggestion error: %w", err)
+		}
+		suggestion.Minutes = thunderdome.SuggestedMinutes(suggestion.EndedAt.Sub(suggestion.StartedAt))
+		suggestions = append(suggestions, suggestion)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list retro time suggestions error: %w", err)
+	}
+
+	return suggestions, nil
 }
