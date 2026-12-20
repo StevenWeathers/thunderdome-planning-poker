@@ -4995,6 +4995,7 @@ const es: Translation = {
   parkingLotParkedWithoutItem: 'Aparcado sin el elemento de trabajo, que no se pudo vincular.',
   parkingLotWhichWorkItem: '¿Qué elemento de trabajo?',
   parkingLotBlockedOn: 'Bloqueado por {key:string}',
+  checkinOut: 'Ausentes',
   parkingLotSaved: 'Tema del aparcamiento guardado.',
   parkingLotSaveError: 'No se pudo guardar el tema del aparcamiento.',
   parkingLotLoadError: 'No se pudo cargar el aparcamiento.',

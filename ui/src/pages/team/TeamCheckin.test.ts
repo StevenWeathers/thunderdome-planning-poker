@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 
 import TeamCheckin from './TeamCheckin.svelte';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 import { getTimezoneName } from '../../dateUtils';
 
 vi.mock('../../lib/sockette', () => ({
@@ -16,7 +17,13 @@ vi.mock('../../lib/sockette', () => ({
 // a zone the test browser is unlikely to be in
 const teamTimezone = 'Pacific/Chatham';
 
-function renderPage(teamRole: string, checkinTimezone?: string, members: unknown[] = [], checkins: unknown[] = []) {
+function renderPage(
+  teamRole: string,
+  checkinTimezone?: string,
+  members: unknown[] = [],
+  checkins: unknown[] = [],
+  away: object = {},
+) {
   const xfetch = vi.fn().mockImplementation((url: string) => {
     let body: any = { data: [], meta: { count: 0 } };
     if (url === '/api/teams/team-1') {
@@ -25,6 +32,12 @@ function renderPage(teamRole: string, checkinTimezone?: string, members: unknown
 
     if (url.startsWith('/api/teams/team-1/checkins?')) {
       body = { data: checkins };
+    }
+
+    for (const [path, data] of Object.entries(away)) {
+      if (url === `/api/teams/team-1/${path}` || url.startsWith(`/api/teams/team-1/${path}?`)) {
+        body = { data };
+      }
     }
 
     if (url.startsWith('/api/teams/team-1/users')) {
@@ -143,5 +156,72 @@ describe('TeamCheckin page blockers named only as work items', () => {
 
     await page.getByRole('button', { name: /requiring discussion/i }).click();
     await vi.waitFor(() => expect(names()).toEqual(['Thor']));
+  });
+});
+
+describe('TeamCheckin page people who are out', () => {
+  beforeEach(() => {
+    // availability is part of Projects
+    (AppConfig as any).FeatureProject = true;
+    user.create({ id: 'user-1', name: 'Thor', rank: 'REGISTERED' } as any);
+  });
+
+  const everyDay = [0, 1, 2, 3, 4, 5, 6];
+  const member = (id: string, name: string) => ({ id, name, role: 'MEMBER' });
+  const members = [member('user-1', 'Thor'), member('user-2', 'Loki'), member('user-3', 'Odin')];
+  const checkinBy = (id: string) => ({
+    id: `checkin-${id}`,
+    user: { id, name: id },
+    yesterday: '',
+    today: '',
+    blockers: '',
+    discuss: '',
+    goalsMet: true,
+    comments: [],
+    workItems: [],
+  });
+  const always = { startDate: '2000-01-01', endDate: '2100-01-01' };
+  const works = (id: string, workingDays = everyDay) => ({ user: { id }, workingDays });
+
+  function render_(away: object, checkins: unknown[] = []) {
+    return renderPage('MEMBER', undefined, members, checkins, away);
+  }
+
+  it('lists those on time off or not working the day, and does not wait on them', async () => {
+    render_({
+      availability: [works('user-1'), works('user-2', []), works('user-3')],
+      'time-off': [{ user: { id: 'user-3' }, ...always }],
+    });
+
+    const out = page.getByTestId('checkin-out');
+    await expect.element(out).toHaveTextContent('Loki');
+    await expect.element(out).toHaveTextContent('Odin');
+    await expect.element(out).not.toHaveTextContent('Thor');
+    await expect.element(page.getByText('0 / 1').first()).toBeVisible();
+  });
+
+  it('counts someone who checks in anyway as usual', async () => {
+    render_({ availability: members.map(m => works(m.id)), 'time-off': [{ user: { id: 'user-2' }, ...always }] }, [
+      checkinBy('user-2'),
+    ]);
+
+    await expect.element(page.getByText('1 / 3').first()).toBeVisible();
+    expect(page.getByTestId('checkin-out').query()).toBeNull();
+  });
+
+  it('shows no one as out where Projects are off', async () => {
+    (AppConfig as any).FeatureProject = false;
+    render_({ availability: members.map(m => works(m.id, [])) });
+
+    await expect.element(page.getByText('0 / 3').first()).toBeVisible();
+    expect(page.getByTestId('checkin-out').query()).toBeNull();
+  });
+
+  it('has everyone out on a holiday', async () => {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: getTimezoneName() }).format(new Date());
+    render_({ availability: members.map(m => works(m.id)), holidays: [{ date: today }] });
+
+    await expect.element(page.getByTestId('checkin-out')).toHaveTextContent('Thor');
+    await expect.element(page.getByText('0 / 0').first()).toBeVisible();
   });
 });

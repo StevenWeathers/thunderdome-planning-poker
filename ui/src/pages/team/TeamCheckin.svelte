@@ -11,6 +11,8 @@
   import TeamCheckinCard from '../../components/checkin/TeamCheckinCard.svelte';
   import CheckinShortcuts from '../../components/checkin/CheckinShortcuts.svelte';
   import { isBlocked, needsDiscussion } from '../../components/checkin/checkinStatus';
+  import { whoIsOut } from '../../components/checkin/whoIsOut';
+  import UserAvatar from '../../components/user/UserAvatar.svelte';
   import { showShortcutHelp } from '../../components/work/shortcuts';
   import { Calendar, ChevronRight, Gift, Keyboard } from '@lucide/svelte';
   import Gauge from '../../components/Gauge.svelte';
@@ -79,7 +81,6 @@
   let selectedCheckin = $state<TeamCheckin | null>(null);
   let stats = $state({
     participants: 0,
-    pPerc: 0,
     goals: 0,
     gPerc: 0,
     blocked: 0,
@@ -159,6 +160,33 @@
   function refreshDailyData(): void {
     getCheckins();
     getKudos();
+    getWhoIsOut();
+  }
+
+  // who isn't working on the day. Without it everyone is waited on, so it failing isn't worth telling of.
+  let outIds = $state(new Set<string>());
+
+  async function getWhoIsOut() {
+    const date = selectedDate;
+    if (!date) {
+      return;
+    }
+    outIds = new Set();
+
+    try {
+      const [availability, timeOff, holidays] = await Promise.all(
+        ['availability', `time-off?from=${date}&to=${date}`, 'holidays'].map(async path => {
+          const res = await xfetch(`${teamPrefix}/${path}`);
+          return (await res.json()).data;
+        }),
+      );
+      // another day may have been chosen while this one loaded
+      if (date === selectedDate) {
+        outIds = whoIsOut(date, { availability, timeOff, holidays });
+      }
+    } catch {
+      // no one is shown as out
+    }
   }
 
   function syncDateBounds(referenceDate: Date, targetTimezone: string, resetSelectedDate = false): void {
@@ -735,9 +763,12 @@
     );
   };
 
-  // no one disabled is waited on, though a check-in they made on the day still counts
+  // no one is out where availability is hidden
+  const isOut = (teamUser: TeamUser) => visible('availability') && outIds.has(teamUser.id);
+
+  // no one disabled or out is waited on, though a check-in they made on the day still counts
   const isExpected = (teamUser: TeamUser, checkedIn: Map<string, TeamCheckin>) =>
-    !teamUser.disabled || checkedIn.has(teamUser.id);
+    (!teamUser.disabled && !isOut(teamUser)) || checkedIn.has(teamUser.id);
   const countExpected = (checkedIn: Map<string, TeamCheckin>) =>
     userCount - users.filter(teamUser => !isExpected(teamUser, checkedIn)).length;
 
@@ -757,7 +788,6 @@
     });
     stats.participants = uniqueCheckins.size;
 
-    stats.pPerc = Math.round((100 * stats.participants) / (countExpected(uniqueCheckins) || 1));
     stats.gPerc = Math.round((100 * stats.goals) / (stats.participants || 1));
     stats.bPerc = Math.round((100 * stats.blocked) / (stats.participants || 1));
 
@@ -783,6 +813,9 @@
   const discussionCheckinCount = $derived(checkins.filter(checkin => needsDiscussion(checkin)).length);
   const uniqueCheckinsByUser = $derived(getUniqueCheckinsByUser(checkins));
   const expected = $derived(users.filter(teamUser => isExpected(teamUser, uniqueCheckinsByUser)));
+  const outMembers = $derived(
+    users.filter(teamUser => !teamUser.disabled && isOut(teamUser) && !uniqueCheckinsByUser.has(teamUser.id)),
+  );
   const mentionable = $derived(users.filter(teamUser => !teamUser.disabled).map(({ id, name }) => ({ id, name })));
   const participationGaugeDetails = $derived(
     buildGaugeDetails(expected, uniqueCheckinsByUser, checkin => checkin !== undefined),
@@ -812,10 +845,13 @@
     onUpdate: handleKudoUpdate,
     onDelete: handleKudoDelete,
   });
+  const participationPercent = $derived(
+    Math.round((100 * stats.participants) / (countExpected(uniqueCheckinsByUser) || 1)),
+  );
   let participationGaugeProps: any = $derived({
     text: $LL.participation(),
-    percentage: stats.pPerc,
-    stat: stats.pPerc,
+    percentage: participationPercent,
+    stat: participationPercent,
     count: `${stats.participants} / ${countExpected(uniqueCheckinsByUser)}`,
     details: participationGaugeDetails,
   });
@@ -1019,6 +1055,32 @@
       <Gauge {...blockedGaugeProps} />
     </div>
   </div>
+
+  {#if outMembers.length > 0}
+    <section class="mb-4 flex flex-wrap items-center gap-2" data-testid="checkin-out" aria-labelledby="checkin-out-title">
+      <h2 id="checkin-out-title" class="text-sm font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+        {$LL.checkinOut()}
+      </h2>
+      <ul class="flex flex-wrap gap-2">
+        {#each outMembers as member (member.id)}
+          <li
+            class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pe-3 ps-1 text-sm text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <UserAvatar
+              warriorId={member.id}
+              avatar={member.avatar}
+              gravatarHash={member.gravatarHash}
+              pictureUrl={member.pictureUrl || ''}
+              userName={member.name}
+              width={24}
+              class="h-6 w-6 rounded-full"
+            />
+            <span dir="auto">{member.name}</span>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 
   <div
     class="mt-8 mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800/90 sm:px-4"

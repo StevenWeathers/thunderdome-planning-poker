@@ -4976,6 +4976,7 @@ const pt: Translation = {
   parkingLotParkedWithoutItem: 'Estacionado sem o item de trabalho, que não pôde ser vinculado.',
   parkingLotWhichWorkItem: 'Qual item de trabalho?',
   parkingLotBlockedOn: 'Bloqueado por {key:string}',
+  checkinOut: 'Ausentes',
   parkingLotSaved: 'Assunto do estacionamento salvo.',
   parkingLotSaveError: 'Não foi possível salvar o assunto do estacionamento.',
   parkingLotLoadError: 'Não foi possível carregar o estacionamento.',

@@ -5025,6 +5025,7 @@ const de: Translation = {
   parkingLotParkedWithoutItem: 'Ohne das Arbeitselement geparkt, da es nicht verknüpft werden konnte.',
   parkingLotWhichWorkItem: 'Welches Arbeitselement?',
   parkingLotBlockedOn: 'Blockiert durch {key:string}',
+  checkinOut: 'Abwesend',
   parkingLotSaved: 'Parkplatz-Thema gespeichert.',
   parkingLotSaveError: 'Das Parkplatz-Thema konnte nicht gespeichert werden.',
   parkingLotLoadError: 'Der Parkplatz konnte nicht geladen werden.',

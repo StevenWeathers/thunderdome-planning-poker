@@ -147,6 +147,24 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await expect(parked).toContainText("Second blocker");
     });
 
+    test("shows someone on time off as out", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E OUT TEAM");
+      const day = (offset: number) =>
+        new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+      const res = await registeredPage.page.request.post(
+        `/api/teams/${team.id}/users/${registeredPage.user.id}/time-off`,
+        { data: { startDate: day(-2), endDate: day(2) } },
+      );
+      expect(res.ok()).toBeTruthy();
+
+      await teamPage.goto(team.id);
+
+      await expect(teamPage.page.locator('[data-testid="checkin-out"]')).toContainText(
+        registeredPage.user.name,
+      );
+    });
+
     test("can checkin once today", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
 

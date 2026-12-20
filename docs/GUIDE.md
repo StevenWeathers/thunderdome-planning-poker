@@ -1889,6 +1889,13 @@ beside that part of the check-in with their status, and link to the item.
 - API clients name them with a `workItems` object of item IDs in the check-in's request, and read them back as
   `workItems` of each check-in. Leaving `workItems` out when updating keeps the ones named.
 
+##### Who is out
+
+Team members who aren't working on the day shown are listed as **Out** and aren't counted as missing from the
+Participation and Goals Met gauges: those on time off, on a holiday, or outside their working days, which are Monday to
+Friday until set otherwise (see [Availability](#availability-time-off-and-holidays)). Why someone is out isn't shown.
+Someone who checks in anyway counts as usual. No one is shown as out where Availability is hidden or Projects are off.
+
 ##### Check-in comments
 
 Each check-in has a discussion, written in the same rich text editor and looking the same as the comments of work items

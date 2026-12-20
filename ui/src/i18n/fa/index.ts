@@ -4915,6 +4915,7 @@ const fa: Translation = {
   parkingLotParkedWithoutItem: 'بدون آیتم کاری پارک شد، چون پیوند دادن آن ممکن نبود.',
   parkingLotWhichWorkItem: 'کدام آیتم کاری؟',
   parkingLotBlockedOn: 'مسدود شده توسط {key:string}',
+  checkinOut: 'غایب',
   parkingLotSaved: 'موضوع پارکینگ ذخیره شد.',
   parkingLotSaveError: 'ذخیره موضوع پارکینگ ممکن نشد.',
   parkingLotLoadError: 'بارگذاری پارکینگ ممکن نشد.',
