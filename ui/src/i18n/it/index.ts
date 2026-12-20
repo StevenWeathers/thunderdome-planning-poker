@@ -6853,7 +6853,8 @@ const it: Translation = {
   orgsLandingReviewsDescription:
     'Imposta un ciclo, seguine l’avanzamento e pubblica i risultati solo quando sono pronti.',
   orgsLandingReviewsFeature1: 'Autovalutazioni, del responsabile, tra pari e verso l’alto, con modelli inclusi',
-  orgsLandingReviewsFeature2: 'Il feedback dei pari appare aggregato e senza nomi, solo con almeno tre risposte',
+  orgsLandingReviewsFeature2:
+    'In un ciclo di valutazione, il feedback dei pari appare aggregato e senza nomi, solo con almeno tre risposte',
   orgsLandingReviewsFeature3: 'Essere amministratore non basta per leggere ciò che è stato scritto',
   orgsLandingReviewsProject: 'Valutazioni tra pari per un progetto, una milestone o un rilascio conclusi',
   orgsLandingReviewsPaid: 'I tuoi modelli di valutazione fanno parte dei piani Team e Organization',
@@ -6920,6 +6921,8 @@ const it: Translation = {
   pricingPlanFreePeople: 'Organigramma, competenze, valutazioni e incontri 1:1',
   pricingPlanTeamReviews: 'I tuoi modelli di valutazione',
   pricingPlanOrgWebhooks: 'Webhook per modifiche a persone e struttura',
+  orgsLandingAdminBadgeWebhooks: 'Webhook: piano Organization',
+  pricingPeopleWhyNoWebhooks: 'Prendersi cura delle persone è gratis. Paga quando vuoi porre le tue domande.',
 };
 
 export default it;

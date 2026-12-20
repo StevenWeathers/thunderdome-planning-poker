@@ -6798,7 +6798,8 @@ const ru: Translation = {
   orgsLandingReviewsDescription:
     'Настройте цикл, следите за прогрессом и публикуйте результаты, только когда они готовы.',
   orgsLandingReviewsFeature1: 'Самооценка, оценка руководителем, коллегами и снизу вверх, со встроенными шаблонами',
-  orgsLandingReviewsFeature2: 'Отзывы коллег видны сводно и без имён, и только когда ответили не менее трёх',
+  orgsLandingReviewsFeature2:
+    'В цикле оценки отзывы коллег видны сводно и без имён, и только когда ответили не менее трёх',
   orgsLandingReviewsFeature3: 'Права администратора сами по себе не открывают написанное',
   orgsLandingReviewsProject: 'Взаимная оценка по завершённому проекту, этапу или релизу',
   orgsLandingReviewsPaid: 'Собственные шаблоны оценки входят в тарифы Team и Organization',
@@ -6864,6 +6865,8 @@ const ru: Translation = {
   pricingPlanFreePeople: 'Оргструктура, навыки, оценки и встречи 1:1',
   pricingPlanTeamReviews: 'Собственные шаблоны оценки',
   pricingPlanOrgWebhooks: 'Вебхуки об изменениях людей и структуры',
+  orgsLandingAdminBadgeWebhooks: 'Вебхуки: тариф Organization',
+  pricingPeopleWhyNoWebhooks: 'Забота о людях бесплатна. Платите, когда нужны свои вопросы для оценки.',
 };
 
 export default ru;

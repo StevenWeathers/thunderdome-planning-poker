@@ -6891,7 +6891,8 @@ const fr: Translation = {
   orgsLandingReviewsDescription: 'Lancez un cycle, suivez son avancement et publiez les résultats une fois prêts.',
   orgsLandingReviewsFeature1:
     'Auto-évaluations, évaluations hiérarchiques, par les pairs et ascendantes, avec modèles inclus',
-  orgsLandingReviewsFeature2: 'Les retours des pairs sont présentés groupés et sans noms, à partir de trois réponses',
+  orgsLandingReviewsFeature2:
+    'Dans un cycle d’évaluation, les retours des pairs sont présentés groupés et sans noms, à partir de trois réponses',
   orgsLandingReviewsFeature3: 'Être administrateur ne suffit pas pour lire ce qui a été écrit',
   orgsLandingReviewsProject: 'Évaluations entre pairs pour un projet, un jalon ou une version terminés',
   orgsLandingReviewsPaid: 'Vos propres modèles d’évaluation font partie des offres Team et Organization',
@@ -6959,6 +6960,8 @@ const fr: Translation = {
   pricingPlanFreePeople: 'Organigramme, compétences, évaluations et entretiens 1:1',
   pricingPlanTeamReviews: 'Vos propres modèles d’évaluation',
   pricingPlanOrgWebhooks: 'Webhooks pour les changements de personnes et de structure',
+  orgsLandingAdminBadgeWebhooks: 'Webhooks : offre Organization',
+  pricingPeopleWhyNoWebhooks: 'Prendre soin de vos équipes est gratuit. Payez pour poser vos propres questions.',
 };
 
 export default fr;

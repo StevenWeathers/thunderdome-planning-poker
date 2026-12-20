@@ -14,7 +14,12 @@ vi.mock('../../config', async importOriginal => {
 
 describe('Organizations landing page', () => {
   beforeEach(() => {
-    Object.assign(flags, { FeatureProject: true, FeatureProjectWebhooks: true, SubscriptionsEnabled: true });
+    Object.assign(flags, {
+      FeatureProject: true,
+      FeatureProjectWebhooks: true,
+      OrgSSOEnabled: true,
+      SubscriptionsEnabled: true,
+    });
   });
 
   it('sets its own title', async () => {
@@ -46,6 +51,22 @@ describe('Organizations landing page', () => {
     await expect
       .element(page.getByText('Your own review templates are part of the Team and Organization plans'))
       .toBeInTheDocument();
+  });
+
+  it('does not offer single sign-on where the instance has none', async () => {
+    flags.OrgSSOEnabled = false;
+    render(OrganizationsLanding);
+
+    await expect
+      .element(page.getByRole('link', { name: 'Webhooks: Organization plan', exact: true }))
+      .toBeInTheDocument();
+    expect(page.getByText(/Single sign-on/).query()).toBeNull();
+  });
+
+  it('says that a review cycle is what hides the names of peers', async () => {
+    render(OrganizationsLanding);
+
+    await expect.element(page.getByText(/^In a review cycle, people see peer feedback/)).toBeInTheDocument();
   });
 
   it('invites visitors to register and to see the pricing', async () => {

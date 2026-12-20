@@ -6847,7 +6847,7 @@ const es: Translation = {
     'Configura un ciclo, sigue su avance y publica los resultados solo cuando estén listos.',
   orgsLandingReviewsFeature1: 'Autoevaluaciones, de responsables, entre pares y ascendentes, con plantillas incluidas',
   orgsLandingReviewsFeature2:
-    'Cada persona ve la opinión de sus pares combinada y sin nombres, solo con al menos tres respuestas',
+    'En un ciclo de evaluación, cada persona ve la opinión de sus pares combinada y sin nombres, solo con al menos tres respuestas',
   orgsLandingReviewsFeature3: 'Ser administrador no basta para ver lo que se escribió',
   orgsLandingReviewsProject: 'Evaluaciones entre pares al cerrar un proyecto, un hito o una versión',
   orgsLandingReviewsPaid: 'Tus propias plantillas de evaluación forman parte de los planes Team y Organization',
@@ -6914,6 +6914,8 @@ const es: Translation = {
   pricingPlanFreePeople: 'Organigrama, habilidades, evaluaciones y reuniones 1:1',
   pricingPlanTeamReviews: 'Tus propias plantillas de evaluación',
   pricingPlanOrgWebhooks: 'Webhooks para cambios de personas y estructura',
+  orgsLandingAdminBadgeWebhooks: 'Webhooks: plan Organization',
+  pricingPeopleWhyNoWebhooks: 'Cuidar de tu gente es gratis. Paga cuando quieras hacer tus propias preguntas.',
 };
 
 export default es;

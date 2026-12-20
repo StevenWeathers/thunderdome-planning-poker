@@ -26670,7 +26670,7 @@ type RootTranslation = {
 	 */
 	orgsLandingReviewsFeature1: string
 	/**
-	 * P​e​o​p​l​e​ ​s​e​e​ ​p​e​e​r​ ​f​e​e​d​b​a​c​k​ ​c​o​m​b​i​n​e​d​ ​a​n​d​ ​w​i​t​h​o​u​t​ ​n​a​m​e​s​,​ ​a​n​d​ ​o​n​l​y​ ​o​n​c​e​ ​a​t​ ​l​e​a​s​t​ ​t​h​r​e​e​ ​h​a​v​e​ ​a​n​s​w​e​r​e​d
+	 * I​n​ ​a​ ​r​e​v​i​e​w​ ​c​y​c​l​e​,​ ​p​e​o​p​l​e​ ​s​e​e​ ​p​e​e​r​ ​f​e​e​d​b​a​c​k​ ​c​o​m​b​i​n​e​d​ ​a​n​d​ ​w​i​t​h​o​u​t​ ​n​a​m​e​s​,​ ​a​n​d​ ​o​n​l​y​ ​o​n​c​e​ ​a​t​ ​l​e​a​s​t​ ​t​h​r​e​e​ ​h​a​v​e​ ​a​n​s​w​e​r​e​d
 	 */
 	orgsLandingReviewsFeature2: string
 	/**
@@ -26925,6 +26925,14 @@ type RootTranslation = {
 	 * W​e​b​h​o​o​k​s​ ​f​o​r​ ​p​e​o​p​l​e​ ​a​n​d​ ​s​t​r​u​c​t​u​r​e​ ​c​h​a​n​g​e​s
 	 */
 	pricingPlanOrgWebhooks: string
+	/**
+	 * W​e​b​h​o​o​k​s​:​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n
+	 */
+	orgsLandingAdminBadgeWebhooks: string
+	/**
+	 * L​o​o​k​i​n​g​ ​a​f​t​e​r​ ​y​o​u​r​ ​p​e​o​p​l​e​ ​i​s​ ​f​r​e​e​.​ ​P​a​y​ ​w​h​e​n​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​a​s​k​ ​y​o​u​r​ ​o​w​n​ ​r​e​v​i​e​w​ ​q​u​e​s​t​i​o​n​s​.
+	 */
+	pricingPeopleWhyNoWebhooks: string
 }
 
 export type TranslationFunctions = {
@@ -52695,7 +52703,7 @@ export type TranslationFunctions = {
 	 */
 	orgsLandingReviewsFeature1: () => LocalizedString
 	/**
-	 * People see peer feedback combined and without names, and only once at least three have answered
+	 * In a review cycle, people see peer feedback combined and without names, and only once at least three have answered
 	 */
 	orgsLandingReviewsFeature2: () => LocalizedString
 	/**
@@ -52950,6 +52958,14 @@ export type TranslationFunctions = {
 	 * Webhooks for people and structure changes
 	 */
 	pricingPlanOrgWebhooks: () => LocalizedString
+	/**
+	 * Webhooks: Organization plan
+	 */
+	orgsLandingAdminBadgeWebhooks: () => LocalizedString
+	/**
+	 * Looking after your people is free. Pay when you want to ask your own review questions.
+	 */
+	pricingPeopleWhyNoWebhooks: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
@@ -13,6 +13,8 @@ vi.mock('../../config', async importOriginal => {
 });
 
 describe('Landing page organizations', () => {
+  afterEach(() => Object.keys(flags).forEach(key => delete flags[key]));
+
   it('has a section linked from the overview that leads to the For Organizations page', async () => {
     flags.OrganizationsEnabled = true;
     render(Landing, { xfetch: () => Promise.resolve(new Response()) });

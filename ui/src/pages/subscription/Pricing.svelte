@@ -300,7 +300,7 @@
                 ? [{ text: $LL.pricingPeoplePremiumWebhooks(), tier: 'organization' as Tier }]
                 : []),
             ],
-            why: $LL.pricingPeopleWhy(),
+            why: FeatureProjectWebhooks ? $LL.pricingPeopleWhy() : $LL.pricingPeopleWhyNoWebhooks(),
           },
         ]
       : []),

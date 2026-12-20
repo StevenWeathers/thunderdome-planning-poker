@@ -6734,7 +6734,8 @@ const fa: Translation = {
   orgsLandingReviewsTitle: 'ارزیابی عملکرد را همان‌جایی اجرا کنید که کار انجام می‌شود',
   orgsLandingReviewsDescription: 'یک چرخه بسازید، پیشرفت آن را دنبال کنید و نتایج را فقط وقتی آماده‌اند منتشر کنید.',
   orgsLandingReviewsFeature1: 'ارزیابی خود، خط گزارش‌دهی، همتایان و رو به بالا، با قالب‌های آماده',
-  orgsLandingReviewsFeature2: 'هر فرد بازخورد همتایان را تجمیع‌شده و بدون نام می‌بیند، آن هم تنها پس از دست‌کم سه پاسخ',
+  orgsLandingReviewsFeature2:
+    'در یک چرخه ارزیابی، هر فرد بازخورد همتایان را تجمیع‌شده و بدون نام می‌بیند، آن هم تنها پس از دست‌کم سه پاسخ',
   orgsLandingReviewsFeature3: 'صرفِ مدیر بودن هرگز نوشته‌ها را نشان نمی‌دهد',
   orgsLandingReviewsProject: 'ارزیابی همتایان پروژه برای پروژه، نقطه عطف یا انتشارِ تمام‌شده',
   orgsLandingReviewsPaid: 'قالب‌های ارزیابی اختصاصی بخشی از طرح‌های Team و Organization هستند',
@@ -6800,6 +6801,8 @@ const fa: Translation = {
   pricingPlanFreePeople: 'نمودار سازمانی، مهارت‌ها، ارزیابی‌ها و جلسه‌های ۱:۱',
   pricingPlanTeamReviews: 'قالب‌های ارزیابی اختصاصی',
   pricingPlanOrgWebhooks: 'وب‌هوک برای تغییرات افراد و ساختار',
+  orgsLandingAdminBadgeWebhooks: 'وب‌هوک‌ها: طرح Organization',
+  pricingPeopleWhyNoWebhooks: 'رسیدگی به افراد رایگان است. وقتی بخواهید پرسش‌های خودتان را بپرسید، هزینه بپردازید.',
 };
 
 export default fa;

@@ -200,6 +200,8 @@ describe('Pricing page', () => {
 });
 
 describe('Pricing page organization and people features', () => {
+  afterEach(() => Object.keys(flags).forEach(key => delete flags[key]));
+
   it('breaks down what is free and which plan the paid parts need', async () => {
     flags.OrganizationsEnabled = true;
     flags.FeatureProjectWebhooks = true;
@@ -221,6 +223,15 @@ describe('Pricing page organization and people features', () => {
       .toHaveTextContent('Organization');
     await expect.element(page.getByText('Your own review templates', { exact: true })).toBeInTheDocument();
     await expect.element(page.getByText('Webhooks for people and structure changes')).toBeInTheDocument();
+  });
+
+  it('says nothing of telling other systems where webhooks are off', async () => {
+    flags.OrganizationsEnabled = true;
+    flags.FeatureProjectWebhooks = false;
+    render(Pricing);
+
+    await expect.element(page.getByText(/Pay when you want to ask your own review questions\.$/)).toBeInTheDocument();
+    expect(page.getByText(/tell other systems/).query()).toBeNull();
   });
 
   it('leaves out what the instance does not have', async () => {
