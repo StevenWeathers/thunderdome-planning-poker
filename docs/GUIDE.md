@@ -4972,6 +4972,8 @@ Standups, planning, refinement, reviews, retrospectives and other meetings take 
 project's **Time** page, in the project's menu, logs it against a **category** instead. It needs the project's **Time
 tracking** feature, which is on by default, and is free.
 
+![The Time page with ceremonies to confirm, suggested time and the time logged](img/project-time.png)
+
 - **Log time** takes a category, the time spent in hours and minutes such as `1h 30m`, up to 24 hours, when it started
   and an optional plain text description. Only the person who logged an entry edits it. They and project admins delete
   it. Admins can't log time for someone else.
@@ -4992,6 +4994,8 @@ first day, its **first** and optional **last day**, and **who is asked**: everyo
 "Standup every weekday at 9am Eastern" and "retro every other Thursday at 3pm Eastern" are each one ceremony. The time
 zone is the ceremony's own, so 9am stays 9am when clocks change. A project has up to 50.
 
+![The ceremonies of a project](img/project-ceremonies.png)
+
 - Nothing is logged on its own. A ceremony only works out when it was held. **Upcoming** lists the next 60 days, and
   **Call off** drops one day, such as a holiday, without ending the series. **Bring back** undoes it. A paused ceremony
   (cleared **Held**) is never held, and deleting one keeps the time already logged from it.
@@ -5005,6 +5009,8 @@ zone is the ceremony's own, so 9am stays 9am when clocks change. A project has u
   `.../skip`.
 - The scheduled time also shows in the [sprint capacity](#sprint-capacity), and a project can take it from what members
   give. Through the API, `GET` and `PUT` `/api/projects/{projectId}/ceremony-settings`.
+
+![The sprint capacity with the time ceremonies take](img/sprint-capacity-ceremonies.png)
 
 #### Suggested time
 
