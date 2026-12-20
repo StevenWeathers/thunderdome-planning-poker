@@ -1,4 +1,4 @@
-package http
+package userapi
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -16,11 +17,11 @@ type digestSettingRequestBody struct {
 	Weekdays int    `json:"weekdays" validate:"min=1,max=127"`
 	SendHour int    `json:"sendHour" validate:"min=0,max=23"`
 	Timezone string `json:"timezone" validate:"max=64"`
-}
+} //	@name	http.digestSettingRequestBody
 
 type digestMemberRequestBody struct {
 	Frequency string `json:"frequency" validate:"required,oneof=every weekly off"`
-}
+} //	@name	http.digestMemberRequestBody
 
 // digestEnabled is whether team digests are on, they need email
 func (s *Service) digestEnabled() bool {
@@ -35,19 +36,19 @@ func (s *Service) digestEnabled() bool {
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
 //	@Param			period	query	string	false	"daily (the default) or weekly"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.TeamDigest}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.TeamDigest}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/digest [get]
 func (s *Service) handleDigestGet() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -57,7 +58,7 @@ func (s *Service) handleDigestGet() http.HandlerFunc {
 		case "weekly":
 			days = thunderdome.DigestMaxDays
 		default:
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_DIGEST"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_DIGEST"))
 			return
 		}
 
@@ -68,11 +69,11 @@ func (s *Service) handleDigestGet() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleDigestGet error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, digest, nil)
+		web.Success(w, http.StatusOK, digest, nil)
 	}
 }
 
@@ -83,9 +84,9 @@ func (s *Service) handleDigestGet() http.HandlerFunc {
 //	@Tags			team
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.DigestSetting}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.DigestSetting}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/digest/settings [get]
 func (s *Service) handleDigestSettingGet() http.HandlerFunc {
@@ -93,18 +94,18 @@ func (s *Service) handleDigestSettingGet() http.HandlerFunc {
 		ctx := r.Context()
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		setting, err := s.DigestDataSvc.DigestSettingGet(ctx, teamID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleDigestSettingGet error", zap.Error(err), zap.String("team_id", teamID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, setting, nil)
+		web.Success(w, http.StatusOK, setting, nil)
 	}
 }
 
@@ -116,10 +117,10 @@ func (s *Service) handleDigestSettingGet() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId	path	string						true	"the team ID"
 //	@Param			setting	body	digestSettingRequestBody	true	"the schedule"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.DigestSetting}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.DigestSetting}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/digest/settings [put]
 func (s *Service) handleDigestSettingSave() http.HandlerFunc {
@@ -127,32 +128,32 @@ func (s *Service) handleDigestSettingSave() http.HandlerFunc {
 		ctx := r.Context()
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if !s.digestEnabled() {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "DIGEST_NEEDS_EMAIL"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "DIGEST_NEEDS_EMAIL"))
 			return
 		}
 
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		request := digestSettingRequestBody{}
 		if err := json.Unmarshal(body, &request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if request.Timezone != "" {
 			// "Local" would mean a different zone per server
 			if _, err := time.LoadLocation(request.Timezone); err != nil || request.Timezone == "Local" {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_DIGEST_TIMEZONE"))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_DIGEST_TIMEZONE"))
 				return
 			}
 		}
@@ -162,11 +163,11 @@ func (s *Service) handleDigestSettingSave() http.HandlerFunc {
 		}
 		if err := s.DigestDataSvc.DigestSettingSave(ctx, teamID, setting); err != nil {
 			s.Logger.Ctx(ctx).Error("handleDigestSettingSave error", zap.Error(err), zap.String("team_id", teamID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, setting, nil)
+		web.Success(w, http.StatusOK, setting, nil)
 	}
 }
 
@@ -177,18 +178,18 @@ func (s *Service) handleDigestSettingSave() http.HandlerFunc {
 //	@Tags			team
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.DigestMember}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.DigestMember}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/digest/me [get]
 func (s *Service) handleDigestMemberGet() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -196,11 +197,11 @@ func (s *Service) handleDigestMemberGet() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleDigestMemberGet error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, member, nil)
+		web.Success(w, http.StatusOK, member, nil)
 	}
 }
 
@@ -212,43 +213,43 @@ func (s *Service) handleDigestMemberGet() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId	path	string					true	"the team ID"
 //	@Param			choice	body	digestMemberRequestBody	true	"the choice"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.DigestMember}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.DigestMember}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/digest/me [put]
 func (s *Service) handleDigestMemberSave() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		request := digestMemberRequestBody{}
 		if err := json.Unmarshal(body, &request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		if err := s.DigestDataSvc.DigestMemberSave(ctx, teamID, sessionUserID, request.Frequency); err != nil {
 			s.Logger.Ctx(ctx).Error("handleDigestMemberSave error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, &thunderdome.DigestMember{Frequency: request.Frequency}, nil)
+		web.Success(w, http.StatusOK, &thunderdome.DigestMember{Frequency: request.Frequency}, nil)
 	}
 }

@@ -1,4 +1,4 @@
-package http
+package userapi
 
 import (
 	"context"
@@ -11,12 +11,13 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 type notificationIDsRequestBody struct {
 	IDs []string `json:"ids" validate:"required,min=1,max=100,dive,uuid"`
-}
+} //	@name	http.notificationIDsRequestBody
 
 // handleGetUserNotifications gets the user's notifications
 //
@@ -25,15 +26,15 @@ type notificationIDsRequestBody struct {
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path		string	true	"the user ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.Notification}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.Notification}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/notifications [get]
 func (s *Service) handleGetUserNotifications() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "userId")
+		ids, ok := web.PathIDs(w, r, "userId")
 		if !ok {
 			return
 		}
@@ -44,16 +45,16 @@ func (s *Service) handleGetUserNotifications() http.HandlerFunc {
 		if err == nil {
 			// the same rule as listing invites, so unverified users can't learn what an address was invited to
 			notifications, err = s.NotificationDataSvc.GetUserNotifications(
-				ctx, userID, user.Verified || s.trustedEmailAuth(), s.Config.FeatureProject)
+				ctx, userID, user.Verified || (s.Config.LdapEnabled || s.Config.HeaderAuthEnabled), s.Config.FeatureProject)
 		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetUserNotifications error", zap.Error(err),
 				zap.String("entity_user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, notifications, nil)
+		web.Success(w, http.StatusOK, notifications, nil)
 	}
 }
 
@@ -63,7 +64,7 @@ func (s *Service) updateUserNotifications(
 ) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "userId")
+		ids, ok := web.PathIDs(w, r, "userId")
 		if !ok {
 			return
 		}
@@ -78,17 +79,17 @@ func (s *Service) updateUserNotifications(
 			err = validate.Struct(body)
 		}
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		if err := update(ctx, userID, body.IDs); err != nil {
 			s.Logger.Ctx(ctx).Error(name+" error", zap.Error(err), zap.String("entity_user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -101,9 +102,9 @@ func (s *Service) updateUserNotifications(
 //	@Produce		json
 //	@Param			userId			path		string						true	"the user ID"
 //	@Param			notifications	body		notificationIDsRequestBody	true	"the notification IDs"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/notifications/read [put]
 func (s *Service) handleMarkUserNotificationsRead() http.HandlerFunc {
@@ -121,9 +122,9 @@ func (s *Service) handleMarkUserNotificationsRead() http.HandlerFunc {
 //	@Produce		json
 //	@Param			userId			path		string						true	"the user ID"
 //	@Param			notifications	body		notificationIDsRequestBody	true	"the notification IDs"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/notifications/unread [put]
 func (s *Service) handleMarkUserNotificationsUnread() http.HandlerFunc {
@@ -141,9 +142,9 @@ func (s *Service) handleMarkUserNotificationsUnread() http.HandlerFunc {
 //	@Produce		json
 //	@Param			userId			path		string						true	"the user ID"
 //	@Param			notifications	body		notificationIDsRequestBody	true	"the notification IDs"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/notifications/dismiss [put]
 func (s *Service) handleDismissUserNotifications() http.HandlerFunc {
@@ -217,16 +218,16 @@ func (s *Service) getUserInvite(
 //	@Param			userId		path		string	true	"the user ID"
 //	@Param			inviteType	path		string	true	"the invite type"	Enums(organization, department, team, project)
 //	@Param			inviteId	path		string	true	"the invite ID, or the code emailed to the invited"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.UserInvite}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.UserInvite}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/invite/{inviteType}/{inviteId} [get]
 func (s *Service) handleGetUserInvite() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "userId", "inviteId")
+		ids, ok := web.PathIDs(w, r, "userId", "inviteId")
 		if !ok {
 			return
 		}
@@ -239,34 +240,21 @@ func (s *Service) handleGetUserInvite() http.HandlerFunc {
 			invite, email, err = s.getUserInvite(ctx, r.PathValue("inviteType"), inviteID)
 		}
 		if errors.Is(err, thunderdome.ErrInviteNotFound) {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrInviteNotFound.Error()))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, thunderdome.ErrInviteNotFound.Error()))
 			return
 		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetUserInvite error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("invite_id", inviteID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if !strings.EqualFold(user.Email, email) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, invite, nil)
-	}
-}
-
-// notifyAddedToTeam tells a user that someone else added them to a team.
-// A failure is only logged, as they have been added either way.
-func (s *Service) notifyAddedToTeam(ctx context.Context, teamID string, userID string) {
-	if sessionUserID, _ := ctx.Value(contextKeyUserID).(string); sessionUserID == userID {
-		return
-	}
-
-	if err := s.NotificationDataSvc.NotifyAddedToTeam(ctx, teamID, userID); err != nil {
-		s.Logger.Ctx(ctx).Error("notifyAddedToTeam error", zap.Error(err),
-			zap.String("team_id", teamID), zap.String("entity_user_id", userID))
+		web.Success(w, http.StatusOK, invite, nil)
 	}
 }
 
@@ -278,19 +266,6 @@ func (s *Service) notifyNewSupportTicket(ctx context.Context, ticketID string) {
 	}
 }
 
-// notifySupportTicketAssigned tells an admin that someone else assigned them a support ticket.
-// A failure is only logged, as it has been assigned either way.
-func (s *Service) notifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) {
-	if sessionUserID, _ := ctx.Value(contextKeyUserID).(string); strings.EqualFold(sessionUserID, userID) {
-		return
-	}
-
-	if err := s.NotificationDataSvc.NotifySupportTicketAssigned(ctx, ticketID, userID); err != nil {
-		s.Logger.Ctx(ctx).Error("notifySupportTicketAssigned error", zap.Error(err),
-			zap.String("ticket_id", ticketID), zap.String("entity_user_id", userID))
-	}
-}
-
 // handleGetItemEmailPreferences gets what the user wants emailed about work items
 //
 //	@Summary		Get Work Item Email Preferences
@@ -298,15 +273,15 @@ func (s *Service) notifySupportTicketAssigned(ctx context.Context, ticketID stri
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path		string	true	"the user ID"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.ItemEmailPreferences}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.ItemEmailPreferences}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/notifications/email-preferences [get]
 func (s *Service) handleGetItemEmailPreferences() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "userId")
+		ids, ok := web.PathIDs(w, r, "userId")
 		if !ok {
 			return
 		}
@@ -316,11 +291,11 @@ func (s *Service) handleGetItemEmailPreferences() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetItemEmailPreferences error", zap.Error(err),
 				zap.String("entity_user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, prefs, nil)
+		web.Success(w, http.StatusOK, prefs, nil)
 	}
 }
 
@@ -333,16 +308,16 @@ func (s *Service) handleGetItemEmailPreferences() http.HandlerFunc {
 //	@Produce		json
 //	@Param			userId		path		string								true	"the user ID"
 //	@Param			preferences	body		thunderdome.ItemEmailPreferences	true	"the preferences"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemEmailPreferences}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ItemEmailPreferences}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/notifications/email-preferences [put]
 func (s *Service) handleSetItemEmailPreferences() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "userId")
+		ids, ok := web.PathIDs(w, r, "userId")
 		if !ok {
 			return
 		}
@@ -355,17 +330,17 @@ func (s *Service) handleSetItemEmailPreferences() http.HandlerFunc {
 			err = json.Unmarshal(data, &prefs)
 		}
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		if err := s.NotificationDataSvc.SetItemEmailPreferences(ctx, userID, prefs); err != nil {
 			s.Logger.Ctx(ctx).Error("handleSetItemEmailPreferences error", zap.Error(err),
 				zap.String("entity_user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, prefs, nil)
+		web.Success(w, http.StatusOK, prefs, nil)
 	}
 }

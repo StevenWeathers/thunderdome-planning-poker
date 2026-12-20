@@ -186,16 +186,13 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		signIn.RegisterAccountRoutes(router, prefix)
 	}
 	signIn.RegisterSessionRoutes(router, prefix)
-	router.Handle("GET "+prefix+"/api/auth/user", a.userOnly(a.handleSessionUserProfile()))
+	accounts := a.userAPI()
+	accounts.RegisterRoutes(router, prefix)
+	ownInvites := a.ownInvitesAccess()
 	// user(s)
-	router.Handle("GET "+prefix+"/api/users/{userId}", a.userOnly(a.entityUserOnly(a.handleUserProfile())))
-	router.Handle("PUT "+prefix+"/api/users/{userId}", a.userOnly(a.entityUserOnly(a.handleUserProfileUpdate())))
-	router.Handle("DELETE "+prefix+"/api/users/{userId}", a.userOnly(a.entityUserOnly(a.handleUserDelete())))
 	// an uploaded avatar stays readable and removable when uploads are turned off
-	router.Handle("GET "+prefix+"/api/users/{userId}/avatar", a.userOnly(a.handleGetUserAvatarImage()))
-	router.Handle("DELETE "+prefix+"/api/users/{userId}/avatar", a.userOnly(a.entityUserOnly(a.handleUserAvatarDelete())))
 	if a.Config.FeatureUserAvatarUploads {
-		router.Handle("POST "+prefix+"/api/users/{userId}/avatar", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.subscribedEntityUserOnly(a.handleUserAvatarUpload())))))
+		accounts.RegisterAvatarUploadRoute(router, prefix)
 	}
 	a.registerEntityLogoRoutes(router, prefix)
 	a.registerScopeFeatureRoutes(router, prefix)
@@ -205,27 +202,6 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.strategy().RegisterGoalRoutes(router, prefix)
 	router.Handle("GET "+prefix+"/api/users/{userId}/directory-profile", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDirectoryProfileGet()))))
 	router.Handle("PUT "+prefix+"/api/users/{userId}/directory-profile", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDirectoryProfileSave()))))
-	router.Handle("GET "+prefix+"/api/users/{userId}/credential", a.userOnly(a.entityUserOnly(a.handleUserCredential())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/request-verify", a.userOnly(a.entityUserOnly(a.handleVerifyRequest())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/email-change", a.userOnly(a.entityUserOnly(a.handleChangeEmailRequest())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/email-change/{changeId}", a.userOnly(a.entityUserOnly(a.handleChangeEmailAction())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/email-change/{token}/confirm", a.userOnly(a.entityUserOnly(a.handleChangeEmailConfirm())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/support-ticket", a.userOnly(a.entityUserOnly(a.handleCreateSupportTicket())))
-	ownInvites := a.ownInvitesAccess()
-	router.Handle("GET "+prefix+"/api/users/{userId}/invites", a.userOnly(a.registeredUserOnly(ownInvites(a.handleGetPendingUserInvites()))))
-	router.Handle("POST "+prefix+"/api/users/{userId}/invite/team/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.inviteByCode(thunderdome.InviteKindTeam, false, a.handleUserTeamInvite())))))
-	router.Handle("DELETE "+prefix+"/api/users/{userId}/invite/team/{inviteId}", a.userOnly(a.registeredUserOnly(ownInvites(a.inviteByCode(thunderdome.InviteKindTeam, false, a.handleRejectUserTeamInvite())))))
-	router.Handle("POST "+prefix+"/api/users/{userId}/invite/organization/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.inviteByCode(thunderdome.InviteKindOrganization, false, a.handleUserOrganizationInvite())))))
-	router.Handle("DELETE "+prefix+"/api/users/{userId}/invite/organization/{inviteId}", a.userOnly(a.registeredUserOnly(ownInvites(a.inviteByCode(thunderdome.InviteKindOrganization, false, a.handleRejectUserOrganizationInvite())))))
-	router.Handle("POST "+prefix+"/api/users/{userId}/invite/department/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.inviteByCode(thunderdome.InviteKindDepartment, false, a.handleUserDepartmentInvite())))))
-	router.Handle("DELETE "+prefix+"/api/users/{userId}/invite/department/{inviteId}", a.userOnly(a.registeredUserOnly(ownInvites(a.inviteByCode(thunderdome.InviteKindDepartment, false, a.handleRejectUserDepartmentInvite())))))
-	router.Handle("GET "+prefix+"/api/users/{userId}/invite/{inviteType}/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.inviteByCode("", false, a.handleGetUserInvite())))))
-	router.Handle("GET "+prefix+"/api/users/{userId}/notifications", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetUserNotifications()))))
-	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/read", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleMarkUserNotificationsRead()))))
-	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/unread", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleMarkUserNotificationsUnread()))))
-	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/dismiss", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDismissUserNotifications()))))
-	router.Handle("GET "+prefix+"/api/users/{userId}/notifications/email-preferences", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetItemEmailPreferences()))))
-	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/email-preferences", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleSetItemEmailPreferences()))))
 	router.Handle("GET "+prefix+"/api/users/{userId}/organizations", a.userOnly(a.entityUserOnly(a.handleGetOrganizationsByUser())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/organizations", a.userOnly(a.entityUserOnly(a.handleCreateOrganization())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/teams", a.userOnly(a.entityUserOnly(a.handleGetTeamsByUser())))
@@ -312,14 +288,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 
 	if a.Config.ExternalAPIEnabled {
-		router.Handle("GET "+prefix+"/api/users/{userId}/apikeys", a.userOnly(a.entityUserOnly(a.handleUserAPIKeys())))
-		router.Handle("POST "+prefix+"/api/users/{userId}/apikeys", a.userOnly(a.verifiedUserOnly(a.handleAPIKeyGenerate())))
-		router.Handle("PUT "+prefix+"/api/users/{userId}/apikeys/{keyID}", a.userOnly(a.entityUserOnly(a.handleUserAPIKeyUpdate())))
-		router.Handle("DELETE "+prefix+"/api/users/{userId}/apikeys/{keyID}", a.userOnly(a.entityUserOnly(a.handleUserAPIKeyDelete())))
+		accounts.RegisterAPIKeyRoutes(router, prefix)
 	}
 	// country(s)
 	if a.Config.ShowActiveCountries {
-		router.Handle("GET "+prefix+"/api/active-countries", a.handleGetActiveCountries())
+		accounts.RegisterActiveCountryRoutes(router, prefix)
 	}
 	// org
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}", a.userOnly(a.orgUserOnly(a.handleGetOrganizationByUser())))
@@ -516,11 +489,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+teamPath+"/directory", a.userOnly(a.teamUserOnly(a.handleGetDirectory())))
 		router.Handle("GET "+prefix+teamPath+"/directory/skills", a.userOnly(a.teamUserOnly(a.handleGetDirectorySkills())))
 		router.Handle("GET "+prefix+teamPath+"/directory/filters", a.userOnly(a.teamUserOnly(a.handleGetDirectoryFilters())))
-		router.Handle("GET "+prefix+teamPath+"/digest", a.userOnly(a.teamUserOnly(a.handleDigestGet())))
-		router.Handle("GET "+prefix+teamPath+"/digest/settings", a.userOnly(a.teamUserOnly(a.handleDigestSettingGet())))
-		router.Handle("PUT "+prefix+teamPath+"/digest/settings", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleDigestSettingSave()))))
-		router.Handle("GET "+prefix+teamPath+"/digest/me", a.userOnly(a.teamUserOnly(a.handleDigestMemberGet())))
-		router.Handle("PUT "+prefix+teamPath+"/digest/me", a.userOnly(a.teamUserOnly(a.handleDigestMemberSave())))
+		accounts.RegisterDigestRoutes(router, prefix, teamPath)
 	}
 	// org users
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/users", a.userOnly(a.orgUserOnly(a.handleGetOrganizationUsers())))
@@ -1220,8 +1189,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	// user avatar generation
 	if a.Config.AvatarService == "goadorable" || a.Config.AvatarService == "govatar" {
-		router.Handle("GET "+prefix+"/avatar/{width}/{id}/{avatar}", a.handleUserAvatar())
-		router.Handle("GET "+prefix+"/avatar/{width}/{id}", a.handleUserAvatar())
+		accounts.RegisterAvatarImageRoutes(router, prefix)
 	}
 
 	if a.Config.SubscriptionsEnabled {

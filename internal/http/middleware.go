@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/userapi"
 )
 
 // written reviews run to many long answers
@@ -34,7 +35,7 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 		if !shouldLimitJSONRequestBody(r, prefix) || (isImageUpload(r, prefix) && s.Config.FeatureProjectImageUploads) ||
 			(isAttachmentUpload(r, prefix) && s.Config.FeatureProjectAttachments) ||
 			(storyboardapi.IsStoryboardAttachmentUpload(r, prefix) && s.Config.FeatureStoryboardAttachments) ||
-			(isUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
+			(userapi.IsUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
 			(isEntityLogoUpload(r, prefix) && s.Config.FeatureLogoUploads) ||
 			isProjectImportFileUpload(r, prefix) || isReportingImport(r, prefix) || isProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
 			s.isWikiBody(r, prefix) || (isMCPRequest(r, prefix) && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled) {

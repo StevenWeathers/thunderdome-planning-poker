@@ -1,4 +1,4 @@
-package http
+package userapi
 
 import (
 	"context"
@@ -13,6 +13,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -84,7 +85,7 @@ func TestHandleEmailChange(t *testing.T) {
 			req.SetPathValue("userId", id)
 			req.SetPathValue("changeId", id)
 			req.SetPathValue("token", id)
-			req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, id))
+			req = req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, id))
 			w := httptest.NewRecorder()
 
 			tt.handler(s)(w, req)

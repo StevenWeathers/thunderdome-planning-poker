@@ -1,4 +1,4 @@
-package http
+package userapi
 
 import (
 	"context"
@@ -12,6 +12,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -52,8 +53,8 @@ func TestHandleUserProfileUpdateShortcutSetting(t *testing.T) {
 
 			req := httptest.NewRequest(http.MethodPut, "/api/users/"+userID, strings.NewReader(tt.body))
 			req.SetPathValue("userId", userID)
-			ctx := context.WithValue(req.Context(), contextKeyUserID, userID)
-			ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
+			ctx := context.WithValue(req.Context(), web.ContextKeyUserID, userID)
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, thunderdome.RegisteredUserType)
 			res := httptest.NewRecorder()
 
 			s.handleUserProfileUpdate()(res, req.WithContext(ctx))

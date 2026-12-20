@@ -1,4 +1,4 @@
-package http
+package userapi
 
 import (
 	"context"
@@ -13,6 +13,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -49,7 +50,7 @@ func digestRequest(method string, target string, body string) *http.Request {
 	req := httptest.NewRequest(method, target, strings.NewReader(body))
 	req.SetPathValue("teamId", digestTestTeamID)
 
-	return req.WithContext(context.WithValue(req.Context(), contextKeyUserID, "viewer"))
+	return req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, "viewer"))
 }
 
 func TestHandleDigestSettingSave(t *testing.T) {
