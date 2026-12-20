@@ -1,4 +1,4 @@
-package http
+package mcpapi
 
 import (
 	"bytes"
@@ -15,6 +15,9 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -239,7 +242,7 @@ func (c *mcpCaller) callUpTo(
 	stop := context.AfterFunc(ctx, cancel)
 	defer stop()
 	if c.delegated != nil {
-		inner = withDelegatedUser(inner, c.delegated)
+		inner = access.WithDelegatedUser(inner, c.delegated)
 	}
 	req, err := http.NewRequestWithContext(inner, method, target, &payload)
 	if err != nil {
@@ -247,7 +250,7 @@ func (c *mcpCaller) callUpTo(
 	}
 	req.RemoteAddr = c.remoteAddr
 	if c.delegated == nil {
-		req.Header.Set(apiKeyHeaderName, c.apiKey)
+		req.Header.Set(access.APIKeyHeader, c.apiKey)
 	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
@@ -420,7 +423,7 @@ func (c *mcpCaller) addProjectTools(server *mcp.Server) {
 		// otherwise copy what it read into another project without the person seeing it
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(true)},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpCreateItemInput) (*mcp.CallToolResult, any, error) {
-		body := itemRequestBody{
+		body := workitems.ItemRequestBody{
 			ParentID: in.ParentID, Title: strings.TrimSpace(in.Title), Description: in.Description, TypeID: in.TypeID,
 			StatusID: in.StatusID, PriorityID: in.PriorityID, StoryPoints: in.StoryPoints,
 			AssigneeIDs: in.AssigneeIDs, Labels: in.Labels,
@@ -441,7 +444,7 @@ func (c *mcpCaller) addProjectTools(server *mcp.Server) {
 			trimmed := strings.TrimSpace(*in.Title)
 			in.Title = &trimmed
 		}
-		body := itemPatchRequestBody{
+		body := workitems.ItemPatchRequestBody{
 			ParentID: in.ParentID, Title: in.Title, Description: in.Description, TypeID: in.TypeID,
 			StatusID: in.StatusID, PriorityID: in.PriorityID, StoryPoints: in.StoryPoints,
 			AssigneeIDs: in.AssigneeIDs, Labels: in.Labels,
@@ -462,7 +465,7 @@ func (c *mcpCaller) addAcceptanceCriteriaTools(server *mcp.Server) {
 			"get_work_item lists the criteria",
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(true)},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpAddCriterionInput) (*mcp.CallToolResult, any, error) {
-		body := itemAcceptanceAddRequestBody{Text: in.Text, Given: in.Given, When: in.When, Then: in.Then}
+		body := workitems.ItemAcceptanceAddRequestBody{Text: in.Text, Given: in.Given, When: in.When, Then: in.Then}
 
 		return mcpText(c.call(ctx, http.MethodPost,
 			"/projects/"+url.PathEscape(in.ProjectID)+"/items/"+url.PathEscape(in.ItemID)+"/acceptance-criteria", nil, body))
@@ -474,7 +477,7 @@ func (c *mcpCaller) addAcceptanceCriteriaTools(server *mcp.Server) {
 			"as they are. Only mark a criterion met when the person confirmed it is",
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpUpdateCriterionInput) (*mcp.CallToolResult, any, error) {
-		body := itemAcceptanceUpdateRequestBody{Text: in.Text, Given: in.Given, When: in.When, Then: in.Then, Met: in.Met}
+		body := workitems.ItemAcceptanceUpdateRequestBody{Text: in.Text, Given: in.Given, When: in.When, Then: in.Then, Met: in.Met}
 
 		return mcpText(c.call(ctx, http.MethodPut,
 			"/projects/"+url.PathEscape(in.ProjectID)+"/items/"+url.PathEscape(in.ItemID)+"/acceptance-criteria/"+
@@ -488,11 +491,11 @@ func (s *Service) mcpMaxRequestBytes() int64 {
 		return thunderdome.WikiPageMaxBytes
 	}
 
-	return maxJSONRequestBodyBytes
+	return web.MaxJSONRequestBodyBytes
 }
 
-// isMCPRequest matches the MCP endpoint, which applies its own limit once it has confirmed who is asking
-func isMCPRequest(r *http.Request, prefix string) bool {
+// IsRequest matches the MCP endpoint, which applies its own limit once it has confirmed who is asking
+func IsRequest(r *http.Request, prefix string) bool {
 	return r.URL.Path == prefix+"/api/mcp"
 }
 
@@ -510,25 +513,22 @@ func isMCPRequest(r *http.Request, prefix string) bool {
 //	@Accept			json
 //	@Produce		json
 //	@Success		200	{object}	object
-//	@Failure		400	{object}	standardJsonResponse{}
-//	@Failure		401	{object}	standardJsonResponse{}
-//	@Failure		403	{object}	standardJsonResponse{}
-//	@Failure		413	{object}	standardJsonResponse{}
+//	@Failure		400	{object}	http.standardJsonResponse{}
+//	@Failure		401	{object}	http.standardJsonResponse{}
+//	@Failure		403	{object}	http.standardJsonResponse{}
+//	@Failure		413	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/mcp [post]
-func (s *Service) handleMCP(routes http.Handler) http.HandlerFunc {
-	// tool calls get the body limit and panic recovery the outer chain gives other requests
-	router := s.panicRecovery(s.requestBodyLimit(routes, s.Config.PathPrefix))
-
+func (s *Service) handleMCP(router http.Handler) http.HandlerFunc {
 	// DisableLocalhostProtection: the SDK refuses a non loopback Host that arrives over loopback, which is every request
 	// through a reverse proxy on the same machine. The guard is for servers trusting the network, and this one needs an
 	// API key header and refuses cookies.
 	mcpHandler := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
-		userID, _ := r.Context().Value(contextKeyUserID).(string)
-		delegated, _ := r.Context().Value(contextKeyDelegatedUser).(*thunderdome.User)
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
+		delegated, _ := r.Context().Value(web.ContextKeyDelegatedUser).(*thunderdome.User)
 		caller := &mcpCaller{
 			delegated: delegated,
-			router:    router, prefix: s.Config.PathPrefix, apiKey: strings.TrimSpace(r.Header.Get(apiKeyHeaderName)),
+			router:    router, prefix: s.Config.PathPrefix, apiKey: strings.TrimSpace(r.Header.Get(access.APIKeyHeader)),
 			userID: userID, remoteAddr: r.RemoteAddr, config: s.Config,
 		}
 
@@ -538,24 +538,24 @@ func (s *Service) handleMCP(routes http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		// cookies would let any page the person has open act for them, so only an API key is accepted
-		if viaKey, _ := ctx.Value(contextKeyAPIKeyAuth).(bool); !viaKey {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "API_KEY_REQUIRED"))
+		if viaKey, _ := ctx.Value(web.ContextKeyAPIKeyAuth).(bool); !viaKey {
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "API_KEY_REQUIRED"))
 			return
 		}
-		userID, _ := ctx.Value(contextKeyUserID).(string)
+		userID, _ := ctx.Value(web.ContextKeyUserID).(string)
 		user, err := s.UserDataSvc.GetUserByID(ctx, userID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMCP get user error", zap.Error(err), zap.String("session_user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if user.Type == thunderdome.GuestUserType {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REGISTERED_USER_REQUIRED"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REGISTERED_USER_REQUIRED"))
 			return
 		}
 		// an admin's key opens every project of the instance, too much for a key kept in an agent's config
 		if user.Type == thunderdome.AdminUserType {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ADMIN_NOT_ALLOWED"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "ADMIN_NOT_ALLOWED"))
 			return
 		}
 
@@ -564,15 +564,15 @@ func (s *Service) handleMCP(routes http.Handler) http.HandlerFunc {
 			body, readErr := io.ReadAll(http.MaxBytesReader(w, r.Body, s.mcpMaxRequestBytes()))
 			var tooLarge *http.MaxBytesError
 			if errors.As(readErr, &tooLarge) {
-				s.Failure(w, r, http.StatusRequestEntityTooLarge, Errorf(EINVALID, "REQUEST_TOO_LARGE"))
+				web.Failure(w, http.StatusRequestEntityTooLarge, web.Errorf(web.EINVALID, "REQUEST_TOO_LARGE"))
 				return
 			}
 			if readErr != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_BODY"))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_BODY"))
 				return
 			}
 			if bytes.HasPrefix(bytes.TrimSpace(body), []byte("[")) {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "BATCH_NOT_SUPPORTED"))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "BATCH_NOT_SUPPORTED"))
 				return
 			}
 			r.Body = io.NopCloser(bytes.NewReader(body))

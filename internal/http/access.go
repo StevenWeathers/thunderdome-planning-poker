@@ -142,7 +142,3 @@ func (s *Service) confirmParticipantRequest(w http.ResponseWriter, r *http.Reque
 ) bool {
 	return s.guard().ConfirmParticipantRequest(w, r, sessionType, sessionID)
 }
-
-func withDelegatedUser(ctx context.Context, user *thunderdome.User) context.Context {
-	return access.WithDelegatedUser(ctx, user)
-}

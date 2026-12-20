@@ -2,14 +2,6 @@ package http
 
 import "github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 
-// the bodies MCP and feedback build work items with
-type (
-	itemRequestBody                 = workitems.ItemRequestBody
-	itemPatchRequestBody            = workitems.ItemPatchRequestBody
-	itemAcceptanceAddRequestBody    = workitems.ItemAcceptanceAddRequestBody
-	itemAcceptanceUpdateRequestBody = workitems.ItemAcceptanceUpdateRequestBody
-)
-
 var (
 	isCodeWebhook      = workitems.IsCodeWebhook
 	isAttachmentUpload = workitems.IsAttachmentUpload

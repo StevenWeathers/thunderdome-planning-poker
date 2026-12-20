@@ -89,3 +89,6 @@ func ServeDownload(w http.ResponseWriter, name string, contentType string, data 
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)
 }
+
+// MaxJSONRequestBodyBytes is the largest JSON request the API takes, unless a route says otherwise
+const MaxJSONRequestBodyBytes = int64(65536)

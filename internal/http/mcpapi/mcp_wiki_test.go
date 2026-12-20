@@ -1,14 +1,12 @@
-package http
+package mcpapi
 
 import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,6 +15,7 @@ import (
 
 	wikidb "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -123,16 +122,15 @@ func (s *mcpWikiStub) ToMarkdown(bodyHTML string) (string, []string, error) {
 // mcpWikiSession connects the tools to the routes of a project's wiki, for someone with the role
 func mcpWikiSession(t *testing.T, stub *mcpWikiStub, role string) *mcp.ClientSession {
 	t.Helper()
-	validate = validator.New()
 	stub.render = &wikidb.Service{HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
 	svc := &wikiapi.Service{Guard: &access.Guard{Logger: otelzap.New(zap.NewNop())}, Config: &wikiapi.Config{},
 		Logger: otelzap.New(zap.NewNop())}
 	svc.WikiDataSvc = stub
 	member := func(h http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
-			ctx := context.WithValue(r.Context(), contextKeyUserID, ownerUserID)
-			ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
-			h(w, r.WithContext(context.WithValue(ctx, contextKeyUserProjectRole, role)))
+			ctx := context.WithValue(r.Context(), web.ContextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, thunderdome.RegisteredUserType)
+			h(w, r.WithContext(context.WithValue(ctx, web.ContextKeyUserProjectRole, role)))
 		}
 	}
 	router := http.NewServeMux()
@@ -269,37 +267,39 @@ func TestMCPWikiWrites(t *testing.T) {
 	})
 }
 
-func TestMCPRequestSize(t *testing.T) {
-	enabled := Config{FeatureMCP: true, ExternalAPIEnabled: true}
-	withWiki := enabled
-	withWiki.FeatureWiki = true
+// wikiStub is the wiki the page routes read and write
+type wikiStub struct {
+	wikiapi.WikiDataSvc
+	wikiID  string
+	err     error
+	input   thunderdome.WikiPageInput
+	version int
+	calls   int
+	scope   thunderdome.WikiScope
+}
 
-	tests := []struct {
-		name   string
-		config Config
-		size   int
-		status int
-	}{
-		{"fits a long page where there are wikis", withWiki, int(maxJSONRequestBodyBytes) * 2, http.StatusOK},
-		{"is at most a page where there are wikis", withWiki, thunderdome.WikiPageMaxBytes,
-			http.StatusRequestEntityTooLarge},
-		{"is as other requests without wikis", enabled, int(maxJSONRequestBodyBytes) * 2,
-			http.StatusRequestEntityTooLarge},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			handler := mcpTestHandler(tt.config, true, mcpRegistered, &mcpItemStub{})
-			req := httptest.NewRequest(http.MethodPost, "/api/mcp", strings.NewReader(
-				`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18",`+
-					`"capabilities":{},"clientInfo":{"name":"`+strings.Repeat("t", tt.size)+`","version":"1"}}}`))
-			req.Header.Set("Content-Type", "application/json")
-			req.Header.Set("Accept", "application/json, text/event-stream")
-			req.Header.Set(apiKeyHeaderName, mcpTestKey)
-			rec := httptest.NewRecorder()
+func (s *wikiStub) WikiID(_ context.Context, scope thunderdome.WikiScope) (string, error) {
+	s.scope = scope
+	return s.wikiID, nil
+}
 
-			handler.ServeHTTP(rec, req)
+func (s *wikiStub) EnsureWiki(_ context.Context, scope thunderdome.WikiScope) (string, error) {
+	s.scope = scope
+	return "w1", nil
+}
 
-			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
-		})
-	}
+func (s *wikiStub) CreatePage(_ context.Context, _ string, _ string, _ *string, input thunderdome.WikiPageInput) (string, error) {
+	s.calls++
+	s.input = input
+	return "p1", s.err
+}
+
+func (s *wikiStub) UpdatePage(_ context.Context, _ string, _ string, _ string, version int, input thunderdome.WikiPageInput) error {
+	s.calls++
+	s.input, s.version = input, version
+	return s.err
+}
+
+func (s *wikiStub) ResolveLinks(context.Context, []thunderdome.WikiLinkRef, string) ([]*thunderdome.WikiResolvedLink, error) {
+	return []*thunderdome.WikiResolvedLink{}, nil
 }

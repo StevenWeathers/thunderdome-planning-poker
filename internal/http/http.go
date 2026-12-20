@@ -327,14 +327,20 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	// MCP for AI agents, its tools call the routes of the features that are on, as the API key's user. It needs a
 	// subscription when subscriptions are on, as the other paid features do
 	if a.Config.FeatureMCP && a.Config.ExternalAPIEnabled {
-		mcpEndpoint := a.subscribedUserOnly(a.handleMCP(router))
-		handler := a.userOnly(mcpEndpoint)
-		// apps may also sign in with OAuth, for the MCP endpoint alone
+		// tool calls get the body limit and panic recovery the outer chain gives other requests
+		tools := a.panicRecovery(a.requestBodyLimit(router, prefix))
 		if signIn.MCPOAuthEnabled() {
 			signIn.RegisterMCPOAuthRoutes(router, prefix)
-			handler = signIn.MCPSignIn(handler, mcpEndpoint)
 		}
-		router.Handle(prefix+"/api/mcp", handler)
+		a.mcpAPI().RegisterRoutes(router, prefix, tools, func(h http.HandlerFunc) http.HandlerFunc {
+			mcpEndpoint := a.subscribedUserOnly(h)
+			handler := a.userOnly(mcpEndpoint)
+			// apps may also sign in with OAuth, for the MCP endpoint alone
+			if signIn.MCPOAuthEnabled() {
+				handler = signIn.MCPSignIn(handler, mcpEndpoint)
+			}
+			return handler
+		})
 	}
 
 	// the wikis of organizations, departments and teams (on each of its paths), which don't need projects
