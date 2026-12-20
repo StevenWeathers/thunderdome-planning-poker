@@ -15,6 +15,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -162,7 +163,7 @@ func TestCodeWebhook(t *testing.T) {
 	t.Run("one over the limit is refused", func(t *testing.T) {
 		stub := &codeLinkStub{secret: "s3cret"}
 		req := httptest.NewRequest(http.MethodPost, codeWebhookPath+"?token=s3cret",
-			strings.NewReader(strings.Repeat("x", int(maxCodeWebhookBodyBytes)+1)))
+			strings.NewReader(strings.Repeat("x", int(workitems.MaxCodeWebhookBodyBytes)+1)))
 		rec := httptest.NewRecorder()
 
 		codeLinkHandler("", stub).ServeHTTP(rec, req)

@@ -83,21 +83,3 @@ func TestHandleGetPokerImage(t *testing.T) {
 		})
 	}
 }
-
-func TestImportedStoriesAskForImagesOnlyWhereThereAreSome(t *testing.T) {
-	conn := thunderdome.Connection{ID: "c1", Provider: thunderdome.ProviderJiraCloud, BaseURL: "https://a.atlassian.net"}
-	issues := []thunderdome.ExternalIssue{
-		{ID: "1", Key: "ABC-1", Title: "With", ImageHTML: `<img src="https://a.atlassian.net/s.png">`},
-		{ID: "2", Key: "ABC-2", Title: "Without"},
-	}
-
-	asked := importedStories(conn, issues, "u1", true)
-	assert.Equal(t, &thunderdome.StoryImageCopy{
-		UserID: "u1", ConnectionID: "c1", HTML: `<img src="https://a.atlassian.net/s.png">`,
-	}, asked[0].Images)
-	assert.Nil(t, asked[1].Images)
-
-	for _, story := range importedStories(conn, issues, "u1", false) {
-		assert.Nil(t, story.Images)
-	}
-}

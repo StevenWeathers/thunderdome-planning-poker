@@ -251,3 +251,11 @@ func TestProjectCreateFromTemplateSubscription(t *testing.T) {
 		})
 	}
 }
+
+type projectLookupSubscriptionStub struct {
+	SubscriptionDataSvc
+}
+
+func (projectLookupSubscriptionStub) ProjectIsSubscribed(context.Context, string) (bool, error) {
+	return false, nil
+}

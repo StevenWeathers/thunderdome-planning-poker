@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -12,13 +13,12 @@ import (
 
 // IntegrationSvc manages connections to other tools, applying who may use them
 type IntegrationSvc interface {
+	workitems.IntegrationSvc
 	Providers() []integration.Descriptor
 	List(ctx context.Context, actor integration.Actor, ownerID string) ([]thunderdome.Connection, error)
 	Create(ctx context.Context, actor integration.Actor, ownerID string, input integration.NewConnection) (thunderdome.Connection, error)
 	ReplaceToken(ctx context.Context, actor integration.Actor, connectionID string, token string, expiresAt *time.Time) (thunderdome.Connection, error)
 	Test(ctx context.Context, actor integration.Actor, connectionID string) (thunderdome.ExternalAccount, error)
-	Search(ctx context.Context, actor integration.Actor, connectionID string, query string, cursor string) (thunderdome.IssuePage, error)
-	Issues(ctx context.Context, actor integration.Actor, connectionID string, keys []string) (thunderdome.Connection, []thunderdome.ExternalIssue, error)
 	Delete(ctx context.Context, actor integration.Actor, ownerID string, connectionID string) error
 	SetAllowWrite(ctx context.Context, actor integration.Actor, connectionID string, allow bool) (thunderdome.Connection, error)
 	GameEstimates(ctx context.Context, pokerID string) (thunderdome.GameEstimates, error)
@@ -26,8 +26,6 @@ type IntegrationSvc interface {
 	QueueEstimate(ctx context.Context, pokerID string, userID string, storyID string) error
 	EstimateFields(ctx context.Context, actor integration.Actor, pokerID string, storyID string) ([]thunderdome.EstimateField, string, error)
 	SetEstimateField(ctx context.Context, actor integration.Actor, pokerID string, storyID string, fieldID string) error
-	Projects(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
-	ProjectIssueTypes(ctx context.Context, actor integration.Actor, connectionID string, projectKey string) ([]thunderdome.IssueType, error)
 	StartImport(ctx context.Context, actor integration.Actor, projectID string, connectionID string, containerKey string) (thunderdome.ProjectImport, error)
 	StartFileImport(ctx context.Context, actor integration.Actor, projectID string, source thunderdome.ProjectImport, items []thunderdome.ImportItem) (thunderdome.ProjectImport, error)
 	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
@@ -36,9 +34,6 @@ type IntegrationSvc interface {
 	CurrentImport(ctx context.Context, projectID string) (thunderdome.ProjectImport, error)
 	ImportMappingOptions(ctx context.Context, projectID string, importID string, canCreate bool) (thunderdome.ImportMappingOptions, error)
 	SaveImportMapping(ctx context.Context, projectID string, importID string, canCreate bool, mapping thunderdome.ImportMapping) (thunderdome.ImportPreview, error)
-	Containers(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
-	IssueTypes(ctx context.Context, actor integration.Actor, connectionID string, containerKey string) ([]thunderdome.IssueType, error)
-	CreateIssue(ctx context.Context, actor integration.Actor, target thunderdome.IssueTarget, request integration.CreateIssueRequest) (thunderdome.IssueLink, error)
 	Spaces(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	Pages(ctx context.Context, actor integration.Actor, connectionID string, spaceKey string, query string) ([]thunderdome.PageParent, error)
 	PublishPage(ctx context.Context, actor integration.Actor, connectionID string, page thunderdome.NewPage) (thunderdome.PublishedPage, error)
@@ -48,10 +43,6 @@ type IntegrationSvc interface {
 	WikiPages(ctx context.Context, actor integration.Actor, connectionID string) ([]wikiimport.NotionPage, error)
 	// ReadWikiPages reads the pages chosen, and those under them, to be imported into a wiki
 	ReadWikiPages(ctx context.Context, actor integration.Actor, connectionID string, pageIDs []string) (wikiimport.Source, error)
-	SessionLinks(ctx context.Context, kind string, sessionID string) ([]*thunderdome.IssueLink, error)
-	DismissLink(ctx context.Context, kind string, sessionID string, linkID string) error
-	// WakeJobs has queued jobs run now, and SetStoriesNotifier gives what is told when a job changes a game's stories
-	WakeJobs()
 	SetStoriesNotifier(notify func(pokerID string))
 	// Used and Rejected record the outcome of a call made with a connection
 	Used(ctx context.Context, connectionID string, usedFor string)

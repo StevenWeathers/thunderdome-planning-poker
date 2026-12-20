@@ -161,8 +161,6 @@ func (s *Service) confirmSessionReader(w http.ResponseWriter, r *http.Request,
 	return s.guard().ConfirmSessionReader(w, r, sessionType, sessionID)
 }
 
-func (s *Service) isProjectAdmin(r *http.Request) bool { return access.IsProjectAdmin(r) }
-
 func isReadRequest(r *http.Request) bool { return access.IsReadRequest(r) }
 
 func requestIsGlobalAdmin(r *http.Request) bool { return access.IsGlobalAdmin(r) }
@@ -172,3 +170,5 @@ func isTeamUserOrAnAdmin(r *http.Request) bool { return access.IsTeamUserOrAnAdm
 func withDelegatedUser(ctx context.Context, user *thunderdome.User) context.Context {
 	return access.WithDelegatedUser(ctx, user)
 }
+
+func isProjectAdmin(ctx context.Context) bool { return access.ContextIsProjectAdmin(ctx) }
