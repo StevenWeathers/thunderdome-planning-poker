@@ -4,9 +4,9 @@ import { previewSources, previewStamp, previewStamps } from './previews';
 
 describe('previewSources', () => {
   it('names a picture after the date of the whole set', () => {
-    expect(previewSources('health_check')).toEqual({
-      light: `/img/previews/health_check_${previewStamp}_light.png`,
-      dark: `/img/previews/health_check_${previewStamp}_dark.png`,
+    expect(previewSources('never_retaken')).toEqual({
+      light: `/img/previews/never_retaken_${previewStamp}_light.png`,
+      dark: `/img/previews/never_retaken_${previewStamp}_dark.png`,
     });
   });
 

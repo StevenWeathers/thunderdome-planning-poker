@@ -891,7 +891,7 @@ test("team wiki", async () => {
   await page.goto(`/team/${teamId}/wiki/${agreement.id}`);
   await expect(page.getByText("We keep the team's habits in one place")).toBeVisible();
   await page.waitForTimeout(800);
-  await capture(page, "team_wiki", { height: 640 });
+  await capture(page, "team_wiki", { height: 760 });
 });
 
 test("squad health checks", async () => {
@@ -1281,7 +1281,7 @@ test("projects", async () => {
     await capture(page, name, { height });
   };
   await shoot("/board", "project_board", "Save card for repeat purchases");
-  await shoot(`/wiki/${decision.id}`, "project_wiki", "Saved cards will be tokenized", 580);
+  await shoot(`/wiki/${decision.id}`, "project_wiki", "Saved cards will be tokenized", 800);
   await shoot(`/items/${star.id}`, "project_item", "Tokens come from the new SDK", 1130);
   await shoot("/backlog", "project_backlog", "Gift cards at checkout");
   await shoot("/timeline", "project_timeline", "Faster, calmer checkout", 720);
