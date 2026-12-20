@@ -62,15 +62,19 @@ func (s *shoutoutStub) ShoutoutUnreact(_ context.Context, userID string, shoutou
 
 func shoutoutRouter(user *thunderdome.User, shoutouts *shoutoutStub) http.Handler {
 	return New(Service{
-		Config:            &Config{},
-		ShoutoutDataSvc:   shoutouts,
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       avatarAuthStub{user: user},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
+		Config: &Config{},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  avatarAuthStub{user: user},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{ShoutoutDataSvc: shoutouts},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 
@@ -188,16 +192,22 @@ func TestCompanyValueRoutes(t *testing.T) {
 				role = "ADMIN"
 			}
 			router := New(Service{
-				Config:              &Config{},
-				ShoutoutDataSvc:     stub,
-				OrganizationDataSvc: scopeOrgStub{logoOrgStub{role: role}},
-				Logger:              otelzap.New(zap.NewNop()),
-				Cookie:              routeCookieStub{},
-				AuthDataSvc:         avatarAuthStub{user: registered},
-				AlertDataSvc:        routeAlertStub{},
-				PokerDataSvc:        routePokerStub{},
-				RetroDataSvc:        routeRetroStub{},
-				StoryboardDataSvc:   routeStoryboardStub{},
+				Config: &Config{},
+				Logger: otelzap.New(zap.NewNop()),
+				Cookie: routeCookieStub{},
+				AccountServices: AccountServices{
+					AuthDataSvc:  avatarAuthStub{user: registered},
+					AlertDataSvc: routeAlertStub{},
+				},
+				TeamServices: TeamServices{
+					ShoutoutDataSvc:     stub,
+					OrganizationDataSvc: scopeOrgStub{logoOrgStub{role: role}},
+				},
+				SessionServices: SessionServices{
+					PokerDataSvc:      routePokerStub{},
+					RetroDataSvc:      routeRetroStub{},
+					StoryboardDataSvc: routeStoryboardStub{},
+				},
 			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
 			req.Header.Set("Content-Type", "application/json")

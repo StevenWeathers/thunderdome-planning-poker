@@ -15,7 +15,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/pokerapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reportapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
@@ -32,7 +31,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikilive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -212,114 +210,35 @@ type Config struct {
 	WebsocketConfig
 }
 
+// Service serves the app's web pages and API. What it needs is set before New, which makes the rest.
 type Service struct {
 	// WsCluster shares websocket rooms and claims with the other nodes, none when this is the only one
 	WsCluster *wshub.Cluster
 	// WikiLiveStore keeps the changes of the wiki pages being written for every node, none when this is the only one
 	WikiLiveStore wikilive.Store
-	// userSockets and teamSockets revoke websocket access, set by New
-	userSockets []socketRevoker
-	teamSockets []membershipRevoker
-	// projectLive tells those looking at a project when it changes, set by New
-	projectLive projectapi.Broadcaster
-	// projectDrags holds the work items people are dragging, set by New
-	projectDrags projectapi.DragLocks
-	// wikiLive relays what people writing a wiki page together type, set by New when there are wikis
-	wikiLive wikiapi.LiveSvc
-	// outbound calls other tools, set by New
-	outbound *http.Client
-	// wikiSiteExportLimiter bounds how often a person renders a wiki as a static site, by user, set by New
-	wikiSiteExportLimiter *ratelimit.Limiter
-	// feedbackPostLimiter, feedbackVoteLimiter and feedbackReadLimiter bound what the public sends to feedback portals,
-	// by client address, set by New
-	feedbackPostLimiter    *ratelimit.Limiter
-	feedbackVoteLimiter    *ratelimit.Limiter
-	feedbackReadLimiter    *ratelimit.Limiter
-	storyboardShareLimiter *ratelimit.Limiter
-	// feedbackVoterLimiter counts votes by who casts them, feedbackDuplicates remembers what clients posted
-	feedbackVoterLimiter *ratelimit.Limiter
-	feedbackDuplicates   *feedbackapi.DuplicateGuard
-
-	// OrgSSODataSvc stores organizations' SSO, nil when it is off
-	OrgSSODataSvc OrgSSODataSvc
 	// OrgSSOProviders discovers organizations' identity providers, made by New when not set
 	OrgSSOProviders *orgsso.Providers
 	// OrgSSOResolver looks up domains' verification records, net.DefaultResolver when not set
 	OrgSSOResolver orgsso.TXTResolver
-
 	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
 	WebAuthn *webauthn.WebAuthn
 	// PasskeyLoginSealer signs a passkey login's state into the token the browser holds, set with WebAuthn
 	PasskeyLoginSealer PasskeyLoginSealer
-
-	Config        *Config
-	Cookie        CookieManager
-	UIConfig      thunderdome.UIConfig
-	Handler       http.Handler
-	Email         EmailService
-	Logger        *otelzap.Logger
-	UserDataSvc   UserDataSvc
-	ApiKeyDataSvc APIKeyDataSvc
-
-	// apps signed in with OAuth, mcpOAuthHTTPClient fetching their details is nil outside tests
-	MCPOAuthDataSvc    thunderdome.MCPOAuthDataSvc
+	Config             *Config
+	Cookie             CookieManager
+	UIConfig           thunderdome.UIConfig
+	Handler            http.Handler
+	Email              EmailService
+	Logger             *otelzap.Logger
 	mcpOAuthHTTPClient *http.Client
 
-	AlertDataSvc               AlertDataSvc
-	AuthDataSvc                AuthDataSvc
-	PokerDataSvc               PokerDataSvc
-	CheckinDataSvc             CheckinDataSvc
-	RetroDataSvc               RetroDataSvc
-	StoryboardDataSvc          StoryboardDataSvc
-	TeamDataSvc                TeamDataSvc
-	OrganizationDataSvc        OrganizationDataSvc
-	AdminDataSvc               AdminDataSvc
-	JiraDataSvc                JiraDataSvc
-	IntegrationSvc             IntegrationSvc
-	SubscriptionDataSvc        SubscriptionDataSvc
-	RetroTemplateDataSvc       RetroTemplateDataSvc
-	RetroTagDataSvc            RetroTagDataSvc
-	UserTitleDataSvc           UserTitleDataSvc
-	OrganizationRoleDataSvc    OrganizationRoleDataSvc
-	DirectoryDataSvc           DirectoryDataSvc
-	SkillDataSvc               SkillDataSvc
-	CredentialDataSvc          CredentialDataSvc
-	DigestDataSvc              DigestDataSvc
-	AgreementDataSvc           AgreementDataSvc
-	OnboardingDataSvc          OnboardingDataSvc
-	ColorLegendTemplateDataSvc ColorLegendTemplateDataSvc
-	PersonaTemplateDataSvc     PersonaTemplateDataSvc
-	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
-	SubscriptionSvc            *subscription.Service
-	ProjectDataSvc             ProjectDataSvc
-	WikiDataSvc                WikiDataSvc
-	OrganizationWebhookDataSvc OrganizationWebhookDataSvc
-	HealthCheckDataSvc         HealthCheckDataSvc
-	NotificationDataSvc        NotificationDataSvc
-	InviteCodeDataSvc          InviteCodeDataSvc
-	WorkItemDataSvc            WorkItemDataSvc
-	AvailabilityDataSvc        AvailabilityDataSvc
-	RoadmapDataSvc             RoadmapDataSvc
-	CatalogDataSvc             CatalogDataSvc
-	ObjectiveDataSvc           ObjectiveDataSvc
-	GoalDataSvc                GoalDataSvc
-	GrowthDataSvc              GrowthDataSvc
-	CompetencyDataSvc          CompetencyDataSvc
-	OneOnOneDataSvc            OneOnOneDataSvc
-	InitiativeDataSvc          InitiativeDataSvc
-	FeedbackDataSvc            FeedbackDataSvc
-	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
-	EntityLogoDataSvc EntityLogoDataSvc
-	// ScopeFeatureDataSvc keeps the features organizations, departments and teams hide
-	ScopeFeatureDataSvc ScopeFeatureDataSvc
-	// ShoutoutDataSvc keeps shoutouts and their feed
-	ShoutoutDataSvc ShoutoutDataSvc
-	// ReviewTemplateDataSvc keeps the question templates reviews are written from
-	ReviewTemplateDataSvc ReviewTemplateDataSvc
-	// ReviewCycleDataSvc keeps review cycles and who reviews whom in them
-	ReviewCycleDataSvc ReviewCycleDataSvc
-	// PrivateFeedbackDataSvc keeps the notes people send each other
-	PrivateFeedbackDataSvc PrivateFeedbackDataSvc
+	// the data services, grouped by what they keep
+	AccountServices
+	TeamServices
+	SessionServices
+	ProjectServices
+	ReviewServices
+	built
 }
 
 // standardJsonResponse structure used for all restful APIs response body. It and pagination keep their names

@@ -85,16 +85,22 @@ func (s codeLinkProjectStub) IsUserProjectMember(context.Context, string, string
 
 func codeLinkHandler(role string, stub *codeLinkStub) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureProject: true},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
-		ProjectDataSvc:    codeLinkProjectStub{role: role},
-		WorkItemDataSvc:   stub,
+		Config: &Config{FeatureProject: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  codeLinkProjectStub{role: role},
+			WorkItemDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

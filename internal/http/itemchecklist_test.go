@@ -54,16 +54,22 @@ func (s *checklistStub) ConvertItemChecklistEntry(_ context.Context, _ string, _
 
 func checklistHandler(member bool, stub *checklistStub) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureProject: true},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
-		ProjectDataSvc:    routeProjectStub{member: member},
-		WorkItemDataSvc:   stub,
+		Config: &Config{FeatureProject: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  routeProjectStub{member: member},
+			WorkItemDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

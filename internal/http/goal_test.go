@@ -47,17 +47,23 @@ func goalRouter(user *thunderdome.User, goals goalDataStub, subscriptions bool, 
 	var static fs.FS = fstest.MapFS{}
 
 	return New(Service{
-		Config:              &Config{SubscriptionsEnabled: subscriptions},
-		GoalDataSvc:         goals,
-		TeamDataSvc:         logoTeamStub{subscribed: true},
-		OrganizationDataSvc: scopeOrgStub{logoOrgStub{role: "MEMBER", subscribed: subscribed}},
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         avatarAuthStub{user: user},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
+		Config: &Config{SubscriptionsEnabled: subscriptions},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  avatarAuthStub{user: user},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{
+			TeamDataSvc:         logoTeamStub{subscribed: true},
+			OrganizationDataSvc: scopeOrgStub{logoOrgStub{role: "MEMBER", subscribed: subscribed}},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{GoalDataSvc: goals},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(static)).Handler
 }
 

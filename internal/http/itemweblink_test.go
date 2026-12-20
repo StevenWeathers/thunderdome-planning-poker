@@ -40,16 +40,22 @@ func (s *webLinkStub) DeleteItemWebLink(_ context.Context, _ string, _ string, i
 
 func webLinkHandler(member bool, stub *webLinkStub) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureProject: true},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
-		ProjectDataSvc:    routeProjectStub{member: member},
-		WorkItemDataSvc:   stub,
+		Config: &Config{FeatureProject: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  routeProjectStub{member: member},
+			WorkItemDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

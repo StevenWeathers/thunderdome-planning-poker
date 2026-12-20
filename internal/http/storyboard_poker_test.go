@@ -121,16 +121,20 @@ var pokerProjects = &storyboardPokerProjectStub{}
 
 func storyboardPokerRouter(board *storyboardPokerBoardStub, game *storyboardPokerGameStub, poker bool) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureStoryboard: true, FeaturePoker: poker},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      game,
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: board,
-		ProjectDataSvc:    pokerProjects,
-		TeamDataSvc:       attachmentTeamStub{},
+		Config: &Config{FeatureStoryboard: true, FeaturePoker: poker},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{TeamDataSvc: attachmentTeamStub{}},
+		SessionServices: SessionServices{
+			PokerDataSvc:      game,
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: board,
+		},
+		ProjectServices: ProjectServices{ProjectDataSvc: pokerProjects},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 
@@ -292,16 +296,20 @@ func (disabledGameStub) ViewerSessionScope(_ context.Context, sessionType thunde
 func TestStoryboardPokerSendToDisabledGame(t *testing.T) {
 	board := &storyboardPokerBoardStub{facilitator: true}
 	handler := New(Service{
-		Config:            &Config{FeatureStoryboard: true, FeaturePoker: true},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      &storyboardPokerGameStub{facilitators: []string{ownerUserID}},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: board,
-		ProjectDataSvc:    &storyboardPokerProjectStub{},
-		TeamDataSvc:       disabledGameStub{},
+		Config: &Config{FeatureStoryboard: true, FeaturePoker: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{TeamDataSvc: disabledGameStub{}},
+		SessionServices: SessionServices{
+			PokerDataSvc:      &storyboardPokerGameStub{facilitators: []string{ownerUserID}},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: board,
+		},
+		ProjectServices: ProjectServices{ProjectDataSvc: &storyboardPokerProjectStub{}},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 	rec := sendToPoker(handler, `{"storyIds":["`+pokerStoryID+`"],"gameId":"`+pokerGameID+`"}`)

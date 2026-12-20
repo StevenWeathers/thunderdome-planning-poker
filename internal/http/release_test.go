@@ -87,16 +87,22 @@ func TestReleaseRoutes(t *testing.T) {
 
 	for name, member := range map[string]bool{"member": true, "outsider": false} {
 		handler := New(Service{
-			Config:            &Config{FeatureProject: true},
-			Logger:            otelzap.New(zap.NewNop()),
-			Cookie:            routeCookieStub{},
-			AuthDataSvc:       routeAuthStub{},
-			AlertDataSvc:      routeAlertStub{},
-			PokerDataSvc:      routePokerStub{},
-			RetroDataSvc:      routeRetroStub{},
-			StoryboardDataSvc: routeStoryboardStub{},
-			ProjectDataSvc:    routeProjectStub{member: member},
-			WorkItemDataSvc:   &releaseStub{},
+			Config: &Config{FeatureProject: true},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
+			ProjectServices: ProjectServices{
+				ProjectDataSvc:  routeProjectStub{member: member},
+				WorkItemDataSvc: &releaseStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 		for _, route := range routes {

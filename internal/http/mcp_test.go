@@ -117,21 +117,27 @@ func mcpTestHandlerSubscribed(
 	config Config, member bool, user thunderdome.User, items *mcpItemStub, subscribed bool,
 ) http.Handler {
 	return New(Service{
-		Config:              &config,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		ApiKeyDataSvc:       mcpAPIKeyStub{user: user},
-		SubscriptionDataSvc: mcpSubscriptionStub{subscribed: subscribed},
-		UserDataSvc:         mcpUserStub{user: user},
-		ProjectDataSvc:      routeProjectStub{member: member},
-		WorkItemDataSvc:     items,
-		ObjectiveDataSvc:    mcpObjectiveStub{},
-		InitiativeDataSvc:   mcpInitiativeStub{},
+		Config: &config,
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+			ApiKeyDataSvc:       mcpAPIKeyStub{user: user},
+			SubscriptionDataSvc: mcpSubscriptionStub{subscribed: subscribed},
+			UserDataSvc:         mcpUserStub{user: user},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:    routeProjectStub{member: member},
+			WorkItemDataSvc:   items,
+			ObjectiveDataSvc:  mcpObjectiveStub{},
+			InitiativeDataSvc: mcpInitiativeStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

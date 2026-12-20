@@ -67,16 +67,22 @@ func TestProjectFavoriteRoutes(t *testing.T) {
 		"outsider": {false, "", http.StatusForbidden},
 	} {
 		handler := New(Service{
-			Config:            &Config{FeatureProject: true},
-			Logger:            otelzap.New(zap.NewNop()),
-			Cookie:            routeCookieStub{},
-			AuthDataSvc:       routeAuthStub{},
-			AlertDataSvc:      routeAlertStub{},
-			PokerDataSvc:      routePokerStub{},
-			RetroDataSvc:      routeRetroStub{},
-			StoryboardDataSvc: routeStoryboardStub{},
-			ProjectDataSvc:    &favoriteStub{member: tt.member, role: tt.role},
-			WorkItemDataSvc:   &commentStub{},
+			Config: &Config{FeatureProject: true},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
+			ProjectServices: ProjectServices{
+				ProjectDataSvc:  &favoriteStub{member: tt.member, role: tt.role},
+				WorkItemDataSvc: &commentStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 		for _, method := range []string{http.MethodGet, http.MethodPut, http.MethodDelete} {

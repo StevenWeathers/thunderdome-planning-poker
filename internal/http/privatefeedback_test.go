@@ -133,15 +133,19 @@ func TestPrivateFeedbackRoutes(t *testing.T) {
 				user = tt.user
 			}
 			router := New(Service{
-				Config:                 &Config{},
-				PrivateFeedbackDataSvc: stub,
-				Logger:                 otelzap.New(zap.NewNop()),
-				Cookie:                 routeCookieStub{},
-				AuthDataSvc:            avatarAuthStub{user: user},
-				AlertDataSvc:           routeAlertStub{},
-				PokerDataSvc:           routePokerStub{},
-				RetroDataSvc:           routeRetroStub{},
-				StoryboardDataSvc:      routeStoryboardStub{},
+				Config: &Config{},
+				Logger: otelzap.New(zap.NewNop()),
+				Cookie: routeCookieStub{},
+				AccountServices: AccountServices{
+					AuthDataSvc:  avatarAuthStub{user: user},
+					AlertDataSvc: routeAlertStub{},
+				},
+				SessionServices: SessionServices{
+					PokerDataSvc:      routePokerStub{},
+					RetroDataSvc:      routeRetroStub{},
+					StoryboardDataSvc: routeStoryboardStub{},
+				},
+				ReviewServices: ReviewServices{PrivateFeedbackDataSvc: stub},
 			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 			w := httptest.NewRecorder()
 			router.ServeHTTP(w, httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body)))

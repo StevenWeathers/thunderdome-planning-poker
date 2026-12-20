@@ -74,17 +74,23 @@ func projectWebhookHandler(role string, enabled bool, subscriptions bool, subscr
 	stub *projectWebhookStub,
 ) http.Handler {
 	return New(Service{
-		Config:              &Config{FeatureProject: true, FeatureProjectWebhooks: enabled, SubscriptionsEnabled: subscriptions},
-		SubscriptionDataSvc: imageSubscriptionStub{subscribed: subscribed},
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		ProjectDataSvc:      codeLinkProjectStub{role: role},
-		WorkItemDataSvc:     stub,
+		Config: &Config{FeatureProject: true, FeatureProjectWebhooks: enabled, SubscriptionsEnabled: subscriptions},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			SubscriptionDataSvc: imageSubscriptionStub{subscribed: subscribed},
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  codeLinkProjectStub{role: role},
+			WorkItemDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

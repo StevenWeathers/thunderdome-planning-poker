@@ -114,16 +114,22 @@ func TestWikiTransferRoutes(t *testing.T) {
 // the whole router with projects off, as wikiOwnerRouter has it, around a stub that sends pages
 func wikiTransferRouter(roles wikiOwnerRoles, stub *wikiTransferStub) http.Handler {
 	return New(Service{
-		Config:              &Config{FeatureWiki: true},
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		OrganizationDataSvc: wikiOwnerOrgStub{roles: roles},
-		TeamDataSvc:         wikiOwnerTeamStub{roles: roles},
-		WikiDataSvc:         stub,
+		Config: &Config{FeatureWiki: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{
+			OrganizationDataSvc: wikiOwnerOrgStub{roles: roles},
+			TeamDataSvc:         wikiOwnerTeamStub{roles: roles},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{WikiDataSvc: stub},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }

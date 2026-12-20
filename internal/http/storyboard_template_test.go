@@ -52,15 +52,19 @@ func (s *storyboardTemplateBoardStub) ConfirmStoryboardFacilitator(string, strin
 
 func storyboardTemplateRouter(board *storyboardTemplateBoardStub, templates *storyboardTemplateStub) http.Handler {
 	return New(Service{
-		Config:                    &Config{FeatureStoryboard: true},
-		Logger:                    otelzap.New(zap.NewNop()),
-		Cookie:                    routeCookieStub{},
-		AuthDataSvc:               routeAuthStub{},
-		AlertDataSvc:              routeAlertStub{},
-		PokerDataSvc:              routePokerStub{},
-		RetroDataSvc:              routeRetroStub{},
-		StoryboardDataSvc:         board,
-		StoryboardTemplateDataSvc: templates,
+		Config: &Config{FeatureStoryboard: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:              routePokerStub{},
+			RetroDataSvc:              routeRetroStub{},
+			StoryboardDataSvc:         board,
+			StoryboardTemplateDataSvc: templates,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

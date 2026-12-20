@@ -84,17 +84,23 @@ func (s logoOrgStub) OrganizationIsSubscribed(context.Context, string) (bool, er
 
 func logoRouter(user *thunderdome.User, logos *logoStub, teams logoTeamStub, orgs logoOrgStub, config *Config) http.Handler {
 	return New(Service{
-		Config:              config,
-		EntityLogoDataSvc:   logos,
-		TeamDataSvc:         teams,
-		OrganizationDataSvc: orgs,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         avatarAuthStub{user: user},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
+		Config: config,
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  avatarAuthStub{user: user},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{
+			EntityLogoDataSvc:   logos,
+			TeamDataSvc:         teams,
+			OrganizationDataSvc: orgs,
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

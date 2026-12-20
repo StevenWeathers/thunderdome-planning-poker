@@ -29,17 +29,23 @@ func (routeAdminStub) GetProjectContext(context.Context, string, string) (*thund
 // the whole router, so that no route can skip what its handler asks for
 func importRoutes(subscriptions bool, subscribed bool, stub *importSvcStub) http.Handler {
 	return New(Service{
-		Config:              &Config{FeatureProject: true, SubscriptionsEnabled: subscriptions, AllowCsvImport: true},
-		SubscriptionDataSvc: imageSubscriptionStub{subscribed: subscribed},
-		IntegrationSvc:      stub,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		ProjectDataSvc:      routeAdminStub{},
+		Config: &Config{FeatureProject: true, SubscriptionsEnabled: subscriptions, AllowCsvImport: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			SubscriptionDataSvc: imageSubscriptionStub{subscribed: subscribed},
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			IntegrationSvc: stub,
+			ProjectDataSvc: routeAdminStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

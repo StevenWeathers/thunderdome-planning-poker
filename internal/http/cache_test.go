@@ -49,7 +49,7 @@ func (alertsStub) GetActiveAlerts(context.Context) []any {
 }
 
 func TestHandleIndexCacheControl(t *testing.T) {
-	s := &Service{Config: &Config{}, AlertDataSvc: alertsStub{}}
+	s := &Service{Config: &Config{}, AccountServices: AccountServices{AlertDataSvc: alertsStub{}}}
 	handler := s.handleIndex(fstest.MapFS{"index.html": {Data: []byte("<html></html>")}}, thunderdome.UIConfig{})
 	rr := httptest.NewRecorder()
 
@@ -85,7 +85,7 @@ func TestHandleIndexNamesTheInstanceInSharedLinks(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{Config: &tt.config, AlertDataSvc: alertsStub{}}
+			s := &Service{Config: &tt.config, AccountServices: AccountServices{AlertDataSvc: alertsStub{}}}
 			handler := s.handleIndex(fstest.MapFS{"index.html": {Data: []byte(page)}}, thunderdome.UIConfig{})
 			rr := httptest.NewRecorder()
 

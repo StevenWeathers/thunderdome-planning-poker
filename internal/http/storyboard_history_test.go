@@ -90,15 +90,19 @@ func (s *storyboardHistoryStub) GetStoryboardWorkshop(context.Context, string, s
 
 func storyboardHistoryRouter(board StoryboardDataSvc) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureStoryboard: true},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: board,
-		TeamDataSvc:       attachmentTeamStub{},
+		Config: &Config{FeatureStoryboard: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{TeamDataSvc: attachmentTeamStub{}},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: board,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

@@ -201,16 +201,20 @@ func TestProjectReviewRoutes(t *testing.T) {
 				role = "ADMIN"
 			}
 			router := New(Service{
-				Config:             &Config{SubscriptionsEnabled: true, FeatureProject: true},
-				ReviewCycleDataSvc: stub,
-				ProjectDataSvc:     projectReviewProjectStub{role: role},
-				Logger:             otelzap.New(zap.NewNop()),
-				Cookie:             routeCookieStub{},
-				AuthDataSvc:        avatarAuthStub{user: registered},
-				AlertDataSvc:       routeAlertStub{},
-				PokerDataSvc:       routePokerStub{},
-				RetroDataSvc:       routeRetroStub{},
-				StoryboardDataSvc:  routeStoryboardStub{},
+				Config: &Config{SubscriptionsEnabled: true, FeatureProject: true},
+				Logger: otelzap.New(zap.NewNop()),
+				Cookie: routeCookieStub{},
+				AccountServices: AccountServices{
+					AuthDataSvc:  avatarAuthStub{user: registered},
+					AlertDataSvc: routeAlertStub{},
+				},
+				SessionServices: SessionServices{
+					PokerDataSvc:      routePokerStub{},
+					RetroDataSvc:      routeRetroStub{},
+					StoryboardDataSvc: routeStoryboardStub{},
+				},
+				ProjectServices: ProjectServices{ProjectDataSvc: projectReviewProjectStub{role: role}},
+				ReviewServices:  ReviewServices{ReviewCycleDataSvc: stub},
 			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
 			req.Header.Set("Content-Type", "application/json")
@@ -366,18 +370,26 @@ func TestReviewCycleRoutes(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			stub := &reviewCycleStub{err: tt.err}
 			router := New(Service{
-				Config:                &Config{SubscriptionsEnabled: true},
-				ReviewCycleDataSvc:    stub,
-				ReviewTemplateDataSvc: cycleTemplateStub{},
-				TeamDataSvc:           tt.team,
-				OrganizationDataSvc:   scopeOrgStub{tt.org},
-				Logger:                otelzap.New(zap.NewNop()),
-				Cookie:                routeCookieStub{},
-				AuthDataSvc:           avatarAuthStub{user: registered},
-				AlertDataSvc:          routeAlertStub{},
-				PokerDataSvc:          routePokerStub{},
-				RetroDataSvc:          routeRetroStub{},
-				StoryboardDataSvc:     routeStoryboardStub{},
+				Config: &Config{SubscriptionsEnabled: true},
+				Logger: otelzap.New(zap.NewNop()),
+				Cookie: routeCookieStub{},
+				AccountServices: AccountServices{
+					AuthDataSvc:  avatarAuthStub{user: registered},
+					AlertDataSvc: routeAlertStub{},
+				},
+				TeamServices: TeamServices{
+					TeamDataSvc:         tt.team,
+					OrganizationDataSvc: scopeOrgStub{tt.org},
+				},
+				SessionServices: SessionServices{
+					PokerDataSvc:      routePokerStub{},
+					RetroDataSvc:      routeRetroStub{},
+					StoryboardDataSvc: routeStoryboardStub{},
+				},
+				ReviewServices: ReviewServices{
+					ReviewCycleDataSvc:    stub,
+					ReviewTemplateDataSvc: cycleTemplateStub{},
+				},
 			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
 			req.Header.Set("Content-Type", "application/json")

@@ -129,16 +129,20 @@ func (s *ssoDataStub) ConsumeLinkPass(_ context.Context, token string) (*thunder
 func TestOrgSSORoutes(t *testing.T) {
 	newHandler := func(enabled bool) http.Handler {
 		return New(Service{
-			Config:              &Config{OrgSSOEnabled: enabled},
-			Logger:              otelzap.New(zap.NewNop()),
-			Cookie:              routeCookieStub{},
-			AuthDataSvc:         routeAuthStub{},
-			AlertDataSvc:        routeAlertStub{},
-			OrganizationDataSvc: routeOrgStub{},
-			OrgSSODataSvc:       &ssoDataStub{},
-			PokerDataSvc:        routePokerStub{},
-			RetroDataSvc:        routeRetroStub{},
-			StoryboardDataSvc:   routeStoryboardStub{},
+			Config: &Config{OrgSSOEnabled: enabled},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:   routeAuthStub{},
+				AlertDataSvc:  routeAlertStub{},
+				OrgSSODataSvc: &ssoDataStub{},
+			},
+			TeamServices: TeamServices{OrganizationDataSvc: routeOrgStub{}},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 	}
 	do := func(handler http.Handler, method string, path string) int {
