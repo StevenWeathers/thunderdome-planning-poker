@@ -6372,7 +6372,7 @@ const docTemplate = `{
         },
         "/link-targets": {
             "get": {
-                "description": "finds the work items, retros, storyboards and Planning Poker games the user can open that have the words searched\nfor in their title, or in a work item's key, for the picker that links to them from rich text",
+                "description": "finds the work items, retrospectives, storyboards and Planning Poker games the user can open that have the words searched\nfor in their title, or in a work item's key, for the picker that links to them from rich text",
                 "produces": [
                     "application/json"
                 ],
@@ -6563,7 +6563,7 @@ const docTemplate = `{
         },
         "/mcp": {
             "post": {
-                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features\non, Planning Poker games, retros, storyboards, health checks and wikis, create and update project work items, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
+                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features\non, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
                 "consumes": [
                     "application/json"
                 ],

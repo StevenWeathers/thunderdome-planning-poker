@@ -642,7 +642,7 @@ It doesn't need `feature.project`.
 
 ## Running more than one instance
 
-Games, retros, storyboards, check-ins and the live views of projects and wikis keep their open rooms in the memory of
+Games, retrospectives, storyboards, check-ins and the live views of projects and wikis keep their open rooms in the memory of
 the instance that people connected to, so by default there can be only one instance. A websocket bus lets several share
 their rooms: what happens in a room on one instance reaches the people connected to the others. It is free, and the
 `postgres` driver needs nothing beyond the database the app already uses. See
@@ -758,7 +758,7 @@ needs.
 | `config.cleanup_storyboards_days_old`   | CONFIG_CLEANUP_STORYBOARDS_DAYS_OLD   | How many days back to clean up old storyboards, e.g. storyboards older than 180 days. Triggered manually by Admins .                     | 180                                                       |
 | `config.cleanup_guests_days_old`        | CONFIG_CLEANUP_GUESTS_DAYS_OLD        | How many days back to clean up old guests, e.g. guests older than 180 days. Triggered manually by Admins.                                | 180                                                       |
 | `config.organizations_enabled`          | CONFIG_ORGANIZATIONS_ENABLED          | Whether or not creating organizations (with departments) are enabled                                                                     | true                                                      |
-| `config.require_teams`                  | CONFIG_REQUIRE_TEAMS                  | Whether or not creating games, retros, and storyboards require being associated to a Team                                                | false                                                     |
+| `config.require_teams`                  | CONFIG_REQUIRE_TEAMS                  | Whether or not creating games, retrospectives, and storyboards require being associated to a Team                                                | false                                                     |
 | `config.storyboard_history_days`        | CONFIG_STORYBOARD_HISTORY_DAYS        | How many days the activity log of a storyboard is kept. 0 or less turns the log off; snapshots and the archive are not affected. | 30                                                        |
 | `feature.poker`                         | FEATURE_POKER                         | Enable or Disable Agile Story Pointing (Poker) feature                                                                                   | true                                                      |
 | `feature.retro`                         | FEATURE_RETRO                         | Enable or Disable Agile Retrospectives feature                                                                                           | true                                                      |
@@ -857,7 +857,7 @@ Which tools there are follows the features that are on:
 | `list_organizations`, `list_departments`, `list_teams` (the person's, or an organization's, or a department's) | always                |
 | `get_people_filters` (an organization's roles, departments and teams), `find_people` (by name, skill, level, mentor or role), `get_person` (title, roles, leads, reports and skills), all read only | `config.organizations_enabled` |
 | `get_team_checkins` (a day, today when none is given)                                                          | always                |
-| `get_team_report` (`metrics`, or `retro_trends` when retros are on)                                              | always                |
+| `get_team_report` (`metrics`, or `retro_trends` when Retrospectives are on)                                              | always                |
 | `list_projects`, `get_project` (with its members, assignable users, labels), `list_project_updates`, `get_project_options`, `list_work_items` (or only the blocked), `get_work_item` (by ID or key, with its comments, links, acceptance criteria, objectives and initiatives), `get_work_item_history`, `find_work_items` (search, or the person's own), `get_sprints`, `get_releases`, `create_work_item`, `update_work_item`, `add_acceptance_criterion`, `update_acceptance_criterion` | `feature.project` |
 | `get_project_report` (velocity, cycle time, card ages, work summary, epic timeline, sprint report, sprint burndown, forecast, tech debt, incidents, traceability, dependencies) | `feature.project` |
 | `get_objectives` (with key results), `get_initiatives`, `get_services` (the service catalog), `get_incident` (with its timeline and actions) | `feature.project` |
@@ -868,7 +868,7 @@ Which tools there are follows the features that are on:
 | `search_wiki`, `list_wiki_pages`, `get_wiki_page`, `create_wiki_page`, `update_wiki_page`                      | `feature.wiki`        |
 
 Only the work item and wiki page tools change anything, and neither work items nor wiki pages can be deleted or moved.
-The rest only read, so agents can see what teams are doing but not take part. The list tools for games, retros and
+The rest only read, so agents can see what teams are doing but not take part. The list tools for games, retrospectives and
 storyboards take a `teamId` to show only one team's.
 
 Agents write the wikis the person can write, so not those they only view:

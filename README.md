@@ -100,7 +100,7 @@ Track the work your ceremonies plan, from backlog to done.
 - **Boards and backlogs:** work items with types, statuses, priorities, points and assignees, on as many boards as your teams need
 - **Sprints, releases and a timeline:** a sprint for each team, and the dependencies between items
 - **Reports:** velocity, burndown, throughput, cycle time and timesheets
-- **Connected ceremonies:** point work items in Planning Poker and link retros and story maps
+- **Connected ceremonies:** point work items in Planning Poker and link retrospectives and story maps
 - **More than tickets:** checklists, acceptance criteria, definitions of done, prioritization scoring, requirements, tech debt and incidents with postmortems
 - **Free to start,** with imports, custom workflows, forms, webhooks and attachments on paid plans
 

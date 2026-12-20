@@ -35,7 +35,7 @@ func (s *Service) enabledLinkKinds() []string {
 // handleGetLinkTargets gets what a link can be made to
 //
 //	@Summary		Search Link Targets
-//	@Description	finds the work items, retros, storyboards and Planning Poker games the user can open that have the words searched
+//	@Description	finds the work items, retrospectives, storyboards and Planning Poker games the user can open that have the words searched
 //	@Description	for in their title, or in a work item's key, for the picker that links to them from rich text
 //	@Tags			wiki
 //	@Produce		json

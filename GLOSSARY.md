@@ -1,6 +1,6 @@
 # Thunderdome
 
-An agile collaboration app where teams estimate, reflect and plan together, live: Planning Poker games, retros,
+An agile collaboration app where teams estimate, reflect and plan together, live: Planning Poker games, retrospectives,
 storyboards, check-ins and projects.
 
 ## Language
