@@ -57,6 +57,8 @@ type OrganizationDataSvc interface {
 	OrganizationDelete(ctx context.Context, orgID string) error
 	GetOrganizationMetrics(ctx context.Context, organizationID string) (*thunderdome.OrganizationMetrics, error)
 	OrganizationPlace(ctx context.Context, organizationID string, userID string) (*thunderdome.OrganizationPlace, error)
+	OrganizationSetup(ctx context.Context, organizationID string) (*thunderdome.OrganizationSetup, error)
+	OrganizationSetupDismiss(ctx context.Context, organizationID string) error
 	OrganizationAttention(ctx context.Context, organizationID string) (*thunderdome.OrganizationAttention, error)
 	OrganizationDepartmentList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.Department
 	OrganizationDepartmentListByUser(ctx context.Context, orgID string, userID string, limit int, offset int) []*thunderdome.Department

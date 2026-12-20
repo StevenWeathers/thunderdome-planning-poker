@@ -23,6 +23,15 @@ const metrics = {
   recent_team_checkin_count: 130,
 };
 
+const attention = {
+  pendingInvites: [],
+  expiredInvites: [],
+  membersWithoutTeam: [],
+  teamsWithoutAdmin: [],
+  expiringCredentials: 0,
+  onboardings: [],
+};
+
 // each test has an organization of its own, as what one hides is remembered
 function setup(id: string, { failing = false, role = 'MEMBER' } = {}) {
   const xfetch = vi.fn((url: string) => {
@@ -31,9 +40,13 @@ function setup(id: string, { failing = false, role = 'MEMBER' } = {}) {
     }
     const data = url.endsWith('/metrics')
       ? metrics
-      : url === `/api/organizations/${id}`
-        ? { organization: { id, name: 'Acme' }, role }
-        : [];
+      : url.endsWith('/needs-attention')
+        ? attention
+        : url.endsWith('/setup-checklist')
+          ? { dismissed: true }
+          : url === `/api/organizations/${id}`
+            ? { organization: { id, name: 'Acme' }, role }
+            : [];
 
     return Promise.resolve({ json: () => Promise.resolve({ data, meta: { count: 0 } }) } as Response);
   });
@@ -97,12 +110,14 @@ describe('Organization', () => {
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Failed to get organization metrics'));
   });
 
-  it('asks what needs attention for admins only', async () => {
+  it('asks what needs attention and how set up the organization is for admins only', async () => {
     const member = setup('org-member');
     await expect.element(totals()).toBeVisible();
     expect(asked(member.xfetch, '/needs-attention')).toBe(false);
+    expect(asked(member.xfetch, '/setup-checklist')).toBe(false);
 
     const admin = setup('org-admin', { role: 'ADMIN' });
     await vi.waitFor(() => expect(asked(admin.xfetch, '/needs-attention')).toBe(true));
+    expect(asked(admin.xfetch, '/setup-checklist')).toBe(true);
   });
 });

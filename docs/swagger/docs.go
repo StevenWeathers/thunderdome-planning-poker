@@ -53531,6 +53531,120 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/setup-checklist": {
+            "get": {
+                "description": "get which steps of setting up an organization are done, and whether an admin dismissed the checklist",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Organization Setup Checklist",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.OrganizationSetup"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "dismisses the setup checklist for the organization's admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Dismiss Organization Setup Checklist",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/skill-categories": {
             "put": {
                 "description": "rename a category on every skill in it",
@@ -152595,6 +152709,37 @@ const docTemplate = `{
                 },
                 "members": {
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.OrganizationSetup": {
+            "type": "object",
+            "properties": {
+                "departments": {
+                    "type": "boolean"
+                },
+                "dismissed": {
+                    "description": "Dismissed is true once an admin has put the checklist away",
+                    "type": "boolean"
+                },
+                "invites": {
+                    "description": "Invites is true once someone has been invited or has joined",
+                    "type": "boolean"
+                },
+                "roles": {
+                    "description": "Roles is true once there is a role beyond those it started with, or a member holds one",
+                    "type": "boolean"
+                },
+                "sso": {
+                    "description": "SSO is true while single sign on is switched on",
+                    "type": "boolean"
+                },
+                "structureEnabled": {
+                    "description": "StructureEnabled tells whether the organization uses roles at all",
+                    "type": "boolean"
+                },
+                "teams": {
+                    "type": "boolean"
                 }
             }
         },

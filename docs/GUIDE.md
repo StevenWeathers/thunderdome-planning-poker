@@ -1299,6 +1299,10 @@ Teams can be simple, or they can be within Organizations and Departments.
 The Organization page shows where you fit, what is happening and what needs attention. Each card is left out when it
 has nothing to show.
 
+- **Set up your organization**, for organization admins only, lists the steps of creating departments, creating teams,
+  inviting people, setting up single sign-on and adding roles (or giving members theirs), each linked and marked done
+  from what the organization has. Steps for what isn't available to it are left out. It goes away once every step is
+  done, or when an admin dismisses it, which dismisses it for all admins.
 - **This week** shows the organization's holidays in the next 30 days, the shoutouts shared with the organization in the
   last 7 days, and the open review cycles you take part in.
 - **Needs attention**, for organization admins only, counts what awaits them and links to where it is resolved: pending

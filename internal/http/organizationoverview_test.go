@@ -22,6 +22,14 @@ func (s organizationOverviewStub) OrganizationAttention(context.Context, string)
 	return &thunderdome.OrganizationAttention{}, nil
 }
 
+func (s organizationOverviewStub) OrganizationSetup(context.Context, string) (*thunderdome.OrganizationSetup, error) {
+	return &thunderdome.OrganizationSetup{}, nil
+}
+
+func (s organizationOverviewStub) OrganizationSetupDismiss(context.Context, string) error {
+	return nil
+}
+
 // what the Organization page shows admins is refused to everyone else
 func TestOrganizationAdminOverviewRoutes(t *testing.T) {
 	path := "/api/organizations/" + scopeOrgID
@@ -36,6 +44,10 @@ func TestOrganizationAdminOverviewRoutes(t *testing.T) {
 		{"an admin sees what needs attention", http.MethodGet, "/needs-attention", "ADMIN", http.StatusOK},
 		{"a member is refused", http.MethodGet, "/needs-attention", "MEMBER", http.StatusForbidden},
 		{"a viewer is refused", http.MethodGet, "/needs-attention", "VIEWER", http.StatusForbidden},
+		{"an admin sees the setup checklist", http.MethodGet, "/setup-checklist", "ADMIN", http.StatusOK},
+		{"an admin dismisses it", http.MethodDelete, "/setup-checklist", "ADMIN", http.StatusOK},
+		{"a member can't see it", http.MethodGet, "/setup-checklist", "MEMBER", http.StatusForbidden},
+		{"a member can't dismiss it", http.MethodDelete, "/setup-checklist", "MEMBER", http.StatusForbidden},
 	}
 
 	for _, tt := range tests {
