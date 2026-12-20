@@ -3926,9 +3926,13 @@ type RootTranslation = {
 	 */
 	storyboardRemoveSuccess: string
 	/**
-	 * S​t​o​r​y​b​o​a​r​d​s
+	 * S​t​o​r​y​ ​M​a​p​p​i​n​g
 	 */
 	storyboards: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d​s
+	 */
+	storyboardsCount: string
 	/**
 	 * S​t​o​r​y​b​o​a​r​d​ ​S​t​o​r​i​e​s
 	 */
@@ -30887,9 +30891,13 @@ export type TranslationFunctions = {
 	 */
 	storyboardRemoveSuccess: () => LocalizedString
 	/**
-	 * Storyboards
+	 * Story Mapping
 	 */
 	storyboards: () => LocalizedString
+	/**
+	 * Storyboards
+	 */
+	storyboardsCount: () => LocalizedString
 	/**
 	 * Storyboard Stories
 	 */
