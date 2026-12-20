@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { RegisterPage } from "@fixtures/pages/register-page";
 
 const registerPageTitle = "Register";
-const battlesPageTitle = "My Games";
+const battlesPageTitle = "My Planning Poker games";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/register");

@@ -2,7 +2,7 @@ import { test } from "@fixtures/user-sessions";
 import { expect } from "@playwright/test";
 import { PokerGamesPage } from "@fixtures/pages/poker-games-page";
 
-const pageTitle = "My Games";
+const pageTitle = "My Planning Poker games";
 
 test.describe("Poker Games page", { tag: "@poker" }, () => {
   test.describe("Unauthenticated user", { tag: "@unauthenticated" }, () => {

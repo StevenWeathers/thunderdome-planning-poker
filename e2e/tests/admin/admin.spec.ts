@@ -52,7 +52,7 @@ test.describe("Admin page", { tag: ["@administration"] }, () => {
         "Support Tickets",
         "Alerts",
         "Projects",
-        "Games",
+        "Planning Poker",
         "Retros",
         "Storyboards",
         "Organizations",
