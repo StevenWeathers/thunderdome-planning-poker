@@ -10,6 +10,7 @@
   import { titleFromText } from '../../components/checkin/parkingLotView';
   import TeamCheckinCard from '../../components/checkin/TeamCheckinCard.svelte';
   import TeamCheckinTable from '../../components/checkin/TeamCheckinTable.svelte';
+  import SprintSummary from '../../components/checkin/SprintSummary.svelte';
   import StandupMode from '../../components/checkin/StandupMode.svelte';
   import StandupStart from '../../components/checkin/StandupStart.svelte';
   import CheckinReminderSetting from '../../components/checkin/CheckinReminderSetting.svelte';
@@ -1176,6 +1177,10 @@
       />
     {/if}
   {/snippet}
+
+  {#if AppConfig.FeatureProject && visible('projects')}
+    <SprintSummary {xfetch} {teamPrefix} userId={$user.id} today={formatDayForInput(now, timezone)} />
+  {/if}
 
   {#if standup && !following}
     <div

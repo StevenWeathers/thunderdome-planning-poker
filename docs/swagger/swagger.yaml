@@ -13115,6 +13115,23 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.SprintAttentionItem:
+    properties:
+      blocked:
+        description: Blocked says an unfinished item blocks this one, which may be
+          one the viewer can't open
+        type: boolean
+      flagReason:
+        type: string
+      flagged:
+        type: boolean
+      item:
+        $ref: '#/definitions/thunderdome.LinkedItem'
+      staleDays:
+        description: StaleDays is how long it has been in progress without its status
+          changing, zero when not long enough to tell of
+        type: integer
+    type: object
   thunderdome.SprintBurndown:
     properties:
       days:
@@ -14262,6 +14279,19 @@ definitions:
         type: string
       user_count:
         type: integer
+    type: object
+  thunderdome.TeamSprintSummary:
+    properties:
+      items:
+        description: 'Items are the unfinished ones that need attention: blocked,
+          then flagged, then the longest without moving'
+        items:
+          $ref: '#/definitions/thunderdome.SprintAttentionItem'
+        type: array
+      projectName:
+        type: string
+      sprint:
+        $ref: '#/definitions/thunderdome.Sprint'
     type: object
   thunderdome.TeamUser:
     properties:
@@ -96035,6 +96065,44 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /teams/{teamId}/sprint-summary:
+    get:
+      description: |-
+        Gets the team's active sprints in the projects the user can open, with the items that are flagged,
+        blocked or haven't moved for a while. Empty where Projects are off.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TeamSprintSummary'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Sprint Summary
+      tags:
+      - team
   /teams/{teamId}/standup:
     delete:
       description: Ends the team's stand-up for everyone

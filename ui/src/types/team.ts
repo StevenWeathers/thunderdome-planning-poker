@@ -1,3 +1,4 @@
+import type { Sprint } from './sprint';
 import type { LinkedItem } from './workitem';
 
 export type Team = {
@@ -435,4 +436,19 @@ export interface Standup {
   timerSeconds: number;
   /** how long the turn had been going when this was read */
   elapsedSeconds: number;
+}
+
+/** an active sprint of a team as its check-in page shows it */
+export interface TeamSprintSummary {
+  projectName: string;
+  sprint: Sprint;
+  /** the unfinished items that need attention */
+  items: {
+    item: { id: string; projectId: string; itemKey: string; title: string };
+    flagged: boolean;
+    flagReason: string;
+    blocked: boolean;
+    /** days in progress without its status changing, zero when not long enough to tell of */
+    staleDays: number;
+  }[];
 }
