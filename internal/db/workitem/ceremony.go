@@ -191,6 +191,10 @@ func (s *Service) CreateCeremony(ctx context.Context, projectID string, userID s
 		if count >= thunderdome.CeremoniesMax {
 			return thunderdome.ErrCeremonyLimitReached
 		}
+		// time can't be logged against an archived category, so nothing is scheduled for one
+		if err := ensureOpenTimeCategory(ctx, tx, projectID, input.CategoryID); err != nil {
+			return err
+		}
 
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.project_ceremony
@@ -219,6 +223,19 @@ func (s *Service) UpdateCeremony(ctx context.Context, projectID string, ceremony
 	input thunderdome.CeremonyInput,
 ) (*thunderdome.ProjectCeremony, error) {
 	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		// a ceremony may keep the category it has even once archived, but can only move to an open one
+		var current string
+		if err := tx.QueryRowContext(ctx,
+			`SELECT category_id FROM thunderdome.project_ceremony WHERE project_id = $1 AND id = $2`,
+			projectID, ceremonyID).Scan(&current); err != nil {
+			return ceremonyWriteError("find ceremony", err)
+		}
+		if current != input.CategoryID {
+			if err := ensureOpenTimeCategory(ctx, tx, projectID, input.CategoryID); err != nil {
+				return err
+			}
+		}
+
 		var id string
 		if err := tx.QueryRowContext(ctx,
 			`UPDATE thunderdome.project_ceremony
@@ -312,9 +329,9 @@ func (s *Service) CancelCeremonyOccurrence(ctx context.Context, projectID string
 func (s *Service) GetCeremonySettings(ctx context.Context, projectID string) (thunderdome.CeremonySettings, error) {
 	var settings thunderdome.CeremonySettings
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT COALESCE((SELECT subtract_from_capacity FROM thunderdome.project_ceremony_setting WHERE project_id = $1), FALSE),
-			EXISTS (SELECT 1 FROM thunderdome.project WHERE id = $1)`, projectID,
-	).Scan(&settings.SubtractFromCapacity, new(bool)); err != nil {
+		`SELECT COALESCE((SELECT subtract_from_capacity FROM thunderdome.project_ceremony_setting WHERE project_id = $1), FALSE)`,
+		projectID,
+	).Scan(&settings.SubtractFromCapacity); err != nil {
 		return settings, fmt.Errorf("get ceremony settings error: %w", err)
 	}
 

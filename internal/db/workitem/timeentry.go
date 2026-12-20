@@ -140,12 +140,13 @@ func (s *Service) UpdateTimeCategory(ctx context.Context, projectID string, cate
 	return s.getTimeCategory(ctx, projectID, categoryID)
 }
 
-// DeleteTimeCategory removes a category nothing was logged against, the others are archived instead
+// DeleteTimeCategory removes a category nothing was logged or scheduled against, the others are archived instead
 func (s *Service) DeleteTimeCategory(ctx context.Context, projectID string, categoryID string) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		var used bool
 		err := tx.QueryRowContext(ctx,
 			`SELECT EXISTS (SELECT 1 FROM thunderdome.project_time_entry WHERE category_id = c.id)
+				OR EXISTS (SELECT 1 FROM thunderdome.project_ceremony WHERE category_id = c.id)
 			FROM thunderdome.project_time_category c WHERE c.project_id = $1 AND c.id = $2`,
 			projectID, categoryID).Scan(&used)
 		if err != nil {

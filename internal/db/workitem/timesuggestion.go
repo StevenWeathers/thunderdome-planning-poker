@@ -235,9 +235,9 @@ func (s *Service) answerTimeSuggestion(ctx context.Context, projectID string, us
 			}
 		}
 		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.project_time_suggestion_answer SET entry_id = $4
-			WHERE source_type = $1 AND source_id = $2 AND user_id = $3`,
-			sourceType, sourceID, userID, entryID,
+			`UPDATE thunderdome.project_time_suggestion_answer SET entry_id = $5
+			WHERE project_id = $1 AND source_type = $2 AND source_id = $3 AND user_id = $4`,
+			projectID, sourceType, sourceID, userID, entryID,
 		); err != nil {
 			return fmt.Errorf("link suggested time entry error: %w", err)
 		}
