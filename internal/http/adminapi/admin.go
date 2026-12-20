@@ -547,6 +547,8 @@ type supportTicketUpdateRequestBody struct {
 	AssignedTo     *string `json:"assignedTo,omitempty"`
 	Notes          *string `json:"notes,omitempty"`
 	MarkedResolved bool    `json:"markResolved,omitempty"`
+	// Resolution is told to the submitter, left as it is when empty
+	Resolution *string `json:"resolution,omitempty" validate:"omitempty,max=2500" maxLength:"2500"`
 } //	@name	http.supportTicketUpdateRequestBody
 
 // handleUpdateSupportTicket updates a support ticket
@@ -576,6 +578,10 @@ func (s *Service) handleUpdateSupportTicket() http.HandlerFunc {
 		if err := json.Unmarshal(body, &ticket); err != nil {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
+		}
+		if ticket.Resolution != nil {
+			trimmed := strings.TrimSpace(*ticket.Resolution)
+			ticket.Resolution = &trimmed
 		}
 		if err := validate.Struct(ticket); err != nil {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
@@ -622,6 +628,7 @@ func (s *Service) handleUpdateSupportTicket() http.HandlerFunc {
 			Notes:      ticket.Notes,
 			ResolvedAt: resolvedAt,
 			ResolvedBy: resolvedBy,
+			Resolution: ticket.Resolution,
 		}
 
 		if err := s.AdminDataSvc.UpdateSupportTicket(ctx, &ticketModel); err != nil {

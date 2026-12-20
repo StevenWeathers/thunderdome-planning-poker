@@ -3,6 +3,7 @@
   import { ArrowLeft } from '@lucide/svelte';
   import PageLayout from '../../components/PageLayout.svelte';
   import TicketThread from '../../components/support/TicketThread.svelte';
+  import TicketResolution from '../../components/support/TicketResolution.svelte';
   import TicketStatus from '../../components/support/TicketStatus.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
@@ -87,6 +88,9 @@
         <h1 class="text-3xl font-semibold font-rajdhani uppercase">{$LL.supportTicketTitle()}</h1>
         <TicketStatus resolved={ticket.resolvedAt !== null} />
       </div>
+      {#if ticket.resolution}
+        <div class="mb-4"><TicketResolution resolution={ticket.resolution} /></div>
+      {/if}
       <section class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
         <h2 class="text-lg font-semibold">{$LL.supportTicketInquiry()}</h2>
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{formatTimestamp(ticket.createdAt)}</p>

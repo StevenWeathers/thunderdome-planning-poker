@@ -50,6 +50,7 @@ export type SupportTicket = {
   createdAt: string;
   updatedAt: string;
   awaitingReply?: boolean;
+  resolution?: string | null;
   messages?: SupportTicketMessage[];
 };
 

@@ -24,6 +24,8 @@ type SupportTicketMessage struct {
 	FromAdmin bool      `json:"fromAdmin"`
 	Body      string    `json:"body"`
 	CreatedAt time.Time `json:"createdAt"`
+	// IsResolution is whether it was given as the resolution of the ticket
+	IsResolution bool `json:"isResolution"`
 }
 
 // AdminSupportTicketMessage is a reply on a support ticket, with who wrote it, which only admins see
@@ -46,6 +48,8 @@ type SupportTicket struct {
 	ResolvedBy *string    `json:"resolvedBy"`
 	CreatedAt  time.Time  `json:"createdAt"`
 	UpdatedAt  time.Time  `json:"updatedAt"`
+	// Resolution is what the submitter is told the outcome was, none while the ticket is open
+	Resolution *string `json:"resolution"`
 	// AwaitingReply is whether an open ticket is waiting on an admin's reply
 	AwaitingReply bool `json:"awaitingReply"`
 	// Messages are the replies, oldest first, only included when getting one ticket
@@ -62,6 +66,8 @@ type UserSupportTicket struct {
 	ResolvedAt *time.Time `json:"resolvedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`
 	UpdatedAt  time.Time  `json:"updatedAt"`
+	// Resolution is the outcome of a resolved ticket, only included when getting one ticket
+	Resolution *string `json:"resolution"`
 	// Messages are the replies, oldest first, only included when getting one ticket
 	Messages []*SupportTicketMessage `json:"messages,omitempty"`
 }

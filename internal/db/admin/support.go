@@ -14,7 +14,8 @@ func (d *Service) GetSupportTicketByID(ctx context.Context, ticketID string) (*t
 	ticket := &thunderdome.SupportTicket{}
 	query := `SELECT id, user_id, full_name, email, inquiry, assigned_to, notes, resolved_at, resolved_by, created_at, updated_at,
 		resolved_at IS NULL AND NOT COALESCE((SELECT m.from_admin FROM thunderdome.support_ticket_message m
-		WHERE m.ticket_id = support_ticket.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1), FALSE)
+		WHERE m.ticket_id = support_ticket.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1), FALSE),
+		(SELECT m.body FROM thunderdome.support_ticket_message m WHERE m.id = support_ticket.resolution_message_id)
 		FROM thunderdome.support_ticket WHERE id = $1`
 	err := d.DB.QueryRowContext(ctx, query, ticketID).Scan(
 		&ticket.ID,
@@ -29,6 +30,7 @@ func (d *Service) GetSupportTicketByID(ctx context.Context, ticketID string) (*t
 		&ticket.CreatedAt,
 		&ticket.UpdatedAt,
 		&ticket.AwaitingReply,
+		&ticket.Resolution,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -49,7 +51,7 @@ func (d *Service) listSupportTicketMessages(
 ) ([]*thunderdome.AdminSupportTicketMessage, error) {
 	messages := make([]*thunderdome.AdminSupportTicketMessage, 0)
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT m.id, m.from_admin, m.body, m.created_at, m.user_id, COALESCE(u.name, '')
+		`SELECT m.id, m.from_admin, m.body, m.created_at, m.is_resolution, m.user_id, COALESCE(u.name, '')
 		FROM thunderdome.support_ticket_message m
 		LEFT JOIN thunderdome.users u ON u.id = m.user_id
 		WHERE m.ticket_id = $1 ORDER BY m.created_at, m.id`,
@@ -61,7 +63,7 @@ func (d *Service) listSupportTicketMessages(
 	defer rows.Close()
 	for rows.Next() {
 		m := &thunderdome.AdminSupportTicketMessage{}
-		if err := rows.Scan(&m.ID, &m.FromAdmin, &m.Body, &m.CreatedAt, &m.UserID, &m.AuthorName); err != nil {
+		if err := rows.Scan(&m.ID, &m.FromAdmin, &m.Body, &m.CreatedAt, &m.IsResolution, &m.UserID, &m.AuthorName); err != nil {
 			return nil, fmt.Errorf("scan support ticket message error: %w", err)
 		}
 		messages = append(messages, m)
@@ -114,13 +116,22 @@ func (d *Service) ReplyToSupportTicket(
 }
 
 // UpdateSupportTicket updates an existing support ticket. One that is already resolved and stays so keeps when it
-// was resolved and by whom.
+// was resolved and by whom. A Resolution is given to the submitter by ResolvedBy, or replaces the current one, which
+// is left as it is without one. Reopening the ticket keeps it in the thread only.
 func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) error {
-	query := `UPDATE thunderdome.support_ticket SET full_name = $1, email = $2, inquiry = $3, assigned_to = $4, notes = $5,
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("update support ticket error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var resolutionID *string
+	err = tx.QueryRowContext(ctx,
+		`UPDATE thunderdome.support_ticket SET full_name = $1, email = $2, inquiry = $3, assigned_to = $4, notes = $5,
 		resolved_at = CASE WHEN $6::timestamptz IS NULL THEN NULL ELSE COALESCE(resolved_at, $6) END,
 		resolved_by = CASE WHEN $6::timestamptz IS NULL THEN NULL WHEN resolved_at IS NULL THEN $7::uuid ELSE resolved_by END,
-		updated_at = NOW() WHERE id = $8`
-	_, err := d.DB.ExecContext(ctx, query,
+		resolution_message_id = CASE WHEN $6::timestamptz IS NULL THEN NULL ELSE resolution_message_id END,
+		updated_at = NOW() WHERE id = $8 RETURNING resolution_message_id`,
 		ticket.FullName,
 		ticket.Email,
 		ticket.Inquiry,
@@ -129,10 +140,37 @@ func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.S
 		ticket.ResolvedAt,
 		ticket.ResolvedBy,
 		ticket.ID,
-	)
+	).Scan(&resolutionID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("update support ticket error: %w", err)
 	}
+
+	if ticket.ResolvedAt != nil && ticket.Resolution != nil && *ticket.Resolution != "" {
+		if resolutionID != nil {
+			_, err = tx.ExecContext(ctx,
+				`UPDATE thunderdome.support_ticket_message SET body = $2 WHERE id = $1`,
+				resolutionID, *ticket.Resolution)
+		} else {
+			_, err = tx.ExecContext(ctx,
+				`WITH m AS (
+					INSERT INTO thunderdome.support_ticket_message (ticket_id, user_id, from_admin, body, is_resolution)
+					VALUES ($1, $2, TRUE, $3, TRUE) RETURNING id
+				)
+				UPDATE thunderdome.support_ticket SET resolution_message_id = m.id FROM m WHERE support_ticket.id = $1`,
+				ticket.ID, ticket.ResolvedBy, *ticket.Resolution)
+		}
+		if err != nil {
+			return fmt.Errorf("update support ticket resolution error: %w", err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("update support ticket error: %w", err)
+	}
+
 	return nil
 }
 
@@ -158,7 +196,8 @@ func (d *Service) ListSupportTickets(ctx context.Context, limit, offset int) ([]
 
 	query := `SELECT id, user_id, full_name, email, inquiry, assigned_to, notes, resolved_at, resolved_by, created_at, updated_at,
 		resolved_at IS NULL AND NOT COALESCE((SELECT m.from_admin FROM thunderdome.support_ticket_message m
-		WHERE m.ticket_id = support_ticket.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1), FALSE)
+		WHERE m.ticket_id = support_ticket.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1), FALSE),
+		(SELECT m.body FROM thunderdome.support_ticket_message m WHERE m.id = support_ticket.resolution_message_id)
 		FROM thunderdome.support_ticket ORDER BY created_at DESC LIMIT $1 OFFSET $2`
 	rows, err := d.DB.QueryContext(ctx, query, limit, offset)
 	if err != nil {
@@ -183,6 +222,7 @@ func (d *Service) ListSupportTickets(ctx context.Context, limit, offset int) ([]
 			&ticket.CreatedAt,
 			&ticket.UpdatedAt,
 			&ticket.AwaitingReply,
+			&ticket.Resolution,
 		)
 		if err != nil {
 			return nil, 0, fmt.Errorf("list support tickets scan error: %w", err)

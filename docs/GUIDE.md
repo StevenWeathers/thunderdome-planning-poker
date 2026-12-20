@@ -216,6 +216,10 @@ On a ticket's page you can read replies from support and reply to them. A reply 
 when you already have 3 open tickets. Admins reply from the ticket in the admin area; their internal notes are never
 shown to you.
 
+When resolving a ticket, an admin can write a resolution, which is shown at the top of the ticket. Replying reopens the
+ticket, and the earlier resolution stays among the replies. Admins can correct the current resolution without changing
+when the ticket was resolved.
+
 ## Profile
 
 User, it is all about you! Control your Thunderdome experience.

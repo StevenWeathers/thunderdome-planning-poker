@@ -90,10 +90,11 @@ func (d *Service) GetUserSupportTicket(
 ) (*thunderdome.UserSupportTicket, error) {
 	t := &thunderdome.UserSupportTicket{}
 	err := d.DB.QueryRowContext(ctx,
-		`SELECT id, inquiry, resolved_at, created_at, updated_at FROM thunderdome.support_ticket
-		WHERE id = $1 AND user_id = $2`,
+		`SELECT id, inquiry, resolved_at, created_at, updated_at,
+		(SELECT m.body FROM thunderdome.support_ticket_message m WHERE m.id = support_ticket.resolution_message_id)
+		FROM thunderdome.support_ticket WHERE id = $1 AND user_id = $2`,
 		ticketID, userID,
-	).Scan(&t.ID, &t.Inquiry, &t.ResolvedAt, &t.CreatedAt, &t.UpdatedAt)
+	).Scan(&t.ID, &t.Inquiry, &t.ResolvedAt, &t.CreatedAt, &t.UpdatedAt, &t.Resolution)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrSupportTicketNotFound
 	}
@@ -102,7 +103,7 @@ func (d *Service) GetUserSupportTicket(
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT id, from_admin, body, created_at FROM thunderdome.support_ticket_message
+		`SELECT id, from_admin, body, created_at, is_resolution FROM thunderdome.support_ticket_message
 		WHERE ticket_id = $1 ORDER BY created_at, id`,
 		t.ID,
 	)
@@ -113,7 +114,7 @@ func (d *Service) GetUserSupportTicket(
 	t.Messages = make([]*thunderdome.SupportTicketMessage, 0)
 	for rows.Next() {
 		m := &thunderdome.SupportTicketMessage{}
-		if err := rows.Scan(&m.ID, &m.FromAdmin, &m.Body, &m.CreatedAt); err != nil {
+		if err := rows.Scan(&m.ID, &m.FromAdmin, &m.Body, &m.CreatedAt, &m.IsResolution); err != nil {
 			return nil, fmt.Errorf("scan user support ticket message error: %w", err)
 		}
 		t.Messages = append(t.Messages, m)
@@ -132,7 +133,8 @@ func (d *Service) ReplyToUserSupportTicket(
 	m := &thunderdome.SupportTicketMessage{Body: body}
 	err := d.DB.QueryRowContext(ctx,
 		`WITH t AS (
-			UPDATE thunderdome.support_ticket SET resolved_at = NULL, resolved_by = NULL, updated_at = NOW()
+			UPDATE thunderdome.support_ticket SET resolved_at = NULL, resolved_by = NULL,
+				resolution_message_id = NULL, updated_at = NOW()
 			WHERE id = $1 AND user_id = $2 RETURNING id
 		)
 		INSERT INTO thunderdome.support_ticket_message (ticket_id, user_id, from_admin, body)

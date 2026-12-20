@@ -3,6 +3,7 @@ export interface SupportTicketMessage {
   fromAdmin: boolean;
   body: string;
   createdAt: string;
+  isResolution?: boolean;
   // only given to admins
   userId?: string | null;
   authorName?: string;
@@ -16,5 +17,6 @@ export interface UserSupportTicket {
   createdAt: string;
   updatedAt: string;
   // only given when getting one ticket
+  resolution?: string | null;
   messages?: SupportTicketMessage[];
 }

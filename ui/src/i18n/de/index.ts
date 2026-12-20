@@ -1892,6 +1892,8 @@ const de: Translation = {
   supportTicketDeleteConfirmation:
     'Sind Sie sicher, dass Sie dieses Support-Ticket löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.',
   supportTicketDelete: 'Ticket löschen',
+  supportTicketResolution: 'Lösung',
+  supportTicketResolutionHelp: 'Die einreichende Person kann dies lesen. Leer lassen, um nichts zu ändern.',
   supportTicketReplies: 'Antworten',
   supportTicketYou: 'Du',
   supportTicketFromSupport: 'Support',

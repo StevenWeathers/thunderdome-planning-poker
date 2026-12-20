@@ -1,0 +1,81 @@
+package db_test
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/admin"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+func TestSupportTicketResolution(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	users := &user.Service{DB: d.DB, Logger: d.Logger}
+	admins := &admin.Service{DB: d.DB, Logger: d.Logger}
+	ownerID := insertUser(t, d)
+	adminID := insertID(t, d, `INSERT INTO thunderdome.users (name, email, type)
+		VALUES ('Helper', 'helper@example.com', 'ADMIN') RETURNING id`)
+	created, err := users.CreateSupportTicket(ctx, ownerID, "Ada", "ada@example.com", "It does not work")
+	require.NoError(t, err)
+	notes := "private"
+
+	save := func(resolved bool, resolution string) *thunderdome.SupportTicket {
+		update := &thunderdome.SupportTicket{
+			ID: created.ID, FullName: "Ada", Email: "ada@example.com", Inquiry: "It does not work", Notes: &notes,
+		}
+		if resolved {
+			now := time.Now()
+			update.ResolvedAt, update.ResolvedBy = &now, &adminID
+		}
+		if resolution != "" {
+			update.Resolution = &resolution
+		}
+		require.NoError(t, admins.UpdateSupportTicket(ctx, update))
+		ticket, err := admins.GetSupportTicketByID(ctx, created.ID)
+		require.NoError(t, err)
+
+		return ticket
+	}
+	seen := func() *thunderdome.UserSupportTicket {
+		ticket, err := users.GetUserSupportTicket(ctx, ownerID, created.ID)
+		require.NoError(t, err)
+
+		return ticket
+	}
+
+	save(true, "")
+	assert.Nil(t, seen().Resolution, "the notes are never the resolution")
+	assert.Empty(t, seen().Messages)
+
+	first := save(true, "Fixed the retro")
+	require.NotNil(t, first.Resolution)
+	assert.Equal(t, "Fixed the retro", *seen().Resolution)
+	require.Len(t, seen().Messages, 1)
+	assert.True(t, seen().Messages[0].IsResolution)
+	assert.True(t, seen().Messages[0].FromAdmin)
+
+	corrected := save(true, "Fixed last week's retro")
+	assert.True(t, first.ResolvedAt.Equal(*corrected.ResolvedAt))
+	assert.Equal(t, "Fixed last week's retro", *corrected.Resolution)
+	require.Len(t, corrected.Messages, 1, "corrected rather than added to")
+	assert.Equal(t, "Fixed last week's retro", *save(true, "").Resolution, "left as it is without one")
+
+	_, err = users.ReplyToUserSupportTicket(ctx, ownerID, created.ID, "Still broken")
+	require.NoError(t, err)
+	assert.Nil(t, seen().Resolution, "no longer current once reopened")
+	assert.Len(t, seen().Messages, 2)
+
+	again := save(true, "Fixed for good")
+	assert.Equal(t, "Fixed for good", *again.Resolution)
+	require.Len(t, again.Messages, 3)
+
+	assert.Nil(t, save(false, "ignored while open").Resolution)
+	assert.Len(t, seen().Messages, 3)
+	assert.Nil(t, save(true, "").Resolution, "resolving again doesn't bring the old one back")
+}

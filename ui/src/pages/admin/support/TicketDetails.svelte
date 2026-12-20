@@ -10,6 +10,7 @@
   import { user } from '../../../stores';
   import { validateUserIsAdmin } from '../../../validationUtils';
   import { MessageCircleMore, SquarePen, UserIcon, UserPlus, ArrowLeft, Check, Clock } from '@lucide/svelte';
+  import TicketResolution from '../../../components/support/TicketResolution.svelte';
   import TicketThread from '../../../components/support/TicketThread.svelte';
   import UpdateSupportTicket from '../../../components/admin/UpdateSupportTicket.svelte';
 
@@ -404,6 +405,10 @@
           </div>
         </div>
       </div>
+
+      {#if ticket?.resolution}
+        <TicketResolution resolution={ticket.resolution} />
+      {/if}
 
       {#key ticket?.id}
         <TicketThread

@@ -88,3 +88,47 @@ func TestHandleSupportTicketReplyIsRateLimited(t *testing.T) {
 	}
 	assert.Equal(t, http.StatusTooManyRequests, send())
 }
+
+type supportUpdateStub struct {
+	AdminDataSvc
+	saved *thunderdome.SupportTicket
+}
+
+func (s *supportUpdateStub) UpdateSupportTicket(_ context.Context, ticket *thunderdome.SupportTicket) error {
+	s.saved = ticket
+	return nil
+}
+
+func TestHandleUpdateSupportTicketResolution(t *testing.T) {
+	validate = validator.New()
+	const base = `{"fullName":"Ada","email":"ada@example.com","inquiry":"help","markResolved":true`
+
+	tests := []struct {
+		name string
+		body string
+		code int
+		want *string
+	}{
+		{name: "none given", body: base + `}`, code: http.StatusOK},
+		{name: "trimmed", body: base + `,"resolution":" Fixed "}`, code: http.StatusOK, want: new("Fixed")},
+		{name: "too long", body: base + `,"resolution":"` + strings.Repeat("a", thunderdome.SupportTicketMessageMaxLength+1) + `"}`, code: http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := &supportUpdateStub{}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), AdminDataSvc: data}
+			ctx := context.WithValue(context.Background(), web.ContextKeyUserID, "9b2d4c6e-1f3a-4b5c-8d7e-0a1b2c3d4e5f")
+			req := httptest.NewRequestWithContext(ctx, http.MethodPut, "/", strings.NewReader(tt.body))
+			req.SetPathValue("ticketId", "7d444840-9dc0-11d1-b245-5ffdce74fad2")
+			rec := httptest.NewRecorder()
+
+			s.handleUpdateSupportTicket()(rec, req)
+
+			assert.Equal(t, tt.code, rec.Code)
+			if tt.code == http.StatusOK {
+				assert.Equal(t, tt.want, data.saved.Resolution)
+			}
+		})
+	}
+}

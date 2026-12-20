@@ -1863,6 +1863,8 @@ const ru: Translation = {
   supportTickets: 'Тикеты поддержки',
   supportTicketDeleteConfirmation: 'Вы уверены, что хотите удалить этот тикет поддержки? Это действие нельзя отменить.',
   supportTicketDelete: 'Удалить тикет',
+  supportTicketResolution: 'Решение',
+  supportTicketResolutionHelp: 'Автор тикета увидит это. Оставьте пустым, чтобы ничего не менять.',
   supportTicketReplies: 'Ответы',
   supportTicketYou: 'Вы',
   supportTicketFromSupport: 'Поддержка',
