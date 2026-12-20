@@ -425,3 +425,14 @@ export type OrganizationSkill = {
 };
 
 export type OrganizationSkillCatalog = { openCatalog: boolean; isAdmin: boolean; skills: OrganizationSkill[] };
+
+/** the guided stand-up a team is stepping through */
+export interface Standup {
+  date: string;
+  userIds: string[];
+  /** whose turn it is, one past the last person being the parking lot */
+  position: number;
+  timerSeconds: number;
+  /** how long the turn had been going when this was read */
+  elapsedSeconds: number;
+}

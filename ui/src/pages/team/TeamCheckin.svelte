@@ -10,6 +10,8 @@
   import { titleFromText } from '../../components/checkin/parkingLotView';
   import TeamCheckinCard from '../../components/checkin/TeamCheckinCard.svelte';
   import TeamCheckinTable from '../../components/checkin/TeamCheckinTable.svelte';
+  import StandupMode from '../../components/checkin/StandupMode.svelte';
+  import StandupStart from '../../components/checkin/StandupStart.svelte';
   import CheckinReminderSetting from '../../components/checkin/CheckinReminderSetting.svelte';
   import CheckinShortcuts from '../../components/checkin/CheckinShortcuts.svelte';
   import { isBlocked, needsDiscussion } from '../../components/checkin/checkinStatus';
@@ -27,7 +29,7 @@
   import { formatDayForInput, getTimezoneName, subtractDays } from '../../dateUtils';
   import Picker from '../../components/timezone-picker/Picker.svelte';
   import { getWebsocketAddress } from '../../websocketUtil';
-  import type { TeamUser, TeamCheckin as BaseTeamCheckin } from '../../types/team';
+  import type { Standup, TeamUser, TeamCheckin as BaseTeamCheckin } from '../../types/team';
   import type { LinkedItem } from '../../types/workitem';
   import type { UserDisplay } from '../../types/user';
   import type { NotificationService } from '../../types/notifications';
@@ -741,11 +743,85 @@
     refreshDailyData();
   }
 
+  // the stand-up everyone on the page follows, and whether this person stepped out of it
+  let standup = $state<Standup | null>(null);
+  let leftStandup = $state(false);
+  const following = $derived(standup !== null && !leftStandup && standup.date === selectedDate);
+
+  function getStandup() {
+    // the day shown is chosen first, as a stand-up moves the page to its own
+    if (!selectedDate) {
+      return;
+    }
+
+    xfetch(`${teamPrefix}/standup`)
+      .then((res: Response) => res.json())
+      .then(function (result: any) {
+        const started = standup === null;
+        standup = result.data?.userIds ? result.data : null;
+        if (!standup) {
+          leftStandup = false;
+        } else if (started && !leftStandup && standup.date !== selectedDate) {
+          selectedDate = standup.date;
+          refreshDailyData();
+        }
+      })
+      .catch(function () {
+        notifications.danger($LL.standupError());
+      });
+  }
+
+  function changeStandup(method: 'POST' | 'PUT' | 'DELETE', body?: object) {
+    xfetch(`${teamPrefix}/standup`, { method, body })
+      .then((res: Response) => res.json())
+      // the live connection says so too, this covers it having dropped
+      .then(() => getStandup())
+      .catch(function () {
+        notifications.danger($LL.standupError());
+        getStandup();
+      });
+  }
+
+  // those out are left out, unless everyone is, as on a weekend a team meets anyway
+  const standupPeople = $derived.by(() => {
+    const present = expected.filter(teamUser => !teamUser.disabled);
+    return present.length > 0 ? present : users.filter(teamUser => !teamUser.disabled);
+  });
+
+  // blockers and discussion topics first, then the rest who checked in, then those who haven't
+  function startStandup(timerSeconds: number) {
+    const rank = (teamUser: TeamUser) => {
+      const checkin = uniqueCheckinsByUser.get(teamUser.id);
+      return !checkin ? 2 : needsDiscussion(checkin) ? 0 : 1;
+    };
+    const userIds = [...standupPeople]
+      .sort((left, right) => rank(left) - rank(right) || left.name.localeCompare(right.name))
+      .map(teamUser => teamUser.id);
+
+    leftStandup = false;
+    changeStandup('POST', { date: selectedDate, userIds, timerSeconds });
+  }
+
+  function joinStandup() {
+    leftStandup = false;
+    if (standup && standup.date !== selectedDate) {
+      selectedDate = standup.date;
+      refreshDailyData();
+    }
+  }
+
   const onSocketMessage = function (evt: MessageEvent) {
     const parsedEvent = JSON.parse(evt.data);
 
     switch (parsedEvent.type) {
+      // also when reconnecting, after which the stand-up may have moved on
       case 'init':
+        getCheckins();
+        getStandup();
+        break;
+      case 'standup_updated':
+        getStandup();
+        break;
       case 'checkin_added':
       case 'checkin_updated':
       case 'checkin_deleted':
@@ -902,6 +978,7 @@
         selectedDate = linkedDate;
       }
       refreshDailyData();
+      getStandup();
     });
     getUsers();
 
@@ -1060,6 +1137,69 @@
     </div>
   </div>
 
+  {#snippet card(checkin: TeamCheckin, inTable = false)}
+    <TeamCheckinCard
+      {checkin}
+      stop={!inTable}
+      currentUserId={$user.id}
+      {isAdmin}
+      isExpanded={inTable ? (expandedCheckins[checkin.id] ?? true) : isCheckinExpanded(checkin)}
+      openComments={checkin.id === linkedCheckinId}
+      {userMap}
+      onToggleSummary={inTable ? toggleTableSummary : toggleCheckinSummary}
+      onEdit={toggleCheckin}
+      onDelete={handleCheckinDelete}
+      onCreateComment={handleCheckinComment}
+      onEditComment={handleCheckinCommentEdit}
+      onDeleteComment={handleCommentDelete}
+      onCommentReaction={handleCommentReaction}
+      onPark={viewOnly ? undefined : handleParkThis}
+    />
+  {/snippet}
+
+  {#snippet tableCard(checkin: TeamCheckin)}
+    {@render card(checkin, true)}
+  {/snippet}
+
+  {#snippet parkingLot()}
+    {#if teamRole !== '' || isAdmin}
+      <ParkingLot
+        {xfetch}
+        {notifications}
+        {teamPrefix}
+        {members}
+        currentUserId={$user.id}
+        {isAdmin}
+        readOnly={viewOnly}
+        version={parkingLotVersion}
+        onOpenCheckin={openParkedCheckin}
+      />
+    {/if}
+  {/snippet}
+
+  {#if standup && !following}
+    <div
+      class="my-4 flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 dark:border-emerald-500/40 dark:bg-emerald-500/10"
+      data-testid="standup-banner"
+    >
+      <span class="font-semibold text-slate-900 dark:text-white">{$LL.standupInProgress()}</span>
+      <SolidButton testid="standup-join" onClick={joinStandup}>{$LL.standupJoin()}</SolidButton>
+    </div>
+  {/if}
+
+  {#if following && standup}
+    <StandupMode
+      {standup}
+      people={members}
+      {checkins}
+      readOnly={viewOnly}
+      onStep={position => changeStandup('PUT', { position })}
+      onEnd={() => changeStandup('DELETE')}
+      onLeave={() => (leftStandup = true)}
+      card={tableCard}
+      {parkingLot}
+    />
+  {:else}
   <div class="my-4 grid grid-cols-2 gap-8 lg:grid-cols-3">
     <div class="px-2 md:px-4">
       <Gauge {...participationGaugeProps} />
@@ -1117,6 +1257,10 @@
       </span>
     </button>
 
+    {#if !viewOnly && !standup}
+      <StandupStart disabled={!selectedDate || standupPeople.length === 0} onStart={startStandup} />
+    {/if}
+
     {#if isAdmin}
       <CheckinReminderSetting {xfetch} {notifications} {teamPrefix} />
     {/if}
@@ -1172,43 +1316,7 @@
     </button>
   </div>
 
-  {#if teamRole !== '' || isAdmin}
-    <ParkingLot
-      {xfetch}
-      {notifications}
-      {teamPrefix}
-      {members}
-      currentUserId={$user.id}
-      {isAdmin}
-      readOnly={viewOnly}
-      version={parkingLotVersion}
-      onOpenCheckin={openParkedCheckin}
-    />
-  {/if}
-
-  {#snippet card(checkin: TeamCheckin, inTable = false)}
-    <TeamCheckinCard
-      {checkin}
-      stop={!inTable}
-      currentUserId={$user.id}
-      {isAdmin}
-      isExpanded={inTable ? (expandedCheckins[checkin.id] ?? true) : isCheckinExpanded(checkin)}
-      openComments={checkin.id === linkedCheckinId}
-      {userMap}
-      onToggleSummary={inTable ? toggleTableSummary : toggleCheckinSummary}
-      onEdit={toggleCheckin}
-      onDelete={handleCheckinDelete}
-      onCreateComment={handleCheckinComment}
-      onEditComment={handleCheckinCommentEdit}
-      onDeleteComment={handleCommentDelete}
-      onCommentReaction={handleCommentReaction}
-      onPark={viewOnly ? undefined : handleParkThis}
-    />
-  {/snippet}
-
-  {#snippet tableCard(checkin: TeamCheckin)}
-    {@render card(checkin, true)}
-  {/snippet}
+  {@render parkingLot()}
 
   {#if view === 'table'}
     {#if shownCheckins.length > 0}
@@ -1224,6 +1332,7 @@
         </div>
       {/each}
     </div>
+  {/if}
   {/if}
 
   {#if showCheckin}

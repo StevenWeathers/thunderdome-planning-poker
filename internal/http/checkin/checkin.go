@@ -33,6 +33,9 @@ type CheckinDataSvc interface {
 	ParkingLotUpdate(ctx context.Context, teamID string, userID string, itemID string, in thunderdome.ParkingLotItemInput) (*thunderdome.ParkingLotItem, error)
 	ParkingLotSetStatus(ctx context.Context, teamID string, userID string, itemID string, status string, resolution string) (*thunderdome.ParkingLotItem, error)
 	ParkingLotDelete(ctx context.Context, teamID string, userID string, itemID string) error
+	StandupStart(ctx context.Context, teamID string, date string, userIDs []string, timerSeconds int) error
+	StandupStep(ctx context.Context, teamID string, position int) error
+	StandupEnd(ctx context.Context, teamID string) error
 }
 
 type AuthDataSvc interface {
@@ -96,6 +99,9 @@ func New(
 			"parking_lot_update":      s.ParkingLotUpdate,
 			"parking_lot_status":      s.ParkingLotStatus,
 			"parking_lot_delete":      s.ParkingLotDelete,
+			"standup_start":           s.StandupStart,
+			"standup_step":            s.StandupStep,
+			"standup_end":             s.StandupEnd,
 			"comment_create":          s.CommentCreate,
 			"comment_update":          s.CommentUpdate,
 			"comment_delete":          s.CommentDelete,
