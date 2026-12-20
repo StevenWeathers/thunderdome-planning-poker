@@ -34,9 +34,13 @@ func (d *Service) GetSupportTicketByID(ctx context.Context, ticketID string) (*t
 	return ticket, nil
 }
 
-// UpdateSupportTicket updates an existing support ticket
+// UpdateSupportTicket updates an existing support ticket. One that is already resolved and stays so keeps when it
+// was resolved and by whom.
 func (d *Service) UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) error {
-	query := `UPDATE thunderdome.support_ticket SET full_name = $1, email = $2, inquiry = $3, assigned_to = $4, notes = $5, resolved_at = $6, resolved_by = $7, updated_at = NOW() WHERE id = $8`
+	query := `UPDATE thunderdome.support_ticket SET full_name = $1, email = $2, inquiry = $3, assigned_to = $4, notes = $5,
+		resolved_at = CASE WHEN $6::timestamptz IS NULL THEN NULL ELSE COALESCE(resolved_at, $6) END,
+		resolved_by = CASE WHEN $6::timestamptz IS NULL THEN NULL WHEN resolved_at IS NULL THEN $7::uuid ELSE resolved_by END,
+		updated_at = NOW() WHERE id = $8`
 	_, err := d.DB.ExecContext(ctx, query,
 		ticket.FullName,
 		ticket.Email,
