@@ -5001,6 +5001,8 @@ const es: Translation = {
   checkinFlagNote:
     'El texto de tus bloqueos será el motivo de la marca. Todos los que ven el proyecto pueden leerlo, incluso quienes no ven los check-ins de este equipo.',
   checkinFlagError: 'Check-in guardado, pero no se pudo marcar {key:string}.',
+  checkinMoveTo: 'Mover {key:string} a {status:string}',
+  checkinMoveError: 'Check-in guardado, pero no se pudo mover {key:string}: {reason:string}',
   parkingLotSaved: 'Tema del aparcamiento guardado.',
   parkingLotSaveError: 'No se pudo guardar el tema del aparcamiento.',
   parkingLotLoadError: 'No se pudo cargar el aparcamiento.',

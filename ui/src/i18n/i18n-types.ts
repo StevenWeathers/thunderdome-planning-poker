@@ -19547,6 +19547,18 @@ type RootTranslation = {
 	 */
 	checkinFlagError: RequiredParams<'key'>
 	/**
+	 * M​o​v​e​ ​{​k​e​y​}​ ​t​o​ ​{​s​t​a​t​u​s​}
+	 * @param {string} key
+	 * @param {string} status
+	 */
+	checkinMoveTo: RequiredParams<'key' | 'status'>
+	/**
+	 * S​a​v​e​d​ ​t​h​e​ ​c​h​e​c​k​-​i​n​,​ ​b​u​t​ ​c​o​u​l​d​n​'​t​ ​m​o​v​e​ ​{​k​e​y​}​:​ ​{​r​e​a​s​o​n​}
+	 * @param {string} key
+	 * @param {string} reason
+	 */
+	checkinMoveError: RequiredParams<'key' | 'reason'>
+	/**
 	 * S​a​v​e​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
 	 */
 	parkingLotSaved: string
@@ -45914,6 +45926,14 @@ export type TranslationFunctions = {
 	 * Saved the check-in, but couldn't flag {key}.
 	 */
 	checkinFlagError: (arg: { key: string }) => LocalizedString
+	/**
+	 * Move {key} to {status}
+	 */
+	checkinMoveTo: (arg: { key: string, status: string }) => LocalizedString
+	/**
+	 * Saved the check-in, but couldn't move {key}: {reason}
+	 */
+	checkinMoveError: (arg: { key: string, reason: string }) => LocalizedString
 	/**
 	 * Saved the parking lot topic.
 	 */

@@ -334,3 +334,119 @@ describe('Checkin flagging blocker work items', () => {
     expect(notifications.warning).toHaveBeenCalledWith("Saved the check-in, but couldn't flag APP-1.");
   });
 });
+
+describe('Checkin moving work items', () => {
+  const lookup = (id: string, key: string, category: string, sortOrder: number) => ({
+    id,
+    key,
+    name: key,
+    category,
+    sortOrder,
+    isGlobal: true,
+    hidden: false,
+    notDelivered: false,
+  });
+  const statuses = [
+    lookup('todo', 'not-started', 'todo', 0),
+    lookup('blocked', 'blocked', 'in_progress', 1),
+    lookup('doing', 'in-progress', 'in_progress', 2),
+    lookup('done', 'done', 'done', 3),
+  ];
+
+  function renderForm(options: { role?: string; status?: Record<string, string>; refuse?: string } = {}) {
+    const at: Record<string, string> = { i1: 'doing', i2: 'todo', ...options.status };
+    const xfetch = vi.fn().mockImplementation((url: string, request?: any) => {
+      if (url === '/api/projects/p1') {
+        return json({ meta: { role: options.role ?? 'MEMBER' } });
+      }
+      if (url.endsWith('/item-options')) {
+        return json({ statuses });
+      }
+      if (url.endsWith('/item-workflow')) {
+        return json([]);
+      }
+      if (request?.method === 'PATCH' && options.refuse) {
+        return Promise.reject(['', new Response(JSON.stringify({ error: options.refuse }), { status: 400 })]);
+      }
+      const item = url.match(/\/items\/(i\d)$/)?.[1];
+      if (item) {
+        return json({ statusId: at[item], typeId: 'task' });
+      }
+
+      return url.includes('/last') ? Promise.resolve({ status: 204 } as Response) : json({});
+    });
+    const notifications = { danger: vi.fn(), success: vi.fn(), warning: vi.fn() };
+    const toggleCheckin = vi.fn();
+    render(Checkin, {
+      userId: 'user-1',
+      checkinId: 'c1',
+      xfetch,
+      toggleCheckin,
+      notifications: notifications as any,
+      teamPrefix: '/api/teams/t1',
+      workItems: [linked('yesterday', 'i1', 'APP-1', 'Old') as any, linked('today', 'i2', 'APP-2', 'New') as any],
+    });
+    const moved = () =>
+      xfetch.mock.calls
+        .filter(([, request]) => request?.method === 'PATCH')
+        .map(([url, request]) => [url, request.body]);
+
+    return { xfetch, moved, notifications, toggleCheckin };
+  }
+
+  const finish = () => page.getByRole('checkbox', { name: 'Move APP-1 to Done' });
+  const start = () => page.getByRole('checkbox', { name: 'Move APP-2 to In progress' });
+  const save = () => page.getByTestId('save').click();
+
+  it('is off until ticked', async () => {
+    const { moved, toggleCheckin } = renderForm();
+
+    await expect.element(finish()).not.toBeChecked();
+    await expect.element(start()).not.toBeChecked();
+    await save();
+
+    await vi.waitFor(() => expect(toggleCheckin).toHaveBeenCalled());
+    expect(moved()).toEqual([]);
+  });
+
+  it('starts today work and finishes yesterday work when ticked', async () => {
+    const { moved } = renderForm();
+
+    await finish().click();
+    await start().click();
+    await save();
+
+    await vi.waitFor(() =>
+      expect(moved()).toEqual([
+        ['/api/projects/p1/items/i2', { statusId: 'doing' }],
+        ['/api/projects/p1/items/i1', { statusId: 'done' }],
+      ]),
+    );
+  });
+
+  it('never offers to move finished work back', async () => {
+    renderForm({ status: { i1: 'done', i2: 'todo' } });
+
+    await expect.element(start()).toBeVisible();
+    expect(finish().query()).toBeNull();
+  });
+
+  it('is not offered to a project viewer', async () => {
+    const { xfetch } = renderForm({ role: 'VIEWER' });
+
+    await vi.waitFor(() => expect(xfetch.mock.calls.some(([url]) => url.endsWith('/item-workflow'))).toBe(true));
+    expect(page.getByRole('checkbox', { name: /Move APP/ }).query()).toBeNull();
+  });
+
+  it('says why an item could not be moved, with the check-in saved', async () => {
+    const { notifications, toggleCheckin } = renderForm({ refuse: 'ITEM_TRANSITION_NOT_ALLOWED' });
+
+    await finish().click();
+    await save();
+
+    await vi.waitFor(() => expect(toggleCheckin).toHaveBeenCalled());
+    expect(notifications.warning).toHaveBeenCalledWith(
+      expect.stringContaining("Saved the check-in, but couldn't move APP-1: "),
+    );
+  });
+});

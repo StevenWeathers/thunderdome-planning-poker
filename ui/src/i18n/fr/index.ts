@@ -5032,6 +5032,8 @@ const fr: Translation = {
   checkinFlagNote:
     'Le texte de vos blocages devient le motif du signalement. Toute personne qui voit le projet peut le lire, y compris celles qui ne voient pas les check-ins de cette équipe.',
   checkinFlagError: "Check-in enregistré, mais {key:string} n'a pas pu être signalé.",
+  checkinMoveTo: 'Passer {key:string} à {status:string}',
+  checkinMoveError: "Check-in enregistré, mais {key:string} n'a pas pu être déplacé : {reason:string}",
   parkingLotSaved: 'Sujet du parking enregistré.',
   parkingLotSaveError: "Impossible d'enregistrer le sujet du parking.",
   parkingLotLoadError: 'Impossible de charger le parking.',

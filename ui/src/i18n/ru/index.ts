@@ -4965,6 +4965,8 @@ const ru: Translation = {
   checkinFlagNote:
     'Текст о препятствиях станет причиной пометки. Его смогут прочитать все, кто видит проект, даже те, кто не видит чек-ины этой команды.',
   checkinFlagError: 'Чек-ин сохранён, но не удалось пометить {key:string}.',
+  checkinMoveTo: 'Переместить {key:string} в «{status:string}»',
+  checkinMoveError: 'Чек-ин сохранён, но не удалось переместить {key:string}: {reason:string}',
   parkingLotSaved: 'Тема на парковке сохранена.',
   parkingLotSaveError: 'Не удалось сохранить тему на парковке.',
   parkingLotLoadError: 'Не удалось загрузить парковку.',

@@ -4921,6 +4921,8 @@ const fa: Translation = {
   checkinFlagNote:
     'متن موانع شما دلیل علامت می‌شود. هر کسی که پروژه را می‌بیند می‌تواند آن را بخواند، حتی کسانی که چک‌این‌های این تیم را نمی‌بینند.',
   checkinFlagError: 'چک‌این ذخیره شد، اما علامت‌گذاری {key:string} ممکن نشد.',
+  checkinMoveTo: 'انتقال {key:string} به {status:string}',
+  checkinMoveError: 'چک‌این ذخیره شد، اما انتقال {key:string} ممکن نشد: {reason:string}',
   parkingLotSaved: 'موضوع پارکینگ ذخیره شد.',
   parkingLotSaveError: 'ذخیره موضوع پارکینگ ممکن نشد.',
   parkingLotLoadError: 'بارگذاری پارکینگ ممکن نشد.',

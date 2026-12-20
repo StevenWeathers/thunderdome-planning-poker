@@ -4982,6 +4982,8 @@ const pt: Translation = {
   checkinFlagNote:
     'O texto dos seus bloqueios passa a ser o motivo do sinal. Todos os que veem o projeto podem lê-lo, mesmo quem não vê os check-ins desta equipe.',
   checkinFlagError: 'Check-in salvo, mas não foi possível sinalizar {key:string}.',
+  checkinMoveTo: 'Mover {key:string} para {status:string}',
+  checkinMoveError: 'Check-in salvo, mas não foi possível mover {key:string}: {reason:string}',
   parkingLotSaved: 'Assunto do estacionamento salvo.',
   parkingLotSaveError: 'Não foi possível salvar o assunto do estacionamento.',
   parkingLotLoadError: 'Não foi possível carregar o estacionamento.',

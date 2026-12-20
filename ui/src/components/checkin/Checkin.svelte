@@ -10,6 +10,8 @@
   import CheckinWorkItemPicker, { type ChosenItem } from './CheckinWorkItemPicker.svelte';
   import CheckinBlockerFlags from './CheckinBlockerFlags.svelte';
   import { flagBlockers } from './flagBlockers';
+  import CheckinItemMoves from './CheckinItemMoves.svelte';
+  import { moveItems, type Move } from './moveItems';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -80,6 +82,9 @@
   let isSubmitting = $state(false);
   // the blocker work items ticked to be flagged when the check-in is saved
   let toFlag = $state<string[]>([]);
+  // the moves ticked under yesterday and today
+  let toFinish = $state<Move[]>([]);
+  let toStart = $state<Move[]>([]);
   let lastCheckin = $state({
     id: '',
     yesterday: '',
@@ -159,6 +164,11 @@
       );
       for (const item of failed) {
         notifications.warning($LL.checkinFlagError({ key: item.itemKey }));
+      }
+
+      // started before finished, as a workflow may want an item to pass through both
+      for (const { item, reason } of await moveItems(xfetch, [...toStart, ...toFinish], $LL)) {
+        notifications.warning($LL.checkinMoveError({ key: item.itemKey, reason }));
       }
 
       toggleCheckin();
@@ -384,6 +394,7 @@
                 bind:selected={chosen.yesterday}
                 keptKeys={kept.yesterday}
               />
+              <CheckinItemMoves items={chosen.yesterday} target="done" {xfetch} bind:moves={toFinish} />
             </div>
           {/if}
         </div>
@@ -442,6 +453,7 @@
         {#if AppConfig.FeatureProject}
           <div class="px-6 pb-6">
             <CheckinWorkItemPicker field="today" {userId} {xfetch} bind:selected={chosen.today} keptKeys={kept.today} />
+            <CheckinItemMoves items={chosen.today} target="in_progress" {xfetch} bind:moves={toStart} />
           </div>
         {/if}
       </div>
