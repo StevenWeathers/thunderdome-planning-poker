@@ -481,6 +481,7 @@ Configuring http settings allows for fine-tuning your self-hosted instance of Th
 | `http.websocket_write_wait_sec`  | HTTP_WEBSOCKET_WRITE_WAIT_SEC  | Time allowed to write a message to the peer for Websocket connections                                    | 10            |
 | `http.websocket_pong_wait_sec`   | HTTP_WEBSOCKET_PONG_WAIT_SEC   | Time allowed to read the next pong message from the peer for Websocket connections                       | 60            |
 | `http.websocket_ping_period_sec` | HTTP_WEBSOCKET_PING_PERIOD_SEC | Send pings to peer with this period for Websocket connections. Must be less than pongWait.               | 54            |
+| `http.search_indexing`           | HTTP_SEARCH_INDEXING           | Let search engines index the public pages, which `/sitemap.xml` lists. When false, `/robots.txt` disallows everything, pages say `noindex` and `/sitemap.xml` is not served | true          |
 | `http.trusted_proxies`           | HTTP_TRUSTED_PROXIES           | Addresses or CIDR ranges of the proxies in front of the app, comma separated in the environment variable | loopback and private ranges |
 
 `http.trusted_proxies` decides which `X-Forwarded-For` entries are believed when finding a client's address, which
@@ -496,6 +497,8 @@ further left were written by the client and are ignored.
   proxies' own addresses instead where that matters.
 - Set it to `[]` in the config file to ignore `X-Forwarded-For` entirely (an empty environment variable counts as
   unset).
+
+`/robots.txt` and `/sitemap.xml` are served below `http.path_prefix`. Crawlers only read `robots.txt` at the root of a domain, so on a shared domain also reference `https://<domain><prefix>/sitemap.xml` from the root `robots.txt`, or submit it to search engines directly.
 
 ## Open Telemetry Tracing
 
