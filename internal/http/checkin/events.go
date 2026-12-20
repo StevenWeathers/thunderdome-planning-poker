@@ -321,3 +321,39 @@ func (s *Service) ParkingLotDelete(ctx context.Context, teamID string, userID st
 
 	return nil, wshub.CreateSocketEvent("parking_lot_deleted", "", ""), nil, false
 }
+
+// HelpOffer offers the acting user's help with the blockers of a checkin
+func (s *Service) HelpOffer(ctx context.Context, teamID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var c struct {
+		CheckinID string `json:"checkinId"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &c)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	err = s.CheckinService.CheckinHelpOffer(ctx, teamID, c.CheckinID, userID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, wshub.CreateSocketEvent("help_updated", "", ""), nil, false
+}
+
+// HelpWithdraw takes the acting user's offer of help back
+func (s *Service) HelpWithdraw(ctx context.Context, teamID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var c struct {
+		CheckinID string `json:"checkinId"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &c)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	err = s.CheckinService.CheckinHelpWithdraw(ctx, teamID, c.CheckinID, userID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, wshub.CreateSocketEvent("help_updated", "", ""), nil, false
+}

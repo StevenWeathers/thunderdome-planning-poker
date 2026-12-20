@@ -244,6 +244,8 @@ export const notificationTypes: Record<string, NotificationType> = {
   CHECKIN_MENTIONED: checkinComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   CHECKIN_REPLY: checkinComment((LL, actor) => LL.notificationItemReply({ actor })),
   // a parking lot topic of a team's check-ins assigned to the person, which the team's check-in page shows
+  // a teammate offered to help with the person's blocker
+  CHECKIN_HELP_OFFERED: checkinComment((LL, actor) => LL.notificationCheckinHelpOffered({ actor })),
   CHECKIN_PARKING_ASSIGNED: checkinComment((LL, actor) => LL.notificationParkingLotAssigned({ actor })),
   // the team waits on the person's check-in, whose name is shown below the message
   CHECKIN_REMINDER: checkinComment(LL => LL.notificationCheckinReminder()),

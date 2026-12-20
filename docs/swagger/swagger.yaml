@@ -5114,6 +5114,15 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.CheckinHelpOffer:
+    properties:
+      createdDate:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+    type: object
   thunderdome.CheckinReminderPreference:
     properties:
       reminders:
@@ -14188,6 +14197,12 @@ definitions:
         type: string
       goalsMet:
         type: boolean
+      helpOffers:
+        description: HelpOffers are the teammates who offered to help with the blockers,
+          the first to offer first
+        items:
+          $ref: '#/definitions/thunderdome.CheckinHelpOffer'
+        type: array
       id:
         type: string
       today:
@@ -89672,6 +89687,76 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Team Checkin Comment Reaction
+      tags:
+      - team
+  /teams/{teamId}/checkins/{checkinId}/help:
+    post:
+      description: Offers the user's help with the blockers of a team checkin, which
+        tells its author. Offering again changes nothing.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the checkin ID
+        in: path
+        name: checkinId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Offer Help on Team Checkin Blocker
+      tags:
+      - team
+  /teams/{teamId}/checkins/{checkinId}/help/me:
+    delete:
+      description: Takes the user's offer of help with the blockers of a team checkin
+        back
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the checkin ID
+        in: path
+        name: checkinId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Withdraw Help on Team Checkin Blocker
       tags:
       - team
   /teams/{teamId}/checkins/users/{userId}/last:

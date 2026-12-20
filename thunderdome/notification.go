@@ -54,6 +54,8 @@ const (
 	NotificationTypeCheckinReply          = "CHECKIN_REPLY"
 	// NotificationTypeCheckinParkingAssigned is about a parking lot item of a team's check-ins assigned to someone
 	NotificationTypeCheckinParkingAssigned = "CHECKIN_PARKING_ASSIGNED"
+	// NotificationTypeCheckinHelpOffered tells the author of a check-in that a teammate offered to help with its blocker
+	NotificationTypeCheckinHelpOffered = "CHECKIN_HELP_OFFERED"
 	// NotificationTypeCheckinReminder reminds a member to check in, the team being the reference
 	NotificationTypeCheckinReminder      = "CHECKIN_REMINDER"
 	NotificationTypeRetroMentioned       = "RETRO_MENTIONED"
@@ -125,7 +127,7 @@ var RetroNotificationTypes = []string{NotificationTypeRetroMentioned, Notificati
 // reference ID names the team
 var CheckinNotificationTypes = []string{
 	NotificationTypeCheckinMentioned, NotificationTypeCheckinReply, NotificationTypeCheckinParkingAssigned,
-	NotificationTypeCheckinReminder,
+	NotificationTypeCheckinReminder, NotificationTypeCheckinHelpOffered,
 }
 
 // ReviewReminderNotificationTypes are the reminders of reviews to write, whose reference ID names the cycle
@@ -173,7 +175,7 @@ func ItemEmailGroup(notificationType string) string {
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
 		NotificationTypeWikiQuestionMentioned:
 		return ItemEmailMentioned
-	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply,
+	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply, NotificationTypeCheckinHelpOffered,
 		NotificationTypeRetroReply, NotificationTypeWikiCommentReply:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:

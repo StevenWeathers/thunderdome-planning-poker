@@ -431,6 +431,9 @@ func checkinEmailSummary(n thunderdome.QueuedItemEmail) string {
 	if n.Type == thunderdome.NotificationTypeCheckinParkingAssigned {
 		return actor + " assigned you a parking lot item on a team check-in page."
 	}
+	if n.Type == thunderdome.NotificationTypeCheckinHelpOffered {
+		return actor + " offered to help with your blocker on a team check-in."
+	}
 	if n.Type == thunderdome.NotificationTypeCheckinReply {
 		return actor + " replied to your comment on a team check-in."
 	}

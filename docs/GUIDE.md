@@ -2039,6 +2039,19 @@ Participation and Goals Met gauges: those on time off, on a holiday, or outside 
 Friday until set otherwise (see [Availability](#availability-time-off-and-holidays)). Why someone is out isn't shown.
 Someone who checks in anyway counts as usual. No one is shown as out where Availability is hidden or Projects are off.
 
+##### Offering help on a blocker
+
+A teammate who can unblock someone can say so, instead of only leaving a comment.
+
+- Select **I can help** under the blockers of a teammate's check-in. The author is notified, in the app and, when an
+  admin has turned on emails, emailed under the person's **When someone replies to my comment** choice. The check-in
+  then lists who offered, the first to offer first.
+- Select **Withdraw offer** to take it back. Offering again changes nothing and doesn't notify the author a second time.
+- You can't offer help on your own check-in, or on one with no blockers. Viewers and people outside the team can't
+  offer.
+- API clients offer with `POST .../checkins/{checkinId}/help` and withdraw with `DELETE .../checkins/{checkinId}/help/me`.
+  The offers are in the `helpOffers` of each check-in.
+
 ##### Check-in comments
 
 Each check-in has a discussion, written in the same rich text editor and looking the same as the comments of work items

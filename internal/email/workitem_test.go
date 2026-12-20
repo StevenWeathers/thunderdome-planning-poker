@@ -144,6 +144,8 @@ func TestCheckinEmailSummary(t *testing.T) {
 			"Ana mentioned you in a team check-in comment."},
 		{"a reply", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeCheckinReply, Actor: "Ana"},
 			"Ana replied to your comment on a team check-in."},
+		{"an offer of help", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeCheckinHelpOffered, Actor: "Ana"},
+			"Ana offered to help with your blocker on a team check-in."},
 		{"an assigned parking lot item", thunderdome.QueuedItemEmail{
 			Type: thunderdome.NotificationTypeCheckinParkingAssigned, Actor: "Ana"},
 			"Ana assigned you a parking lot item on a team check-in page."},

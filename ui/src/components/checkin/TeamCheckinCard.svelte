@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronDown, ChevronUp, CircleParking, Pencil, Trash2 } from '@lucide/svelte';
+  import { ChevronDown, ChevronUp, CircleParking, HandHelping, Pencil, Trash2 } from '@lucide/svelte';
 
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
@@ -31,6 +31,8 @@
     userMap: Map<string, UserDisplay>;
     // parks what is under discuss or blockers, with the work item it is about if any. Not offered when not given.
     onPark?: (checkin: TeamCheckin, field: 'discuss' | 'blockers', item?: LinkedItem) => void;
+    // offers help with the blockers, or takes the offer back. Not offered when not given.
+    onHelp?: (checkin: TeamCheckin, offering: boolean) => void;
     onToggleSummary: (checkin: TeamCheckin) => void;
     onEdit: (checkin: TeamCheckin) => void;
     onDelete: (checkinId: string) => void;
@@ -53,6 +55,7 @@
     stop = true,
     userMap,
     onPark,
+    onHelp,
     onToggleSummary,
     onEdit,
     onDelete,
@@ -78,6 +81,9 @@
     }
     onPark?.(checkin, 'blockers', blockerItems[0]);
   }
+
+  const helpOffers = $derived(checkin.helpOffers ?? []);
+  const offeredHelp = $derived(helpOffers.some(offer => offer.userId === currentUserId));
 
   const viewOnly = useViewOnly();
 
@@ -305,6 +311,26 @@
                   testid="checkin-blockers"
                 />
             <CheckinWorkItemList workItems={checkin.workItems} field="blockers" />
+            {#if helpOffers.length > 0}
+              <p
+                class="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300"
+                data-testid="checkin-help-offers"
+              >
+                <HandHelping class="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />
+                {$LL.checkinHelpOfferedBy({ names: helpOffers.map(offer => offer.userName).join(', ') })}
+              </p>
+            {/if}
+            {#if onHelp && checkin.user.id !== currentUserId}
+              <button
+                type="button"
+                class="me-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                data-testid={offeredHelp ? 'checkin-help-withdraw' : 'checkin-help-offer'}
+                onclick={() => onHelp?.(checkin, !offeredHelp)}
+              >
+                <HandHelping class="h-4 w-4" aria-hidden="true" />
+                {offeredHelp ? $LL.checkinHelpWithdraw() : $LL.checkinHelpOffer()}
+              </button>
+            {/if}
             {#if onPark && (checkin.blockers !== '' || blockerItems.length > 0)}
               {@render parkButton('blockers')}
               {#if choosingItem && blockerItems.length > 1}

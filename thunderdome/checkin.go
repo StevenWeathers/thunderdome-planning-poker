@@ -10,6 +10,9 @@ var (
 	ErrCheckinCommentParentInvalid = errors.New("CHECKIN_COMMENT_PARENT_INVALID")
 )
 
+// ErrCheckinHelpInvalid is returned when help is offered on one's own check-in, or one that has no blocker
+var ErrCheckinHelpInvalid = errors.New("CHECKIN_HELP_INVALID")
+
 type TeamCheckin struct {
 	ID          string            `json:"id"`
 	User        *TeamUser         `json:"user"`
@@ -25,6 +28,15 @@ type TeamCheckin struct {
 	// WorkItems are the work items named under yesterday, today and blockers, oldest first. They are only given where
 	// Projects are on.
 	WorkItems []*CheckinWorkItem `json:"workItems"`
+	// HelpOffers are the teammates who offered to help with the blockers, the first to offer first
+	HelpOffers []*CheckinHelpOffer `json:"helpOffers"`
+}
+
+// CheckinHelpOffer is a teammate's offer to help with the blockers of a check-in
+type CheckinHelpOffer struct {
+	UserID      string `json:"userId"`
+	UserName    string `json:"userName"`
+	CreatedDate string `json:"createdDate"`
 }
 
 // CheckinComment A checkin comment by a user

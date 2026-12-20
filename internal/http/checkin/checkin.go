@@ -23,6 +23,8 @@ type CheckinDataSvc interface {
 	CheckinCommentReactionDelete(ctx context.Context, teamID string, userID string, reactionID string) error
 	CheckinCommentEdit(ctx context.Context, teamID string, userID string, commentID string, comment string) error
 	CheckinCommentDelete(ctx context.Context, teamID string, userID string, commentID string) error
+	CheckinHelpOffer(ctx context.Context, teamID string, checkinID string, userID string) error
+	CheckinHelpWithdraw(ctx context.Context, teamID string, checkinID string, userID string) error
 	CheckinLastByUser(ctx context.Context, teamID string, userID string, date string) (*thunderdome.TeamCheckin, error)
 	KudoList(ctx context.Context, teamID string, date string) ([]*thunderdome.TeamKudo, error)
 	KudoGet(ctx context.Context, teamID string, kudoID string) (*thunderdome.TeamKudo, error)
@@ -102,6 +104,8 @@ func New(
 			"standup_start":           s.StandupStart,
 			"standup_step":            s.StandupStep,
 			"standup_end":             s.StandupEnd,
+			"help_offer":              s.HelpOffer,
+			"help_withdraw":           s.HelpWithdraw,
 			"comment_create":          s.CommentCreate,
 			"comment_update":          s.CommentUpdate,
 			"comment_delete":          s.CommentDelete,

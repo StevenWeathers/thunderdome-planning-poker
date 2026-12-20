@@ -46,6 +46,14 @@ export type TeamCheckin = {
   yesterday: string;
   /** the work items named under yesterday, today and blockers, as the person looking may see them */
   workItems?: Array<CheckinWorkItem>;
+  /** the teammates who offered to help with the blockers, the first to offer first */
+  helpOffers?: Array<CheckinHelpOffer>;
+};
+
+export type CheckinHelpOffer = {
+  userId: string;
+  userName: string;
+  createdDate: string;
 };
 
 export type CheckinWorkItem = {
