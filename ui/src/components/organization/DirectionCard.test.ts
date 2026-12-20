@@ -98,6 +98,14 @@ describe('DirectionCard', () => {
     await expect.element(card()).not.toHaveTextContent(/Company values|Be kind|Initiatives|New billing/);
   });
 
+  it('leaves out objectives and shoutout values when those are hidden', async () => {
+    rememberScopeFeatures('/api/organizations/a6', { hidden: ['shoutouts', 'objectives'], inherited: [] });
+    setup('a6');
+
+    await expect.element(card()).toHaveTextContent('New billing');
+    await expect.element(card()).not.toHaveTextContent(/Company values|Be kind|Objectives|Grow revenue/);
+  });
+
   it('asks nothing of features the instance does not have', async () => {
     Object.assign(AppConfig, { FeatureProject: false });
     const { xfetch } = setup('a3');

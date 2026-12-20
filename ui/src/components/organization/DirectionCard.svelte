@@ -6,6 +6,7 @@
   import ObjectiveProgress from '../objective/ObjectiveProgress.svelte';
   import InitiativeProgress from '../initiative/InitiativeProgress.svelte';
   import { instanceHasFeature, scopeApiPrefix, useScopeFeatures } from '../settings/featureVisibility.svelte';
+  import { formatDayForInput } from '../../dateUtils';
   import { appRoutes } from '../../config';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -41,14 +42,6 @@
   const owned = <T extends { departmentId?: string; teamId?: string }>(items: T[]) =>
     items.filter(item => !item.departmentId && !item.teamId);
 
-  /** today as YYYY-MM-DD where the person is */
-  function today(): string {
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  }
-
   function get<T>(url: string): Promise<T> {
     return xfetch(url)
       .then(res => res.json())
@@ -63,7 +56,7 @@
       }),
     ];
     if (instanceHasFeature('objectives')) {
-      const date = today();
+      const date = formatDayForInput(new Date());
       requests.push(
         get<Objective[]>(`${orgPrefix}/objectives?periodFrom=${date}&periodTo=${date}`).then(listed => {
           objectives = owned(listed).filter(o => !o.context);
@@ -93,7 +86,7 @@
   </h3>
 {/snippet}
 
-{#snippet title(name: string, href: string)}
+{#snippet itemLink(name: string, href: string)}
   <a {href} class="block font-semibold text-blue-600 dark:text-sky-400 hover:underline">{name}</a>
 {/snippet}
 
@@ -119,7 +112,7 @@
             <ul class="space-y-3">
               {#each objectives as objective (objective.id)}
                 <li>
-                  {@render title(objective.title, `${orgRoute}/objectives/${objective.id}`)}
+                  {@render itemLink(objective.title, `${orgRoute}/objectives/${objective.id}`)}
                   <ObjectiveProgress progress={objective.progress} status={objective.status} label={objective.title} />
                 </li>
               {/each}
@@ -132,7 +125,7 @@
             <ul class="space-y-3">
               {#each initiatives as initiative (initiative.id)}
                 <li>
-                  {@render title(initiative.title, `${orgRoute}/initiatives/${initiative.id}`)}
+                  {@render itemLink(initiative.title, `${orgRoute}/initiatives/${initiative.id}`)}
                   <InitiativeProgress
                     progress={initiative.progress}
                     status={initiative.status}
