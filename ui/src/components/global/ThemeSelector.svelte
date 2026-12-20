@@ -3,6 +3,12 @@
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
 
+  interface Props {
+    up?: boolean;
+  }
+
+  let { up = false }: Props = $props();
+
   let selectedTheme = localStorage.getItem('theme') || 'auto';
 
   const setTheme = (theme: string, toggleSubmenu?: () => void) => () => {
@@ -17,7 +23,7 @@
   };
 </script>
 
-<SubMenu relativeClass="z-10">
+<SubMenu relativeClass="z-10" {up}>
   {#snippet button({ toggleSubmenu })}
     <button
       class="relative z-10 flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700"
