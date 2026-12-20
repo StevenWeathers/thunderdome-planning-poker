@@ -498,6 +498,8 @@ further left were written by the client and are ignored.
 - Set it to `[]` in the config file to ignore `X-Forwarded-For` entirely (an empty environment variable counts as
   unset).
 
+`/robots.txt` and `/sitemap.xml` are served below `http.path_prefix`. Crawlers only read `robots.txt` at the root of a domain, so on a shared domain also reference `https://<domain><prefix>/sitemap.xml` from the root `robots.txt`, or submit it to search engines directly.
+
 ## Open Telemetry Tracing
 
 Thunderdome features [Open Telemetry](https://opentelemetry.io/) tracing to aid in monitoring application performance.
