@@ -20,6 +20,7 @@
   } from '@lucide/svelte';
   import DirectionCard from '../../components/organization/DirectionCard.svelte';
   import DeliveryHealthCard from '../../components/organization/DeliveryHealthCard.svelte';
+  import ThisWeekCard from '../../components/organization/ThisWeekCard.svelte';
   import YourPlaceCard from '../../components/organization/YourPlaceCard.svelte';
   import MetricsDisplay, { type MetricItem } from '../../components/global/MetricsDisplay.svelte';
   import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
@@ -142,6 +143,7 @@
   </h1>
 
   <YourPlaceCard {xfetch} {notifications} {organizationId} />
+  <ThisWeekCard {xfetch} {notifications} {organizationId} />
   <DirectionCard {xfetch} {notifications} {organizationId} />
   <DeliveryHealthCard {xfetch} {notifications} {organizationId} />
 

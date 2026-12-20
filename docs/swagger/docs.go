@@ -155267,6 +155267,10 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "organizationId": {
+                    "description": "OrganizationID is empty for a project outside any organization",
+                    "type": "string"
+                },
                 "organizationName": {
                     "type": "string"
                 },

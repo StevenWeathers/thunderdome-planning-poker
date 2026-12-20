@@ -2104,6 +2104,14 @@ type RootTranslation = {
 	 */
 	organizationDeliveryHealthError: string
 	/**
+	 * T​h​i​s​ ​w​e​e​k
+	 */
+	organizationThisWeekTitle: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​w​h​a​t​'​s​ ​h​a​p​p​e​n​i​n​g​ ​t​h​i​s​ ​w​e​e​k
+	 */
+	organizationThisWeekError: string
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​e​a​m​s
 	 */
 	organizationGetTeamsError: string
@@ -28534,6 +28542,14 @@ export type TranslationFunctions = {
 	 * Failed to get the organization's delivery health
 	 */
 	organizationDeliveryHealthError: () => LocalizedString
+	/**
+	 * This week
+	 */
+	organizationThisWeekTitle: () => LocalizedString
+	/**
+	 * Failed to get what's happening this week
+	 */
+	organizationThisWeekError: () => LocalizedString
 	/**
 	 * Error getting organization teams
 	 */

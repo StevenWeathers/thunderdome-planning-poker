@@ -560,6 +560,8 @@ const de: Translation = {
   organizationDirectionError: 'Die Ausrichtung der Organisation konnte nicht geladen werden',
   organizationDeliveryHealthTitle: 'Projektstatus',
   organizationDeliveryHealthError: 'Der Projektstatus der Organisation konnte nicht geladen werden',
+  organizationThisWeekTitle: 'Diese Woche',
+  organizationThisWeekError: 'Fehler beim Abrufen der Neuigkeiten dieser Woche',
   organizationGetTeamsError: 'Fehler beim Abrufen der Teams der Organisation',
   organizationGetUsersError: 'Fehler beim Abrufen der Benutzer der Organisation',
   organizationName: 'Organisationsname',

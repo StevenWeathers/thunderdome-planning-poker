@@ -280,6 +280,7 @@ func TestReviewParticipantsSeeHRReviewers(t *testing.T) {
 	}
 	dan := mine("dan")
 	require.Len(t, dan, 1)
+	assert.Equal(t, f.org, dan[0].OrganizationID)
 	require.Len(t, dan[0].Reviews, 1, "only what dan writes")
 	assert.Equal(t, "upward", dan[0].Reviews[0].Type)
 	assert.Equal(t, "2027-04-09", dan[0].Reviews[0].DueDate)
