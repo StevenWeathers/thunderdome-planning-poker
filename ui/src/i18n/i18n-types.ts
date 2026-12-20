@@ -1749,6 +1749,78 @@ type RootTranslation = {
 	 */
 	pricingWikiPremiumSignoff: string
 	/**
+	 * W​a​n​t​ ​d​i​g​i​t​a​l​ ​s​o​v​e​r​e​i​g​n​t​y​?
+	 */
+	pricingSovereignDivider: string
+	/**
+	 * E​v​e​r​y​ ​p​r​e​m​i​u​m​ ​f​e​a​t​u​r​e​ ​i​n​c​l​u​d​e​d​,​ ​f​r​e​e
+	 */
+	pricingSovereignBadge: string
+	/**
+	 * S​o​v​e​r​e​i​g​n​,​ ​O​p​e​n​ ​S​o​u​r​c​e​ ​T​h​u​n​d​e​r​d​o​m​e
+	 */
+	pricingSovereignTitle: string
+	/**
+	 * R​u​n​ ​T​h​u​n​d​e​r​d​o​m​e​ ​o​n​ ​i​n​f​r​a​s​t​r​u​c​t​u​r​e​ ​y​o​u​ ​c​o​n​t​r​o​l​,​ ​w​i​t​h​ ​y​o​u​r​ ​d​a​t​a​ ​s​t​a​y​i​n​g​ ​w​h​e​r​e​ ​y​o​u​ ​c​h​o​o​s​e​.​ ​E​v​e​r​y​ ​l​i​n​e​ ​o​f​ ​t​h​e​ ​c​o​d​e​ ​i​s​ ​o​p​e​n​ ​f​o​r​ ​y​o​u​ ​t​o​ ​r​e​a​d​,​ ​a​u​d​i​t​,​ ​c​h​a​n​g​e​ ​a​n​d​ ​k​e​e​p​,​ ​s​o​ ​n​o​ ​v​e​n​d​o​r​ ​c​a​n​ ​s​w​i​t​c​h​ ​y​o​u​ ​o​f​f​.​ ​B​u​i​l​t​ ​f​o​r​ ​e​n​t​e​r​p​r​i​s​e​s​,​ ​g​o​v​e​r​n​m​e​n​t​ ​a​g​e​n​c​i​e​s​ ​a​n​d​ ​t​e​a​m​s​ ​w​i​t​h​ ​s​t​r​i​c​t​ ​s​e​c​u​r​i​t​y​,​ ​c​o​m​p​l​i​a​n​c​e​ ​o​r​ ​d​a​t​a​ ​r​e​s​i​d​e​n​c​y​ ​n​e​e​d​s​.
+	 */
+	pricingSovereignIntro: string
+	/**
+	 * D​i​g​i​t​a​l​ ​s​o​v​e​r​e​i​g​n​t​y​:​ ​y​o​u​ ​o​w​n​ ​y​o​u​r​ ​d​a​t​a​,​ ​y​o​u​r​ ​s​e​r​v​e​r​s​ ​a​n​d​ ​y​o​u​r​ ​e​x​i​t
+	 */
+	pricingSovereignBulletData: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​ ​w​i​t​h​ ​e​x​i​s​t​i​n​g​ ​S​S​O​ ​a​n​d​ ​L​D​A​P​ ​s​y​s​t​e​m​s
+	 */
+	pricingSovereignBulletSso: string
+	/**
+	 * N​o​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​f​e​e​s​ ​o​r​ ​u​s​e​r​ ​l​i​m​i​t​s
+	 */
+	pricingSovereignBulletFees: string
+	/**
+	 * S​i​n​g​l​e​ ​b​i​n​a​r​y​ ​o​r​ ​c​o​n​t​a​i​n​e​r​i​z​e​d​ ​d​e​p​l​o​y​m​e​n​t
+	 */
+	pricingSovereignBulletDeploy: string
+	/**
+	 * O​p​e​n​ ​s​o​u​r​c​e​ ​u​n​d​e​r​ ​t​h​e​ ​A​p​a​c​h​e​ ​2​.​0​ ​l​i​c​e​n​s​e​,​ ​f​r​e​e​ ​t​o​ ​a​u​d​i​t​ ​a​n​d​ ​f​o​r​k
+	 */
+	pricingSovereignBulletLicense: string
+	/**
+	 * C​o​n​s​i​d​e​r​ ​d​o​n​a​t​i​n​g​ ​t​o​ ​s​u​p​p​o​r​t​ ​o​n​g​o​i​n​g​ ​d​e​v​e​l​o​p​m​e​n​t​ ​❤​️
+	 */
+	pricingSovereignBulletDonate: string
+	/**
+	 * W​h​y​ ​O​p​e​n​ ​S​o​u​r​c​e
+	 */
+	pricingSovereignWhyOpenSource: string
+	/**
+	 * I​n​s​t​a​l​l​a​t​i​o​n​ ​G​u​i​d​e
+	 */
+	pricingSovereignInstallGuide: string
+	/**
+	 * V​i​e​w​ ​o​n​ ​G​i​t​H​u​b
+	 */
+	pricingSovereignViewGithub: string
+	/**
+	 * Y​o​u​r​ ​I​n​f​r​a​s​t​r​u​c​t​u​r​e
+	 */
+	pricingSovereignCardTitle: string
+	/**
+	 * C​o​m​p​l​e​t​e​ ​c​o​n​t​r​o​l​ ​&​ ​c​u​s​t​o​m​i​z​a​t​i​o​n
+	 */
+	pricingSovereignCardSubtitle: string
+	/**
+	 * D​o​c​k​e​r​ ​R​e​a​d​y
+	 */
+	pricingSovereignDocker: string
+	/**
+	 * C​l​o​u​d​ ​N​a​t​i​v​e
+	 */
+	pricingSovereignCloud: string
+	/**
+	 * S​e​c​u​r​e​ ​b​y​ ​D​e​s​i​g​n
+	 */
+	pricingSovereignSecure: string
+	/**
 	 * R​o​a​d​m​a​p​s​ ​a​n​d​ ​r​e​a​d​i​n​g​ ​o​b​j​e​c​t​i​v​e​s​,​ ​i​n​i​t​i​a​t​i​v​e​s​ ​a​n​d​ ​s​e​r​v​i​c​e​s
 	 */
 	pricingPlanFreePlanning: string
@@ -29408,6 +29480,78 @@ export type TranslationFunctions = {
 	 * Sign-off: ask named people to approve a page before it is relied on
 	 */
 	pricingWikiPremiumSignoff: () => LocalizedString
+	/**
+	 * Want digital sovereignty?
+	 */
+	pricingSovereignDivider: () => LocalizedString
+	/**
+	 * Every premium feature included, free
+	 */
+	pricingSovereignBadge: () => LocalizedString
+	/**
+	 * Sovereign, Open Source Thunderdome
+	 */
+	pricingSovereignTitle: () => LocalizedString
+	/**
+	 * Run Thunderdome on infrastructure you control, with your data staying where you choose. Every line of the code is open for you to read, audit, change and keep, so no vendor can switch you off. Built for enterprises, government agencies and teams with strict security, compliance or data residency needs.
+	 */
+	pricingSovereignIntro: () => LocalizedString
+	/**
+	 * Digital sovereignty: you own your data, your servers and your exit
+	 */
+	pricingSovereignBulletData: () => LocalizedString
+	/**
+	 * Integration with existing SSO and LDAP systems
+	 */
+	pricingSovereignBulletSso: () => LocalizedString
+	/**
+	 * No subscription fees or user limits
+	 */
+	pricingSovereignBulletFees: () => LocalizedString
+	/**
+	 * Single binary or containerized deployment
+	 */
+	pricingSovereignBulletDeploy: () => LocalizedString
+	/**
+	 * Open source under the Apache 2.0 license, free to audit and fork
+	 */
+	pricingSovereignBulletLicense: () => LocalizedString
+	/**
+	 * Consider donating to support ongoing development ❤️
+	 */
+	pricingSovereignBulletDonate: () => LocalizedString
+	/**
+	 * Why Open Source
+	 */
+	pricingSovereignWhyOpenSource: () => LocalizedString
+	/**
+	 * Installation Guide
+	 */
+	pricingSovereignInstallGuide: () => LocalizedString
+	/**
+	 * View on GitHub
+	 */
+	pricingSovereignViewGithub: () => LocalizedString
+	/**
+	 * Your Infrastructure
+	 */
+	pricingSovereignCardTitle: () => LocalizedString
+	/**
+	 * Complete control & customization
+	 */
+	pricingSovereignCardSubtitle: () => LocalizedString
+	/**
+	 * Docker Ready
+	 */
+	pricingSovereignDocker: () => LocalizedString
+	/**
+	 * Cloud Native
+	 */
+	pricingSovereignCloud: () => LocalizedString
+	/**
+	 * Secure by Design
+	 */
+	pricingSovereignSecure: () => LocalizedString
 	/**
 	 * Roadmaps and reading objectives, initiatives and services
 	 */

@@ -674,7 +674,7 @@
       <span
         id="self-hosted-divider"
         class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 text-center"
-        >Prefer to run it yourself?</span
+        >{$LL.pricingSovereignDivider()}</span
       >
       <div class="flex-1 border-t-2 border-dashed border-gray-300 dark:border-gray-600"></div>
     </div>
@@ -689,58 +689,62 @@
               class="inline-flex items-center gap-2 mb-4 rounded-full bg-white/20 px-4 py-1 text-sm font-bold text-white"
             >
               <Sparkles class="w-4 h-4" />
-              Every premium feature included, free
+              {$LL.pricingSovereignBadge()}
             </p>
             <h2 class="text-4xl font-bold text-white mb-6">
               <ShieldCheck class="w-8 h-8 inline me-3" />
-              Self-Hosted Thunderdome
+              {$LL.pricingSovereignTitle()}
             </h2>
             <p class="text-xl text-indigo-100 mb-8">
-              Deploy Thunderdome on your own infrastructure with complete data ownership. Perfect for enterprises,
-              government agencies, and teams with strict security, compliance, or data residency requirements.
+              {$LL.pricingSovereignIntro()}
             </p>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
               <ul class="space-y-3">
                 <li class="flex items-start text-white">
                   <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
-                  <span>Complete data sovereignty and privacy control</span>
+                  <span>{$LL.pricingSovereignBulletData()}</span>
                 </li>
                 <li class="flex items-start text-white">
                   <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
-                  <span>Integration with existing SSO and LDAP systems</span>
+                  <span>{$LL.pricingSovereignBulletSso()}</span>
                 </li>
                 <li class="flex items-start text-white">
                   <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
-                  <span>No subscription fees or user limits</span>
+                  <span>{$LL.pricingSovereignBulletFees()}</span>
                 </li>
               </ul>
               <ul class="space-y-3">
                 <li class="flex items-start text-white">
                   <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
-                  <span>Single binary or containerized deployment</span>
+                  <span>{$LL.pricingSovereignBulletDeploy()}</span>
                 </li>
                 <li class="flex items-start text-white">
                   <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
-                  <span>Open source with Apache 2.0 license</span>
+                  <span>{$LL.pricingSovereignBulletLicense()}</span>
                 </li>
                 <li class="flex items-start text-white">
                   <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
-                  <span>Consider donating to support ongoing development ❤️</span>
+                  <span>{$LL.pricingSovereignBulletDonate()}</span>
                 </li>
               </ul>
             </div>
             <div class="flex flex-wrap gap-4">
               <a
+                href={appRoutes.openSource}
+                class="bg-white text-indigo-600 hover:bg-indigo-50 font-bold py-3 px-6 rounded-full transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                >{$LL.pricingSovereignWhyOpenSource()}</a
+              >
+              <a
                 href="{RepoURL}/blob/main/docs/INSTALLATION.md"
                 target="_blank"
-                class="bg-white text-indigo-600 hover:bg-indigo-50 font-bold py-3 px-6 rounded-full transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
-                >📚 Installation Guide</a
+                class="border-2 border-white text-white hover:bg-white hover:text-indigo-600 font-bold py-3 px-6 rounded-full transition duration-300"
+                >📚 {$LL.pricingSovereignInstallGuide()}</a
               >
               <a
                 href={RepoURL}
                 target="_blank"
                 class="border-2 border-white text-white hover:bg-white hover:text-indigo-600 font-bold py-3 px-6 rounded-full transition duration-300"
-                ><GithubIcon class="me-2" width={22} /> View on GitHub</a
+                ><GithubIcon class="me-2" width={22} /> {$LL.pricingSovereignViewGithub()}</a
               >
             </div>
           </div>
@@ -756,20 +760,20 @@
                     <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-full mb-4">
                       <Settings class="w-10 h-10 text-white" />
                     </div>
-                    <h3 class="text-2xl font-bold text-white mb-2">Your Infrastructure</h3>
-                    <p class="text-indigo-100 mb-4">Complete control & customization</p>
+                    <h3 class="text-2xl font-bold text-white mb-2">{$LL.pricingSovereignCardTitle()}</h3>
+                    <p class="text-indigo-100 mb-4">{$LL.pricingSovereignCardSubtitle()}</p>
                     <div class="space-y-2">
                       <div class="flex items-center justify-center space-x-2 text-white/80">
                         <div class="w-2 h-2 bg-green-400 rounded-full"></div>
-                        <span>Docker Ready</span>
+                        <span>{$LL.pricingSovereignDocker()}</span>
                       </div>
                       <div class="flex items-center justify-center space-x-2 text-white/80">
                         <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
-                        <span>Cloud Native</span>
+                        <span>{$LL.pricingSovereignCloud()}</span>
                       </div>
                       <div class="flex items-center justify-center space-x-2 text-white/80">
                         <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
-                        <span>Secure by Design</span>
+                        <span>{$LL.pricingSovereignSecure()}</span>
                       </div>
                     </div>
                   </div>

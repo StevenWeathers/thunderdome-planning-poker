@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import Pricing from '../subscription/Pricing.svelte';
+import { appRoutes } from '../../config';
 
 const subscription = vi.hoisted(() => {
   const plan = () => ({ Enabled: true, MonthPrice: '1', YearPrice: '10', MonthCheckoutLink: '', YearCheckoutLink: '' });
@@ -193,9 +194,17 @@ describe('Pricing page', () => {
   it('keeps self-hosting apart from the paid plans', async () => {
     render(Pricing);
 
-    await expect.element(page.getByRole('separator', { name: 'Prefer to run it yourself?' })).toBeInTheDocument();
-    await expect.element(page.getByRole('heading', { name: 'Self-Hosted Thunderdome' })).toBeInTheDocument();
+    await expect.element(page.getByRole('separator', { name: 'Want digital sovereignty?' })).toBeInTheDocument();
+    await expect.element(page.getByRole('heading', { name: 'Sovereign, Open Source Thunderdome' })).toBeInTheDocument();
     await expect.element(page.getByText('Every premium feature included, free')).toBeInTheDocument();
+  });
+
+  it('links the self-hosting section to the open source page', async () => {
+    render(Pricing);
+
+    await expect
+      .element(page.getByRole('link', { name: 'Why Open Source' }))
+      .toHaveAttribute('href', appRoutes.openSource);
   });
 });
 
