@@ -78116,6 +78116,70 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/your-place": {
+            "get": {
+                "description": "get your departments, teams, managers and direct reports in an organization",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Your Place",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.OrganizationPlace"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/private-feedback": {
             "get": {
                 "description": "lists the private feedback the signed in user received, sent, or had shared with them as someone\nthe recipient reports to, newest first. Others' feedback that hasn't been opened comes without its\nmessage.",
@@ -151230,6 +151294,58 @@ const docTemplate = `{
                 },
                 "user_count": {
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.OrganizationPlace": {
+            "type": "object",
+            "properties": {
+                "departments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationPlaceGroup"
+                    }
+                },
+                "managers": {
+                    "description": "Managers are who they report to, the primary one first. Support roles, such as mentors, are left out.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationTreeLead"
+                    }
+                },
+                "reports": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.MemberProfileReport"
+                    }
+                },
+                "teams": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationPlaceGroup"
+                    }
+                }
+            }
+        },
+        "thunderdome.OrganizationPlaceGroup": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "departmentId": {
+                    "description": "DepartmentID is the department of a team that is in one",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },

@@ -18,6 +18,7 @@
     Users,
     Vote,
   } from '@lucide/svelte';
+  import YourPlaceCard from '../../components/organization/YourPlaceCard.svelte';
   import MetricsDisplay, { type MetricItem } from '../../components/global/MetricsDisplay.svelte';
   import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
 
@@ -137,6 +138,8 @@
     <ChevronRight class="w-8 h-8 inline-block" />
     <EntityTile name={organization.name} color={organization.color} logo={logoSrc(`/api/organizations/${organization.id}`, organization.logoVersion)} size="2xl" class="align-middle me-2" />{organization.name}
   </h1>
+
+  <YourPlaceCard {xfetch} {notifications} {organizationId} />
 
   {#if metrics}
     <section class="mb-8" aria-labelledby="organization-totals">

@@ -886,6 +886,45 @@ func (s *Service) handleDeleteOrganizationUserInvite() http.HandlerFunc {
 	}
 }
 
+// handleGetOrganizationPlace gets where you fit in an organization
+//
+//	@Summary		Get Your Place
+//	@Description	get your departments, teams, managers and direct reports in an organization
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string	true	"the organization ID"
+//	@Success		200		object	standardJsonResponse{data=thunderdome.OrganizationPlace}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		403		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/your-place [get]
+func (s *Service) handleGetOrganizationPlace() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.Config.OrganizationsEnabled {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "ORGANIZATIONS_DISABLED"))
+			return
+		}
+		ctx := r.Context()
+		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		orgID := r.PathValue("orgId")
+		if idErr := validate.Var(orgID, "required,uuid"); idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+
+		place, err := s.OrganizationDataSvc.OrganizationPlace(ctx, orgID, sessionUserID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleGetOrganizationPlace error", zap.Error(err),
+				zap.String("session_user_id", sessionUserID), zap.String("organization_id", orgID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, place, nil)
+	}
+}
+
 // handleOrganizationMetrics gets the metrics for a specific organization
 //
 //	@Summary		Get Organization Metrics

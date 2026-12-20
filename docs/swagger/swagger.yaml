@@ -9604,6 +9604,43 @@ definitions:
       user_count:
         type: integer
     type: object
+  thunderdome.OrganizationPlace:
+    properties:
+      departments:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationPlaceGroup'
+        type: array
+      managers:
+        description: Managers are who they report to, the primary one first. Support
+          roles, such as mentors, are left out.
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationTreeLead'
+        type: array
+      reports:
+        items:
+          $ref: '#/definitions/thunderdome.MemberProfileReport'
+        type: array
+      teams:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationPlaceGroup'
+        type: array
+    type: object
+  thunderdome.OrganizationPlaceGroup:
+    properties:
+      color:
+        type: string
+      departmentId:
+        description: DepartmentID is the department of a team that is in one
+        type: string
+      id:
+        type: string
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
+      name:
+        type: string
+    type: object
   thunderdome.OrganizationProfileCompletion:
     properties:
       filledIn:
@@ -65906,6 +65943,45 @@ paths:
       summary: Get Organization Workload
       tags:
       - project
+  /organizations/{orgId}/your-place:
+    get:
+      description: get your departments, teams, managers and direct reports in an
+        organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationPlace'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Your Place
+      tags:
+      - organization
   /private-feedback:
     get:
       description: |-
