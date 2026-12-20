@@ -889,7 +889,7 @@ func (s *Service) handleDeleteOrganizationUserInvite() http.HandlerFunc {
 // handleOrganizationMetrics gets the metrics for a specific organization
 //
 //	@Summary		Get Organization Metrics
-//	@Description	Get metrics for a specific organization such as user count, team count, etc.
+//	@Description	Get metrics for a specific organization: lifetime counts, and the recent_ counts of the last 30 days
 //	@Tags			admin
 //	@Produce		json
 //	@Param			organizationID	path	string	true	"Organization ID"

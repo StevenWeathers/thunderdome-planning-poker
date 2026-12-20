@@ -29,3 +29,15 @@ export type DepartmentUser = {
   role: string;
   country?: string;
 };
+
+/** the counts shown on the organization page, the recent ones being of the last 30 days */
+export type OrganizationMetrics = {
+  user_count: number;
+  department_count: number;
+  team_count: number;
+  project_count: number;
+  recent_poker_count: number;
+  recent_retro_count: number;
+  recent_storyboard_count: number;
+  recent_team_checkin_count: number;
+};
