@@ -1,0 +1,93 @@
+package http
+
+import (
+	"encoding/xml"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func sitemapLocs(t *testing.T, body []byte) []string {
+	t.Helper()
+	var doc sitemapDocument
+	require.NoError(t, xml.Unmarshal(body, &doc))
+	locs := make([]string, 0, len(doc.URLs))
+	for _, u := range doc.URLs {
+		locs = append(locs, u.Loc)
+	}
+
+	return locs
+}
+
+func TestHandleSitemap(t *testing.T) {
+	tests := []struct {
+		name   string
+		config Config
+		want   []string
+	}{
+		{
+			name:   "only the pages of enabled features, under the base URL",
+			config: Config{AppDomain: "example.com", SecureProtocol: true, SearchIndexing: true, FeaturePoker: true},
+			want: []string{
+				"https://example.com/", "https://example.com/for-teams", "https://example.com/daily-standup",
+				"https://example.com/games",
+			},
+		},
+		{
+			name: "every page when everything is enabled, behind the path prefix",
+			config: Config{
+				AppDomain: "example.com", SecureProtocol: true, PathPrefix: "/td", SearchIndexing: true,
+				FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true, FeatureProject: true,
+				OrganizationsEnabled: true, SubscriptionsEnabled: true,
+			},
+			want: []string{
+				"https://example.com/td/", "https://example.com/td/for-teams", "https://example.com/td/daily-standup",
+				"https://example.com/td/games",
+				"https://example.com/td/retros", "https://example.com/td/storyboards", "https://example.com/td/projects",
+				"https://example.com/td/for-organizations", "https://example.com/td/subscriptions/pricing",
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := &Service{Config: &tt.config}
+			w := httptest.NewRecorder()
+			s.handleSitemap()(w, httptest.NewRequest(http.MethodGet, "/sitemap.xml", nil))
+
+			assert.Equal(t, http.StatusOK, w.Code)
+			assert.Contains(t, w.Header().Get("Content-Type"), "application/xml")
+			assert.Equal(t, tt.want, sitemapLocs(t, w.Body.Bytes()))
+		})
+	}
+
+	t.Run("not served when indexing is off", func(t *testing.T) {
+		s := &Service{Config: &Config{AppDomain: "example.com", FeaturePoker: true}}
+		w := httptest.NewRecorder()
+		s.handleSitemap()(w, httptest.NewRequest(http.MethodGet, "/sitemap.xml", nil))
+
+		assert.Equal(t, http.StatusNotFound, w.Code)
+	})
+}
+
+func TestHandleRobots(t *testing.T) {
+	t.Run("points to the sitemap and keeps the API out", func(t *testing.T) {
+		s := &Service{Config: &Config{AppDomain: "example.com", SecureProtocol: true, PathPrefix: "/td", SearchIndexing: true}}
+		w := httptest.NewRecorder()
+		s.handleRobots()(w, httptest.NewRequest(http.MethodGet, "/td/robots.txt", nil))
+
+		assert.Equal(t, http.StatusOK, w.Code)
+		assert.Contains(t, w.Header().Get("Content-Type"), "text/plain")
+		assert.Contains(t, w.Body.String(), "Sitemap: https://example.com/td/sitemap.xml\n")
+		assert.Contains(t, w.Body.String(), "Disallow: /td/api/\n")
+	})
+	t.Run("disallows everything when indexing is off", func(t *testing.T) {
+		s := &Service{Config: &Config{AppDomain: "example.com"}}
+		w := httptest.NewRecorder()
+		s.handleRobots()(w, httptest.NewRequest(http.MethodGet, "/robots.txt", nil))
+
+		assert.Equal(t, "User-agent: *\nDisallow: /\n", w.Body.String())
+	})
+}

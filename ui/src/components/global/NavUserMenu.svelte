@@ -5,8 +5,8 @@
   import { user } from '../../stores';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { onMount } from 'svelte';
-  import { LifeBuoy, Lock, LogOut, Sprout, User, Vote } from '@lucide/svelte';
-  import { validateUserIsRegistered } from '../../validationUtils';
+  import { LifeBuoy, Lock, LogOut, ShieldCheck, Sprout, User, Vote } from '@lucide/svelte';
+  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { myGrowthPages } from '../growth/myGrowth';
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
@@ -44,6 +44,13 @@
     return () => {
       toggleSubmenu?.();
       router.route(appRoutes.supportTickets, true);
+    };
+  }
+
+  function goToAdmin(toggleSubmenu?: () => void) {
+    return () => {
+      toggleSubmenu?.();
+      router.route(appRoutes.admin, true);
     };
   }
 
@@ -140,6 +147,16 @@
       label={$LL.supportTicketsMine()}
       active={currentPage === 'my-support-tickets'}
     />
+
+    {#if validateUserIsAdmin($user)}
+      <SubMenuItem
+        onClickHandler={goToAdmin(toggleSubmenu)}
+        testId="admin-link"
+        icon={ShieldCheck}
+        label={$LL.admin()}
+        active={currentPage === 'admin'}
+      />
+    {/if}
 
     {#if $user.rank === 'GUEST' && !AppConfig.OIDCAuthEnabled}
       <SubMenuItem

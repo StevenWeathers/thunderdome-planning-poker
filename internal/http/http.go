@@ -178,6 +178,10 @@ func (s *Service) handleIndex(filesystem fs.FS, uiConfig thunderdome.UIConfig) h
 			BaseURL:  s.baseURL(),
 			Page:     pageMetaFor(uiConfig.AppConfig, s.baseURL(), s.Config.PathPrefix, r.URL.Path),
 		}
+		// an instance that keeps search engines out does so for every page
+		if !s.Config.SearchIndexing {
+			td.Page.Robots = robotsUnlisted
+		}
 
 		err := tmpl.Execute(w, td)
 		if err != nil {

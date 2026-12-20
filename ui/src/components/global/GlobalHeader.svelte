@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
+  import { validateUserIsRegistered } from '../../validationUtils';
   import { user } from '../../stores';
   import { AppConfig, appRoutes } from '../../config';
   import LL, { locale, setLocale } from '../../i18n/i18n-svelte';
@@ -206,7 +206,10 @@
     <div class="flex h-16 lg:h-20 items-center justify-between">
       <!-- Logo Section -->
       <div class="flex items-center">
-        <a href={appRoutes.landing} class="group flex items-center transition-transform duration-300 hover:scale-105">
+        <a
+          href={$user.name ? appRoutes.dashboard : appRoutes.landing}
+          data-testid="nav-logo"
+          class="group flex items-center transition-transform duration-300 hover:scale-105">
           <DomeLogo
             class="hidden dark:inline-block h-8 md:h-10 lg:h-12 transition-all duration-300 group-hover:drop-shadow-lg"
           />
@@ -218,11 +221,6 @@
 
       <!-- Desktop Navigation -->
       <div class="hidden lg:flex lg:items-center lg:space-x-1 font-rajdhani uppercase text-lg tracking-wide">
-        {#if $user.name}
-          <a href={appRoutes.dashboard} class={currentPage === 'dashboard' ? activePageClass : pageClass}>
-            Dashboard
-          </a>
-        {/if}
         {#if FeaturePoker}
           <a href={appRoutes.games} class={currentPage === 'battles' ? activePageClass : pageClass}>
             {$LL.battles()}
@@ -273,11 +271,6 @@
         {#if SubscriptionsEnabled && !$user.subscribed}
           <a href={appRoutes.subscriptionPricing} class={currentPage === 'pricing' ? activePageClass : pageClass}>
             Pricing
-          </a>
-        {/if}
-        {#if $user.name && validateUserIsAdmin($user)}
-          <a href={appRoutes.admin} class={currentPage === 'admin' ? activePageClass : pageClass}>
-            {$LL.admin()}
           </a>
         {/if}
       </div>
@@ -471,17 +464,6 @@
             onclick={() => (showMobileMenu = false)}
           >
             Pricing
-          </a>
-        {/if}
-        {#if $user.name && validateUserIsAdmin($user)}
-          <a
-            href={appRoutes.admin}
-            class="{currentPage === 'admin'
-              ? mobileActiveClass
-              : mobilePageClass} font-rajdhani uppercase tracking-wide"
-            onclick={() => (showMobileMenu = false)}
-          >
-            {$LL.admin()}
           </a>
         {/if}
       </div>

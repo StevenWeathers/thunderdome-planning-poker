@@ -72,7 +72,7 @@ func TestHandleIndexTellsEachPageApart(t *testing.T) {
 		`{{- if .Page.Canonical}}<link rel="canonical" href="{{.Page.Canonical}}">{{- end}}` +
 		`<meta property="og:title" content="{{.Page.Title}}"><meta property="og:url" content="{{.Page.OGURL}}">`
 	s := &Service{
-		Config:          &Config{AppDomain: "example.com", SecureProtocol: true, PathPrefix: "/td"},
+		Config:          &Config{AppDomain: "example.com", SecureProtocol: true, PathPrefix: "/td", SearchIndexing: true},
 		AccountServices: AccountServices{AlertDataSvc: alertsStub{}},
 	}
 	handler := s.handleIndex(
@@ -97,6 +97,18 @@ func TestHandleIndexTellsEachPageApart(t *testing.T) {
 		assert.Contains(t, body, `<meta property="og:title" content="Async Daily Standup Tool | Thunderdome">`)
 		assert.Contains(t, body, `<meta property="og:url" content="https://example.com/td/daily-standup">`)
 		assert.Contains(t, body, "async daily standup", "the description is the page's own")
+	})
+
+	t.Run("an instance that keeps search engines out lists nothing", func(t *testing.T) {
+		off := &Service{
+			Config:          &Config{AppDomain: "example.com", PathPrefix: "/td"},
+			AccountServices: AccountServices{AlertDataSvc: alertsStub{}},
+		}
+		rr := httptest.NewRecorder()
+		off.handleIndex(fstest.MapFS{"index.html": {Data: []byte(index)}}, thunderdome.UIConfig{}).
+			ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/td/daily-standup", nil))
+
+		assert.Contains(t, rr.Body.String(), `content="noindex, nofollow"`)
 	})
 
 	t.Run("a page behind sign in is not listed and has no canonical link", func(t *testing.T) {
