@@ -1,4 +1,4 @@
-package http
+package pokerapi
 
 import (
 	"context"
@@ -13,6 +13,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -69,15 +70,15 @@ func TestHandlePokerCopy(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{PokerDataSvc: tt.games, TeamDataSvc: &viewerTeamStub{}, Logger: otelzap.New(zap.NewNop())}
+			s := &Service{PokerDataSvc: tt.games, Guard: sessionGuard(), Logger: otelzap.New(zap.NewNop())}
 			req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(tt.body))
 			req.SetPathValue("battleId", childID)
 			userType := tt.userType
 			if userType == "" {
 				userType = thunderdome.RegisteredUserType
 			}
-			ctx := context.WithValue(req.Context(), contextKeyUserID, ownerUserID)
-			ctx = context.WithValue(ctx, contextKeyUserType, userType)
+			ctx := context.WithValue(req.Context(), web.ContextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, userType)
 			res := httptest.NewRecorder()
 
 			s.handlePokerCopy()(res, req.WithContext(ctx))

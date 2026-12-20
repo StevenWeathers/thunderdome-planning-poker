@@ -83,52 +83,6 @@ func TestSettingsRoutesReadTheirPathParameters(t *testing.T) {
 	}
 }
 
-type scaleStub struct {
-	PokerDataSvc
-	organizationID string
-	teamID         string
-}
-
-func (s scaleStub) GetEstimationScale(context.Context, string) (*thunderdome.EstimationScale, error) {
-	return &thunderdome.EstimationScale{OrganizationID: s.organizationID, TeamID: s.teamID}, nil
-}
-
-func TestConfirmSettingsReferences(t *testing.T) {
-	tests := []struct {
-		name   string
-		orgID  string
-		teamID string
-		want   bool
-	}{
-		{name: "same organization", orgID: scopeOrgID, want: true},
-		{name: "another organization", orgID: otherUserID},
-		{name: "a team's own", orgID: scopeOrgID, teamID: scopeTeamID},
-	}
-	organizationRequest := func() *http.Request {
-		r := accessRequest(thunderdome.RegisteredUserType, "", nil)
-		r.SetPathValue("orgId", scopeOrgID)
-
-		return r
-	}
-
-	for _, tt := range tests {
-		t.Run("scale: "+tt.name, func(t *testing.T) {
-			s := &Service{Logger: otelzap.New(zap.NewNop()),
-				PokerDataSvc: scaleStub{organizationID: tt.orgID, teamID: tt.teamID}}
-
-			got := s.confirmSettingsScale(httptest.NewRecorder(), organizationRequest(), ptr(scopeProjectID))
-
-			assert.Equal(t, tt.want, got)
-		})
-	}
-
-	t.Run("nothing chosen", func(t *testing.T) {
-		s := &Service{}
-
-		assert.True(t, s.confirmSettingsScale(httptest.NewRecorder(), organizationRequest(), nil))
-	})
-}
-
 type projectRoleStub struct{ ProjectDataSvc }
 
 func (projectRoleStub) IsUserProjectMember(context.Context, string, string) (bool, string, error) {

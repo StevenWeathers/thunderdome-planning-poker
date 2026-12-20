@@ -9,6 +9,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/pokerapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
@@ -527,11 +528,8 @@ type UserDataSvc interface {
 }
 
 type PokerDataSvc interface {
+	pokerapi.PokerDataSvc
 	storyboardapi.PokerDataSvc
-	// GetImportedImage returns an image copied into a game
-	GetImportedImage(ctx context.Context, pokerID string, imageID string) (*thunderdome.ProjectImage, error)
-	// CopyGame creates a game for the user from an existing one, with its stories without points or all of them
-	CopyGame(ctx context.Context, sourceID string, userID string, name string, allStories bool) (*thunderdome.Poker, error)
 	// UpdateGame updates an existing poker game
 	UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string, voteTimer thunderdome.PokerVoteTimer) error
 	// OpenAsyncVoting opens an async poker game for voting from setup or review
@@ -542,12 +540,8 @@ type PokerDataSvc interface {
 	UpdateVotingDeadline(ctx context.Context, pokerID string, deadline *time.Time) error
 	// GetFacilitatorCode retrieves the facilitator code for a poker game
 	GetFacilitatorCode(pokerID string) (string, error)
-	// GetGamesByUser retrieves a list of poker games for a user
-	GetGamesByUser(userID string, limit int, offset int) ([]*thunderdome.Poker, int, error)
 	// ConfirmFacilitator confirms a user as a facilitator for a poker game
 	ConfirmFacilitator(pokerID string, userID string) error
-	// GetUserActiveStatus retrieves the active status of a user in a poker game
-	GetUserActiveStatus(pokerID string, userID string) error
 	// GetUsers retrieves a list of users in a poker game
 	GetUsers(pokerID string) []*thunderdome.PokerUser
 	// GetActiveUsers retrieves a list of active users in a poker game
@@ -566,12 +560,6 @@ type PokerDataSvc interface {
 	ToggleSpectator(pokerID string, userID string, spectator bool) ([]*thunderdome.PokerUser, error)
 	// ConfirmTeamChange returns an error unless the user may move the game to the team
 	ConfirmTeamChange(pokerID string, userID string, teamID string) error
-	// AddFacilitatorsByEmail adds facilitators to a poker game by email
-	AddFacilitatorsByEmail(ctx context.Context, pokerID string, facilitatorEmails []string) ([]string, error)
-	// GetGames retrieves a list of poker games
-	GetGames(limit int, offset int) ([]*thunderdome.Poker, int, error)
-	// GetActiveGames retrieves a list of active poker games
-	GetActiveGames(limit int, offset int) ([]*thunderdome.Poker, int, error)
 	// PurgeOldGames purges poker games older than a specified number of days
 	PurgeOldGames(ctx context.Context, daysOld int) error
 	// GetStories retrieves a list of stories in a poker game
@@ -609,52 +597,10 @@ type PokerDataSvc interface {
 	ArrangeStory(pokerID string, storyID string, beforeStoryID string) ([]*thunderdome.Story, error)
 	// FinalizeStory finalizes the points for a story in a poker game
 	FinalizeStory(pokerID string, storyID string, points string) ([]*thunderdome.Story, error)
-	// GetEstimationScales retrieves a list of estimation scales
-	GetEstimationScales(ctx context.Context, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
-	// GetPublicEstimationScales retrieves a list of public estimation scales
-	GetPublicEstimationScales(ctx context.Context, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
-	// CreateEstimationScale creates a new estimation scale
-	CreateEstimationScale(ctx context.Context, scale *thunderdome.EstimationScale) (*thunderdome.EstimationScale, error)
-	// UpdateEstimationScale updates an existing estimation scale
-	UpdateEstimationScale(ctx context.Context, scale *thunderdome.EstimationScale) (*thunderdome.EstimationScale, error)
-	// DeleteEstimationScale deletes an estimation scale by its ID
-	DeleteEstimationScale(ctx context.Context, scaleID string) error
 	// GetDefaultEstimationScale retrieves the default estimation scale for an organization or team
 	GetDefaultEstimationScale(ctx context.Context, organizationID, teamID string) (*thunderdome.EstimationScale, error)
-	// GetPublicEstimationScale retrieves a public estimation scale by its ID
-	GetPublicEstimationScale(ctx context.Context, id string) (*thunderdome.EstimationScale, error)
-	// GetOrganizationEstimationScales retrieves a list of estimation scales for an organization
-	GetOrganizationEstimationScales(ctx context.Context, orgID string, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
-	// GetTeamEstimationScales retrieves a list of estimation scales for a team
-	GetTeamEstimationScales(ctx context.Context, teamID string, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
-	// DeleteOrganizationEstimationScale deletes an organization's estimation scale by its ID
-	DeleteOrganizationEstimationScale(ctx context.Context, orgID string, scaleID string) error
-	// DeleteTeamEstimationScale deletes a team's estimation scale by its ID
-	DeleteTeamEstimationScale(ctx context.Context, teamID string, scaleID string) error
-	// UpdateOrganizationEstimationScale updates an existing organization estimation scale
-	UpdateOrganizationEstimationScale(ctx context.Context, scale *thunderdome.EstimationScale) (*thunderdome.EstimationScale, error)
-	// UpdateTeamEstimationScale updates an existing team estimation scale
-	UpdateTeamEstimationScale(ctx context.Context, scale *thunderdome.EstimationScale) (*thunderdome.EstimationScale, error)
-	// GetSettingsByOrganization retrieves poker settings for an organization
-	GetSettingsByOrganization(ctx context.Context, orgID string) (*thunderdome.PokerSettings, error)
-	// GetSettingsByDepartment retrieves poker settings for a department
-	GetSettingsByDepartment(ctx context.Context, deptID string) (*thunderdome.PokerSettings, error)
-	// GetSettingsByTeam retrieves poker settings for a team
-	GetSettingsByTeam(ctx context.Context, teamID string) (*thunderdome.PokerSettings, error)
-	// CreateSettings creates poker settings for an organization or department or team
-	CreateSettings(ctx context.Context, settings *thunderdome.PokerSettings) (*thunderdome.PokerSettings, error)
 	// UpdateSettings updates existing poker settings
 	UpdateSettings(ctx context.Context, settings *thunderdome.PokerSettings) (*thunderdome.PokerSettings, error)
-	// UpdateOrganizationSettings updates existing organization poker settings
-	UpdateOrganizationSettings(ctx context.Context, settings *thunderdome.PokerSettings) (*thunderdome.PokerSettings, error)
-	// UpdateDepartmentSettings updates existing department poker settings
-	UpdateDepartmentSettings(ctx context.Context, settings *thunderdome.PokerSettings) (*thunderdome.PokerSettings, error)
-	// UpdateTeamSettings updates existing team poker settings
-	UpdateTeamSettings(ctx context.Context, settings *thunderdome.PokerSettings) (*thunderdome.PokerSettings, error)
-	// DeleteSettings deletes poker settings by its ID
-	DeleteSettings(ctx context.Context, id string) error
-	// GetSettingsByID retrieves poker settings by its ID
-	GetSettingsByID(ctx context.Context, id string) (*thunderdome.PokerSettings, error)
 	// EndGame ends a poker game with a specified reason
 	EndGame(ctx context.Context, pokerID string, endReason string) (string, time.Time, error)
 }
@@ -964,6 +910,7 @@ type WorkItemDataSvc interface {
 
 // ProjectDataSvc represents the interface for project data operations
 type ProjectDataSvc interface {
+	pokerapi.ProjectDataSvc
 	userapi.ProjectDataSvc
 	storyboardapi.ProjectDataSvc
 	// Basic CRUD operations

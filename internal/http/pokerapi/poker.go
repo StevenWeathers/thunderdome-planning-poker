@@ -1,4 +1,4 @@
-package http
+package pokerapi
 
 import (
 	"encoding/json"
@@ -11,7 +11,9 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -24,39 +26,39 @@ import (
 //	@Param			userId	path	string	true	"the user ID to get poker games for"
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.Poker}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Poker}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/battles [get]
 func (s *Service) handleGetUserGames() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		games, count, err := s.PokerDataSvc.GetGamesByUser(userID, limit, offset)
 		if err != nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "BATTLE_NOT_FOUND"))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "BATTLE_NOT_FOUND"))
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, games, meta)
+		web.Success(w, http.StatusOK, games, meta)
 	}
 }
 
-type battleRequestBody struct {
+type BattleRequestBody struct {
 	Name                 string               `json:"name" validate:"required"`
 	EstimationScaleID    string               `json:"estimationScaleId"`
 	PointValuesAllowed   []string             `json:"pointValuesAllowed" validate:"required"`
@@ -73,9 +75,9 @@ type battleRequestBody struct {
 	ProjectIds           []string             `json:"projectIds"`
 	// WorkItemIds are the project's work items to make stories from, only for a project's games
 	WorkItemIds []string `json:"workItemIds" validate:"max=100,dive,uuid"`
-}
+} //	@name	http.battleRequestBody
 
-func (b battleRequestBody) voteTimer() thunderdome.PokerVoteTimer {
+func (b BattleRequestBody) VoteTimer() thunderdome.PokerVoteTimer {
 	return thunderdome.PokerVoteTimer{VoteTimeLimitSec: b.VoteTimeLimitSec, VoteTimeAutoEnd: b.VoteTimeAutoEnd}
 }
 
@@ -89,10 +91,10 @@ func (b battleRequestBody) voteTimer() thunderdome.PokerVoteTimer {
 //	@Param			orgId			path	string				false	"the organization ID"
 //	@Param			departmentId	path	string				false	"the department ID"
 //	@Param			teamId			path	string				false	"the team ID"
-//	@Param			battle			body	battleRequestBody	false	"new poker game object"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.Poker}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Param			battle			body	BattleRequestBody	false	"new poker game object"
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.Poker}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/battles [post]
 //	@Router			/teams/{teamId}/users/{userId}/battles [post]
@@ -101,41 +103,41 @@ func (b battleRequestBody) voteTimer() thunderdome.PokerVoteTimer {
 func (s *Service) handlePokerCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		teamID := r.PathValue("teamId")
 		if teamID == "" && s.Config.RequireTeams {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "BATTLE_CREATION_REQUIRES_TEAM"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "BATTLE_CREATION_REQUIRES_TEAM"))
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
-		var b = battleRequestBody{}
+		var b = BattleRequestBody{}
 		jsonErr := json.Unmarshal(body, &b)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(b)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
-		if !s.confirmProjectAccess(w, r, b.ProjectIds) {
+		if !s.Guard.ConfirmProjectAccess(w, r, b.ProjectIds) {
 			return
 		}
 
@@ -146,7 +148,7 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 			scale, scaleErr = s.PokerDataSvc.GetDefaultPublicEstimationScale(ctx)
 			if scaleErr != nil {
 				s.Logger.Error("create poker error", zap.Error(scaleErr))
-				s.Failure(w, r, http.StatusInternalServerError, scaleErr)
+				web.Failure(w, http.StatusInternalServerError, scaleErr)
 				return
 			}
 			b.EstimationScaleID = scale.ID
@@ -154,20 +156,20 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 			scale, scaleErr = s.PokerDataSvc.GetEstimationScale(ctx, b.EstimationScaleID)
 			if scaleErr != nil {
 				s.Logger.Error("create poker error", zap.Error(scaleErr))
-				s.Failure(w, r, http.StatusInternalServerError, scaleErr)
+				web.Failure(w, http.StatusInternalServerError, scaleErr)
 				return
 			}
 		}
 
-		if !ownedByRequestScope(r, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "ESTIMATION_SCALE_NOT_FOUND"))
+		if !access.OwnedByRequestScope(r, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "ESTIMATION_SCALE_NOT_FOUND"))
 			return
 		}
 
 		// verify that the point values allowed are in the estimation scale
 		for _, point := range b.PointValuesAllowed {
 			if !slices.Contains(scale.Values, point) {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "POINT_VALUES_NOT_IN_SCALE"))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "POINT_VALUES_NOT_IN_SCALE"))
 				return
 			}
 		}
@@ -176,26 +178,26 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 		var err error
 		// if battle created with team association
 		if teamID != "" {
-			if isTeamUserOrAnAdmin(r) {
-				newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, teamID, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode, b.voteTimer())
+			if access.IsTeamUserOrAnAdmin(r) {
+				newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, teamID, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode, b.VoteTimer())
 				if err != nil {
 					s.Logger.Ctx(ctx).Error("handlePokerCreate error", zap.Error(err),
 						zap.String("entity_user_id", userID), zap.String("team_id", teamID),
 						zap.String("poker_name", b.Name), zap.String("session_user_id", sessionUserID))
-					s.Failure(w, r, http.StatusInternalServerError, err)
+					web.Failure(w, http.StatusInternalServerError, err)
 					return
 				}
 			} else {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
+				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
 				return
 			}
 		} else {
-			newGame, err = s.PokerDataSvc.CreateGame(ctx, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode, b.voteTimer())
+			newGame, err = s.PokerDataSvc.CreateGame(ctx, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode, b.VoteTimer())
 			if err != nil {
 				s.Logger.Ctx(ctx).Error("handlePokerCreate error", zap.Error(err),
 					zap.String("entity_user_id", userID), zap.String("poker_name", b.Name),
 					zap.String("session_user_id", sessionUserID))
-				s.Failure(w, r, http.StatusInternalServerError, err)
+				web.Failure(w, http.StatusInternalServerError, err)
 				return
 			}
 		}
@@ -227,7 +229,7 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, newGame, nil)
+		web.Success(w, http.StatusOK, newGame, nil)
 	}
 }
 
@@ -235,7 +237,7 @@ type copyGameRequestBody struct {
 	Name string `json:"name" validate:"required,max=256"`
 	// AllStories brings the stories that have points too, otherwise only those without
 	AllStories bool `json:"allStories"`
-}
+} //	@name	http.copyGameRequestBody
 
 // handlePokerCopy handles creating a poker game from an existing one
 //
@@ -245,46 +247,46 @@ type copyGameRequestBody struct {
 //	@Produce		json
 //	@Param			battleId	path	string				true	"the poker game ID to copy"
 //	@Param			game		body	copyGameRequestBody	true	"name of the new game and which stories to bring"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.Poker}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		404			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.Poker}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles/{battleId}/copy [post]
 func (s *Service) handlePokerCopy() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-		userType := ctx.Value(contextKeyUserType).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
+		userType := ctx.Value(web.ContextKeyUserType).(string)
 
 		gameID := r.PathValue("battleId")
 		if idErr := validate.Var(gameID, "required,uuid"); idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		var b copyGameRequestBody
 		if jsonErr := json.NewDecoder(r.Body).Decode(&b); jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 		b.Name = strings.TrimSpace(b.Name)
 		if inputErr := validate.Struct(b); inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
-		if !s.confirmSessionReader(w, r, thunderdome.SessionTypePoker, gameID) {
+		if !s.Guard.ConfirmSessionReader(w, r, thunderdome.SessionTypePoker, gameID) {
 			return
 		}
 
 		source, err := s.PokerDataSvc.GetGameByID(gameID, sessionUserID)
 		if err != nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "BATTLE_NOT_FOUND"))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "BATTLE_NOT_FOUND"))
 			return
 		}
 		if !slices.Contains(source.Facilitators, sessionUserID) && userType != thunderdome.AdminUserType {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
 			return
 		}
 
@@ -292,11 +294,11 @@ func (s *Service) handlePokerCopy() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePokerCopy error", zap.Error(err),
 				zap.String("poker_id", gameID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, newGame, nil)
+		web.Success(w, http.StatusOK, newGame, nil)
 	}
 }
 
@@ -309,15 +311,15 @@ func (s *Service) handlePokerCopy() http.HandlerFunc {
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Param			active	query	boolean	false	"Only active poker games"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.Poker}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Poker}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles [get]
 func (s *Service) handleGetPokerGames() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-		limit, offset := getLimitOffsetFromRequest(r)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
+		limit, offset := web.LimitOffset(r)
 		query := r.URL.Query()
 		var err error
 		var count int
@@ -333,17 +335,17 @@ func (s *Service) handleGetPokerGames() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetPokerGames error", zap.Error(err),
 				zap.Int("limit", limit), zap.Int("offset", offset), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		meta := &pagination{
+		meta := &web.Pagination{
 			Count:  count,
 			Offset: offset,
 			Limit:  limit,
 		}
 
-		s.Success(w, r, http.StatusOK, games, meta)
+		web.Success(w, http.StatusOK, games, meta)
 	}
 }
 
@@ -354,9 +356,9 @@ func (s *Service) handleGetPokerGames() http.HandlerFunc {
 //	@Tags			poker
 //	@Produce		json
 //	@Param			battleId	path	string	true	"the poker game ID to get"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.Poker}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		404			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.Poker}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles/{battleId} [get]
 func (s *Service) handleGetPokerGame() http.HandlerFunc {
@@ -365,19 +367,19 @@ func (s *Service) handleGetPokerGame() http.HandlerFunc {
 		gameID := r.PathValue("battleId")
 		idErr := validate.Var(gameID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
-		userType := r.Context().Value(contextKeyUserType).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
+		userType := r.Context().Value(web.ContextKeyUserType).(string)
 
-		if !s.confirmSessionReader(w, r, thunderdome.SessionTypePoker, gameID) {
+		if !s.Guard.ConfirmSessionReader(w, r, thunderdome.SessionTypePoker, gameID) {
 			return
 		}
 
 		game, err := s.PokerDataSvc.GetGameByID(gameID, sessionUserID)
 		if err != nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "BATTLE_NOT_FOUND"))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "BATTLE_NOT_FOUND"))
 			return
 		}
 
@@ -385,12 +387,12 @@ func (s *Service) handleGetPokerGame() http.HandlerFunc {
 		if game.JoinCode != "" {
 			userErr := s.PokerDataSvc.GetUserActiveStatus(gameID, sessionUserID)
 			if userErr != nil && userErr.Error() != "DUPLICATE_BATTLE_USER" && userType != thunderdome.AdminUserType {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "USER_MUST_JOIN_BATTLE"))
+				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "USER_MUST_JOIN_BATTLE"))
 				return
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, game, nil)
+		web.Success(w, http.StatusOK, game, nil)
 	}
 }
 
@@ -402,7 +404,7 @@ type planRequestBody struct {
 	Description        string `json:"description"`
 	AcceptanceCriteria string `json:"acceptanceCriteria"`
 	Priority           int32  `json:"priority"`
-}
+} //	@name	http.planRequestBody
 
 // handlePokerStoryAdd handles adding a story to poker
 //
@@ -412,9 +414,9 @@ type planRequestBody struct {
 //	@Param			plan		body	planRequestBody	true	"new story object"
 //	@Tags			poker
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles/{battleId}/plans [post]
 func (s *Service) handlePokerStoryAdd(pokerSvc *poker.Service) http.HandlerFunc {
@@ -424,27 +426,27 @@ func (s *Service) handlePokerStoryAdd(pokerSvc *poker.Service) http.HandlerFunc 
 		gameID := r.PathValue("battleId")
 		idErr := validate.Var(gameID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var story = planRequestBody{}
 		jsonErr := json.Unmarshal(body, &story)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(story)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -453,11 +455,11 @@ func (s *Service) handlePokerStoryAdd(pokerSvc *poker.Service) http.HandlerFunc 
 			s.Logger.Ctx(ctx).Error("handlePokerStoryAdd error", zap.Error(err),
 				zap.String("poker_id", gameID), zap.String("session_user_id", sessionUserID),
 				zap.String("story_name", story.Name))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -470,7 +472,7 @@ type storyUpdateRequestBody struct {
 	Description        string `json:"description"`
 	AcceptanceCriteria string `json:"acceptanceCriteria"`
 	Priority           int32  `json:"priority"`
-}
+} //	@name	http.storyUpdateRequestBody
 
 // handlePokerStoryUpdate handles updating a poker story
 //
@@ -481,9 +483,9 @@ type storyUpdateRequestBody struct {
 //	@Param			story		body	storyUpdateRequestBody	true	"updated story object"
 //	@Tags			poker
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles/{battleId}/plans/{planId} [put]
 func (s *Service) handlePokerStoryUpdate(pokerSvc *poker.Service) http.HandlerFunc {
@@ -493,44 +495,44 @@ func (s *Service) handlePokerStoryUpdate(pokerSvc *poker.Service) http.HandlerFu
 		gameID := r.PathValue("battleId")
 		idErr := validate.Var(gameID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(
-				EINVALID, fmt.Errorf("invalid battleId: %v", idErr.Error()).Error()),
+			web.Failure(w, http.StatusBadRequest, web.Errorf(
+				web.EINVALID, fmt.Errorf("invalid battleId: %v", idErr.Error()).Error()),
 			)
 			return
 		}
 		storyID := r.PathValue("planId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(
-				EINVALID, fmt.Errorf("invalid storyId: %v", idErr.Error()).Error()),
+			web.Failure(w, http.StatusBadRequest, web.Errorf(
+				web.EINVALID, fmt.Errorf("invalid storyId: %v", idErr.Error()).Error()),
 			)
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var story = storyUpdateRequestBody{}
 		jsonErr := json.Unmarshal(body, &story)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		story.ID = storyID
 		inputErr := validate.Struct(story)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		updatedStory, err := json.Marshal(story)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINTERNAL, err.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINTERNAL, err.Error()))
 			return
 		}
 
@@ -539,11 +541,11 @@ func (s *Service) handlePokerStoryUpdate(pokerSvc *poker.Service) http.HandlerFu
 			s.Logger.Ctx(ctx).Error("handlePokerStoryUpdate error", zap.Error(err),
 				zap.String("poker_id", gameID), zap.String("session_user_id", sessionUserID),
 				zap.String("story_id", storyID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -555,9 +557,9 @@ func (s *Service) handlePokerStoryUpdate(pokerSvc *poker.Service) http.HandlerFu
 //	@Param			planId		path	string	true	"the story ID"
 //	@Tags			poker
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles/{battleId}/plans/{planId} [delete]
 func (s *Service) handlePokerStoryDelete(pokerSvc *poker.Service) http.HandlerFunc {
@@ -567,33 +569,33 @@ func (s *Service) handlePokerStoryDelete(pokerSvc *poker.Service) http.HandlerFu
 		gameID := r.PathValue("battleId")
 		idErr := validate.Var(gameID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("planId")
 		sidErr := validate.Var(storyID, "required,uuid")
 		if sidErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, sidErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, sidErr.Error()))
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		_, err := pokerSvc.APIEvent(ctx, gameID, sessionUserID, "burn_plan", storyID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePokerStoryDelete error", zap.Error(err),
 				zap.String("poker_id", gameID), zap.String("session_user_id", sessionUserID),
 				zap.String("story_id", storyID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type endGameRequestBody struct {
 	EndReason string `json:"endReason" validate:"required,oneof=Completed Cancelled Abandoned"`
-}
+} //	@name	http.endGameRequestBody
 
 // handlePokerEndGame handles ending a poker game
 //
@@ -603,9 +605,9 @@ type endGameRequestBody struct {
 //	@Param			reason		body	endGameRequestBody	true	"reason for ending the game"
 //	@Tags			poker
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles/{battleId}/end [post]
 func (s *Service) handlePokerEndGame(pokerSvc *poker.Service) http.HandlerFunc {
@@ -615,33 +617,33 @@ func (s *Service) handlePokerEndGame(pokerSvc *poker.Service) http.HandlerFunc {
 		gameID := r.PathValue("battleId")
 		idErr := validate.Var(gameID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var bodyData endGameRequestBody
 		jsonErr := json.Unmarshal(body, &bodyData)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(bodyData)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		eventData, err := json.Marshal(bodyData)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINTERNAL, err.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINTERNAL, err.Error()))
 			return
 		}
 
@@ -650,11 +652,11 @@ func (s *Service) handlePokerEndGame(pokerSvc *poker.Service) http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handlePokerGameEnd error", zap.Error(err),
 				zap.String("poker_id", gameID), zap.String("session_user_id", sessionUserID),
 				zap.String("end_reason", bodyData.EndReason))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -665,9 +667,9 @@ func (s *Service) handlePokerEndGame(pokerSvc *poker.Service) http.HandlerFunc {
 //	@Param			battleId	path	string	true	"the poker game ID"
 //	@Tags			poker
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/battles/{battleId} [delete]
 func (s *Service) handlePokerDelete(pokerSvc *poker.Service) http.HandlerFunc {
@@ -677,19 +679,19 @@ func (s *Service) handlePokerDelete(pokerSvc *poker.Service) http.HandlerFunc {
 		gameID := r.PathValue("battleId")
 		idErr := validate.Var(gameID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		_, err := pokerSvc.APIEvent(ctx, gameID, sessionUserID, "concede_battle", "")
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePokerDelete error", zap.Error(err),
 				zap.String("poker_id", gameID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

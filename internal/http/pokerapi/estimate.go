@@ -1,4 +1,4 @@
-package http
+package pokerapi
 
 import (
 	"context"
@@ -6,6 +6,8 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/connection"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -16,21 +18,21 @@ type gameFacilitation interface {
 
 type connectionAccessRequestBody struct {
 	AllowWrite bool `json:"allowWrite"`
-}
+} //	@name	http.connectionAccessRequestBody
 
 type estimateSyncRequestBody struct {
 	Enabled bool `json:"enabled"`
-}
+} //	@name	http.estimateSyncRequestBody
 
 type estimateFieldRequestBody struct {
 	FieldID string `json:"fieldId" validate:"required,max=100"`
-}
+} //	@name	http.estimateFieldRequestBody
 
 type estimateFieldsResponse struct {
 	Fields []thunderdome.EstimateField `json:"fields"`
 	// Chosen is the field the game writes to, empty when none has been chosen
 	Chosen string `json:"chosen"`
-}
+} //	@name	http.estimateFieldsResponse
 
 // handleSetUserConnectionAccess changes whether a connection may change things in the tool
 //
@@ -41,39 +43,39 @@ type estimateFieldsResponse struct {
 //	@Param			userId			path	string						true	"the user ID"
 //	@Param			connectionId	path	string						true	"the connection ID"
 //	@Param			access			body	connectionAccessRequestBody	true	"access"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.Connection}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
-//	@Failure		500				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.Connection}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/connections/{connectionId}/access [put]
 func (s *Service) handleSetUserConnectionAccess() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body connectionAccessRequestBody
-		if !s.validIDs(w, r, "userId", "connectionId") || !s.readConnectionBody(w, r, &body) {
+		if _, ok := web.PathIDs(w, r, "userId", "connectionId"); !ok || !connection.ReadBody(w, r, &body) {
 			return
 		}
-		conn, err := s.IntegrationSvc.SetAllowWrite(r.Context(), integrationActor(r.Context()),
+		conn, err := s.IntegrationSvc.SetAllowWrite(r.Context(), connection.Actor(r.Context()),
 			r.PathValue("connectionId"), body.AllowWrite)
 		if err != nil {
-			s.connectionFailure(w, r, "handleSetUserConnectionAccess", err)
+			connection.Failure(s.Logger, w, r, "handleSetUserConnectionAccess", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, conn, nil)
+		web.Success(w, http.StatusOK, conn, nil)
 	}
 }
 
 // facilitatorOnly confirms the signed in user facilitates the game in the path, writing the failure response
 func (s *Service) facilitatorOnly(w http.ResponseWriter, r *http.Request, games gameFacilitation, ids ...string) bool {
-	if !s.validIDs(w, r, append([]string{"battleId"}, ids...)...) {
+	if _, ok := web.PathIDs(w, r, append([]string{"battleId"}, ids...)...); !ok {
 		return false
 	}
 	ctx := r.Context()
-	userID := integrationActor(ctx).UserID
+	userID := connection.Actor(ctx).UserID
 	if err := games.CanAddStories(ctx, r.PathValue("battleId"), userID); err != nil {
 		s.Logger.Ctx(ctx).Warn("estimate request refused", zap.Error(err),
 			zap.String("poker_id", r.PathValue("battleId")), zap.String("session_user_id", userID))
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
 		return false
 	}
 
@@ -87,9 +89,9 @@ func (s *Service) facilitatorOnly(w http.ResponseWriter, r *http.Request, games 
 //	@Tags			poker
 //	@Produce		json
 //	@Param			battleId	path	string	true	"the poker game ID"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.GameEstimates}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.GameEstimates}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/battles/{battleId}/estimate-sync [get]
 func (s *Service) handleGetPokerEstimates(games gameFacilitation) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -98,11 +100,11 @@ func (s *Service) handleGetPokerEstimates(games gameFacilitation) http.HandlerFu
 		}
 		estimates, err := s.IntegrationSvc.GameEstimates(r.Context(), r.PathValue("battleId"))
 		if err != nil {
-			s.connectionFailure(w, r, "handleGetPokerEstimates", err)
+			connection.Failure(s.Logger, w, r, "handleGetPokerEstimates", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, estimates, nil)
+		web.Success(w, http.StatusOK, estimates, nil)
 	}
 }
 
@@ -114,22 +116,22 @@ func (s *Service) handleGetPokerEstimates(games gameFacilitation) http.HandlerFu
 //	@Produce		json
 //	@Param			battleId	path	string					true	"the poker game ID"
 //	@Param			setting		body	estimateSyncRequestBody	true	"setting"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/battles/{battleId}/estimate-sync [put]
 func (s *Service) handleSetPokerEstimates(games gameFacilitation) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body estimateSyncRequestBody
-		if !s.facilitatorOnly(w, r, games) || !s.readConnectionBody(w, r, &body) {
+		if !s.facilitatorOnly(w, r, games) || !connection.ReadBody(w, r, &body) {
 			return
 		}
 		if err := s.IntegrationSvc.SetSendEstimates(r.Context(), r.PathValue("battleId"), body.Enabled); err != nil {
-			s.connectionFailure(w, r, "handleSetPokerEstimates", err)
+			connection.Failure(s.Logger, w, r, "handleSetPokerEstimates", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -141,26 +143,26 @@ func (s *Service) handleSetPokerEstimates(games gameFacilitation) http.HandlerFu
 //	@Produce		json
 //	@Param			battleId	path	string	true	"the poker game ID"
 //	@Param			planId		path	string	true	"the story ID"
-//	@Success		200			object	standardJsonResponse{data=estimateFieldsResponse}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=estimateFieldsResponse}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/battles/{battleId}/estimate-sync/stories/{planId}/fields [get]
 func (s *Service) handleGetPokerEstimateFields(games gameFacilitation) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.facilitatorOnly(w, r, games, "planId") {
 			return
 		}
-		allowSlowCall(w)
+		connection.AllowSlowCall(w)
 
-		fields, chosen, err := s.IntegrationSvc.EstimateFields(r.Context(), integrationActor(r.Context()),
+		fields, chosen, err := s.IntegrationSvc.EstimateFields(r.Context(), connection.Actor(r.Context()),
 			r.PathValue("battleId"), r.PathValue("planId"))
 		if err != nil {
-			s.connectionFailure(w, r, "handleGetPokerEstimateFields", err)
+			connection.Failure(s.Logger, w, r, "handleGetPokerEstimateFields", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, estimateFieldsResponse{Fields: fields, Chosen: chosen}, nil)
+		web.Success(w, http.StatusOK, estimateFieldsResponse{Fields: fields, Chosen: chosen}, nil)
 	}
 }
 
@@ -173,27 +175,27 @@ func (s *Service) handleGetPokerEstimateFields(games gameFacilitation) http.Hand
 //	@Param			battleId	path	string						true	"the poker game ID"
 //	@Param			planId		path	string						true	"the story ID"
 //	@Param			field		body	estimateFieldRequestBody	true	"field"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/battles/{battleId}/estimate-sync/stories/{planId}/field [put]
 func (s *Service) handleSetPokerEstimateField(games gameFacilitation) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body estimateFieldRequestBody
-		if !s.facilitatorOnly(w, r, games, "planId") || !s.readConnectionBody(w, r, &body) {
+		if !s.facilitatorOnly(w, r, games, "planId") || !connection.ReadBody(w, r, &body) {
 			return
 		}
-		allowSlowCall(w)
+		connection.AllowSlowCall(w)
 
-		err := s.IntegrationSvc.SetEstimateField(r.Context(), integrationActor(r.Context()), r.PathValue("battleId"),
+		err := s.IntegrationSvc.SetEstimateField(r.Context(), connection.Actor(r.Context()), r.PathValue("battleId"),
 			r.PathValue("planId"), body.FieldID)
 		if err != nil {
-			s.connectionFailure(w, r, "handleSetPokerEstimateField", err)
+			connection.Failure(s.Logger, w, r, "handleSetPokerEstimateField", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -205,9 +207,9 @@ func (s *Service) handleSetPokerEstimateField(games gameFacilitation) http.Handl
 //	@Produce		json
 //	@Param			battleId	path	string	true	"the poker game ID"
 //	@Param			planId		path	string	true	"the story ID"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Router			/battles/{battleId}/estimate-sync/stories/{planId}/send [post]
 func (s *Service) handleSendPokerEstimate(games gameFacilitation) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -215,12 +217,12 @@ func (s *Service) handleSendPokerEstimate(games gameFacilitation) http.HandlerFu
 			return
 		}
 		err := s.IntegrationSvc.QueueEstimate(r.Context(), r.PathValue("battleId"),
-			integrationActor(r.Context()).UserID, r.PathValue("planId"))
+			connection.Actor(r.Context()).UserID, r.PathValue("planId"))
 		if err != nil {
-			s.connectionFailure(w, r, "handleSendPokerEstimate", err)
+			connection.Failure(s.Logger, w, r, "handleSendPokerEstimate", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

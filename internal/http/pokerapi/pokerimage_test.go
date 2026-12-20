@@ -1,4 +1,4 @@
-package http
+package pokerapi
 
 import (
 	"context"
@@ -12,6 +12,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -61,12 +62,12 @@ func TestHandleGetPokerImage(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{PokerDataSvc: tt.games, TeamDataSvc: &viewerTeamStub{}, Logger: otelzap.New(zap.NewNop())}
+			s := &Service{PokerDataSvc: tt.games, Guard: sessionGuard(), Logger: otelzap.New(zap.NewNop())}
 			req := httptest.NewRequest(http.MethodGet, "/", nil)
 			req.SetPathValue("battleId", childID)
 			req.SetPathValue("imageId", ownerUserID)
-			ctx := context.WithValue(req.Context(), contextKeyUserID, ownerUserID)
-			ctx = context.WithValue(ctx, contextKeyUserType, tt.userType)
+			ctx := context.WithValue(req.Context(), web.ContextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, tt.userType)
 			res := httptest.NewRecorder()
 
 			s.handleGetPokerImage()(res, req.WithContext(ctx))

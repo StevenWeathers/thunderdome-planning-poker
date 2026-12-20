@@ -1,10 +1,11 @@
-package http
+package pokerapi
 
 import (
 	"encoding/json"
 	"io"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"go.uber.org/zap"
@@ -20,7 +21,7 @@ type pokerSettingsRequestBody struct {
 	FacilitatorCode      string  `json:"facilitatorCode"`
 	VoteTimeLimitSec     int     `json:"voteTimeLimitSec" validate:"min=0,max=3600"`
 	VoteTimeAutoEnd      bool    `json:"voteTimeAutoEnd"`
-}
+} //	@name	http.pokerSettingsRequestBody
 
 // handleCreateOrganizationPokerSettings creates new poker settings for an organization
 //
@@ -28,41 +29,41 @@ type pokerSettingsRequestBody struct {
 //	@Description	Creates new poker settings for an organization
 //	@Tags			poker-settings
 //	@Produce		json
-//	@Param			orgId		path	string													true	"Organization ID"
-//	@Param			settings	body	pokerSettingsRequestBody								true	"poker settings object to create"
-//	@Success		201			object	standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			orgId		path	string														true	"Organization ID"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to create"
+//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/poker-settings [post]
 func (s *Service) handleCreateOrganizationPokerSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
 		var settingsReq pokerSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
@@ -88,11 +89,11 @@ func (s *Service) handleCreateOrganizationPokerSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateOrganizationPokerSettings error", zap.Error(err),
 				zap.String("org_id", orgID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusCreated, createdSettings, nil)
+		web.Success(w, http.StatusCreated, createdSettings, nil)
 	}
 }
 
@@ -102,41 +103,41 @@ func (s *Service) handleCreateOrganizationPokerSettings() http.HandlerFunc {
 //	@Description	Creates new poker settings for a team
 //	@Tags			poker-settings
 //	@Produce		json
-//	@Param			teamId		path	string													true	"Team ID"
-//	@Param			settings	body	pokerSettingsRequestBody								true	"poker settings object to create"
-//	@Success		201			object	standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			teamId		path	string														true	"Team ID"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to create"
+//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/poker-settings [post]
 func (s *Service) handleCreateTeamPokerSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
 		var settingsReq pokerSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
@@ -162,11 +163,11 @@ func (s *Service) handleCreateTeamPokerSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateTeamPokerSettings error", zap.Error(err),
 				zap.String("team_id", teamID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusCreated, createdSettings, nil)
+		web.Success(w, http.StatusCreated, createdSettings, nil)
 	}
 }
 
@@ -176,41 +177,41 @@ func (s *Service) handleCreateTeamPokerSettings() http.HandlerFunc {
 //	@Description	Creates new poker settings for a department
 //	@Tags			poker-settings
 //	@Produce		json
-//	@Param			deptId		path	string													true	"Department ID"
-//	@Param			settings	body	pokerSettingsRequestBody								true	"poker settings object to create"
-//	@Success		201			object	standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			deptId		path	string														true	"Department ID"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to create"
+//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/departments/{deptId}/poker-settings [post]
 func (s *Service) handleCreateDepartmentPokerSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, deptIDErr.Error()))
 			return
 		}
 
 		var settingsReq pokerSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
@@ -236,11 +237,11 @@ func (s *Service) handleCreateDepartmentPokerSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateDepartmentPokerSettings error", zap.Error(err),
 				zap.String("dept_id", deptID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusCreated, createdSettings, nil)
+		web.Success(w, http.StatusCreated, createdSettings, nil)
 	}
 }
 
@@ -251,20 +252,20 @@ func (s *Service) handleCreateDepartmentPokerSettings() http.HandlerFunc {
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			orgId	path	string	true	"Organization ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.PokerSettings}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.PokerSettings}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/poker-settings [get]
 func (s *Service) handleGetOrganizationPokerSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
@@ -272,11 +273,11 @@ func (s *Service) handleGetOrganizationPokerSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetOrganizationPokerSettings error", zap.Error(err),
 				zap.String("org_id", orgID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, settings, nil)
+		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
 
@@ -286,41 +287,41 @@ func (s *Service) handleGetOrganizationPokerSettings() http.HandlerFunc {
 //	@Description	Updates poker settings for a specific organization
 //	@Tags			poker-settings
 //	@Produce		json
-//	@Param			orgId		path	string													true	"Organization ID"
-//	@Param			settings	body	pokerSettingsRequestBody								true	"poker settings object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			orgId		path	string														true	"Organization ID"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to update"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/poker-settings [put]
 func (s *Service) handleOrganizationPokerSettingsUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, orgIDErr.Error()))
 			return
 		}
 
 		var settingsReq pokerSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
@@ -346,11 +347,11 @@ func (s *Service) handleOrganizationPokerSettingsUpdate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleOrganizationPokerSettingsUpdate error", zap.Error(err),
 				zap.String("org_id", orgID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedSettings, nil)
+		web.Success(w, http.StatusOK, updatedSettings, nil)
 	}
 }
 
@@ -361,20 +362,20 @@ func (s *Service) handleOrganizationPokerSettingsUpdate() http.HandlerFunc {
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			teamId	path	string	true	"Team ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.PokerSettings}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.PokerSettings}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/poker-settings [get]
 func (s *Service) handleGetTeamPokerSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
@@ -382,11 +383,11 @@ func (s *Service) handleGetTeamPokerSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetTeamPokerSettings error", zap.Error(err),
 				zap.String("team_id", teamID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, settings, nil)
+		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
 
@@ -396,41 +397,41 @@ func (s *Service) handleGetTeamPokerSettings() http.HandlerFunc {
 //	@Description	Updates poker settings for a specific team
 //	@Tags			poker-settings
 //	@Produce		json
-//	@Param			teamId		path	string													true	"Team ID"
-//	@Param			settings	body	pokerSettingsRequestBody								true	"poker settings object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			teamId		path	string														true	"Team ID"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to update"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/poker-settings [put]
 func (s *Service) handleTeamPokerSettingsUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		teamID := r.PathValue("teamId")
 		teamIDErr := validate.Var(teamID, "required,uuid")
 		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, teamIDErr.Error()))
 			return
 		}
 
 		var settingsReq pokerSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
@@ -456,11 +457,11 @@ func (s *Service) handleTeamPokerSettingsUpdate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleTeamPokerSettingsUpdate error", zap.Error(err),
 				zap.String("team_id", teamID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedSettings, nil)
+		web.Success(w, http.StatusOK, updatedSettings, nil)
 	}
 }
 
@@ -472,20 +473,20 @@ func (s *Service) handleTeamPokerSettingsUpdate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path	string	true	"Organization ID"
 //	@Param			deptId	path	string	true	"Department ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.PokerSettings}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.PokerSettings}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/departments/{deptId}/poker-settings [get]
 func (s *Service) handleGetDepartmentPokerSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, deptIDErr.Error()))
 			return
 		}
 
@@ -493,11 +494,11 @@ func (s *Service) handleGetDepartmentPokerSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetDepartmentPokerSettings error", zap.Error(err),
 				zap.String("dept_id", deptID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, settings, nil)
+		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
 
@@ -507,42 +508,42 @@ func (s *Service) handleGetDepartmentPokerSettings() http.HandlerFunc {
 //	@Description	Updates poker settings for a specific department
 //	@Tags			poker-settings
 //	@Produce		json
-//	@Param			orgId		path	string													true	"Organization ID"
-//	@Param			deptId		path	string													true	"Department ID"
-//	@Param			settings	body	pokerSettingsRequestBody								true	"poker settings object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			orgId		path	string														true	"Organization ID"
+//	@Param			deptId		path	string														true	"Department ID"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to update"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/departments/{deptId}/poker-settings [put]
 func (s *Service) handleDepartmentPokerSettingsUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, deptIDErr.Error()))
 			return
 		}
 
 		var settingsReq pokerSettingsRequestBody
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &settingsReq)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
@@ -568,11 +569,11 @@ func (s *Service) handleDepartmentPokerSettingsUpdate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleDepartmentPokerSettingsUpdate error", zap.Error(err),
 				zap.String("dept_id", deptID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedSettings, nil)
+		web.Success(w, http.StatusOK, updatedSettings, nil)
 	}
 }
 
@@ -582,21 +583,21 @@ func (s *Service) handleDepartmentPokerSettingsUpdate() http.HandlerFunc {
 //	@Description	Deletes poker settings for an organization, department, or team
 //	@Tags			admin, poker-settings
 //	@Produce		json
-//	@Param			id	path	string					true	"Settings ID"
-//	@Success		200	object	standardJsonResponse{}	"returns success message"
-//	@Failure		400	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Param			id	path	string						true	"Settings ID"
+//	@Success		200	object	http.standardJsonResponse{}	"returns success message"
+//	@Failure		400	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/poker-settings/{id} [delete]
 func (s *Service) handleDeletePokerSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		settingsID := r.PathValue("id")
 		idErr := validate.Var(settingsID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -604,11 +605,11 @@ func (s *Service) handleDeletePokerSettings() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleDeletePokerSettings error", zap.Error(err),
 				zap.String("settings_id", settingsID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, "Poker settings deleted successfully", nil)
+		web.Success(w, http.StatusOK, "Poker settings deleted successfully", nil)
 	}
 }
 
@@ -619,20 +620,20 @@ func (s *Service) handleDeletePokerSettings() http.HandlerFunc {
 //	@Tags			admin, poker-settings
 //	@Produce		json
 //	@Param			id	path	string	true	"Settings ID"
-//	@Success		200	object	standardJsonResponse{data=thunderdome.PokerSettings}
-//	@Failure		404	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=thunderdome.PokerSettings}
+//	@Failure		404	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/poker-settings/{id} [get]
 func (s *Service) handleGetPokerSettingsByID() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		settingsID := r.PathValue("id")
 		idErr := validate.Var(settingsID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -640,15 +641,15 @@ func (s *Service) handleGetPokerSettingsByID() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetPokerSettingsByID error", zap.Error(err),
 				zap.String("settings_id", settingsID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		if settings == nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "Poker settings not found"))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "Poker settings not found"))
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, settings, nil)
+		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
