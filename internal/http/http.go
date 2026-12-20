@@ -375,6 +375,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationUpdate())))
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}", a.userOnly(a.orgAdminOnly(a.handleDeleteOrganization())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/metrics", a.userOnly(a.orgUserOnly(a.handleOrganizationMetrics())))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/your-place", a.userOnly(a.orgUserOnly(a.handleGetOrganizationPlace())))
 	// org departments(s)
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments", a.userOnly(a.orgUserOnly(a.handleGetOrganizationDepartments())))
 	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments", a.userOnly(a.orgAdminOnly(a.handleCreateDepartment())))

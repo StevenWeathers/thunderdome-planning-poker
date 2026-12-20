@@ -41,3 +41,27 @@ export type OrganizationMetrics = {
   recent_storyboard_count: number;
   recent_team_checkin_count: number;
 };
+
+/** a department or team someone is a member of */
+export type OrganizationPlaceGroup = {
+  id: string;
+  name: string;
+  color: string;
+  logoVersion: number;
+  /** of a team that is in a department */
+  departmentId?: string;
+};
+
+export type OrganizationPlacePerson = {
+  id: string;
+  name: string;
+  roleName: string;
+};
+
+/** where the person looking fits in an organization */
+export type OrganizationPlace = {
+  departments: OrganizationPlaceGroup[];
+  teams: OrganizationPlaceGroup[];
+  managers: OrganizationPlacePerson[];
+  reports: OrganizationPlacePerson[];
+};

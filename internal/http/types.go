@@ -512,6 +512,7 @@ type OrganizationDataSvc interface {
 	OrganizationList(ctx context.Context, limit int, offset int) []*thunderdome.Organization
 	OrganizationIsSubscribed(ctx context.Context, orgID string) (bool, error)
 	GetOrganizationMetrics(ctx context.Context, organizationID string) (*thunderdome.OrganizationMetrics, error)
+	OrganizationPlace(ctx context.Context, organizationID string, userID string) (*thunderdome.OrganizationPlace, error)
 
 	DepartmentUserRole(ctx context.Context, userID string, orgID string, departmentID string) (string, string, error)
 	DepartmentGetByID(ctx context.Context, departmentID string) (*thunderdome.Department, error)

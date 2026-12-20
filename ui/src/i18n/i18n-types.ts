@@ -2076,6 +2076,18 @@ type RootTranslation = {
 	 */
 	organizationMetricsError: string
 	/**
+	 * Y​o​u​r​ ​p​l​a​c​e
+	 */
+	organizationPlaceTitle: string
+	/**
+	 * R​e​p​o​r​t​s​ ​t​o
+	 */
+	organizationPlaceReportsTo: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​y​o​u​r​ ​p​l​a​c​e
+	 */
+	organizationPlaceError: string
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​e​a​m​s
 	 */
 	organizationGetTeamsError: string
@@ -28478,6 +28490,18 @@ export type TranslationFunctions = {
 	 * Failed to get organization metrics
 	 */
 	organizationMetricsError: () => LocalizedString
+	/**
+	 * Your place
+	 */
+	organizationPlaceTitle: () => LocalizedString
+	/**
+	 * Reports to
+	 */
+	organizationPlaceReportsTo: () => LocalizedString
+	/**
+	 * Failed to get your place
+	 */
+	organizationPlaceError: () => LocalizedString
 	/**
 	 * Error getting organization teams
 	 */
