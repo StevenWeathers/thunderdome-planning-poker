@@ -4941,6 +4941,8 @@ const en: BaseTranslation = {
   checkinFlagNote:
     "Your blockers text becomes the flag reason. Everyone who can see the project can read it, including people who can't see this team's check-ins.",
   checkinFlagError: "Saved the check-in, but couldn't flag {key:string}.",
+  checkinMoveTo: 'Move {key:string} to {status:string}',
+  checkinMoveError: "Saved the check-in, but couldn't move {key:string}: {reason:string}",
   parkingLotSaved: 'Saved the parking lot topic.',
   parkingLotSaveError: "Couldn't save the parking lot topic.",
   parkingLotLoadError: "Couldn't load the parking lot.",

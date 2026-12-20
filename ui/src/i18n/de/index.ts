@@ -5031,6 +5031,8 @@ const de: Translation = {
   checkinFlagNote:
     'Dein Text zu den Blockern wird zum Grund der Markierung. Alle, die das Projekt sehen, können ihn lesen, auch wenn sie die Check-ins dieses Teams nicht sehen.',
   checkinFlagError: 'Check-in gespeichert, aber {key:string} konnte nicht markiert werden.',
+  checkinMoveTo: '{key:string} nach {status:string} verschieben',
+  checkinMoveError: 'Check-in gespeichert, aber {key:string} konnte nicht verschoben werden: {reason:string}',
   parkingLotSaved: 'Parkplatz-Thema gespeichert.',
   parkingLotSaveError: 'Das Parkplatz-Thema konnte nicht gespeichert werden.',
   parkingLotLoadError: 'Der Parkplatz konnte nicht geladen werden.',

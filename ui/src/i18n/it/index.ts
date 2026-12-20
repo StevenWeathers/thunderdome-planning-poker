@@ -5006,6 +5006,8 @@ const it: Translation = {
   checkinFlagNote:
     'Il testo dei tuoi blocchi diventa il motivo della segnalazione. Chiunque veda il progetto può leggerlo, anche chi non vede i check-in di questo team.',
   checkinFlagError: 'Check-in salvato, ma non è stato possibile segnalare {key:string}.',
+  checkinMoveTo: 'Sposta {key:string} in {status:string}',
+  checkinMoveError: 'Check-in salvato, ma non è stato possibile spostare {key:string}: {reason:string}',
   parkingLotSaved: 'Argomento del parcheggio salvato.',
   parkingLotSaveError: "Impossibile salvare l'argomento del parcheggio.",
   parkingLotLoadError: 'Impossibile caricare il parcheggio.',

@@ -205,6 +205,44 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
         .toBe("Vendor has not replied");
     });
 
+    test("moves work items named in a check-in when ticked", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E MOVED WORK TEAM");
+      const request = registeredPage.page.request;
+      const post = async (url: string, data: object) => {
+        const res = await request.post(url, { data });
+        expect(res.ok()).toBeTruthy();
+        return (await res.json()).data;
+      };
+      const project = await post(`/api/teams/${team.id}/projects`, {
+        name: "Moved Work",
+        projectKey: "MW" + Date.now().toString(36).slice(-6).toUpperCase(),
+      });
+      const lookups = (await (await request.get(`/api/projects/${project.id}/item-lookups`)).json())
+        .data;
+      const item = await post(`/api/projects/${project.id}/items`, {
+        title: "Ship it",
+        typeId: lookups.types[0].id,
+      });
+
+      await teamPage.goto(team.id);
+      await teamPage.page.locator('[data-testid="check-in"]').click();
+      const picker = teamPage.page.locator('[data-testid="checkin-work-item-picker-yesterday"]');
+      await picker.locator("input").fill(item.itemKey);
+      await picker.locator('[data-testid="checkin-work-item-result"]').first().click();
+      await teamPage.page.getByRole("checkbox", { name: `Move ${item.itemKey} to Done` }).check();
+      await teamPage.page.locator("data-testid=save").click();
+      await expect(teamPage.page.locator('[data-testid="checkin"]')).toBeVisible();
+
+      const done = lookups.statuses.find((s: { key: string }) => s.key === "done");
+      await expect
+        .poll(async () => {
+          const res = await request.get(`/api/projects/${project.id}/items/${item.id}`);
+          return (await res.json()).data.statusId;
+        })
+        .toBe(done.id);
+    });
+
     test("can checkin once today", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
 

@@ -1896,6 +1896,13 @@ check-in: tick **Flag as blocked** before saving. The blockers text, cut to 500 
 so **everyone who can see the project can read it**, including people who can't see the team's check-ins. It is only
 offered to people who can change the item, and an item that is flagged already keeps its reason.
 
+##### Starting and finishing work
+
+A work item named under **Yesterday** can be moved to Done, and one named under **Today** to In progress, by ticking
+it before saving. Nothing moves unless ticked, and finished work is never moved back. The moves are yours in the item's
+history and follow the project's [workflow](#workflow-rules) and required fields; if an item can't be moved, you're told why
+and the check-in is still saved. Ticks are only offered to people who can change the item.
+
 ##### Who is out
 
 Team members who aren't working on the day shown are listed as **Out** and aren't counted as missing from the
