@@ -27,6 +27,8 @@ Becoming a maintainer
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md) document.
 
+Before proposing a feature, check that it fits the project's [mission, goals and non-goals](MISSION.md).
+
 ## We Develop with GitHub
 
 We use GitHub to host code, to track issues and feature requests, as well as accept pull requests.
