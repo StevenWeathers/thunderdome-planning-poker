@@ -26,12 +26,17 @@
 
   $effect(() => {
     const current = ++request;
+    // signing out clears the user; fetching then would 401, clear it again and loop
+    const userId = $user?.id;
+    if (!userId) {
+      return;
+    }
     const query = new URLSearchParams({ limit: String(pageLimit), offset: '0', completed: 'false' });
     if (teamId) {
       query.set('teamId', teamId);
     }
 
-    xfetch(`/api/users/${$user.id}/retro-actions?${query}`)
+    xfetch(`/api/users/${userId}/retro-actions?${query}`)
       .then(res => res.json())
       .then(result => {
         if (current !== request) {
