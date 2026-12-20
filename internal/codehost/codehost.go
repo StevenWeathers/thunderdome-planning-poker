@@ -190,6 +190,7 @@ func parseGitLab(event string, body []byte) ([]thunderdome.CodeEvent, error) {
 		Ref      string `json:"ref"`
 		UserName string `json:"user_name"`
 		User     struct {
+			ID       int    `json:"id"`
 			Username string `json:"username"`
 		} `json:"user"`
 		Project struct {
@@ -211,6 +212,7 @@ func parseGitLab(event string, body []byte) ([]thunderdome.CodeEvent, error) {
 			State        string `json:"state"`
 			SourceBranch string `json:"source_branch"`
 			Draft        bool   `json:"draft"`
+			AuthorID     int    `json:"author_id"`
 		} `json:"object_attributes"`
 	}
 	if err := json.Unmarshal(body, &payload); err != nil {
@@ -237,9 +239,14 @@ func parseGitLab(event string, body []byte) ([]thunderdome.CodeEvent, error) {
 		case "closed":
 			status = thunderdome.CodeLinkClosed
 		}
+		// user is whoever set the event off, the merge request's author is only given as an ID
+		author := ""
+		if payload.User.ID != 0 && payload.User.ID == a.AuthorID {
+			author = payload.User.Username
+		}
 		return []thunderdome.CodeEvent{{
 			Kind: thunderdome.CodeLinkPullRequest, Repository: payload.Project.Path, Reference: strconv.Itoa(a.IID),
-			URL: a.URL, Title: a.Title, Text: a.Description, Status: status, Author: payload.User.Username,
+			URL: a.URL, Title: a.Title, Text: a.Description, Status: status, Author: author,
 			Branch: a.SourceBranch, Draft: a.Draft,
 		}}, nil
 	}

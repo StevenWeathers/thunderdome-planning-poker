@@ -66,3 +66,25 @@ describe('Teams landing page', () => {
     await expect.element(page.getByText('Team and Organization plans')).not.toBeInTheDocument();
   });
 });
+
+describe('Teams landing page people features', () => {
+  it('covers recognition and growth, and links to the For Organizations page', async () => {
+    flags.OrganizationsEnabled = true;
+    render(TeamsLanding);
+
+    await expect.element(page.getByRole('heading', { name: 'Recognize Good Work' })).toBeInTheDocument();
+    await expect.element(page.getByRole('heading', { name: 'Keep Growth Conversations Going' })).toBeInTheDocument();
+    await expect
+      .element(page.getByRole('link', { name: 'See Thunderdome for organizations' }))
+      .toHaveAttribute('href', '/for-organizations');
+  });
+
+  it('leaves out what needs organizations where they are disabled', async () => {
+    flags.OrganizationsEnabled = false;
+    render(TeamsLanding);
+
+    await expect.element(page.getByRole('heading', { name: 'Recognize Good Work' })).toBeInTheDocument();
+    expect(page.getByRole('heading', { name: 'Keep Growth Conversations Going' }).query()).toBeNull();
+    expect(page.getByRole('link', { name: 'See Thunderdome for organizations' }).query()).toBeNull();
+  });
+});

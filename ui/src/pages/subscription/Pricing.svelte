@@ -7,6 +7,7 @@
     Bot,
     Building,
     CalendarCheck,
+    ClipboardList,
     Check,
     CircleUser,
     FolderKanban,
@@ -19,9 +20,11 @@
     Settings,
     ShieldCheck,
     Sparkles,
+    Sprout,
     SwatchBook,
     Target,
     Users,
+    Webhook,
     Zap,
   } from '@lucide/svelte';
   import PayPeriodToggle from '../../components/pricing/PayPeriodToggle.svelte';
@@ -34,8 +37,17 @@
   import GithubIcon from '../../components/icons/Github.svelte';
   import LL from '../../i18n/i18n-svelte';
 
-  const { RepoURL, FeatureHealthCheck, FeatureProject, FeatureWiki, FeatureMCP, FeatureUserAvatarUploads, Subscription } =
-    AppConfig;
+  const {
+    RepoURL,
+    FeatureHealthCheck,
+    FeatureProject,
+    FeatureProjectWebhooks,
+    FeatureWiki,
+    FeatureMCP,
+    FeatureUserAvatarUploads,
+    OrganizationsEnabled,
+    Subscription,
+  } = AppConfig;
 
   type Tier = 'individual' | 'team' | 'organization';
 
@@ -268,6 +280,30 @@
           },
         ]
       : []),
+    ...(OrganizationsEnabled
+      ? [
+          {
+            id: 'people',
+            icon: Sprout,
+            name: $LL.pricingPeopleName(),
+            summary: $LL.pricingPeopleSummary(),
+            free: [
+              { text: $LL.pricingPeopleFreeStructure() },
+              { text: $LL.pricingPeopleFreeSkills() },
+              { text: $LL.pricingPeopleFreeReviews() },
+              { text: $LL.pricingPeopleFreeGrowth() },
+              { text: $LL.pricingPeopleFreeRecognition() },
+            ],
+            premium: [
+              { text: $LL.pricingPeoplePremiumTemplates(), tier: 'team' as Tier },
+              ...(FeatureProjectWebhooks
+                ? [{ text: $LL.pricingPeoplePremiumWebhooks(), tier: 'organization' as Tier }]
+                : []),
+            ],
+            why: $LL.pricingPeopleWhy(),
+          },
+        ]
+      : []),
     {
       id: 'organization',
       icon: Building,
@@ -398,6 +434,9 @@
           {#if FeatureWiki}
             {@render planItem(BookOpen, 'Wiki', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {/if}
+          {#if OrganizationsEnabled}
+            {@render planItem(Sprout, $LL.pricingPlanFreePeople(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {/if}
           {@render planItem(Users, 'No User Limits', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
         </ul>
       </PlanBox>
@@ -466,6 +505,9 @@
             {#if FeatureProject}
               {@render planItem(Route, $LL.pricingPlanTeamPlanning(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
+            {#if OrganizationsEnabled}
+              {@render planItem(ClipboardList, $LL.pricingPlanTeamReviews(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+            {/if}
             {#if FeatureWiki}
               {@render planItem(BookOpen, 'Wiki files, page templates, public page links and Confluence import', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
@@ -496,6 +538,9 @@
             {@render planItem(Settings, 'Organization default settings', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
             {@render planItem(SwatchBook, 'Templates, tags and scales shared across all your teams', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
             {@render planItem(KeyRound, 'Single sign-on with your identity provider', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
+            {#if OrganizationsEnabled && FeatureProjectWebhooks}
+              {@render planItem(Webhook, $LL.pricingPlanOrgWebhooks(), 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
+            {/if}
           </ul>
         </PlanBox>
       {/if}

@@ -102,13 +102,29 @@ func TestParse(t *testing.T) {
 		assert.Equal(t, "g/p", events[0].Repository)
 		assert.Equal(t, "td-3", events[0].Branch)
 
-		mr := `{"user":{"username":"cy"},"project":{"path_with_namespace":"g/p"},"object_attributes":{"iid":4,
-			"url":"https://gitlab.example/g/p/-/merge_requests/4","title":"TD-3","state":"opened","source_branch":"td-3"}}`
+		mr := `{"user":{"id":7,"username":"cy"},"project":{"path_with_namespace":"g/p"},"object_attributes":{"iid":4,
+			"url":"https://gitlab.example/g/p/-/merge_requests/4","title":"TD-3","state":"opened","source_branch":"td-3",
+			"author_id":7}}`
 		events, err = Parse(http.Header{"X-Gitlab-Event": {"Merge Request Hook"}}, []byte(mr))
 		require.NoError(t, err)
 		require.Len(t, events, 1)
 		assert.Equal(t, "open", events[0].Status)
 		assert.Equal(t, "4", events[0].Reference)
+		assert.Equal(t, "cy", events[0].Author)
+	})
+
+	t.Run("gitlab merge request author is only taken from the author's own events", func(t *testing.T) {
+		for name, body := range map[string]string{
+			"someone else's event": `{"user":{"id":8,"username":"di"},"object_attributes":{"author_id":7}}`,
+			"no IDs":               `{"user":{"username":"di"},"object_attributes":{}}`,
+		} {
+			t.Run(name, func(t *testing.T) {
+				events, err := Parse(http.Header{"X-Gitlab-Event": {"Merge Request Hook"}}, []byte(body))
+				require.NoError(t, err)
+				require.Len(t, events, 1)
+				assert.Empty(t, events[0].Author)
+			})
+		}
 	})
 
 	t.Run("bitbucket push and pull request", func(t *testing.T) {

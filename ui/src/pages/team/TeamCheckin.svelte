@@ -10,6 +10,7 @@
   import { titleFromText } from '../../components/checkin/parkingLotView';
   import TeamCheckinCard from '../../components/checkin/TeamCheckinCard.svelte';
   import CheckinShortcuts from '../../components/checkin/CheckinShortcuts.svelte';
+  import { isBlocked, needsDiscussion } from '../../components/checkin/checkinStatus';
   import { showShortcutHelp } from '../../components/work/shortcuts';
   import { Calendar, ChevronRight, Gift, Keyboard } from '@lucide/svelte';
   import Gauge from '../../components/Gauge.svelte';
@@ -252,9 +253,7 @@
     let filteredCheckins = [...checkins];
 
     if (showOnlyDiscussionItems === true) {
-      filteredCheckins = filteredCheckins.filter(c => {
-        return c.discuss !== '' || c.blockers !== '';
-      });
+      filteredCheckins = filteredCheckins.filter(needsDiscussion);
     }
 
     divideCheckins(filteredCheckins);
@@ -269,12 +268,8 @@
     showKudos = !showKudos;
   }
 
-  function hasDiscussionItems(checkin: TeamCheckin): boolean {
-    return checkin.blockers !== '' || checkin.discuss !== '';
-  }
-
   function syncExpandedCheckins(nextCheckins: TeamCheckin[]): Record<string, boolean> {
-    const previousDiscussionState = new Map(checkins.map(checkin => [checkin.id, hasDiscussionItems(checkin)]));
+    const previousDiscussionState = new Map(checkins.map(checkin => [checkin.id, needsDiscussion(checkin)]));
 
     return nextCheckins.reduce((nextExpandedCheckins: Record<string, boolean>, checkin: TeamCheckin) => {
       const previousExpanded = expandedCheckins[checkin.id];
@@ -284,7 +279,7 @@
       }
 
       const previousHadDiscussion = previousDiscussionState.get(checkin.id);
-      const nextHasDiscussion = hasDiscussionItems(checkin);
+      const nextHasDiscussion = needsDiscussion(checkin);
 
       if (previousHadDiscussion !== nextHasDiscussion) {
         return nextExpandedCheckins;
@@ -296,7 +291,7 @@
   }
 
   function isCheckinExpanded(checkin: TeamCheckin): boolean {
-    return expandedCheckins[checkin.id] ?? !hasDiscussionItems(checkin);
+    return expandedCheckins[checkin.id] ?? !needsDiscussion(checkin);
   }
 
   function toggleCheckinSummary(checkin: TeamCheckin): void {
@@ -735,7 +730,7 @@
     stats.goals = 0;
 
     uniqueCheckins.forEach((checkin: TeamCheckin) => {
-      if (checkin.blockers !== '') {
+      if (isBlocked(checkin)) {
         ++stats.blocked;
       }
       if (checkin.goalsMet) {
@@ -767,7 +762,7 @@
     checkins && checkins.find((c: TeamCheckin) => c.user.id === $user.id) !== undefined,
   );
 
-  const discussionCheckinCount = $derived(checkins.filter(checkin => hasDiscussionItems(checkin)).length);
+  const discussionCheckinCount = $derived(checkins.filter(checkin => needsDiscussion(checkin)).length);
   const uniqueCheckinsByUser = $derived(getUniqueCheckinsByUser(checkins));
   const expected = $derived(users.filter(teamUser => isExpected(teamUser, uniqueCheckinsByUser)));
   const mentionable = $derived(users.filter(teamUser => !teamUser.disabled).map(({ id, name }) => ({ id, name })));
@@ -781,7 +776,7 @@
     buildGaugeDetails(
       expected,
       uniqueCheckinsByUser,
-      checkin => (checkin?.blockers || '') !== '',
+      checkin => checkin !== undefined && isBlocked(checkin),
       true,
       true,
       false,

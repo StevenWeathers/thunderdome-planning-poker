@@ -275,6 +275,11 @@
   router.on(appRoutes.forTeams, () => {
     showPage(() => import('./pages/TeamsLanding.svelte'), {}, 'for-teams');
   });
+  if (AppConfig.OrganizationsEnabled) {
+    router.on(appRoutes.forOrganizations, () => {
+      showPage(() => import('./pages/OrganizationsLanding.svelte'), {}, 'for-organizations');
+    });
+  }
   router.on(appRoutes.subscriptionPricing, () => {
     showPage(() => import('./pages/subscription/Pricing.svelte'), {}, 'pricing');
   });

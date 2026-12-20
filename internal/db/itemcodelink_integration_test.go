@@ -73,6 +73,23 @@ func TestItemCodeLinks(t *testing.T) {
 		assert.Equal(t, 1, count)
 	})
 
+	t.Run("an event without an author keeps the one known", func(t *testing.T) {
+		record := func(author string) string {
+			event := pr("Add votes (v2)", "merged", first.ItemKey)
+			event.Reference, event.Author = "8", author
+			_, err := items.RecordCodeEvent(ctx, f.teamProject, event)
+			require.NoError(t, err)
+			var stored string
+			require.NoError(t, d.DB.QueryRow(
+				`SELECT author FROM thunderdome.project_item_code_link WHERE item_id = $1 AND reference = '8'`,
+				first.ID).Scan(&stored))
+			return stored
+		}
+		assert.Empty(t, record(""))
+		assert.Equal(t, "ann", record("ann"))
+		assert.Equal(t, "ann", record(""))
+	})
+
 	t.Run("an event naming no item of the project links nothing", func(t *testing.T) {
 		done, err := items.RecordCodeEvent(ctx, f.teamProject, pr("nothing", "open", "no keys here"))
 		require.NoError(t, err)

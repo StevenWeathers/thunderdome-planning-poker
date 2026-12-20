@@ -16,11 +16,15 @@ vi.mock('../../lib/sockette', () => ({
 // a zone the test browser is unlikely to be in
 const teamTimezone = 'Pacific/Chatham';
 
-function renderPage(teamRole: string, checkinTimezone?: string, members: unknown[] = []) {
+function renderPage(teamRole: string, checkinTimezone?: string, members: unknown[] = [], checkins: unknown[] = []) {
   const xfetch = vi.fn().mockImplementation((url: string) => {
     let body: any = { data: [], meta: { count: 0 } };
     if (url === '/api/teams/team-1') {
       body = { data: { team: { id: 'team-1', name: 'Squad', checkinTimezone }, teamRole } };
+    }
+
+    if (url.startsWith('/api/teams/team-1/checkins?')) {
+      body = { data: checkins };
     }
 
     if (url.startsWith('/api/teams/team-1/users')) {
@@ -97,5 +101,47 @@ describe('TeamCheckin page disabled members', () => {
     renderPage('MEMBER', undefined, [member('user-1'), member('gone', true)]);
 
     await expect.element(page.getByText('0 / 1').first()).toBeVisible();
+  });
+});
+
+describe('TeamCheckin page blockers named only as work items', () => {
+  beforeEach(() => {
+    user.create({ id: 'user-1', name: 'Thor', rank: 'REGISTERED' } as any);
+  });
+
+  it('counts them as blocked and keeps them when showing what needs discussion', async () => {
+    const checkin = (id: string, name: string, workItems: unknown[]) => ({
+      id,
+      user: { id, name },
+      yesterday: '',
+      today: '',
+      blockers: '',
+      discuss: '',
+      goalsMet: true,
+      comments: [],
+      workItems,
+    });
+    const item = { id: 'i1', itemKey: 'APP-1', title: 'Stuck', projectId: 'p1', restricted: false };
+
+    renderPage(
+      'MEMBER',
+      undefined,
+      [
+        { id: 'user-1', name: 'Thor', role: 'MEMBER' },
+        { id: 'user-2', name: 'Loki', role: 'MEMBER' },
+      ],
+      [checkin('user-1', 'Thor', [{ field: 'blockers', item }]), checkin('user-2', 'Loki', [])],
+    );
+
+    const names = () =>
+      page
+        .getByTestId('checkin-username')
+        .elements()
+        .map(el => el.textContent?.trim());
+    await vi.waitFor(() => expect(names()).toEqual(['Thor', 'Loki']));
+    await expect.element(page.getByText('1 / 2').first()).toBeVisible();
+
+    await page.getByRole('button', { name: /requiring discussion/i }).click();
+    await vi.waitFor(() => expect(names()).toEqual(['Thor']));
   });
 });

@@ -4585,6 +4585,8 @@ request** on GitLab) events:
 **Linking.** A commit or pull request is linked to the work items of the project whose keys it names, such as `TD-12`, in
 its message, title, description or branch name, in any case (`feature/td-12-fix` links TD-12). Keys of other projects
 are ignored. A pull request is updated as its title and state change, and shows as open, merged or closed.
+An update that doesn't say who the author is keeps the one already shown. GitLab only names a merge request's author
+when the author caused the event, so one first linked by someone else's event shows no author until then.
 
 - Everyone who can see the item can see its commits and pull requests. Only the first link shows in the item's history.
 - An item keeps up to 200 commits and pull requests, and a push is read up to its first 100 commits.

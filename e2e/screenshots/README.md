@@ -62,6 +62,13 @@ retro is the latest point on the charts. Run `retrospectives` and `retro trends`
 seeds its own demo team, so it runs on its own, and `-g` retakes one scene. These features need a subscription where
 the instance asks for one, so run it against the instance described above, with subscriptions off.
 
+## Organizations pictures
+
+[organizations.capture.ts](organizations.capture.ts) takes the pictures of the organizations landing page
+(`org_chart`, `org_skills`, `org_reviews`, `org_growth`, `org_shoutouts` and `org_overview`). It makes its own
+organization of the demo people, so it runs on its own with `npm run screenshots -- organizations`. The scenes build on
+each other, so take them together.
+
 ## Share preview
 
 `og_main_preview_<date>.png` is the picture link previews show for the home page, exactly 1200 by 630 and with no theme

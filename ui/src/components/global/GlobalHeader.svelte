@@ -48,7 +48,7 @@
     setLocale(locale);
   };
 
-  const { FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, HeaderAuthEnabled, SubscriptionsEnabled } = AppConfig;
+  const { FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, HeaderAuthEnabled, OrganizationsEnabled, SubscriptionsEnabled } = AppConfig;
 
   const activePageClass =
     'relative flex items-center px-4 py-3 lg:py-6 text-indigo-600 dark:text-yellow-thunder font-semibold transition-all duration-300 after:absolute after:bottom-0 after:start-0 after:w-full after:h-1 after:bg-indigo-600 after:dark:bg-yellow-thunder lg:after:h-1 after:rounded-t-md';
@@ -258,6 +258,11 @@
           <a href={appRoutes.forTeams} class={currentPage === 'for-teams' ? activePageClass : pageClass}>
             {$LL.teamsLandingNav()}
           </a>
+          {#if OrganizationsEnabled}
+            <a href={appRoutes.forOrganizations} class={currentPage === 'for-organizations' ? activePageClass : pageClass}>
+              {$LL.orgsLandingNav()}
+            </a>
+          {/if}
         {/if}
         {#if SubscriptionsEnabled && !$user.subscribed}
           <a href={appRoutes.subscriptionPricing} class={currentPage === 'pricing' ? activePageClass : pageClass}>
@@ -430,6 +435,17 @@
           >
             {$LL.teamsLandingNav()}
           </a>
+          {#if OrganizationsEnabled}
+            <a
+              href={appRoutes.forOrganizations}
+              class="{currentPage === 'for-organizations'
+                ? mobileActiveClass
+                : mobilePageClass} font-rajdhani uppercase tracking-wide"
+              onclick={() => (showMobileMenu = false)}
+            >
+              {$LL.orgsLandingNav()}
+            </a>
+          {/if}
         {/if}
         {#if SubscriptionsEnabled && !$user.subscribed}
           <a

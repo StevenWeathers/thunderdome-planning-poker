@@ -7,6 +7,7 @@
   import RichText from '../workitem/RichText.svelte';
   import type { EmojiPickerItem } from '../global/emoji-picker';
   import CheckinWorkItemList from './CheckinWorkItemList.svelte';
+  import { isBlocked } from './checkinStatus';
   import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
 
@@ -57,10 +58,7 @@
     onCommentReaction,
   }: Props = $props();
 
-  // blockers are shown when there is text for them, or work items named under them
-  const blocked = $derived(
-    checkin.blockers !== '' || (checkin.workItems ?? []).some(entry => entry.field === 'blockers'),
-  );
+  const blocked = $derived(isBlocked(checkin));
 
   const viewOnly = useViewOnly();
 

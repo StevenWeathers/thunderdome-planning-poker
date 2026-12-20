@@ -142,7 +142,8 @@ func (s *Service) RecordCodeEvent(ctx context.Context, projectID string, event t
 					OR (SELECT COUNT(*) FROM thunderdome.project_item_code_link WHERE item_id = $2) < $11::int
 				ON CONFLICT (item_id, kind, repository, reference) DO UPDATE SET
 					url = EXCLUDED.url, title = EXCLUDED.title, status = EXCLUDED.status,
-					author = EXCLUDED.author, branch = EXCLUDED.branch, draft = EXCLUDED.draft, updated_at = NOW()
+					-- not every event says who the author is
+					author = COALESCE(NULLIF(EXCLUDED.author, ''), project_item_code_link.author), branch = EXCLUDED.branch, draft = EXCLUDED.draft, updated_at = NOW()
 				RETURNING xmax = 0`,
 				projectID, item.id, event.Kind, event.Repository, event.Reference, event.URL, event.Title,
 				event.Status, event.Author, event.Branch, thunderdome.CodeLinkMaxPerItem, event.Draft,
