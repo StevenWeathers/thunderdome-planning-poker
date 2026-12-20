@@ -5,7 +5,7 @@
   import OverviewCard from './OverviewCard.svelte';
   import { instanceHasFeature, scopeApiPrefix, useScopeFeatures } from '../settings/featureVisibility.svelte';
   import { formatDay } from '../reviewCycle/reviewCycles';
-  import { formatDayForInput } from '../../dateUtils';
+  import { formatDayForInput, subtractDays } from '../../dateUtils';
   import { appRoutes } from '../../config';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -38,13 +38,6 @@
   const showShoutouts = $derived(visible('shoutouts') && shoutouts.length > 0);
   const showCycles = $derived(visible('reviews') && cycles.length > 0);
 
-  const daysFromToday = (days: number) => {
-    const date = new Date();
-    date.setDate(date.getDate() + days);
-
-    return date;
-  };
-
   function get<T>(url: string): Promise<T> {
     return xfetch(url)
       .then(res => res.json())
@@ -55,7 +48,7 @@
     const requests: Promise<void>[] = [
       get<Shoutout[]>(`/api/shoutouts?audienceType=organization&audienceId=${organizationId}&limit=10`)
         .then(listed => {
-          const since = daysFromToday(-shoutoutDaysBack);
+          const since = subtractDays(new Date(), shoutoutDaysBack);
           // one everybody praised has hidden their name from is nothing to share around
           shoutouts = listed
             .filter(s => s.recipients.length > 0 && new Date(s.createdDate) >= since)
@@ -68,16 +61,14 @@
           }
         }),
       get<ReviewParticipation[]>('/api/my-review-cycles').then(listed => {
-        cycles = listed.filter(
-          c => !c.closed && !c.project && c.organizationId.toLowerCase() === organizationId.toLowerCase(),
-        );
+        cycles = listed.filter(c => !c.closed && c.organizationId.toLowerCase() === organizationId.toLowerCase());
       }),
     ];
     if (instanceHasFeature('availability')) {
       requests.push(
         get<Holiday[]>(`${orgPrefix}/holidays`).then(listed => {
           const from = formatDayForInput(new Date());
-          const to = formatDayForInput(daysFromToday(holidayDaysAhead));
+          const to = formatDayForInput(subtractDays(new Date(), -holidayDaysAhead));
           holidays = listed.filter(h => h.date >= from && h.date <= to);
         }),
       );
@@ -148,7 +139,12 @@
                 class="block break-words font-semibold text-blue-600 dark:text-sky-400 hover:underline">{cycle.name}</a
               >
               <span class="text-sm text-gray-600 dark:text-gray-400">
-                {formatDay($locale, cycle.startDate)} – {formatDay($locale, cycle.endDate)}
+                <!-- a project's reviews cover no period, so are told apart by the project -->
+                {#if cycle.project}
+                  {cycle.organizationName}
+                {:else}
+                  {formatDay($locale, cycle.startDate)} – {formatDay($locale, cycle.endDate)}
+                {/if}
               </span>
             </li>
           {/each}

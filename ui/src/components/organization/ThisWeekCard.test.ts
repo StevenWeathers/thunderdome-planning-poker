@@ -6,6 +6,8 @@ import { rememberScopeFeatures, type ScopeFeature } from '../settings/featureVis
 import { formatDayForInput } from '../../dateUtils';
 import { AppConfig } from '../../config';
 
+import type { NotificationService } from '../../types/notifications';
+
 const day = (offset: number) => {
   const date = new Date();
   date.setDate(date.getDate() + offset);
@@ -54,7 +56,7 @@ function setup(id: string, data: Data = {}) {
       cycle('c1', 'Q1 reviews', id),
       cycle('c2', 'Closed reviews', id, { closed: true }),
       cycle('c3', 'Elsewhere', 'another'),
-      cycle('c4', 'Project peers', id, { project: true }),
+      cycle('c4', 'Project peers', id, { project: true, organizationName: 'Billing' }),
     ],
     failing,
   } = data;
@@ -66,7 +68,7 @@ function setup(id: string, data: Data = {}) {
 
     return Promise.resolve({ json: () => Promise.resolve({ data: body }) } as Response);
   });
-  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  const notifications = { success: vi.fn(), danger: vi.fn() } as unknown as NotificationService;
   render(ThisWeekCard, { xfetch, notifications, organizationId: id });
 
   return { xfetch, notifications };
@@ -120,7 +122,9 @@ describe('ThisWeekCard', () => {
     await expect.element(card()).toHaveTextContent('Q1 reviews');
     await expect.element(card()).not.toHaveTextContent('Closed reviews');
     await expect.element(card()).not.toHaveTextContent('Elsewhere');
-    await expect.element(card()).not.toHaveTextContent('Project peers');
+    // a project's reviews name the project in place of a period
+    await expect.element(card()).toHaveTextContent('Project peers');
+    await expect.element(card()).toHaveTextContent('Billing');
     await expect.element(page.getByRole('link', { name: 'Q1 reviews' })).toHaveAttribute('href', '/my-reviews');
   });
 
