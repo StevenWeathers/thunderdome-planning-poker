@@ -1947,6 +1947,17 @@ discuss come first, then those who missed their goals, and everyone with nothing
 Expand a row for the whole check-in, with the same actions as its card. The [keyboard shortcuts](#keyboard-shortcuts-for-team-checkins)
 work on rows too.
 
+##### Guided stand-up
+
+For a team that meets live, **Start stand-up** goes through the check-ins of the day shown, one person at a time:
+those with blockers or discussion topics first, then the rest, then anyone who hasn't checked in. People who are out
+are left out, unless everyone is, as on a weekend. Choose a time per person to show a countdown, which turns red once it runs over. After the last person
+comes the parking lot.
+
+Everyone on the check-in page follows along, including anyone who opens it part way through. Any team member except a
+viewer can move to the next or previous person or end the stand-up. **Leave** returns just you to the usual page, where
+you can join again. A stand-up nobody has moved for an hour ends on its own.
+
 ##### Reminders to check in
 
 A team admin can turn on a daily reminder with **Check-in reminder** and choose its time, in the team's check-in time

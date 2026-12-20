@@ -301,6 +301,31 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await expect(teamPage.page.locator('[data-testid="checkin-blockers"]')).toBeVisible();
     });
 
+    test("steps everyone on the page through a stand-up", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E STANDUP TEAM");
+      await teamPage.goto(team.id);
+      const follower = await registeredPage.page.context().newPage();
+      await follower.goto(registeredPage.page.url());
+      await expect(follower.getByTestId("standup-start")).toBeEnabled();
+
+      await teamPage.page.getByTestId("standup-start").click();
+      await teamPage.page.getByTestId("standup-begin").click();
+      await expect(follower.getByTestId("standup-person")).toBeVisible();
+      await expect(follower.getByRole("timer")).toBeVisible();
+
+      await teamPage.page.getByTestId("standup-next").click();
+      await expect(follower.getByTestId("standup-person")).toBeHidden();
+      await expect(follower.getByTestId("parking-lot-toggle")).toBeVisible();
+
+      await follower.reload();
+      await expect(follower.getByTestId("standup")).toBeVisible();
+
+      await teamPage.page.getByTestId("standup-end").click();
+      await expect(follower.getByTestId("standup")).toBeHidden();
+      await follower.close();
+    });
+
     test("keeps the reminder an admin turns on", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
       const team = await registeredPage.createTeam("E2E REMINDER TEAM");

@@ -74,6 +74,18 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, sb *check
 	router.Handle("PUT "+prefix+"/api/teams/{teamId}/parking-lot/{itemId}/status", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleParkingLotStatus(sb))))
 	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/parking-lot/{itemId}", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.Guard.TeamAdminOnly(s.handleParkingLotDelete(sb)))))
 
+	// the guided stand-up of a team, which its members step through together
+	for _, teamPath := range []string{
+		"/api/teams/{teamId}",
+		"/api/organizations/{orgId}/teams/{teamId}",
+		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+	} {
+		router.Handle("GET "+prefix+teamPath+"/standup", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleStandupGet())))
+		router.Handle("POST "+prefix+teamPath+"/standup", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleStandupStart(sb))))
+		router.Handle("PUT "+prefix+teamPath+"/standup", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleStandupStep(sb))))
+		router.Handle("DELETE "+prefix+teamPath+"/standup", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleStandupEnd(sb))))
+	}
+
 	// when a team is reminded to check in, which its admins choose
 	for _, teamPath := range []string{
 		"/api/teams/{teamId}",

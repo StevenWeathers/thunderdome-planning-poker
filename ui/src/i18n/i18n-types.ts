@@ -19609,6 +19609,85 @@ type RootTranslation = {
 	 */
 	checkinNothingToRaise: RequiredParams<'count'>
 	/**
+	 * S​t​a​n​d​-​u​p
+	 */
+	standup: string
+	/**
+	 * S​t​a​r​t​ ​s​t​a​n​d​-​u​p
+	 */
+	standupStart: string
+	/**
+	 * G​o​e​s​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​t​e​a​m​ ​o​n​e​ ​p​e​r​s​o​n​ ​a​t​ ​a​ ​t​i​m​e​,​ ​t​h​o​s​e​ ​w​i​t​h​ ​b​l​o​c​k​e​r​s​ ​o​r​ ​d​i​s​c​u​s​s​i​o​n​ ​t​o​p​i​c​s​ ​f​i​r​s​t​,​ ​a​n​d​ ​e​n​d​s​ ​o​n​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​.​ ​E​v​e​r​y​o​n​e​ ​o​n​ ​t​h​i​s​ ​p​a​g​e​ ​f​o​l​l​o​w​s​ ​a​l​o​n​g​.
+	 */
+	standupDescription: string
+	/**
+	 * T​i​m​e​ ​p​e​r​ ​p​e​r​s​o​n
+	 */
+	standupTimer: string
+	/**
+	 * N​o​ ​t​i​m​e​r
+	 */
+	standupTimerOff: string
+	/**
+	 * {​m​i​n​u​t​e​s​}​ ​m​i​n
+	 * @param {number} minutes
+	 */
+	standupTimerMinutes: RequiredParams<'minutes'>
+	/**
+	 * {​c​u​r​r​e​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}
+	 * @param {number} current
+	 * @param {number} total
+	 */
+	standupTurn: RequiredParams<'current' | 'total'>
+	/**
+	 * P​a​r​k​i​n​g​ ​l​o​t
+	 */
+	standupParkingLot: string
+	/**
+	 * H​a​s​n​'​t​ ​c​h​e​c​k​e​d​ ​i​n
+	 */
+	standupNotCheckedIn: string
+	/**
+	 * P​r​e​v​i​o​u​s
+	 */
+	standupPrevious: string
+	/**
+	 * N​e​x​t​ ​p​e​r​s​o​n
+	 */
+	standupNext: string
+	/**
+	 * G​o​ ​t​o​ ​p​a​r​k​i​n​g​ ​l​o​t
+	 */
+	standupToParkingLot: string
+	/**
+	 * E​n​d​ ​s​t​a​n​d​-​u​p
+	 */
+	standupEnd: string
+	/**
+	 * L​e​a​v​e
+	 */
+	standupLeave: string
+	/**
+	 * A​ ​s​t​a​n​d​-​u​p​ ​i​s​ ​i​n​ ​p​r​o​g​r​e​s​s
+	 */
+	standupInProgress: string
+	/**
+	 * J​o​i​n
+	 */
+	standupJoin: string
+	/**
+	 * T​i​m​e​ ​l​e​f​t
+	 */
+	standupTimeLeft: string
+	/**
+	 * O​v​e​r​ ​t​i​m​e
+	 */
+	standupOverTime: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​u​p​d​a​t​e​ ​t​h​e​ ​s​t​a​n​d​-​u​p
+	 */
+	standupError: string
+	/**
 	 * C​h​e​c​k​-​i​n​ ​r​e​m​i​n​d​e​r
 	 */
 	checkinReminder: string
@@ -46085,6 +46164,82 @@ export type TranslationFunctions = {
 	 * Nothing to raise ({count}):
 	 */
 	checkinNothingToRaise: (arg: { count: number }) => LocalizedString
+	/**
+	 * Stand-up
+	 */
+	standup: () => LocalizedString
+	/**
+	 * Start stand-up
+	 */
+	standupStart: () => LocalizedString
+	/**
+	 * Goes through the team one person at a time, those with blockers or discussion topics first, and ends on the parking lot. Everyone on this page follows along.
+	 */
+	standupDescription: () => LocalizedString
+	/**
+	 * Time per person
+	 */
+	standupTimer: () => LocalizedString
+	/**
+	 * No timer
+	 */
+	standupTimerOff: () => LocalizedString
+	/**
+	 * {minutes} min
+	 */
+	standupTimerMinutes: (arg: { minutes: number }) => LocalizedString
+	/**
+	 * {current} of {total}
+	 */
+	standupTurn: (arg: { current: number, total: number }) => LocalizedString
+	/**
+	 * Parking lot
+	 */
+	standupParkingLot: () => LocalizedString
+	/**
+	 * Hasn't checked in
+	 */
+	standupNotCheckedIn: () => LocalizedString
+	/**
+	 * Previous
+	 */
+	standupPrevious: () => LocalizedString
+	/**
+	 * Next person
+	 */
+	standupNext: () => LocalizedString
+	/**
+	 * Go to parking lot
+	 */
+	standupToParkingLot: () => LocalizedString
+	/**
+	 * End stand-up
+	 */
+	standupEnd: () => LocalizedString
+	/**
+	 * Leave
+	 */
+	standupLeave: () => LocalizedString
+	/**
+	 * A stand-up is in progress
+	 */
+	standupInProgress: () => LocalizedString
+	/**
+	 * Join
+	 */
+	standupJoin: () => LocalizedString
+	/**
+	 * Time left
+	 */
+	standupTimeLeft: () => LocalizedString
+	/**
+	 * Over time
+	 */
+	standupOverTime: () => LocalizedString
+	/**
+	 * Unable to update the stand-up
+	 */
+	standupError: () => LocalizedString
 	/**
 	 * Check-in reminder
 	 */

@@ -3273,6 +3273,38 @@ definitions:
       success:
         type: boolean
     type: object
+  http.standupStartRequestBody:
+    properties:
+      date:
+        description: Date is the day of the check-ins to go through
+        type: string
+      timerSeconds:
+        description: TimerSeconds is how long each turn is meant to take, zero to
+          not time them
+        maximum: 3600
+        minimum: 0
+        type: integer
+      userIds:
+        description: UserIDs are the people in the order of their turns
+        items:
+          type: string
+        maxItems: 1000
+        minItems: 1
+        type: array
+        uniqueItems: true
+    required:
+    - date
+    - userIds
+    type: object
+  http.standupStepRequestBody:
+    properties:
+      position:
+        description: Position is whose turn it is, one past the last person being
+          the parking lot
+        maximum: 1000
+        minimum: 0
+        type: integer
+    type: object
   http.storyUpdateRequestBody:
     properties:
       acceptanceCriteria:
@@ -13170,6 +13202,29 @@ definitions:
         type: string
       name:
         type: string
+    type: object
+  thunderdome.Standup:
+    properties:
+      date:
+        description: Date is the day of the check-ins, YYYY-MM-DD
+        type: string
+      elapsedSeconds:
+        description: ElapsedSeconds is how long the turn had been going when this
+          was read, so that clocks needn't agree
+        type: integer
+      position:
+        description: Position is whose turn it is, one past the last person being
+          the parking lot
+        type: integer
+      timerSeconds:
+        description: TimerSeconds is how long each turn is meant to take, zero when
+          turns aren't timed
+        type: integer
+      userIds:
+        description: UserIDs are the people in the order of their turns
+        items:
+          type: string
+        type: array
     type: object
   thunderdome.Story:
     properties:
@@ -95800,6 +95855,155 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /teams/{teamId}/standup:
+    delete:
+      description: Ends the team's stand-up for everyone
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: End Team Stand-up
+      tags:
+      - team
+    get:
+      description: Gets the guided stand-up the team is stepping through, with no
+        data when none is running
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Standup'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Stand-up
+      tags:
+      - team
+    post:
+      consumes:
+      - application/json
+      description: Starts a guided stand-up, which everyone on the team's check-in
+        page follows
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the stand-up
+        in: body
+        name: standup
+        required: true
+        schema:
+          $ref: '#/definitions/http.standupStartRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Start Team Stand-up
+      tags:
+      - team
+    put:
+      consumes:
+      - application/json
+      description: Moves the team's stand-up to another person's turn, or to the parking
+        lot
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the turn
+        in: body
+        name: turn
+        required: true
+        schema:
+          $ref: '#/definitions/http.standupStepRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Stand-up
+      tags:
+      - team
   /teams/{teamId}/storyboard-templates:
     get:
       description: get list of storyboard templates for a team
