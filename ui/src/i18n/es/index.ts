@@ -6900,6 +6900,20 @@ const es: Translation = {
   teamsLandingGrowthFeature3: 'Valoración de competencias y un plan de desarrollo para cada persona',
   teamsLandingOrgsPromo: '¿Diriges una organización?',
   teamsLandingOrgsLink: 'Ver Thunderdome para organizaciones',
+  pricingPeopleName: 'Personas y desarrollo',
+  pricingPeopleSummary: 'Estructura, habilidades, evaluaciones, desarrollo y reconocimiento en tu organización.',
+  pricingPeopleFreeStructure: 'Roles, líneas jerárquicas, organigrama y directorio',
+  pricingPeopleFreeSkills: 'Perfiles, catálogo y matriz de habilidades y registro de certificaciones',
+  pricingPeopleFreeReviews: 'Ciclos de evaluación y evaluaciones de proyecto con las plantillas incluidas',
+  pricingPeopleFreeGrowth: 'Reuniones 1:1, objetivos personales, competencias y planes de desarrollo',
+  pricingPeopleFreeRecognition: 'Reconocimientos, valores de empresa y comentarios privados',
+  pricingPeoplePremiumTemplates: 'Tus propias plantillas de evaluación y de proyecto',
+  pricingPeoplePremiumWebhooks: 'Webhooks firmados para cambios de miembros, roles y líneas jerárquicas',
+  pricingPeopleWhy:
+    'Cuidar de tu gente es gratis. Paga cuando quieras hacer tus propias preguntas o avisar a otros sistemas de los cambios.',
+  pricingPlanFreePeople: 'Organigrama, habilidades, evaluaciones y reuniones 1:1',
+  pricingPlanTeamReviews: 'Tus propias plantillas de evaluación',
+  pricingPlanOrgWebhooks: 'Webhooks para cambios de personas y estructura',
 };
 
 export default es;

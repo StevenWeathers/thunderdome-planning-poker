@@ -6813,6 +6813,20 @@ const en: BaseTranslation = {
   teamsLandingGrowthFeature3: 'Competency ratings and a growth plan for each person',
   teamsLandingOrgsPromo: 'Running an organization?',
   teamsLandingOrgsLink: 'See Thunderdome for organizations',
+  pricingPeopleName: 'People and Growth',
+  pricingPeopleSummary: 'Structure, skills, reviews, growth and recognition across your organization.',
+  pricingPeopleFreeStructure: 'Organization roles, reporting lines, an org chart and a Directory',
+  pricingPeopleFreeSkills: 'Profiles, a skill catalog, a skills matrix and certification records',
+  pricingPeopleFreeReviews: 'Review cycles and project peer reviews with the built-in templates',
+  pricingPeopleFreeGrowth: '1:1s, personal goals, competencies and growth plans',
+  pricingPeopleFreeRecognition: 'Shoutouts, company values and private feedback',
+  pricingPeoplePremiumTemplates: 'Your own review and project review templates',
+  pricingPeoplePremiumWebhooks: 'Signed webhooks for changes to members, roles and reporting lines',
+  pricingPeopleWhy:
+    'Looking after your people is free. Pay when you want to ask your own review questions or tell other systems what changed.',
+  pricingPlanFreePeople: 'Org chart, skills, reviews and 1:1s',
+  pricingPlanTeamReviews: 'Your own review templates',
+  pricingPlanOrgWebhooks: 'Webhooks for people and structure changes',
 };
 
 export default en;

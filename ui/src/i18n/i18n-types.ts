@@ -26873,6 +26873,58 @@ type RootTranslation = {
 	 * S​e​e​ ​T​h​u​n​d​e​r​d​o​m​e​ ​f​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​s
 	 */
 	teamsLandingOrgsLink: string
+	/**
+	 * P​e​o​p​l​e​ ​a​n​d​ ​G​r​o​w​t​h
+	 */
+	pricingPeopleName: string
+	/**
+	 * S​t​r​u​c​t​u​r​e​,​ ​s​k​i​l​l​s​,​ ​r​e​v​i​e​w​s​,​ ​g​r​o​w​t​h​ ​a​n​d​ ​r​e​c​o​g​n​i​t​i​o​n​ ​a​c​r​o​s​s​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​.
+	 */
+	pricingPeopleSummary: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​r​o​l​e​s​,​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​,​ ​a​n​ ​o​r​g​ ​c​h​a​r​t​ ​a​n​d​ ​a​ ​D​i​r​e​c​t​o​r​y
+	 */
+	pricingPeopleFreeStructure: string
+	/**
+	 * P​r​o​f​i​l​e​s​,​ ​a​ ​s​k​i​l​l​ ​c​a​t​a​l​o​g​,​ ​a​ ​s​k​i​l​l​s​ ​m​a​t​r​i​x​ ​a​n​d​ ​c​e​r​t​i​f​i​c​a​t​i​o​n​ ​r​e​c​o​r​d​s
+	 */
+	pricingPeopleFreeSkills: string
+	/**
+	 * R​e​v​i​e​w​ ​c​y​c​l​e​s​ ​a​n​d​ ​p​r​o​j​e​c​t​ ​p​e​e​r​ ​r​e​v​i​e​w​s​ ​w​i​t​h​ ​t​h​e​ ​b​u​i​l​t​-​i​n​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPeopleFreeReviews: string
+	/**
+	 * 1​:​1​s​,​ ​p​e​r​s​o​n​a​l​ ​g​o​a​l​s​,​ ​c​o​m​p​e​t​e​n​c​i​e​s​ ​a​n​d​ ​g​r​o​w​t​h​ ​p​l​a​n​s
+	 */
+	pricingPeopleFreeGrowth: string
+	/**
+	 * S​h​o​u​t​o​u​t​s​,​ ​c​o​m​p​a​n​y​ ​v​a​l​u​e​s​ ​a​n​d​ ​p​r​i​v​a​t​e​ ​f​e​e​d​b​a​c​k
+	 */
+	pricingPeopleFreeRecognition: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​r​e​v​i​e​w​ ​a​n​d​ ​p​r​o​j​e​c​t​ ​r​e​v​i​e​w​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPeoplePremiumTemplates: string
+	/**
+	 * S​i​g​n​e​d​ ​w​e​b​h​o​o​k​s​ ​f​o​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​m​e​m​b​e​r​s​,​ ​r​o​l​e​s​ ​a​n​d​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s
+	 */
+	pricingPeoplePremiumWebhooks: string
+	/**
+	 * L​o​o​k​i​n​g​ ​a​f​t​e​r​ ​y​o​u​r​ ​p​e​o​p​l​e​ ​i​s​ ​f​r​e​e​.​ ​P​a​y​ ​w​h​e​n​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​a​s​k​ ​y​o​u​r​ ​o​w​n​ ​r​e​v​i​e​w​ ​q​u​e​s​t​i​o​n​s​ ​o​r​ ​t​e​l​l​ ​o​t​h​e​r​ ​s​y​s​t​e​m​s​ ​w​h​a​t​ ​c​h​a​n​g​e​d​.
+	 */
+	pricingPeopleWhy: string
+	/**
+	 * O​r​g​ ​c​h​a​r​t​,​ ​s​k​i​l​l​s​,​ ​r​e​v​i​e​w​s​ ​a​n​d​ ​1​:​1​s
+	 */
+	pricingPlanFreePeople: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​r​e​v​i​e​w​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPlanTeamReviews: string
+	/**
+	 * W​e​b​h​o​o​k​s​ ​f​o​r​ ​p​e​o​p​l​e​ ​a​n​d​ ​s​t​r​u​c​t​u​r​e​ ​c​h​a​n​g​e​s
+	 */
+	pricingPlanOrgWebhooks: string
 }
 
 export type TranslationFunctions = {
@@ -52846,6 +52898,58 @@ export type TranslationFunctions = {
 	 * See Thunderdome for organizations
 	 */
 	teamsLandingOrgsLink: () => LocalizedString
+	/**
+	 * People and Growth
+	 */
+	pricingPeopleName: () => LocalizedString
+	/**
+	 * Structure, skills, reviews, growth and recognition across your organization.
+	 */
+	pricingPeopleSummary: () => LocalizedString
+	/**
+	 * Organization roles, reporting lines, an org chart and a Directory
+	 */
+	pricingPeopleFreeStructure: () => LocalizedString
+	/**
+	 * Profiles, a skill catalog, a skills matrix and certification records
+	 */
+	pricingPeopleFreeSkills: () => LocalizedString
+	/**
+	 * Review cycles and project peer reviews with the built-in templates
+	 */
+	pricingPeopleFreeReviews: () => LocalizedString
+	/**
+	 * 1:1s, personal goals, competencies and growth plans
+	 */
+	pricingPeopleFreeGrowth: () => LocalizedString
+	/**
+	 * Shoutouts, company values and private feedback
+	 */
+	pricingPeopleFreeRecognition: () => LocalizedString
+	/**
+	 * Your own review and project review templates
+	 */
+	pricingPeoplePremiumTemplates: () => LocalizedString
+	/**
+	 * Signed webhooks for changes to members, roles and reporting lines
+	 */
+	pricingPeoplePremiumWebhooks: () => LocalizedString
+	/**
+	 * Looking after your people is free. Pay when you want to ask your own review questions or tell other systems what changed.
+	 */
+	pricingPeopleWhy: () => LocalizedString
+	/**
+	 * Org chart, skills, reviews and 1:1s
+	 */
+	pricingPlanFreePeople: () => LocalizedString
+	/**
+	 * Your own review templates
+	 */
+	pricingPlanTeamReviews: () => LocalizedString
+	/**
+	 * Webhooks for people and structure changes
+	 */
+	pricingPlanOrgWebhooks: () => LocalizedString
 }
 
 export type Formatters = {}

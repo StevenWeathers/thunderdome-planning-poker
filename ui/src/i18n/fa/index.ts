@@ -6786,6 +6786,20 @@ const fa: Translation = {
   teamsLandingGrowthFeature3: 'امتیاز شایستگی و برنامه رشد برای هر فرد',
   teamsLandingOrgsPromo: 'سازمانی را اداره می‌کنید؟',
   teamsLandingOrgsLink: 'Thunderdome برای سازمان‌ها را ببینید',
+  pricingPeopleName: 'افراد و رشد',
+  pricingPeopleSummary: 'ساختار، مهارت‌ها، ارزیابی‌ها، رشد و قدردانی در سراسر سازمان شما.',
+  pricingPeopleFreeStructure: 'نقش‌های سازمانی، خطوط گزارش‌دهی، نمودار سازمانی و فهرست افراد',
+  pricingPeopleFreeSkills: 'نمایه‌ها، فهرست مهارت‌ها، ماتریس مهارت و سوابق گواهینامه',
+  pricingPeopleFreeReviews: 'چرخه‌های ارزیابی و ارزیابی همتایان پروژه با قالب‌های آماده',
+  pricingPeopleFreeGrowth: 'جلسه‌های ۱:۱، اهداف شخصی، شایستگی‌ها و برنامه‌های رشد',
+  pricingPeopleFreeRecognition: 'تشویق‌ها، ارزش‌های شرکت و بازخورد خصوصی',
+  pricingPeoplePremiumTemplates: 'قالب‌های اختصاصی برای ارزیابی و ارزیابی پروژه',
+  pricingPeoplePremiumWebhooks: 'وب‌هوک‌های امضاشده برای تغییرات اعضا، نقش‌ها و خطوط گزارش‌دهی',
+  pricingPeopleWhy:
+    'رسیدگی به افراد رایگان است. وقتی بخواهید پرسش‌های خودتان را بپرسید یا سامانه‌های دیگر را از تغییرات باخبر کنید، هزینه بپردازید.',
+  pricingPlanFreePeople: 'نمودار سازمانی، مهارت‌ها، ارزیابی‌ها و جلسه‌های ۱:۱',
+  pricingPlanTeamReviews: 'قالب‌های ارزیابی اختصاصی',
+  pricingPlanOrgWebhooks: 'وب‌هوک برای تغییرات افراد و ساختار',
 };
 
 export default fa;

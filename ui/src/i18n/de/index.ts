@@ -6947,6 +6947,20 @@ const de: Translation = {
   teamsLandingGrowthFeature3: 'Kompetenzbewertungen und ein Entwicklungsplan für jede Person',
   teamsLandingOrgsPromo: 'Führen Sie eine Organisation?',
   teamsLandingOrgsLink: 'Thunderdome für Organisationen ansehen',
+  pricingPeopleName: 'Menschen und Entwicklung',
+  pricingPeopleSummary: 'Struktur, Fähigkeiten, Beurteilungen, Entwicklung und Anerkennung in Ihrer Organisation.',
+  pricingPeopleFreeStructure: 'Organisationsrollen, Berichtslinien, Organigramm und Verzeichnis',
+  pricingPeopleFreeSkills: 'Profile, Kompetenzkatalog, Kompetenzmatrix und Zertifikatsnachweise',
+  pricingPeopleFreeReviews: 'Beurteilungszyklen und Projekt-Peer-Reviews mit den mitgelieferten Vorlagen',
+  pricingPeopleFreeGrowth: '1:1-Gespräche, persönliche Ziele, Kompetenzen und Entwicklungspläne',
+  pricingPeopleFreeRecognition: 'Shoutouts, Unternehmenswerte und privates Feedback',
+  pricingPeoplePremiumTemplates: 'Eigene Vorlagen für Beurteilungen und Projekt-Reviews',
+  pricingPeoplePremiumWebhooks: 'Signierte Webhooks für Änderungen an Mitgliedern, Rollen und Berichtslinien',
+  pricingPeopleWhy:
+    'Sich um Menschen zu kümmern ist kostenlos. Bezahlen Sie, wenn Sie eigene Fragen stellen oder andere Systeme informieren möchten.',
+  pricingPlanFreePeople: 'Organigramm, Fähigkeiten, Beurteilungen und 1:1-Gespräche',
+  pricingPlanTeamReviews: 'Eigene Beurteilungsvorlagen',
+  pricingPlanOrgWebhooks: 'Webhooks für Änderungen an Personen und Struktur',
 };
 
 export default de;
