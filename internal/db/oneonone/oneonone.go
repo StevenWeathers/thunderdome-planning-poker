@@ -133,7 +133,17 @@ func (s *Service) list(ctx context.Context, q queryer, where string, args ...any
 			COALESCE(u.id::text, ''), COALESCE(u.name, ''), e.frequency, e.status = 'requested',
 			COALESCE(e.requested_by = $1::uuid, FALSE), `+writable("e")+`,
 			COALESCE((SELECT to_char(mt.meeting_date, 'YYYY-MM-DD') FROM thunderdome.one_on_one_meeting mt
-				WHERE mt.one_on_one_id = e.id AND mt.closed_at IS NULL), '')
+				WHERE mt.one_on_one_id = e.id AND mt.closed_at IS NULL), ''),
+			COALESCE((SELECT to_char(max(mt.meeting_date), 'YYYY-MM-DD') FROM thunderdome.one_on_one_meeting mt
+				WHERE mt.one_on_one_id = e.id AND mt.closed_at IS NOT NULL), ''),
+			(SELECT count(*) FROM thunderdome.one_on_one_item i
+				JOIN thunderdome.one_on_one_meeting mt ON mt.id = i.meeting_id
+				WHERE mt.one_on_one_id = e.id AND mt.closed_at IS NULL AND i.kind = 'topic' AND NOT i.done),
+			-- actions left when the last meeting was held stay open where none has followed
+			(SELECT count(*) FROM thunderdome.one_on_one_item i
+				WHERE i.kind = 'action' AND NOT i.done AND i.meeting_id = (SELECT mt.id
+					FROM thunderdome.one_on_one_meeting mt WHERE mt.one_on_one_id = e.id
+					ORDER BY mt.closed_at DESC NULLS FIRST, mt.id LIMIT 1))
 		FROM thunderdome.one_on_one e
 		JOIN thunderdome.organization org ON org.id = e.organization_id
 		LEFT JOIN thunderdome.users u
@@ -148,7 +158,8 @@ func (s *Service) list(ctx context.Context, q queryer, where string, args ...any
 	for rows.Next() {
 		o := &thunderdome.OneOnOne{}
 		if err := rows.Scan(&o.ID, &o.OrganizationID, &o.OrganizationName, &o.OtherID, &o.OtherName, &o.Frequency,
-			&o.Requested, &o.RequestedByMe, &o.CanWrite, &o.NextDate); err != nil {
+			&o.Requested, &o.RequestedByMe, &o.CanWrite, &o.NextDate,
+			&o.LastDate, &o.OpenTopics, &o.OpenActions); err != nil {
 			return nil, fmt.Errorf("scan one on one error: %w", err)
 		}
 		found = append(found, o)

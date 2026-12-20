@@ -36,7 +36,7 @@ func (s *shoutoutStub) ShoutoutPeople(_ context.Context, userID string, audience
 	return []*thunderdome.ShoutoutUser{}, s.record("people", userID, audienceType, audienceID)
 }
 
-func (s *shoutoutStub) ShoutoutFeed(_ context.Context, userID string, audienceType string, audienceID string, valueID string, limit int, offset int) ([]*thunderdome.Shoutout, int, error) {
+func (s *shoutoutStub) ShoutoutFeed(_ context.Context, userID string, audienceType string, audienceID string, valueID string, aboutMe bool, limit int, offset int) ([]*thunderdome.Shoutout, int, error) {
 	return []*thunderdome.Shoutout{{ID: childID, CreatedDate: time.Time{}}}, 7, s.record("feed", userID, audienceType, audienceID, valueID, limit, offset)
 }
 

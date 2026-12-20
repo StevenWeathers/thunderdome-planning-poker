@@ -109,6 +109,7 @@ func (s *Service) shoutoutAudience(w http.ResponseWriter, r *http.Request, audie
 //	@Param			audienceType	query		string	false	"team, department or organization"
 //	@Param			audienceId		query		string	false	"the ID of it"
 //	@Param			valueId			query		string	false	"only shoutouts carrying this company value"
+//	@Param			aboutMe			query		bool	false	"only those praising the signed in user, leaving out any they hid"
 //	@Param			limit			query		int		false	"Max number of results to return, up to 100"
 //	@Param			offset			query		int		false	"Starting point to return rows from"
 //	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.Shoutout,meta=http.pagination}
@@ -135,7 +136,7 @@ func (s *Service) handleShoutoutFeed() http.HandlerFunc {
 		}
 
 		entries, count, err := s.ShoutoutDataSvc.ShoutoutFeed(r.Context(), web.SessionUserID(r),
-			audienceType, audienceID, valueID, limit, offset)
+			audienceType, audienceID, valueID, query.Get("aboutMe") == "true", limit, offset)
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutFeed", err)
 			return

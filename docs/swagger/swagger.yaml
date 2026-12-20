@@ -9393,10 +9393,20 @@ definitions:
         type: string
       id:
         type: string
+      lastDate:
+        description: LastDate is the date of the latest meeting held, YYYY-MM-DD,
+          empty when none has been
+        type: string
       nextDate:
         description: NextDate is the date of the open meeting, YYYY-MM-DD, empty when
           there is none
         type: string
+      openActions:
+        type: integer
+      openTopics:
+        description: OpenTopics and OpenActions are what is yet to be talked over
+          or done
+        type: integer
       organizationId:
         type: string
       organizationName:
@@ -9423,6 +9433,10 @@ definitions:
         type: string
       id:
         type: string
+      lastDate:
+        description: LastDate is the date of the latest meeting held, YYYY-MM-DD,
+          empty when none has been
+        type: string
       meetings:
         items:
           $ref: '#/definitions/thunderdome.OneOnOneMeeting'
@@ -9431,6 +9445,12 @@ definitions:
         description: NextDate is the date of the open meeting, YYYY-MM-DD, empty when
           there is none
         type: string
+      openActions:
+        type: integer
+      openTopics:
+        description: OpenTopics and OpenActions are what is yet to be talked over
+          or done
+        type: integer
       organizationId:
         type: string
       organizationName:
@@ -86132,6 +86152,11 @@ paths:
         in: query
         name: valueId
         type: string
+      - description: only those praising the signed in user, leaving out any they
+          hid
+        in: query
+        name: aboutMe
+        type: boolean
       - description: Max number of results to return, up to 100
         in: query
         name: limit

@@ -7,7 +7,14 @@
   import { appRoutes } from '../config';
   import { validateUserIsRegistered } from '../validationUtils';
   import PageLayout from '../components/PageLayout.svelte';
+  import SelectInput from '../components/forms/SelectInput.svelte';
   import MyGrowthCard from '../components/growth/MyGrowthCard.svelte';
+  import PrivateFeedbackOverview from '../components/growth/overview/PrivateFeedbackOverview.svelte';
+  import ShoutoutsOverview from '../components/growth/overview/ShoutoutsOverview.svelte';
+  import OneOnOnesOverview from '../components/growth/overview/OneOnOnesOverview.svelte';
+  import GoalsOverview from '../components/growth/overview/GoalsOverview.svelte';
+  import GrowthOverview from '../components/growth/overview/GrowthOverview.svelte';
+  import { fetchData } from '../components/growth/overview/fetchData';
 
   import type { ApiClient } from '../types/apiclient';
 
@@ -20,28 +27,40 @@
 
   const signedIn = $derived(!!$user.id && validateUserIsRegistered($user));
 
-  /** whether an organization of the person's offers each, not yet known at first */
-  const offered = $state({ goal: false, growth: false, competency: false });
+  type Kind = 'goal' | 'growth' | 'competency';
+  type Organization = { id: string; name: string };
+
+  /** the organizations offering each, null where that couldn't be read, unset until it is known */
+  let lists = $state.raw<Record<Kind, Organization[] | null>>();
+  let chosen = $state('');
+
+  const organizations = $derived(
+    [
+      ...new Map(
+        Object.values(lists ?? {})
+          .flatMap(list => list ?? [])
+          .map(organization => [organization.id, organization]),
+      ).values(),
+    ].sort((a, b) => a.name.localeCompare(b.name)),
+  );
+  const organizationId = $derived(chosen || (organizations[0]?.id ?? ''));
+  // where it is not known, the card stays and its page says what is wrong
+  const offers = (kind: Kind) =>
+    !!lists && (lists[kind] === null || lists[kind].some(organization => organization.id === organizationId));
 
   onMount(() => {
     if (!signedIn) {
       router.route(appRoutes.login);
       return;
     }
-    for (const kind of ['goal', 'growth', 'competency'] as const) {
-      xfetch(`/api/${kind}-organizations`)
-        .then(res => res.json())
-        .then(result => {
-          offered[kind] = result.data.length > 0;
-        })
-        // the page itself says what is wrong
-        .catch(() => {
-          offered[kind] = true;
-        });
-    }
+    const list = (kind: Kind) =>
+      fetchData<Organization[]>(xfetch, `/api/${kind}-organizations`).catch(() => null);
+    Promise.all([list('goal'), list('growth'), list('competency')]).then(([goal, growth, competency]) => {
+      lists = { goal, growth, competency };
+    });
   });
 
-  const development = $derived(offered.goal || offered.growth || offered.competency);
+  const development = $derived(offers('goal') || offers('growth') || offers('competency'));
   const heading = 'mb-2 text-2xl font-semibold font-rajdhani uppercase dark:text-white';
   const cards = 'grid gap-3 sm:grid-cols-2';
 </script>
@@ -63,37 +82,69 @@
             href={appRoutes.privateFeedback}
             icon={MessageSquareLock}
             testid="private-feedback"
-          />
-          <MyGrowthCard title={$LL.shoutouts()} href={appRoutes.shoutouts} icon={PartyPopper} testid="shoutouts" />
+          >
+            <PrivateFeedbackOverview {xfetch} />
+          </MyGrowthCard>
+          <MyGrowthCard title={$LL.shoutouts()} href={appRoutes.shoutouts} icon={PartyPopper} testid="shoutouts">
+            <ShoutoutsOverview {xfetch} />
+          </MyGrowthCard>
         </div>
       </section>
 
       <section aria-labelledby="my-growth-conversations">
         <h2 id="my-growth-conversations" class={heading}>{$LL.myGrowthConversations()}</h2>
         <div class={cards}>
-          <MyGrowthCard title={$LL.oneOnOnes()} href={appRoutes.oneOnOnes} icon={Users} testid="one-on-ones" />
+          <MyGrowthCard title={$LL.oneOnOnes()} href={appRoutes.oneOnOnes} icon={Users} testid="one-on-ones">
+            <OneOnOnesOverview {xfetch} />
+          </MyGrowthCard>
         </div>
       </section>
 
       {#if development}
         <section aria-labelledby="my-growth-development">
           <h2 id="my-growth-development" class={heading}>{$LL.myGrowthDevelopment()}</h2>
-          <div class={cards}>
-            {#if offered.goal}
-              <MyGrowthCard title={$LL.goals()} href={appRoutes.goals} icon={Target} testid="goals" />
-            {/if}
-            {#if offered.growth}
-              <MyGrowthCard title={$LL.growth()} href={appRoutes.growth} icon={Sprout} testid="growth" />
-            {/if}
-            {#if offered.competency}
-              <MyGrowthCard
-                title={$LL.competencies()}
-                href={appRoutes.competencies}
-                icon={GraduationCap}
-                testid="competencies"
-              />
-            {/if}
-          </div>
+          {#if organizations.length > 1}
+            <div class="mb-3 max-w-sm">
+              <label class="mb-1 block text-sm font-bold text-gray-700 dark:text-gray-400" for="myGrowthOrganization">
+                {$LL.organization()}
+              </label>
+              <SelectInput
+                value={organizationId}
+                onchange={(event: Event) => (chosen = (event.target as HTMLSelectElement).value)}
+                id="myGrowthOrganization"
+              >
+                {#each organizations as organization (organization.id)}
+                  <option value={organization.id}>{organization.name}</option>
+                {/each}
+              </SelectInput>
+            </div>
+          {/if}
+          {#key organizationId}
+            <div class={cards}>
+              {#if offers('goal')}
+                <MyGrowthCard title={$LL.goals()} href={appRoutes.goals} icon={Target} testid="goals">
+                  {#if organizationId}
+                    <GoalsOverview {xfetch} {organizationId} />
+                  {/if}
+                </MyGrowthCard>
+              {/if}
+              {#if offers('growth')}
+                <MyGrowthCard title={$LL.growth()} href={appRoutes.growth} icon={Sprout} testid="growth">
+                  {#if organizationId}
+                    <GrowthOverview {xfetch} {organizationId} />
+                  {/if}
+                </MyGrowthCard>
+              {/if}
+              {#if offers('competency')}
+                <MyGrowthCard
+                  title={$LL.competencies()}
+                  href={appRoutes.competencies}
+                  icon={GraduationCap}
+                  testid="competencies"
+                />
+              {/if}
+            </div>
+          {/key}
         </section>
       {/if}
     </div>

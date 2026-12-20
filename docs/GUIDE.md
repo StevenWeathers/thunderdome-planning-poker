@@ -1799,6 +1799,17 @@ have none, and each organization, department or team can turn **Company values**
 - **Development**: [goals](#personal-goals), [growth](#growth) and [competencies](#competencies), each shown when an
   organization of yours offers it
 
+Each card gives a short overview:
+
+- **Private feedback**: the latest received, and how many requests wait on you. Looking at the page marks nothing as read
+- **Shoutouts**: the latest about you, leaving out any you hid
+- **1:1s**: the next meeting, or the last where none is planned, open talking points and action items, and requests
+  waiting on you
+- **Goals**: the goals whose period you are in, with their progress
+- **Growth**: the open action items of your plan
+
+Goals, growth and competencies belong to an organization, so if you are in several you pick one for the page.
+
 Where the command palette is available, it goes to My Growth and, once you type their names, to each of these pages.
 
 #### 1:1s
