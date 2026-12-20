@@ -1,8 +1,9 @@
-package http
+package reviews
 
 import (
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -13,15 +14,15 @@ type oneOnOneRequestBody struct {
 	Frequency string `json:"frequency" validate:"omitempty,oneof=weekly biweekly monthly"`
 	// Date of the first meeting, YYYY-MM-DD
 	Date string `json:"date" validate:"required,datetime=2006-01-02"`
-}
+} //	@name	http.oneOnOneRequestBody
 
 type oneOnOneFrequencyRequestBody struct {
 	Frequency string `json:"frequency" validate:"omitempty,oneof=weekly biweekly monthly"`
-}
+} //	@name	http.oneOnOneFrequencyRequestBody
 
 type oneOnOneMeetingRequestBody struct {
 	Date string `json:"date" validate:"required,datetime=2006-01-02"`
-}
+} //	@name	http.oneOnOneMeetingRequestBody
 
 type oneOnOneItemRequestBody struct {
 	Kind    string `json:"kind" validate:"required,oneof=topic action"`
@@ -31,20 +32,20 @@ type oneOnOneItemRequestBody struct {
 	// RefType and RefID bring a goal, shoutout, feedback or growth action that both can read
 	RefType string `json:"refType" validate:"omitempty,oneof=goal shoutout feedback growth"`
 	RefID   string `json:"refId" validate:"omitempty,uuid"`
-}
+} //	@name	http.oneOnOneItemRequestBody
 
 type oneOnOneDoneRequestBody struct {
 	Done bool `json:"done"`
-}
+} //	@name	http.oneOnOneDoneRequestBody
 
 type oneOnOneNoteRequestBody struct {
 	Content string `json:"content"`
-}
+} //	@name	http.oneOnOneNoteRequestBody
 
 // registerOneOnOneRoutes adds the routes of 1:1s. The data service lets only the two people of one reach it.
 func (s *Service) registerOneOnOneRoutes(router *http.ServeMux, prefix string) {
 	route := func(method string, path string, h http.HandlerFunc) {
-		router.Handle(method+" "+prefix+"/api"+path, s.userOnly(s.registeredUserOnly(h)))
+		router.Handle(method+" "+prefix+"/api"+path, s.Guard.UserOnly(s.Guard.RegisteredUserOnly(h)))
 	}
 
 	route("GET", "/one-on-one-organizations", s.handleGetOneOnOneOrganizations())
@@ -63,17 +64,17 @@ func (s *Service) registerOneOnOneRoutes(router *http.ServeMux, prefix string) {
 	route("POST", "/one-on-ones/{oneOnOneId}/meetings/{meetingId}/items", s.handleCreateOneOnOneItem())
 	route("PUT", "/one-on-ones/{oneOnOneId}/meetings/{meetingId}/items/{itemId}", s.handleUpdateOneOnOneItem())
 	route("DELETE", "/one-on-ones/{oneOnOneId}/meetings/{meetingId}/items/{itemId}", s.handleDeleteOneOnOneItem())
-}
+} //	@name	http.oneOnOneNoteRequestBody
 
 // respondOneOnOne answers a change with the 1:1 as it now is
 func (s *Service) respondOneOnOne(w http.ResponseWriter, r *http.Request, id string) {
-	found, err := s.OneOnOneDataSvc.Get(r.Context(), sessionUser(r), id)
+	found, err := s.OneOnOneDataSvc.Get(r.Context(), web.SessionUserID(r), id)
 	if err != nil {
-		s.workItemFailure(w, r, "get one on one", err)
+		s.failures().WorkItem(w, r, "get one on one", err)
 		return
 	}
 
-	s.Success(w, r, http.StatusOK, found, nil)
+	web.Success(w, http.StatusOK, found, nil)
 }
 
 // handleGetOneOnOneOrganizations lists where 1:1s are
@@ -82,23 +83,23 @@ func (s *Service) respondOneOnOne(w http.ResponseWriter, r *http.Request, id str
 //	@Description	the organizations the person has 1:1s in
 //	@Tags			one-on-one
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.OneOnOneOrganization}
-//	@Failure		400	{object}	standardJsonResponse{}
-//	@Failure		403	{object}	standardJsonResponse{}
-//	@Failure		404	{object}	standardJsonResponse{}
-//	@Failure		409	{object}	standardJsonResponse{}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.OneOnOneOrganization}
+//	@Failure		400	{object}	http.standardJsonResponse{}
+//	@Failure		403	{object}	http.standardJsonResponse{}
+//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		409	{object}	http.standardJsonResponse{}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-one-organizations [get]
 func (s *Service) handleGetOneOnOneOrganizations() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		found, err := s.OneOnOneDataSvc.Organizations(r.Context(), sessionUser(r))
+		found, err := s.OneOnOneDataSvc.Organizations(r.Context(), web.SessionUserID(r))
 		if err != nil {
-			s.workItemFailure(w, r, "handleGetOneOnOneOrganizations", err)
+			s.failures().WorkItem(w, r, "handleGetOneOnOneOrganizations", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -109,28 +110,28 @@ func (s *Service) handleGetOneOnOneOrganizations() http.HandlerFunc {
 //	@Tags			one-on-one
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.OneOnOnePerson}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		409		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.OneOnOnePerson}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		409		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-one-organizations/{orgId}/people [get]
 func (s *Service) handleGetOneOnOnePeople() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId")
+		ids, ok := web.PathIDs(w, r, "orgId")
 		if !ok {
 			return
 		}
 
-		found, err := s.OneOnOneDataSvc.People(r.Context(), sessionUser(r), ids[0])
+		found, err := s.OneOnOneDataSvc.People(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
-			s.workItemFailure(w, r, "handleGetOneOnOnePeople", err)
+			s.failures().WorkItem(w, r, "handleGetOneOnOnePeople", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -140,23 +141,23 @@ func (s *Service) handleGetOneOnOnePeople() http.HandlerFunc {
 //	@Description	the 1:1s and requests of the person
 //	@Tags			one-on-one
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.OneOnOne}
-//	@Failure		400	{object}	standardJsonResponse{}
-//	@Failure		403	{object}	standardJsonResponse{}
-//	@Failure		404	{object}	standardJsonResponse{}
-//	@Failure		409	{object}	standardJsonResponse{}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.OneOnOne}
+//	@Failure		400	{object}	http.standardJsonResponse{}
+//	@Failure		403	{object}	http.standardJsonResponse{}
+//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		409	{object}	http.standardJsonResponse{}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones [get]
 func (s *Service) handleGetOneOnOnes() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		found, err := s.OneOnOneDataSvc.List(r.Context(), sessionUser(r))
+		found, err := s.OneOnOneDataSvc.List(r.Context(), web.SessionUserID(r))
 		if err != nil {
-			s.workItemFailure(w, r, "handleGetOneOnOnes", err)
+			s.failures().WorkItem(w, r, "handleGetOneOnOnes", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -167,28 +168,28 @@ func (s *Service) handleGetOneOnOnes() http.HandlerFunc {
 //	@Tags			one-on-one
 //	@Produce		json
 //	@Param			oneOnOneId	path		string	true	"the 1:1 ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId} [get]
 func (s *Service) handleGetOneOnOne() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId")
 		if !ok {
 			return
 		}
 
-		found, err := s.OneOnOneDataSvc.Get(r.Context(), sessionUser(r), ids[0])
+		found, err := s.OneOnOneDataSvc.Get(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
-			s.workItemFailure(w, r, "handleGetOneOnOne", err)
+			s.failures().WorkItem(w, r, "handleGetOneOnOne", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -199,28 +200,28 @@ func (s *Service) handleGetOneOnOne() http.HandlerFunc {
 //	@Tags			one-on-one
 //	@Produce		json
 //	@Param			oneOnOneId	path		string	true	"the 1:1 ID"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.OneOnOneTalkingPoint}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.OneOnOneTalkingPoint}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/talking-points [get]
 func (s *Service) handleGetOneOnOneTalkingPoints() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId")
 		if !ok {
 			return
 		}
 
-		found, err := s.OneOnOneDataSvc.TalkingPoints(r.Context(), sessionUser(r), ids[0])
+		found, err := s.OneOnOneDataSvc.TalkingPoints(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
-			s.workItemFailure(w, r, "handleGetOneOnOneTalkingPoints", err)
+			s.failures().WorkItem(w, r, "handleGetOneOnOneTalkingPoints", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -231,29 +232,29 @@ func (s *Service) handleGetOneOnOneTalkingPoints() http.HandlerFunc {
 //	@Tags			one-on-one
 //	@Produce		json
 //	@Param			oneOnOne	body		oneOnOneRequestBody	true	"who and when"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones [post]
 func (s *Service) handleCreateOneOnOne() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body oneOnOneRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		id, err := s.OneOnOneDataSvc.Create(r.Context(), sessionUser(r), body.OrganizationID, body.UserID,
+		id, err := s.OneOnOneDataSvc.Create(r.Context(), web.SessionUserID(r), body.OrganizationID, body.UserID,
 			body.Frequency, body.Date)
 		if err != nil {
-			s.workItemFailure(w, r, "handleCreateOneOnOne", err)
+			s.failures().WorkItem(w, r, "handleCreateOneOnOne", err)
 			return
 		}
 		s.respondOneOnOne(w, r, id)
@@ -268,31 +269,31 @@ func (s *Service) handleCreateOneOnOne() http.HandlerFunc {
 //	@Produce		json
 //	@Param			oneOnOneId	path		string							true	"the 1:1 ID"
 //	@Param			oneOnOne	body		oneOnOneFrequencyRequestBody	true	"how often"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId} [put]
 func (s *Service) handleUpdateOneOnOne() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId")
 		if !ok {
 			return
 		}
 		var body oneOnOneFrequencyRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.SetFrequency(r.Context(), sessionUser(r), ids[0], body.Frequency); err != nil {
-			s.workItemFailure(w, r, "handleUpdateOneOnOne", err)
+		if err := s.OneOnOneDataSvc.SetFrequency(r.Context(), web.SessionUserID(r), ids[0], body.Frequency); err != nil {
+			s.failures().WorkItem(w, r, "handleUpdateOneOnOne", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])
@@ -306,23 +307,23 @@ func (s *Service) handleUpdateOneOnOne() http.HandlerFunc {
 //	@Tags			one-on-one
 //	@Produce		json
 //	@Param			oneOnOneId	path		string	true	"the 1:1 ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/accept [post]
 func (s *Service) handleAcceptOneOnOne() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId")
 		if !ok {
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.Accept(r.Context(), sessionUser(r), ids[0]); err != nil {
-			s.workItemFailure(w, r, "handleAcceptOneOnOne", err)
+		if err := s.OneOnOneDataSvc.Accept(r.Context(), web.SessionUserID(r), ids[0]); err != nil {
+			s.failures().WorkItem(w, r, "handleAcceptOneOnOne", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])
@@ -336,27 +337,27 @@ func (s *Service) handleAcceptOneOnOne() http.HandlerFunc {
 //	@Tags			one-on-one
 //	@Produce		json
 //	@Param			oneOnOneId	path		string	true	"the 1:1 ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/request [delete]
 func (s *Service) handleRefuseOneOnOne() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId")
 		if !ok {
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.Refuse(r.Context(), sessionUser(r), ids[0]); err != nil {
-			s.workItemFailure(w, r, "handleRefuseOneOnOne", err)
+		if err := s.OneOnOneDataSvc.Refuse(r.Context(), web.SessionUserID(r), ids[0]); err != nil {
+			s.failures().WorkItem(w, r, "handleRefuseOneOnOne", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -368,31 +369,31 @@ func (s *Service) handleRefuseOneOnOne() http.HandlerFunc {
 //	@Produce		json
 //	@Param			oneOnOneId	path		string						true	"the 1:1 ID"
 //	@Param			meeting		body		oneOnOneMeetingRequestBody	true	"when"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/meetings [post]
 func (s *Service) handleCreateOneOnOneMeeting() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId")
 		if !ok {
 			return
 		}
 		var body oneOnOneMeetingRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.AddMeeting(r.Context(), sessionUser(r), ids[0], body.Date); err != nil {
-			s.workItemFailure(w, r, "handleCreateOneOnOneMeeting", err)
+		if err := s.OneOnOneDataSvc.AddMeeting(r.Context(), web.SessionUserID(r), ids[0], body.Date); err != nil {
+			s.failures().WorkItem(w, r, "handleCreateOneOnOneMeeting", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])
@@ -408,31 +409,31 @@ func (s *Service) handleCreateOneOnOneMeeting() http.HandlerFunc {
 //	@Param			oneOnOneId	path		string						true	"the 1:1 ID"
 //	@Param			meetingId	path		string						true	"the meeting ID"
 //	@Param			meeting		body		oneOnOneMeetingRequestBody	true	"when"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/meetings/{meetingId} [put]
 func (s *Service) handleUpdateOneOnOneMeeting() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId", "meetingId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId", "meetingId")
 		if !ok {
 			return
 		}
 		var body oneOnOneMeetingRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.SetMeetingDate(r.Context(), sessionUser(r), ids[0], ids[1], body.Date); err != nil {
-			s.workItemFailure(w, r, "handleUpdateOneOnOneMeeting", err)
+		if err := s.OneOnOneDataSvc.SetMeetingDate(r.Context(), web.SessionUserID(r), ids[0], ids[1], body.Date); err != nil {
+			s.failures().WorkItem(w, r, "handleUpdateOneOnOneMeeting", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])
@@ -447,23 +448,23 @@ func (s *Service) handleUpdateOneOnOneMeeting() http.HandlerFunc {
 //	@Produce		json
 //	@Param			oneOnOneId	path		string	true	"the 1:1 ID"
 //	@Param			meetingId	path		string	true	"the meeting ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/meetings/{meetingId}/close [post]
 func (s *Service) handleCloseOneOnOneMeeting() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId", "meetingId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId", "meetingId")
 		if !ok {
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.CloseMeeting(r.Context(), sessionUser(r), ids[0], ids[1]); err != nil {
-			s.workItemFailure(w, r, "handleCloseOneOnOneMeeting", err)
+		if err := s.OneOnOneDataSvc.CloseMeeting(r.Context(), web.SessionUserID(r), ids[0], ids[1]); err != nil {
+			s.failures().WorkItem(w, r, "handleCloseOneOnOneMeeting", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])
@@ -479,31 +480,31 @@ func (s *Service) handleCloseOneOnOneMeeting() http.HandlerFunc {
 //	@Param			oneOnOneId	path		string					true	"the 1:1 ID"
 //	@Param			meetingId	path		string					true	"the meeting ID"
 //	@Param			note		body		oneOnOneNoteRequestBody	true	"the note"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/meetings/{meetingId}/note [put]
 func (s *Service) handleSaveOneOnOneNote() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId", "meetingId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId", "meetingId")
 		if !ok {
 			return
 		}
 		var body oneOnOneNoteRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.SaveNote(r.Context(), sessionUser(r), ids[0], ids[1], body.Content); err != nil {
-			s.workItemFailure(w, r, "handleSaveOneOnOneNote", err)
+		if err := s.OneOnOneDataSvc.SaveNote(r.Context(), web.SessionUserID(r), ids[0], ids[1], body.Content); err != nil {
+			s.failures().WorkItem(w, r, "handleSaveOneOnOneNote", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])
@@ -519,37 +520,37 @@ func (s *Service) handleSaveOneOnOneNote() http.HandlerFunc {
 //	@Param			oneOnOneId	path		string					true	"the 1:1 ID"
 //	@Param			meetingId	path		string					true	"the meeting ID"
 //	@Param			item		body		oneOnOneItemRequestBody	true	"the item"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/meetings/{meetingId}/items [post]
 func (s *Service) handleCreateOneOnOneItem() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId", "meetingId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId", "meetingId")
 		if !ok {
 			return
 		}
 		var body oneOnOneItemRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		input := thunderdome.OneOnOneItemInput{Kind: body.Kind, Content: body.Content, AssigneeID: body.AssigneeID,
 			RefType: body.RefType, RefID: body.RefID}
 		if err := input.Normalize(); err != nil {
-			s.workItemFailure(w, r, "validate one on one item", err)
+			s.failures().WorkItem(w, r, "validate one on one item", err)
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.AddItem(r.Context(), sessionUser(r), ids[0], ids[1], input); err != nil {
-			s.workItemFailure(w, r, "handleCreateOneOnOneItem", err)
+		if err := s.OneOnOneDataSvc.AddItem(r.Context(), web.SessionUserID(r), ids[0], ids[1], input); err != nil {
+			s.failures().WorkItem(w, r, "handleCreateOneOnOneItem", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])
@@ -566,31 +567,31 @@ func (s *Service) handleCreateOneOnOneItem() http.HandlerFunc {
 //	@Param			meetingId	path		string					true	"the meeting ID"
 //	@Param			itemId		path		string					true	"the item ID"
 //	@Param			item		body		oneOnOneDoneRequestBody	true	"whether done"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/meetings/{meetingId}/items/{itemId} [put]
 func (s *Service) handleUpdateOneOnOneItem() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId", "meetingId", "itemId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId", "meetingId", "itemId")
 		if !ok {
 			return
 		}
 		var body oneOnOneDoneRequestBody
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.SetItemDone(r.Context(), sessionUser(r), ids[0], ids[1], ids[2], body.Done); err != nil {
-			s.workItemFailure(w, r, "handleUpdateOneOnOneItem", err)
+		if err := s.OneOnOneDataSvc.SetItemDone(r.Context(), web.SessionUserID(r), ids[0], ids[1], ids[2], body.Done); err != nil {
+			s.failures().WorkItem(w, r, "handleUpdateOneOnOneItem", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])
@@ -606,23 +607,23 @@ func (s *Service) handleUpdateOneOnOneItem() http.HandlerFunc {
 //	@Param			oneOnOneId	path		string	true	"the 1:1 ID"
 //	@Param			meetingId	path		string	true	"the meeting ID"
 //	@Param			itemId		path		string	true	"the item ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.OneOnOneDetail}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.OneOnOneDetail}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/one-on-ones/{oneOnOneId}/meetings/{meetingId}/items/{itemId} [delete]
 func (s *Service) handleDeleteOneOnOneItem() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "oneOnOneId", "meetingId", "itemId")
+		ids, ok := web.PathIDs(w, r, "oneOnOneId", "meetingId", "itemId")
 		if !ok {
 			return
 		}
 
-		if err := s.OneOnOneDataSvc.DeleteItem(r.Context(), sessionUser(r), ids[0], ids[1], ids[2]); err != nil {
-			s.workItemFailure(w, r, "handleDeleteOneOnOneItem", err)
+		if err := s.OneOnOneDataSvc.DeleteItem(r.Context(), web.SessionUserID(r), ids[0], ids[1], ids[2]); err != nil {
+			s.failures().WorkItem(w, r, "handleDeleteOneOnOneItem", err)
 			return
 		}
 		s.respondOneOnOne(w, r, ids[0])

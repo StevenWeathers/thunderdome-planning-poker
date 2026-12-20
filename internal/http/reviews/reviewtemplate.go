@@ -1,4 +1,4 @@
-package http
+package reviews
 
 import (
 	"errors"
@@ -6,30 +6,31 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 func (s *Service) reviewTemplateFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrReviewTemplateInvalid):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewTemplateNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
-			zap.String("session_user_id", sessionUserID(r)))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+			zap.String("session_user_id", web.SessionUserID(r)))
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
 }
 
 // reviewTemplateBody reads and checks the content of a template
 func (s *Service) reviewTemplateBody(w http.ResponseWriter, r *http.Request) (thunderdome.ReviewTemplateContent, bool) {
 	content := thunderdome.ReviewTemplateContent{}
-	if !s.decodeBody(w, r, &content) {
+	if !web.DecodeBody(w, r, &content) {
 		return content, false
 	}
 	if err := content.Normalize(); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return content, false
 	}
 
@@ -46,14 +47,14 @@ func (s *Service) reviewTemplateBody(w http.ResponseWriter, r *http.Request) (th
 //	@Tags			review-templates
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.ReviewTemplate}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.ReviewTemplate}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-templates [get]
 func (s *Service) handleGetReviewTemplates(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind])
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind])
 		if !ok {
 			return
 		}
@@ -64,7 +65,7 @@ func (s *Service) handleGetReviewTemplates(kind thunderdome.ScopeFeatureKind) ht
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, templates, nil)
+		web.Success(w, http.StatusOK, templates, nil)
 	}
 }
 
@@ -78,15 +79,15 @@ func (s *Service) handleGetReviewTemplates(kind thunderdome.ScopeFeatureKind) ht
 //	@Produce		json
 //	@Param			orgId		path		string								true	"the organization ID"
 //	@Param			template	body		thunderdome.ReviewTemplateContent	true	"the template"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-templates [post]
 func (s *Service) handleCreateReviewTemplate(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind])
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind])
 		if !ok {
 			return
 		}
@@ -95,13 +96,13 @@ func (s *Service) handleCreateReviewTemplate(kind thunderdome.ScopeFeatureKind) 
 			return
 		}
 
-		id, err := s.ReviewTemplateDataSvc.ReviewTemplateCreate(r.Context(), kind, ids[0], sessionUserID(r), content)
+		id, err := s.ReviewTemplateDataSvc.ReviewTemplateCreate(r.Context(), kind, ids[0], web.SessionUserID(r), content)
 		if err != nil {
 			s.reviewTemplateFailure(w, r, "handleCreateReviewTemplate", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, map[string]string{"id": id}, nil)
+		web.Success(w, http.StatusOK, map[string]string{"id": id}, nil)
 	}
 }
 
@@ -116,16 +117,16 @@ func (s *Service) handleCreateReviewTemplate(kind thunderdome.ScopeFeatureKind) 
 //	@Param			orgId		path		string								true	"the organization ID"
 //	@Param			templateId	path		string								true	"the template ID"
 //	@Param			template	body		thunderdome.ReviewTemplateContent	true	"the template"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-templates/{templateId} [put]
 func (s *Service) handleUpdateReviewTemplate(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "templateId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "templateId")
 		if !ok {
 			return
 		}
@@ -134,13 +135,13 @@ func (s *Service) handleUpdateReviewTemplate(kind thunderdome.ScopeFeatureKind) 
 			return
 		}
 
-		err := s.ReviewTemplateDataSvc.ReviewTemplateUpdate(r.Context(), kind, ids[0], ids[1], sessionUserID(r), content)
+		err := s.ReviewTemplateDataSvc.ReviewTemplateUpdate(r.Context(), kind, ids[0], ids[1], web.SessionUserID(r), content)
 		if err != nil {
 			s.reviewTemplateFailure(w, r, "handleUpdateReviewTemplate", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -153,15 +154,15 @@ func (s *Service) handleUpdateReviewTemplate(kind thunderdome.ScopeFeatureKind) 
 //	@Produce		json
 //	@Param			orgId		path		string	true	"the organization ID"
 //	@Param			templateId	path		string	true	"the template ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-templates/{templateId} [delete]
 func (s *Service) handleDeleteReviewTemplate(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "templateId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "templateId")
 		if !ok {
 			return
 		}
@@ -171,7 +172,7 @@ func (s *Service) handleDeleteReviewTemplate(kind thunderdome.ScopeFeatureKind) 
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -181,21 +182,21 @@ func (s *Service) registerReviewTemplateRoutes(router *http.ServeMux, prefix str
 	type wrap = func(http.HandlerFunc) http.HandlerFunc
 	register := func(path string, kind thunderdome.ScopeFeatureKind, admin wrap, subscribed wrap) {
 		path = prefix + path + "/review-templates"
-		router.Handle("GET "+path, s.userOnly(admin(s.handleGetReviewTemplates(kind))))
-		router.Handle("POST "+path, s.userOnly(admin(subscribed(s.handleCreateReviewTemplate(kind)))))
-		router.Handle("PUT "+path+"/{templateId}", s.userOnly(admin(subscribed(s.handleUpdateReviewTemplate(kind)))))
-		router.Handle("DELETE "+path+"/{templateId}", s.userOnly(admin(s.handleDeleteReviewTemplate(kind))))
+		router.Handle("GET "+path, s.Guard.UserOnly(admin(s.handleGetReviewTemplates(kind))))
+		router.Handle("POST "+path, s.Guard.UserOnly(admin(subscribed(s.handleCreateReviewTemplate(kind)))))
+		router.Handle("PUT "+path+"/{templateId}", s.Guard.UserOnly(admin(subscribed(s.handleUpdateReviewTemplate(kind)))))
+		router.Handle("DELETE "+path+"/{templateId}", s.Guard.UserOnly(admin(s.handleDeleteReviewTemplate(kind))))
 	}
 
-	register("/api/organizations/{orgId}", thunderdome.ScopeFeatureOrganization, s.orgAdminOnly, s.subscribedOrgOnly)
+	register("/api/organizations/{orgId}", thunderdome.ScopeFeatureOrganization, s.Guard.OrgAdminOnly, s.Guard.SubscribedOrgOnly)
 	register("/api/organizations/{orgId}/departments/{departmentId}", thunderdome.ScopeFeatureDepartment,
-		s.departmentAdminOnly, s.subscribedOrgOnly)
-	teamAdmin := func(h http.HandlerFunc) http.HandlerFunc { return s.teamUserOnly(s.teamAdminOnly(h)) }
+		s.Guard.DepartmentAdminOnly, s.Guard.SubscribedOrgOnly)
+	teamAdmin := func(h http.HandlerFunc) http.HandlerFunc { return s.Guard.TeamUserOnly(s.Guard.TeamAdminOnly(h)) }
 	for _, teamPath := range []string{
 		"/api/teams/{teamId}",
 		"/api/organizations/{orgId}/teams/{teamId}",
 		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
 	} {
-		register(teamPath, thunderdome.ScopeFeatureTeam, teamAdmin, s.subscribedTeamOnly)
+		register(teamPath, thunderdome.ScopeFeatureTeam, teamAdmin, s.Guard.SubscribedTeamOnly)
 	}
 }

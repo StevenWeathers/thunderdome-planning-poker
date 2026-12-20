@@ -1,4 +1,4 @@
-package http
+package reviews
 
 import (
 	"context"
@@ -11,6 +11,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -59,12 +60,11 @@ func TestGrowthHandlers(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			whose := ""
 			s := &Service{
-				Config:        &Config{},
 				Logger:        otelzap.New(zap.NewNop()),
 				GrowthDataSvc: growthStub{err: tt.err, whose: &whose},
 			}
 			req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(tt.body))
-			req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, ownerUserID))
+			req = req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, ownerUserID))
 			req.SetPathValue("orgId", scopeOrgID)
 			handler := s.handleRateGrowth()
 			if tt.action {

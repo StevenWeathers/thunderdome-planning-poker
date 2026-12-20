@@ -5,17 +5,12 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // scopeFeaturePathNames are the path values naming what hides features, by its kind
-var scopeFeaturePathNames = map[thunderdome.ScopeFeatureKind]string{
-	thunderdome.ScopeFeatureOrganization: "orgId",
-	thunderdome.ScopeFeatureDepartment:   "departmentId",
-	thunderdome.ScopeFeatureTeam:         "teamId",
-	// projects run peer reviews, and hide no features this way
-	thunderdome.ReviewScopeProject: "projectId",
-}
+var scopeFeaturePathNames = web.ScopeFeaturePathNames
 
 // handleGetScopeFeatures gets the features hidden for a team, department or organization
 //

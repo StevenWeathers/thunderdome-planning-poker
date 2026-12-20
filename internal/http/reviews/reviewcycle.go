@@ -1,4 +1,4 @@
-package http
+package reviews
 
 import (
 	"context"
@@ -10,6 +10,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/reviewstarter"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -22,24 +23,24 @@ type reviewCycleCreateRequestBody struct {
 	Starter    string `json:"starter"`
 	// Locale is the language a starter is taken in
 	Locale string `json:"locale"`
-}
+} //	@name	http.reviewCycleCreateRequestBody
 
 type reviewPairingsRequestBody struct {
 	Pairings []thunderdome.ReviewPairingKey `json:"pairings" validate:"required,min=1,max=200,dive"`
-}
+} //	@name	http.reviewPairingsRequestBody
 
 type reviewAcknowledgeRequestBody struct {
 	// Response is formatted text kept with the review
 	Response string `json:"response"`
-}
+} //	@name	http.reviewAcknowledgeRequestBody
 
 type reviewPeersRequestBody struct {
 	PeerIDs []string `json:"peerIds" validate:"required,min=1,max=20,dive,uuid"`
-}
+} //	@name	http.reviewPeersRequestBody
 
 type reviewReassignRequestBody struct {
 	ReviewerID string `json:"reviewerId" validate:"required,uuid"`
-}
+} //	@name	http.reviewReassignRequestBody
 
 type reviewSaveRequestBody struct {
 	Answers thunderdome.ReviewAnswers `json:"answers" validate:"max=50"`
@@ -47,16 +48,16 @@ type reviewSaveRequestBody struct {
 	Submit bool `json:"submit"`
 	// Revision is that of the review the answers were written on
 	Revision int `json:"revision"`
-}
+} //	@name	http.reviewSaveRequestBody
 
 type reviewHRReviewersRequestBody struct {
 	UserIDs []string `json:"userIds" validate:"required,max=20,dive,uuid"`
-}
+} //	@name	http.reviewHRReviewersRequestBody
 
 func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrReviewChanged):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleInvalid), errors.Is(err, thunderdome.ErrReviewCycleNoOrganization),
 		errors.Is(err, thunderdome.ErrReviewCycleOff), errors.Is(err, thunderdome.ErrReviewCyclePairingInvalid),
 		errors.Is(err, thunderdome.ErrReviewCycleHRInvalid), errors.Is(err, thunderdome.ErrReviewCycleOwnReview),
@@ -65,21 +66,21 @@ func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, act
 		errors.Is(err, thunderdome.ErrReviewIncomplete), errors.Is(err, thunderdome.ErrReviewCycleHRLate),
 		errors.Is(err, thunderdome.ErrReviewPeerUnavailable), errors.Is(err, thunderdome.ErrReviewPeerLimit),
 		errors.Is(err, thunderdome.ErrReviewProjectSize), errors.Is(err, thunderdome.ErrReviewNotReleased), errors.Is(err, thunderdome.ErrReviewAcknowledged):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleNotFound), errors.Is(err, thunderdome.ErrReviewTemplateNotFound),
 		errors.Is(err, thunderdome.ErrReviewNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
-			zap.String("session_user_id", sessionUserID(r)))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+			zap.String("session_user_id", web.SessionUserID(r)))
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
-}
+} //	@name	http.reviewHRReviewersRequestBody
 
 // reviewSubscribed tells whether saved templates can be used to start a cycle, which on the hosted service takes a
 // subscription
 func (s *Service) reviewSubscribed(ctx context.Context, r *http.Request, kind thunderdome.ScopeFeatureKind, id string) (bool, error) {
-	if !s.Config.SubscriptionsEnabled || r.Context().Value(contextKeyUserType) == thunderdome.AdminUserType {
+	if !s.SubscriptionsEnabled || r.Context().Value(web.ContextKeyUserType) == thunderdome.AdminUserType {
 		return true, nil
 	}
 	if kind == thunderdome.ScopeFeatureTeam {
@@ -96,12 +97,12 @@ func (s *Service) reviewSubscribed(ctx context.Context, r *http.Request, kind th
 //	@Tags			review-cycles
 //	@Produce		json
 //	@Param			locale	query		string	false	"the language, English by default"
-//	@Success		200		{object}	standardJsonResponse{data=[]reviewstarter.Starter}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]reviewstarter.Starter}
 //	@Security		ApiKeyAuth
 //	@Router			/review-starters [get]
 func (s *Service) handleGetReviewStarters() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.Success(w, r, http.StatusOK, reviewstarter.All(r.URL.Query().Get("locale")), nil)
+		web.Success(w, http.StatusOK, reviewstarter.All(r.URL.Query().Get("locale")), nil)
 	}
 }
 
@@ -114,26 +115,26 @@ func (s *Service) handleGetReviewStarters() http.HandlerFunc {
 //	@Tags			review-cycles
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.ReviewCycle}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.ReviewCycle}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles [get]
 func (s *Service) handleGetReviewCycles(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind])
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind])
 		if !ok {
 			return
 		}
 
-		cycles, err := s.ReviewCycleDataSvc.ReviewCycles(r.Context(), kind, ids[0], sessionUserID(r))
+		cycles, err := s.ReviewCycleDataSvc.ReviewCycles(r.Context(), kind, ids[0], web.SessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetReviewCycles", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, cycles, nil)
+		web.Success(w, http.StatusOK, cycles, nil)
 	}
 }
 
@@ -148,7 +149,7 @@ func (s *Service) reviewCycleContent(w http.ResponseWriter, r *http.Request, kin
 			ok = content.Normalize() == nil
 		}
 		if !ok {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrReviewCycleInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrReviewCycleInvalid.Error()))
 		}
 
 		return content, 0, ok
@@ -161,7 +162,7 @@ func (s *Service) reviewCycleContent(w http.ResponseWriter, r *http.Request, kin
 		return content, 0, false
 	}
 	if !subscribed {
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "SUBSCRIPTION_REQUIRED"))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "SUBSCRIPTION_REQUIRED"))
 		return content, 0, false
 	}
 	// only those its admins can see
@@ -205,21 +206,21 @@ func asksEveryType(content thunderdome.ReviewTemplateContent, types []string) bo
 //	@Produce		json
 //	@Param			orgId	path		string							true	"the organization ID"
 //	@Param			cycle	body		reviewCycleCreateRequestBody	true	"the cycle"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles [post]
 func (s *Service) handleCreateReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind])
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind])
 		if !ok {
 			return
 		}
 		body := reviewCycleCreateRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		err := validate.Struct(body)
@@ -227,7 +228,7 @@ func (s *Service) handleCreateReviewCycle(kind thunderdome.ScopeFeatureKind) htt
 			err = body.Normalize()
 		}
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		content, version, ok := s.reviewCycleContent(w, r, kind, ids[0], body)
@@ -235,18 +236,18 @@ func (s *Service) handleCreateReviewCycle(kind thunderdome.ScopeFeatureKind) htt
 			return
 		}
 		if !asksEveryType(content, body.ReviewTypes()) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrReviewCycleInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrReviewCycleInvalid.Error()))
 			return
 		}
 
-		id, err := s.ReviewCycleDataSvc.ReviewCycleCreate(r.Context(), kind, ids[0], sessionUserID(r),
+		id, err := s.ReviewCycleDataSvc.ReviewCycleCreate(r.Context(), kind, ids[0], web.SessionUserID(r),
 			body.ReviewCycleSettings, content, body.TemplateID, version)
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleCreateReviewCycle", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, map[string]string{"id": id}, nil)
+		web.Success(w, http.StatusOK, map[string]string{"id": id}, nil)
 	}
 }
 
@@ -259,26 +260,26 @@ func (s *Service) handleCreateReviewCycle(kind thunderdome.ScopeFeatureKind) htt
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			cycleId	path		string	true	"the cycle ID"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.ReviewCycleDetail}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.ReviewCycleDetail}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId} [get]
 func (s *Service) handleGetReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "cycleId")
 		if !ok {
 			return
 		}
 
-		cycle, err := s.ReviewCycleDataSvc.ReviewCycle(r.Context(), kind, ids[0], ids[1], sessionUserID(r))
+		cycle, err := s.ReviewCycleDataSvc.ReviewCycle(r.Context(), kind, ids[0], ids[1], web.SessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetReviewCycle", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, cycle, nil)
+		web.Success(w, http.StatusOK, cycle, nil)
 	}
 }
 
@@ -290,16 +291,16 @@ func (s *Service) handleGetReviewCycle(kind thunderdome.ScopeFeatureKind) http.H
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			cycleId	path		string	true	"the cycle ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId} [delete]
 //	@Router			/projects/{projectId}/reviews/{cycleId} [delete]
 func (s *Service) handleDeleteReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "cycleId")
 		if !ok {
 			return
 		}
@@ -309,7 +310,7 @@ func (s *Service) handleDeleteReviewCycle(kind thunderdome.ScopeFeatureKind) htt
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -324,35 +325,35 @@ func (s *Service) handleDeleteReviewCycle(kind thunderdome.ScopeFeatureKind) htt
 //	@Param			orgId		path		string						true	"the organization ID"
 //	@Param			cycleId		path		string						true	"the cycle ID"
 //	@Param			pairings	body		reviewPairingsRequestBody	true	"the pairings"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings [post]
 func (s *Service) handleAddReviewPairings(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "cycleId")
 		if !ok {
 			return
 		}
 		body := reviewPairingsRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		err := s.ReviewCycleDataSvc.ReviewCycleAddPairings(r.Context(), kind, ids[0], ids[1], sessionUserID(r), body.Pairings)
+		err := s.ReviewCycleDataSvc.ReviewCycleAddPairings(r.Context(), kind, ids[0], ids[1], web.SessionUserID(r), body.Pairings)
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleAddReviewPairings", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -366,27 +367,27 @@ func (s *Service) handleAddReviewPairings(kind thunderdome.ScopeFeatureKind) htt
 //	@Param			orgId		path		string	true	"the organization ID"
 //	@Param			cycleId		path		string	true	"the cycle ID"
 //	@Param			pairingId	path		string	true	"the pairing ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId} [delete]
 //	@Router			/projects/{projectId}/reviews/{cycleId}/pairings/{pairingId} [delete]
 func (s *Service) handleRemoveReviewPairing(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId", "pairingId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "cycleId", "pairingId")
 		if !ok {
 			return
 		}
 
-		err := s.ReviewCycleDataSvc.ReviewCycleRemovePairing(r.Context(), kind, ids[0], ids[1], sessionUserID(r), ids[2])
+		err := s.ReviewCycleDataSvc.ReviewCycleRemovePairing(r.Context(), kind, ids[0], ids[1], web.SessionUserID(r), ids[2])
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleRemoveReviewPairing", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -401,25 +402,25 @@ func (s *Service) handleRemoveReviewPairing(kind thunderdome.ScopeFeatureKind) h
 //	@Param			orgId		path		string							true	"the organization ID"
 //	@Param			cycleId		path		string							true	"the cycle ID"
 //	@Param			reviewers	body		reviewHRReviewersRequestBody	true	"the HR reviewers"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/hr-reviewers [put]
 func (s *Service) handleSetReviewHRReviewers() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "orgId", "cycleId")
+		ids, ok := web.PathIDs(w, r, "orgId", "cycleId")
 		if !ok {
 			return
 		}
 		body := reviewHRReviewersRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -428,7 +429,7 @@ func (s *Service) handleSetReviewHRReviewers() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -439,19 +440,19 @@ func (s *Service) handleSetReviewHRReviewers() http.HandlerFunc {
 //	@Description	and the HR reviewers who can read them
 //	@Tags			review-cycles
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.ReviewParticipation}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.ReviewParticipation}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-cycles [get]
 func (s *Service) handleGetMyReviewCycles() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		cycles, err := s.ReviewCycleDataSvc.ReviewParticipations(r.Context(), sessionUserID(r))
+		cycles, err := s.ReviewCycleDataSvc.ReviewParticipations(r.Context(), web.SessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetMyReviewCycles", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, cycles, nil)
+		web.Success(w, http.StatusOK, cycles, nil)
 	}
 }
 
@@ -462,25 +463,25 @@ func (s *Service) handleGetMyReviewCycles() http.HandlerFunc {
 //	@Tags			review-cycles
 //	@Produce		json
 //	@Param			pairingId	path		string	true	"the review's pairing ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ReviewForm}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ReviewForm}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-reviews/{pairingId} [get]
 func (s *Service) handleGetMyReview() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "pairingId")
+		ids, ok := web.PathIDs(w, r, "pairingId")
 		if !ok {
 			return
 		}
 
-		form, err := s.ReviewCycleDataSvc.Review(r.Context(), sessionUserID(r), ids[0])
+		form, err := s.ReviewCycleDataSvc.Review(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetMyReview", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, form, nil)
+		web.Success(w, http.StatusOK, form, nil)
 	}
 }
 
@@ -494,30 +495,30 @@ func (s *Service) handleGetMyReview() http.HandlerFunc {
 //	@Produce		json
 //	@Param			pairingId	path		string					true	"the review's pairing ID"
 //	@Param			review		body		reviewSaveRequestBody	true	"the answers"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-reviews/{pairingId} [put]
 func (s *Service) handleSaveMyReview() http.HandlerFunc {
 	policy := sanitize.FormattingPolicy()
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "pairingId")
+		ids, ok := web.PathIDs(w, r, "pairingId")
 		if !ok {
 			return
 		}
 		body := reviewSaveRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		form, err := s.ReviewCycleDataSvc.Review(r.Context(), sessionUserID(r), ids[0])
+		form, err := s.ReviewCycleDataSvc.Review(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleSaveMyReview", err)
 			return
@@ -525,7 +526,7 @@ func (s *Service) handleSaveMyReview() http.HandlerFunc {
 		answers, err := form.NormalizeAnswers(body.Answers, body.Submit, policy.Sanitize)
 		var revision int
 		if err == nil {
-			revision, err = s.ReviewCycleDataSvc.ReviewSave(r.Context(), sessionUserID(r), ids[0], answers, body.Submit,
+			revision, err = s.ReviewCycleDataSvc.ReviewSave(r.Context(), web.SessionUserID(r), ids[0], answers, body.Submit,
 				body.Revision)
 		}
 		if err != nil {
@@ -533,7 +534,7 @@ func (s *Service) handleSaveMyReview() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, map[string]int{"revision": revision}, nil)
+		web.Success(w, http.StatusOK, map[string]int{"revision": revision}, nil)
 	}
 }
 
@@ -545,10 +546,10 @@ func (s *Service) handleSaveMyReview() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			cycleId	path		string	true	"the cycle ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/closed [put]
 //	@Router			/projects/{projectId}/reviews/{cycleId}/closed [put]
@@ -556,7 +557,7 @@ func (s *Service) handleSaveMyReview() http.HandlerFunc {
 //	@Router			/projects/{projectId}/reviews/{cycleId}/closed [delete]
 func (s *Service) handleSetReviewCycleClosed(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "cycleId")
 		if !ok {
 			return
 		}
@@ -567,7 +568,7 @@ func (s *Service) handleSetReviewCycleClosed(kind thunderdome.ScopeFeatureKind) 
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -583,37 +584,37 @@ func (s *Service) handleSetReviewCycleClosed(kind thunderdome.ScopeFeatureKind) 
 //	@Param			cycleId		path		string						true	"the cycle ID"
 //	@Param			pairingId	path		string						true	"the pairing ID"
 //	@Param			reviewer	body		reviewReassignRequestBody	true	"the new reviewer"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reviewer [put]
 func (s *Service) handleReassignReview(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId", "pairingId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "cycleId", "pairingId")
 		if !ok {
 			return
 		}
 		body := reviewReassignRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		body.ReviewerID = strings.TrimSpace(body.ReviewerID)
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		err := s.ReviewCycleDataSvc.ReviewCycleReassign(r.Context(), kind, ids[0], ids[1], sessionUserID(r), ids[2],
+		err := s.ReviewCycleDataSvc.ReviewCycleReassign(r.Context(), kind, ids[0], ids[1], web.SessionUserID(r), ids[2],
 			body.ReviewerID)
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleReassignReview", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -624,25 +625,25 @@ func (s *Service) handleReassignReview(kind thunderdome.ScopeFeatureKind) http.H
 //	@Tags			review-cycles
 //	@Produce		json
 //	@Param			cycleId	path		string	true	"the cycle ID"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.ReviewPeers}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.ReviewPeers}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-cycles/{cycleId}/peers [get]
 func (s *Service) handleGetReviewPeers() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId")
+		ids, ok := web.PathIDs(w, r, "cycleId")
 		if !ok {
 			return
 		}
 
-		view, err := s.ReviewCycleDataSvc.ReviewPeers(r.Context(), sessionUserID(r), ids[0])
+		view, err := s.ReviewCycleDataSvc.ReviewPeers(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetReviewPeers", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, view, nil)
+		web.Success(w, http.StatusOK, view, nil)
 	}
 }
 
@@ -654,25 +655,25 @@ func (s *Service) handleGetReviewPeers() http.HandlerFunc {
 //	@Produce		json
 //	@Param			cycleId	path		string	true	"the cycle ID"
 //	@Param			peerId	path		string	true	"the peer's user ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-cycles/{cycleId}/peers/{peerId} [put]
 func (s *Service) handleNameReviewPeer() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId", "peerId")
+		ids, ok := web.PathIDs(w, r, "cycleId", "peerId")
 		if !ok {
 			return
 		}
 
-		if err := s.ReviewCycleDataSvc.ReviewPeerName(r.Context(), sessionUserID(r), ids[0], ids[1]); err != nil {
+		if err := s.ReviewCycleDataSvc.ReviewPeerName(r.Context(), web.SessionUserID(r), ids[0], ids[1]); err != nil {
 			s.reviewCycleFailure(w, r, "handleNameReviewPeer", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -684,25 +685,25 @@ func (s *Service) handleNameReviewPeer() http.HandlerFunc {
 //	@Produce		json
 //	@Param			cycleId	path		string	true	"the cycle ID"
 //	@Param			peerId	path		string	true	"the peer's user ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-cycles/{cycleId}/peers/{peerId} [delete]
 func (s *Service) handleWithdrawReviewPeer() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId", "peerId")
+		ids, ok := web.PathIDs(w, r, "cycleId", "peerId")
 		if !ok {
 			return
 		}
 
-		if err := s.ReviewCycleDataSvc.ReviewPeerWithdraw(r.Context(), sessionUserID(r), ids[0], sessionUserID(r), ids[1]); err != nil {
+		if err := s.ReviewCycleDataSvc.ReviewPeerWithdraw(r.Context(), web.SessionUserID(r), ids[0], web.SessionUserID(r), ids[1]); err != nil {
 			s.reviewCycleFailure(w, r, "handleWithdrawReviewPeer", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -715,33 +716,33 @@ func (s *Service) handleWithdrawReviewPeer() http.HandlerFunc {
 //	@Param			cycleId		path		string					true	"the cycle ID"
 //	@Param			subjectId	path		string					true	"the user ID of who named the peer"
 //	@Param			peers		body		reviewPeersRequestBody	true	"the peers"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-cycles/{cycleId}/approvals/{subjectId} [post]
 func (s *Service) handleApproveReviewPeers() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId", "subjectId")
+		ids, ok := web.PathIDs(w, r, "cycleId", "subjectId")
 		if !ok {
 			return
 		}
 		body := reviewPeersRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		if err := s.ReviewCycleDataSvc.ReviewPeersApprove(r.Context(), sessionUserID(r), ids[0], ids[1], body.PeerIDs); err != nil {
+		if err := s.ReviewCycleDataSvc.ReviewPeersApprove(r.Context(), web.SessionUserID(r), ids[0], ids[1], body.PeerIDs); err != nil {
 			s.reviewCycleFailure(w, r, "handleApproveReviewPeers", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -754,25 +755,25 @@ func (s *Service) handleApproveReviewPeers() http.HandlerFunc {
 //	@Param			cycleId		path		string	true	"the cycle ID"
 //	@Param			subjectId	path		string	true	"the user ID of who named the peer"
 //	@Param			peerId		path		string	true	"the peer's user ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-cycles/{cycleId}/approvals/{subjectId}/{peerId} [delete]
 func (s *Service) handleDeclineReviewPeer() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId", "subjectId", "peerId")
+		ids, ok := web.PathIDs(w, r, "cycleId", "subjectId", "peerId")
 		if !ok {
 			return
 		}
 
-		if err := s.ReviewCycleDataSvc.ReviewPeerWithdraw(r.Context(), sessionUserID(r), ids[0], ids[1], ids[2]); err != nil {
+		if err := s.ReviewCycleDataSvc.ReviewPeerWithdraw(r.Context(), web.SessionUserID(r), ids[0], ids[1], ids[2]); err != nil {
 			s.reviewCycleFailure(w, r, "handleDeclineReviewPeer", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -782,20 +783,20 @@ func (s *Service) handleDeclineReviewPeer() http.HandlerFunc {
 //	@Description	lists, by cycle, whose review results one can open: one's own once shared, and those one reads or has yet to share
 //	@Tags			review-cycles
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.ReviewResultCycle}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.ReviewResultCycle}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-results [get]
 func (s *Service) handleGetMyReviewResults() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
-		found, err := s.ReviewCycleDataSvc.ReviewResultsList(r.Context(), sessionUserID(r))
+		found, err := s.ReviewCycleDataSvc.ReviewResultsList(r.Context(), web.SessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetMyReviewResults", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -805,20 +806,20 @@ func (s *Service) handleGetMyReviewResults() http.HandlerFunc {
 //	@Description	gets everything one can read about oneself, to keep a copy of, while still a member of what ran the cycles
 //	@Tags			review-cycles
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.ReviewExport}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.ReviewExport}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-results/export [get]
 func (s *Service) handleExportMyReviews() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
-		found, err := s.ReviewCycleDataSvc.ReviewExport(r.Context(), sessionUserID(r))
+		found, err := s.ReviewCycleDataSvc.ReviewExport(r.Context(), web.SessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleExportMyReviews", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -829,25 +830,25 @@ func (s *Service) handleExportMyReviews() http.HandlerFunc {
 //	@Tags			review-cycles
 //	@Produce		json
 //	@Param			cycleId	path		string	true	"the cycle ID"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.ReviewRatings}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.ReviewRatings}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-results/{cycleId}/ratings [get]
 func (s *Service) handleGetReviewRatings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId")
+		ids, ok := web.PathIDs(w, r, "cycleId")
 		if !ok {
 			return
 		}
 
-		found, err := s.ReviewCycleDataSvc.ReviewRatings(r.Context(), sessionUserID(r), ids[0])
+		found, err := s.ReviewCycleDataSvc.ReviewRatings(r.Context(), web.SessionUserID(r), ids[0])
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetReviewRatings", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -859,25 +860,25 @@ func (s *Service) handleGetReviewRatings() http.HandlerFunc {
 //	@Produce		json
 //	@Param			cycleId		path		string	true	"the cycle ID"
 //	@Param			subjectId	path		string	true	"the user ID of who the results are about"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ReviewResults}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ReviewResults}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-results/{cycleId}/{subjectId} [get]
 func (s *Service) handleGetReviewResults() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId", "subjectId")
+		ids, ok := web.PathIDs(w, r, "cycleId", "subjectId")
 		if !ok {
 			return
 		}
 
-		found, err := s.ReviewCycleDataSvc.ReviewResults(r.Context(), sessionUserID(r), ids[0], ids[1])
+		found, err := s.ReviewCycleDataSvc.ReviewResults(r.Context(), web.SessionUserID(r), ids[0], ids[1])
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetReviewResults", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		web.Success(w, http.StatusOK, found, nil)
 	}
 }
 
@@ -889,25 +890,25 @@ func (s *Service) handleGetReviewResults() http.HandlerFunc {
 //	@Produce		json
 //	@Param			cycleId		path		string	true	"the cycle ID"
 //	@Param			subjectId	path		string	true	"the user ID of who the results are about"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-results/{cycleId}/{subjectId}/share [post]
 func (s *Service) handleShareReviewResults() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId", "subjectId")
+		ids, ok := web.PathIDs(w, r, "cycleId", "subjectId")
 		if !ok {
 			return
 		}
 
-		if err := s.ReviewCycleDataSvc.ReviewShare(r.Context(), sessionUserID(r), ids[0], ids[1]); err != nil {
+		if err := s.ReviewCycleDataSvc.ReviewShare(r.Context(), web.SessionUserID(r), ids[0], ids[1]); err != nil {
 			s.reviewCycleFailure(w, r, "handleShareReviewResults", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -920,36 +921,36 @@ func (s *Service) handleShareReviewResults() http.HandlerFunc {
 //	@Produce		json
 //	@Param			cycleId		path		string							true	"the cycle ID"
 //	@Param			response	body		reviewAcknowledgeRequestBody	true	"the response"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/my-review-results/{cycleId}/acknowledge [post]
 func (s *Service) handleAcknowledgeReviewResults() http.HandlerFunc {
 	policy := sanitize.FormattingPolicy()
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "cycleId")
+		ids, ok := web.PathIDs(w, r, "cycleId")
 		if !ok {
 			return
 		}
 		body := reviewAcknowledgeRequestBody{}
-		if !s.decodeBody(w, r, &body) {
+		if !web.DecodeBody(w, r, &body) {
 			return
 		}
 		response := policy.Sanitize(body.Response)
 		if utf8.RuneCountInString(response) > thunderdome.ReviewAnswerTextMax {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrReviewAnswersInvalid.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrReviewAnswersInvalid.Error()))
 			return
 		}
 
-		if err := s.ReviewCycleDataSvc.ReviewAcknowledge(r.Context(), sessionUserID(r), ids[0], response); err != nil {
+		if err := s.ReviewCycleDataSvc.ReviewAcknowledge(r.Context(), web.SessionUserID(r), ids[0], response); err != nil {
 			s.reviewCycleFailure(w, r, "handleAcknowledgeReviewResults", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -961,16 +962,16 @@ func (s *Service) handleAcknowledgeReviewResults() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId	path		string	true	"the organization ID"
 //	@Param			cycleId	path		string	true	"the cycle ID"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		403		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/release [post]
 //	@Router			/projects/{projectId}/reviews/{cycleId}/release [post]
 func (s *Service) handleReleaseReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "cycleId")
 		if !ok {
 			return
 		}
@@ -980,7 +981,7 @@ func (s *Service) handleReleaseReviewCycle(kind thunderdome.ScopeFeatureKind) ht
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -993,54 +994,54 @@ func (s *Service) handleReleaseReviewCycle(kind thunderdome.ScopeFeatureKind) ht
 //	@Param			orgId		path		string	true	"the organization ID"
 //	@Param			cycleId		path		string	true	"the cycle ID"
 //	@Param			pairingId	path		string	true	"the pairing ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reopened [put]
 //	@Router			/projects/{projectId}/reviews/{cycleId}/pairings/{pairingId}/reopened [put]
 func (s *Service) handleReopenReview(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId", "pairingId")
+		ids, ok := web.PathIDs(w, r, web.ScopeFeaturePathNames[kind], "cycleId", "pairingId")
 		if !ok {
 			return
 		}
 
-		if err := s.ReviewCycleDataSvc.ReviewCycleReopen(r.Context(), kind, ids[0], ids[1], sessionUserID(r), ids[2]); err != nil {
+		if err := s.ReviewCycleDataSvc.ReviewCycleReopen(r.Context(), kind, ids[0], ids[1], web.SessionUserID(r), ids[2]); err != nil {
 			s.reviewCycleFailure(w, r, "handleReopenReview", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 // registerReviewCycleRoutes serves review cycles to the admins of what runs them. They are free, save that starting
 // one from a saved template takes a subscription.
 func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string) {
-	if s.Config.FeatureProject {
+	if s.ProjectsEnabled {
 		s.registerProjectReviewRoutes(router, prefix)
 	}
-	router.Handle("GET "+prefix+"/api/review-starters", s.userOnly(s.handleGetReviewStarters()))
+	router.Handle("GET "+prefix+"/api/review-starters", s.Guard.UserOnly(s.handleGetReviewStarters()))
 	router.Handle("GET "+prefix+"/api/my-review-cycles",
-		s.userOnly(s.registeredUserOnly(s.handleGetMyReviewCycles())))
+		s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.handleGetMyReviewCycles())))
 	router.Handle("GET "+prefix+"/api/my-reviews/{pairingId}",
-		s.userOnly(s.registeredUserOnly(s.handleGetMyReview())))
+		s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.handleGetMyReview())))
 	router.Handle("PUT "+prefix+"/api/my-reviews/{pairingId}",
-		s.userOnly(s.registeredUserOnly(s.handleSaveMyReview())))
+		s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.handleSaveMyReview())))
 
 	router.Handle("GET "+prefix+"/api/my-review-cycles/{cycleId}/peers",
-		s.userOnly(s.registeredUserOnly(s.handleGetReviewPeers())))
+		s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.handleGetReviewPeers())))
 	router.Handle("PUT "+prefix+"/api/my-review-cycles/{cycleId}/peers/{peerId}",
-		s.userOnly(s.registeredUserOnly(s.handleNameReviewPeer())))
+		s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.handleNameReviewPeer())))
 	router.Handle("DELETE "+prefix+"/api/my-review-cycles/{cycleId}/peers/{peerId}",
-		s.userOnly(s.registeredUserOnly(s.handleWithdrawReviewPeer())))
+		s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.handleWithdrawReviewPeer())))
 	router.Handle("POST "+prefix+"/api/my-review-cycles/{cycleId}/approvals/{subjectId}",
-		s.userOnly(s.registeredUserOnly(s.handleApproveReviewPeers())))
+		s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.handleApproveReviewPeers())))
 	router.Handle("DELETE "+prefix+"/api/my-review-cycles/{cycleId}/approvals/{subjectId}/{peerId}",
-		s.userOnly(s.registeredUserOnly(s.handleDeclineReviewPeer())))
+		s.Guard.UserOnly(s.Guard.RegisteredUserOnly(s.handleDeclineReviewPeer())))
 
 	for route, h := range map[string]http.HandlerFunc{
 		"GET /api/my-review-results":                              s.handleGetMyReviewResults(),
@@ -1051,14 +1052,14 @@ func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string
 		"POST /api/my-review-results/{cycleId}/acknowledge":       s.handleAcknowledgeReviewResults(),
 	} {
 		method, path, _ := strings.Cut(route, " ")
-		router.Handle(method+" "+prefix+path, s.userOnly(s.registeredUserOnly(h)))
+		router.Handle(method+" "+prefix+path, s.Guard.UserOnly(s.Guard.RegisteredUserOnly(h)))
 	}
 
 	type wrap = func(http.HandlerFunc) http.HandlerFunc
 	register := func(path string, kind thunderdome.ScopeFeatureKind, admin wrap) {
 		path = prefix + path + "/review-cycles"
 		handle := func(method string, sub string, h http.HandlerFunc) {
-			router.Handle(method+" "+path+sub, s.userOnly(admin(h)))
+			router.Handle(method+" "+path+sub, s.Guard.UserOnly(admin(h)))
 		}
 		handle("GET", "", s.handleGetReviewCycles(kind))
 		handle("POST", "", s.handleCreateReviewCycle(kind))
@@ -1073,12 +1074,12 @@ func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string
 		handle("DELETE", "/{cycleId}/closed", s.handleSetReviewCycleClosed(kind))
 	}
 
-	register("/api/organizations/{orgId}", thunderdome.ScopeFeatureOrganization, s.orgAdminOnly)
+	register("/api/organizations/{orgId}", thunderdome.ScopeFeatureOrganization, s.Guard.OrgAdminOnly)
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/review-cycles/{cycleId}/hr-reviewers",
-		s.userOnly(s.orgAdminOnly(s.handleSetReviewHRReviewers())))
+		s.Guard.UserOnly(s.Guard.OrgAdminOnly(s.handleSetReviewHRReviewers())))
 	register("/api/organizations/{orgId}/departments/{departmentId}", thunderdome.ScopeFeatureDepartment,
-		s.departmentAdminOnly)
-	teamAdmin := func(h http.HandlerFunc) http.HandlerFunc { return s.teamUserOnly(s.teamAdminOnly(h)) }
+		s.Guard.DepartmentAdminOnly)
+	teamAdmin := func(h http.HandlerFunc) http.HandlerFunc { return s.Guard.TeamUserOnly(s.Guard.TeamAdminOnly(h)) }
 	for _, teamPath := range []string{
 		"/api/teams/{teamId}",
 		"/api/organizations/{orgId}/teams/{teamId}",

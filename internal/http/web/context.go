@@ -1,6 +1,10 @@
 package web
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
 
 // ContextKey keys what the access middleware adds to a request's context
 type ContextKey string
@@ -25,4 +29,13 @@ func SessionUserID(r *http.Request) string {
 	id, _ := r.Context().Value(ContextKeyUserID).(string)
 
 	return id
+}
+
+// ScopeFeaturePathNames is the path value holding the ID of each kind of scope
+var ScopeFeaturePathNames = map[thunderdome.ScopeFeatureKind]string{
+	thunderdome.ScopeFeatureOrganization: "orgId",
+	thunderdome.ScopeFeatureDepartment:   "departmentId",
+	thunderdome.ScopeFeatureTeam:         "teamId",
+	// projects run peer reviews, and hide no features this way
+	thunderdome.ReviewScopeProject: "projectId",
 }

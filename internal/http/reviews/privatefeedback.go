@@ -1,4 +1,4 @@
-package http
+package reviews
 
 import (
 	"errors"
@@ -7,6 +7,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -20,7 +21,7 @@ type privateFeedbackSendRequestBody struct {
 	RequestID string `json:"requestId" validate:"omitempty,uuid"`
 	// ShareWithLead also gives it to who the recipient reports to
 	ShareWithLead bool `json:"shareWithLead"`
-}
+} //	@name	http.privateFeedbackSendRequestBody
 
 type privateFeedbackAskRequestBody struct {
 	UserIDs []string `json:"userIds" validate:"required,min=1,max=10,dive,uuid"`
@@ -29,11 +30,11 @@ type privateFeedbackAskRequestBody struct {
 	// AboutID is someone the sender leads, to ask about them rather than oneself, in the organization named
 	AboutID        string `json:"aboutId" validate:"omitempty,uuid"`
 	OrganizationID string `json:"organizationId" validate:"required_with=AboutID,omitempty,uuid"`
-}
+} //	@name	http.privateFeedbackAskRequestBody
 
 func (s *Service) registerPrivateFeedbackRoutes(router *http.ServeMux, prefix string) {
 	handle := func(pattern string, path string, h http.HandlerFunc) {
-		router.Handle(pattern+" "+prefix+"/api/private-feedback"+path, s.userOnly(s.registeredUserOnly(h)))
+		router.Handle(pattern+" "+prefix+"/api/private-feedback"+path, s.Guard.UserOnly(s.Guard.RegisteredUserOnly(h)))
 	}
 	handle("GET", "", s.handlePrivateFeedbackList())
 	handle("POST", "", s.handlePrivateFeedbackSend())
@@ -44,28 +45,28 @@ func (s *Service) registerPrivateFeedbackRoutes(router *http.ServeMux, prefix st
 	handle("GET", "/requests", s.handlePrivateFeedbackRequests())
 	handle("POST", "/requests", s.handlePrivateFeedbackAsk())
 	handle("DELETE", "/requests/{requestId}", s.handlePrivateFeedbackRequestRemove())
-}
+} //	@name	http.privateFeedbackAskRequestBody
 
 func (s *Service) privateFeedbackFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrPrivateFeedbackInvalid),
 		errors.Is(err, thunderdome.ErrPrivateFeedbackRecipientInvalid),
 		errors.Is(err, thunderdome.ErrPrivateFeedbackNoLead):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrPrivateFeedbackNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	case errors.Is(err, thunderdome.ErrPrivateFeedbackAlreadyRead):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
-			zap.String("session_user_id", sessionUserID(r)))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+			zap.String("session_user_id", web.SessionUserID(r)))
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
 }
 
 // privateFeedbackBody reads, trims and checks a request body
 func (s *Service) privateFeedbackBody(w http.ResponseWriter, r *http.Request, into any) bool {
-	if !s.decodeBody(w, r, into) {
+	if !web.DecodeBody(w, r, into) {
 		return false
 	}
 	switch body := into.(type) {
@@ -75,7 +76,7 @@ func (s *Service) privateFeedbackBody(w http.ResponseWriter, r *http.Request, in
 		body.Message = strings.TrimSpace(body.Message)
 	}
 	if err := validate.Struct(into); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return false
 	}
 
@@ -86,7 +87,7 @@ func (s *Service) privateFeedbackBody(w http.ResponseWriter, r *http.Request, in
 func (s *Service) privateFeedbackID(w http.ResponseWriter, r *http.Request, name string) (string, bool) {
 	id := r.PathValue(name)
 	if err := validate.Var(id, "required,uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return "", false
 	}
 
@@ -104,28 +105,28 @@ func (s *Service) privateFeedbackID(w http.ResponseWriter, r *http.Request, name
 //	@Param			box		query		string	true	"received, sent or shared"
 //	@Param			limit	query		int		false	"Max number of results to return, up to 100"
 //	@Param			offset	query		int		false	"Starting point to return rows from"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.PrivateFeedback,meta=pagination}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.PrivateFeedback,meta=http.pagination}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback [get]
 func (s *Service) handlePrivateFeedbackList() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 		limit = min(limit, privateFeedbackMaxLimit)
 		box := r.URL.Query().Get("box")
 		if err := validate.Var(box, "required,oneof=received sent shared"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		entries, count, err := s.PrivateFeedbackDataSvc.PrivateFeedbackList(r.Context(), sessionUserID(r), box, limit, offset)
+		entries, count, err := s.PrivateFeedbackDataSvc.PrivateFeedbackList(r.Context(), web.SessionUserID(r), box, limit, offset)
 		if err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackList", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, entries, &pagination{Count: count, Limit: limit, Offset: offset})
+		web.Success(w, http.StatusOK, entries, &web.Pagination{Count: count, Limit: limit, Offset: offset})
 	}
 }
 
@@ -138,10 +139,10 @@ func (s *Service) handlePrivateFeedbackList() http.HandlerFunc {
 //	@Accept			json
 //	@Produce		json
 //	@Param			feedback	body		privateFeedbackSendRequestBody	true	"the feedback"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback [post]
 func (s *Service) handlePrivateFeedbackSend() http.HandlerFunc {
@@ -151,14 +152,14 @@ func (s *Service) handlePrivateFeedbackSend() http.HandlerFunc {
 			return
 		}
 
-		id, err := s.PrivateFeedbackDataSvc.PrivateFeedbackSend(r.Context(), sessionUserID(r),
+		id, err := s.PrivateFeedbackDataSvc.PrivateFeedbackSend(r.Context(), web.SessionUserID(r),
 			body.RecipientID, body.Message, body.RequestID, body.ShareWithLead)
 		if err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackSend", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, map[string]string{"id": id}, nil)
+		web.Success(w, http.StatusOK, map[string]string{"id": id}, nil)
 	}
 }
 
@@ -168,19 +169,19 @@ func (s *Service) handlePrivateFeedbackSend() http.HandlerFunc {
 //	@Description	lists who the signed in user can send feedback to and ask for it
 //	@Tags			private-feedback
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.PrivateFeedbackUser}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.PrivateFeedbackUser}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback/people [get]
 func (s *Service) handlePrivateFeedbackPeople() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		people, err := s.PrivateFeedbackDataSvc.PrivateFeedbackPeople(r.Context(), sessionUserID(r))
+		people, err := s.PrivateFeedbackDataSvc.PrivateFeedbackPeople(r.Context(), web.SessionUserID(r))
 		if err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackPeople", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, people, nil)
+		web.Success(w, http.StatusOK, people, nil)
 	}
 }
 
@@ -191,19 +192,19 @@ func (s *Service) handlePrivateFeedbackPeople() http.HandlerFunc {
 //	@Description	and who can be asked about each
 //	@Tags			private-feedback
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.PrivateFeedbackSubject}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.PrivateFeedbackSubject}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback/subjects [get]
 func (s *Service) handlePrivateFeedbackSubjects() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		subjects, err := s.PrivateFeedbackDataSvc.PrivateFeedbackSubjects(r.Context(), sessionUserID(r))
+		subjects, err := s.PrivateFeedbackDataSvc.PrivateFeedbackSubjects(r.Context(), web.SessionUserID(r))
 		if err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackSubjects", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, subjects, nil)
+		web.Success(w, http.StatusOK, subjects, nil)
 	}
 }
 
@@ -214,10 +215,10 @@ func (s *Service) handlePrivateFeedbackSubjects() http.HandlerFunc {
 //	@Tags			private-feedback
 //	@Produce		json
 //	@Param			feedbackId	path		string	true	"the feedback ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.PrivateFeedback}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.PrivateFeedback}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback/{feedbackId}/read [post]
 func (s *Service) handlePrivateFeedbackRead() http.HandlerFunc {
@@ -227,13 +228,13 @@ func (s *Service) handlePrivateFeedbackRead() http.HandlerFunc {
 			return
 		}
 
-		entry, err := s.PrivateFeedbackDataSvc.PrivateFeedbackRead(r.Context(), sessionUserID(r), id)
+		entry, err := s.PrivateFeedbackDataSvc.PrivateFeedbackRead(r.Context(), web.SessionUserID(r), id)
 		if err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackRead", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, entry, nil)
+		web.Success(w, http.StatusOK, entry, nil)
 	}
 }
 
@@ -244,11 +245,11 @@ func (s *Service) handlePrivateFeedbackRead() http.HandlerFunc {
 //	@Tags			private-feedback
 //	@Produce		json
 //	@Param			feedbackId	path		string	true	"the feedback ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback/{feedbackId} [delete]
 func (s *Service) handlePrivateFeedbackWithdraw() http.HandlerFunc {
@@ -258,12 +259,12 @@ func (s *Service) handlePrivateFeedbackWithdraw() http.HandlerFunc {
 			return
 		}
 
-		if err := s.PrivateFeedbackDataSvc.PrivateFeedbackWithdraw(r.Context(), sessionUserID(r), id); err != nil {
+		if err := s.PrivateFeedbackDataSvc.PrivateFeedbackWithdraw(r.Context(), web.SessionUserID(r), id); err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackWithdraw", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -273,19 +274,19 @@ func (s *Service) handlePrivateFeedbackWithdraw() http.HandlerFunc {
 //	@Description	lists the unanswered requests for feedback made of and by the signed in user
 //	@Tags			private-feedback
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=thunderdome.PrivateFeedbackRequests}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=thunderdome.PrivateFeedbackRequests}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback/requests [get]
 func (s *Service) handlePrivateFeedbackRequests() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		requests, err := s.PrivateFeedbackDataSvc.PrivateFeedbackRequests(r.Context(), sessionUserID(r))
+		requests, err := s.PrivateFeedbackDataSvc.PrivateFeedbackRequests(r.Context(), web.SessionUserID(r))
 		if err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackRequests", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, requests, nil)
+		web.Success(w, http.StatusOK, requests, nil)
 	}
 }
 
@@ -298,10 +299,10 @@ func (s *Service) handlePrivateFeedbackRequests() http.HandlerFunc {
 //	@Accept			json
 //	@Produce		json
 //	@Param			request	body		privateFeedbackAskRequestBody	true	"who and about what"
-//	@Success		200		{object}	standardJsonResponse{}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback/requests [post]
 func (s *Service) handlePrivateFeedbackAsk() http.HandlerFunc {
@@ -311,14 +312,14 @@ func (s *Service) handlePrivateFeedbackAsk() http.HandlerFunc {
 			return
 		}
 
-		err := s.PrivateFeedbackDataSvc.PrivateFeedbackRequestCreate(r.Context(), sessionUserID(r), body.UserIDs, body.Message,
+		err := s.PrivateFeedbackDataSvc.PrivateFeedbackRequestCreate(r.Context(), web.SessionUserID(r), body.UserIDs, body.Message,
 			body.AboutID, body.OrganizationID)
 		if err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackAsk", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -329,10 +330,10 @@ func (s *Service) handlePrivateFeedbackAsk() http.HandlerFunc {
 //	@Tags			private-feedback
 //	@Produce		json
 //	@Param			requestId	path		string	true	"the request ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/private-feedback/requests/{requestId} [delete]
 func (s *Service) handlePrivateFeedbackRequestRemove() http.HandlerFunc {
@@ -342,11 +343,11 @@ func (s *Service) handlePrivateFeedbackRequestRemove() http.HandlerFunc {
 			return
 		}
 
-		if err := s.PrivateFeedbackDataSvc.PrivateFeedbackRequestRemove(r.Context(), sessionUserID(r), id); err != nil {
+		if err := s.PrivateFeedbackDataSvc.PrivateFeedbackRequestRemove(r.Context(), web.SessionUserID(r), id); err != nil {
 			s.privateFeedbackFailure(w, r, "handlePrivateFeedbackRequestRemove", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
