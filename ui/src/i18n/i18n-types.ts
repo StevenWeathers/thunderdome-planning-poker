@@ -26434,6 +26434,22 @@ type RootTranslation = {
 	 */
 	goalKeyResultDeleteConfirm: string
 	/**
+	 * M​y​ ​G​r​o​w​t​h
+	 */
+	myGrowth: string
+	/**
+	 * F​e​e​d​b​a​c​k
+	 */
+	myGrowthFeedback: string
+	/**
+	 * C​o​n​v​e​r​s​a​t​i​o​n​s
+	 */
+	myGrowthConversations: string
+	/**
+	 * D​e​v​e​l​o​p​m​e​n​t
+	 */
+	myGrowthDevelopment: string
+	/**
 	 * 1​:​1​s
 	 */
 	oneOnOnes: string
@@ -52865,6 +52881,22 @@ export type TranslationFunctions = {
 	 * Delete this key result?
 	 */
 	goalKeyResultDeleteConfirm: () => LocalizedString
+	/**
+	 * My Growth
+	 */
+	myGrowth: () => LocalizedString
+	/**
+	 * Feedback
+	 */
+	myGrowthFeedback: () => LocalizedString
+	/**
+	 * Conversations
+	 */
+	myGrowthConversations: () => LocalizedString
+	/**
+	 * Development
+	 */
+	myGrowthDevelopment: () => LocalizedString
 	/**
 	 * 1:1s
 	 */

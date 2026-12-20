@@ -1612,7 +1612,7 @@ included. It is free.
 
 ![Shoutouts](img/shoutouts.png)
 
-- **Shoutouts** in the menu under your picture shows everything from your own teams, departments and organizations, newest
+- **Shoutouts** on [My Growth](#my-growth) shows everything from your own teams, departments and organizations, newest
   first. Each team and organization also has a **Shoutouts** page in its side navigation, and a department links to
   one from its page.
 - To give one, choose who to **Share with**, add one or more people from it, and say what they did, in up to 500
@@ -1790,9 +1790,20 @@ organization, or one of its departments or teams, can carry up to five of them. 
 while shoutouts keep it, and adding the same name again brings it back. Values are free. Teams outside an organization
 have none, and each organization, department or team can turn **Company values** off, which hides them there.
 
+#### My Growth
+
+**My Growth** in the menu under your picture brings your feedback and development together, for registered users:
+
+- **Feedback**: [private feedback](#private-feedback) and [shoutouts](#shoutouts)
+- **Conversations**: [1:1s](#11s)
+- **Development**: [goals](#personal-goals), [growth](#growth) and [competencies](#competencies), each shown when an
+  organization of yours offers it
+
+Where the command palette is available, it goes to My Growth and, once you type their names, to each of these pages.
+
 #### 1:1s
 
-Members of an organization hold regular conversations under **1:1s** in the user menu. A 1:1 repeats weekly, every two
+Members of an organization hold regular conversations under **1:1s** on [My Growth](#my-growth). A 1:1 repeats weekly, every two
 weeks or monthly, or happens once.
 
 - **Starting one:** two people where one reports to, or is supported by, the other start at once. Anyone else in the
@@ -1812,7 +1823,7 @@ weeks or monthly, or happens once.
 
 #### Competencies
 
-**Competencies** in the user menu shows what an organization expects of each of its roles.
+**Competencies** on [My Growth](#my-growth) shows what an organization expects of each of its roles.
 
 - **Library:** organization admins define competencies, each with up to 10 described levels. A level a role expects
   can't be removed until the role stops expecting it.
@@ -1837,7 +1848,7 @@ weeks or monthly, or happens once.
 
 #### Growth
 
-**Growth** in the user menu shows where you stand against your organization's [competencies](#competencies), and your
+**Growth** on [My Growth](#my-growth) shows where you stand against your organization's [competencies](#competencies), and your
 growth plan.
 
 - **Ratings:** rate yourself on each competency. Each person you report to, or are supported by, whose role allows
@@ -1864,7 +1875,7 @@ growth plan.
 
 #### Personal Goals
 
-Members of an organization keep their own goals under **My goals** in the user menu. A goal has a period, a confidence
+Members of an organization keep their own goals under **Goals** on [My Growth](#my-growth). A goal has a period, a confidence
 status, key results moved by hand and check-ins. Progress is the average of its key results.
 
 - **Who sees a goal:** you, and the people you currently report to, on your organization profile. A new lead sees your
@@ -1888,7 +1899,7 @@ organization too.
 
 ![Private feedback](img/private-feedback.png)
 
-- **Private feedback** in the menu under your picture has what you **Received**, what you **Sent** and the
+- **Private feedback** on [My Growth](#my-growth) has what you **Received**, what you **Sent** and the
   **Requests** still waiting.
 - **Give feedback** to anyone who shares a team, department or organization with you, in up to 2000 characters of
   plain text. It always carries your name and can't be edited. No admin can read it.

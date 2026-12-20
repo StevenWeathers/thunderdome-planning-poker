@@ -5,7 +5,9 @@
   import { user } from '../../stores';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { onMount } from 'svelte';
-  import { LifeBuoy, Lock, LogOut, PartyPopper, GraduationCap, MessageSquareLock, Sprout, Target, User, Users, Vote } from '@lucide/svelte';
+  import { LifeBuoy, Lock, LogOut, Sprout, User, Vote } from '@lucide/svelte';
+  import { validateUserIsRegistered } from '../../validationUtils';
+  import { myGrowthPages } from '../growth/myGrowth';
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
 
@@ -31,45 +33,10 @@
     };
   }
 
-  function goToShoutouts(toggleSubmenu?: () => void) {
+  function goToMyGrowth(toggleSubmenu?: () => void) {
     return () => {
       toggleSubmenu?.();
-      router.route(appRoutes.shoutouts, true);
-    };
-  }
-
-  function goToPrivateFeedback(toggleSubmenu?: () => void) {
-    return () => {
-      toggleSubmenu?.();
-      router.route(appRoutes.privateFeedback, true);
-    };
-  }
-
-  function goToOneOnOnes(toggleSubmenu?: () => void) {
-    return () => {
-      toggleSubmenu?.();
-      router.route(appRoutes.oneOnOnes, true);
-    };
-  }
-
-  function goToCompetencies(toggleSubmenu?: () => void) {
-    return () => {
-      toggleSubmenu?.();
-      router.route(appRoutes.competencies, true);
-    };
-  }
-
-  function goToGrowth(toggleSubmenu?: () => void) {
-    return () => {
-      toggleSubmenu?.();
-      router.route(appRoutes.growth, true);
-    };
-  }
-
-  function goToGoals(toggleSubmenu?: () => void) {
-    return () => {
-      toggleSubmenu?.();
-      router.route(appRoutes.goals, true);
+      router.route(appRoutes.myGrowth, true);
     };
   }
 
@@ -156,48 +123,13 @@
       active={currentPage === 'profile'}
     />
 
-    {#if $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
+    {#if validateUserIsRegistered($user)}
       <SubMenuItem
-        onClickHandler={goToShoutouts(toggleSubmenu)}
-        testId="shoutouts-link"
-        icon={PartyPopper}
-        label={$LL.shoutouts()}
-        active={currentPage === 'shoutouts'}
-      />
-      <SubMenuItem
-        onClickHandler={goToPrivateFeedback(toggleSubmenu)}
-        testId="private-feedback-link"
-        icon={MessageSquareLock}
-        label={$LL.privateFeedback()}
-        active={currentPage === 'private-feedback'}
-      />
-      <SubMenuItem
-        onClickHandler={goToOneOnOnes(toggleSubmenu)}
-        testId="one-on-ones-link"
-        icon={Users}
-        label={$LL.oneOnOnes()}
-        active={currentPage === 'one-on-ones'}
-      />
-      <SubMenuItem
-        onClickHandler={goToCompetencies(toggleSubmenu)}
-        testId="competencies-link"
-        icon={GraduationCap}
-        label={$LL.competencies()}
-        active={currentPage === 'competencies'}
-      />
-      <SubMenuItem
-        onClickHandler={goToGrowth(toggleSubmenu)}
-        testId="growth-link"
+        onClickHandler={goToMyGrowth(toggleSubmenu)}
+        testId="my-growth-link"
         icon={Sprout}
-        label={$LL.growth()}
-        active={currentPage === 'growth'}
-      />
-      <SubMenuItem
-        onClickHandler={goToGoals(toggleSubmenu)}
-        testId="goals-link"
-        icon={Target}
-        label={$LL.goalsMine()}
-        active={currentPage === 'goals'}
+        label={$LL.myGrowth()}
+        active={myGrowthPages.includes(currentPage)}
       />
     {/if}
 

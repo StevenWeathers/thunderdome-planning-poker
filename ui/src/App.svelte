@@ -207,6 +207,10 @@
   router.on(`${appRoutes.reviewResults}/:cycleId/:subjectId`, params => {
     showPage(() => import('./pages/ReviewResults.svelte'), params, 'review-results');
   });
+  router.on(appRoutes.myGrowth, () => {
+    showPage(() => import('./pages/MyGrowth.svelte'), {}, 'my-growth');
+  });
+
   router.on(appRoutes.oneOnOnes, () => {
     showPage(() => import('./pages/OneOnOnes.svelte'), {}, 'one-on-ones');
   });
