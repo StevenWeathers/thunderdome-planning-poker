@@ -77,17 +77,23 @@ func wikiOwnerRouter(roles wikiOwnerRoles, stub *wikiStub, config Config, subscr
 	config.FeatureWiki = true
 
 	return New(Service{
-		Config:              &config,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		OrganizationDataSvc: wikiOwnerOrgStub{roles: roles, subscribed: subscribed},
-		TeamDataSvc:         wikiOwnerTeamStub{roles: roles, subscribed: subscribed},
-		WikiDataSvc:         stub,
+		Config: &config,
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{
+			OrganizationDataSvc: wikiOwnerOrgStub{roles: roles, subscribed: subscribed},
+			TeamDataSvc:         wikiOwnerTeamStub{roles: roles, subscribed: subscribed},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{WikiDataSvc: stub},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

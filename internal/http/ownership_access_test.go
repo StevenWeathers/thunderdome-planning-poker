@@ -94,15 +94,21 @@ func TestMemberRouteRestrictions(t *testing.T) {
 			Config: &Config{
 				FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true,
 			},
-			Logger:              otelzap.New(zap.NewNop()),
-			Cookie:              routeCookieStub{},
-			AuthDataSvc:         routeAuthStub{},
-			AlertDataSvc:        routeAlertStub{},
-			TeamDataSvc:         routeTeamStub{},
-			OrganizationDataSvc: routeOrgStub{},
-			PokerDataSvc:        routePokerStub{},
-			RetroDataSvc:        routeRetroStub{},
-			StoryboardDataSvc:   routeStoryboardStub{},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			TeamServices: TeamServices{
+				TeamDataSvc:         routeTeamStub{},
+				OrganizationDataSvc: routeOrgStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 	}
 	do := func(handler http.Handler, method string, path string) int {
@@ -197,9 +203,9 @@ func TestConfirmProjectAccess(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := &Service{
-				Config:         &Config{},
-				Logger:         otelzap.New(zap.NewNop()),
-				ProjectDataSvc: projectMemberStub{member: tt.member},
+				Config:          &Config{},
+				Logger:          otelzap.New(zap.NewNop()),
+				ProjectServices: ProjectServices{ProjectDataSvc: projectMemberStub{member: tt.member}},
 			}
 			rec := httptest.NewRecorder()
 
@@ -235,8 +241,9 @@ func TestOwnInvitesAccess(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := &Service{
-				Config: &Config{ExternalAPIVerifyRequired: true, LdapEnabled: tt.ldap, HeaderAuthEnabled: tt.header},
-				Logger: otelzap.New(zap.NewNop()), UserDataSvc: unverifiedUserStub{},
+				Config:          &Config{ExternalAPIVerifyRequired: true, LdapEnabled: tt.ldap, HeaderAuthEnabled: tt.header},
+				Logger:          otelzap.New(zap.NewNop()),
+				AccountServices: AccountServices{UserDataSvc: unverifiedUserStub{}},
 			}
 			r := accessRequest(thunderdome.RegisteredUserType, "", nil)
 			userID := r.Context().Value(contextKeyUserID).(string)

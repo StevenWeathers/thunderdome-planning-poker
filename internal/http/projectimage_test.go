@@ -61,17 +61,23 @@ func imageHandlerWith(member bool, stub *imageStub, uploads bool) http.Handler {
 
 func imageRouter(member bool, stub *imageStub, config *Config, subscriptions SubscriptionDataSvc) http.Handler {
 	return New(Service{
-		Config:              config,
-		SubscriptionDataSvc: subscriptions,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		ProjectDataSvc:      routeProjectStub{member: member},
-		WorkItemDataSvc:     stub,
+		Config: config,
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			SubscriptionDataSvc: subscriptions,
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  routeProjectStub{member: member},
+			WorkItemDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

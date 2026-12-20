@@ -62,17 +62,23 @@ func (sessionRetroStub) CanUserAccessRetro(context.Context, string, string) (boo
 func TestSessionWorkItemRoutes(t *testing.T) {
 	handler := func(retro, project bool) http.Handler {
 		return New(Service{
-			Config:            &Config{FeatureProject: project, FeatureRetro: retro},
-			Logger:            otelzap.New(zap.NewNop()),
-			Cookie:            routeCookieStub{},
-			AuthDataSvc:       routeAuthStub{},
-			AlertDataSvc:      routeAlertStub{},
-			PokerDataSvc:      routePokerStub{},
-			RetroDataSvc:      sessionRetroStub{},
-			TeamDataSvc:       &viewerTeamStub{},
-			StoryboardDataSvc: routeStoryboardStub{},
-			ProjectDataSvc:    routeProjectStub{member: true},
-			WorkItemDataSvc:   &sessionWorkItemStub{},
+			Config: &Config{FeatureProject: project, FeatureRetro: retro},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			TeamServices: TeamServices{TeamDataSvc: &viewerTeamStub{}},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      sessionRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
+			ProjectServices: ProjectServices{
+				ProjectDataSvc:  routeProjectStub{member: true},
+				WorkItemDataSvc: &sessionWorkItemStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 	}
 	path := "/api/retros/" + sessionTestRetroID + "/work-items"

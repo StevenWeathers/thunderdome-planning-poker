@@ -62,15 +62,19 @@ func TestOneOnOneRoutes(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			router := New(Service{
-				Config:            &Config{SubscriptionsEnabled: true},
-				OneOnOneDataSvc:   oneOnOneStub{err: tt.err},
-				Logger:            otelzap.New(zap.NewNop()),
-				Cookie:            routeCookieStub{},
-				AuthDataSvc:       avatarAuthStub{user: tt.user},
-				AlertDataSvc:      routeAlertStub{},
-				PokerDataSvc:      routePokerStub{},
-				RetroDataSvc:      routeRetroStub{},
-				StoryboardDataSvc: routeStoryboardStub{},
+				Config: &Config{SubscriptionsEnabled: true},
+				Logger: otelzap.New(zap.NewNop()),
+				Cookie: routeCookieStub{},
+				AccountServices: AccountServices{
+					AuthDataSvc:  avatarAuthStub{user: tt.user},
+					AlertDataSvc: routeAlertStub{},
+				},
+				SessionServices: SessionServices{
+					PokerDataSvc:      routePokerStub{},
+					RetroDataSvc:      routeRetroStub{},
+					StoryboardDataSvc: routeStoryboardStub{},
+				},
+				ReviewServices: ReviewServices{OneOnOneDataSvc: oneOnOneStub{err: tt.err}},
 			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 			req := httptest.NewRequest(http.MethodPost, tt.path, strings.NewReader(tt.body))
 			req.AddCookie(&http.Cookie{Name: "session", Value: "x"})

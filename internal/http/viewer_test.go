@@ -81,7 +81,7 @@ func TestTeamUserOnlyViewer(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{TeamDataSvc: &viewerTeamStub{roles: tt.roles}, Logger: otelzap.New(zap.NewNop())}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), TeamServices: TeamServices{TeamDataSvc: &viewerTeamStub{roles: tt.roles}}}
 			req, rec := viewerRequest(tt.method, "teamId")
 
 			s.teamUserOnly(func(http.ResponseWriter, *http.Request) {})(rec, req)
@@ -93,8 +93,8 @@ func TestTeamUserOnlyViewer(t *testing.T) {
 
 func TestProjectViewer(t *testing.T) {
 	s := &Service{
-		ProjectDataSvc: &viewerProjectStub{roles: map[string]string{viewerTestEntityID: "VIEWER"}},
-		Logger:         otelzap.New(zap.NewNop()),
+		Logger:          otelzap.New(zap.NewNop()),
+		ProjectServices: ProjectServices{ProjectDataSvc: &viewerProjectStub{roles: map[string]string{viewerTestEntityID: "VIEWER"}}},
 	}
 	ok := func(http.ResponseWriter, *http.Request) {}
 
@@ -172,8 +172,8 @@ func TestConfirmSessionParticipant(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := &Service{
-				TeamDataSvc:    &viewerTeamStub{scope: tt.scope, roles: tt.roles},
-				ProjectDataSvc: &viewerProjectStub{roles: map[string]string{viewerProject: "VIEWER", memberProject: "MEMBER"}},
+				TeamServices:    TeamServices{TeamDataSvc: &viewerTeamStub{scope: tt.scope, roles: tt.roles}},
+				ProjectServices: ProjectServices{ProjectDataSvc: &viewerProjectStub{roles: map[string]string{viewerProject: "VIEWER", memberProject: "MEMBER"}}},
 			}
 
 			err := s.confirmSessionParticipant(context.Background(), thunderdome.SessionTypePoker,
@@ -186,13 +186,15 @@ func TestConfirmSessionParticipant(t *testing.T) {
 
 func TestSessionViewerCannotWrite(t *testing.T) {
 	s := &Service{
-		TeamDataSvc: &viewerTeamStub{
+		Logger: otelzap.New(zap.NewNop()),
+		TeamServices: TeamServices{TeamDataSvc: &viewerTeamStub{
 			scope: &thunderdome.SessionScope{TeamID: viewerTestEntityID},
 			roles: viewerRoles("VIEWER", ""),
+		}},
+		SessionServices: SessionServices{
+			RetroDataSvc:      &retroAccessStub{allowed: true},
+			StoryboardDataSvc: &storyboardAccessViewerStub{},
 		},
-		RetroDataSvc:      &retroAccessStub{allowed: true},
-		StoryboardDataSvc: &storyboardAccessViewerStub{},
-		Logger:            otelzap.New(zap.NewNop()),
 	}
 	ok := func(http.ResponseWriter, *http.Request) {}
 
@@ -243,7 +245,7 @@ func TestDisabledMemberSessionAccess(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{TeamDataSvc: &viewerTeamStub{scope: tt.scope}, Logger: otelzap.New(zap.NewNop())}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), TeamServices: TeamServices{TeamDataSvc: &viewerTeamStub{scope: tt.scope}}}
 			req, rec := viewerRequest(tt.method, "retroId")
 
 			if s.confirmParticipantRequest(rec, req, thunderdome.SessionTypeRetro, viewerTestEntityID) {

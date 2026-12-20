@@ -117,16 +117,20 @@ func (s attachmentSubscriptions) CheckActiveSubscriber(_ context.Context, userID
 
 func storyboardAttachmentRouter(stub *storyboardAttachmentStub, config *Config, subscriptions SubscriptionDataSvc, team TeamDataSvc) http.Handler {
 	return New(Service{
-		Config:              config,
-		SubscriptionDataSvc: subscriptions,
-		TeamDataSvc:         team,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   stub,
+		Config: config,
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			SubscriptionDataSvc: subscriptions,
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+		},
+		TeamServices: TeamServices{TeamDataSvc: team},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

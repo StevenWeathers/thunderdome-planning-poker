@@ -52,7 +52,7 @@ func TestOrgPathVerification(t *testing.T) {
 				orgSvc.On("DepartmentUserRole", mock.Anything, userID, orgID, tt.departmentID).Return(thunderdome.AdminUserType, "", nil).Maybe()
 			}
 			orgSvc.On("OrganizationPathExists", mock.Anything, orgID, tt.departmentID, tt.teamID).Return(tt.exists, nil).Once()
-			s := &Service{OrganizationDataSvc: orgSvc}
+			s := &Service{TeamServices: TeamServices{OrganizationDataSvc: orgSvc}}
 
 			called := false
 			handler := tt.middleware(s, func(w http.ResponseWriter, r *http.Request) { called = true })

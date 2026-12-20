@@ -54,17 +54,23 @@ func (s *approvalStub) SetRequirementApproval(_ context.Context, _ string, enabl
 
 func approvalHandler(role string, stub *approvalStub, paid bool) http.Handler {
 	return New(Service{
-		Config:              &Config{FeatureProject: true, SubscriptionsEnabled: true},
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		ProjectDataSvc:      codeLinkProjectStub{role: role},
-		WorkItemDataSvc:     stub,
-		SubscriptionDataSvc: imageSubscriptionStub{subscribed: paid},
+		Config: &Config{FeatureProject: true, SubscriptionsEnabled: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+			SubscriptionDataSvc: imageSubscriptionStub{subscribed: paid},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  codeLinkProjectStub{role: role},
+			WorkItemDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

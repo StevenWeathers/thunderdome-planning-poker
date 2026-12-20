@@ -47,9 +47,9 @@ func TestRetroUserOnly(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := &Service{
-				RetroDataSvc: &retroAccessStub{allowed: tt.allowed, err: tt.err},
-				TeamDataSvc:  &viewerTeamStub{},
-				Logger:       otelzap.New(zap.NewNop()),
+				Logger:          otelzap.New(zap.NewNop()),
+				TeamServices:    TeamServices{TeamDataSvc: &viewerTeamStub{}},
+				SessionServices: SessionServices{RetroDataSvc: &retroAccessStub{allowed: tt.allowed, err: tt.err}},
 			}
 			handler := s.retroUserOnly(func(http.ResponseWriter, *http.Request) {})
 

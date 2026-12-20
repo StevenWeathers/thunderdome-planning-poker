@@ -100,16 +100,20 @@ func (s *customFieldStub) SetItemCustomFields(_ context.Context, _ string, _ str
 // TestCustomFieldRoutes sends requests from a plain organization member, who may read fields and not define them
 func TestCustomFieldRoutes(t *testing.T) {
 	handler := New(Service{
-		Config:              &Config{FeatureProject: true},
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		OrganizationDataSvc: routeOrgStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		WorkItemDataSvc:     &customFieldStub{},
+		Config: &Config{FeatureProject: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{OrganizationDataSvc: routeOrgStub{}},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{WorkItemDataSvc: &customFieldStub{}},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 	do := func(method string, path string) int {

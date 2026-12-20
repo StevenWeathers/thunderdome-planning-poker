@@ -35,17 +35,23 @@ func (s *scopeFeatureStub) SetScopeFeatures(_ context.Context, kind thunderdome.
 
 func scopeFeatureRouter(user *thunderdome.User, features *scopeFeatureStub, team logoTeamStub, org OrganizationDataSvc) http.Handler {
 	return New(Service{
-		Config:              &Config{},
-		ScopeFeatureDataSvc: features,
-		TeamDataSvc:         team,
-		OrganizationDataSvc: org,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         avatarAuthStub{user: user},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
+		Config: &Config{},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  avatarAuthStub{user: user},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{
+			ScopeFeatureDataSvc: features,
+			TeamDataSvc:         team,
+			OrganizationDataSvc: org,
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

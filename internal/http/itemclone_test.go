@@ -58,16 +58,22 @@ func TestItemClone(t *testing.T) {
 			rec := httptest.NewRecorder()
 
 			New(Service{
-				Config:            &Config{FeatureProject: true},
-				Logger:            otelzap.New(zap.NewNop()),
-				Cookie:            routeCookieStub{},
-				AuthDataSvc:       routeAuthStub{},
-				AlertDataSvc:      routeAlertStub{},
-				PokerDataSvc:      routePokerStub{},
-				RetroDataSvc:      routeRetroStub{},
-				StoryboardDataSvc: routeStoryboardStub{},
-				ProjectDataSvc:    routeProjectStub{member: tt.member},
-				WorkItemDataSvc:   stub,
+				Config: &Config{FeatureProject: true},
+				Logger: otelzap.New(zap.NewNop()),
+				Cookie: routeCookieStub{},
+				AccountServices: AccountServices{
+					AuthDataSvc:  routeAuthStub{},
+					AlertDataSvc: routeAlertStub{},
+				},
+				SessionServices: SessionServices{
+					PokerDataSvc:      routePokerStub{},
+					RetroDataSvc:      routeRetroStub{},
+					StoryboardDataSvc: routeStoryboardStub{},
+				},
+				ProjectServices: ProjectServices{
+					ProjectDataSvc:  routeProjectStub{member: tt.member},
+					WorkItemDataSvc: stub,
+				},
 			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler.ServeHTTP(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code, rec.Body.String())

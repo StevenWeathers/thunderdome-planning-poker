@@ -63,16 +63,22 @@ func TestItemCommentRoutes(t *testing.T) {
 
 	for name, member := range map[string]bool{"member": true, "outsider": false} {
 		handler := New(Service{
-			Config:            &Config{FeatureProject: true},
-			Logger:            otelzap.New(zap.NewNop()),
-			Cookie:            routeCookieStub{},
-			AuthDataSvc:       routeAuthStub{},
-			AlertDataSvc:      routeAlertStub{},
-			PokerDataSvc:      routePokerStub{},
-			RetroDataSvc:      routeRetroStub{},
-			StoryboardDataSvc: routeStoryboardStub{},
-			ProjectDataSvc:    routeProjectStub{member: member},
-			WorkItemDataSvc:   &commentStub{},
+			Config: &Config{FeatureProject: true},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
+			ProjectServices: ProjectServices{
+				ProjectDataSvc:  routeProjectStub{member: member},
+				WorkItemDataSvc: &commentStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 		want := http.StatusOK
@@ -125,16 +131,22 @@ func TestItemCommentReactionRoutes(t *testing.T) {
 		"outsider": {routeProjectStub{member: false}, http.StatusForbidden},
 	} {
 		handler := New(Service{
-			Config:            &Config{FeatureProject: true},
-			Logger:            otelzap.New(zap.NewNop()),
-			Cookie:            routeCookieStub{},
-			AuthDataSvc:       routeAuthStub{},
-			AlertDataSvc:      routeAlertStub{},
-			PokerDataSvc:      routePokerStub{},
-			RetroDataSvc:      routeRetroStub{},
-			StoryboardDataSvc: routeStoryboardStub{},
-			ProjectDataSvc:    tt.projects,
-			WorkItemDataSvc:   &commentStub{},
+			Config: &Config{FeatureProject: true},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
+			ProjectServices: ProjectServices{
+				ProjectDataSvc:  tt.projects,
+				WorkItemDataSvc: &commentStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 		for _, route := range routes {

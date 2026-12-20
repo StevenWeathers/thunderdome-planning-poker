@@ -65,15 +65,19 @@ func transferRouter(stub *transferStub) http.Handler {
 
 func transferRouterFor(stub *transferStub, member bool) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureStoryboard: true},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: stub,
-		TeamDataSvc:       teamMemberStub{member: member},
+		Config: &Config{FeatureStoryboard: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{TeamDataSvc: teamMemberStub{member: member}},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

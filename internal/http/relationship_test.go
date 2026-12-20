@@ -55,16 +55,22 @@ func (s retroSettingsStub) GetSettingsByTeam(context.Context, string) (*thunderd
 // going through the router checks that handlers read the path parameters the routes declare
 func TestSettingsRoutesReadTheirPathParameters(t *testing.T) {
 	handler := New(Service{
-		Config:              &Config{FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true},
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		TeamDataSvc:         routeTeamStub{},
-		OrganizationDataSvc: routeOrgStub{},
-		PokerDataSvc:        pokerSettingsStub{},
-		RetroDataSvc:        retroSettingsStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
+		Config: &Config{FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{
+			TeamDataSvc:         routeTeamStub{},
+			OrganizationDataSvc: routeOrgStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      pokerSettingsStub{},
+			RetroDataSvc:      retroSettingsStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 	orgPath := "/api/organizations/" + scopeOrgID
@@ -90,7 +96,7 @@ func (projectRoleStub) IsUserProjectMember(context.Context, string, string) (boo
 
 func TestProjectAdminOnlyKeepsTheRole(t *testing.T) {
 	validate = validator.New()
-	s := &Service{Logger: otelzap.New(zap.NewNop()), ProjectDataSvc: projectRoleStub{}}
+	s := &Service{Logger: otelzap.New(zap.NewNop()), ProjectServices: ProjectServices{ProjectDataSvc: projectRoleStub{}}}
 	r := accessRequest(thunderdome.RegisteredUserType, "", nil)
 	r.SetPathValue("projectId", scopeProjectID)
 	var role any

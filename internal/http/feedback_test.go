@@ -174,18 +174,24 @@ func feedbackHandler(role string, stub *feedbackStub, paid bool, config Config) 
 	}
 
 	return New(Service{
-		Config:              &config,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              feedbackCookieStub{signedIn: role != "anonymous"},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		ProjectDataSvc:      feedbackProjectStub{codeLinkProjectStub{role: strings.TrimPrefix(role, "anonymous")}},
-		SubscriptionDataSvc: feedbackSubscriptionStub{paid: paid},
-		FeedbackDataSvc:     stub,
-		WorkItemDataSvc:     stub,
+		Config: &config,
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: feedbackCookieStub{signedIn: role != "anonymous"},
+		AccountServices: AccountServices{
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+			SubscriptionDataSvc: feedbackSubscriptionStub{paid: paid},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  feedbackProjectStub{codeLinkProjectStub{role: strings.TrimPrefix(role, "anonymous")}},
+			FeedbackDataSvc: stub,
+			WorkItemDataSvc: stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 
@@ -306,9 +312,18 @@ func TestPublicFeedback(t *testing.T) {
 
 	t.Run("a portal that is turned off by the instance has no public routes", func(t *testing.T) {
 		handler := New(Service{
-			Config: &Config{FeatureProject: true}, Logger: otelzap.New(zap.NewNop()), Cookie: feedbackCookieStub{},
-			AuthDataSvc: routeAuthStub{}, AlertDataSvc: routeAlertStub{}, PokerDataSvc: routePokerStub{},
-			RetroDataSvc: routeRetroStub{}, StoryboardDataSvc: routeStoryboardStub{},
+			Config: &Config{FeatureProject: true},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: feedbackCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, base, nil))

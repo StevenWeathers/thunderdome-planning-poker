@@ -68,16 +68,20 @@ func (s avatarSubscriptionStub) CheckActiveSubscriber(context.Context, string) e
 
 func avatarRouter(user *thunderdome.User, stub *avatarUserStub, config *Config, subscribed bool) http.Handler {
 	return New(Service{
-		Config:              config,
-		UserDataSvc:         stub,
-		SubscriptionDataSvc: avatarSubscriptionStub{subscribed: subscribed},
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         avatarAuthStub{user: user},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
+		Config: config,
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			UserDataSvc:         stub,
+			SubscriptionDataSvc: avatarSubscriptionStub{subscribed: subscribed},
+			AuthDataSvc:         avatarAuthStub{user: user},
+			AlertDataSvc:        routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

@@ -329,8 +329,8 @@ func TestTeamUserOnly(t *testing.T) {
 			tt.setupMocks(mockTeamDataSvc, mockLogger)
 
 			s := &Service{
-				TeamDataSvc: mockTeamDataSvc,
-				Logger:      otelzap.New(mockLogger.Ctx(context.Background())),
+				Logger:       otelzap.New(mockLogger.Ctx(context.Background())),
+				TeamServices: TeamServices{TeamDataSvc: mockTeamDataSvc},
 			}
 
 			handler := s.teamUserOnly(func(w http.ResponseWriter, r *http.Request) {
@@ -582,8 +582,8 @@ func TestSubscribedTeamOnly(t *testing.T) {
 			mockTeamDataSvc := new(MockTeamDataSvc)
 			mockConfig := &Config{SubscriptionsEnabled: true}
 			service := &Service{
-				TeamDataSvc: mockTeamDataSvc,
-				Config:      mockConfig,
+				Config:       mockConfig,
+				TeamServices: TeamServices{TeamDataSvc: mockTeamDataSvc},
 			}
 
 			mockConfig.SubscriptionsEnabled = tt.subscriptionsEnabled
@@ -927,8 +927,8 @@ func TestSubscribedOrgOnly(t *testing.T) {
 			mockOrgDataSvc := new(MockOrganizationDataService)
 			mockConfig := &Config{SubscriptionsEnabled: true}
 			service := &Service{
-				OrganizationDataSvc: mockOrgDataSvc,
-				Config:              mockConfig,
+				Config:       mockConfig,
+				TeamServices: TeamServices{OrganizationDataSvc: mockOrgDataSvc},
 			}
 
 			mockConfig.SubscriptionsEnabled = tt.subscriptionsEnabled
@@ -1071,7 +1071,7 @@ func TestDepartmentAdminOnly(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			mockOrgDataSvc := new(MockOrganizationDataService)
 			service := &Service{
-				OrganizationDataSvc: mockOrgDataSvc,
+				TeamServices: TeamServices{OrganizationDataSvc: mockOrgDataSvc},
 			}
 
 			if tt.setupMocks != nil {
@@ -1229,8 +1229,8 @@ func TestDepartmentUserOnly(t *testing.T) {
 			mockLogger.On("Ctx", mock.Anything).Return(zap.NewNop())
 
 			service := &Service{
-				OrganizationDataSvc: mockOrgDataSvc,
-				Logger:              otelzap.New(mockLogger.Ctx(context.Background())),
+				Logger:       otelzap.New(mockLogger.Ctx(context.Background())),
+				TeamServices: TeamServices{OrganizationDataSvc: mockOrgDataSvc},
 			}
 
 			if tt.setupMocks != nil {
@@ -1346,7 +1346,7 @@ func TestOrgAdminOnly(t *testing.T) {
 
 			// Create a new service with the mock
 			s := &Service{
-				OrganizationDataSvc: mockOrgDataSvc,
+				TeamServices: TeamServices{OrganizationDataSvc: mockOrgDataSvc},
 			}
 
 			// Define a dummy handler for testing
@@ -1502,7 +1502,7 @@ func TestOrgUserOnly(t *testing.T) {
 
 			// Create a new service with the mock
 			s := &Service{
-				OrganizationDataSvc: mockOrgDataSvc,
+				TeamServices: TeamServices{OrganizationDataSvc: mockOrgDataSvc},
 			}
 
 			// Define a dummy handler for testing
@@ -1602,10 +1602,10 @@ func TestSubscribedUserOnly(t *testing.T) {
 
 			// Create a new service with the mock and config
 			s := &Service{
-				SubscriptionDataSvc: mockSubDataSvc,
 				Config: &Config{
 					SubscriptionsEnabled: tt.subscriptionsEnabled,
 				},
+				AccountServices: AccountServices{SubscriptionDataSvc: mockSubDataSvc},
 			}
 
 			// Define a dummy handler for testing
@@ -1718,10 +1718,10 @@ func TestSubscribedEntityUserOnly(t *testing.T) {
 
 			// Create a new service with the mock and config
 			s := &Service{
-				SubscriptionDataSvc: mockSubDataSvc,
 				Config: &Config{
 					SubscriptionsEnabled: tt.subscriptionsEnabled,
 				},
+				AccountServices: AccountServices{SubscriptionDataSvc: mockSubDataSvc},
 			}
 
 			// Define a dummy handler for testing
@@ -1943,7 +1943,7 @@ func TestProjectUserOnly(t *testing.T) {
 				tt.setupMocks(mockProjSvc)
 			}
 
-			svc := &Service{ProjectDataSvc: mockProjSvc}
+			svc := &Service{ProjectServices: ProjectServices{ProjectDataSvc: mockProjSvc}}
 
 			handler := svc.projectUserOnly(func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusOK)
@@ -2087,11 +2087,11 @@ func TestVerifiedUserOnly(t *testing.T) {
 
 			// Create a new service with the mock and config
 			s := &Service{
-				UserDataSvc: mockUserDataSvc,
 				Config: &Config{
 					ExternalAPIVerifyRequired: tt.externalAPIVerifyRequired,
 				},
-				Logger: otelzap.New(zap.NewNop()),
+				Logger:          otelzap.New(zap.NewNop()),
+				AccountServices: AccountServices{UserDataSvc: mockUserDataSvc},
 			}
 
 			// Define a dummy handler for testing
@@ -2590,11 +2590,13 @@ func TestUserOnlyAPIKeyVerification(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := &Service{
-				Config:        &Config{ExternalAPIEnabled: true, ExternalAPIVerifyRequired: tt.verifyRequired},
-				Logger:        otelzap.New(zap.NewNop()),
-				Cookie:        routeCookieStub{},
-				AuthDataSvc:   routeAuthStub{},
-				ApiKeyDataSvc: userOnlyKeyStub{verified: tt.verified},
+				Config: &Config{ExternalAPIEnabled: true, ExternalAPIVerifyRequired: tt.verifyRequired},
+				Logger: otelzap.New(zap.NewNop()),
+				Cookie: routeCookieStub{},
+				AccountServices: AccountServices{
+					AuthDataSvc:   routeAuthStub{},
+					ApiKeyDataSvc: userOnlyKeyStub{verified: tt.verified},
+				},
 			}
 			req := httptest.NewRequest(http.MethodGet, "/api/users/"+ownerUserID+"/projects", nil)
 			if tt.apiKey != "" {

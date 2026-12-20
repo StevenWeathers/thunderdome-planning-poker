@@ -100,15 +100,21 @@ func TestOrganizationWebhookRoutes(t *testing.T) {
 				Config: &Config{
 					FeatureProjectWebhooks: tt.enabled, SubscriptionsEnabled: tt.subscriptions, OrganizationsEnabled: true,
 				},
-				Logger:                     otelzap.New(zap.NewNop()),
-				Cookie:                     routeCookieStub{},
-				AuthDataSvc:                routeAuthStub{},
-				AlertDataSvc:               routeAlertStub{},
-				OrganizationDataSvc:        wikiWebhookOrgStub{role: tt.role, subscribed: tt.subscribed},
-				PokerDataSvc:               routePokerStub{},
-				RetroDataSvc:               routeRetroStub{},
-				StoryboardDataSvc:          routeStoryboardStub{},
-				OrganizationWebhookDataSvc: stub,
+				Logger: otelzap.New(zap.NewNop()),
+				Cookie: routeCookieStub{},
+				AccountServices: AccountServices{
+					AuthDataSvc:  routeAuthStub{},
+					AlertDataSvc: routeAlertStub{},
+				},
+				TeamServices: TeamServices{
+					OrganizationDataSvc:        wikiWebhookOrgStub{role: tt.role, subscribed: tt.subscribed},
+					OrganizationWebhookDataSvc: stub,
+				},
+				SessionServices: SessionServices{
+					PokerDataSvc:      routePokerStub{},
+					RetroDataSvc:      routeRetroStub{},
+					StoryboardDataSvc: routeStoryboardStub{},
+				},
 			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 			rec := httptest.NewRecorder()
 			req := httptest.NewRequest(tt.method, path+tt.suffix, strings.NewReader(body))

@@ -103,15 +103,19 @@ func (s *verifyEmailStub) SendWelcome(name string, email string, verifyID string
 
 func verifyRoutesHandler(auth *verifyAuthStub, required bool) http.Handler {
 	return New(Service{
-		Config:            &Config{RequireVerifiedEmail: required},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       auth,
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
-		Email:             newVerifyEmailStub(),
+		Config: &Config{RequireVerifiedEmail: required},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		Email:  newVerifyEmailStub(),
+		AccountServices: AccountServices{
+			AuthDataSvc:  auth,
+			AlertDataSvc: routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

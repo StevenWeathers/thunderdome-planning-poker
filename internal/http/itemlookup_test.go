@@ -19,17 +19,23 @@ const scopeLookupID = "55555555-5555-4555-8555-555555555555"
 // TestItemLookupRoutes sends requests from a plain team, department and organization member
 func TestItemLookupRoutes(t *testing.T) {
 	handler := New(Service{
-		Config:              &Config{FeatureProject: true},
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              routeCookieStub{},
-		AuthDataSvc:         routeAuthStub{},
-		AlertDataSvc:        routeAlertStub{},
-		TeamDataSvc:         routeTeamStub{},
-		OrganizationDataSvc: routeOrgStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		WorkItemDataSvc:     &itemLookupStub{},
+		Config: &Config{FeatureProject: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		TeamServices: TeamServices{
+			TeamDataSvc:         routeTeamStub{},
+			OrganizationDataSvc: routeOrgStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{WorkItemDataSvc: &itemLookupStub{}},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 	do := func(method string, path string) int {
@@ -60,17 +66,23 @@ func TestTeamItemLookupRoutesWithATeamSubscription(t *testing.T) {
 	orgPath := "/api/organizations/" + scopeOrgID
 	for _, subscribed := range []bool{true, false} {
 		handler := New(Service{
-			Config:              &Config{FeatureProject: true, SubscriptionsEnabled: true},
-			Logger:              otelzap.New(zap.NewNop()),
-			Cookie:              routeCookieStub{},
-			AuthDataSvc:         routeAuthStub{},
-			AlertDataSvc:        routeAlertStub{},
-			TeamDataSvc:         subscribedTeamStub{subscribed: subscribed},
-			OrganizationDataSvc: unsubscribedOrgStub{},
-			PokerDataSvc:        routePokerStub{},
-			RetroDataSvc:        routeRetroStub{},
-			StoryboardDataSvc:   routeStoryboardStub{},
-			WorkItemDataSvc:     &itemLookupStub{},
+			Config: &Config{FeatureProject: true, SubscriptionsEnabled: true},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			TeamServices: TeamServices{
+				TeamDataSvc:         subscribedTeamStub{subscribed: subscribed},
+				OrganizationDataSvc: unsubscribedOrgStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
+			ProjectServices: ProjectServices{WorkItemDataSvc: &itemLookupStub{}},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 		want := http.StatusForbidden
@@ -98,15 +110,21 @@ func TestTeamCustomizationRoutesWithATeamSubscription(t *testing.T) {
 			Config: &Config{
 				FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true, SubscriptionsEnabled: true,
 			},
-			Logger:              otelzap.New(zap.NewNop()),
-			Cookie:              routeCookieStub{},
-			AuthDataSvc:         routeAuthStub{},
-			AlertDataSvc:        routeAlertStub{},
-			TeamDataSvc:         subscribedTeamStub{subscribed: subscribed},
-			OrganizationDataSvc: unsubscribedOrgStub{},
-			PokerDataSvc:        routePokerStub{},
-			RetroDataSvc:        routeRetroStub{},
-			StoryboardDataSvc:   routeStoryboardStub{},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:  routeAuthStub{},
+				AlertDataSvc: routeAlertStub{},
+			},
+			TeamServices: TeamServices{
+				TeamDataSvc:         subscribedTeamStub{subscribed: subscribed},
+				OrganizationDataSvc: unsubscribedOrgStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 		want := "TEAM_SUBSCRIPTION_REQUIRED"

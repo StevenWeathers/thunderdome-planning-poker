@@ -17,10 +17,10 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 
 ## Repository Map
 
-- `main.go`, `cmd/`: Cobra CLI (`serve`, `migrate`, `config`); `cmd/serve.go` wires services together.
+- `main.go`, `cmd/`: Cobra CLI (`serve`, `migrate`, `config`); `cmd/serve*.go` wire services together (data services in `serve_data.go`).
 - `thunderdome/`: domain types and sentinel errors shared by all layers.
 - `internal/db/<domain>/`: data services (SQL). `internal/db/migrations/`: Goose migrations.
-- `internal/http/`: REST handlers, routes (`http.go`), middleware, service interfaces (`types.go`).
+- `internal/http/`: REST handlers, routes (`routes.go` and each sub package), middleware, service interfaces (`types.go`).
 - `internal/http/{poker,retro,storyboard,checkin}/`: websocket services, built on `internal/wshub/`.
 - `internal/http/{authapi,orgapi,adminapi,integrationapi,reportapi,feedbackapi,availabilityapi,strategy,reviews,retroapi,storyboardapi,pokerapi,ritualapi,userapi,wikiapi,workitems,projectapi,mcpapi}/`:
   REST handlers and routes of signing in; of organizations, departments, teams and their members; of app
@@ -104,7 +104,7 @@ go tool goose -dir internal/db/migrations create <short_description> sql
   `ErrX = errors.New("SCREAMING_SNAKE_CODE")`. Use camelCase `json` tags.
 - Take `context.Context` first in new I/O code and use the `...Context` database methods.
 - Build a feature as a slice: domain type, migration, data service, interface in `internal/http/types.go`, handlers,
-  routes in `http.go`, wiring in `cmd/serve.go`. Reference: `usertitle.go` in `thunderdome/`, `internal/db/team/` and
+  routes in `routes.go`, wiring in `cmd/serve_data.go`. Reference: `usertitle.go` in `thunderdome/`, `internal/db/team/` and
   `internal/http/`.
 
 **Data access**
@@ -137,7 +137,7 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 - Put a security restriction that could break existing instances behind a setting that defaults to off. Ask before
   adding a setting for a restriction nobody should need to turn off.
 - Register websocket events in the game's `New`; add facilitator-only events to the facilitator set too.
-- Add settings in `internal/config` with a default, pass them through `cmd/serve.go`, and document them in
+- Add settings in `internal/config` with a default, pass them through `cmd/serve_server.go`, and document them in
   `docs/CONFIGURATION.md`.
 
 ### Svelte and TypeScript
@@ -200,7 +200,7 @@ CI also builds the app and runs the whole Playwright suite against Postgres 17, 
 - `task` build, dev and format commands rewrite files. Review `git status` afterwards.
 - "battle" means poker game, "plan" means poker story, "warrior" means user. Don't rename them in passing.
 - JSON request bodies under `/api/` are size limited by middleware.
-- Scripts use a CSP nonce. New inline scripts or external origins need a policy change in `internal/http/http.go`.
+- Scripts use a CSP nonce. New inline scripts or external origins need a policy change in `internal/http/setup.go`.
 - Don't break the public REST API without approval (see Git and releases); that requires a major version.
 
 **Environment**

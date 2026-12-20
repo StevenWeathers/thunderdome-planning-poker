@@ -70,16 +70,20 @@ func (routeAdminAuthStub) GetSessionUserByID(context.Context, string) (*thunderd
 func TestOrgSSOAdminRoutes(t *testing.T) {
 	newHandler := func(auth AuthDataSvc) http.Handler {
 		return New(Service{
-			Config:              &Config{},
-			Logger:              otelzap.New(zap.NewNop()),
-			Cookie:              routeCookieStub{},
-			AuthDataSvc:         auth,
-			AlertDataSvc:        routeAlertStub{},
-			OrganizationDataSvc: routeOrgStub{},
-			OrgSSODataSvc:       &ssoAdminStub{},
-			PokerDataSvc:        routePokerStub{},
-			RetroDataSvc:        routeRetroStub{},
-			StoryboardDataSvc:   routeStoryboardStub{},
+			Config: &Config{},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: routeCookieStub{},
+			AccountServices: AccountServices{
+				AuthDataSvc:   auth,
+				AlertDataSvc:  routeAlertStub{},
+				OrgSSODataSvc: &ssoAdminStub{},
+			},
+			TeamServices: TeamServices{OrganizationDataSvc: routeOrgStub{}},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 	}
 	do := func(handler http.Handler, method string, path string) int {

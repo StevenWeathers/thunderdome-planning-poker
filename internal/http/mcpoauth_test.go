@@ -158,21 +158,27 @@ func newOAuthTest(t *testing.T, user thunderdome.User, change func(*Config)) oau
 	}
 	store := &oauthStoreStub{user: user}
 	handler := New(Service{
-		Config:              &config,
-		Logger:              otelzap.New(zap.NewNop()),
-		Cookie:              oauthSessionCookie{},
-		AuthDataSvc:         oauthAuthStub{user: user},
-		AlertDataSvc:        routeAlertStub{},
-		PokerDataSvc:        routePokerStub{},
-		RetroDataSvc:        routeRetroStub{},
-		StoryboardDataSvc:   routeStoryboardStub{},
-		ApiKeyDataSvc:       mcpAPIKeyStub{user: user},
-		SubscriptionDataSvc: mcpSubscriptionStub{},
-		UserDataSvc:         mcpUserStub{user: user},
-		ProjectDataSvc:      routeProjectStub{member: true},
-		WorkItemDataSvc:     &mcpItemStub{},
-		MCPOAuthDataSvc:     store,
-		mcpOAuthHTTPClient:  documents.Client(),
+		Config:             &config,
+		Logger:             otelzap.New(zap.NewNop()),
+		Cookie:             oauthSessionCookie{},
+		mcpOAuthHTTPClient: documents.Client(),
+		AccountServices: AccountServices{
+			AuthDataSvc:         oauthAuthStub{user: user},
+			AlertDataSvc:        routeAlertStub{},
+			ApiKeyDataSvc:       mcpAPIKeyStub{user: user},
+			SubscriptionDataSvc: mcpSubscriptionStub{},
+			UserDataSvc:         mcpUserStub{user: user},
+			MCPOAuthDataSvc:     store,
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  routeProjectStub{member: true},
+			WorkItemDataSvc: &mcpItemStub{},
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 
 	test := oauthTest{handler: handler, store: store}
@@ -331,15 +337,19 @@ func TestMCPOAuthToken(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/td/api/users/"+oauthTestUserID+"/projects", nil)
 		req.Header = bearer(token)
 		anonymous := New(Service{
-			Config:              &Config{FeatureProject: true, ExternalAPIEnabled: true, PathPrefix: "/td"},
-			Logger:              otelzap.New(zap.NewNop()),
-			Cookie:              noCookie{},
-			AuthDataSvc:         routeAuthStub{},
-			AlertDataSvc:        routeAlertStub{},
-			PokerDataSvc:        routePokerStub{},
-			RetroDataSvc:        routeRetroStub{},
-			StoryboardDataSvc:   routeStoryboardStub{},
-			SubscriptionDataSvc: mcpSubscriptionStub{},
+			Config: &Config{FeatureProject: true, ExternalAPIEnabled: true, PathPrefix: "/td"},
+			Logger: otelzap.New(zap.NewNop()),
+			Cookie: noCookie{},
+			AccountServices: AccountServices{
+				AuthDataSvc:         routeAuthStub{},
+				AlertDataSvc:        routeAlertStub{},
+				SubscriptionDataSvc: mcpSubscriptionStub{},
+			},
+			SessionServices: SessionServices{
+				PokerDataSvc:      routePokerStub{},
+				RetroDataSvc:      routeRetroStub{},
+				StoryboardDataSvc: routeStoryboardStub{},
+			},
 		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 		anonymous.ServeHTTP(rec, req)
 		assert.Equal(t, http.StatusUnauthorized, rec.Code)

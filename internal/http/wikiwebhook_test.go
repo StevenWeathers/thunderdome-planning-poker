@@ -124,16 +124,22 @@ func TestWikiWebhookRoutes(t *testing.T) {
 						FeatureWiki: true, FeatureProjectWebhooks: tt.enabled, SubscriptionsEnabled: tt.subscriptions,
 						OrganizationsEnabled: true,
 					},
-					Logger:              otelzap.New(zap.NewNop()),
-					Cookie:              routeCookieStub{},
-					AuthDataSvc:         routeAuthStub{},
-					AlertDataSvc:        routeAlertStub{},
-					TeamDataSvc:         wikiWebhookTeamStub{role: tt.role, subscribed: tt.subscribed},
-					OrganizationDataSvc: wikiWebhookOrgStub{role: tt.role, subscribed: tt.subscribed},
-					PokerDataSvc:        routePokerStub{},
-					RetroDataSvc:        routeRetroStub{},
-					StoryboardDataSvc:   routeStoryboardStub{},
-					WikiDataSvc:         stub,
+					Logger: otelzap.New(zap.NewNop()),
+					Cookie: routeCookieStub{},
+					AccountServices: AccountServices{
+						AuthDataSvc:  routeAuthStub{},
+						AlertDataSvc: routeAlertStub{},
+					},
+					TeamServices: TeamServices{
+						TeamDataSvc:         wikiWebhookTeamStub{role: tt.role, subscribed: tt.subscribed},
+						OrganizationDataSvc: wikiWebhookOrgStub{role: tt.role, subscribed: tt.subscribed},
+					},
+					SessionServices: SessionServices{
+						PokerDataSvc:      routePokerStub{},
+						RetroDataSvc:      routeRetroStub{},
+						StoryboardDataSvc: routeStoryboardStub{},
+					},
+					ProjectServices: ProjectServices{WikiDataSvc: stub},
 				}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 				rec := httptest.NewRecorder()
 				req := httptest.NewRequest(tt.method, sc.path+"/outbound-webhooks"+tt.suffix, strings.NewReader(tt.body))

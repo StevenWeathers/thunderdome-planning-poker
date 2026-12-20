@@ -30,16 +30,22 @@ func (s *wikiStub) GetImage(context.Context, string, string) (*thunderdome.Proje
 // the whole router, so the global body limit and project access apply as they do in production
 func wikiImageRouter(member bool, stub *wikiStub, uploads bool) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureProject: true, FeatureWiki: true, FeatureProjectImageUploads: uploads},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
-		ProjectDataSvc:    routeProjectStub{member: member},
-		WikiDataSvc:       stub,
+		Config: &Config{FeatureProject: true, FeatureWiki: true, FeatureProjectImageUploads: uploads},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc: routeProjectStub{member: member},
+			WikiDataSvc:    stub,
+		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 

@@ -125,12 +125,14 @@ func TestCreateAccountPasswords(t *testing.T) {
 				var sent []string
 				var loggedIn bool
 				s := &Service{
-					Config:      &Config{AllowRegistration: true, MagicLinkRequired: tt.required},
-					UserDataSvc: users,
-					AuthDataSvc: createAccountAuthStub{google: "google@example.com"},
-					Email:       createAccountEmailStub{sent: &sent},
-					Cookie:      createAccountCookieStub{loggedIn: &loggedIn},
-					Logger:      otelzap.New(zap.NewNop()),
+					Config: &Config{AllowRegistration: true, MagicLinkRequired: tt.required},
+					Email:  createAccountEmailStub{sent: &sent},
+					Cookie: createAccountCookieStub{loggedIn: &loggedIn},
+					Logger: otelzap.New(zap.NewNop()),
+					AccountServices: AccountServices{
+						UserDataSvc: users,
+						AuthDataSvc: createAccountAuthStub{google: "google@example.com"},
+					},
 				}
 				req := httptest.NewRequest(http.MethodPost, "/api/auth/register", strings.NewReader(tt.body))
 				req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, "admin-id"))
