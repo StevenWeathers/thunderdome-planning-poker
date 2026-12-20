@@ -262,3 +262,99 @@ func TestProjectTimeEntryRoutes(t *testing.T) {
 		})
 	}
 }
+
+type ceremonyStub struct {
+	WorkItemDataSvc
+	err     error
+	input   thunderdome.CeremonyInput
+	touched string
+}
+
+func (s *ceremonyStub) ListCeremonies(context.Context, string) ([]*thunderdome.ProjectCeremony, error) {
+	return []*thunderdome.ProjectCeremony{{ID: "r1", Title: "Standup"}}, s.err
+}
+
+func (s *ceremonyStub) CreateCeremony(_ context.Context, _ string, _ string, input thunderdome.CeremonyInput) (*thunderdome.ProjectCeremony, error) {
+	s.input = input
+	return &thunderdome.ProjectCeremony{ID: "r1", Title: input.Title}, s.err
+}
+
+func (s *ceremonyStub) UpdateCeremony(_ context.Context, _ string, id string, input thunderdome.CeremonyInput) (*thunderdome.ProjectCeremony, error) {
+	s.input, s.touched = input, id
+	return &thunderdome.ProjectCeremony{ID: id, Title: input.Title}, s.err
+}
+
+func (s *ceremonyStub) DeleteCeremony(_ context.Context, _ string, id string) error {
+	s.touched = id
+	return s.err
+}
+
+func ceremonyHandler(member bool, role string, stub *ceremonyStub) http.Handler {
+	return timeEntryHandler(member, role, &timeEntryStub{WorkItemDataSvc: stub})
+}
+
+func TestProjectCeremonyRoutes(t *testing.T) {
+	base := "/api/projects/" + scopeProjectID + "/ceremonies"
+	one := base + "/" + scopeItemID
+	valid := `{"categoryId":"` + scopeLookupID + `","title":" Standup ","durationMinutes":15,"startTime":"09:00",` +
+		`"timeZone":"America/New_York","weekdays":[5,1,3],"startDate":"2026-12-01","active":true,"allMembers":true}`
+	replace := func(old string, with string) string { return strings.Replace(valid, old, with, 1) }
+
+	tests := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		member bool
+		role   string
+		err    error
+		status int
+	}{
+		{"a member lists", http.MethodGet, base, "", true, "MEMBER", nil, http.StatusOK},
+		{"an outsider can't list", http.MethodGet, base, "", false, "", nil, http.StatusForbidden},
+		{"an admin adds", http.MethodPost, base, valid, true, "ADMIN", nil, http.StatusOK},
+		{"a member can't add", http.MethodPost, base, valid, true, "MEMBER", nil, http.StatusForbidden},
+		{"not json", http.MethodPost, base, "standup", true, "ADMIN", nil, http.StatusBadRequest},
+		{"no title", http.MethodPost, base, replace(`" Standup "`, `" "`), true, "ADMIN", nil, http.StatusBadRequest},
+		{"a zone that doesn't exist", http.MethodPost, base, replace("America/New_York", "Mars/Olympus"), true, "ADMIN", nil, http.StatusBadRequest},
+		{"a weekday that doesn't exist", http.MethodPost, base, replace("[5,1,3]", "[8]"), true, "ADMIN", nil, http.StatusBadRequest},
+		{"a category that is not an ID", http.MethodPost, base, replace(scopeLookupID, "x"), true, "ADMIN", nil, http.StatusBadRequest},
+		{"an attendee that is not an ID", http.MethodPost, base, replace(`"allMembers":true`, `"allMembers":false,"attendeeIds":["x"]`), true, "ADMIN", nil, http.StatusBadRequest},
+		{"too many", http.MethodPost, base, valid, true, "ADMIN", thunderdome.ErrCeremonyLimitReached, http.StatusConflict},
+		{"a category of another project", http.MethodPost, base, valid, true, "ADMIN", thunderdome.ErrTimeCategoryNotFound, http.StatusNotFound},
+		{"an admin changes", http.MethodPut, one, valid, true, "ADMIN", nil, http.StatusOK},
+		{"a member can't change", http.MethodPut, one, valid, true, "MEMBER", nil, http.StatusForbidden},
+		{"no such ceremony", http.MethodPut, one, valid, true, "ADMIN", thunderdome.ErrCeremonyNotFound, http.StatusNotFound},
+		{"an admin deletes", http.MethodDelete, one, "", true, "ADMIN", nil, http.StatusOK},
+		{"a member can't delete", http.MethodDelete, one, "", true, "MEMBER", nil, http.StatusForbidden},
+		{"not an ID", http.MethodDelete, base + "/nope", "", true, "ADMIN", nil, http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &ceremonyStub{err: tt.err}
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+
+			ceremonyHandler(tt.member, tt.role, stub).ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+		})
+	}
+
+	t.Run("the ceremony is trimmed, its weekdays sorted and its weeks default to every one", func(t *testing.T) {
+		stub := &ceremonyStub{}
+		req := httptest.NewRequest(http.MethodPost, base, strings.NewReader(valid))
+		rec := httptest.NewRecorder()
+
+		ceremonyHandler(true, "ADMIN", stub).ServeHTTP(rec, req)
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Equal(t, thunderdome.CeremonyInput{
+			CategoryID: scopeLookupID, Title: "Standup", DurationMinutes: 15, StartTime: "09:00",
+			TimeZone: "America/New_York", Weekdays: []int{1, 3, 5}, IntervalWeeks: 1, StartDate: "2026-12-01",
+			Active: true, AllMembers: true,
+		}, stub.input)
+	})
+}

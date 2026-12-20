@@ -152,6 +152,11 @@ type WorkItemDataSvc interface {
 	CreateTimeEntry(ctx context.Context, projectID string, userID string, input thunderdome.TimeEntryInput) (*thunderdome.TimeEntry, error)
 	UpdateTimeEntry(ctx context.Context, projectID string, entryID string, userID string, input thunderdome.TimeEntryInput) (*thunderdome.TimeEntry, error)
 	DeleteTimeEntry(ctx context.Context, projectID string, entryID string, userID string, isAdmin bool) error
+
+	ListCeremonies(ctx context.Context, projectID string) ([]*thunderdome.ProjectCeremony, error)
+	CreateCeremony(ctx context.Context, projectID string, userID string, input thunderdome.CeremonyInput) (*thunderdome.ProjectCeremony, error)
+	UpdateCeremony(ctx context.Context, projectID string, ceremonyID string, input thunderdome.CeremonyInput) (*thunderdome.ProjectCeremony, error)
+	DeleteCeremony(ctx context.Context, projectID string, ceremonyID string) error
 }
 
 // IntegrationSvc is what the work item handlers need of it

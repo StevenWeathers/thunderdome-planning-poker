@@ -302,3 +302,156 @@ func TestTimesheetCategoryTime(t *testing.T) {
 		assert.Equal(t, alex, timesheet.Members[0].ID)
 	})
 }
+
+func TestProjectCeremonies(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	member := insertUser(t, d)
+	outsider := insertUser(t, d)
+	insertID(t, d, `INSERT INTO thunderdome.team_user (team_id, user_id) VALUES ($1, $2) RETURNING user_id`, f.team, member)
+
+	created := &thunderdome.Project{ProjectKey: "RITE", Name: "rite", TeamID: &f.team}
+	require.NoError(t, projects.CreateProject(ctx, created))
+	categories, err := items.ListTimeCategories(ctx, created.ID, false)
+	require.NoError(t, err)
+	standup, retro := categories[0], categories[4]
+
+	standupInput := func() thunderdome.CeremonyInput {
+		input := thunderdome.CeremonyInput{
+			CategoryID: standup.ID, Title: "Daily standup", DurationMinutes: 15, StartTime: "09:00",
+			TimeZone: "America/New_York", Weekdays: []int{1, 2, 3, 4, 5}, StartDate: "2026-12-01", Active: true,
+			AllMembers: true,
+		}
+		require.NoError(t, input.Normalize())
+		return input
+	}
+
+	t.Run("a ceremony is held on weekdays at a time of day in a zone", func(t *testing.T) {
+		ceremony, err := items.CreateCeremony(ctx, created.ID, member, standupInput())
+
+		require.NoError(t, err)
+		assert.Equal(t, "Daily standup", ceremony.Title)
+		assert.Equal(t, "Standup", ceremony.CategoryName)
+		assert.Equal(t, "09:00", ceremony.StartTime)
+		assert.Equal(t, "America/New_York", ceremony.TimeZone)
+		assert.Equal(t, []int{1, 2, 3, 4, 5}, ceremony.Weekdays)
+		assert.Equal(t, 1, ceremony.IntervalWeeks)
+		assert.Equal(t, "2026-12-01", ceremony.StartDate)
+		assert.Empty(t, ceremony.EndDate)
+		assert.True(t, ceremony.AllMembers)
+		assert.Empty(t, ceremony.Attendees)
+		assert.Len(t, ceremony.Occurrences(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC)), 5)
+	})
+
+	t.Run("a retro every other Thursday is limited to named members", func(t *testing.T) {
+		input := thunderdome.CeremonyInput{
+			CategoryID: retro.ID, Title: "Sprint retro", DurationMinutes: 60, StartTime: "15:00",
+			TimeZone: "America/New_York", Weekdays: []int{4}, IntervalWeeks: 2, StartDate: "2026-12-03",
+			EndDate: "2027-06-30", Active: true, AttendeeIDs: []string{member},
+		}
+		require.NoError(t, input.Normalize())
+
+		ceremony, err := items.CreateCeremony(ctx, created.ID, member, input)
+
+		require.NoError(t, err)
+		assert.False(t, ceremony.AllMembers)
+		require.Len(t, ceremony.Attendees, 1)
+		assert.Equal(t, member, ceremony.Attendees[0].ID)
+		assert.Equal(t, "2027-06-30", ceremony.EndDate)
+		assert.Equal(t, 2, ceremony.IntervalWeeks)
+	})
+
+	t.Run("they are listed by the time they start", func(t *testing.T) {
+		ceremonies, err := items.ListCeremonies(ctx, created.ID)
+
+		require.NoError(t, err)
+		require.Len(t, ceremonies, 2)
+		assert.Equal(t, "Daily standup", ceremonies[0].Title)
+		assert.Equal(t, "Sprint retro", ceremonies[1].Title)
+		assert.Len(t, ceremonies[1].Attendees, 1)
+	})
+
+	t.Run("only people with access to the project can be named", func(t *testing.T) {
+		input := standupInput()
+		input.AllMembers, input.AttendeeIDs = false, []string{outsider}
+
+		_, err := items.CreateCeremony(ctx, created.ID, member, input)
+
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyInvalid)
+		ceremonies, err := items.ListCeremonies(ctx, created.ID)
+		require.NoError(t, err)
+		assert.Len(t, ceremonies, 2, "nothing was kept")
+	})
+
+	t.Run("the category must be the project's own", func(t *testing.T) {
+		other := &thunderdome.Project{ProjectKey: "OTHER", Name: "other", TeamID: &f.team}
+		require.NoError(t, projects.CreateProject(ctx, other))
+		elsewhere, err := items.ListTimeCategories(ctx, other.ID, false)
+		require.NoError(t, err)
+		input := standupInput()
+		input.CategoryID = elsewhere[0].ID
+
+		_, err = items.CreateCeremony(ctx, created.ID, member, input)
+
+		assert.ErrorIs(t, err, thunderdome.ErrTimeCategoryNotFound)
+	})
+
+	t.Run("a ceremony is paused, moved to everyone and given an end", func(t *testing.T) {
+		ceremonies, err := items.ListCeremonies(ctx, created.ID)
+		require.NoError(t, err)
+		retroCeremony := ceremonies[1]
+		input := thunderdome.CeremonyInput{
+			CategoryID: retro.ID, Title: "Sprint retro", DurationMinutes: 45, StartTime: "16:00",
+			TimeZone: "Europe/London", Weekdays: []int{4}, IntervalWeeks: 2, StartDate: "2026-12-03", Active: false,
+			AllMembers: true,
+		}
+		require.NoError(t, input.Normalize())
+
+		changed, err := items.UpdateCeremony(ctx, created.ID, retroCeremony.ID, input)
+
+		require.NoError(t, err)
+		assert.False(t, changed.Active)
+		assert.Equal(t, "Europe/London", changed.TimeZone)
+		assert.Empty(t, changed.Attendees)
+		assert.Empty(t, changed.EndDate)
+		assert.Empty(t, changed.Occurrences(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC)))
+
+		_, err = items.UpdateCeremony(ctx, created.ID, "6c4c4bf7-5c6f-4d3b-b1c9-9f9b4c8f5b11", input)
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyNotFound)
+		_, err = items.UpdateCeremony(ctx, f.orgProject, retroCeremony.ID, input)
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyNotFound, "another project's ceremony")
+	})
+
+	t.Run("deleting one keeps the time logged from it", func(t *testing.T) {
+		ceremonies, err := items.ListCeremonies(ctx, created.ID)
+		require.NoError(t, err)
+		entry, err := items.CreateTimeEntry(ctx, created.ID, member, thunderdome.TimeEntryInput{
+			CategoryID: standup.ID, Minutes: 15, StartedAt: time.Date(2026, 12, 1, 14, 0, 0, 0, time.UTC),
+		})
+		require.NoError(t, err)
+		_, err = d.DB.Exec(`UPDATE thunderdome.project_time_entry SET ceremony_id = $1 WHERE id = $2`, ceremonies[0].ID, entry.ID)
+		require.NoError(t, err)
+
+		require.NoError(t, items.DeleteCeremony(ctx, created.ID, ceremonies[0].ID))
+
+		entries, err := items.ListTimeEntries(ctx, created.ID, thunderdome.TimeEntryFilter{})
+		require.NoError(t, err)
+		assert.Len(t, entries, 1)
+		assert.ErrorIs(t, items.DeleteCeremony(ctx, created.ID, ceremonies[0].ID), thunderdome.ErrCeremonyNotFound)
+	})
+
+	t.Run("a project has a limited number", func(t *testing.T) {
+		for range thunderdome.CeremoniesMax {
+			_, err := items.CreateCeremony(ctx, created.ID, member, standupInput())
+			if err != nil {
+				assert.ErrorIs(t, err, thunderdome.ErrCeremonyLimitReached)
+				return
+			}
+		}
+		_, err := items.CreateCeremony(ctx, created.ID, member, standupInput())
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyLimitReached)
+	})
+}

@@ -1,0 +1,214 @@
+package thunderdome
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func day(value string) time.Time {
+	parsed, err := time.Parse(time.DateOnly, value)
+	if err != nil {
+		panic(err)
+	}
+
+	return parsed
+}
+
+func validCeremony() CeremonyInput {
+	return CeremonyInput{
+		CategoryID: "c1", Title: "Standup", DurationMinutes: 15, StartTime: "09:00", TimeZone: "America/New_York",
+		Weekdays: []int{1, 2, 3, 4, 5}, StartDate: "2026-12-01", AllMembers: true,
+	}
+}
+
+func TestCeremonyInputNormalize(t *testing.T) {
+	tests := []struct {
+		name   string
+		change func(*CeremonyInput)
+		err    error
+	}{
+		{"valid", func(*CeremonyInput) {}, nil},
+		{"no category", func(c *CeremonyInput) { c.CategoryID = " " }, ErrCeremonyInvalid},
+		{"no title", func(c *CeremonyInput) { c.Title = " " }, ErrCeremonyInvalid},
+		{"a title too long", func(c *CeremonyInput) { c.Title = strings.Repeat("a", CeremonyMaxTitleLength+1) }, ErrCeremonyInvalid},
+		{"no duration", func(c *CeremonyInput) { c.DurationMinutes = 0 }, ErrCeremonyInvalid},
+		{"a duration over a day", func(c *CeremonyInput) { c.DurationMinutes = 1441 }, ErrCeremonyInvalid},
+		{"a start time that is not a time", func(c *CeremonyInput) { c.StartTime = "9am" }, ErrCeremonyInvalid},
+		{"a start time past the day", func(c *CeremonyInput) { c.StartTime = "24:00" }, ErrCeremonyInvalid},
+		{"no zone", func(c *CeremonyInput) { c.TimeZone = "" }, ErrCeremonyInvalid},
+		{"the zone Local", func(c *CeremonyInput) { c.TimeZone = "Local" }, ErrCeremonyInvalid},
+		{"a zone that does not exist", func(c *CeremonyInput) { c.TimeZone = "Mars/Olympus" }, ErrCeremonyInvalid},
+		{"no weekdays", func(c *CeremonyInput) { c.Weekdays = nil }, ErrCeremonyInvalid},
+		{"a weekday past Saturday", func(c *CeremonyInput) { c.Weekdays = []int{7} }, ErrCeremonyInvalid},
+		{"a negative weekday", func(c *CeremonyInput) { c.Weekdays = []int{-1} }, ErrCeremonyInvalid},
+		{"too many weeks apart", func(c *CeremonyInput) { c.IntervalWeeks = 53 }, ErrCeremonyInvalid},
+		{"a start date that is not a date", func(c *CeremonyInput) { c.StartDate = "soon" }, ErrCeremonyInvalid},
+		{"an end before the start", func(c *CeremonyInput) { c.EndDate = "2026-11-30" }, ErrCeremonyInvalid},
+		{"an end on the start", func(c *CeremonyInput) { c.EndDate = "2026-12-01" }, nil},
+		{"some people and none named", func(c *CeremonyInput) { c.AllMembers = false }, ErrCeremonyInvalid},
+		{"some people named", func(c *CeremonyInput) { c.AllMembers, c.AttendeeIDs = false, []string{"u1"} }, nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			input := validCeremony()
+			tt.change(&input)
+
+			assert.ErrorIs(t, input.Normalize(), tt.err)
+		})
+	}
+
+	t.Run("everything is trimmed and the weeks default to every one", func(t *testing.T) {
+		input := validCeremony()
+		input.Title, input.Weekdays = "  Standup ", []int{5, 1, 1, 3}
+
+		require.NoError(t, input.Normalize())
+		assert.Equal(t, "Standup", input.Title)
+		assert.Equal(t, []int{1, 3, 5}, input.Weekdays)
+		assert.Equal(t, 1, input.IntervalWeeks)
+	})
+
+	t.Run("a ceremony for everyone names no one", func(t *testing.T) {
+		input := validCeremony()
+		input.AttendeeIDs = []string{"u1"}
+
+		require.NoError(t, input.Normalize())
+		assert.Empty(t, input.AttendeeIDs)
+	})
+
+	t.Run("attendees are sorted and named once", func(t *testing.T) {
+		input := validCeremony()
+		input.AllMembers, input.AttendeeIDs = false, []string{"u2", "u1", "u2"}
+
+		require.NoError(t, input.Normalize())
+		assert.Equal(t, []string{"u1", "u2"}, input.AttendeeIDs)
+	})
+}
+
+func TestCeremonyWeekdaysMask(t *testing.T) {
+	assert.Equal(t, 0b0111110, CeremonyWeekdaysMask([]int{1, 2, 3, 4, 5}))
+	assert.Equal(t, []int{0, 6}, CeremonyWeekdays(0b1000001))
+	assert.Equal(t, []int{1, 2, 3, 4, 5}, CeremonyWeekdays(CeremonyWeekdaysMask([]int{1, 2, 3, 4, 5})))
+}
+
+func ceremony(change func(*ProjectCeremony)) *ProjectCeremony {
+	c := &ProjectCeremony{
+		ID: "cer1", DurationMinutes: 15, StartTime: "09:00", TimeZone: "America/New_York",
+		Weekdays: []int{1, 2, 3, 4, 5}, IntervalWeeks: 1, StartDate: "2026-12-01", Active: true,
+	}
+	change(c)
+
+	return c
+}
+
+func dates(occurrences []CeremonyOccurrence) []string {
+	list := make([]string, 0, len(occurrences))
+	for _, occurrence := range occurrences {
+		list = append(list, occurrence.Date)
+	}
+
+	return list
+}
+
+func TestCeremonyOccurrences(t *testing.T) {
+	t.Run("a daily standup is held on the weekdays picked", func(t *testing.T) {
+		got := ceremony(func(*ProjectCeremony) {}).Occurrences(day("2026-12-01"), day("2026-12-08"))
+
+		assert.Equal(t, []string{
+			"2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08",
+		}, dates(got))
+	})
+
+	t.Run("it starts at the time of day in its own zone, standard time in winter", func(t *testing.T) {
+		got := ceremony(func(*ProjectCeremony) {}).Occurrences(day("2026-12-01"), day("2026-12-01"))
+
+		require.Len(t, got, 1)
+		assert.Equal(t, time.Date(2026, 12, 1, 14, 0, 0, 0, time.UTC), got[0].StartsAt)
+		assert.Equal(t, time.Date(2026, 12, 1, 14, 15, 0, 0, time.UTC), got[0].EndsAt)
+		assert.Equal(t, "cer1", got[0].CeremonyID)
+	})
+
+	t.Run("9am stays 9am through daylight saving", func(t *testing.T) {
+		c := ceremony(func(c *ProjectCeremony) { c.StartDate = "2026-03-01" })
+
+		// the clocks in New York went forward on the 8th of March 2026
+		got := c.Occurrences(day("2026-03-06"), day("2026-03-09"))
+
+		require.Len(t, got, 2)
+		assert.Equal(t, time.Date(2026, 3, 6, 14, 0, 0, 0, time.UTC), got[0].StartsAt, "before, UTC-5")
+		assert.Equal(t, time.Date(2026, 3, 9, 13, 0, 0, 0, time.UTC), got[1].StartsAt, "after, UTC-4")
+	})
+
+	t.Run("every other week from the Monday of the week it starts in, on Thursday", func(t *testing.T) {
+		c := ceremony(func(c *ProjectCeremony) {
+			c.Weekdays, c.IntervalWeeks, c.StartTime = []int{4}, 2, "15:00"
+			c.StartDate = "2026-12-03" // a Thursday
+		})
+
+		got := c.Occurrences(day("2026-12-01"), day("2027-01-31"))
+
+		assert.Equal(t, []string{"2026-12-03", "2026-12-17", "2026-12-31", "2027-01-14", "2027-01-28"}, dates(got))
+		assert.Equal(t, time.Date(2026, 12, 3, 20, 0, 0, 0, time.UTC), got[0].StartsAt, "3pm Eastern")
+	})
+
+	t.Run("an every other week ceremony counts its weeks from its start, wherever the list begins", func(t *testing.T) {
+		c := ceremony(func(c *ProjectCeremony) { c.Weekdays, c.IntervalWeeks = []int{4}, 2; c.StartDate = "2026-12-03" })
+
+		got := c.Occurrences(day("2026-12-18"), day("2027-01-20"))
+
+		assert.Equal(t, []string{"2026-12-31", "2027-01-14"}, dates(got))
+	})
+
+	t.Run("nothing is held before the start date or after the end date", func(t *testing.T) {
+		c := ceremony(func(c *ProjectCeremony) { c.StartDate, c.EndDate = "2026-12-03", "2026-12-07" })
+
+		got := c.Occurrences(day("2026-11-01"), day("2026-12-31"))
+
+		assert.Equal(t, []string{"2026-12-03", "2026-12-04", "2026-12-07"}, dates(got))
+	})
+
+	t.Run("a paused ceremony is never held", func(t *testing.T) {
+		got := ceremony(func(c *ProjectCeremony) { c.Active = false }).Occurrences(day("2026-12-01"), day("2026-12-31"))
+
+		assert.NotNil(t, got)
+		assert.Empty(t, got)
+	})
+
+	t.Run("a zone that cannot be read holds nothing", func(t *testing.T) {
+		got := ceremony(func(c *ProjectCeremony) { c.TimeZone = "Mars/Olympus" }).Occurrences(day("2026-12-01"), day("2026-12-31"))
+
+		assert.Empty(t, got)
+	})
+
+	t.Run("a day is the date wherever the ceremony is held", func(t *testing.T) {
+		// 9am on Tuesday in Auckland is still Monday in New York, and its date is the Auckland one
+		c := ceremony(func(c *ProjectCeremony) { c.TimeZone, c.Weekdays = "Pacific/Auckland", []int{2} })
+
+		got := c.Occurrences(day("2026-12-01"), day("2026-12-01"))
+
+		require.Len(t, got, 1)
+		assert.Equal(t, "2026-12-01", got[0].Date)
+		assert.Equal(t, time.Date(2026, 11, 30, 20, 0, 0, 0, time.UTC), got[0].StartsAt)
+	})
+
+	t.Run("a start time that does not exist on a day the clocks jump is moved on", func(t *testing.T) {
+		c := ceremony(func(c *ProjectCeremony) { c.StartTime, c.Weekdays, c.StartDate = "02:30", []int{0}, "2026-03-01" })
+
+		got := c.Occurrences(day("2026-03-08"), day("2026-03-08"))
+
+		require.Len(t, got, 1)
+		assert.Equal(t, "2026-03-08", got[0].Date)
+	})
+
+	t.Run("a very long range is held to a year", func(t *testing.T) {
+		c := ceremony(func(c *ProjectCeremony) { c.Weekdays = []int{0, 1, 2, 3, 4, 5, 6} })
+
+		got := c.Occurrences(day("2026-01-01"), day("2030-01-01"))
+
+		assert.Len(t, got, CeremonyMaxOccurrenceDays)
+	})
+}

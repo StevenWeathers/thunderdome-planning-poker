@@ -238,6 +238,53 @@ definitions:
     required:
     - name
     type: object
+  http.ceremonyRequestBody:
+    properties:
+      active:
+        description: Active ceremonies are held, paused ones are not
+        type: boolean
+      allMembers:
+        description: AllMembers asks everyone with access to the project, otherwise
+          only AttendeeIDs
+        type: boolean
+      attendeeIds:
+        items:
+          type: string
+        type: array
+      categoryId:
+        description: CategoryID is the time category the time of the ceremony is logged
+          against
+        type: string
+      durationMinutes:
+        description: DurationMinutes is how long it takes, from 1 minute to a day
+        type: integer
+      endDate:
+        description: EndDate is the last day it can be held, YYYY-MM-DD, left out
+          when it has none
+        type: string
+      intervalWeeks:
+        description: IntervalWeeks is 1 for every week, 2 for every other week, up
+          to 52, 1 when left out
+        type: integer
+      startDate:
+        description: StartDate is the first day it can be held, YYYY-MM-DD, and the
+          weeks are counted from its Monday
+        type: string
+      startTime:
+        description: StartTime is the time of day it starts, HH:MM on a 24 hour clock,
+          in TimeZone
+        type: string
+      timeZone:
+        description: TimeZone is an IANA zone such as America/New_York
+        type: string
+      title:
+        type: string
+      weekdays:
+        description: Weekdays are the days it is held on, 0 for Sunday to 6 for Saturday
+        items:
+          type: integer
+        type: array
+    type: object
   http.changeEmailRequestBody:
     properties:
       email:
@@ -10667,6 +10714,62 @@ definitions:
         description: DefaultAssigneeID is who a new work item is assigned to when
           nobody is named, empty for nobody
         type: string
+    type: object
+  thunderdome.ProjectCeremony:
+    properties:
+      active:
+        description: Active ceremonies are held, paused ones are not
+        type: boolean
+      allMembers:
+        description: AllMembers is whether everyone with access to the project is
+          asked, or only the Attendees
+        type: boolean
+      attendees:
+        items:
+          $ref: '#/definitions/thunderdome.ItemAssignee'
+        type: array
+      categoryColor:
+        type: string
+      categoryId:
+        type: string
+      categoryName:
+        type: string
+      createdAt:
+        type: string
+      durationMinutes:
+        description: DurationMinutes is how long it takes
+        type: integer
+      endDate:
+        description: EndDate is the last day it can be held, YYYY-MM-DD, empty when
+          it has none
+        type: string
+      id:
+        type: string
+      intervalWeeks:
+        description: IntervalWeeks is 1 when it is held every week, 2 every other
+          week, and so on
+        type: integer
+      projectId:
+        type: string
+      startDate:
+        description: StartDate is the first day it can be held, YYYY-MM-DD, and the
+          weeks are counted from its Monday
+        type: string
+      startTime:
+        description: StartTime is the time of day it starts, HH:MM, in TimeZone
+        type: string
+      timeZone:
+        description: TimeZone is an IANA zone such as America/New_York, so that 9am
+          stays 9am through daylight saving
+        type: string
+      title:
+        type: string
+      weekdays:
+        description: Weekdays are the days of the week it is held on, 0 for Sunday
+          to 6 for Saturday
+        items:
+          type: integer
+        type: array
     type: object
   thunderdome.ProjectDefinition:
     properties:
@@ -68385,6 +68488,195 @@ paths:
       summary: Get Project Card Ages
       tags:
       - report
+  /projects/{projectId}/ceremonies:
+    get:
+      description: get the meetings the project holds again and again, such as a standup,
+        by the time of day they start
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectCeremony'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Ceremonies
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a meeting the project holds again and again, on picked weekdays every week or every N weeks, at a
+        time of day in a time zone. A project has at most 50. No time is logged until members confirm it.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the ceremony
+        in: body
+        name: ceremony
+        required: true
+        schema:
+          $ref: '#/definitions/http.ceremonyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectCeremony'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Ceremony
+      tags:
+      - workItem
+  /projects/{projectId}/ceremonies/{ceremonyId}:
+    delete:
+      description: removes a ceremony. Time already logged from it stays.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the ceremony ID
+        in: path
+        name: ceremonyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Ceremony
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: changes a ceremony, pausing it with active false. Time already
+        logged from it stays.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the ceremony ID
+        in: path
+        name: ceremonyId
+        required: true
+        type: string
+      - description: the ceremony
+        in: body
+        name: ceremony
+        required: true
+        schema:
+          $ref: '#/definitions/http.ceremonyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectCeremony'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Ceremony
+      tags:
+      - workItem
   /projects/{projectId}/code-webhook:
     delete:
       description: removes a project's code webhook, hosts can no longer tell it of

@@ -80850,6 +80850,305 @@
                 ]
             }
         },
+        "/projects/{projectId}/ceremonies": {
+            "get": {
+                "description": "get the meetings the project holds again and again, such as a standup, by the time of day they start",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Ceremonies",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ProjectCeremony"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds a meeting the project holds again and again, on picked weekdays every week or every N weeks, at a\ntime of day in a time zone. A project has at most 50. No time is logged until members confirm it.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Create Project Ceremony",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the ceremony",
+                        "name": "ceremony",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.ceremonyRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectCeremony"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/ceremonies/{ceremonyId}": {
+            "put": {
+                "description": "changes a ceremony, pausing it with active false. Time already logged from it stays.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Update Project Ceremony",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ceremony ID",
+                        "name": "ceremonyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the ceremony",
+                        "name": "ceremony",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.ceremonyRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectCeremony"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a ceremony. Time already logged from it stays.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Delete Project Ceremony",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ceremony ID",
+                        "name": "ceremonyId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/code-webhook": {
             "get": {
                 "description": "gets when a project's code webhook was made, never its secret. Project admins only.",
@@ -141037,6 +141336,63 @@
                 }
             }
         },
+        "http.ceremonyRequestBody": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "description": "Active ceremonies are held, paused ones are not",
+                    "type": "boolean"
+                },
+                "allMembers": {
+                    "description": "AllMembers asks everyone with access to the project, otherwise only AttendeeIDs",
+                    "type": "boolean"
+                },
+                "attendeeIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "categoryId": {
+                    "description": "CategoryID is the time category the time of the ceremony is logged against",
+                    "type": "string"
+                },
+                "durationMinutes": {
+                    "description": "DurationMinutes is how long it takes, from 1 minute to a day",
+                    "type": "integer"
+                },
+                "endDate": {
+                    "description": "EndDate is the last day it can be held, YYYY-MM-DD, left out when it has none",
+                    "type": "string"
+                },
+                "intervalWeeks": {
+                    "description": "IntervalWeeks is 1 for every week, 2 for every other week, up to 52, 1 when left out",
+                    "type": "integer"
+                },
+                "startDate": {
+                    "description": "StartDate is the first day it can be held, YYYY-MM-DD, and the weeks are counted from its Monday",
+                    "type": "string"
+                },
+                "startTime": {
+                    "description": "StartTime is the time of day it starts, HH:MM on a 24 hour clock, in TimeZone",
+                    "type": "string"
+                },
+                "timeZone": {
+                    "description": "TimeZone is an IANA zone such as America/New_York",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "weekdays": {
+                    "description": "Weekdays are the days it is held on, 0 for Sunday to 6 for Saturday",
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                }
+            }
+        },
         "http.changeEmailRequestBody": {
             "type": "object",
             "required": [
@@ -155569,6 +155925,77 @@
                 "defaultAssigneeId": {
                     "description": "DefaultAssigneeID is who a new work item is assigned to when nobody is named, empty for nobody",
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ProjectCeremony": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "description": "Active ceremonies are held, paused ones are not",
+                    "type": "boolean"
+                },
+                "allMembers": {
+                    "description": "AllMembers is whether everyone with access to the project is asked, or only the Attendees",
+                    "type": "boolean"
+                },
+                "attendees": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemAssignee"
+                    }
+                },
+                "categoryColor": {
+                    "type": "string"
+                },
+                "categoryId": {
+                    "type": "string"
+                },
+                "categoryName": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "durationMinutes": {
+                    "description": "DurationMinutes is how long it takes",
+                    "type": "integer"
+                },
+                "endDate": {
+                    "description": "EndDate is the last day it can be held, YYYY-MM-DD, empty when it has none",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "intervalWeeks": {
+                    "description": "IntervalWeeks is 1 when it is held every week, 2 every other week, and so on",
+                    "type": "integer"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "description": "StartDate is the first day it can be held, YYYY-MM-DD, and the weeks are counted from its Monday",
+                    "type": "string"
+                },
+                "startTime": {
+                    "description": "StartTime is the time of day it starts, HH:MM, in TimeZone",
+                    "type": "string"
+                },
+                "timeZone": {
+                    "description": "TimeZone is an IANA zone such as America/New_York, so that 9am stays 9am through daylight saving",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "weekdays": {
+                    "description": "Weekdays are the days of the week it is held on, 0 for Sunday to 6 for Saturday",
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
                 }
             }
         },
