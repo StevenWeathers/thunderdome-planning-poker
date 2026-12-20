@@ -157,6 +157,7 @@ The screenshots are captured from a running instance by [the landing page screen
 
 ## 📚 Guides & Documentation
 
+- 🧭 [Mission, Goals and Non-Goals](docs/MISSION.md)
 - 📥 [Installation Guide](docs/INSTALLATION.md)
 - ⚙️ [Configuring Thunderdome](docs/CONFIGURATION.md)
 - 🧑‍💻 [User Guide](docs/GUIDE.md)
