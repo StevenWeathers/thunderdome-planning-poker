@@ -474,9 +474,9 @@ type feedbackWorkItemResponse struct {
 //	@Tags			feedback
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string					true	"the project ID"
-//	@Param			postId		path		string					true	"the post ID"
-//	@Param			item		body		http.itemRequestBody	true	"the new item"
+//	@Param			projectId	path		string						true	"the project ID"
+//	@Param			postId		path		string						true	"the post ID"
+//	@Param			item		body		workitems.ItemRequestBody	true	"the new item"
 //	@Success		200			{object}	http.standardJsonResponse{data=feedbackWorkItemResponse}
 //	@Failure		400			{object}	http.standardJsonResponse{}
 //	@Failure		403			{object}	http.standardJsonResponse{}

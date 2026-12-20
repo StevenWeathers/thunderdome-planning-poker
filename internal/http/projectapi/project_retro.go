@@ -54,7 +54,7 @@ func (s *Service) handleGetProjectRetros() http.HandlerFunc {
 //	@Tags			project,retro
 //	@Produce		json
 //	@Param			projectId	path	string						true	"the project ID"
-//	@Param			retro		body	http.retroCreateRequestBody	false	"new retro object"
+//	@Param			retro		body	retroapi.CreateRequestBody	false	"new retro object"
 //	@Success		200			object	http.standardJsonResponse{data=thunderdome.Retro}
 //	@Failure		403			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}

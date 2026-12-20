@@ -56,8 +56,8 @@ func (s *Service) handleGetProjectPokerGames() http.HandlerFunc {
 //	@Tags			projects,poker
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path	string					true	"the project ID to associate the poker game with"
-//	@Param			body		body	http.battleRequestBody	true	"The poker game request body"
+//	@Param			projectId	path	string						true	"the project ID to associate the poker game with"
+//	@Param			body		body	pokerapi.BattleRequestBody	true	"The poker game request body"
 //	@Success		200			object	http.standardJsonResponse{data=thunderdome.Poker}
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		403			object	http.standardJsonResponse{}

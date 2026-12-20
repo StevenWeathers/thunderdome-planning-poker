@@ -7,9 +7,6 @@ import (
 	"time"
 )
 
-// ReviewScopeProject is what a project's peer review is run by, beside organizations, departments and teams
-const ReviewScopeProject ScopeFeatureKind = "project"
-
 // ReviewProjectMaximum is how many people a project peer review takes, as each reviews all the others
 const ReviewProjectMaximum = 50
 

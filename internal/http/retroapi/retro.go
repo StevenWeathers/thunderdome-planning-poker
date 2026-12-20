@@ -57,7 +57,7 @@ func (nr CreateRequestBody) FlowSettings() thunderdome.RetroFlowSettings {
 //	@Param			orgId			path	string						false	"the organization ID"
 //	@Param			departmentId	path	string						false	"the department ID"
 //	@Param			teamId			path	string						false	"the team ID"
-//	@Param			retro			body	http.retroCreateRequestBody	false	"new retro object"
+//	@Param			retro			body	retroapi.CreateRequestBody	false	"new retro object"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.Retro}
 //	@Failure		403				object	http.standardJsonResponse{}
 //	@Failure		500				object	http.standardJsonResponse{}
