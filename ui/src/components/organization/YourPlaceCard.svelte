@@ -4,13 +4,13 @@
   import LL from '../../i18n/i18n-svelte';
   import EntityTile from '../global/EntityTile.svelte';
   import { logoSrc } from '../global/entityColor';
-  import { scopeApiPrefix } from '../settings/featureVisibility.svelte';
+  import { scopeApiPrefix, useScopeFeatures } from '../settings/featureVisibility.svelte';
   import { orgProfilesEnabled } from './orgProfiles.svelte';
   import { appRoutes } from '../../config';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { OrganizationPlace, OrganizationPlaceGroup } from '../../types/organization';
+  import type { OrganizationPlace } from '../../types/organization';
 
   interface Props {
     xfetch: ApiClient;
@@ -24,8 +24,9 @@
 
   const orgPrefix = $derived(scopeApiPrefix({ organizationId }));
   const orgRoute = $derived(`${appRoutes.organization}/${organizationId}`);
-  // people are only linked where there is a profile to open
-  const profiles = $derived(orgProfilesEnabled(orgPrefix));
+  const visible = useScopeFeatures(() => orgPrefix);
+  // people are only linked where there is a profile to open, which is a page of the directory
+  const profiles = $derived(orgProfilesEnabled(orgPrefix) && visible('directory'));
 
   let groups = $derived(
     [
@@ -39,7 +40,7 @@
       },
       {
         title: $LL.teams(),
-        items: (place?.teams ?? []).map((t: OrganizationPlaceGroup) => ({
+        items: (place?.teams ?? []).map(t => ({
           ...t,
           href: `${orgRoute}${t.departmentId ? `/department/${t.departmentId}` : ''}/team/${t.id}`,
           api: scopeApiPrefix({ organizationId, departmentId: t.departmentId, teamId: t.id }),
@@ -92,7 +93,7 @@
         <div class="min-w-0">
           <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-gray-400">{title}</h3>
           <ul class="space-y-2">
-            {#each items as person (`${person.id}-${person.roleName}`)}
+            {#each items as person, index (index)}
               <li>
                 {#if profiles}
                   <a

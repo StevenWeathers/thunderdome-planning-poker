@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import YourPlaceCard from './YourPlaceCard.svelte';
 import { rememberOrgProfiles } from './orgProfiles.svelte';
+import { rememberScopeFeatures } from '../settings/featureVisibility.svelte';
 
 const nothing = { departments: [], teams: [], managers: [], reports: [] };
 const everything = {
@@ -52,6 +53,20 @@ describe('YourPlaceCard', () => {
     await expect.element(card()).toHaveTextContent('Morgan');
     expect(link('Morgan').query()).toBeNull();
     expect(link('Riley').query()).toBeNull();
+  });
+
+  it('does not link people to a directory the organization has hidden', async () => {
+    rememberScopeFeatures('/api/organizations/o6', { hidden: ['directory'], inherited: [] });
+    setup('o6', everything);
+
+    await expect.element(card()).toHaveTextContent('Morgan');
+    expect(link('Morgan').query()).toBeNull();
+  });
+
+  it('shows someone who leads you twice over through roles of the same name', async () => {
+    setup('o7', { ...nothing, managers: [everything.managers[0], everything.managers[0]] });
+
+    await expect.element(card()).toHaveTextContent(/Morgan.*Morgan/s);
   });
 
   it('leaves out what it has nothing for', async () => {
