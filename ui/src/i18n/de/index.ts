@@ -1892,6 +1892,18 @@ const de: Translation = {
   supportTicketDeleteConfirmation:
     'Sind Sie sicher, dass Sie dieses Support-Ticket löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.',
   supportTicketDelete: 'Ticket löschen',
+  supportTicketsMine: 'Meine Support-Tickets',
+  supportTicketsEmpty: 'Du hast noch keine Support-Tickets eingereicht.',
+  supportTicketsContact: 'Support kontaktieren',
+  supportTicketViewMine: 'Meine Support-Tickets ansehen',
+  supportTicketOpen: 'Offen',
+  supportTicketResolved: 'Gelöst',
+  supportTicketStatus: 'Status',
+  supportTicketSubmitted: 'Eingereicht',
+  supportTicketInquiry: 'Deine Anfrage',
+  supportTicketTitle: 'Support-Ticket',
+  supportTicketBack: 'Zurück zu meinen Tickets',
+  supportTicketNotFound: 'Dieses Support-Ticket wurde nicht gefunden.',
   updateSupportTicketSuccess: 'Support-Ticket erfolgreich aktualisiert',
   supportTicketLimitError:
     'Du hast bereits 3 offene Tickets. Sobald eines davon gelöst ist, kannst du ein weiteres einreichen.',

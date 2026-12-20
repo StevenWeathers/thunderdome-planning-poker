@@ -5,7 +5,7 @@
   import { user } from '../../stores';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { onMount } from 'svelte';
-  import { Lock, LogOut, PartyPopper, GraduationCap, MessageSquareLock, Sprout, Target, User, Users, Vote } from '@lucide/svelte';
+  import { LifeBuoy, Lock, LogOut, PartyPopper, GraduationCap, MessageSquareLock, Sprout, Target, User, Users, Vote } from '@lucide/svelte';
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
 
@@ -70,6 +70,13 @@
     return () => {
       toggleSubmenu?.();
       router.route(appRoutes.goals, true);
+    };
+  }
+
+  function goToSupportTickets(toggleSubmenu?: () => void) {
+    return () => {
+      toggleSubmenu?.();
+      router.route(appRoutes.supportTickets, true);
     };
   }
 
@@ -193,6 +200,14 @@
         active={currentPage === 'goals'}
       />
     {/if}
+
+    <SubMenuItem
+      onClickHandler={goToSupportTickets(toggleSubmenu)}
+      testId="support-tickets-link"
+      icon={LifeBuoy}
+      label={$LL.supportTicketsMine()}
+      active={currentPage === 'my-support-tickets'}
+    />
 
     {#if $user.rank === 'GUEST' && !AppConfig.OIDCAuthEnabled}
       <SubMenuItem

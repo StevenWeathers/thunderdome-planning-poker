@@ -26,3 +26,15 @@ type SupportTicket struct {
 	CreatedAt  time.Time  `json:"createdAt"`
 	UpdatedAt  time.Time  `json:"updatedAt"`
 }
+
+// ErrSupportTicketNotFound is returned when the user has no such support ticket
+var ErrSupportTicketNotFound = errors.New("SUPPORT_TICKET_NOT_FOUND")
+
+// UserSupportTicket is a support ticket as shown to its submitter, without what only admins may see
+type UserSupportTicket struct {
+	ID         string     `json:"id"`
+	Inquiry    string     `json:"inquiry"`
+	ResolvedAt *time.Time `json:"resolvedAt"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	UpdatedAt  time.Time  `json:"updatedAt"`
+}

@@ -7404,6 +7404,54 @@ type RootTranslation = {
 	 */
 	supportTicketDelete: string
 	/**
+	 * M​y​ ​S​u​p​p​o​r​t​ ​T​i​c​k​e​t​s
+	 */
+	supportTicketsMine: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​n​'​t​ ​s​u​b​m​i​t​t​e​d​ ​a​n​y​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​ ​y​e​t​.
+	 */
+	supportTicketsEmpty: string
+	/**
+	 * C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t
+	 */
+	supportTicketsContact: string
+	/**
+	 * V​i​e​w​ ​m​y​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s
+	 */
+	supportTicketViewMine: string
+	/**
+	 * O​p​e​n
+	 */
+	supportTicketOpen: string
+	/**
+	 * R​e​s​o​l​v​e​d
+	 */
+	supportTicketResolved: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	supportTicketStatus: string
+	/**
+	 * S​u​b​m​i​t​t​e​d
+	 */
+	supportTicketSubmitted: string
+	/**
+	 * Y​o​u​r​ ​i​n​q​u​i​r​y
+	 */
+	supportTicketInquiry: string
+	/**
+	 * S​u​p​p​o​r​t​ ​T​i​c​k​e​t
+	 */
+	supportTicketTitle: string
+	/**
+	 * B​a​c​k​ ​t​o​ ​m​y​ ​t​i​c​k​e​t​s
+	 */
+	supportTicketBack: string
+	/**
+	 * T​h​a​t​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​w​a​s​ ​n​o​t​ ​f​o​u​n​d​.
+	 */
+	supportTicketNotFound: string
+	/**
 	 * S​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​u​p​d​a​t​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
 	 */
 	updateSupportTicketSuccess: string
@@ -34222,6 +34270,54 @@ export type TranslationFunctions = {
 	 * Delete Ticket
 	 */
 	supportTicketDelete: () => LocalizedString
+	/**
+	 * My Support Tickets
+	 */
+	supportTicketsMine: () => LocalizedString
+	/**
+	 * You haven't submitted any support tickets yet.
+	 */
+	supportTicketsEmpty: () => LocalizedString
+	/**
+	 * Contact support
+	 */
+	supportTicketsContact: () => LocalizedString
+	/**
+	 * View my support tickets
+	 */
+	supportTicketViewMine: () => LocalizedString
+	/**
+	 * Open
+	 */
+	supportTicketOpen: () => LocalizedString
+	/**
+	 * Resolved
+	 */
+	supportTicketResolved: () => LocalizedString
+	/**
+	 * Status
+	 */
+	supportTicketStatus: () => LocalizedString
+	/**
+	 * Submitted
+	 */
+	supportTicketSubmitted: () => LocalizedString
+	/**
+	 * Your inquiry
+	 */
+	supportTicketInquiry: () => LocalizedString
+	/**
+	 * Support Ticket
+	 */
+	supportTicketTitle: () => LocalizedString
+	/**
+	 * Back to my tickets
+	 */
+	supportTicketBack: () => LocalizedString
+	/**
+	 * That support ticket was not found.
+	 */
+	supportTicketNotFound: () => LocalizedString
 	/**
 	 * Support ticket updated successfully
 	 */

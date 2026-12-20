@@ -90,6 +90,7 @@ const appRoutes = {
   privacyPolicy: `${PathPrefix}/privacy-policy`,
   termsConditions: `${PathPrefix}/terms-conditions`,
   support: `${PathPrefix}/support`,
+  supportTickets: `${PathPrefix}/support/tickets`,
   openSource: `${PathPrefix}/open-source`,
   invite: `${PathPrefix}/invite`,
   sharedRoadmap: `${PathPrefix}/shared/roadmaps`,

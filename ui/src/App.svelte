@@ -133,6 +133,12 @@
   router.on(appRoutes.support, () => {
     showPage(() => import('./pages/support/Support.svelte'), {}, 'support');
   });
+  router.on(appRoutes.supportTickets, () => {
+    showPage(() => import('./pages/support/SupportTickets.svelte'), {}, 'my-support-tickets');
+  });
+  router.on(`${appRoutes.supportTickets}/:ticketId`, params => {
+    showPage(() => import('./pages/support/SupportTicket.svelte'), params, 'my-support-tickets');
+  });
   router.on(appRoutes.openSource, () => {
     showPage(() => import('./pages/support/OpenSource.svelte'), {}, 'open-source');
   });

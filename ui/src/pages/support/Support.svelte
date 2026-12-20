@@ -2,7 +2,7 @@
   import PageLayout from '../../components/PageLayout.svelte';
   import GithubIcon from '../../components/icons/Github.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { AppConfig } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -200,6 +200,9 @@
               <p class="text-emerald-600 dark:text-emerald-400 text-lg">
                 Thank you for your submission! We'll get back to you within 24 hours.
               </p>
+              <a class="inline-block mt-4 text-blue-600 dark:text-sky-400 underline" href={appRoutes.supportTickets}>
+                {$LL.supportTicketViewMine()}
+              </a>
             </div>
           {:else}
             <form

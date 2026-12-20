@@ -12,6 +12,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Login](#login)
 - [Password Retrieval](#password-retrieval)
 - [Notifications and Invites](#notifications-and-invites)
+- [Support Tickets](#support-tickets)
 - [Profile](#profile)
   - [Details](#details)
   - [Change Password](#change-password)
@@ -201,6 +202,14 @@ is kept in the `invite_send` table. Invites that had already expired are not sen
 
 You are notified of an invite only if you had an account when it was sent. An invite sent before you registered is still
 on the Dashboard and in your email.
+
+## Support Tickets
+
+Signal a problem or ask a question from the **Support** page, linked in the footer. You can have up to 3 open tickets at
+a time.
+
+**My Support Tickets** in the user menu lists the tickets you have submitted, with whether each is open or resolved, and
+opens them. This includes guests, for as long as the guest session lasts.
 
 ## Profile
 
