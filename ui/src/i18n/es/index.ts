@@ -208,6 +208,7 @@ const es: Translation = {
   finalPoints: 'Puntos finales',
   flag: 'Bandera',
   footerAuthoredBy: 'Creado con ❤️ por {authorOpen}Steven Weathers{authorClose}',
+  footerTrademark: 'Planning Poker® es una marca registrada de Mountain Goat Software, LLC.',
   forgotPassword: '¿Ha olvidado su contraseña?',
   forgotPasswordSubtext: `No se preocupe. Solo tienes que introducir tu correo electrónico y te enviaremos instrucciones para restablecer tu contraseña.`,
   returnToLogin: 'Volver al inicio de sesión',
@@ -408,7 +409,7 @@ const es: Translation = {
   landingFeatureOpenSourceTitle: 'Código abierto',
   landingSalesPitch:
     'Colaboración remota en equipo con puntuación de historias agiles, print restrospectiva, mapeo de historias y registro asíncrono de equipos.',
-  landingTitle: 'TThunderdome es una aplicación de póquer de planificación ágil',
+  landingTitle: 'Thunderdome es una aplicación ágil de Planning Poker',
   landingGetStarted: 'Empezar',
   landingOpenTeams: 'Abrir tus equipos',
   landingToolPlanningName: 'Hojas de ruta e iniciativas',

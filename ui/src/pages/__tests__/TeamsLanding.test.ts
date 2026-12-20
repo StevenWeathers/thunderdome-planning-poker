@@ -34,7 +34,7 @@ describe('Teams landing page', () => {
     ]) {
       await expect.element(page.getByRole('heading', { name })).toBeInTheDocument();
     }
-    await expect.element(page.getByText(/Poker Planning:|Retrospectives:|Story Mapping:/)).not.toBeInTheDocument();
+    await expect.element(page.getByText(/Planning Poker:|Retrospectives:|Story Mapping:/)).not.toBeInTheDocument();
   });
 
   it('says which features need a paid plan', async () => {

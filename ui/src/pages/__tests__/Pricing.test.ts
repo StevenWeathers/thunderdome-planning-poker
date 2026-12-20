@@ -91,7 +91,7 @@ describe('Pricing page', () => {
   it('offers both voting modes for free', async () => {
     render(Pricing);
 
-    await expect.element(page.getByText('Poker Planning with live and asynchronous voting')).toBeInTheDocument();
+    await expect.element(page.getByText('Planning Poker with live and asynchronous voting')).toBeInTheDocument();
   });
 
   it('lists the premium features', async () => {
@@ -152,7 +152,7 @@ describe('Pricing page', () => {
     render(Pricing);
 
     for (const tool of [
-      'Poker Planning',
+      'Planning Poker',
       'Sprint Retrospectives',
       'Story Mapping',
       'Check-ins and Health Checks',

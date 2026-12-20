@@ -208,6 +208,7 @@ const pt: Translation = {
   finalPoints: 'Pontos finais',
   flag: 'Indicador',
   footerAuthoredBy: 'Feito com ❤️ por {authorOpen}Steven Weathers{authorClose}',
+  footerTrademark: 'Planning Poker® é uma marca registrada da Mountain Goat Software, LLC.',
   forgotPassword: 'Forgot Your Password?',
   forgotPasswordSubtext: `Don't fret! Just enter your email and we will send you instructions to reset your password.`,
   returnToLogin: 'Return to Login',

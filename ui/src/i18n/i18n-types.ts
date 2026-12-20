@@ -830,6 +830,10 @@ type RootTranslation = {
 	 */
 	footerAuthoredBy: RequiredParams<'authorClose' | 'authorOpen'>
 	/**
+	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r​®​ ​i​s​ ​a​ ​r​e​g​i​s​t​e​r​e​d​ ​t​r​a​d​e​m​a​r​k​ ​o​f​ ​M​o​u​n​t​a​i​n​ ​G​o​a​t​ ​S​o​f​t​w​a​r​e​,​ ​L​L​C​.
+	 */
+	footerTrademark: string
+	/**
 	 * F​o​r​g​o​t​ ​Y​o​u​r​ ​P​a​s​s​w​o​r​d​?
 	 */
 	forgotPassword: string
@@ -27864,6 +27868,10 @@ export type TranslationFunctions = {
 	 * Built with ❤️ by {authorOpen}Steven Weathers{authorClose}
 	 */
 	footerAuthoredBy: (arg: { authorClose: unknown, authorOpen: unknown }) => LocalizedString
+	/**
+	 * Planning Poker® is a registered trademark of Mountain Goat Software, LLC.
+	 */
+	footerTrademark: () => LocalizedString
 	/**
 	 * Forgot Your Password?
 	 */

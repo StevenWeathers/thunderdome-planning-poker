@@ -118,6 +118,7 @@
                   authorClose: `</a>`,
                 })}
               </div>
+              <div class="text-sm">{$LL.footerTrademark()}</div>
             </div>
           </div>
 

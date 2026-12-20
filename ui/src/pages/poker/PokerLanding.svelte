@@ -21,7 +21,7 @@
     primaryCta: 'Start Estimating Smart',
     secondaryCta: 'See How It Works',
     highlights: ['Live or asynchronous voting', 'Real-time on every device', 'No user limits'],
-    shot: { name: 'poker_game', alt: 'A Poker Planning game with the team voting on a story' },
+    shot: { name: 'poker_game', alt: 'A Planning Poker game with the team voting on a story' },
   };
 
   const problemSolutionData = {
@@ -96,7 +96,7 @@
         `<strong>From connected tools:</strong> Import issues from Jira, GitHub, GitLab, Linear or Forgejo${paidNote}`,
         `<strong>Write estimates back:</strong> Send agreed points to Jira or Linear${paidNote}`,
       ],
-      shot: { name: 'poker_import', alt: 'Choosing where to import Poker Planning stories from' },
+      shot: { name: 'poker_import', alt: 'Choosing where to import Planning Poker stories from' },
     },
     {
       title: 'Wrap Up With a Summary',
@@ -141,7 +141,7 @@
 </script>
 
 <svelte:head>
-  <title>Poker Planning | {$LL.appName()}</title>
+  <title>Planning Poker | {$LL.appName()}</title>
 </svelte:head>
 
 <HeroSection {...heroData} />

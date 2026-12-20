@@ -102,10 +102,10 @@
     {
       id: 'poker',
       icon: Target,
-      name: 'Poker Planning',
+      name: 'Planning Poker',
       summary: 'Estimate stories together, live in a session or asynchronously on your own time.',
       free: [
-        { text: 'Poker Planning with live and asynchronous voting' },
+        { text: 'Planning Poker with live and asynchronous voting' },
         { text: 'Built-in scales such as Fibonacci and T-shirt sizes' },
         { text: 'Import stories from other sessions or even Storyboards', nowFree: true },
         { text: 'No User Limits' },
@@ -114,7 +114,7 @@
         { text: 'Import issues from Jira, GitHub, GitLab, Linear, or Forgejo', tier: 'individual' },
         { text: 'Write estimated story points back to Jira or Linear', tier: 'individual' },
         { text: 'Custom estimation scales for Planning Poker and Story Mapping', tier: 'team' },
-        { text: 'Team default settings for new Poker Planning sessions', tier: 'team' },
+        { text: 'Team default settings for new Planning Poker sessions', tier: 'team' },
       ],
       why: 'Skip the copy and paste: pull the backlog in, estimate it, then send the points back to where your team tracks the work.',
     },
@@ -421,7 +421,7 @@
           </a>
         {/if}
         <ul class="space-y-4">
-          {@render planItem(Target, 'Poker Planning', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {@render planItem(Target, 'Planning Poker', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {@render planItem(RefreshCw, 'Sprint Retrospectives', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {@render planItem(MapIcon, 'Story Mapping', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {@render planItem(CalendarCheck, 'Async Daily Stand-ups', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
