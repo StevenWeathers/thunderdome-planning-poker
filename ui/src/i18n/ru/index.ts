@@ -6850,6 +6850,20 @@ const ru: Translation = {
   teamsLandingGrowthFeature3: 'Оценки компетенций и план развития для каждого',
   teamsLandingOrgsPromo: 'Руководите организацией?',
   teamsLandingOrgsLink: 'Посмотреть Thunderdome для организаций',
+  pricingPeopleName: 'Люди и развитие',
+  pricingPeopleSummary: 'Структура, навыки, оценки, развитие и признание во всей организации.',
+  pricingPeopleFreeStructure: 'Роли, линии подчинения, оргструктура и справочник',
+  pricingPeopleFreeSkills: 'Профили, каталог и матрица навыков, учёт сертификатов',
+  pricingPeopleFreeReviews: 'Циклы оценки и взаимная оценка по проектам со встроенными шаблонами',
+  pricingPeopleFreeGrowth: 'Встречи 1:1, личные цели, компетенции и планы развития',
+  pricingPeopleFreeRecognition: 'Благодарности, ценности компании и личные отзывы',
+  pricingPeoplePremiumTemplates: 'Собственные шаблоны оценки и оценки проектов',
+  pricingPeoplePremiumWebhooks: 'Подписанные вебхуки об изменениях участников, ролей и линий подчинения',
+  pricingPeopleWhy:
+    'Забота о людях бесплатна. Платите, когда нужны свои вопросы для оценки или уведомления других систем об изменениях.',
+  pricingPlanFreePeople: 'Оргструктура, навыки, оценки и встречи 1:1',
+  pricingPlanTeamReviews: 'Собственные шаблоны оценки',
+  pricingPlanOrgWebhooks: 'Вебхуки об изменениях людей и структуры',
 };
 
 export default ru;

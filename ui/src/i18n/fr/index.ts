@@ -6945,6 +6945,20 @@ const fr: Translation = {
   teamsLandingGrowthFeature3: 'Des niveaux de compétence et un plan de progression pour chacun',
   teamsLandingOrgsPromo: 'Vous dirigez une organisation ?',
   teamsLandingOrgsLink: 'Voir Thunderdome pour les organisations',
+  pricingPeopleName: 'Personnes et progression',
+  pricingPeopleSummary: 'Structure, compétences, évaluations, progression et reconnaissance dans votre organisation.',
+  pricingPeopleFreeStructure: 'Rôles, liens hiérarchiques, organigramme et annuaire',
+  pricingPeopleFreeSkills: 'Profils, catalogue et matrice des compétences, suivi des certifications',
+  pricingPeopleFreeReviews: 'Cycles d’évaluation et évaluations de projet avec les modèles inclus',
+  pricingPeopleFreeGrowth: 'Entretiens 1:1, objectifs personnels, référentiel et plans de progression',
+  pricingPeopleFreeRecognition: 'Mentions élogieuses, valeurs de l’entreprise et retours privés',
+  pricingPeoplePremiumTemplates: 'Vos propres modèles d’évaluation et d’évaluation de projet',
+  pricingPeoplePremiumWebhooks: 'Webhooks signés pour les changements de membres, rôles et liens hiérarchiques',
+  pricingPeopleWhy:
+    'Prendre soin de vos équipes est gratuit. Payez pour poser vos propres questions ou informer d’autres systèmes des changements.',
+  pricingPlanFreePeople: 'Organigramme, compétences, évaluations et entretiens 1:1',
+  pricingPlanTeamReviews: 'Vos propres modèles d’évaluation',
+  pricingPlanOrgWebhooks: 'Webhooks pour les changements de personnes et de structure',
 };
 
 export default fr;

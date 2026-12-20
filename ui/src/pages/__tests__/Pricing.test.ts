@@ -9,19 +9,23 @@ const subscription = vi.hoisted(() => {
   return { Individual: plan(), Team: plan(), Organization: plan() };
 });
 
+const flags = vi.hoisted(() => ({}) as Record<string, boolean>);
+
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
 
+  const appConfig = {
+    ...config.AppConfig,
+    FeatureHealthCheck: true,
+    FeatureMCP: true,
+    FeatureProject: true,
+    FeatureWiki: true,
+    Subscription: subscription,
+  };
+
   return {
     ...config,
-    AppConfig: {
-      ...config.AppConfig,
-      FeatureHealthCheck: true,
-      FeatureMCP: true,
-      FeatureProject: true,
-      FeatureWiki: true,
-      Subscription: subscription,
-    },
+    AppConfig: new Proxy(appConfig, { get: (t, k) => flags[k as string] ?? t[k as keyof typeof t] }),
   };
 });
 
@@ -192,5 +196,40 @@ describe('Pricing page', () => {
     await expect.element(page.getByRole('separator', { name: 'Prefer to run it yourself?' })).toBeInTheDocument();
     await expect.element(page.getByRole('heading', { name: 'Self-Hosted Thunderdome' })).toBeInTheDocument();
     await expect.element(page.getByText('Every premium feature included, free')).toBeInTheDocument();
+  });
+});
+
+describe('Pricing page organization and people features', () => {
+  it('breaks down what is free and which plan the paid parts need', async () => {
+    flags.OrganizationsEnabled = true;
+    flags.FeatureProjectWebhooks = true;
+    render(Pricing);
+
+    await expect.element(page.getByRole('heading', { name: 'People and Growth', level: 3 })).toBeInTheDocument();
+    for (const feature of [
+      'Organization roles, reporting lines, an org chart and a Directory',
+      'Profiles, a skill catalog, a skills matrix and certification records',
+      'Review cycles and project peer reviews with the built-in templates',
+      '1:1s, personal goals, competencies and growth plans',
+      'Shoutouts, company values and private feedback',
+    ]) {
+      await expect.element(page.getByText(feature)).toBeInTheDocument();
+    }
+    await expect.element(premiumItem('Your own review and project review templates')).toHaveTextContent('Team');
+    await expect
+      .element(premiumItem('Signed webhooks for changes to members, roles and reporting lines'))
+      .toHaveTextContent('Organization');
+    await expect.element(page.getByText('Your own review templates', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText('Webhooks for people and structure changes')).toBeInTheDocument();
+  });
+
+  it('leaves out what the instance does not have', async () => {
+    flags.OrganizationsEnabled = false;
+    flags.FeatureProjectWebhooks = false;
+    render(Pricing);
+
+    await expect.element(page.getByRole('heading', { name: 'Story Mapping', level: 3 })).toBeInTheDocument();
+    expect(page.getByRole('heading', { name: 'People and Growth' }).query()).toBeNull();
+    expect(page.getByText(/webhooks for people/i).query()).toBeNull();
   });
 });
