@@ -9,9 +9,20 @@
     label?: string;
     icon?: any;
     testId?: string;
+    // opens above the button, for menus at the bottom of the page
+    up?: boolean;
   }
 
-  let { class: klass = 'w-56', relativeClass, children, button, label, icon, testId = 'settings' }: Props = $props();
+  let {
+    class: klass = 'w-56',
+    relativeClass,
+    children,
+    button,
+    label,
+    icon,
+    testId = 'settings',
+    up = false,
+  }: Props = $props();
   let showSubmenu = $state(false);
 
   const toggleSubmenu = () => {
@@ -52,7 +63,7 @@
 
   {#if showSubmenu}
     <ul
-      class="absolute right-0 p-2 mt-2 space-y-2 text-gray-600 bg-white border border-gray-100 rounded-md shadow-md dark:border-gray-700 dark:text-gray-300 dark:bg-gray-700 {klass}"
+      class="absolute right-0 p-2 space-y-2 {up ? 'bottom-full mb-2' : 'mt-2'} text-gray-600 bg-white border border-gray-100 rounded-md shadow-md dark:border-gray-700 dark:text-gray-300 dark:bg-gray-700 {klass}"
       aria-label="submenu"
     >
       {@render children?.({ toggleSubmenu })}

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import GlobalFooter from './GlobalFooter.svelte';
+import { user } from '../../stores';
+import type { SessionUser } from '../../types/user';
 
 describe('GlobalFooter', () => {
   it('attributes the Planning Poker trademark', async () => {
@@ -10,5 +12,21 @@ describe('GlobalFooter', () => {
     await expect
       .element(page.getByText('Planning Poker® is a registered trademark of Mountain Goat Software, LLC.'))
       .toBeInTheDocument();
+  });
+
+  it('offers language and theme to visitors without a session', async () => {
+    user.delete();
+    render(GlobalFooter);
+
+    await expect.element(page.getByRole('button', { name: 'Locale' })).toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Theme' })).toBeInTheDocument();
+  });
+
+  it('leaves language and theme to the profile of a signed in user', async () => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as SessionUser);
+    render(GlobalFooter);
+
+    expect(page.getByTestId('footer-preferences').query()).toBeNull();
+    user.delete();
   });
 });

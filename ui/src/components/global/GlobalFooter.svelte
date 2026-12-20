@@ -1,9 +1,19 @@
 <script lang="ts">
   import GithubIcon from '../icons/Github.svelte';
   import { AppConfig, appRoutes } from '../../config';
-  import LL from '../../i18n/i18n-svelte';
+  import LL, { locale, setLocale } from '../../i18n/i18n-svelte';
+  import type { Locales } from '../../i18n/i18n-types';
+  import { loadLocaleAsync } from '../../i18n/i18n-util.async';
+  import { user } from '../../stores';
+  import LocaleMenu from './LocaleMenu.svelte';
+  import ThemeSelector from './ThemeSelector.svelte';
   import FullLogoVertical from '../logos/FullLogo.svelte';
   import FullLogoVerticalDarkText from '../logos/FullLogoLight.svelte';
+
+  const setupI18n = async (l: Locales) => {
+    await loadLocaleAsync(l);
+    setLocale(l);
+  };
 
   const { AppVersion, RepoURL, PathPrefix, SubscriptionsEnabled } = AppConfig;
   const footerLinkClasses =
@@ -121,6 +131,14 @@
               <div class="text-sm">{$LL.footerTrademark()}</div>
             </div>
           </div>
+
+          <!-- Visitors without a session set language and theme here; signed in users use their profile -->
+          {#if !$user.id}
+            <div class="flex items-center space-x-3 rtl:space-x-reverse" data-testid="footer-preferences">
+              <LocaleMenu up selectedLocale={$locale} update={(l: Locales) => setupI18n(l)} />
+              <ThemeSelector up />
+            </div>
+          {/if}
 
           <!-- Version info -->
           <div class="flex items-center space-x-2 rtl:space-x-reverse">

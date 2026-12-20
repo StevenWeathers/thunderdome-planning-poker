@@ -8,6 +8,7 @@
   interface Props {
     selectedLocale: Locales;
     update: (l: Locales) => void;
+    up?: boolean;
   }
 
   interface Locale {
@@ -15,7 +16,7 @@
     value: Locales;
   }
 
-  let { update, selectedLocale = 'en' }: Props = $props();
+  let { update, selectedLocale = 'en', up = false }: Props = $props();
 
   const supportedLocales: Array<Locale> = [];
   for (const [key, value] of Object.entries(locales)) {
@@ -31,7 +32,7 @@
   };
 </script>
 
-<SubMenu class="w-36" relativeClass="z-10">
+<SubMenu class="w-36" relativeClass="z-10" {up}>
   {#snippet button({ toggleSubmenu })}
     <button
       class="relative z-10 flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700"
