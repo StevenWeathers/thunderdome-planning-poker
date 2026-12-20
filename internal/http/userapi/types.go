@@ -25,6 +25,8 @@ type UserDataSvc interface {
 	StartNewEmailVerification(ctx context.Context, userID string, changeID string, newEmail string) (string, error)
 	ConfirmEmailChange(ctx context.Context, userID string, token string) (string, error)
 	CreateSupportTicket(ctx context.Context, userId, fullName, email, inquiry string) (thunderdome.SupportTicket, error)
+	ListUserSupportTickets(ctx context.Context, userID string, limit, offset int) ([]*thunderdome.UserSupportTicket, int, error)
+	GetUserSupportTicket(ctx context.Context, userID string, ticketID string) (*thunderdome.UserSupportTicket, error)
 }
 
 // OrganizationDataSvc is what user accounts need of it

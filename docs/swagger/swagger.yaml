@@ -14699,6 +14699,19 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.UserSupportTicket:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: string
+      inquiry:
+        type: string
+      resolvedAt:
+        type: string
+      updatedAt:
+        type: string
+    type: object
   thunderdome.UserTeam:
     properties:
       checkinTimezone:
@@ -104774,6 +104787,104 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Support Ticket
+      tags:
+      - user
+  /users/{userId}/support-tickets:
+    get:
+      description: Lists the support tickets the user submitted, newest first
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.UserSupportTicket'
+                  type: array
+                meta:
+                  $ref: '#/definitions/http.pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List User Support Tickets
+      tags:
+      - user
+  /users/{userId}/support-tickets/{ticketId}:
+    get:
+      description: Gets a support ticket the user submitted
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the support ticket ID
+        in: path
+        name: ticketId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.UserSupportTicket'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Support Ticket
       tags:
       - user
   /users/{userId}/teams:

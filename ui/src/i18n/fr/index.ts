@@ -1893,6 +1893,18 @@ const fr: Translation = {
   supportTicketDeleteConfirmation:
     'Êtes-vous sûr de vouloir supprimer ce ticket de support ? Cette action ne peut pas être annulée.',
   supportTicketDelete: 'Supprimer le Ticket',
+  supportTicketsMine: 'Mes tickets de support',
+  supportTicketsEmpty: "Vous n'avez encore envoyé aucun ticket de support.",
+  supportTicketsContact: 'Contacter le support',
+  supportTicketViewMine: 'Voir mes tickets de support',
+  supportTicketOpen: 'Ouvert',
+  supportTicketResolved: 'Résolu',
+  supportTicketStatus: 'Statut',
+  supportTicketSubmitted: 'Envoyé',
+  supportTicketInquiry: 'Votre demande',
+  supportTicketTitle: 'Ticket de support',
+  supportTicketBack: 'Retour à mes tickets',
+  supportTicketNotFound: 'Ce ticket de support est introuvable.',
   updateSupportTicketSuccess: 'Ticket de support mis à jour avec succès',
   supportTicketLimitError:
     "Vous avez déjà 3 tickets ouverts. Vous pourrez en envoyer un autre dès que l'un d'eux sera résolu.",

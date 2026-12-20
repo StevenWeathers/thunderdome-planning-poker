@@ -21,6 +21,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("POST "+prefix+"/api/users/{userId}/email-change/{changeId}", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleChangeEmailAction())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/email-change/{token}/confirm", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleChangeEmailConfirm())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/support-ticket", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleCreateSupportTicket())))
+	router.Handle("GET "+prefix+"/api/users/{userId}/support-tickets", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleUserSupportTickets())))
+	router.Handle("GET "+prefix+"/api/users/{userId}/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleUserSupportTicket())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/invites", s.Guard.UserOnly(s.Guard.RegisteredUserOnly(ownInvites(s.handleGetPendingUserInvites()))))
 	router.Handle("POST "+prefix+"/api/users/{userId}/invite/team/{inviteId}", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.Guard.RegisteredUserOnly(s.InviteByCode(thunderdome.InviteKindTeam, false, s.handleUserTeamInvite())))))
 	router.Handle("DELETE "+prefix+"/api/users/{userId}/invite/team/{inviteId}", s.Guard.UserOnly(s.Guard.RegisteredUserOnly(ownInvites(s.InviteByCode(thunderdome.InviteKindTeam, false, s.handleRejectUserTeamInvite())))))

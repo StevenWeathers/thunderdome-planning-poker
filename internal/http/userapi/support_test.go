@@ -116,3 +116,65 @@ func TestHandleCreateSupportTicketKeepsTextAsTyped(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, []string{"Ada O'Brien", "o'brien@example.com", "I can't open <games> & retros"}, stored.stored)
 }
+
+type supportReadStub struct {
+	UserDataSvc
+	err    error
+	asked  []string
+	ticket thunderdome.UserSupportTicket
+}
+
+func (s *supportReadStub) ListUserSupportTickets(
+	_ context.Context, userID string, _, _ int,
+) ([]*thunderdome.UserSupportTicket, int, error) {
+	s.asked = []string{userID}
+	return []*thunderdome.UserSupportTicket{&s.ticket}, 1, s.err
+}
+
+func (s *supportReadStub) GetUserSupportTicket(
+	_ context.Context, userID string, ticketID string,
+) (*thunderdome.UserSupportTicket, error) {
+	s.asked = []string{userID, ticketID}
+	return &s.ticket, s.err
+}
+
+func TestHandleUserSupportTickets(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name     string
+		ticketID string
+		err      error
+		code     int
+	}{
+		{name: "list", code: http.StatusOK},
+		{name: "list failure", err: errors.New("nope"), code: http.StatusInternalServerError},
+		{name: "one", ticketID: supportTicketID, code: http.StatusOK},
+		{name: "not theirs", ticketID: supportTicketID, err: thunderdome.ErrSupportTicketNotFound, code: http.StatusNotFound},
+		{name: "not an ID", ticketID: "nope", code: http.StatusBadRequest},
+		{name: "one failure", ticketID: supportTicketID, err: errors.New("nope"), code: http.StatusInternalServerError},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &supportReadStub{err: tt.err, ticket: thunderdome.UserSupportTicket{ID: supportTicketID}}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), UserDataSvc: stub}
+			req := notificationRequest(http.MethodGet, "")
+			rec := httptest.NewRecorder()
+
+			if tt.ticketID == "" {
+				s.handleUserSupportTickets()(rec, req)
+			} else {
+				req.SetPathValue("ticketId", tt.ticketID)
+				s.handleUserSupportTicket()(rec, req)
+			}
+
+			assert.Equal(t, tt.code, rec.Code)
+			if tt.code == http.StatusOK {
+				assert.Contains(t, rec.Body.String(), supportTicketID)
+				assert.NotContains(t, rec.Body.String(), "notes")
+				assert.Equal(t, req.PathValue("userId"), stub.asked[0])
+			}
+		})
+	}
+}
