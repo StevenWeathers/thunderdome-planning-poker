@@ -235,7 +235,7 @@ type RootTranslation = {
 	 */
 	appPreviewAlt: string
 	/**
-	 * O​p​e​n​ ​S​o​u​r​c​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​,​ ​R​e​t​r​o​s​ ​&​ ​S​t​o​r​y​ ​M​a​p​p​i​n​g
+	 * O​p​e​n​ ​S​o​u​r​c​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​,​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s​ ​&​ ​S​t​o​r​y​ ​M​a​p​p​i​n​g
 	 */
 	appSubtitle: string
 	/**
@@ -27290,7 +27290,7 @@ export type TranslationFunctions = {
 	 */
 	appPreviewAlt: () => LocalizedString
 	/**
-	 * Open Source Planning Poker, Retros & Story Mapping
+	 * Open Source Planning Poker, Retrospectives & Story Mapping
 	 */
 	appSubtitle: () => LocalizedString
 	/**
