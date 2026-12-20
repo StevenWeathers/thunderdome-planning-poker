@@ -5000,6 +5000,7 @@ const it: Translation = {
   parkingLotParkedWithoutItem: "Parcheggiato senza l'elemento di lavoro, che non è stato possibile collegare.",
   parkingLotWhichWorkItem: 'Quale elemento di lavoro?',
   parkingLotBlockedOn: 'Bloccato da {key:string}',
+  checkinOut: 'Assenti',
   parkingLotSaved: 'Argomento del parcheggio salvato.',
   parkingLotSaveError: "Impossibile salvare l'argomento del parcheggio.",
   parkingLotLoadError: 'Impossibile caricare il parcheggio.',

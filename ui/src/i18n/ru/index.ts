@@ -4959,6 +4959,7 @@ const ru: Translation = {
   parkingLotParkedWithoutItem: 'Отложено без рабочего элемента: не удалось его привязать.',
   parkingLotWhichWorkItem: 'Какой рабочий элемент?',
   parkingLotBlockedOn: 'Заблокировано: {key:string}',
+  checkinOut: 'Отсутствуют',
   parkingLotSaved: 'Тема на парковке сохранена.',
   parkingLotSaveError: 'Не удалось сохранить тему на парковке.',
   parkingLotLoadError: 'Не удалось загрузить парковку.',

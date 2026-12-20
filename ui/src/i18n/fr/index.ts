@@ -5026,6 +5026,7 @@ const fr: Translation = {
   parkingLotParkedWithoutItem: "Mis de côté sans l'élément de travail, qui n'a pas pu être lié.",
   parkingLotWhichWorkItem: 'Quel élément de travail ?',
   parkingLotBlockedOn: 'Bloqué par {key:string}',
+  checkinOut: 'Absents',
   parkingLotSaved: 'Sujet du parking enregistré.',
   parkingLotSaveError: "Impossible d'enregistrer le sujet du parking.",
   parkingLotLoadError: 'Impossible de charger le parking.',

@@ -4935,6 +4935,7 @@ const en: BaseTranslation = {
   parkingLotParkedWithoutItem: "Parked without the work item, which couldn't be linked.",
   parkingLotWhichWorkItem: 'Which work item?',
   parkingLotBlockedOn: 'Blocked on {key:string}',
+  checkinOut: 'Out',
   parkingLotSaved: 'Saved the parking lot topic.',
   parkingLotSaveError: "Couldn't save the parking lot topic.",
   parkingLotLoadError: "Couldn't load the parking lot.",
