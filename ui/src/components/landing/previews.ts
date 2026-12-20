@@ -43,6 +43,8 @@ export const previewStamps: Record<string, string> = {
   storyboard_users: '20261207',
   team_agreement: '20261220',
   team_availability: '20261220',
+  team_blockers: '20261220',
+  team_checkins: '20261220',
   team_directory: '20261220',
   team_initiatives: '20261220',
   team_objectives: '20261220',
@@ -51,6 +53,7 @@ export const previewStamps: Record<string, string> = {
   team_parking_lot: '20261220',
   team_roadmap: '20261220',
   team_services: '20261220',
+  team_standup: '20261220',
   team_wiki: '20261220',
 };
 

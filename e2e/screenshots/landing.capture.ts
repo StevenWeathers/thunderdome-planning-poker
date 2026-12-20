@@ -856,6 +856,35 @@ test("team check-ins", async () => {
   await expect(page.getByText(checkins[0][1].today)).toBeVisible();
   await page.waitForTimeout(500);
   await capture(page, "team_checkins", { height: 900 });
+
+  // a blocker that teammates offered to help with
+  const day = await api(
+    p("avery"),
+    "GET",
+    `/api/teams/${teamId}/checkins?date=${today}&tz=${encodeURIComponent(timeZone)}`,
+  );
+  const blocked = day.find(
+    (c: { user: { id: string }; blockers: string }) => c.user.id === p("sam").id,
+  );
+  for (const name of ["morgan", "riley"]) {
+    await api(p(name), "POST", `/api/teams/${teamId}/checkins/${blocked.id}/help`);
+  }
+  await page.reload();
+  const card = page
+    .getByTestId("checkin")
+    .filter({ hasText: checkins.find(([key]) => key === "sam")![1].blockers! });
+  await expect(card.getByTestId("checkin-help-offers")).toBeVisible();
+  await page.waitForTimeout(500);
+  await capture(page, "team_blockers", { target: card });
+
+  // the guided stand-up, which steps the whole team through each person
+  await page.getByTestId("standup-start").click();
+  await page.getByTestId("standup-begin").click();
+  const standup = page.getByTestId("standup");
+  await expect(standup.getByTestId("standup-person")).toBeVisible();
+  await page.waitForTimeout(500);
+  await capture(page, "team_standup", { target: standup });
+  await page.getByTestId("standup-end").click();
 });
 
 // the team's own wiki, which belongs to no project

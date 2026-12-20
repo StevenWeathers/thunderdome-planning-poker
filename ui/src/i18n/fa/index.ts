@@ -5934,6 +5934,63 @@ const fa: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>ببینید چقدر منتظر مانده:</strong> هر موضوع مسئول و تعداد روزهای انتظار را نشان می‌دهد و می‌تواند به یک مورد کاری وصل شود',
   teamsLandingParkingLotAlt: 'فهرست موضوع‌های کنارگذاشته‌شده با شدت، مسئول و روزهای انتظار',
+  dailyStandupLandingNav: 'استندآپ روزانه',
+  dailyStandupLandingTitle: 'ابزار استندآپ روزانه ناهمزمان',
+  dailyStandupLandingHeroTitle: 'استندآپ روزانه ناهمزمانی که موانع را نشان می‌دهد، نه گزارش وضعیت',
+  dailyStandupLandingHeroSubtitle:
+    'تیم شما با شروع روز خود چک‌این می‌کند. فقط برای آنچه باید درباره‌اش صحبت شود جلسه می‌گذارید: موانع، وابستگی‌ها و تصمیم‌ها.',
+  dailyStandupLandingHeroPrimary: 'استندآپ روزانه خود را شروع کنید',
+  dailyStandupLandingHeroPrimaryUser: 'یک تیم انتخاب کنید',
+  dailyStandupLandingHeroSecondary: 'ببینید چطور کار می‌کند',
+  dailyStandupLandingHighlightFree: 'شروع رایگان',
+  dailyStandupLandingHighlightAsync: 'ناهمزمان یا زنده',
+  dailyStandupLandingHighlightOpen: 'متن‌باز',
+  dailyStandupLandingAsyncTitle: 'استندآپ ناهمزمانی که کل تیم می‌تواند به آن بپیوندد',
+  dailyStandupLandingAsyncDescription:
+    'همه با شروع روز خود، در هر منطقه زمانی، چک‌این می‌کنند. هیچ‌کس منتظر جلسه نمی‌ماند تا بگوید دیروز چه کرده است.',
+  dailyStandupLandingAsyncFeature1:
+    '<strong>چهار بخش کوتاه:</strong> دیروز، امروز، موانع و موضوعات بحث، در همان ویرایشگر متن غنی نظرها، همراه با آیتم‌های کاری پروژه‌ها',
+  dailyStandupLandingAsyncFeature2:
+    '<strong>یادآوری‌ها:</strong> مدیر تیم زمانی را تعیین می‌کند و هم‌تیمی‌هایی که چک‌این نکرده‌اند در برنامه و در صورت تمایل با ایمیل یادآوری می‌گیرند',
+  dailyStandupLandingAsyncFeature3:
+    '<strong>کارت یا جدول:</strong> روز را به صورت کارت بخوانید یا در جدولی با یک ردیف برای هر نفر برای مرور سریع',
+  dailyStandupLandingAsyncAlt: 'استندآپ روزانه ناهمزمان یک تیم با اهداف و موانع هر نفر',
+  dailyStandupLandingBlockersTitle: 'موانع را پیش از آنکه یک روز هزینه داشته باشند ببینید',
+  dailyStandupLandingBlockersDescription:
+    'موانع با رنگ قرمز دیده می‌شوند تا گفتگو به جایی برود که لازم است و بقیه استندآپ کوتاه بماند.',
+  dailyStandupLandingBlockersFeature1:
+    '<strong>موانع در یک نگاه:</strong> ببینید چه کسی مانع دارد و چه چیزی باید بحث شود، با فیلتری که بقیه را پنهان می‌کند',
+  dailyStandupLandingBlockersFeature2:
+    '<strong>پیشنهاد کمک:</strong> هم‌تیمی‌ای که می‌تواند مانعی را برطرف کند می‌گوید «می‌توانم کمک کنم»، نویسنده مطلع می‌شود و چک‌این نشان می‌دهد چه کسی پیشنهاد داده است',
+  dailyStandupLandingBlockersFeature3:
+    '<strong>به کار پیوند دهید:</strong> آیتم‌های کاری که مانع شما هستند را نام ببرید و از داخل چک‌این در پروژه‌ها پرچم‌گذاری کنید',
+  dailyStandupLandingBlockersAlt: 'یک مانع با پیشنهاد کمک از دو هم‌تیمی',
+  dailyStandupLandingParkingLotTitle: 'حاشیه‌ها را پارک کنید و استندآپ را کوتاه نگه دارید',
+  dailyStandupLandingParkingLotDescription:
+    'موضوعاتی که گفتگوی طولانی‌تری می‌خواهند را پارک کنید تا استندآپ سریع بماند و چیزی گم نشود.',
+  dailyStandupLandingParkingLotFeature1:
+    '<strong>از روی چک‌این پارک کنید:</strong> یک مانع یا موضوع را به آیتمی با شدت و مسئول تبدیل کنید',
+  dailyStandupLandingParkingLotFeature2:
+    '<strong>مسئول‌ها مطلع می‌شوند:</strong> واگذاری یک آیتم به فرد اطلاع می‌دهد و هر آیتم نشان می‌دهد چند روز پارک شده است',
+  dailyStandupLandingParkingLotFeature3:
+    '<strong>با یک پاسخ حل کنید:</strong> آیتم‌های بسته‌شده آنچه تصمیم گرفته شد را در تاریخچه‌ای برای تیم نگه می‌دارند',
+  dailyStandupLandingParkingLotAlt: 'پارکینگ موضوعات با شدت، مسئول و روزهای پارک‌شده',
+  dailyStandupLandingLiveTitle: 'هر وقت لازم شد زنده شوید',
+  dailyStandupLandingLiveDescription:
+    'بعضی روزها تیم می‌خواهد حرف بزند. یک استندآپ هدایت‌شده شروع کنید و همه صفحه‌ها یک نفر یک نفر دنبال می‌کنند.',
+  dailyStandupLandingLiveFeature1:
+    '<strong>یک نفر در هر نوبت:</strong> تسهیل‌گر تیم را مرحله به مرحله جلو می‌برد و همه یک چک‌این را می‌بینند',
+  dailyStandupLandingLiveFeature2:
+    '<strong>زمان‌سنج برای هر نوبت:</strong> تعیین کنید هر نفر چقدر وقت دارد و شمارش معکوس را ببینید',
+  dailyStandupLandingLiveFeature3:
+    '<strong>پایان در پارکینگ:</strong> پس از آخرین نفر، استندآپ به موضوعات پارک‌شده می‌رسد',
+  dailyStandupLandingLiveAlt: 'یک استندآپ هدایت‌شده که چک‌این یک هم‌تیمی را با زمان‌سنج نشان می‌دهد',
+  dailyStandupLandingCtaTitle: 'آماده یک استندآپ روزانه بهتر هستید؟',
+  dailyStandupLandingCtaDescription:
+    'یک حساب رایگان بسازید، یک تیم درست کنید و همه را دعوت کنید. اولین استندآپ ناهمزمان شما فقط یک چک‌این فاصله دارد.',
+  dailyStandupLandingCtaPrimary: 'استندآپ روزانه خود را شروع کنید',
+  dailyStandupLandingCtaSecondary: 'ورود',
+  dailyStandupLandingLearnMore: 'درباره استندآپ روزانه بیشتر بدانید',
   navSectionOverview: 'نمای کلی',
   navSectionPeople: 'افراد',
   navSectionPlanning: 'برنامه‌ریزی',

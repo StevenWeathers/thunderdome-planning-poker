@@ -33,6 +33,36 @@ test(
 );
 
 test(
+  "Daily standup landing page is public and linked from the header and the landing page",
+  { tag: "@landing" },
+  async ({ page }) => {
+    await page.getByRole("link", { name: "Daily Standup" }).first().click();
+
+    await expect(page).toHaveURL(/\/daily-standup$/);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "The Async Daily Standup That Surfaces Blockers, Not Status Updates",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Park the Tangents, Keep the Standup Short" }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle("Async Daily Standup Tool | Thunderdome");
+    await expect(
+      page.getByRole("link", { name: "Start Your Daily Standup" }).first(),
+    ).toHaveAttribute("href", "/register");
+
+    await page.goto("/");
+    await page
+      .locator("#checkins")
+      .getByRole("link", { name: "Learn About the Daily Standup" })
+      .click();
+    await expect(page).toHaveURL(/\/daily-standup$/);
+  },
+);
+
+test(
   "Organizations landing page is public and linked from the header",
   { tag: "@landing" },
   async ({ page }) => {

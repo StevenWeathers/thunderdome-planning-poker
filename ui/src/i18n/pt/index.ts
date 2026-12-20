@@ -6011,6 +6011,63 @@ const pt: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>Veja há quanto tempo espera:</strong> Cada assunto mostra o responsável e os dias estacionado, e pode ser ligado a um item de trabalho',
   teamsLandingParkingLotAlt: 'Uma lista de assuntos estacionados com gravidade, responsável e dias estacionado',
+  dailyStandupLandingNav: 'Daily Standup',
+  dailyStandupLandingTitle: 'Ferramenta de daily standup assíncrono',
+  dailyStandupLandingHeroTitle: 'O daily standup assíncrono que mostra impedimentos, não relatórios de status',
+  dailyStandupLandingHeroSubtitle:
+    'A sua equipa faz o check-in quando o dia começa. Reúnem-se só para o que precisa de conversa: impedimentos, dependências e decisões.',
+  dailyStandupLandingHeroPrimary: 'Comece o seu daily standup',
+  dailyStandupLandingHeroPrimaryUser: 'Escolha uma equipa',
+  dailyStandupLandingHeroSecondary: 'Veja como funciona',
+  dailyStandupLandingHighlightFree: 'Grátis para começar',
+  dailyStandupLandingHighlightAsync: 'Assíncrono ou ao vivo',
+  dailyStandupLandingHighlightOpen: 'Código aberto',
+  dailyStandupLandingAsyncTitle: 'Um standup assíncrono em que toda a equipa participa',
+  dailyStandupLandingAsyncDescription:
+    'Todos fazem o check-in quando o seu dia começa, em qualquer fuso horário. Ninguém espera por uma reunião para dizer o que fez ontem.',
+  dailyStandupLandingAsyncFeature1:
+    '<strong>Quatro campos curtos:</strong> Ontem, hoje, impedimentos e o que discutir, no mesmo editor de texto rico dos comentários, com itens de trabalho de Projetos',
+  dailyStandupLandingAsyncFeature2:
+    '<strong>Lembretes:</strong> Um administrador da equipa define uma hora, e quem ainda não fez o check-in é lembrado na aplicação e, se quiser, por e-mail',
+  dailyStandupLandingAsyncFeature3:
+    '<strong>Cartões ou tabela:</strong> Leia o dia em cartões ou numa tabela com uma linha por pessoa para uma vista rápida',
+  dailyStandupLandingAsyncAlt: 'O daily standup assíncrono de uma equipa com as metas e os impedimentos de cada pessoa',
+  dailyStandupLandingBlockersTitle: 'Descubra os impedimentos antes que custem um dia',
+  dailyStandupLandingBlockersDescription:
+    'Os impedimentos destacam-se a vermelho, para a conversa ir onde é preciso e o resto do standup ficar curto.',
+  dailyStandupLandingBlockersFeature1:
+    '<strong>Impedimentos num relance:</strong> Veja quem está impedido e o que precisa de discussão, com um filtro que esconde o resto',
+  dailyStandupLandingBlockersFeature2:
+    '<strong>Ofereça ajuda:</strong> Quem pode desbloquear alguém diz «Posso ajudar», o autor é notificado e o check-in mostra quem se ofereceu',
+  dailyStandupLandingBlockersFeature3:
+    '<strong>Ligue-o ao trabalho:</strong> Indique os itens de trabalho que o impedem e sinalize-os em Projetos a partir do check-in',
+  dailyStandupLandingBlockersAlt: 'Um impedimento com dois colegas a oferecer ajuda',
+  dailyStandupLandingParkingLotTitle: 'Estacione as divagações, mantenha o standup curto',
+  dailyStandupLandingParkingLotDescription:
+    'Estacione os assuntos que precisam de mais tempo, para o standup ser rápido e nada se perder.',
+  dailyStandupLandingParkingLotFeature1:
+    '<strong>Estacione a partir de um check-in:</strong> Transforme um impedimento ou assunto num item com gravidade e responsável',
+  dailyStandupLandingParkingLotFeature2:
+    '<strong>Os responsáveis são avisados:</strong> Atribuir um item avisa a pessoa, e cada item mostra há quantos dias está estacionado',
+  dailyStandupLandingParkingLotFeature3:
+    '<strong>Resolva com uma resposta:</strong> Os itens fechados guardam o que foi decidido, num histórico que a equipa pode consultar',
+  dailyStandupLandingParkingLotAlt: 'Um estacionamento de assuntos com gravidade, responsável e dias estacionado',
+  dailyStandupLandingLiveTitle: 'Passe ao vivo quando precisar',
+  dailyStandupLandingLiveDescription:
+    'Há dias em que uma equipa quer conversar. Inicie um standup guiado e todas as páginas acompanham, uma pessoa de cada vez.',
+  dailyStandupLandingLiveFeature1:
+    '<strong>Uma pessoa de cada vez:</strong> Quem conduz percorre a equipa, e todos veem o mesmo check-in',
+  dailyStandupLandingLiveFeature2:
+    '<strong>Um cronómetro por vez:</strong> Escolha quanto tempo cada pessoa tem e veja a contagem decrescente',
+  dailyStandupLandingLiveFeature3:
+    '<strong>Termine no estacionamento:</strong> Depois da última pessoa, o standup passa ao que foi estacionado',
+  dailyStandupLandingLiveAlt: 'Um standup guiado a mostrar o check-in de um colega com um cronómetro',
+  dailyStandupLandingCtaTitle: 'Pronto para um daily standup melhor?',
+  dailyStandupLandingCtaDescription:
+    'Crie uma conta grátis, forme uma equipa e convide todos. O seu primeiro standup assíncrono está a um check-in de distância.',
+  dailyStandupLandingCtaPrimary: 'Comece o seu daily standup',
+  dailyStandupLandingCtaSecondary: 'Iniciar sessão',
+  dailyStandupLandingLearnMore: 'Conheça o daily standup',
   navSectionOverview: 'Visão geral',
   navSectionPeople: 'Pessoas',
   navSectionPlanning: 'Planejamento',

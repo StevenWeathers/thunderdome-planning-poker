@@ -288,6 +288,9 @@
   router.on(appRoutes.forTeams, () => {
     showPage(() => import('./pages/TeamsLanding.svelte'), {}, 'for-teams');
   });
+  router.on(appRoutes.dailyStandup, () => {
+    showPage(() => import('./pages/DailyStandupLanding.svelte'), {}, 'daily-standup');
+  });
   if (AppConfig.OrganizationsEnabled) {
     router.on(appRoutes.forOrganizations, () => {
       showPage(() => import('./pages/OrganizationsLanding.svelte'), {}, 'for-organizations');
