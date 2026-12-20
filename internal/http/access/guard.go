@@ -7,7 +7,6 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
-	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -100,6 +99,4 @@ type Guard struct {
 	Subscriptions Subscriptions
 	Retros        Retros
 	Storyboards   Storyboards
-	// ProjectFailure writes the response matching a project data service error
-	ProjectFailure func(w http.ResponseWriter, r *http.Request, action string, err error, fields ...zap.Field)
 }

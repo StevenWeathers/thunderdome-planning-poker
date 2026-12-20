@@ -2,19 +2,11 @@ package http
 
 import (
 	"context"
-	"errors"
-	"io"
-	"mime"
 	"net/http"
-	"strconv"
 	"strings"
-	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
-
-// imageTransferTimeout allows for slow connections, the server's own timeouts are set for small requests
-const imageTransferTimeout = 2 * time.Minute
 
 type projectImageResponse struct {
 	ID string `json:"id"`
@@ -110,30 +102,6 @@ func (s *Service) handleGetProjectImage() http.HandlerFunc {
 	}
 }
 
-// readImageUpload reads an image sent as the request body and checks that it is one that can be kept
-func readImageUpload(w http.ResponseWriter, r *http.Request) (thunderdome.ProjectImage, error) {
-	var none thunderdome.ProjectImage
-
-	// other sites can't send an image content type without the browser asking first
-	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil || !strings.HasPrefix(mediaType, "image/") {
-		return none, thunderdome.ErrImageInvalid
-	}
-
-	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(imageTransferTimeout))
-	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, thunderdome.ProjectImageMaxBytes))
-	if err != nil {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			return none, thunderdome.ErrImageTooLarge
-		}
-		return none, thunderdome.ErrImageInvalid
-	}
-
-	// the bytes decide the type, not what the request claims, and the dimensions are checked without decoding
-	return thunderdome.NewProjectImage(data)
-}
-
 // projectImagesLimit is the most the project's images may take up together
 func (s *Service) projectImagesLimit(ctx context.Context, projectID string) (int64, error) {
 	paid, err := s.projectIsPaid(ctx, projectID)
@@ -142,15 +110,4 @@ func (s *Service) projectImagesLimit(ctx context.Context, projectID string) (int
 	}
 
 	return thunderdome.ProjectImagesMaxTotalBytes, nil
-}
-
-func serveImage(w http.ResponseWriter, image *thunderdome.ProjectImage) {
-	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(imageTransferTimeout))
-	w.Header().Set("Content-Type", image.ContentType)
-	w.Header().Set("Content-Length", strconv.Itoa(len(image.Data)))
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	// only the viewer's browser may keep it, and not for so long that lost access goes unnoticed
-	w.Header().Set("Cache-Control", "private, max-age=3600")
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(image.Data)
 }

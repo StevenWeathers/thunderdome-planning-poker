@@ -3,8 +3,6 @@ package http
 import (
 	"net/http"
 	"strings"
-
-	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 type itemRelationRequestBody struct {
@@ -12,14 +10,6 @@ type itemRelationRequestBody struct {
 	Relation string `json:"relation" validate:"required,oneof=blocks blockedBy duplicates duplicatedBy relatesTo satisfies satisfiedBy verifies verifiedBy derivedFrom parentOf"`
 	// ItemID is the other item, which may be in another project the user can open
 	ItemID string `json:"itemId" validate:"required,uuid"`
-}
-
-// itemViewer is the session user as the one who looks at links into other projects
-func itemViewer(r *http.Request) thunderdome.ItemViewer {
-	userID, _ := r.Context().Value(contextKeyUserID).(string)
-	userType, _ := r.Context().Value(contextKeyUserType).(string)
-
-	return thunderdome.ItemViewer{UserID: userID, IsAdmin: userType == thunderdome.AdminUserType}
 }
 
 // handleGetProjectItemLinks gets a work item's links to other items

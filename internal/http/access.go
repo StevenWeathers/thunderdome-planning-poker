@@ -15,18 +15,17 @@ import (
 //go:noinline
 func (s *Service) guard() *access.Guard {
 	g := &access.Guard{
-		Logger:         s.Logger,
-		Cookies:        s.Cookie,
-		APIKeys:        s.ApiKeyDataSvc,
-		Sessions:       s.AuthDataSvc,
-		Users:          s.UserDataSvc,
-		Organizations:  s.OrganizationDataSvc,
-		Teams:          s.TeamDataSvc,
-		Projects:       s.ProjectDataSvc,
-		Subscriptions:  s.SubscriptionDataSvc,
-		Retros:         s.RetroDataSvc,
-		Storyboards:    s.StoryboardDataSvc,
-		ProjectFailure: s.projectFailure,
+		Logger:        s.Logger,
+		Cookies:       s.Cookie,
+		APIKeys:       s.ApiKeyDataSvc,
+		Sessions:      s.AuthDataSvc,
+		Users:         s.UserDataSvc,
+		Organizations: s.OrganizationDataSvc,
+		Teams:         s.TeamDataSvc,
+		Projects:      s.ProjectDataSvc,
+		Subscriptions: s.SubscriptionDataSvc,
+		Retros:        s.RetroDataSvc,
+		Storyboards:   s.StoryboardDataSvc,
 	}
 	if s.Config != nil {
 		g.Options = access.Options{

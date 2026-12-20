@@ -1,0 +1,288 @@
+package failure
+
+import (
+	"errors"
+	"net/http"
+
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// workItemErrors maps the work item domain errors to the response they get
+var workItemErrors = []struct {
+	err    error
+	status int
+	code   string
+}{
+	{thunderdome.ErrItemLookupNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrItemNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrItemLocked, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrImageNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrCommentNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrCommentEmpty, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCommentReplyInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCommentForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrCommentReactionInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCommentReactionNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrImageInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrImageTooLarge, http.StatusRequestEntityTooLarge, web.EINVALID},
+	{thunderdome.ErrImageDimensions, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrImageQuotaReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrAttachmentNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrAttachmentInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrAttachmentTooLarge, http.StatusRequestEntityTooLarge, web.EINVALID},
+	{thunderdome.ErrAttachmentQuotaReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrAttachmentForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrAttachmentsUnavailable, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemFlagInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCustomFieldNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrCustomFieldInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCustomFieldValueInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCustomFieldExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCustomFieldLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCustomFieldTeamInOrganization, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrSessionRecordNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrSessionWorkItemExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrSessionWorkItemNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrWebLinkNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrWebLinkInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrWebLinkExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrWebLinkLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrChecklistEntryNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrChecklistEntryInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrChecklistLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrChecklistNoSubItemType, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrChecklistEntryFromDefinition, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrAcceptanceCriterionNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrAcceptanceCriterionInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrAcceptanceLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrDefinitionCriterionNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrDefinitionInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrDefinitionLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrScoringInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrScoringFieldInUse, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCodeEventInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCodeWebhookNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrItemTemplateNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrItemTemplateInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemTemplateExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemTemplateLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemFormRateLimited, http.StatusTooManyRequests, web.EINVALID},
+	{thunderdome.ErrAutomationInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrWebhookNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrWebhookDeliveryNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrWebhookInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrWebhookLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrWorklogNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrWorklogInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrWorklogForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrWorklogLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrTimesheetInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrProjectNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrProjectArchived, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemLookupExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemPriorityLevelExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemLookupInUse, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemLookupRequired, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemLookupInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemWorkflowInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemTransitionNotAllowed, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemExportInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrBoardLimitInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrBoardNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrBoardExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrBoardInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrBoardDefault, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrBoardLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCodeStatusRuleInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrBoardColumnModeInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrBoardHideDoneInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrBoardBacklogStatusInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemQueryInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrQueryViewNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrQueryViewInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrQueryViewExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrQueryViewLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrQueryViewForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrItemViewNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrItemViewInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemViewExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemViewLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemViewSharedLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemViewForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrItemMoveInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemMoveMappingRequired, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemDatesInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemLinkInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemTypeUnavailable, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemStatusUnavailable, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemPriorityUnavailable, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemParentInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemChildrenInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemAssigneeInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemSkillInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemRankInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemLabelInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrProjectLabelNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrProjectLabelInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrProjectLabelExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrProjectLabelLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemReporterInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemDeleteForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrItemArchived, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemParentArchived, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrRoadmapNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrRoadmapExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrRoadmapInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrRoadmapItemNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrRoadmapItemExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrRoadmapItemInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrRoadmapFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrRoadmapViewNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrRoadmapViewInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrRoadmapViewExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrRoadmapViewLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrRoadmapUpdateInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrForecastInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrReleaseNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrReleaseExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrReleaseInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrReleaseReleased, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrReleaseRemoveForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrSprintNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrSprintExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrSprintInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrSprintCompleted, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrSprintActive, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrSprintNotActive, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrSprintNotCompleted, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrSprintCapacityInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrWorkloadInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrSprintCapacityMemberInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemRelationNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrItemRelationInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemRelationExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemApprovalInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemApprovalUnavailable, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemApprovalNotReviewer, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrItemApprovalNotRequested, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrItemApprovalVersionChanged, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrDependencyScopeInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrGameItemInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrProjectTemplateNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrProjectTemplateExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrProjectTemplateInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrProjectTemplateTooManyItems, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrProjectTemplateSubscriptionRequired, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrIncidentNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrIncidentInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrIncidentEventNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrIncidentEventInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrIncidentLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrIncidentPostmortemInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrFeedbackPortalNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrFeedbackPortalInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrFeedbackSlugTaken, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrFeedbackPostNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrFeedbackPostInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrFeedbackPostClosed, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrFeedbackQueueFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrFeedbackCategoryNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrFeedbackCategoryInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrFeedbackCategoryExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrFeedbackLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrFeedbackMergeInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrFeedbackLinkInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrFeedbackPostLinked, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrFeedbackRateLimited, http.StatusTooManyRequests, web.EINVALID},
+	{thunderdome.ErrIncidentRunbookInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCatalogServiceNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrCatalogServiceExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCatalogServiceInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCatalogRelatedInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrGrowthNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrGrowthInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrGrowthReadOnly, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrGrowthFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCompetencyNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrCompetencyInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrCompetencyExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCompetencyLimit, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCompetencyLevelInUse, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrOneOnOneNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrOneOnOneInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrOneOnOneUnavailable, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrOneOnOneReadOnly, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrOneOnOneExists, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrOneOnOneFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrGoalNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrGoalInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrGoalUnavailable, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrGoalFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrGoalRollUp, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrObjectiveNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrObjectiveInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrObjectiveForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrObjectiveRelatedInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrObjectiveRelatedFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrObjectiveKeyResultsFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrCatalogRelatedFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrInitiativeNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrInitiativeInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrInitiativeItemInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrInitiativeTeamInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrInitiativeItemsFull, http.StatusConflict, web.ECONFLICT},
+}
+
+// WorkItem writes the response matching a work item data service error, logging unexpected ones
+func (f Reporter) WorkItem(w http.ResponseWriter, r *http.Request, action string, err error) {
+	// the message names the fields, for the person to fill in
+	// the message says where the query went wrong
+	var badQuery *thunderdome.ItemQueryError
+	if errors.As(err, &badQuery) {
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, badQuery.Error()))
+		return
+	}
+	var required *thunderdome.ItemFieldsRequiredError
+	if errors.As(err, &required) {
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, required.Error()))
+		return
+	}
+	var unmet *thunderdome.DefinitionUnmetError
+	if errors.As(err, &unmet) {
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, unmet.Error()))
+		return
+	}
+	var full *thunderdome.BoardColumnFullError
+	if errors.As(err, &full) {
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, full.Error()))
+		return
+	}
+	for _, known := range workItemErrors {
+		if errors.Is(err, known.err) {
+			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))
+			return
+		}
+	}
+
+	ctx := r.Context()
+	sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(string)
+	f.Logger.Ctx(ctx).Error(action+" error", zap.Error(err),
+		zap.String("session_user_id", sessionUserID),
+		zap.String("organization_id", r.PathValue("orgId")),
+		zap.String("department_id", r.PathValue("departmentId")),
+		zap.String("team_id", r.PathValue("teamId")),
+		zap.String("project_id", r.PathValue("projectId")),
+		zap.String("item_id", r.PathValue("itemId")),
+		zap.String("lookup_id", r.PathValue("lookupId")),
+		zap.String("link_id", r.PathValue("linkId")),
+		zap.String("release_id", r.PathValue("releaseId")),
+		zap.String("roadmap_id", r.PathValue("roadmapId")),
+		zap.String("sprint_id", r.PathValue("sprintId")),
+		zap.String("comment_id", r.PathValue("commentId")),
+		zap.String("worklog_id", r.PathValue("worklogId")))
+	web.Failure(w, http.StatusInternalServerError, err)
+}

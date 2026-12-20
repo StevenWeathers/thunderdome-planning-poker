@@ -2,29 +2,10 @@ package http
 
 import (
 	"context"
-	"errors"
 	"net/http"
 
 	"go.uber.org/zap"
-
-	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
-
-// memberFailure answers an error of adding, inviting, disabling or enabling a member
-func (s *Service) memberFailure(w http.ResponseWriter, r *http.Request, err error) {
-	switch {
-	case errors.Is(err, thunderdome.ErrMemberDisabled):
-		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrMemberDisabled.Error()))
-	case errors.Is(err, thunderdome.ErrMemberNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrMemberNotFound.Error()))
-	case errors.Is(err, thunderdome.ErrMemberDisableSelf):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrMemberDisableSelf.Error()))
-	case errors.Is(err, thunderdome.ErrMemberDisableLastAdmin):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrMemberDisableLastAdmin.Error()))
-	default:
-		s.Failure(w, r, http.StatusInternalServerError, err)
-	}
-}
 
 // setUserDisabled disables or enables the member named by the path at the level set does it for
 func (s *Service) setUserDisabled(w http.ResponseWriter, r *http.Request, entityParam string, disabled bool,

@@ -2,17 +2,10 @@ package http
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
-	"io"
 	"net/http"
-	"slices"
 	"time"
 
-	"go.uber.org/zap"
-
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -84,67 +77,6 @@ type connectionTokenRequestBody struct {
 	ExpiresAt string `json:"expiresAt" validate:"omitempty,datetime=2006-01-02"`
 }
 
-func integrationActor(ctx context.Context) integration.Actor {
-	userID, _ := ctx.Value(contextKeyUserID).(string)
-	userType, _ := ctx.Value(contextKeyUserType).(string)
-
-	return integration.Actor{UserID: userID, IsAdmin: userType == thunderdome.AdminUserType}
-}
-
-// the errors a person can act on, by the status they are sent with. None is 401, which would sign the person out.
-var connectionErrors = map[int][]error{
-	http.StatusNotFound: {
-		thunderdome.ErrConnectionNotFound, thunderdome.ErrIssueTargetNotFound, thunderdome.ErrIssueLinkNotFound,
-		thunderdome.ErrImportNotFound,
-	},
-	http.StatusConflict: {
-		thunderdome.ErrIssueExists, thunderdome.ErrIssueCreationPending, thunderdome.ErrImportActive,
-		thunderdome.ErrImportState,
-	},
-	http.StatusRequestEntityTooLarge: {thunderdome.ErrImportFileTooLarge},
-	http.StatusForbidden: {
-		thunderdome.ErrConnectionOwnerOnly, thunderdome.ErrConnectionSubscriptionNeeded, thunderdome.ErrImportCreateForbidden, thunderdome.ErrImportFileDisabled,
-	},
-	http.StatusBadRequest: {
-		thunderdome.ErrConnectionProviderUnknown, thunderdome.ErrConnectionAddressInvalid,
-		thunderdome.ErrConnectionAccountRequired, thunderdome.ErrConnectionInvalid,
-		thunderdome.ErrConnectionAddressNotAllowed, thunderdome.ErrConnectionUnauthorized,
-		thunderdome.ErrConnectionFailed, thunderdome.ErrConnectionReconnectRequired,
-		thunderdome.ErrConnectionUnsupported, thunderdome.ErrIssueSelectionInvalid,
-		thunderdome.ErrConnectionReadOnly, thunderdome.ErrEstimateFieldInvalid, thunderdome.ErrEstimateStoryNotLinked,
-		thunderdome.ErrIssueInvalid, thunderdome.ErrPageInvalid, thunderdome.ErrPageOutcomeUnknown, thunderdome.ErrIssueOutcomeUnknown, thunderdome.ErrImportMappingInvalid,
-		thunderdome.ErrImportFileInvalid, thunderdome.ErrImportFileEmpty, thunderdome.ErrImportFileTooMany,
-		thunderdome.ErrImportFileDuplicateKey,
-	},
-}
-
-func (s *Service) connectionFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
-	// the tool's explanation of a rejected search is what lets someone correct it
-	var queryErr *thunderdome.IssueQueryError
-	if errors.As(err, &queryErr) {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, queryErr.Error()))
-		return
-	}
-	// likewise why it turned down a change, such as a field it requires
-	var refused *thunderdome.WriteRefusedError
-	if errors.As(err, &refused) {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.IssueRefusedCode+": "+refused.Message))
-		return
-	}
-
-	for status, known := range connectionErrors {
-		if i := slices.IndexFunc(known, func(e error) bool { return errors.Is(err, e) }); i >= 0 {
-			s.Failure(w, r, status, Errorf(EINVALID, known[i].Error()))
-			return
-		}
-	}
-
-	sessionUserID, _ := r.Context().Value(contextKeyUserID).(string)
-	s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err), zap.String("session_user_id", sessionUserID),
-		zap.String("entity_user_id", r.PathValue("userId")), zap.String("connection_id", r.PathValue("connectionId")))
-	s.Failure(w, r, http.StatusInternalServerError, err)
-}
-
 // validIDs validates the named path values as UUIDs, writing the failure response when one isn't
 func (s *Service) validIDs(w http.ResponseWriter, r *http.Request, names ...string) bool {
 	for _, name := range names {
@@ -152,23 +84,6 @@ func (s *Service) validIDs(w http.ResponseWriter, r *http.Request, names ...stri
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return false
 		}
-	}
-
-	return true
-}
-
-// readConnectionBody decodes and validates a request body. Errors don't repeat the body, which holds a token.
-func (s *Service) readConnectionBody(w http.ResponseWriter, r *http.Request, into any) bool {
-	body, err := io.ReadAll(r.Body)
-	if err == nil {
-		err = json.Unmarshal(body, into)
-	}
-	if err == nil {
-		err = validate.Struct(into)
-	}
-	if err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrConnectionInvalid.Error()))
-		return false
 	}
 
 	return true
@@ -182,11 +97,6 @@ func expiryDate(value string) *time.Time {
 	}
 
 	return &date
-}
-
-// allowSlowCall gives a call to another tool longer than the server's write timeout
-func allowSlowCall(w http.ResponseWriter) {
-	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(httpx.DefaultTimeout + 5*time.Second))
 }
 
 // handleGetIntegrationProviders lists the tools that can be connected to
