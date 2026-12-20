@@ -17,7 +17,7 @@ function setup(answers: { goal?: unknown; growth?: unknown; competency?: unknown
       : Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
   });
   const router = { route: vi.fn() };
-  render(MyGrowth, { xfetch, router, notifications: { success: vi.fn(), danger: vi.fn() } as any });
+  render(MyGrowth, { xfetch, router });
 
   return { xfetch, router };
 }
