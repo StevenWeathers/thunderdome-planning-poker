@@ -1884,6 +1884,8 @@ const it: Translation = {
     'Sei sicuro di voler eliminare questo ticket di supporto? Questa azione non può essere annullata.',
   supportTicketDelete: 'Elimina Ticket',
   supportTicketChanged: 'È arrivata una risposta da quando hai aperto il ticket. Leggila e riprova.',
+  notificationSupportTicketAnswered: 'Il supporto ha risposto al tuo ticket',
+  notificationSupportTicketResolved: 'Il tuo ticket di supporto è stato risolto',
   supportTicketResolution: 'Risoluzione',
   supportTicketResolutionHelp: 'Chi ha inviato il ticket può leggerlo. Lascia vuoto per non cambiare nulla.',
   supportTicketReplies: 'Risposte',

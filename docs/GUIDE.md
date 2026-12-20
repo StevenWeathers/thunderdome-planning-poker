@@ -220,6 +220,10 @@ When resolving a ticket, an admin can write a resolution, which is shown at the 
 ticket, and the earlier resolution stays among the replies. Admins can correct the current resolution without changing
 when the ticket was resolved.
 
+You are notified, and emailed a link, when an admin replies to your ticket or resolves it. The email goes to your account
+email address. Guests have none, so theirs goes to the address entered on the ticket, and is their only notice. The link
+opens the ticket only while you are signed in, so a guest needs the browser session they submitted it from.
+
 ## Profile
 
 User, it is all about you! Control your Thunderdome experience.

@@ -34,6 +34,9 @@ const (
 	NotificationTypeSupportTicketNew      = "SUPPORT_TICKET_NEW"
 	NotificationTypeSupportTicketAssigned = "SUPPORT_TICKET_ASSIGNED"
 	NotificationTypeSupportTicketReply    = "SUPPORT_TICKET_REPLY"
+	// told to the submitter
+	NotificationTypeSupportTicketAnswered = "SUPPORT_TICKET_ANSWERED"
+	NotificationTypeSupportTicketResolved = "SUPPORT_TICKET_RESOLVED"
 	NotificationTypeItemAssigned          = "ITEM_ASSIGNED"
 	NotificationTypeItemMentioned         = "ITEM_MENTIONED"
 	NotificationTypeItemReply             = "ITEM_REPLY"

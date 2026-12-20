@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -208,6 +209,12 @@ func (s *Service) GetUserNotifications(
 			WHEN $25 THEN EXISTS (
 				SELECT 1 FROM thunderdome.private_feedback f
 				WHERE f.id = n.reference_id AND `+db.SharedFeedbackCurrent("f", "n.user_id")+`)
+			WHEN $31 THEN EXISTS (
+				SELECT 1 FROM thunderdome.support_ticket st
+				WHERE st.id = n.reference_id AND st.user_id = n.user_id)
+			WHEN $32 THEN EXISTS (
+				SELECT 1 FROM thunderdome.support_ticket st
+				WHERE st.id = n.reference_id AND st.user_id = n.user_id)
 			ELSE TRUE
 			END
 			END
@@ -237,6 +244,8 @@ func (s *Service) GetUserNotifications(
 		[]string{thunderdome.NotificationTypeReviewToShare},
 		[]string{thunderdome.NotificationTypeReviewShared},
 		thunderdome.NotificationTypeSupportTicketReply,
+		thunderdome.NotificationTypeSupportTicketAnswered,
+		thunderdome.NotificationTypeSupportTicketResolved,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
@@ -453,4 +462,38 @@ func (s *Service) NotifySupportTicketReply(ctx context.Context, ticketID string)
 	}
 
 	return recipients, nil
+}
+
+// NotifySupportTicketSubmitter tells the submitter of a ticket about what actorID did to it, unless that is
+// themselves. It returns where to email them, empty when they aren't to be told: the account email, or for a guest,
+// who has none and no notifications, the email on the ticket.
+func (s *Service) NotifySupportTicketSubmitter(
+	ctx context.Context, ticketID string, notificationType string, actorID string,
+) (string, error) {
+	var email string
+	err := s.DB.QueryRowContext(ctx,
+		`WITH submitter AS (
+			SELECT u.id, u.type, st.id AS ticket_id, left(st.inquiry, 80) AS inquiry,
+				CASE WHEN u.type = 'GUEST' THEN st.email ELSE COALESCE(u.email, '') END AS email
+			FROM thunderdome.support_ticket st
+			JOIN thunderdome.users u ON u.id = st.user_id
+			WHERE st.id = $1 AND u.id <> $3 AND u.disabled IS NOT TRUE
+		), told AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+			SELECT id, $2::text, ticket_id, jsonb_build_object('name', inquiry)
+			FROM submitter WHERE type <> 'GUEST'
+			ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+				expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL
+		)
+		SELECT email FROM submitter`,
+		ticketID, notificationType, actorID,
+	).Scan(&email)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("notify support ticket submitter error: %w", err)
+	}
+
+	return email, nil
 }

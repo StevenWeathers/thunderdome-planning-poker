@@ -11,7 +11,7 @@ type AdminDataSvc interface {
 	GetAppStats(ctx context.Context) (*thunderdome.ApplicationStats, error)
 	ListSupportTickets(ctx context.Context, limit, offset int) ([]*thunderdome.SupportTicket, int, error)
 	GetSupportTicketByID(ctx context.Context, ticketID string) (*thunderdome.SupportTicket, error)
-	UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) error
+	UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) (bool, error)
 	DeleteSupportTicket(ctx context.Context, ticketID string) error
 	ReplyToSupportTicket(ctx context.Context, ticketID string, adminID string, body string) (*thunderdome.AdminSupportTicketMessage, error)
 	ListAdminUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
@@ -33,6 +33,7 @@ type UserDataSvc interface {
 type EmailSvc interface {
 	SendWelcome(userName string, userEmail string, verifyID string) error
 	SendPasswordUpdate(userName string, userEmail string) error
+	SendSupportTicketUpdate(userEmail string, ticketID string, resolved bool) error
 }
 
 // AuthDataSvc is what these handlers need of it
@@ -96,4 +97,5 @@ type SubscriptionDataSvc interface {
 // NotificationDataSvc is what these handlers need of it
 type NotificationDataSvc interface {
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
+	NotifySupportTicketSubmitter(ctx context.Context, ticketID string, notificationType string, actorID string) (string, error)
 }

@@ -676,6 +676,7 @@ type NotificationDataSvc interface {
 	userapi.NotificationDataSvc
 	NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
+	NotifySupportTicketSubmitter(ctx context.Context, ticketID string, notificationType string, actorID string) (string, error)
 }
 
 // OrganizationRoleDataSvc is declared beside its handlers

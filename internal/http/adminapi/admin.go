@@ -637,13 +637,17 @@ func (s *Service) handleUpdateSupportTicket() http.HandlerFunc {
 			SeenAt:     ticket.SeenAt,
 		}
 
-		if err := s.AdminDataSvc.UpdateSupportTicket(ctx, &ticketModel); err != nil {
+		news, err := s.AdminDataSvc.UpdateSupportTicket(ctx, &ticketModel)
+		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleUpdateSupportTicket error", zap.Error(err), zap.String("ticket_id", ticketID))
 			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if newAssignee != "" {
 			s.notifySupportTicketAssigned(ctx, ticketID, newAssignee)
+		}
+		if news {
+			s.notifySupportTicketSubmitter(ctx, ticketID, thunderdome.NotificationTypeSupportTicketResolved)
 		}
 		web.Success(w, http.StatusOK, ticket, nil)
 	}

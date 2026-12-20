@@ -55,10 +55,11 @@ func TestSupportTicketKeepsWhenItWasResolved(t *testing.T) {
 		VALUES ('Ada', 'ada@example.com', 'help') RETURNING id`)
 
 	save := func(resolvedAt *time.Time, resolvedBy *string) *thunderdome.SupportTicket {
-		require.NoError(t, svc.UpdateSupportTicket(ctx, &thunderdome.SupportTicket{
+		_, err := svc.UpdateSupportTicket(ctx, &thunderdome.SupportTicket{
 			ID: ticketID, FullName: "Ada", Email: "ada@example.com", Inquiry: "help",
 			ResolvedAt: resolvedAt, ResolvedBy: resolvedBy,
-		}))
+		})
+		require.NoError(t, err)
 		ticket, err := svc.GetSupportTicketByID(ctx, ticketID)
 		require.NoError(t, err)
 

@@ -25,6 +25,7 @@ func TestSupportTicketResolution(t *testing.T) {
 	require.NoError(t, err)
 	notes := "private"
 
+	var lastNews bool
 	save := func(resolved bool, resolution string) *thunderdome.SupportTicket {
 		update := &thunderdome.SupportTicket{
 			ID: created.ID, FullName: "Ada", Email: "ada@example.com", Inquiry: "It does not work", Notes: &notes,
@@ -36,7 +37,9 @@ func TestSupportTicketResolution(t *testing.T) {
 		if resolution != "" {
 			update.Resolution = &resolution
 		}
-		require.NoError(t, admins.UpdateSupportTicket(ctx, update))
+		news, err := admins.UpdateSupportTicket(ctx, update)
+		require.NoError(t, err)
+		lastNews = news
 		ticket, err := admins.GetSupportTicketByID(ctx, created.ID)
 		require.NoError(t, err)
 
@@ -50,10 +53,12 @@ func TestSupportTicketResolution(t *testing.T) {
 	}
 
 	save(true, "")
+	assert.True(t, lastNews, "resolved")
 	assert.Nil(t, seen().Resolution, "the notes are never the resolution")
 	assert.Empty(t, seen().Messages)
 
 	first := save(true, "Fixed the retro")
+	assert.True(t, lastNews, "first given its resolution")
 	require.NotNil(t, first.Resolution)
 	assert.Equal(t, "Fixed the retro", *seen().Resolution)
 	require.Len(t, seen().Messages, 1)
@@ -61,6 +66,7 @@ func TestSupportTicketResolution(t *testing.T) {
 	assert.True(t, seen().Messages[0].FromAdmin)
 
 	corrected := save(true, "Fixed last week's retro")
+	assert.False(t, lastNews, "a correction is not news")
 	assert.True(t, first.ResolvedAt.Equal(*corrected.ResolvedAt))
 	assert.Equal(t, "Fixed last week's retro", *corrected.Resolution)
 	require.Len(t, corrected.Messages, 1, "corrected rather than added to")
@@ -86,12 +92,12 @@ func TestSupportTicketResolution(t *testing.T) {
 	now := time.Now()
 	stale := &thunderdome.SupportTicket{ID: created.ID, FullName: "Ada", Email: "ada@example.com",
 		Inquiry: "It does not work", ResolvedAt: &now, ResolvedBy: &adminID, SeenAt: &seenAt}
-	err = admins.UpdateSupportTicket(ctx, stale)
+	_, err = admins.UpdateSupportTicket(ctx, stale)
 	assert.ErrorIs(t, err, thunderdome.ErrSupportTicketChanged)
 	assert.Nil(t, seen().ResolvedAt)
 
 	latest := save(false, "").UpdatedAt
 	stale.SeenAt = &latest
-	err = admins.UpdateSupportTicket(ctx, stale)
+	_, err = admins.UpdateSupportTicket(ctx, stale)
 	assert.NoError(t, err)
 }

@@ -22,6 +22,13 @@ const supportTicket = (message: NotificationType['message']): NotificationType =
   action: LL => LL.notificationViewTicket(),
 });
 
+// told to the submitter of a ticket, whose inquiry is shown below the message
+const ownSupportTicket = (message: NotificationType['message']): NotificationType => ({
+  message,
+  href: item => `${appRoutes.supportTickets}/${item.referenceId}`,
+  action: LL => LL.notificationViewTicket(),
+});
+
 const invite = (kind: string, message: NotificationType['message']): NotificationType => ({
   message,
   href: item => `${appRoutes.invite}/${kind}/${item.referenceId}`,
@@ -305,4 +312,6 @@ export const notificationTypes: Record<string, NotificationType> = {
   SUPPORT_TICKET_NEW: supportTicket((LL, name) => LL.notificationNewSupportTicket({ name })),
   SUPPORT_TICKET_ASSIGNED: supportTicket((LL, name) => LL.notificationSupportTicketAssigned({ name })),
   SUPPORT_TICKET_REPLY: supportTicket((LL, name) => LL.notificationSupportTicketReply({ name })),
+  SUPPORT_TICKET_ANSWERED: ownSupportTicket(LL => LL.notificationSupportTicketAnswered()),
+  SUPPORT_TICKET_RESOLVED: ownSupportTicket(LL => LL.notificationSupportTicketResolved()),
 };

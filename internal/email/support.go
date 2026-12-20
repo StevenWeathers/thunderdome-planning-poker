@@ -75,3 +75,33 @@ func (s *Service) SendSupportTicketReplyToAdmins(adminUser thunderdome.User, tic
 
 	return s.send(adminUser.Name, adminUser.Email, subject, emailBody)
 }
+
+// SendSupportTicketUpdate tells the submitter of a support ticket that it was replied to or resolved. Nothing typed
+// by anyone is included, as the address of a guest is whatever they entered.
+func (s *Service) SendSupportTicketUpdate(userEmail string, ticketID string, resolved bool) error {
+	subject := "Support replied to your ticket."
+	if resolved {
+		subject = "Your support ticket was resolved."
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Title:  "Hello,",
+			Intros: []string{subject},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Sign in to read it.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Ticket",
+						Link:  s.Config.AppURL + "support/tickets/" + ticketID,
+					},
+				},
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate support ticket update email error: %w", err)
+	}
+
+	return s.send("Thunderdome user", userEmail, subject, emailBody)
+}
