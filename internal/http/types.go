@@ -2,7 +2,6 @@ package http
 
 import (
 	"context"
-	"io"
 	"net/http"
 	"net/netip"
 	"time"
@@ -15,6 +14,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/integrationapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/pokerapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reportapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
@@ -222,9 +222,9 @@ type Service struct {
 	userSockets []socketRevoker
 	teamSockets []membershipRevoker
 	// projectLive tells those looking at a project when it changes, set by New
-	projectLive projectBroadcaster
+	projectLive projectapi.Broadcaster
 	// projectDrags holds the work items people are dragging, set by New
-	projectDrags projectDragLocks
+	projectDrags projectapi.DragLocks
 	// wikiLive relays what people writing a wiki page together type, set by New when there are wikis
 	wikiLive wikiapi.LiveSvc
 	// outbound calls other tools, set by New
@@ -393,6 +393,7 @@ type CheckinDataSvc interface {
 type JiraDataSvc = integrationapi.JiraDataSvc
 
 type OrganizationDataSvc interface {
+	projectapi.OrganizationDataSvc
 	adminapi.OrganizationDataSvc
 	orgapi.OrganizationDataSvc
 	wikiapi.OrganizationDataSvc
@@ -403,6 +404,7 @@ type OrganizationDataSvc interface {
 }
 
 type TeamDataSvc interface {
+	projectapi.TeamDataSvc
 	adminapi.TeamDataSvc
 	orgapi.TeamDataSvc
 	wikiapi.TeamDataSvc
@@ -431,11 +433,8 @@ type ReviewTemplateDataSvc = reviews.ReviewTemplateDataSvc
 // ReviewCycleDataSvc is declared beside its handlers
 type ReviewCycleDataSvc = reviews.ReviewCycleDataSvc
 
-// ScopeFeatureDataSvc keeps the features organizations, departments and teams hide
-type ScopeFeatureDataSvc interface {
-	GetScopeFeatures(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string) (thunderdome.ScopeFeatureSettings, error)
-	SetScopeFeatures(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, hidden []string) error
-}
+// ScopeFeatureDataSvc is declared beside its handlers
+type ScopeFeatureDataSvc = projectapi.ScopeFeatureDataSvc
 
 type SubscriptionDataSvc interface {
 	adminapi.SubscriptionDataSvc
@@ -446,6 +445,7 @@ type SubscriptionDataSvc interface {
 }
 
 type UserDataSvc interface {
+	projectapi.UserDataSvc
 	adminapi.UserDataSvc
 	orgapi.UserDataSvc
 	userapi.UserDataSvc
@@ -455,6 +455,7 @@ type UserDataSvc interface {
 }
 
 type PokerDataSvc interface {
+	projectapi.PokerDataSvc
 	adminapi.PokerDataSvc
 	pokerapi.PokerDataSvc
 	storyboardapi.PokerDataSvc
@@ -468,8 +469,6 @@ type PokerDataSvc interface {
 	UpdateVotingDeadline(ctx context.Context, pokerID string, deadline *time.Time) error
 	// GetFacilitatorCode retrieves the facilitator code for a poker game
 	GetFacilitatorCode(pokerID string) (string, error)
-	// ConfirmFacilitator confirms a user as a facilitator for a poker game
-	ConfirmFacilitator(pokerID string, userID string) error
 	// GetUsers retrieves a list of users in a poker game
 	GetUsers(pokerID string) []*thunderdome.PokerUser
 	// GetActiveUsers retrieves a list of active users in a poker game
@@ -532,12 +531,12 @@ type PokerDataSvc interface {
 }
 
 type RetroDataSvc interface {
+	projectapi.RetroDataSvc
 	adminapi.RetroDataSvc
 	orgapi.RetroDataSvc
 	wikiapi.RetroDataSvc
 	retroapi.RetroDataSvc
 	EditRetro(retroID string, retroName string, joinCode string, facilitatorCode string, maxVotes int, brainstormVisibility string, phaseAutoAdvance bool, hideVotesDuringVoting bool, flow thunderdome.RetroFlowSettings) error
-	RetroConfirmFacilitator(retroID string, userID string) error
 	RetroGetUsers(retroID string) []*thunderdome.RetroUser
 	RetroGetCompletedEmailUsers(ctx context.Context, retroID string) ([]*thunderdome.RetroUser, error)
 	GetRetroFacilitators(retroID string) []string
@@ -596,6 +595,7 @@ type RetroDataSvc interface {
 }
 
 type RetroTemplateDataSvc interface {
+	projectapi.RetroTemplateDataSvc
 	retroapi.RetroTemplateDataSvc
 	// GetDefaultTeamTemplate retrieves the default template for a given team
 	GetDefaultTeamTemplate(ctx context.Context, teamID string) (*thunderdome.RetroTemplate, error)
@@ -609,18 +609,14 @@ type RetroTagDataSvc = retroapi.RetroTagDataSvc
 // StoryboardTemplateDataSvc is declared beside its handlers
 type StoryboardTemplateDataSvc = storyboardapi.StoryboardTemplateDataSvc
 
-type PersonaTemplateDataSvc interface {
-	GetPersonaTemplates(ctx context.Context, organizationID string, teamID string) ([]*thunderdome.PersonaTemplate, error)
-	GetStoryboardPersonaTemplates(ctx context.Context, storyboardID string, subscriptionsEnabled bool) ([]*thunderdome.PersonaTemplate, error)
-	CreatePersonaTemplate(ctx context.Context, template *thunderdome.PersonaTemplate) error
-	UpdatePersonaTemplate(ctx context.Context, template *thunderdome.PersonaTemplate) error
-	DeletePersonaTemplate(ctx context.Context, organizationID string, teamID string, templateID string) error
-}
+// PersonaTemplateDataSvc is declared beside its handlers
+type PersonaTemplateDataSvc = projectapi.PersonaTemplateDataSvc
 
 // ColorLegendTemplateDataSvc is declared beside its handlers
 type ColorLegendTemplateDataSvc = storyboardapi.ColorLegendTemplateDataSvc
 
 type StoryboardDataSvc interface {
+	projectapi.StoryboardDataSvc
 	adminapi.StoryboardDataSvc
 	storyboardapi.StoryboardDataSvc
 	EditStoryboard(storyboardID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID *string) error
@@ -719,19 +715,19 @@ type StoryboardDataSvc interface {
 }
 
 type EmailService interface {
+	projectapi.Email
 	adminapi.EmailSvc
 	orgapi.EmailSvc
 	userapi.EmailService
 	ritualapi.EmailService
 	authapi.EmailService
-	SendProjectInvite(projectName string, userEmail string, code string) error
-	SendProjectAdded(projectName string, userEmail string, projectID string) error
 	// SendRetroOverview sends the retro overview (items, action items) email to attendees
 	SendRetroOverview(retro *thunderdome.Retro, template *thunderdome.RetroTemplate, userName string, userEmail string) error
 }
 
 // WorkItemDataSvc represents the interface for work items and the values they pick from
 type WorkItemDataSvc interface {
+	projectapi.WorkItemDataSvc
 	availabilityapi.WorkItemDataSvc
 	feedbackapi.WorkItemDataSvc
 	reportapi.WorkItemDataSvc
@@ -740,175 +736,27 @@ type WorkItemDataSvc interface {
 	ritualapi.WorkItemDataSvc
 	workitems.WorkItemDataSvc
 	poker.WorkItemDataSvc
-	CheckGameItems(ctx context.Context, projectID string, userID string, itemIDs []string) error
-
-	ListProjectTemplates(ctx context.Context, scope thunderdome.ItemScope) ([]*thunderdome.ProjectTemplate, error)
-	CreateProjectTemplate(ctx context.Context, projectID string, userID string, input thunderdome.ProjectTemplateInput) (*thunderdome.ProjectTemplate, error)
-	ReplaceProjectTemplate(ctx context.Context, projectID string, templateID string, input thunderdome.ProjectTemplateInput) (*thunderdome.ProjectTemplate, error)
-	UpdateProjectTemplate(ctx context.Context, scope thunderdome.ItemScope, templateID string, name string) (*thunderdome.ProjectTemplate, error)
-	DeleteProjectTemplate(ctx context.Context, scope thunderdome.ItemScope, templateID string) error
-	CreateProjectFromTemplate(ctx context.Context, project *thunderdome.Project, templateID string, userID string, waiveSubscription bool) error
-	ExportProject(ctx context.Context, projectID string, w io.Writer) error
-	GetItemIncident(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) (*thunderdome.Incident, error)
-	UpdateItemIncident(ctx context.Context, projectID string, itemID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.IncidentInput) (*thunderdome.Incident, error)
-	ListIncidentServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]thunderdome.IncidentService, error)
-	ListIncidentRunbooks(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) ([]thunderdome.IncidentRunbook, error)
-	ListIncidentEvents(ctx context.Context, projectID string, itemID string) ([]*thunderdome.IncidentEvent, error)
-	AddIncidentEvent(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.IncidentEventInput) (*thunderdome.IncidentEvent, error)
-	UpdateIncidentEvent(ctx context.Context, projectID string, itemID string, eventID string, patch thunderdome.IncidentEventPatch) (*thunderdome.IncidentEvent, error)
-	DeleteIncidentEvent(ctx context.Context, projectID string, itemID string, eventID string) error
-	ListIncidentActions(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) ([]*thunderdome.IncidentAction, error)
-	CreateIncidentAction(ctx context.Context, projectID string, itemID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.IncidentActionInput) (*thunderdome.IncidentAction, error)
-	GetIncidentReport(ctx context.Context, projectID string, days int, viewer thunderdome.ItemViewer) (*thunderdome.IncidentReport, error)
-
-	ListReleases(ctx context.Context, projectID string) ([]*thunderdome.Release, error)
-	GetRelease(ctx context.Context, projectID string, releaseID string) (*thunderdome.Release, error)
-	CreateRelease(ctx context.Context, projectID string, userID string, input thunderdome.ReleaseInput) (*thunderdome.Release, error)
-	UpdateRelease(ctx context.Context, projectID string, releaseID string, input thunderdome.ReleaseInput) (*thunderdome.Release, error)
-	DeleteRelease(ctx context.Context, projectID string, releaseID string, userID string) error
-	ShipRelease(ctx context.Context, projectID string, releaseID string, userID string, unfinished string, targetID string) error
-	ReopenRelease(ctx context.Context, projectID string, releaseID string) error
-	SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string, releaseID string, includeChildren bool, isAdmin bool) error
-
-	ListSprints(ctx context.Context, projectID string, teamID string) ([]*thunderdome.Sprint, error)
-	GetSprint(ctx context.Context, projectID string, sprintID string) (*thunderdome.Sprint, error)
-	CreateSprint(ctx context.Context, projectID string, userID string, input thunderdome.SprintInput) (*thunderdome.Sprint, error)
-	UpdateSprint(ctx context.Context, projectID string, sprintID string, input thunderdome.SprintInput) (*thunderdome.Sprint, error)
-	DeleteSprint(ctx context.Context, projectID string, sprintID string, userID string) error
-	StartSprint(ctx context.Context, projectID string, sprintID string, startDate string, endDate string) error
-	CompleteSprint(ctx context.Context, projectID string, sprintID string, userID string, unfinished string, targetID string) error
-	DropSprint(ctx context.Context, projectID string, sprintID string, userID string, statusID string) ([]*thunderdome.SprintDropItem, error)
-	GetSprintDropPreview(ctx context.Context, projectID string, sprintID string) (*thunderdome.SprintDropPreview, error)
-	ListSprintReport(ctx context.Context, projectID string, sprintID string) ([]*thunderdome.SprintReportItem, error)
-	ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error
-	GetSprintCapacity(ctx context.Context, projectID string, sprintID string) (*thunderdome.SprintCapacity, error)
-	SetSprintCapacity(ctx context.Context, projectID string, sprintID string, userID string, input thunderdome.SprintCapacityInput) error
-	ClearSprintCapacity(ctx context.Context, projectID string, sprintID string, userID string) error
-	SetItemsSprint(ctx context.Context, projectID string, userID string, itemIDs []string, sprintID string, includeChildren bool, afterID string, beforeID string) error
-	ListProjectLabels(ctx context.Context, projectID string) ([]*thunderdome.ProjectLabel, error)
-	CreateProjectLabel(ctx context.Context, projectID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)
-	UpdateProjectLabel(ctx context.Context, projectID string, labelID string, userID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)
-	DeleteProjectLabel(ctx context.Context, projectID string, labelID string, userID string) error
-	MergeProjectLabels(ctx context.Context, projectID string, targetID string, sourceIDs []string, userID string) (*thunderdome.ProjectLabel, error)
-	ListBoards(ctx context.Context, projectID string) ([]*thunderdome.Board, error)
-	CreateBoard(ctx context.Context, projectID string, input thunderdome.BoardInput) (*thunderdome.Board, error)
-	UpdateBoard(ctx context.Context, projectID string, boardID string, input thunderdome.BoardInput) (*thunderdome.Board, error)
-	SetDefaultBoard(ctx context.Context, projectID string, boardID string) error
-	DeleteBoard(ctx context.Context, projectID string, boardID string) error
-	GetBoardLimits(ctx context.Context, projectID string, boardID string) (thunderdome.BoardLimits, error)
-	SetBoardLimits(ctx context.Context, projectID string, boardID string, limits thunderdome.BoardLimits) error
-	GetBoardSettings(ctx context.Context, projectID string, boardID string) (thunderdome.BoardSettings, error)
-	SetBoardSettings(ctx context.Context, projectID string, boardID string, settings thunderdome.BoardSettings) error
-	GetProjectAutomation(ctx context.Context, projectID string) (thunderdome.ProjectAutomation, error)
-	SetProjectAutomation(ctx context.Context, projectID string, automation thunderdome.ProjectAutomation) error
-
-	CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage,
-		maxTotalBytes int64) (string, error)
-	GetImage(ctx context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error)
-
-	GetProjectDefinition(ctx context.Context, projectID string) (*thunderdome.ProjectDefinition, error)
-	CreateDefinitionCriterion(ctx context.Context, projectID string, userID string, input thunderdome.DefinitionCriterionInput) (*thunderdome.DefinitionCriterion, error)
-	UpdateDefinitionCriterion(ctx context.Context, projectID string, criterionID string, userID string, text string) (*thunderdome.DefinitionCriterion, error)
-	DeleteDefinitionCriterion(ctx context.Context, projectID string, criterionID string, userID string) error
-	SetDefinitionRules(ctx context.Context, projectID string, rules []*thunderdome.DefinitionRule) error
-
-	GetProjectScoring(ctx context.Context, projectID string) (*thunderdome.ScoringModel, error)
-	SetProjectScoring(ctx context.Context, projectID string, input thunderdome.ScoringModelInput) (*thunderdome.ScoringModel, error)
-	DeleteProjectScoring(ctx context.Context, projectID string) error
-	RankItemsByScore(ctx context.Context, projectID string) (int, error)
-	ListProjectWebhooks(ctx context.Context, projectID string) ([]*thunderdome.ProjectWebhook, error)
-	CreateProjectWebhook(ctx context.Context, projectID string, userID string, url string, events []string) (*thunderdome.ProjectWebhook, error)
-	UpdateProjectWebhook(ctx context.Context, projectID string, webhookID string, url string, events []string, active bool) (*thunderdome.ProjectWebhook, error)
-	DeleteProjectWebhook(ctx context.Context, projectID string, webhookID string) error
-	RotateProjectWebhookSecret(ctx context.Context, projectID string, webhookID string) (*thunderdome.ProjectWebhook, error)
-	PingProjectWebhook(ctx context.Context, projectID string, webhookID string) error
-	ListWebhookDeliveries(ctx context.Context, projectID string, webhookID string, limit int, offset int) ([]*thunderdome.WebhookDelivery, int, error)
-	RedeliverWebhook(ctx context.Context, projectID string, webhookID string, deliveryID string) error
 }
 
 // ProjectDataSvc represents the interface for project data operations
 type ProjectDataSvc interface {
+	projectapi.ProjectDataSvc
 	orgapi.ProjectDataSvc
 	wikiapi.ProjectDataSvc
 	pokerapi.ProjectDataSvc
 	userapi.ProjectDataSvc
 	storyboardapi.ProjectDataSvc
-	// Basic CRUD operations
-	CreateProject(ctx context.Context, project *thunderdome.Project) error
-	GetProjectByID(ctx context.Context, projectID string) (*thunderdome.Project, error)
-	UpdateProject(ctx context.Context, project *thunderdome.Project) error
-	DeleteProject(ctx context.Context, projectID string) error
-	ListProjects(ctx context.Context, limit int, offset int) ([]*thunderdome.Project, int, error)
-	// Status updates say how a project is going, the latest being its health. Those who follow them are told of each.
-	ListProjectUpdates(ctx context.Context, projectID string) ([]*thunderdome.ProjectUpdate, error)
-	CreateProjectUpdate(ctx context.Context, projectID string, userID string, input thunderdome.ProjectUpdateInput) (*thunderdome.ProjectUpdate, error)
-	DeleteProjectUpdate(ctx context.Context, projectID string, updateID string) error
-	IsProjectWatched(ctx context.Context, projectID string, userID string) (bool, error)
-	SetProjectWatch(ctx context.Context, projectID string, userID string, watching bool) error
-	IsProjectFavorite(ctx context.Context, projectID string, userID string) (bool, error)
-	SetProjectFavorite(ctx context.Context, projectID string, userID string, favorite bool) error
-	ProjectUpdateAudience(ctx context.Context, projectID string, admins bool) ([]string, error)
-	// An archived project is read only, and left out of lists and the work across projects, until it is restored
-	ArchiveProject(ctx context.Context, owner thunderdome.ProjectOwnerFilter, projectID string, userID string) error
-	RestoreProject(ctx context.Context, owner thunderdome.ProjectOwnerFilter, projectID string) error
 	IsProjectArchived(ctx context.Context, projectID string) (bool, error)
-	GetProjectScope(ctx context.Context, projectID string) (*thunderdome.ProjectScope, error)
-	GetProjectContext(ctx context.Context, projectID string, userID string) (*thunderdome.ProjectContext, error)
-	SetProjectFeatures(ctx context.Context, projectID string, disabled []string) error
-	GetUserProjects(ctx context.Context, userID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.UserProject, int, error)
-	GetProjectUsers(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.ProjectUser, int, error)
-	ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error
-	ProjectUpdateUser(ctx context.Context, projectID string, userID string, role string) error
-	ProjectRemoveUser(ctx context.Context, projectID string, userID string) error
-	ProjectRefuseDisabled(ctx context.Context, projectID string, userID string, email string) error
-	ProjectInviteUser(ctx context.Context, projectID string, email string, role string) (string, error)
-	ProjectGetUserInvites(ctx context.Context, projectID string) ([]thunderdome.ProjectUserInvite, error)
-	ProjectDeleteUserInvite(ctx context.Context, projectID string, inviteID string) error
-	ProjectRenewUserInvite(ctx context.Context, projectID string, inviteID string) (thunderdome.ProjectUserInvite, error)
-
-	GetLinkableSessions(ctx context.Context, kind thunderdome.ProjectSessionKind, projectID string, userID string, search string, limit int, offset int) ([]*thunderdome.ProjectSession, int, error)
-
-	// Teams taking part in organization and department projects
-	GetProjectTeams(ctx context.Context, projectID string, userID string) ([]*thunderdome.ProjectTeam, error)
-	GetAvailableProjectTeams(ctx context.Context, projectID string) ([]*thunderdome.ProjectTeam, error)
-	ProjectAddTeam(ctx context.Context, projectID string, teamID string) error
-	ProjectRemoveTeam(ctx context.Context, projectID string, teamID string) error
-	GetProjectAvailableUsers(ctx context.Context, projectID string) ([]*thunderdome.ProjectUser, error)
-
-	// Organization-scoped operations
-	GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error)
-	UpdateOrganizationProject(ctx context.Context, project *thunderdome.Project) error
-	DeleteOrganizationProject(ctx context.Context, orgID string, projectID string) error
-
-	// Department-scoped operations
-	GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error)
-	UpdateDepartmentProject(ctx context.Context, project *thunderdome.Project) error
-	DeleteDepartmentProject(ctx context.Context, deptID string, projectID string) error
-
-	// Team-scoped operations
-	GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error)
-	UpdateTeamProject(ctx context.Context, project *thunderdome.Project) error
-	DeleteTeamProject(ctx context.Context, teamID string, projectID string) error
-	ListStoryboards(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Storyboard, error)
-	RemoveStoryboard(ctx context.Context, projectID string, storyboardID string) error
-
-	// Project associated Retros
-	AssociateRetro(ctx context.Context, projectID string, retroID string) error
-	ListRetros(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Retro, error)
-	RemoveRetro(ctx context.Context, projectID string, retroID string) error
-	ListPokerGames(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Poker, error)
-	RemovePokerGame(ctx context.Context, projectID string, pokerID string) error
 }
 
 // HealthCheckDataSvc is declared beside its handlers
 type HealthCheckDataSvc = ritualapi.HealthCheckDataSvc
 
 type NotificationDataSvc interface {
+	projectapi.NotificationDataSvc
 	userapi.NotificationDataSvc
 	NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
-	NotifyRoadmapUpdate(ctx context.Context, roadmapID string, actorID string, health string, admins bool) error
-	NotifyProjectUpdate(ctx context.Context, projectID string, actorID string, health string, userIDs []string) error
 }
 
 // OrganizationRoleDataSvc is declared beside its handlers
@@ -920,33 +768,8 @@ type UserTitleDataSvc = orgapi.UserTitleDataSvc
 // InviteCodeDataSvc is declared beside its handlers
 type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
 
-// RoadmapDataSvc represents the interface for roadmaps and their items
-type RoadmapDataSvc interface {
-	ListRoadmaps(ctx context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error)
-	GetRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (*thunderdome.Roadmap, error)
-	CreateRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, userID string, input thunderdome.RoadmapInput) (*thunderdome.Roadmap, error)
-	UpdateRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, input thunderdome.RoadmapInput) (*thunderdome.Roadmap, error)
-	DeleteRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) error
-	ListRoadmapItems(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer) ([]*thunderdome.RoadmapItem, error)
-	AddRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.RoadmapItemInput) (*thunderdome.RoadmapItem, error)
-	RemoveRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, roadmapItemID string) error
-	ReorderRoadmapItems(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, ids []string) error
-	ListRoadmapProjectIDs(ctx context.Context, roadmapID string) ([]string, error)
-	ListRoadmapCandidates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer, text string, limit int) ([]*thunderdome.RoadmapItem, error)
-	RecordRoadmapEvent(ctx context.Context, roadmapID string, userID string, kind string, subject string) error
-	IsRoadmapWatched(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) (bool, error)
-	SetRoadmapWatch(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, watching bool) error
-	ListRoadmapEvents(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapEvent, error)
-	ListRoadmapUpdates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapUpdate, error)
-	CreateRoadmapUpdate(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapUpdateInput) (*thunderdome.RoadmapUpdate, error)
-	GetRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (string, error)
-	CreateRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (string, error)
-	DeleteRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) error
-	GetSharedRoadmap(ctx context.Context, token string) (*thunderdome.SharedRoadmap, error)
-	ListRoadmapViews(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) ([]*thunderdome.RoadmapSavedView, error)
-	CreateRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapSavedViewInput) (*thunderdome.RoadmapSavedView, error)
-	DeleteRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewID string) error
-}
+// RoadmapDataSvc is declared beside its handlers
+type RoadmapDataSvc = projectapi.RoadmapDataSvc
 
 // OrganizationWebhookDataSvc is declared beside its handlers
 type OrganizationWebhookDataSvc = orgapi.OrganizationWebhookDataSvc
@@ -968,18 +791,8 @@ type DirectoryDataSvc = orgapi.DirectoryDataSvc
 // DigestDataSvc is declared beside its handlers
 type DigestDataSvc = userapi.DigestDataSvc
 
-// CatalogDataSvc represents the interface for the service catalogs of teams, departments and organizations
-type CatalogDataSvc interface {
-	ListServices(ctx context.Context, scope thunderdome.CatalogScope, filter thunderdome.CatalogFilter) ([]*thunderdome.CatalogService, error)
-	GetService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, viewer thunderdome.ItemViewer) (*thunderdome.CatalogServiceDetail, error)
-	CreateService(ctx context.Context, scope thunderdome.CatalogScope, userID string, input thunderdome.CatalogServiceInput) (*thunderdome.CatalogService, error)
-	UpdateService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, input thunderdome.CatalogServiceInput) (*thunderdome.CatalogService, error)
-	DeleteService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string) error
-	ListCandidates(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, viewer thunderdome.ItemViewer, kind string, text string) ([]thunderdome.CatalogRelated, error)
-	AddRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, userID string, viewer thunderdome.ItemViewer, kind string, targetID string) error
-	RemoveRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, kind string, targetID string) error
-	ListProjectServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]*thunderdome.CatalogService, error)
-}
+// CatalogDataSvc is declared beside its handlers
+type CatalogDataSvc = projectapi.CatalogDataSvc
 
 // AgreementDataSvc is declared beside its handlers
 type AgreementDataSvc = ritualapi.AgreementDataSvc

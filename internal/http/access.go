@@ -114,10 +114,6 @@ func (s *Service) projectAdminOnly(h http.HandlerFunc) http.HandlerFunc {
 	return s.guard().ProjectAdminOnly(h)
 }
 
-func (s *Service) projectAdminOnlyAnyState(h http.HandlerFunc) http.HandlerFunc {
-	return s.guard().ProjectAdminOnlyAnyState(h)
-}
-
 func (s *Service) storyboardUserOnly(h http.HandlerFunc) http.HandlerFunc {
 	return s.guard().StoryboardUserOnly(h)
 }
@@ -128,14 +124,6 @@ func (s *Service) retroUserOnly(h http.HandlerFunc) http.HandlerFunc {
 
 func (s *Service) confirmProjectAccess(w http.ResponseWriter, r *http.Request, projectIDs []string) bool {
 	return s.guard().ConfirmProjectAccess(w, r, projectIDs)
-}
-
-func (s *Service) confirmProjectSubscribed(w http.ResponseWriter, r *http.Request, projectID string) bool {
-	return s.guard().ConfirmProjectSubscribed(w, r, projectID)
-}
-
-func (s *Service) projectIsPaid(ctx context.Context, projectID string) (bool, error) {
-	return s.guard().ProjectIsPaid(ctx, projectID)
 }
 
 func (s *Service) confirmSessionParticipant(ctx context.Context, sessionType thunderdome.SessionType,
@@ -155,10 +143,6 @@ func (s *Service) confirmParticipantRequest(w http.ResponseWriter, r *http.Reque
 	return s.guard().ConfirmParticipantRequest(w, r, sessionType, sessionID)
 }
 
-func isReadRequest(r *http.Request) bool { return access.IsReadRequest(r) }
-
 func withDelegatedUser(ctx context.Context, user *thunderdome.User) context.Context {
 	return access.WithDelegatedUser(ctx, user)
 }
-
-func isProjectAdmin(ctx context.Context) bool { return access.ContextIsProjectAdmin(ctx) }

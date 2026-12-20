@@ -47,6 +47,6 @@ func (s *Service) wikiAPI() *wikiapi.Service {
 		SubscriptionDataSvc: s.SubscriptionDataSvc,
 		Live:                s.wikiLive,
 		ExportLimiter:       s.wikiSiteExportLimiter,
-		ProjectImagesLimit:  s.projectImagesLimit,
+		ProjectImagesLimit:  s.projectAPI().ProjectImagesLimit,
 	}
 }

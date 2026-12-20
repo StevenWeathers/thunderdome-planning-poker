@@ -7,23 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
-
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+	"github.com/stretchr/testify/assert"
 )
-
-type definitionStub struct {
-	WorkItemDataSvc
-	err error
-}
-
-func (s *definitionStub) GetProjectDefinition(context.Context, string) (*thunderdome.ProjectDefinition, error) {
-	return &thunderdome.ProjectDefinition{}, s.err
-}
-
-func (s *definitionStub) MoveItem(context.Context, string, string, string, string, string, string) error {
-	return s.err
-}
 
 func TestProjectDefinitionRoutes(t *testing.T) {
 	base := "/api/projects/" + scopeProjectID + "/definition"
@@ -63,38 +49,17 @@ func TestProjectDefinitionRoutes(t *testing.T) {
 	}
 }
 
-func TestDefinitionOverrideMiddleware(t *testing.T) {
-	tests := []struct {
-		name     string
-		header   string
-		role     string
-		userType string
-		want     thunderdome.DefinitionOverride
-	}{
-		{"no header", "", thunderdome.AdminUserType, "", thunderdome.DefinitionOverride{}},
-		{"a member acknowledges", "true", "MEMBER", "", thunderdome.DefinitionOverride{Acknowledged: true}},
-		{"a project admin overrides", "true", thunderdome.AdminUserType, "", thunderdome.DefinitionOverride{Acknowledged: true, Admin: true}},
-		{"an instance admin overrides", "true", "", thunderdome.AdminUserType, thunderdome.DefinitionOverride{Acknowledged: true, Admin: true}},
-		{"another value is not asking", "yes", thunderdome.AdminUserType, "", thunderdome.DefinitionOverride{}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			var got thunderdome.DefinitionOverride
-			h := (&Service{}).definitionOverride(func(_ http.ResponseWriter, r *http.Request) {
-				got = thunderdome.DefinitionOverrideFrom(r.Context())
-			})
-			req := httptest.NewRequest(http.MethodPut, "/", nil)
-			if tt.header != "" {
-				req.Header.Set("X-Definition-Override", tt.header)
-			}
-			ctx := context.WithValue(req.Context(), contextKeyUserProjectRole, tt.role)
-			ctx = context.WithValue(ctx, contextKeyUserType, tt.userType)
+type definitionStub struct {
+	WorkItemDataSvc
+	err error
+}
 
-			h(httptest.NewRecorder(), req.WithContext(ctx))
+func (s *definitionStub) GetProjectDefinition(context.Context, string) (*thunderdome.ProjectDefinition, error) {
+	return &thunderdome.ProjectDefinition{}, s.err
+}
 
-			assert.Equal(t, tt.want, got)
-		})
-	}
+func (s *definitionStub) MoveItem(context.Context, string, string, string, string, string, string) error {
+	return s.err
 }
 
 func definitionHandler(member bool, stub *definitionStub) http.Handler {

@@ -12,6 +12,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -200,6 +201,6 @@ func TestProjectWebhookCreate(t *testing.T) {
 		rec := httptest.NewRecorder()
 		projectWebhookHandler("ADMIN", true, false, false, stub).ServeHTTP(rec, req)
 		assert.Equal(t, http.StatusOK, rec.Code)
-		assert.Equal(t, webhookDeliveriesMaxLimit, stub.limit)
+		assert.Equal(t, web.WebhookDeliveriesMaxLimit, stub.limit)
 	})
 }

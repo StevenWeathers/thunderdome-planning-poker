@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/userapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
@@ -34,12 +35,12 @@ func (s *Service) panicRecovery(h http.Handler) http.Handler {
 
 func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !shouldLimitJSONRequestBody(r, prefix) || (isImageUpload(r, prefix) && s.Config.FeatureProjectImageUploads) ||
+		if !shouldLimitJSONRequestBody(r, prefix) || (projectapi.IsImageUpload(r, prefix) && s.Config.FeatureProjectImageUploads) ||
 			(isAttachmentUpload(r, prefix) && s.Config.FeatureProjectAttachments) ||
 			(storyboardapi.IsStoryboardAttachmentUpload(r, prefix) && s.Config.FeatureStoryboardAttachments) ||
 			(userapi.IsUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
 			(orgapi.IsEntityLogoUpload(r, prefix) && s.Config.FeatureLogoUploads) ||
-			isProjectImportFileUpload(r, prefix) || orgapi.IsReportingImport(r, prefix) || orgapi.IsProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
+			projectapi.IsProjectImportFileUpload(r, prefix) || orgapi.IsReportingImport(r, prefix) || orgapi.IsProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
 			wikiapi.IsWikiBody(r, prefix, s.wikiConfig) || (isMCPRequest(r, prefix) && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled) {
 			h.ServeHTTP(w, r)
 			return

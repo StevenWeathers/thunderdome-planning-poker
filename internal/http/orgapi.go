@@ -41,7 +41,3 @@ func (s *Service) orgAPI() *orgapi.Service {
 		UserTitleDataSvc:            s.UserTitleDataSvc,
 	}
 }
-
-// shared with the project handlers
-type teamInviteUserRequestBody = orgapi.TeamInviteUserRequestBody
-type userAddMeta = orgapi.UserAddMeta
