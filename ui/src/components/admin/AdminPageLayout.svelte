@@ -7,7 +7,7 @@
     Bell,
     Building,
     CreditCard,
-    Gamepad,
+    Dices,
     Key,
     LayoutDashboard,
     RefreshCcw,
@@ -82,7 +82,7 @@
             section: 'planning',
             label: $LL.battles(),
             path: appRoutes.adminPokerGames,
-            icon: Gamepad,
+            icon: Dices,
             enabled: FeaturePoker,
           },
           {
