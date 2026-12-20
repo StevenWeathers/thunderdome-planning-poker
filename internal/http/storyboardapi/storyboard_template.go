@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"encoding/json"
@@ -9,23 +9,24 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// storyboardTemplateRequestBody is a storyboard to save as a template
-type storyboardTemplateRequestBody struct {
+// StoryboardTemplateRequestBody is a storyboard to save as a template
+type StoryboardTemplateRequestBody struct {
 	StoryboardID string `json:"storyboardId" validate:"required,uuid"`
 	Name         string `json:"name" validate:"required,max=255"`
 	Description  string `json:"description" validate:"max=2000"`
-}
+} //	@name	http.storyboardTemplateRequestBody
 
 func (s *Service) storyboardTemplateFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	if errors.Is(err, thunderdome.ErrStoryboardTemplateNotFound) {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 		return
 	}
 	if errors.Is(err, thunderdome.ErrStoryboardTemplateTooLarge) {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return
 	}
 
@@ -33,14 +34,14 @@ func (s *Service) storyboardTemplateFailure(w http.ResponseWriter, r *http.Reque
 		zap.String("organization_id", r.PathValue("orgId")),
 		zap.String("team_id", r.PathValue("teamId")),
 		zap.String("template_id", r.PathValue("templateId")))
-	s.Failure(w, r, http.StatusInternalServerError, err)
+	web.Failure(w, http.StatusInternalServerError, err)
 }
 
 func (s *Service) listStoryboardTemplates(pathParam string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		organizationID, teamID, err := personaTemplateScope(r, pathParam)
+		organizationID, teamID, err := web.TemplateScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -50,7 +51,7 @@ func (s *Service) listStoryboardTemplates(pathParam string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, templates, nil)
+		web.Success(w, http.StatusOK, templates, nil)
 	}
 }
 
@@ -62,7 +63,7 @@ func (s *Service) listAvailableStoryboardTemplates(withTeam bool) http.HandlerFu
 		if withTeam {
 			teamID = r.PathValue("teamId")
 			if err := validate.Var(teamID, "required,uuid"); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
@@ -73,7 +74,7 @@ func (s *Service) listAvailableStoryboardTemplates(withTeam bool) http.HandlerFu
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, templates, nil)
+		web.Success(w, http.StatusOK, templates, nil)
 	}
 }
 
@@ -81,33 +82,33 @@ func (s *Service) listAvailableStoryboardTemplates(withTeam bool) http.HandlerFu
 func (s *Service) saveStoryboardTemplate(pathParam string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
-		organizationID, teamID, err := personaTemplateScope(r, pathParam)
+		organizationID, teamID, err := web.TemplateScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
-		var request storyboardTemplateRequestBody
+		var request StoryboardTemplateRequestBody
 		if err := json.Unmarshal(body, &request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		request.Name = strings.TrimSpace(request.Name)
 		request.Description = strings.TrimSpace(request.Description)
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		if err := s.StoryboardDataSvc.ConfirmStoryboardFacilitator(request.StoryboardID, sessionUserID); err != nil {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_STORYBOARD_FACILITATOR"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_STORYBOARD_FACILITATOR"))
 			return
 		}
 
@@ -128,21 +129,21 @@ func (s *Service) saveStoryboardTemplate(pathParam string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, template, nil)
+		web.Success(w, http.StatusOK, template, nil)
 	}
 }
 
 func (s *Service) deleteStoryboardTemplate(pathParam string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		organizationID, teamID, err := personaTemplateScope(r, pathParam)
+		organizationID, teamID, err := web.TemplateScope(r, pathParam)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		templateID := r.PathValue("templateId")
 		if err := validate.Var(templateID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -151,7 +152,7 @@ func (s *Service) deleteStoryboardTemplate(pathParam string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -161,8 +162,8 @@ func (s *Service) deleteStoryboardTemplate(pathParam string) http.HandlerFunc {
 //	@Description	get the storyboard templates everyone can start a storyboard from
 //	@Tags			storyboardTemplate
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboard-templates [get]
 func (s *Service) handleGetPublicStoryboardTemplates() http.HandlerFunc {
@@ -176,9 +177,9 @@ func (s *Service) handleGetPublicStoryboardTemplates() http.HandlerFunc {
 //	@Tags			storyboardTemplate
 //	@Produce		json
 //	@Param			teamId	path		string	true	"Team ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/storyboard-templates/available [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/storyboard-templates/available [get]
@@ -193,8 +194,8 @@ func (s *Service) handleGetAvailableTeamStoryboardTemplates() http.HandlerFunc {
 //	@Description	get list of global default storyboard templates
 //	@Tags			storyboardTemplate
 //	@Produce		json
-//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
-//	@Failure		500	{object}	standardJsonResponse{}
+//	@Success		200	{object}	http.standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
+//	@Failure		500	{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/storyboard-templates [get]
 func (s *Service) handleGetAdminStoryboardTemplates() http.HandlerFunc {
@@ -207,11 +208,11 @@ func (s *Service) handleGetAdminStoryboardTemplates() http.HandlerFunc {
 //	@Description	Saves the structure of a storyboard the admin facilitates as a global default template
 //	@Tags			storyboardTemplate
 //	@Produce		json
-//	@Param			template	body		storyboardTemplateRequestBody	true	"the storyboard to save"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.StoryboardTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			template	body		StoryboardTemplateRequestBody	true	"the storyboard to save"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.StoryboardTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/storyboard-templates [post]
 func (s *Service) handleAdminStoryboardTemplateCreate() http.HandlerFunc {
@@ -225,10 +226,10 @@ func (s *Service) handleAdminStoryboardTemplateCreate() http.HandlerFunc {
 //	@Tags			storyboardTemplate
 //	@Produce		json
 //	@Param			templateId	path		string	true	"the storyboard template ID to delete"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/storyboard-templates/{templateId} [delete]
 func (s *Service) handleAdminStoryboardTemplateDelete() http.HandlerFunc {
@@ -242,9 +243,9 @@ func (s *Service) handleAdminStoryboardTemplateDelete() http.HandlerFunc {
 //	@Tags			storyboardTemplate
 //	@Produce		json
 //	@Param			orgId	path		string	true	"Organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/storyboard-templates [get]
 func (s *Service) handleGetOrganizationStoryboardTemplates() http.HandlerFunc {
@@ -258,11 +259,11 @@ func (s *Service) handleGetOrganizationStoryboardTemplates() http.HandlerFunc {
 //	@Tags			storyboardTemplate
 //	@Produce		json
 //	@Param			orgId		path		string							true	"the organization ID"
-//	@Param			template	body		storyboardTemplateRequestBody	true	"the storyboard to save"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.StoryboardTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			template	body		StoryboardTemplateRequestBody	true	"the storyboard to save"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.StoryboardTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/storyboard-templates [post]
 func (s *Service) handleOrganizationStoryboardTemplateCreate() http.HandlerFunc {
@@ -277,10 +278,10 @@ func (s *Service) handleOrganizationStoryboardTemplateCreate() http.HandlerFunc 
 //	@Produce		json
 //	@Param			orgId		path		string	true	"the organization ID"
 //	@Param			templateId	path		string	true	"the storyboard template ID to delete"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/storyboard-templates/{templateId} [delete]
 func (s *Service) handleOrganizationStoryboardTemplateDelete() http.HandlerFunc {
@@ -294,9 +295,9 @@ func (s *Service) handleOrganizationStoryboardTemplateDelete() http.HandlerFunc 
 //	@Tags			storyboardTemplate
 //	@Produce		json
 //	@Param			teamId	path		string	true	"Team ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.StoryboardTemplate}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/storyboard-templates [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/storyboard-templates [get]
@@ -312,11 +313,11 @@ func (s *Service) handleGetTeamStoryboardTemplates() http.HandlerFunc {
 //	@Tags			storyboardTemplate
 //	@Produce		json
 //	@Param			teamId		path		string							true	"the team ID"
-//	@Param			template	body		storyboardTemplateRequestBody	true	"the storyboard to save"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.StoryboardTemplate}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			template	body		StoryboardTemplateRequestBody	true	"the storyboard to save"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.StoryboardTemplate}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/storyboard-templates [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/storyboard-templates [post]
@@ -333,10 +334,10 @@ func (s *Service) handleTeamStoryboardTemplateCreate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			teamId		path		string	true	"the team ID"
 //	@Param			templateId	path		string	true	"the storyboard template ID to delete"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/storyboard-templates/{templateId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/storyboard-templates/{templateId} [delete]
@@ -345,12 +346,12 @@ func (s *Service) handleTeamStoryboardTemplateDelete() http.HandlerFunc {
 	return s.deleteStoryboardTemplate("teamId")
 }
 
-// confirmStoryboardTemplate confirms a new storyboard of the team can start from the template. It writes the failure
+// ConfirmStoryboardTemplate confirms a new storyboard of the team can start from the template. It writes the failure
 // itself and reports whether the template can be used.
-func (s *Service) confirmStoryboardTemplate(w http.ResponseWriter, r *http.Request, teamID string, templateID string) bool {
+func (s *Service) ConfirmStoryboardTemplate(w http.ResponseWriter, r *http.Request, teamID string, templateID string) bool {
 	templates, err := s.StoryboardTemplateDataSvc.GetAvailableStoryboardTemplates(r.Context(), teamID, s.Config.SubscriptionsEnabled)
 	if err != nil {
-		s.storyboardTemplateFailure(w, r, "confirmStoryboardTemplate", err)
+		s.storyboardTemplateFailure(w, r, "ConfirmStoryboardTemplate", err)
 		return false
 	}
 	for _, t := range templates {
@@ -358,14 +359,14 @@ func (s *Service) confirmStoryboardTemplate(w http.ResponseWriter, r *http.Reque
 			return true
 		}
 	}
-	s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrStoryboardTemplateNotFound.Error()))
+	web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrStoryboardTemplateNotFound.Error()))
 
 	return false
 }
 
-// applyStoryboardTemplateOnCreate starts a new storyboard from the template, and takes the storyboard away again when
+// ApplyStoryboardTemplateOnCreate starts a new storyboard from the template, and takes the storyboard away again when
 // that fails. It writes the failure itself and reports whether it went well, which it does when there is no template.
-func (s *Service) applyStoryboardTemplateOnCreate(w http.ResponseWriter, r *http.Request, storyboardID string,
+func (s *Service) ApplyStoryboardTemplateOnCreate(w http.ResponseWriter, r *http.Request, storyboardID string,
 	teamID string, templateID string, useLegend bool,
 ) bool {
 	if templateID == "" {
@@ -373,7 +374,7 @@ func (s *Service) applyStoryboardTemplateOnCreate(w http.ResponseWriter, r *http
 	}
 
 	ctx := r.Context()
-	sessionUserID := ctx.Value(contextKeyUserID).(string)
+	sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 	err := s.StoryboardTemplateDataSvc.ApplyStoryboardTemplate(ctx, storyboardID, teamID, templateID, s.Config.SubscriptionsEnabled, useLegend)
 	if err == nil {
 		return true
@@ -386,7 +387,7 @@ func (s *Service) applyStoryboardTemplateOnCreate(w http.ResponseWriter, r *http
 		s.Logger.Ctx(ctx).Error("delete storyboard after template error", zap.Error(delErr),
 			zap.String("storyboard_id", storyboardID))
 	}
-	s.storyboardTemplateFailure(w, r, "applyStoryboardTemplateOnCreate", err)
+	s.storyboardTemplateFailure(w, r, "ApplyStoryboardTemplateOnCreate", err)
 
 	return false
 }

@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"errors"
@@ -11,13 +11,15 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// isStoryboardAttachmentUpload matches the API route that takes a file for a storyboard story as its body, which
+// IsStoryboardAttachmentUpload matches the API route that takes a file for a storyboard story as its body, which
 // applies its own limit
-func isStoryboardAttachmentUpload(r *http.Request, prefix string) bool {
+func IsStoryboardAttachmentUpload(r *http.Request, prefix string) bool {
 	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/storyboards/")
 	if !ok || r.Method != http.MethodPost {
 		return false
@@ -30,11 +32,11 @@ func isStoryboardAttachmentUpload(r *http.Request, prefix string) bool {
 // storyboardAttachmentFailure writes the response matching an error of a storyboard story attachment
 func (s *Service) storyboardAttachmentFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	if errors.Is(err, thunderdome.ErrStoryboardStoryNotFound) {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 		return
 	}
 
-	s.workItemFailure(w, r, action, err)
+	failure.Reporter{Logger: s.Logger}.WorkItem(w, r, action, err)
 }
 
 // canAttachToStoryboard reports whether new files may be attached to the stories of a storyboard, which is when the
@@ -55,9 +57,9 @@ func (s *Service) canAttachToStoryboard(r *http.Request, storyboardID string) (b
 //	@Produce		json
 //	@Param			storyboardId	path		string	true	"the storyboard ID"
 //	@Param			storyId			path		string	true	"the story ID"
-//	@Success		200				{object}	standardJsonResponse{data=thunderdome.ItemAttachmentList}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=thunderdome.ItemAttachmentList}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/attachments [get]
 func (s *Service) handleGetStoryboardStoryAttachments() http.HandlerFunc {
@@ -78,7 +80,7 @@ func (s *Service) handleGetStoryboardStoryAttachments() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, thunderdome.ItemAttachmentList{
+		web.Success(w, http.StatusOK, thunderdome.ItemAttachmentList{
 			Attachments:  attachments,
 			UsedBytes:    used,
 			LimitBytes:   s.Config.ProjectAttachmentsMaxBytes,
@@ -103,13 +105,13 @@ func (s *Service) handleGetStoryboardStoryAttachments() http.HandlerFunc {
 //	@Param			storyId			path		string	true	"the story ID"
 //	@Param			name			query		string	true	"the file name"
 //	@Param			file			body		string	true	"the file"
-//	@Success		200				{object}	standardJsonResponse{data=thunderdome.ItemAttachment}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		409				{object}	standardJsonResponse{}
-//	@Failure		413				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=thunderdome.ItemAttachment}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		409				{object}	http.standardJsonResponse{}
+//	@Failure		413				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/attachments [post]
 func (s *Service) handleStoryboardStoryAttachmentUpload(sb *storyboard.Service) http.HandlerFunc {
@@ -127,7 +129,7 @@ func (s *Service) handleStoryboardStoryAttachmentUpload(sb *storyboard.Service) 
 			return
 		}
 		if !allowed {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
 			return
 		}
 
@@ -138,7 +140,7 @@ func (s *Service) handleStoryboardStoryAttachmentUpload(sb *storyboard.Service) 
 			return
 		}
 
-		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(imageTransferTimeout))
+		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(web.ImageTransferTimeout))
 		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, s.Config.AttachmentMaxBytes))
 		if err != nil {
 			var tooLarge *http.MaxBytesError
@@ -158,7 +160,7 @@ func (s *Service) handleStoryboardStoryAttachmentUpload(sb *storyboard.Service) 
 			return
 		}
 
-		userID, _ := ctx.Value(contextKeyUserID).(string)
+		userID, _ := ctx.Value(web.ContextKeyUserID).(string)
 		attachment, err := s.StoryboardDataSvc.CreateStoryAttachment(ctx, ids[0], ids[1], userID, file,
 			s.Config.ProjectAttachmentsMaxBytes)
 		if err != nil {
@@ -167,7 +169,7 @@ func (s *Service) handleStoryboardStoryAttachmentUpload(sb *storyboard.Service) 
 		}
 		s.refreshStoryboardStories(r, sb, ids[0], userID)
 
-		s.Success(w, r, http.StatusOK, attachment, nil)
+		web.Success(w, http.StatusOK, attachment, nil)
 	}
 }
 
@@ -190,8 +192,8 @@ func (s *Service) refreshStoryboardStories(r *http.Request, sb *storyboard.Servi
 //	@Param			storyId			path		string	true	"the story ID"
 //	@Param			attachmentId	path		string	true	"the attachment ID"
 //	@Success		200				{file}		file
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId} [get]
 func (s *Service) handleGetStoryboardStoryAttachment() http.HandlerFunc {
@@ -207,7 +209,7 @@ func (s *Service) handleGetStoryboardStoryAttachment() http.HandlerFunc {
 			return
 		}
 
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(imageTransferTimeout))
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(web.ImageTransferTimeout))
 		h := w.Header()
 		h.Set("Content-Type", attachment.ContentType)
 		// a download whatever it is, with a name that can't end the header or be taken for a path
@@ -231,10 +233,10 @@ func (s *Service) handleGetStoryboardStoryAttachment() http.HandlerFunc {
 //	@Param			storyboardId	path		string	true	"the storyboard ID"
 //	@Param			storyId			path		string	true	"the story ID"
 //	@Param			attachmentId	path		string	true	"the attachment ID"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId} [delete]
 func (s *Service) handleStoryboardStoryAttachmentDelete(sb *storyboard.Service) http.HandlerFunc {
@@ -244,8 +246,8 @@ func (s *Service) handleStoryboardStoryAttachmentDelete(sb *storyboard.Service) 
 			return
 		}
 		ctx := r.Context()
-		userID, _ := ctx.Value(contextKeyUserID).(string)
-		userType, _ := ctx.Value(contextKeyUserType).(string)
+		userID, _ := ctx.Value(web.ContextKeyUserID).(string)
+		userType, _ := ctx.Value(web.ContextKeyUserType).(string)
 		isFacilitator := userType == thunderdome.AdminUserType ||
 			s.StoryboardDataSvc.ConfirmStoryboardFacilitator(ids[0], userID) == nil
 
@@ -255,26 +257,26 @@ func (s *Service) handleStoryboardStoryAttachmentDelete(sb *storyboard.Service) 
 		}
 		s.refreshStoryboardStories(r, sb, ids[0], userID)
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 // storyboardStoryPathIDs reads the IDs of a storyboard's story from the path, and refuses the request for a story
 // that a brainstorm is hiding from the user
 func (s *Service) storyboardStoryPathIDs(w http.ResponseWriter, r *http.Request, names ...string) ([]string, bool) {
-	ids, ok := s.pathIDs(w, r, names...)
+	ids, ok := web.PathIDs(w, r, names...)
 	if !ok {
 		return nil, false
 	}
 
-	userID, _ := r.Context().Value(contextKeyUserID).(string)
+	userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
 	hidden, err := s.StoryboardDataSvc.StoryHiddenFrom(r.Context(), ids[0], ids[1], userID)
 	if err != nil {
 		s.storyboardAttachmentFailure(w, r, "check storyboard story is visible", err)
 		return nil, false
 	}
 	if hidden {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrStoryboardStoryNotFound.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, thunderdome.ErrStoryboardStoryNotFound.Error()))
 		return nil, false
 	}
 

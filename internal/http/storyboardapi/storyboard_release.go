@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"encoding/json"
@@ -9,6 +9,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -18,18 +19,18 @@ type storyboardReleaseRequestBody struct {
 	Description string `json:"description" validate:"max=500"`
 	// TargetDate is a YYYY-MM-DD date
 	TargetDate string `json:"targetDate" validate:"omitempty,datetime=2006-01-02"`
-}
+} //	@name	http.storyboardReleaseRequestBody
 
 // storyboardReleaseFailure writes the response matching an error of a release event, logging unexpected ones
 func (s *Service) storyboardReleaseFailure(w http.ResponseWriter, r *http.Request, action string, err error, fields ...zap.Field) {
 	switch {
 	case errors.Is(err, thunderdome.ErrStoryboardReleaseInvalid):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrStoryboardReleaseNotFound):
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action, append(fields, zap.Error(err))...)
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 	}
 }
 
@@ -38,15 +39,15 @@ func (s *Service) readStoryboardReleaseBody(w http.ResponseWriter, r *http.Reque
 	var body storyboardReleaseRequestBody
 	raw, err := io.ReadAll(r.Body)
 	if err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return body, false
 	}
 	if err := json.Unmarshal(raw, &body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return body, false
 	}
 	if err := validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return body, false
 	}
 
@@ -61,20 +62,20 @@ func (s *Service) readStoryboardReleaseBody(w http.ResponseWriter, r *http.Reque
 //	@Param			release			body	storyboardReleaseRequestBody	true	"the release to add"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{data=thunderdome.StoryboardRelease}
-//	@Success		400	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=thunderdome.StoryboardRelease}
+//	@Success		400	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/releases [post]
 func (s *Service) handleStoryboardReleaseAdd(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "storyboardId")
+		ids, ok := web.PathIDs(w, r, "storyboardId")
 		if !ok {
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		body, ok := s.readStoryboardReleaseBody(w, r)
 		if !ok {
 			return
@@ -82,7 +83,7 @@ func (s *Service) handleStoryboardReleaseAdd(sb *storyboard.Service) http.Handle
 
 		eventValue, err := json.Marshal(body)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		release, err := sb.APIEvent(ctx, ids[0], sessionUserID, "add_release", string(eventValue))
@@ -92,7 +93,7 @@ func (s *Service) handleStoryboardReleaseAdd(sb *storyboard.Service) http.Handle
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, release, nil)
+		web.Success(w, http.StatusOK, release, nil)
 	}
 }
 
@@ -105,21 +106,21 @@ func (s *Service) handleStoryboardReleaseAdd(sb *storyboard.Service) http.Handle
 //	@Param			release			body	storyboardReleaseRequestBody	true	"the release's new details"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		400	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		404	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		400	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		404	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/releases/{releaseId} [put]
 func (s *Service) handleStoryboardReleaseUpdate(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "storyboardId", "releaseId")
+		ids, ok := web.PathIDs(w, r, "storyboardId", "releaseId")
 		if !ok {
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		body, ok := s.readStoryboardReleaseBody(w, r)
 		if !ok {
 			return
@@ -129,7 +130,7 @@ func (s *Service) handleStoryboardReleaseUpdate(sb *storyboard.Service) http.Han
 			"releaseId": ids[1], "name": body.Name, "description": body.Description, "targetDate": body.TargetDate,
 		})
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if _, err := sb.APIEvent(ctx, ids[0], sessionUserID, "revise_release", string(eventValue)); err != nil {
@@ -139,7 +140,7 @@ func (s *Service) handleStoryboardReleaseUpdate(sb *storyboard.Service) http.Han
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -151,20 +152,20 @@ func (s *Service) handleStoryboardReleaseUpdate(sb *storyboard.Service) http.Han
 //	@Param			releaseId		path	string	true	"the release ID"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		404	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		404	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/releases/{releaseId} [delete]
 func (s *Service) handleStoryboardReleaseDelete(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "storyboardId", "releaseId")
+		ids, ok := web.PathIDs(w, r, "storyboardId", "releaseId")
 		if !ok {
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		if _, err := sb.APIEvent(ctx, ids[0], sessionUserID, "delete_release", ids[1]); err != nil {
 			s.storyboardReleaseFailure(w, r, "handle storyboard release delete error", err,
@@ -173,14 +174,14 @@ func (s *Service) handleStoryboardReleaseDelete(sb *storyboard.Service) http.Han
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type storyboardStoryReleaseRequestBody struct {
 	// ReleaseID is the release to schedule the story into, empty to unschedule it
 	ReleaseID string `json:"releaseId" validate:"omitempty,uuid"`
-}
+} //	@name	http.storyboardStoryReleaseRequestBody
 
 // handleStoryboardStoryReleaseUpdate handles scheduling a story into a release of its storyboard
 //
@@ -191,40 +192,40 @@ type storyboardStoryReleaseRequestBody struct {
 //	@Param			release			body	storyboardStoryReleaseRequestBody	true	"the release, empty to unschedule"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		400	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		404	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		400	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		404	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/release [put]
 func (s *Service) handleStoryboardStoryReleaseUpdate(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "storyboardId", "storyId")
+		ids, ok := web.PathIDs(w, r, "storyboardId", "storyId")
 		if !ok {
 			return
 		}
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		raw, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		var body storyboardStoryReleaseRequestBody
 		if err := json.Unmarshal(raw, &body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		eventValue, err := json.Marshal(map[string]string{"storyId": ids[1], "releaseId": body.ReleaseID})
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if _, err := sb.APIEvent(ctx, ids[0], sessionUserID, "assign_story_release", string(eventValue)); err != nil {
@@ -234,6 +235,6 @@ func (s *Service) handleStoryboardStoryReleaseUpdate(sb *storyboard.Service) htt
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

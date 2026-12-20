@@ -1,10 +1,11 @@
-package http
+package storyboardapi
 
 import (
 	"encoding/json"
 	"io"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
@@ -12,13 +13,13 @@ import (
 type colorLegendTemplateColorRequestBody struct {
 	Color  string `json:"color" validate:"required,lowercase,min=1,max=32"`
 	Legend string `json:"legend" validate:"max=255"`
-}
+} //	@name	http.colorLegendTemplateColorRequestBody
 
 type colorLegendTemplateRequestBody struct {
 	Name        string                                `json:"name" validate:"required"`
 	Description string                                `json:"description"`
 	ColorLegend []colorLegendTemplateColorRequestBody `json:"colorLegend" validate:"required,min=1,max=32,dive"`
-}
+} //	@name	http.colorLegendTemplateRequestBody
 
 func colorLegendTemplateBuildLegendFromRequest(requestColors []colorLegendTemplateColorRequestBody) []*thunderdome.Color {
 	colors := make([]*thunderdome.Color, 0, len(requestColors))
@@ -39,19 +40,19 @@ func colorLegendTemplateBuildLegendFromRequest(requestColors []colorLegendTempla
 //	@Tags			colorLegendTemplate
 //	@Produce		json
 //	@Param			orgId	path		string	true	"Organization ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.ColorLegendTemplate}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.ColorLegendTemplate}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/color-legend-templates [get]
 func (s *Service) handleGetOrganizationColorLegendTemplates() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		organizationID := r.PathValue("orgId")
 		if err := validate.Var(organizationID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -60,11 +61,11 @@ func (s *Service) handleGetOrganizationColorLegendTemplates() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleGetOrganizationColorLegendTemplates error", zap.Error(err),
 				zap.String("organization_id", organizationID),
 				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, templates, nil)
+		web.Success(w, http.StatusOK, templates, nil)
 	}
 }
 
@@ -75,9 +76,9 @@ func (s *Service) handleGetOrganizationColorLegendTemplates() http.HandlerFunc {
 //	@Tags			colorLegendTemplate
 //	@Produce		json
 //	@Param			teamId	path		string	true	"Team ID"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.ColorLegendTemplate}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.ColorLegendTemplate}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/color-legend-templates [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/color-legend-templates [get]
@@ -85,11 +86,11 @@ func (s *Service) handleGetOrganizationColorLegendTemplates() http.HandlerFunc {
 func (s *Service) handleGetTeamColorLegendTemplates() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -98,11 +99,11 @@ func (s *Service) handleGetTeamColorLegendTemplates() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleGetTeamColorLegendTemplates error", zap.Error(err),
 				zap.String("team_id", teamID),
 				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, templates, nil)
+		web.Success(w, http.StatusOK, templates, nil)
 	}
 }
 
@@ -114,9 +115,9 @@ func (s *Service) handleGetTeamColorLegendTemplates() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId		path	string							true	"the organization ID"
 //	@Param			template	body	colorLegendTemplateRequestBody	true	"new color legend template object"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.ColorLegendTemplate}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.ColorLegendTemplate}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/color-legend-templates [post]
 func (s *Service) handleOrganizationColorLegendTemplateCreate() http.HandlerFunc {
@@ -124,24 +125,24 @@ func (s *Service) handleOrganizationColorLegendTemplateCreate() http.HandlerFunc
 		ctx := r.Context()
 		organizationID := r.PathValue("orgId")
 		if err := validate.Var(organizationID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		request := colorLegendTemplateRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		if err := json.Unmarshal(body, &request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -159,11 +160,11 @@ func (s *Service) handleOrganizationColorLegendTemplateCreate() http.HandlerFunc
 				zap.String("organization_id", organizationID),
 				zap.String("session_user_id", sessionUserID),
 				zap.String("template_name", request.Name))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, createdTemplate, nil)
+		web.Success(w, http.StatusOK, createdTemplate, nil)
 	}
 }
 
@@ -175,9 +176,9 @@ func (s *Service) handleOrganizationColorLegendTemplateCreate() http.HandlerFunc
 //	@Produce		json
 //	@Param			teamId		path	string							true	"the team ID"
 //	@Param			template	body	colorLegendTemplateRequestBody	true	"new color legend template object"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.ColorLegendTemplate}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.ColorLegendTemplate}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/color-legend-templates [post]
 //	@Router			/organizations/{orgId}/teams/{teamId}/color-legend-templates [post]
@@ -187,24 +188,24 @@ func (s *Service) handleTeamColorLegendTemplateCreate() http.HandlerFunc {
 		ctx := r.Context()
 		teamID := r.PathValue("teamId")
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		request := colorLegendTemplateRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		if err := json.Unmarshal(body, &request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -222,11 +223,11 @@ func (s *Service) handleTeamColorLegendTemplateCreate() http.HandlerFunc {
 				zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID),
 				zap.String("template_name", request.Name))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, createdTemplate, nil)
+		web.Success(w, http.StatusOK, createdTemplate, nil)
 	}
 }
 
@@ -239,40 +240,40 @@ func (s *Service) handleTeamColorLegendTemplateCreate() http.HandlerFunc {
 //	@Param			orgId		path	string							true	"the organization ID"
 //	@Param			templateId	path	string							true	"the color legend template ID to update"
 //	@Param			template	body	colorLegendTemplateRequestBody	true	"color legend template object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.ColorLegendTemplate}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.ColorLegendTemplate}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/color-legend-templates/{templateId} [put]
 func (s *Service) handleOrganizationColorLegendTemplateUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		organizationID := r.PathValue("orgId")
 		templateID := r.PathValue("templateId")
 
 		if err := validate.Var(organizationID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(templateID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		request := colorLegendTemplateRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		if err := json.Unmarshal(body, &request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -290,11 +291,11 @@ func (s *Service) handleOrganizationColorLegendTemplateUpdate() http.HandlerFunc
 				zap.String("organization_id", organizationID),
 				zap.String("template_id", templateID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, template, nil)
+		web.Success(w, http.StatusOK, template, nil)
 	}
 }
 
@@ -307,9 +308,9 @@ func (s *Service) handleOrganizationColorLegendTemplateUpdate() http.HandlerFunc
 //	@Param			teamId		path	string							true	"the team ID"
 //	@Param			templateId	path	string							true	"the color legend template ID to update"
 //	@Param			template	body	colorLegendTemplateRequestBody	true	"color legend template object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.ColorLegendTemplate}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.ColorLegendTemplate}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/color-legend-templates/{templateId} [put]
 //	@Router			/organizations/{orgId}/teams/{teamId}/color-legend-templates/{templateId} [put]
@@ -317,32 +318,32 @@ func (s *Service) handleOrganizationColorLegendTemplateUpdate() http.HandlerFunc
 func (s *Service) handleTeamColorLegendTemplateUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		templateID := r.PathValue("templateId")
 
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(templateID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		request := colorLegendTemplateRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		if err := json.Unmarshal(body, &request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -360,11 +361,11 @@ func (s *Service) handleTeamColorLegendTemplateUpdate() http.HandlerFunc {
 				zap.String("team_id", teamID),
 				zap.String("template_id", templateID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, template, nil)
+		web.Success(w, http.StatusOK, template, nil)
 	}
 }
 
@@ -376,24 +377,24 @@ func (s *Service) handleTeamColorLegendTemplateUpdate() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId		path	string	true	"the organization ID"
 //	@Param			templateId	path	string	true	"the color legend template ID to delete"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/color-legend-templates/{templateId} [delete]
 func (s *Service) handleOrganizationColorLegendTemplateDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		organizationID := r.PathValue("orgId")
 		templateID := r.PathValue("templateId")
 
 		if err := validate.Var(organizationID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(templateID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -402,11 +403,11 @@ func (s *Service) handleOrganizationColorLegendTemplateDelete() http.HandlerFunc
 				zap.String("organization_id", organizationID),
 				zap.String("template_id", templateID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -418,9 +419,9 @@ func (s *Service) handleOrganizationColorLegendTemplateDelete() http.HandlerFunc
 //	@Produce		json
 //	@Param			teamId		path	string	true	"the team ID"
 //	@Param			templateId	path	string	true	"the color legend template ID to delete"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/color-legend-templates/{templateId} [delete]
 //	@Router			/organizations/{orgId}/teams/{teamId}/color-legend-templates/{templateId} [delete]
@@ -428,16 +429,16 @@ func (s *Service) handleOrganizationColorLegendTemplateDelete() http.HandlerFunc
 func (s *Service) handleTeamColorLegendTemplateDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		teamID := r.PathValue("teamId")
 		templateID := r.PathValue("templateId")
 
 		if err := validate.Var(teamID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Var(templateID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -446,10 +447,10 @@ func (s *Service) handleTeamColorLegendTemplateDelete() http.HandlerFunc {
 				zap.String("team_id", teamID),
 				zap.String("template_id", templateID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

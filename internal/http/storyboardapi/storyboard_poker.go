@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"database/sql"
@@ -14,6 +14,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -25,7 +26,7 @@ type storyboardPokerRequestBody struct {
 	GameID string `json:"gameId" validate:"omitempty,uuid"`
 	// Name is the name of the new game
 	Name string `json:"name" validate:"max=256"`
-}
+} //	@name	http.storyboardPokerRequestBody
 
 // handleStoryboardPokerSend handles sending stories of a storyboard to a Poker Planning game
 //
@@ -36,45 +37,45 @@ type storyboardPokerRequestBody struct {
 //	@Produce		json
 //	@Param			storyboardId	path	string						true	"the storyboard ID"
 //	@Param			body			body	storyboardPokerRequestBody	true	"the stories and the game"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.StoryboardPokerResult}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.StoryboardPokerResult}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/poker [post]
 func (s *Service) handleStoryboardPokerSend(pokerSvc *poker.Service, sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		if err := validate.Var(storyboardID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		var b storyboardPokerRequestBody
 		if err := json.Unmarshal(body, &b); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		b.Name = strings.TrimSpace(b.Name)
 		if err := validate.Struct(b); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if b.GameID == "" && b.Name == "" {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "STORYBOARD_POKER_GAME_REQUIRED"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "STORYBOARD_POKER_GAME_REQUIRED"))
 			return
 		}
 
 		// only facilitators send stories
 		if err := s.StoryboardDataSvc.ConfirmStoryboardFacilitator(storyboardID, sessionUserID); err != nil {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_STORYBOARD_FACILITATOR"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_STORYBOARD_FACILITATOR"))
 			return
 		}
 
@@ -82,11 +83,11 @@ func (s *Service) handleStoryboardPokerSend(pokerSvc *poker.Service, sb *storybo
 		if gameID != "" {
 			game, err := s.PokerDataSvc.GetGameByID(gameID, sessionUserID)
 			if err != nil || !slices.Contains(game.Facilitators, sessionUserID) {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrStoryboardPokerGameInvalid.Error()))
+				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrStoryboardPokerGameInvalid.Error()))
 				return
 			}
 			// being listed as a facilitator isn't enough for someone who may only watch the game
-			if !s.confirmParticipantRequest(w, r, thunderdome.SessionTypePoker, gameID) {
+			if !s.Guard.ConfirmParticipantRequest(w, r, thunderdome.SessionTypePoker, gameID) {
 				return
 			}
 			b.Name = game.Name
@@ -99,7 +100,7 @@ func (s *Service) handleStoryboardPokerSend(pokerSvc *poker.Service, sb *storybo
 		}
 
 		added, err := s.StoryboardDataSvc.AddStoriesToGame(ctx, storyboardID, gameID, b.StoryIDs,
-			fmt.Sprintf("%s/storyboard/%s", s.baseURL(), storyboardID))
+			fmt.Sprintf("%s/storyboard/%s", s.BaseURL, storyboardID))
 		if err != nil {
 			// a game made only for these stories isn't left empty behind
 			if b.GameID == "" {
@@ -109,17 +110,17 @@ func (s *Service) handleStoryboardPokerSend(pokerSvc *poker.Service, sb *storybo
 				}
 			}
 			if errors.Is(err, thunderdome.ErrStoryboardPokerStoriesInvalid) {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 			if errors.Is(err, thunderdome.ErrStoryboardPokerGameInvalid) {
-				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+				web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleStoryboardPokerSend error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("poker_id", gameID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if b.GameID != "" {
@@ -129,7 +130,7 @@ func (s *Service) handleStoryboardPokerSend(pokerSvc *poker.Service, sb *storybo
 		// the cards show which game they were sent to
 		sb.StoryPointsChanged(storyboardID)
 
-		s.Success(w, r, http.StatusOK, thunderdome.StoryboardPokerResult{GameID: gameID, Name: b.Name, Added: added}, nil)
+		web.Success(w, http.StatusOK, thunderdome.StoryboardPokerResult{GameID: gameID, Name: b.Name, Added: added}, nil)
 	}
 }
 
@@ -143,12 +144,12 @@ func (s *Service) createStoryboardPokerGame(w http.ResponseWriter, r *http.Reque
 	board, err := s.StoryboardDataSvc.GetStoryboardByID(storyboardID, "")
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "STORYBOARD_NOT_FOUND"))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "STORYBOARD_NOT_FOUND"))
 			return nil, false
 		}
 		s.Logger.Ctx(ctx).Error("storyboard poker get storyboard error", zap.Error(err),
 			zap.String("storyboard_id", storyboardID), zap.String("session_user_id", userID))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 		return nil, false
 	}
 
@@ -159,7 +160,7 @@ func (s *Service) createStoryboardPokerGame(w http.ResponseWriter, r *http.Reque
 		}
 	}
 	if teamID == "" && s.Config.RequireTeams {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "BATTLE_CREATION_REQUIRES_TEAM"))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "BATTLE_CREATION_REQUIRES_TEAM"))
 		return nil, false
 	}
 
@@ -172,7 +173,7 @@ func (s *Service) createStoryboardPokerGame(w http.ResponseWriter, r *http.Reque
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("storyboard poker estimation scale error", zap.Error(err),
 			zap.String("storyboard_id", storyboardID), zap.String("session_user_id", userID))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 		return nil, false
 	}
 
@@ -188,7 +189,7 @@ func (s *Service) createStoryboardPokerGame(w http.ResponseWriter, r *http.Reque
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("storyboard poker create game error", zap.Error(err),
 			zap.String("storyboard_id", storyboardID), zap.String("session_user_id", userID))
-		s.Failure(w, r, http.StatusInternalServerError, err)
+		web.Failure(w, http.StatusInternalServerError, err)
 		return nil, false
 	}
 
@@ -202,7 +203,7 @@ func (s *Service) createStoryboardPokerGame(w http.ResponseWriter, r *http.Reque
 				s.Logger.Ctx(ctx).Error("delete storyboard poker game error", zap.Error(delErr),
 					zap.String("poker_id", game.ID), zap.String("session_user_id", userID))
 			}
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return nil, false
 		}
 	}

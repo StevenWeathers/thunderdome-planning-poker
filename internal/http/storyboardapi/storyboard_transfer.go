@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"context"
@@ -13,13 +13,14 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 type storyboardDuplicateRequestBody struct {
 	// Name of the copy, which is the name of the storyboard with " (copy)" after it when left out
 	Name string `json:"name" validate:"max=256"`
-}
+} //	@name	http.storyboardDuplicateRequestBody
 
 // duplicateTeamID is the team a copy belongs to, which is that of the storyboard when the person is on it, and none
 // when they are not
@@ -43,16 +44,16 @@ func (s *Service) duplicateTeamID(ctx context.Context, board *thunderdome.Storyb
 //	@Produce		json
 //	@Param			storyboardId	path	string							true	"the storyboard ID to copy"
 //	@Param			storyboard		body	storyboardDuplicateRequestBody	false	"the name of the copy"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.Storyboard}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.Storyboard}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/duplicate [post]
 func (s *Service) handleStoryboardDuplicate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		if !s.confirmSnapshotFacilitator(w, r, storyboardID, sessionUserID) {
 			return
@@ -61,36 +62,36 @@ func (s *Service) handleStoryboardDuplicate() http.HandlerFunc {
 		var body storyboardDuplicateRequestBody
 		raw, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if len(strings.TrimSpace(string(raw))) > 0 {
 			if err := json.Unmarshal(raw, &body); err != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 		}
 		body.Name = strings.TrimSpace(body.Name)
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		source, err := s.StoryboardDataSvc.GetStoryboardByID(storyboardID, sessionUserID)
 		if err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
-				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "STORYBOARD_NOT_FOUND"))
+				web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "STORYBOARD_NOT_FOUND"))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleStoryboardDuplicate get storyboard error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		teamID := s.duplicateTeamID(ctx, source, sessionUserID)
 		if teamID == "" && s.Config.RequireTeams {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "STORYBOARD_CREATION_REQUIRES_TEAM"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "STORYBOARD_CREATION_REQUIRES_TEAM"))
 			return
 		}
 		name := body.Name
@@ -105,16 +106,16 @@ func (s *Service) handleStoryboardDuplicate() http.HandlerFunc {
 		copied, err := s.StoryboardDataSvc.DuplicateStoryboard(ctx, storyboardID, sessionUserID, name, teamID)
 		if err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
-				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "STORYBOARD_NOT_FOUND"))
+				web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "STORYBOARD_NOT_FOUND"))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleStoryboardDuplicate error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, copied, nil)
+		web.Success(w, http.StatusOK, copied, nil)
 	}
 }
 
@@ -126,7 +127,7 @@ type storyboardTransferRequestBody struct {
 	StoryIDs           []string `json:"storyIds" validate:"required,min=1,max=500,dive,uuid"`
 	// Move takes the stories off this storyboard, which a copy does not
 	Move bool `json:"move"`
-}
+} //	@name	http.storyboardTransferRequestBody
 
 // handleStoryboardStoriesTransfer handles copying or moving stories to another storyboard
 //
@@ -137,15 +138,15 @@ type storyboardTransferRequestBody struct {
 //	@Produce		json
 //	@Param			storyboardId	path	string							true	"the storyboard ID the stories are on"
 //	@Param			transfer		body	storyboardTransferRequestBody	true	"the stories and where they go"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.StoryboardTransferResult}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.StoryboardTransferResult}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/transfer [post]
 func (s *Service) handleStoryboardStoriesTransfer(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		if !s.confirmSnapshotFacilitator(w, r, storyboardID, sessionUserID) {
 			return
@@ -153,11 +154,11 @@ func (s *Service) handleStoryboardStoriesTransfer(sb *storyboard.Service) http.H
 
 		var body storyboardTransferRequestBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		if body.TargetStoryboardID != storyboardID && !s.confirmSnapshotFacilitator(w, r, body.TargetStoryboardID, sessionUserID) {
@@ -168,13 +169,13 @@ func (s *Service) handleStoryboardStoriesTransfer(sb *storyboard.Service) http.H
 			body.GoalID, body.ColumnID, body.StoryIDs, body.Move, sessionUserID)
 		if err != nil {
 			if errors.Is(err, thunderdome.ErrStoryboardTransferInvalid) || errors.Is(err, thunderdome.ErrStoryboardTransferLabelLimit) {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleStoryboardStoriesTransfer error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("target_storyboard_id", body.TargetStoryboardID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -194,7 +195,7 @@ func (s *Service) handleStoryboardStoriesTransfer(sb *storyboard.Service) http.H
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -205,14 +206,14 @@ func (s *Service) handleStoryboardStoriesTransfer(sb *storyboard.Service) http.H
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			storyboardId	path	string	true	"the storyboard ID the stories are on"
-//	@Success		200				object	standardJsonResponse{data=[]thunderdome.StoryboardTransferTarget}
-//	@Failure		403				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.StoryboardTransferTarget}
+//	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/transfer-targets [get]
 func (s *Service) handleStoryboardTransferTargets() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		if !s.confirmSnapshotFacilitator(w, r, r.PathValue("storyboardId"), sessionUserID) {
 			return
 		}
@@ -221,10 +222,10 @@ func (s *Service) handleStoryboardTransferTargets() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleStoryboardTransferTargets error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, targets, nil)
+		web.Success(w, http.StatusOK, targets, nil)
 	}
 }

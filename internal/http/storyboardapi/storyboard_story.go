@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"encoding/json"
@@ -9,13 +9,14 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 )
 
 type storyboardStoryAddRequestBody struct {
 	GoalID   string  `json:"goalId" validate:"required,uuid"`
 	ColumnID string  `json:"columnId" validate:"required,uuid"`
 	Color    *string `json:"color"`
-}
+} //	@name	http.storyboardStoryAddRequestBody
 
 // handleStoryboardStoryAdd handles adding a story to a storyboard goal column
 //
@@ -25,9 +26,9 @@ type storyboardStoryAddRequestBody struct {
 //	@Param			storyboard		body	storyboardStoryAddRequestBody	false	"request body for adding a story"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{data=thunderdome.StoryboardStory}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=thunderdome.StoryboardStory}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories [post]
 func (s *Service) handleStoryboardStoryAdd(sb *storyboard.Service) http.HandlerFunc {
@@ -37,33 +38,33 @@ func (s *Service) handleStoryboardStoryAdd(sb *storyboard.Service) http.HandlerF
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var sbm = storyboardStoryAddRequestBody{}
 		jsonErr := json.Unmarshal(body, &sbm)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(sbm)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		eventValue, err := json.Marshal(sbm)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -73,17 +74,17 @@ func (s *Service) handleStoryboardStoryAdd(sb *storyboard.Service) http.HandlerF
 				zap.Error(err),
 				zap.String("storyboard_id", storyboardID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, newStory, nil)
+		web.Success(w, http.StatusOK, newStory, nil)
 	}
 }
 
 type storyboardStoryNameRequestBody struct {
 	Name string `json:"name" validate:"required"`
-}
+} //	@name	http.storyboardStoryNameRequestBody
 
 // handleStoryboardStoryNameUpdate handles updating a story name in a storyboard
 //
@@ -94,9 +95,9 @@ type storyboardStoryNameRequestBody struct {
 //	@Param			storyboard		body	storyboardStoryMoveRequestBody	false	"new story name"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/name [put]
 func (s *Service) handleStoryboardStoryNameUpdate(sb *storyboard.Service) http.HandlerFunc {
@@ -106,33 +107,33 @@ func (s *Service) handleStoryboardStoryNameUpdate(sb *storyboard.Service) http.H
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var ub = storyboardStoryNameRequestBody{}
 		jsonErr := json.Unmarshal(body, &ub)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(ub)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -146,7 +147,7 @@ func (s *Service) handleStoryboardStoryNameUpdate(sb *storyboard.Service) http.H
 		}
 		updateEventJSON, updateEventErr := json.Marshal(sbue)
 		if updateEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, updateEventErr.Error()))
 			return
 		}
 
@@ -157,17 +158,17 @@ func (s *Service) handleStoryboardStoryNameUpdate(sb *storyboard.Service) http.H
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type storyboardStoryContentRequestBody struct {
 	Content string `json:"content" validate:"required"`
-}
+} //	@name	http.storyboardStoryContentRequestBody
 
 // handleStoryboardStoryContentUpdate handles updating a story content in a storyboard
 //
@@ -178,9 +179,9 @@ type storyboardStoryContentRequestBody struct {
 //	@Param			storyboard		body	storyboardStoryContentRequestBody	false	"new story content"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/content [put]
 func (s *Service) handleStoryboardStoryContentUpdate(sb *storyboard.Service) http.HandlerFunc {
@@ -190,33 +191,33 @@ func (s *Service) handleStoryboardStoryContentUpdate(sb *storyboard.Service) htt
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var ub = storyboardStoryContentRequestBody{}
 		jsonErr := json.Unmarshal(body, &ub)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(ub)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -230,7 +231,7 @@ func (s *Service) handleStoryboardStoryContentUpdate(sb *storyboard.Service) htt
 		}
 		updateEventJSON, updateEventErr := json.Marshal(sbue)
 		if updateEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, updateEventErr.Error()))
 			return
 		}
 
@@ -241,17 +242,17 @@ func (s *Service) handleStoryboardStoryContentUpdate(sb *storyboard.Service) htt
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type storyboardStoryColorRequestBody struct {
 	Color string `json:"color" validate:"required"`
-}
+} //	@name	http.storyboardStoryColorRequestBody
 
 // handleStoryboardStoryColorUpdate handles updating a story color in a storyboard
 //
@@ -262,9 +263,9 @@ type storyboardStoryColorRequestBody struct {
 //	@Param			storyboard		body	storyboardStoryMoveRequestBody	false	"new story color"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/color [put]
 func (s *Service) handleStoryboardStoryColorUpdate(sb *storyboard.Service) http.HandlerFunc {
@@ -274,33 +275,33 @@ func (s *Service) handleStoryboardStoryColorUpdate(sb *storyboard.Service) http.
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var ub = storyboardStoryColorRequestBody{}
 		jsonErr := json.Unmarshal(body, &ub)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(ub)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -314,7 +315,7 @@ func (s *Service) handleStoryboardStoryColorUpdate(sb *storyboard.Service) http.
 		}
 		updateEventJSON, updateEventErr := json.Marshal(sbue)
 		if updateEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, updateEventErr.Error()))
 			return
 		}
 
@@ -325,17 +326,17 @@ func (s *Service) handleStoryboardStoryColorUpdate(sb *storyboard.Service) http.
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type storyboardStoryPointsRequestBody struct {
 	Points string `json:"points" validate:"max=8"`
-}
+} //	@name	http.storyboardStoryPointsRequestBody
 
 // handleStoryboardStoryPointsUpdate handles updating a story points in a storyboard
 //
@@ -346,9 +347,9 @@ type storyboardStoryPointsRequestBody struct {
 //	@Param			storyboard		body	storyboardStoryPointsRequestBody	false	"new story points"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/points [put]
 func (s *Service) handleStoryboardStoryPointsUpdate(sb *storyboard.Service) http.HandlerFunc {
@@ -358,33 +359,33 @@ func (s *Service) handleStoryboardStoryPointsUpdate(sb *storyboard.Service) http
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var ub = storyboardStoryPointsRequestBody{}
 		jsonErr := json.Unmarshal(body, &ub)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(ub)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -398,7 +399,7 @@ func (s *Service) handleStoryboardStoryPointsUpdate(sb *storyboard.Service) http
 		}
 		updateEventJSON, updateEventErr := json.Marshal(sbue)
 		if updateEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, updateEventErr.Error()))
 			return
 		}
 
@@ -409,17 +410,17 @@ func (s *Service) handleStoryboardStoryPointsUpdate(sb *storyboard.Service) http
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type storyboardStoryClosedRequestBody struct {
 	Closed string `json:"closed" validate:"required"`
-}
+} //	@name	http.storyboardStoryClosedRequestBody
 
 // handleStoryboardStoryClosedUpdate handles updating a story closed in a storyboard
 //
@@ -431,9 +432,9 @@ type storyboardStoryClosedRequestBody struct {
 //	@Param		storyboard		body	storyboardStoryMoveRequestBody	false	"new story closed"
 //	@Tags		storyboard
 //	@Produce	json
-//	@Success	200	object	standardJsonResponse{}
-//	@Success	403	object	standardJsonResponse{}
-//	@Success	500	object	standardJsonResponse{}
+//	@Success	200	object	http.standardJsonResponse{}
+//	@Success	403	object	http.standardJsonResponse{}
+//	@Success	500	object	http.standardJsonResponse{}
 //	@Security	ApiKeyAuth
 //	@Router		/storyboards/{storyboardId}/stories/{storyId}/closed [put]
 func (s *Service) handleStoryboardStoryClosedUpdate(sb *storyboard.Service) http.HandlerFunc {
@@ -443,33 +444,33 @@ func (s *Service) handleStoryboardStoryClosedUpdate(sb *storyboard.Service) http
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var ub = storyboardStoryClosedRequestBody{}
 		jsonErr := json.Unmarshal(body, &ub)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(ub)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -483,7 +484,7 @@ func (s *Service) handleStoryboardStoryClosedUpdate(sb *storyboard.Service) http
 		}
 		updateEventJSON, updateEventErr := json.Marshal(sbue)
 		if updateEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, updateEventErr.Error()))
 			return
 		}
 
@@ -494,17 +495,17 @@ func (s *Service) handleStoryboardStoryClosedUpdate(sb *storyboard.Service) http
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type storyboardStoryLinkRequestBody struct {
 	Link string `json:"link" validate:"required"`
-}
+} //	@name	http.storyboardStoryLinkRequestBody
 
 // handleStoryboardStoryLinkUpdate handles updating a story link in a storyboard
 //
@@ -515,9 +516,9 @@ type storyboardStoryLinkRequestBody struct {
 //	@Param			storyboard		body	storyboardStoryMoveRequestBody	false	"new story link"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/link [put]
 func (s *Service) handleStoryboardStoryLinkUpdate(sb *storyboard.Service) http.HandlerFunc {
@@ -527,33 +528,33 @@ func (s *Service) handleStoryboardStoryLinkUpdate(sb *storyboard.Service) http.H
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var ub = storyboardStoryLinkRequestBody{}
 		jsonErr := json.Unmarshal(body, &ub)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(ub)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -567,7 +568,7 @@ func (s *Service) handleStoryboardStoryLinkUpdate(sb *storyboard.Service) http.H
 		}
 		updateEventJSON, updateEventErr := json.Marshal(sbue)
 		if updateEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, updateEventErr.Error()))
 			return
 		}
 
@@ -578,11 +579,11 @@ func (s *Service) handleStoryboardStoryLinkUpdate(sb *storyboard.Service) http.H
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -590,7 +591,7 @@ type storyboardStoryMoveRequestBody struct {
 	PlaceBefore string `json:"placeBefore" validate:"omitempty,uuid"`
 	GoalID      string `json:"goalId" validate:"required,uuid"`
 	ColumnID    string `json:"columnId" validate:"required,uuid"`
-}
+} //	@name	http.storyboardStoryMoveRequestBody
 
 // handleStoryboardStoryMove handles moving a story in a storyboard
 //
@@ -601,9 +602,9 @@ type storyboardStoryMoveRequestBody struct {
 //	@Param			storyboard		body	storyboardStoryMoveRequestBody	false	"target goal column and place before story"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/move [put]
 func (s *Service) handleStoryboardStoryMove(sb *storyboard.Service) http.HandlerFunc {
@@ -613,33 +614,33 @@ func (s *Service) handleStoryboardStoryMove(sb *storyboard.Service) http.Handler
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var sbm = storyboardStoryMoveRequestBody{}
 		jsonErr := json.Unmarshal(body, &sbm)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(sbm)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -657,7 +658,7 @@ func (s *Service) handleStoryboardStoryMove(sb *storyboard.Service) http.Handler
 		}
 		moveEventJSON, moveEventErr := json.Marshal(sbme)
 		if moveEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, moveEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, moveEventErr.Error()))
 			return
 		}
 
@@ -668,11 +669,11 @@ func (s *Service) handleStoryboardStoryMove(sb *storyboard.Service) http.Handler
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -684,9 +685,9 @@ func (s *Service) handleStoryboardStoryMove(sb *storyboard.Service) http.Handler
 //	@Param			storyId			path	string	true	"the story ID"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId} [delete]
 func (s *Service) handleStoryboardStoryDelete(sb *storyboard.Service) http.HandlerFunc {
@@ -696,16 +697,16 @@ func (s *Service) handleStoryboardStoryDelete(sb *storyboard.Service) http.Handl
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		_, err := sb.APIEvent(ctx, storyboardID, sessionUserID, "delete_story", storyID)
 		if err != nil {
@@ -714,11 +715,11 @@ func (s *Service) handleStoryboardStoryDelete(sb *storyboard.Service) http.Handl
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -726,7 +727,7 @@ type storyboardStoryStatusRequestBody struct {
 	// Status is a default status, StatusID a status of the project the storyboard belongs to
 	Status   string `json:"status" validate:"required_without=StatusID,omitempty,oneof=todo in_progress done"`
 	StatusID string `json:"statusId" validate:"required_without=Status,omitempty,uuid"`
-}
+} //	@name	http.storyboardStoryStatusRequestBody
 
 // handleStoryboardStoryStatusUpdate handles updating a story status in a storyboard
 //
@@ -737,10 +738,10 @@ type storyboardStoryStatusRequestBody struct {
 //	@Param			storyboard		body	storyboardStoryStatusRequestBody	true	"new story status: todo, in_progress or done, or the ID of a status of the storyboard's project"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		400	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		400	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/status [put]
 func (s *Service) handleStoryboardStoryStatusUpdate(sb *storyboard.Service) http.HandlerFunc {
@@ -750,27 +751,27 @@ func (s *Service) handleStoryboardStoryStatusUpdate(sb *storyboard.Service) http
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		storyID := r.PathValue("storyId")
 		idErr = validate.Var(storyID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var ub = storyboardStoryStatusRequestBody{}
 		jsonErr := json.Unmarshal(body, &ub)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 		ub.Status = strings.TrimSpace(ub.Status)
@@ -778,13 +779,13 @@ func (s *Service) handleStoryboardStoryStatusUpdate(sb *storyboard.Service) http
 
 		inputErr := validate.Struct(ub)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		updateEventJSON, updateEventErr := json.Marshal(map[string]string{"storyId": storyID, "status": ub.Status, "statusId": ub.StatusID})
 		if updateEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, updateEventErr.Error()))
 			return
 		}
 
@@ -795,10 +796,10 @@ func (s *Service) handleStoryboardStoryStatusUpdate(sb *storyboard.Service) http
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

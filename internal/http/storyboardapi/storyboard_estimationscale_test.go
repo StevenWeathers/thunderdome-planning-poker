@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"context"
@@ -13,6 +13,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -61,7 +62,7 @@ func TestHandleStoryboardCreateEstimationScale(t *testing.T) {
 
 			body := `{"storyboardName":"Board","estimationScaleId":"` + tt.scaleID + `"}`
 			req := httptest.NewRequest(http.MethodPost, "/api/users/x/storyboards", strings.NewReader(body))
-			req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, userID))
+			req = req.WithContext(context.WithValue(req.Context(), web.ContextKeyUserID, userID))
 			req.SetPathValue("userId", userID)
 			rr := httptest.NewRecorder()
 

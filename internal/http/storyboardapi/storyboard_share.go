@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"context"
@@ -13,6 +13,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -29,7 +30,7 @@ type storyboardShareResponse struct {
 	CanCreate bool `json:"canCreate"`
 	// NeedsSubscription is set when the user could create a link if someone subscribed
 	NeedsSubscription bool `json:"needsSubscription"`
-}
+} //	@name	http.storyboardShareResponse
 
 // storyboardShareNotifier tells the people of a storyboard about its share link
 type storyboardShareNotifier interface {
@@ -48,18 +49,18 @@ type storyboardShareAccess struct {
 // it only, the admins of the team. It writes the failure response when they may do nothing.
 func (s *Service) storyboardShare(w http.ResponseWriter, r *http.Request) (storyboardShareAccess, bool) {
 	ctx := r.Context()
-	userID, _ := ctx.Value(contextKeyUserID).(string)
-	userType, _ := ctx.Value(contextKeyUserType).(string)
+	userID, _ := ctx.Value(web.ContextKeyUserID).(string)
+	userType, _ := ctx.Value(web.ContextKeyUserType).(string)
 	storyboardID := r.PathValue("storyboardId")
 	access := storyboardShareAccess{storyboardID: storyboardID, userID: userID}
 	if err := validate.Var(storyboardID, "required,uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return access, false
 	}
 
 	_, teamID, err := s.StoryboardDataSvc.GetStoryboardOwnership(ctx, storyboardID)
 	if errors.Is(err, sql.ErrNoRows) {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrStoryboardNotFound.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, thunderdome.ErrStoryboardNotFound.Error()))
 		return access, false
 	}
 	if err != nil {
@@ -73,7 +74,7 @@ func (s *Service) storyboardShare(w http.ResponseWriter, r *http.Request) (story
 	case thunderdome.GuestUserType:
 	default:
 		facilitator := s.StoryboardDataSvc.ConfirmStoryboardFacilitator(storyboardID, userID) == nil &&
-			s.sessionParticipantCheck(thunderdome.SessionTypeStoryboard)(ctx, storyboardID, userID) == nil
+			s.Guard.SessionParticipantCheck(thunderdome.SessionTypeStoryboard)(ctx, storyboardID, userID) == nil
 		if teamID == "" {
 			access.create, access.remove = facilitator, facilitator
 			break
@@ -91,7 +92,7 @@ func (s *Service) storyboardShare(w http.ResponseWriter, r *http.Request) (story
 	}
 
 	if !access.remove {
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "STORYBOARD_SHARE_FORBIDDEN"))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "STORYBOARD_SHARE_FORBIDDEN"))
 		return access, false
 	}
 
@@ -107,10 +108,10 @@ func (s *Service) storyboardIsSubscribed(r *http.Request, storyboardID string) (
 	}
 
 	ctx := r.Context()
-	if userType, _ := ctx.Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+	if userType, _ := ctx.Value(web.ContextKeyUserType).(string); userType == thunderdome.AdminUserType {
 		return true, nil
 	}
-	userID, _ := ctx.Value(contextKeyUserID).(string)
+	userID, _ := ctx.Value(web.ContextKeyUserID).(string)
 	if s.SubscriptionDataSvc.CheckActiveSubscriber(ctx, userID) == nil {
 		return true, nil
 	}
@@ -133,12 +134,12 @@ func (s *Service) storyboardShareFailure(w http.ResponseWriter, r *http.Request,
 	action string, err error,
 ) {
 	if errors.Is(err, thunderdome.ErrStoryboardNotFound) {
-		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 		return
 	}
 	s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
 		zap.String("storyboard_id", access.storyboardID), zap.String("session_user_id", access.userID))
-	s.Failure(w, r, http.StatusInternalServerError, err)
+	web.Failure(w, http.StatusInternalServerError, err)
 }
 
 // handleGetStoryboardShare gets the token of a storyboard's share link
@@ -149,11 +150,11 @@ func (s *Service) storyboardShareFailure(w http.ResponseWriter, r *http.Request,
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			storyboardId	path		string	true	"Storyboard ID"
-//	@Success		200				{object}	standardJsonResponse{data=storyboardShareResponse}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=storyboardShareResponse}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/share [get]
 func (s *Service) handleGetStoryboardShare() http.HandlerFunc {
@@ -182,7 +183,7 @@ func (s *Service) handleGetStoryboardShare() http.HandlerFunc {
 		}
 
 		w.Header().Set("Cache-Control", "no-store")
-		s.Success(w, r, http.StatusOK, response, nil)
+		web.Success(w, http.StatusOK, response, nil)
 	}
 }
 
@@ -195,11 +196,11 @@ func (s *Service) handleGetStoryboardShare() http.HandlerFunc {
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			storyboardId	path		string	true	"Storyboard ID"
-//	@Success		200				{object}	standardJsonResponse{data=storyboardShareResponse}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{data=storyboardShareResponse}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/share [post]
 func (s *Service) handleStoryboardShareCreate(notifier storyboardShareNotifier) http.HandlerFunc {
@@ -209,7 +210,7 @@ func (s *Service) handleStoryboardShareCreate(notifier storyboardShareNotifier) 
 			return
 		}
 		if !s.Config.FeatureStoryboardPublicLinks || !access.create {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "STORYBOARD_SHARE_FORBIDDEN"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "STORYBOARD_SHARE_FORBIDDEN"))
 			return
 		}
 		subscribed, err := s.storyboardIsSubscribed(r, access.storyboardID)
@@ -218,7 +219,7 @@ func (s *Service) handleStoryboardShareCreate(notifier storyboardShareNotifier) 
 			return
 		}
 		if !subscribed {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "STORYBOARD_SHARE_SUBSCRIPTION_REQUIRED"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "STORYBOARD_SHARE_SUBSCRIPTION_REQUIRED"))
 			return
 		}
 
@@ -235,7 +236,7 @@ func (s *Service) handleStoryboardShareCreate(notifier storyboardShareNotifier) 
 		s.storyboardShareChanged(ctx, notifier, access, event, true)
 
 		w.Header().Set("Cache-Control", "no-store")
-		s.Success(w, r, http.StatusOK, storyboardShareResponse{Token: token, CanCreate: true}, nil)
+		web.Success(w, http.StatusOK, storyboardShareResponse{Token: token, CanCreate: true}, nil)
 	}
 }
 
@@ -247,11 +248,11 @@ func (s *Service) handleStoryboardShareCreate(notifier storyboardShareNotifier) 
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			storyboardId	path		string	true	"Storyboard ID"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		403				{object}	standardJsonResponse{}
-//	@Failure		404				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/share [delete]
 func (s *Service) handleStoryboardShareDelete(notifier storyboardShareNotifier) http.HandlerFunc {
@@ -270,7 +271,7 @@ func (s *Service) handleStoryboardShareDelete(notifier storyboardShareNotifier) 
 			s.storyboardShareChanged(r.Context(), notifier, access, "delete_share_link", false)
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -292,42 +293,42 @@ func (s *Service) storyboardShareChanged(ctx context.Context, notifier storyboar
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			token	path		string	true	"Share token"
-//	@Success		200		{object}	standardJsonResponse{data=thunderdome.SharedStoryboard}
-//	@Failure		404		{object}	standardJsonResponse{}
-//	@Failure		429		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.SharedStoryboard}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		429		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
 //	@Router			/shared/storyboards/{token} [get]
 func (s *Service) handleGetSharedStoryboard() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Robots-Tag", "noindex")
 
-		if l := s.storyboardShareLimiter; l != nil && !l.Allow(ratelimit.ClientAddr(r, s.Config.TrustedProxies), time.Now()) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "STORYBOARD_SHARE_RATE_LIMITED"))
+		if l := s.ShareLimiter; l != nil && !l.Allow(ratelimit.ClientAddr(r, s.Config.TrustedProxies), time.Now()) {
+			web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "STORYBOARD_SHARE_RATE_LIMITED"))
 			return
 		}
 		if !s.Config.FeatureStoryboardPublicLinks {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrStoryboardNotFound.Error()))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, thunderdome.ErrStoryboardNotFound.Error()))
 			return
 		}
 
 		shared, err := s.StoryboardDataSvc.GetSharedStoryboard(r.Context(), r.PathValue("token"))
 		if errors.Is(err, thunderdome.ErrStoryboardNotFound) {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 			return
 		}
 		if err != nil {
 			s.Logger.Ctx(r.Context()).Error("get shared storyboard error", zap.Error(err))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, shared, nil)
+		web.Success(w, http.StatusOK, shared, nil)
 	}
 }
 
-// redactShareTokens keeps the tokens of shared storyboards, which are secrets, out of the request's trace
-func redactShareTokens(h http.Handler, prefix string) http.Handler {
+// RedactShareTokens keeps the tokens of shared storyboards, which are secrets, out of the request's trace
+func RedactShareTokens(h http.Handler, prefix string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for _, route := range []string{"/api/shared/storyboards/", "/shared/storyboards/"} {
 			if strings.HasPrefix(r.URL.Path, prefix+route) {
