@@ -70,7 +70,7 @@ test.describe("Teams page", { tag: ["@team"] }, () => {
 
         await expect(teamsPage.page.locator("h2", { hasText: "Planning Poker" })).toBeVisible();
         await expect(teamsPage.page.locator("h2", { hasText: "Retrospectives" })).toBeVisible();
-        await expect(teamsPage.page.locator("h2", { hasText: "Storyboards" })).toBeVisible();
+        await expect(teamsPage.page.locator("h2", { hasText: "Story Mapping" })).toBeVisible();
         await expect(
           teamsPage.page.locator('[data-testid="team-nav-item"]', {
             hasText: "Users",
