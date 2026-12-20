@@ -54,7 +54,8 @@ export default defineConfig({
     },
   },
   build: {
-    sourcemap: true,
+    // the Go binary embeds dist, so CI, which releases are built from, leaves the maps out
+    sourcemap: !process.env.CI,
     // the CSP allows fonts from the app itself and not from data:
     assetsInlineLimit: (file: string) => (/\.(woff2?|ttf)$/.test(file) ? false : undefined),
   },
