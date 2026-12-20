@@ -298,8 +298,8 @@ func (s *Service) handleUserEnable() http.HandlerFunc {
 //	@Description	Sets the user's password. Like a password reset, it also ends all their sessions and removes their
 //	@Description	passkeys and login links, so an account thought compromised is recovered.
 //	@Tags			admin
-//	@Param			userId		path	string							true	"the user ID to update password for"
-//	@Param			passwords	body	http.updatePasswordRequestBody	false	"update password object"
+//	@Param			userId		path	string								true	"the user ID to update password for"
+//	@Param			passwords	body	authapi.UpdatePasswordRequestBody	false	"update password object"
 //	@Success		200			object	http.standardJsonResponse{}
 //	@Success		400			object	http.standardJsonResponse{}
 //	@Success		500			object	http.standardJsonResponse{}

@@ -54,8 +54,8 @@ func (s *Service) handleGetProjectStoryboards() http.HandlerFunc {
 //	@Description	Create a storyboard associated to the project
 //	@Tags			storyboard
 //	@Produce		json
-//	@Param			projectId	path	string								true	"the project ID"
-//	@Param			storyboard	body	http.storyboardCreateRequestBody	false	"new storyboard object"
+//	@Param			projectId	path	string										true	"the project ID"
+//	@Param			storyboard	body	storyboardapi.StoryboardCreateRequestBody	false	"new storyboard object"
 //	@Success		200			object	http.standardJsonResponse{data=thunderdome.Storyboard}
 //	@Failure		403			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}

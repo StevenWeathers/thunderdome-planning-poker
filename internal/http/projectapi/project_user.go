@@ -281,8 +281,8 @@ func (s *Service) handleGetProjectUserInvites() http.HandlerFunc {
 //	@Description	instance requires subscriptions.
 //	@Tags			project
 //	@Produce		json
-//	@Param			projectId	path		string							true	"the project ID"
-//	@Param			user		body		http.teamInviteUserRequestBody	true	"the user to invite"
+//	@Param			projectId	path		string								true	"the project ID"
+//	@Param			user		body		orgapi.TeamInviteUserRequestBody	true	"the user to invite"
 //	@Success		200			{object}	http.standardJsonResponse{}
 //	@Failure		403			{object}	http.standardJsonResponse{}
 //	@Failure		500			{object}	http.standardJsonResponse{}

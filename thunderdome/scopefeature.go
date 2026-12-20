@@ -56,6 +56,8 @@ const (
 	ScopeFeatureOrganization ScopeFeatureKind = "organization"
 	ScopeFeatureDepartment   ScopeFeatureKind = "department"
 	ScopeFeatureTeam         ScopeFeatureKind = "team"
+	// ReviewScopeProject is what a project's peer review is run by, beside organizations, departments and teams
+	ReviewScopeProject ScopeFeatureKind = "project"
 )
 
 // ScopeFeatureSettings is which features an organization, department or team has hidden

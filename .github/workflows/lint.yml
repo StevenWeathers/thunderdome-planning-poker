@@ -33,6 +33,33 @@ jobs:
           version: v2.15
           args: --timeout 10m0s
 
+  swagger:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+
+      - name: Create dummy ui/dist/index.html
+        run: mkdir ui/dist && touch ui/dist/index.html
+
+      # as task gen-swag does
+      - name: Generate Swagger docs
+        run: |
+          go tool swag fmt
+          go tool swag init -g internal/http/http.go -o docs/swagger
+
+      - name: Check the generated docs are committed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git diff
+            echo "::error::Swagger annotations or docs are out of date, run 'task gen-swag' and commit the result"
+            exit 1
+          fi
+
   ui:
     runs-on: ubuntu-latest
     strategy:

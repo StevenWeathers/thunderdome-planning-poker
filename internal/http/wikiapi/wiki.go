@@ -1292,7 +1292,7 @@ func (s *Service) wikiImagesLimitFor(ctx context.Context, scope thunderdome.Wiki
 //	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
 //	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
 //	@Param			image			body		string	true	"the image file"
-//	@Success		200				{object}	http.standardJsonResponse{data=http.projectImageResponse}
+//	@Success		200				{object}	http.standardJsonResponse{data=web.ProjectImageResponse}
 //	@Failure		400				{object}	http.standardJsonResponse{}
 //	@Failure		403				{object}	http.standardJsonResponse{}
 //	@Failure		409				{object}	http.standardJsonResponse{}

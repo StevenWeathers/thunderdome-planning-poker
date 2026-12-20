@@ -68,6 +68,7 @@ npm run format --prefix e2e
 
 # Check (as in CI)
 golangci-lint run --timeout 3m
+task gen-swag                      # CI fails when this errors or changes a committed file
 npm run prettier --prefix ui       # oxfmt check, despite the name
 npm run prettier --prefix e2e
 

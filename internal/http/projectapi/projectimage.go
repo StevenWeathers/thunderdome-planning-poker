@@ -36,7 +36,7 @@ func IsImageUpload(r *http.Request, prefix string) bool {
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			image		body		string	true	"the image file"
-//	@Success		200			{object}	http.standardJsonResponse{data=projectImageResponse}
+//	@Success		200			{object}	http.standardJsonResponse{data=web.ProjectImageResponse}
 //	@Failure		400			{object}	http.standardJsonResponse{}
 //	@Failure		409			{object}	http.standardJsonResponse{}
 //	@Failure		413			{object}	http.standardJsonResponse{}
