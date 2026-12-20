@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"encoding/json"
@@ -8,13 +8,14 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 )
 
 type storyboardColumnAddRequestBody struct {
 	GoalID            string  `json:"goalId" validate:"required,uuid"`
 	Name              string  `json:"name"`
 	DefaultStoryColor *string `json:"defaultStoryColor"`
-}
+} //	@name	http.storyboardColumnAddRequestBody
 
 // handleStoryboardColumnAdd handles adding a column to a storyboard goal
 //
@@ -24,9 +25,9 @@ type storyboardColumnAddRequestBody struct {
 //	@Param			storyboard		body	storyboardColumnAddRequestBody	false	"request body for adding a column"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{data=thunderdome.StoryboardColumn}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=thunderdome.StoryboardColumn}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/columns [post]
 func (s *Service) handleStoryboardColumnAdd(sb *storyboard.Service) http.HandlerFunc {
@@ -36,33 +37,33 @@ func (s *Service) handleStoryboardColumnAdd(sb *storyboard.Service) http.Handler
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var sbm = storyboardColumnAddRequestBody{}
 		jsonErr := json.Unmarshal(body, &sbm)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(sbm)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
 		eventValue, err := json.Marshal(sbm)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -72,18 +73,18 @@ func (s *Service) handleStoryboardColumnAdd(sb *storyboard.Service) http.Handler
 				zap.Error(err),
 				zap.String("storyboard_id", storyboardID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, newColumn, nil)
+		web.Success(w, http.StatusOK, newColumn, nil)
 	}
 }
 
 type storyboardColumnUpdateRequestBody struct {
 	Name              string  `json:"name" validate:"required"`
 	DefaultStoryColor *string `json:"defaultStoryColor"`
-}
+} //	@name	http.storyboardColumnUpdateRequestBody
 
 // handleStoryboardColumnUpdate handles updating a column in a storyboard
 //
@@ -94,9 +95,9 @@ type storyboardColumnUpdateRequestBody struct {
 //	@Param			storyboard		body	storyboardColumnUpdateRequestBody	false	"the column to update"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/columns/{columnId} [put]
 func (s *Service) handleStoryboardColumnUpdate(sb *storyboard.Service) http.HandlerFunc {
@@ -106,33 +107,33 @@ func (s *Service) handleStoryboardColumnUpdate(sb *storyboard.Service) http.Hand
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		columnID := r.PathValue("columnId")
 		idErr = validate.Var(columnID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		body, bodyErr := io.ReadAll(r.Body) // check for errors
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var sbm = storyboardColumnUpdateRequestBody{}
 		jsonErr := json.Unmarshal(body, &sbm)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(sbm)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -148,7 +149,7 @@ func (s *Service) handleStoryboardColumnUpdate(sb *storyboard.Service) http.Hand
 		}
 		updateEventJSON, updateEventErr := json.Marshal(sbue)
 		if updateEventErr != nil {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINVALID, updateEventErr.Error()))
 			return
 		}
 
@@ -158,11 +159,11 @@ func (s *Service) handleStoryboardColumnUpdate(sb *storyboard.Service) http.Hand
 				zap.Error(err),
 				zap.String("storyboard_id", storyboardID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -174,9 +175,9 @@ func (s *Service) handleStoryboardColumnUpdate(sb *storyboard.Service) http.Hand
 //	@Param			columnId		path	string	true	"the column ID"
 //	@Tags			storyboard
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{}
+//	@Success		403	object	http.standardJsonResponse{}
+//	@Success		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/columns/{columnId} [delete]
 func (s *Service) handleStoryboardColumnDelete(sb *storyboard.Service) http.HandlerFunc {
@@ -186,17 +187,17 @@ func (s *Service) handleStoryboardColumnDelete(sb *storyboard.Service) http.Hand
 		storyboardID := r.PathValue("storyboardId")
 		idErr := validate.Var(storyboardID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		columnID := r.PathValue("columnId")
 		idErr = validate.Var(columnID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
-		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		sessionUserID := r.Context().Value(web.ContextKeyUserID).(string)
 
 		_, err := sb.APIEvent(ctx, storyboardID, sessionUserID, "delete_column", columnID)
 		if err != nil {
@@ -204,10 +205,10 @@ func (s *Service) handleStoryboardColumnDelete(sb *storyboard.Service) http.Hand
 				zap.Error(err),
 				zap.String("storyboard_id", storyboardID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

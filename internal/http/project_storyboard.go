@@ -7,6 +7,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -52,14 +53,16 @@ func (s *Service) handleGetProjectStoryboards() http.HandlerFunc {
 //	@Description	Create a storyboard associated to the project
 //	@Tags			storyboard
 //	@Produce		json
-//	@Param			projectId	path	string						true	"the project ID"
-//	@Param			storyboard	body	storyboardCreateRequestBody	false	"new storyboard object"
+//	@Param			projectId	path	string								true	"the project ID"
+//	@Param			storyboard	body	http.storyboardCreateRequestBody	false	"new storyboard object"
 //	@Success		200			object	standardJsonResponse{data=thunderdome.Storyboard}
 //	@Failure		403			object	standardJsonResponse{}
 //	@Failure		500			object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/storyboards [post]
 func (s *Service) handleCreateProjectStoryboard() http.HandlerFunc {
+	storyboards := s.storyboardAPI()
+
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		sessionUserID := ctx.Value(contextKeyUserID).(string)
@@ -94,15 +97,15 @@ func (s *Service) handleCreateProjectStoryboard() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		if !s.confirmStoryboardEstimationScale(w, r, scope.TeamID, scope.OrganizationID, sb.EstimationScaleID) {
+		if !storyboards.ConfirmStoryboardEstimationScale(w, r, scope.TeamID, scope.OrganizationID, sb.EstimationScaleID) {
 			return
 		}
 
-		if sb.TemplateID != "" && !s.confirmStoryboardTemplate(w, r, scope.TeamID, sb.TemplateID) {
+		if sb.TemplateID != "" && !storyboards.ConfirmStoryboardTemplate(w, r, scope.TeamID, sb.TemplateID) {
 			return
 		}
 
-		legend := storyboardBuildLegendFromRequest(sb.ColorLegend)
+		legend := storyboardapi.StoryboardBuildLegendFromRequest(sb.ColorLegend)
 		var newStoryboard *thunderdome.Storyboard
 		var err error
 		// a team's storyboards belong to the team
@@ -121,7 +124,7 @@ func (s *Service) handleCreateProjectStoryboard() http.HandlerFunc {
 			return
 		}
 
-		if !s.applyStoryboardTemplateOnCreate(w, r, newStoryboard.ID, scope.TeamID, sb.TemplateID, len(legend) == 0) {
+		if !storyboards.ApplyStoryboardTemplateOnCreate(w, r, newStoryboard.ID, scope.TeamID, sb.TemplateID, len(legend) == 0) {
 			return
 		}
 

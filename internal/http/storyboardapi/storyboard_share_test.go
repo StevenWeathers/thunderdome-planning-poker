@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"context"
@@ -15,7 +15,9 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -129,6 +131,7 @@ func (s *shareNotifierStub) ShareLinkChanged(_ string, enabled bool) {
 
 func shareService(boards *shareStoryboardStub, teams *shareTeamStub) *Service {
 	return &Service{
+		Guard:               &access.Guard{Logger: otelzap.New(zap.NewNop()), Teams: teams},
 		Config:              &Config{FeatureStoryboardPublicLinks: true},
 		Logger:              otelzap.New(zap.NewNop()),
 		StoryboardDataSvc:   boards,
@@ -141,8 +144,8 @@ func shareRequest(t *testing.T, handler http.HandlerFunc, method string, userTyp
 	t.Helper()
 	req := httptest.NewRequest(method, "/api/storyboards/"+pokerStoryID+"/share", nil)
 	req.SetPathValue("storyboardId", pokerStoryID)
-	ctx := context.WithValue(req.Context(), contextKeyUserID, "user-id")
-	ctx = context.WithValue(ctx, contextKeyUserType, userType)
+	ctx := context.WithValue(req.Context(), web.ContextKeyUserID, "user-id")
+	ctx = context.WithValue(ctx, web.ContextKeyUserType, userType)
 	rec := httptest.NewRecorder()
 	handler(rec, req.WithContext(ctx))
 
@@ -289,7 +292,7 @@ func TestGetSharedStoryboard(t *testing.T) {
 
 	t.Run("repeated requests from an address are limited", func(t *testing.T) {
 		s := shareService(&shareStoryboardStub{}, &shareTeamStub{})
-		s.storyboardShareLimiter = ratelimit.New(2, sharedStoryboardWindow)
+		s.ShareLimiter = ratelimit.New(2, sharedStoryboardWindow)
 		assert.Equal(t, http.StatusOK, get(s, shareToken).Code)
 		assert.Equal(t, http.StatusNotFound, get(s, "guess").Code)
 		assert.Equal(t, http.StatusTooManyRequests, get(s, shareToken).Code)
@@ -299,7 +302,7 @@ func TestGetSharedStoryboard(t *testing.T) {
 func TestShareTokenKeptOutOfTraces(t *testing.T) {
 	recorder := tracetest.NewSpanRecorder()
 	tracer := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder)).Tracer("test")
-	handler := redactShareTokens(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}), "/app")
+	handler := RedactShareTokens(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}), "/app")
 
 	for _, path := range []string{"/app/api/shared/storyboards/" + shareToken, "/app/shared/storyboards/" + shareToken} {
 		ctx, span := tracer.Start(context.Background(), "request")

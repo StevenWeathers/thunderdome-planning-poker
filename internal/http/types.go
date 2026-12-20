@@ -12,6 +12,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
@@ -459,9 +460,9 @@ type OrganizationDataSvc interface {
 }
 
 type TeamDataSvc interface {
+	storyboardapi.TeamDataSvc
 	ViewerSessionScope(ctx context.Context, sessionType thunderdome.SessionType, sessionID string,
 		userID string) (*thunderdome.SessionScope, error)
-	TeamUserRoleByUserID(ctx context.Context, userID string, teamID string) (string, error)
 	TeamGetByID(ctx context.Context, teamID string) (*thunderdome.Team, error)
 	TeamListByUser(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
 	TeamListByUserNonOrg(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
@@ -491,9 +492,7 @@ type TeamDataSvc interface {
 	TeamAddStoryboard(ctx context.Context, teamID string, storyboardID string) error
 	TeamRemoveStoryboard(ctx context.Context, teamID string, storyboardID string) error
 	TeamList(ctx context.Context, limit int, offset int) ([]*thunderdome.Team, int)
-	TeamIsSubscribed(ctx context.Context, teamID string) (bool, error)
 	GetTeamMetrics(ctx context.Context, teamID string) (*thunderdome.TeamMetrics, error)
-	TeamUserRolesByUserID(ctx context.Context, userID string, teamID string) (*thunderdome.UserTeamRoleInfo, error)
 }
 
 // EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
@@ -535,7 +534,7 @@ type ScopeFeatureDataSvc interface {
 }
 
 type SubscriptionDataSvc interface {
-	CheckActiveSubscriber(ctx context.Context, userID string) error
+	storyboardapi.SubscriptionDataSvc
 	GetSubscriptionByID(ctx context.Context, subscriptionID string) (thunderdome.Subscription, error)
 	GetSubscriptionBySubscriptionID(ctx context.Context, subscriptionID string) (thunderdome.Subscription, error)
 	GetActiveSubscriptionsByUserID(ctx context.Context, userID string) ([]thunderdome.Subscription, error)
@@ -577,12 +576,9 @@ type UserDataSvc interface {
 }
 
 type PokerDataSvc interface {
+	storyboardapi.PokerDataSvc
 	// GetImportedImage returns an image copied into a game
 	GetImportedImage(ctx context.Context, pokerID string, imageID string) (*thunderdome.ProjectImage, error)
-	// CreateGame creates a new poker game
-	CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
-	// TeamCreateGame creates a new poker game for a team
-	TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
 	// CopyGame creates a game for the user from an existing one, with its stories without points or all of them
 	CopyGame(ctx context.Context, sourceID string, userID string, name string, allStories bool) (*thunderdome.Poker, error)
 	// UpdateGame updates an existing poker game
@@ -595,8 +591,6 @@ type PokerDataSvc interface {
 	UpdateVotingDeadline(ctx context.Context, pokerID string, deadline *time.Time) error
 	// GetFacilitatorCode retrieves the facilitator code for a poker game
 	GetFacilitatorCode(pokerID string) (string, error)
-	// GetGameByID retrieves a poker game by its ID
-	GetGameByID(pokerID string, userID string) (*thunderdome.Poker, error)
 	// GetGamesByUser retrieves a list of poker games for a user
 	GetGamesByUser(userID string, limit int, offset int) ([]*thunderdome.Poker, int, error)
 	// ConfirmFacilitator confirms a user as a facilitator for a poker game
@@ -621,8 +615,6 @@ type PokerDataSvc interface {
 	ToggleSpectator(pokerID string, userID string, spectator bool) ([]*thunderdome.PokerUser, error)
 	// ConfirmTeamChange returns an error unless the user may move the game to the team
 	ConfirmTeamChange(pokerID string, userID string, teamID string) error
-	// DeleteGame deletes a poker game
-	DeleteGame(pokerID string) error
 	// AddFacilitatorsByEmail adds facilitators to a poker game by email
 	AddFacilitatorsByEmail(ctx context.Context, pokerID string, facilitatorEmails []string) ([]string, error)
 	// GetGames retrieves a list of poker games
@@ -678,16 +670,12 @@ type PokerDataSvc interface {
 	DeleteEstimationScale(ctx context.Context, scaleID string) error
 	// GetDefaultEstimationScale retrieves the default estimation scale for an organization or team
 	GetDefaultEstimationScale(ctx context.Context, organizationID, teamID string) (*thunderdome.EstimationScale, error)
-	// GetDefaultPublicEstimationScale retrieves the default public estimation scale
-	GetDefaultPublicEstimationScale(ctx context.Context) (*thunderdome.EstimationScale, error)
 	// GetPublicEstimationScale retrieves a public estimation scale by its ID
 	GetPublicEstimationScale(ctx context.Context, id string) (*thunderdome.EstimationScale, error)
 	// GetOrganizationEstimationScales retrieves a list of estimation scales for an organization
 	GetOrganizationEstimationScales(ctx context.Context, orgID string, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
 	// GetTeamEstimationScales retrieves a list of estimation scales for a team
 	GetTeamEstimationScales(ctx context.Context, teamID string, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
-	// GetEstimationScale retrieves an estimation scale by its ID
-	GetEstimationScale(ctx context.Context, scaleID string) (*thunderdome.EstimationScale, error)
 	// DeleteOrganizationEstimationScale deletes an organization's estimation scale by its ID
 	DeleteOrganizationEstimationScale(ctx context.Context, orgID string, scaleID string) error
 	// DeleteTeamEstimationScale deletes a team's estimation scale by its ID
@@ -794,14 +782,8 @@ type RetroTemplateDataSvc interface {
 // RetroTagDataSvc is declared beside its handlers
 type RetroTagDataSvc = retroapi.RetroTagDataSvc
 
-// StoryboardTemplateDataSvc is the storyboard templates people start storyboards from
-type StoryboardTemplateDataSvc interface {
-	GetStoryboardTemplates(ctx context.Context, organizationID string, teamID string) ([]*thunderdome.StoryboardTemplate, error)
-	GetAvailableStoryboardTemplates(ctx context.Context, teamID string, subscriptionsEnabled bool) ([]*thunderdome.StoryboardTemplate, error)
-	CreateStoryboardTemplateFromStoryboard(ctx context.Context, storyboardID string, template *thunderdome.StoryboardTemplate) error
-	DeleteStoryboardTemplate(ctx context.Context, organizationID string, teamID string, templateID string) error
-	ApplyStoryboardTemplate(ctx context.Context, storyboardID string, teamID string, templateID string, subscriptionsEnabled bool, useLegend bool) error
-}
+// StoryboardTemplateDataSvc is declared beside its handlers
+type StoryboardTemplateDataSvc = storyboardapi.StoryboardTemplateDataSvc
 
 type PersonaTemplateDataSvc interface {
 	GetPersonaTemplates(ctx context.Context, organizationID string, teamID string) ([]*thunderdome.PersonaTemplate, error)
@@ -811,43 +793,22 @@ type PersonaTemplateDataSvc interface {
 	DeletePersonaTemplate(ctx context.Context, organizationID string, teamID string, templateID string) error
 }
 
-type ColorLegendTemplateDataSvc interface {
-	GetColorLegendTemplatesByOrganization(ctx context.Context, organizationID string) ([]*thunderdome.ColorLegendTemplate, error)
-	GetColorLegendTemplatesByTeam(ctx context.Context, teamID string) ([]*thunderdome.ColorLegendTemplate, error)
-	CreateColorLegendTemplate(ctx context.Context, template *thunderdome.ColorLegendTemplate) (*thunderdome.ColorLegendTemplate, error)
-	UpdateOrganizationColorLegendTemplate(ctx context.Context, template *thunderdome.ColorLegendTemplate) (*thunderdome.ColorLegendTemplate, error)
-	UpdateTeamColorLegendTemplate(ctx context.Context, template *thunderdome.ColorLegendTemplate) (*thunderdome.ColorLegendTemplate, error)
-	DeleteOrganizationColorLegendTemplate(ctx context.Context, organizationID string, templateID string) error
-	DeleteTeamColorLegendTemplate(ctx context.Context, teamID string, templateID string) error
-}
+// ColorLegendTemplateDataSvc is declared beside its handlers
+type ColorLegendTemplateDataSvc = storyboardapi.ColorLegendTemplateDataSvc
 
 type StoryboardDataSvc interface {
-	GetStoryboardShare(ctx context.Context, storyboardID string) (string, error)
-	CreateStoryboardShare(ctx context.Context, storyboardID string) (token string, replaced bool, err error)
-	DeleteStoryboardShare(ctx context.Context, storyboardID string) (bool, error)
-	GetSharedStoryboard(ctx context.Context, token string) (*thunderdome.SharedStoryboard, error)
-	CreateStoryboard(ctx context.Context, ownerID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID string, colorLegend []*thunderdome.Color) (*thunderdome.Storyboard, error)
-	TeamCreateStoryboard(ctx context.Context, TeamID string, ownerID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID string, colorLegend []*thunderdome.Color) (*thunderdome.Storyboard, error)
+	storyboardapi.StoryboardDataSvc
 	EditStoryboard(storyboardID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID *string) error
-	GetStoryboardEstimationScales(ctx context.Context, storyboardID string, subscriptionsEnabled bool) ([]*thunderdome.EstimationScale, error)
-	ConfirmStoryboardEstimationScale(ctx context.Context, teamID string, organizationID string, scaleID string, subscriptionsEnabled bool) error
-	GetStoryboardByID(storyboardID string, userID string) (*thunderdome.Storyboard, error)
-	GetStoryboardsByUser(userID string, limit int, offset int) ([]*thunderdome.Storyboard, int, error)
-	ConfirmStoryboardFacilitator(storyboardID string, userID string) error
 	GetStoryboardUsers(storyboardID string) []*thunderdome.StoryboardUser
 	GetStoryboardPersonas(storyboardID string) []*thunderdome.StoryboardPersona
-	GetStoryboards(limit int, offset int) ([]*thunderdome.Storyboard, int, error)
-	GetActiveStoryboards(limit int, offset int) ([]*thunderdome.Storyboard, int, error)
 	AddUserToStoryboard(storyboardID string, userID string) ([]*thunderdome.StoryboardUser, error)
 	RetreatStoryboardUser(storyboardID string, userID string) []*thunderdome.StoryboardUser
-	GetStoryboardUserActiveStatus(storyboardID string, userID string) error
 	CanUserAccessStoryboard(ctx context.Context, storyboardID string, userID string) (bool, error)
 	AbandonStoryboard(storyboardID string, userID string) ([]*thunderdome.StoryboardUser, error)
 	StoryboardFacilitatorAdd(StoryboardId string, userID string) (*thunderdome.Storyboard, error)
 	StoryboardFacilitatorRemove(StoryboardId string, userID string) (*thunderdome.Storyboard, error)
 	GetStoryboardFacilitatorCode(storyboardID string) (string, error)
 	StoryboardReviseColorLegend(storyboardID string, userID string, colorLegend string) (*thunderdome.Storyboard, error)
-	DeleteStoryboard(storyboardID string, userID string) error
 	CleanStoryboards(ctx context.Context, daysOld int) error
 
 	AddStoryboardPersona(storyboardID string, userID string, name string, role string, description string) ([]*thunderdome.StoryboardPersona, error)
@@ -860,7 +821,6 @@ type StoryboardDataSvc interface {
 	DeleteStoryboardGoal(storyboardID string, userID string, goalID string) ([]*thunderdome.StoryboardGoal, error)
 	MoveStoryboardGoal(storyboardID string, userID string, goalID string, placeBeforeID string) error
 	GetStoryboardGoals(storyboardID string) []*thunderdome.StoryboardGoal
-	AddStoriesToGame(ctx context.Context, storyboardID string, pokerID string, storyIDs []string, link string) (int, error)
 	ApplyPokerEstimate(ctx context.Context, pokerStoryID string, points string) (string, error)
 
 	CreateStoryboardColumn(storyboardID string, goalID string, userID string, columnName string, defaultStoryColor *string) (*thunderdome.StoryboardColumn, error)
@@ -913,17 +873,6 @@ type StoryboardDataSvc interface {
 	StoryboardStoryName(ctx context.Context, storyboardID string, storyID string) string
 	ArchiveStoryboardStories(ctx context.Context, storyboardID string, userID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
 	RestoreStoryboardStories(ctx context.Context, storyboardID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
-	GetStoryboardEvents(ctx context.Context, storyboardID string, viewerID string, limit int, offset int) ([]*thunderdome.StoryboardEvent, error)
-	GetStoryboardMentionable(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardMentionable, error)
-	ImportStoryboardRows(ctx context.Context, storyboardID string, userID string, rows []thunderdome.StoryboardImportRow, dryRun bool) (*thunderdome.StoryboardImportResult, error)
-	DuplicateStoryboard(ctx context.Context, sourceID string, ownerID string, name string, teamID string) (*thunderdome.Storyboard, error)
-	GetStoryboardTransferTargets(ctx context.Context, userID string) ([]*thunderdome.StoryboardTransferTarget, error)
-	TransferStoryboardStories(ctx context.Context, sourceID string, targetID string, goalID string, columnID string, storyIDs []string, move bool, userID string) (*thunderdome.StoryboardTransferResult, error)
-	GetStoryboardArchive(ctx context.Context, storyboardID string, viewerID string) ([]*thunderdome.StoryboardArchivedStory, error)
-	CreateStoryboardSnapshot(ctx context.Context, storyboardID string, userID string, name string) (*thunderdome.StoryboardSnapshot, error)
-	GetStoryboardSnapshots(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardSnapshot, error)
-	DeleteStoryboardSnapshot(ctx context.Context, storyboardID string, snapshotID string) error
-	RestoreStoryboardSnapshot(ctx context.Context, storyboardID string, snapshotID string) (string, error)
 	SetStoryboardJourneyEnabled(ctx context.Context, storyboardID string, enabled bool) error
 	SetStoryboardStoryTemplate(ctx context.Context, storyboardID string, enabled bool) error
 	ReviseStoryboardJourneyCell(ctx context.Context, storyboardID string, cell thunderdome.StoryboardJourneyCell) error
@@ -936,19 +885,13 @@ type StoryboardDataSvc interface {
 	RevealStoryboardDots(ctx context.Context, storyboardID string) error
 	EndStoryboardDotVoting(ctx context.Context, storyboardID string) error
 	ChangeStoryboardDot(ctx context.Context, storyboardID string, userID string, storyID string, add bool) (map[string]int, error)
-	StoryHiddenFrom(ctx context.Context, storyboardID string, storyID string, userID string) (bool, error)
 	GetStoryboardReleases(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardRelease, error)
 	CreateStoryboardRelease(ctx context.Context, storyboardID string, userID string, name string, description string, targetDate string) (*thunderdome.StoryboardRelease, error)
 	ReviseStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string, name string, description string, targetDate string) ([]*thunderdome.StoryboardRelease, error)
 	DeleteStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string) ([]*thunderdome.StoryboardRelease, []*thunderdome.StoryboardGoal, error)
 	MoveStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string, placeBeforeID string) ([]*thunderdome.StoryboardRelease, error)
 	AssignStoryRelease(ctx context.Context, storyboardID string, userID string, storyID string, releaseID string) ([]*thunderdome.StoryboardGoal, error)
-	GetStoryboardOwnership(ctx context.Context, storyboardID string) (string, string, error)
 	AttachmentsAvailable() bool
-	ListStoryAttachments(ctx context.Context, storyboardID string, storyID string) ([]*thunderdome.ItemAttachment, int64, error)
-	CreateStoryAttachment(ctx context.Context, storyboardID string, storyID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (*thunderdome.ItemAttachment, error)
-	GetStoryAttachment(ctx context.Context, storyboardID string, storyID string, attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
-	DeleteStoryAttachment(ctx context.Context, storyboardID string, storyID string, attachmentID string, userID string, isFacilitator bool) error
 }
 
 type EmailService interface {
@@ -1074,6 +1017,7 @@ type WorkItemDataSvc interface {
 
 // ProjectDataSvc represents the interface for project data operations
 type ProjectDataSvc interface {
+	storyboardapi.ProjectDataSvc
 	// Basic CRUD operations
 	CreateProject(ctx context.Context, project *thunderdome.Project) error
 	GetProjectByID(ctx context.Context, projectID string) (*thunderdome.Project, error)
@@ -1135,9 +1079,6 @@ type ProjectDataSvc interface {
 	GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error)
 	UpdateTeamProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteTeamProject(ctx context.Context, teamID string, projectID string) error
-
-	// Project associated Storyboards
-	AssociateStoryboard(ctx context.Context, projectID string, storyboardID string) error
 	ListStoryboards(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Storyboard, error)
 	RemoveStoryboard(ctx context.Context, projectID string, storyboardID string) error
 
@@ -1145,9 +1086,6 @@ type ProjectDataSvc interface {
 	AssociateRetro(ctx context.Context, projectID string, retroID string) error
 	ListRetros(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Retro, error)
 	RemoveRetro(ctx context.Context, projectID string, retroID string) error
-
-	// Project associated Poker Games
-	AssociatePoker(ctx context.Context, projectID string, pokerID string) error
 	ListPokerGames(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Poker, error)
 	RemovePokerGame(ctx context.Context, projectID string, pokerID string) error
 }

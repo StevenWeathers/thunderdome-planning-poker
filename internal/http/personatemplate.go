@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
 )
@@ -34,24 +35,8 @@ func (b *personaTemplateRequestBody) normalize() {
 	}
 }
 
-// personaTemplateScope reads the owning organization or team of a template from the route,
-// team routes nested under an organization belong to the team
-func personaTemplateScope(r *http.Request, pathParam string) (organizationID string, teamID string, err error) {
-	if pathParam == "" {
-		return "", "", nil
-	}
-
-	id := r.PathValue(pathParam)
-	if err := validate.Var(id, "required,uuid"); err != nil {
-		return "", "", err
-	}
-
-	if pathParam == "teamId" {
-		return "", id, nil
-	}
-
-	return id, "", nil
-}
+// personaTemplateScope is web.TemplateScope
+var personaTemplateScope = web.TemplateScope
 
 func (s *Service) personaTemplateFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	if errors.Is(err, thunderdome.ErrPersonaTemplateNotFound) {

@@ -13,6 +13,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -126,7 +127,7 @@ func TestStoryboardTemplates(t *testing.T) {
 	})
 
 	t.Run("a template to save needs a name and a storyboard", func(t *testing.T) {
-		for _, b := range []storyboardTemplateRequestBody{{StoryboardID: pokerBoardID}, {StoryboardID: "nope", Name: "x"}} {
+		for _, b := range []storyboardapi.StoryboardTemplateRequestBody{{StoryboardID: pokerBoardID}, {StoryboardID: "nope", Name: "x"}} {
 			assert.Error(t, validate.Struct(b))
 		}
 	})

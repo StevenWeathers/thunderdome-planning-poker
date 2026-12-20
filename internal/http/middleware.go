@@ -7,6 +7,8 @@ import (
 	"io"
 	"net/http"
 	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 )
 
 // written reviews run to many long answers
@@ -31,10 +33,10 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !shouldLimitJSONRequestBody(r, prefix) || (isImageUpload(r, prefix) && s.Config.FeatureProjectImageUploads) ||
 			(isAttachmentUpload(r, prefix) && s.Config.FeatureProjectAttachments) ||
-			(isStoryboardAttachmentUpload(r, prefix) && s.Config.FeatureStoryboardAttachments) ||
+			(storyboardapi.IsStoryboardAttachmentUpload(r, prefix) && s.Config.FeatureStoryboardAttachments) ||
 			(isUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
 			(isEntityLogoUpload(r, prefix) && s.Config.FeatureLogoUploads) ||
-			isProjectImportFileUpload(r, prefix) || isReportingImport(r, prefix) || isProfileImport(r, prefix) || isStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
+			isProjectImportFileUpload(r, prefix) || isReportingImport(r, prefix) || isProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
 			s.isWikiBody(r, prefix) || (isMCPRequest(r, prefix) && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled) {
 			h.ServeHTTP(w, r)
 			return

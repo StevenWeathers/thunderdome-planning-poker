@@ -1,4 +1,4 @@
-package http
+package storyboardapi
 
 import (
 	"encoding/json"
@@ -10,13 +10,14 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // storyboardSnapshotRequestBody is the name a snapshot is saved under
 type storyboardSnapshotRequestBody struct {
 	Name string `json:"name" validate:"required,max=255"`
-}
+} //	@name	http.storyboardSnapshotRequestBody
 
 // handleStoryboardHistory handles getting what has been done to a storyboard, the latest first
 //
@@ -27,21 +28,21 @@ type storyboardSnapshotRequestBody struct {
 //	@Param			storyboardId	path	string	true	"the storyboard ID"
 //	@Param			limit			query	int		false	"Max number of events"
 //	@Param			offset			query	int		false	"Starting point for events"
-//	@Success		200				object	standardJsonResponse{data=[]thunderdome.StoryboardEvent}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.StoryboardEvent}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/history [get]
 func (s *Service) handleStoryboardHistory() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		if err := validate.Var(storyboardID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
-		limit, offset := getLimitOffsetFromRequest(r)
+		limit, offset := web.LimitOffset(r)
 		if limit > thunderdome.StoryboardHistoryMaxLimit {
 			limit = thunderdome.StoryboardHistoryMaxLimit
 		}
@@ -50,11 +51,11 @@ func (s *Service) handleStoryboardHistory() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleStoryboardHistory error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, events, nil)
+		web.Success(w, http.StatusOK, events, nil)
 	}
 }
 
@@ -65,18 +66,18 @@ func (s *Service) handleStoryboardHistory() http.HandlerFunc {
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			storyboardId	path	string	true	"the storyboard ID"
-//	@Success		200				object	standardJsonResponse{data=[]thunderdome.StoryboardArchivedStory}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.StoryboardArchivedStory}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/archive [get]
 func (s *Service) handleStoryboardArchive() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		if err := validate.Var(storyboardID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -84,22 +85,22 @@ func (s *Service) handleStoryboardArchive() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleStoryboardArchive error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, stories, nil)
+		web.Success(w, http.StatusOK, stories, nil)
 	}
 }
 
 // confirmSnapshotFacilitator writes the failure itself and reports whether the person facilitates the storyboard
 func (s *Service) confirmSnapshotFacilitator(w http.ResponseWriter, r *http.Request, storyboardID string, userID string) bool {
 	if err := validate.Var(storyboardID, "required,uuid"); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 		return false
 	}
 	if err := s.StoryboardDataSvc.ConfirmStoryboardFacilitator(storyboardID, userID); err != nil {
-		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_STORYBOARD_FACILITATOR"))
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_STORYBOARD_FACILITATOR"))
 		return false
 	}
 
@@ -113,14 +114,14 @@ func (s *Service) confirmSnapshotFacilitator(w http.ResponseWriter, r *http.Requ
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			storyboardId	path	string	true	"the storyboard ID"
-//	@Success		200				object	standardJsonResponse{data=[]thunderdome.StoryboardSnapshot}
-//	@Failure		403				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.StoryboardSnapshot}
+//	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/snapshots [get]
 func (s *Service) handleStoryboardSnapshots() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		if !s.confirmSnapshotFacilitator(w, r, storyboardID, sessionUserID) {
 			return
@@ -130,11 +131,11 @@ func (s *Service) handleStoryboardSnapshots() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleStoryboardSnapshots error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, snapshots, nil)
+		web.Success(w, http.StatusOK, snapshots, nil)
 	}
 }
 
@@ -147,16 +148,16 @@ func (s *Service) handleStoryboardSnapshots() http.HandlerFunc {
 //	@Produce		json
 //	@Param			storyboardId	path	string							true	"the storyboard ID"
 //	@Param			body			body	storyboardSnapshotRequestBody	true	"the name"
-//	@Success		200				object	standardJsonResponse{data=thunderdome.StoryboardSnapshot}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		409				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.StoryboardSnapshot}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		409				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/snapshots [post]
 func (s *Service) handleStoryboardSnapshotCreate(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		if !s.confirmSnapshotFacilitator(w, r, storyboardID, sessionUserID) {
 			return
@@ -164,34 +165,34 @@ func (s *Service) handleStoryboardSnapshotCreate(sb *storyboard.Service) http.Ha
 
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		var b storyboardSnapshotRequestBody
 		if err := json.Unmarshal(body, &b); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 		b.Name = strings.TrimSpace(b.Name)
 		if err := validate.Struct(b); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		snapshot, err := s.StoryboardDataSvc.CreateStoryboardSnapshot(ctx, storyboardID, sessionUserID, b.Name)
 		if err != nil {
 			if errors.Is(err, thunderdome.ErrStoryboardSnapshotLimit) {
-				s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
+				web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleStoryboardSnapshotCreate error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		sb.RecordHistory(ctx, storyboardID, sessionUserID, "snapshot_created", snapshot.Name)
 
-		s.Success(w, r, http.StatusOK, snapshot, nil)
+		web.Success(w, http.StatusOK, snapshot, nil)
 	}
 }
 
@@ -203,39 +204,39 @@ func (s *Service) handleStoryboardSnapshotCreate(sb *storyboard.Service) http.Ha
 //	@Produce		json
 //	@Param			storyboardId	path	string	true	"the storyboard ID"
 //	@Param			snapshotId		path	string	true	"the snapshot ID"
-//	@Success		200				object	standardJsonResponse{}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/snapshots/{snapshotId} [delete]
 func (s *Service) handleStoryboardSnapshotDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		snapshotID := r.PathValue("snapshotId")
 		if !s.confirmSnapshotFacilitator(w, r, storyboardID, sessionUserID) {
 			return
 		}
 		if err := validate.Var(snapshotID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		if err := s.StoryboardDataSvc.DeleteStoryboardSnapshot(ctx, storyboardID, snapshotID); err != nil {
 			if errors.Is(err, thunderdome.ErrStoryboardSnapshotNotFound) {
-				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+				web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleStoryboardSnapshotDelete error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("snapshot_id", snapshotID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -247,36 +248,36 @@ func (s *Service) handleStoryboardSnapshotDelete() http.HandlerFunc {
 //	@Produce		json
 //	@Param			storyboardId	path	string	true	"the storyboard ID"
 //	@Param			snapshotId		path	string	true	"the snapshot ID"
-//	@Success		200				object	standardJsonResponse{}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
-//	@Failure		404				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/snapshots/{snapshotId}/restore [post]
 func (s *Service) handleStoryboardSnapshotRestore(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		storyboardID := r.PathValue("storyboardId")
 		snapshotID := r.PathValue("snapshotId")
 		if !s.confirmSnapshotFacilitator(w, r, storyboardID, sessionUserID) {
 			return
 		}
 		if err := validate.Var(snapshotID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
 		name, err := s.StoryboardDataSvc.RestoreStoryboardSnapshot(ctx, storyboardID, snapshotID)
 		if err != nil {
 			if errors.Is(err, thunderdome.ErrStoryboardSnapshotNotFound) {
-				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+				web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleStoryboardSnapshotRestore error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID), zap.String("snapshot_id", snapshotID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		sb.RecordHistory(ctx, storyboardID, sessionUserID, "snapshot_restored", name)
@@ -285,7 +286,7 @@ func (s *Service) handleStoryboardSnapshotRestore(sb *storyboard.Service) http.H
 				zap.String("storyboard_id", storyboardID))
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -296,9 +297,9 @@ func (s *Service) handleStoryboardSnapshotRestore(sb *storyboard.Service) http.H
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			storyboardId	path	string	true	"the storyboard ID"
-//	@Success		200				object	standardJsonResponse{data=[]thunderdome.StoryboardMentionable}
-//	@Failure		400				object	standardJsonResponse{}
-//	@Failure		403				object	standardJsonResponse{}
+//	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.StoryboardMentionable}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/storyboards/{storyboardId}/mentionable [get]
 func (s *Service) handleStoryboardMentionable() http.HandlerFunc {
@@ -306,7 +307,7 @@ func (s *Service) handleStoryboardMentionable() http.HandlerFunc {
 		ctx := r.Context()
 		storyboardID := r.PathValue("storyboardId")
 		if err := validate.Var(storyboardID, "required,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
 
@@ -314,10 +315,10 @@ func (s *Service) handleStoryboardMentionable() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleStoryboardMentionable error", zap.Error(err),
 				zap.String("storyboard_id", storyboardID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, people, nil)
+		web.Success(w, http.StatusOK, people, nil)
 	}
 }

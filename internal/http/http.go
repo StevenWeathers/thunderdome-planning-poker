@@ -23,6 +23,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/docs/swagger"
@@ -61,7 +62,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.feedbackPostLimiter = ratelimit.New(max(a.Config.FeedbackPostLimit, 1), time.Hour)
 	a.feedbackVoteLimiter = ratelimit.New(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
 	a.feedbackReadLimiter = ratelimit.New(120, time.Minute)
-	a.storyboardShareLimiter = ratelimit.New(sharedStoryboardLimit, sharedStoryboardWindow)
+	a.storyboardShareLimiter = storyboardapi.NewShareLimiter()
 	a.feedbackVoterLimiter = ratelimit.New(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
 	a.feedbackDuplicates = newDuplicateGuard(time.Duration(a.Config.FeedbackGuard.DuplicateWindowMinutes) * time.Minute)
 	if a.Config.OrgSSOEnabled && a.OrgSSOProviders == nil {
@@ -826,39 +827,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 	// storyboard(s)
 	if a.Config.FeatureStoryboard {
-		router.Handle("POST "+prefix+"/api/users/{userId}/storyboards", a.userOnly(a.entityUserOnly(a.handleStoryboardCreate())))
-		router.Handle("GET "+prefix+"/api/users/{userId}/storyboards", a.userOnly(a.entityUserOnly(a.handleGetUserStoryboards())))
+		a.storyboardAPI().RegisterRoutes(router, prefix, storyboardSvc, pokerSvc)
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboards", a.userOnly(a.teamUserOnly(a.handleGetTeamStoryboards())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboards/{storyboardId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveStoryboard()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/storyboards", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handleStoryboardCreate()))))
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/storyboards", a.userOnly(a.teamUserOnly(a.handleGetTeamStoryboards())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/storyboards/{storyboardId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveStoryboard()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/users/{userId}/storyboards", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handleStoryboardCreate()))))
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/storyboards", a.userOnly(a.teamUserOnly(a.handleGetTeamStoryboards())))
 		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/storyboards/{storyboardId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRemoveStoryboard()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/users/{userId}/storyboards", a.userOnly(a.teamUserOnly(a.entityUserOnly(a.handleStoryboardCreate()))))
 		router.Handle("DELETE "+prefix+"/api/maintenance/clean-storyboards", a.userOnly(a.adminOnly(a.handleCleanStoryboards())))
-		router.Handle("GET "+prefix+"/api/storyboards", a.userOnly(a.adminOnly(a.handleGetStoryboards())))
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}", a.userOnly(a.handleStoryboardGet()))
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/estimation-scales", a.userOnly(a.handleGetStoryboardEstimationScales()))
-
-		// Storyboard color legend templates
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/color-legend-templates", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationColorLegendTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/color-legend-templates", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationColorLegendTemplateCreate()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationColorLegendTemplateUpdate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationColorLegendTemplateDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamColorLegendTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamColorLegendTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamColorLegendTemplates()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateDelete())))))
 
 		// Persona Templates
 		router.Handle("GET "+prefix+"/api/admin/persona-templates", a.userOnly(a.adminOnly(a.handleGetAdminPersonaTemplates())))
@@ -882,78 +858,6 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateUpdate())))))
 		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateDelete())))))
 		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/persona-templates", a.userOnly(a.handleGetStoryboardPersonaTemplates()))
-		router.Handle("GET "+prefix+"/api/storyboard-templates", a.userOnly(a.handleGetPublicStoryboardTemplates()))
-		router.Handle("GET "+prefix+"/api/admin/storyboard-templates", a.userOnly(a.adminOnly(a.handleGetAdminStoryboardTemplates())))
-		router.Handle("POST "+prefix+"/api/admin/storyboard-templates", a.userOnly(a.adminOnly(a.handleAdminStoryboardTemplateCreate())))
-		router.Handle("DELETE "+prefix+"/api/admin/storyboard-templates/{templateId}", a.userOnly(a.adminOnly(a.handleAdminStoryboardTemplateDelete())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/storyboard-templates", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationStoryboardTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/storyboard-templates", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationStoryboardTemplateCreate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/storyboard-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationStoryboardTemplateDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamStoryboardTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamStoryboardTemplateCreate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamStoryboardTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates/available", a.userOnly(a.teamUserOnly(a.handleGetAvailableTeamStoryboardTemplates())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/storyboard-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamStoryboardTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/storyboard-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamStoryboardTemplateCreate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/storyboard-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamStoryboardTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/storyboard-templates/available", a.userOnly(a.teamUserOnly(a.handleGetAvailableTeamStoryboardTemplates())))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/storyboard-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamStoryboardTemplates()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/storyboard-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamStoryboardTemplateCreate())))))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/storyboard-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamStoryboardTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/storyboard-templates/available", a.userOnly(a.teamUserOnly(a.handleGetAvailableTeamStoryboardTemplates())))
-
-		// A storyboard's view only link. The shared page is read by anyone with it, the token being the secret; with the
-		// setting off none can be made or read, though they can still be removed.
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/share", a.userOnly(a.handleGetStoryboardShare()))
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/share", a.userOnly(a.handleStoryboardShareCreate(storyboardSvc)))
-		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/share", a.userOnly(a.handleStoryboardShareDelete(storyboardSvc)))
-		router.Handle("GET "+prefix+"/api/shared/storyboards/{token}", a.handleGetSharedStoryboard())
-		// Storyboard operations
-		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}", a.userOnly(a.handleStoryboardDelete(storyboardSvc)))
-		// Storyboard goal operations
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/goals", a.userOnly(a.storyboardUserOnly(a.handleStoryboardGoalAdd(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/goals/{goalId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardGoalUpdate(storyboardSvc))))
-		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/goals/{goalId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardGoalDelete(storyboardSvc))))
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/releases", a.userOnly(a.storyboardUserOnly(a.handleStoryboardReleaseAdd(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/releases/{releaseId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardReleaseUpdate(storyboardSvc))))
-		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/releases/{releaseId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardReleaseDelete(storyboardSvc))))
-		// Storyboard column operations
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/columns", a.userOnly(a.storyboardUserOnly(a.handleStoryboardColumnAdd(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/columns/{columnId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardColumnUpdate(storyboardSvc))))
-		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/columns/{columnId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardColumnDelete(storyboardSvc))))
-		// Storyboard story operations
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/stories", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryAdd(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/name", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryNameUpdate(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/content", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryContentUpdate(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/color", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryColorUpdate(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/points", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryPointsUpdate(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/closed", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryClosedUpdate(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/status", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryStatusUpdate(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/link", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryLinkUpdate(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/move", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryMove(storyboardSvc))))
-		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/release", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryReleaseUpdate(storyboardSvc))))
-		// files attached to stories stay readable and removable when the feature is turned off
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments", a.userOnly(a.storyboardUserOnly(a.handleGetStoryboardStoryAttachments())))
-		if a.Config.FeatureStoryboardAttachments {
-			router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryAttachmentUpload(storyboardSvc))))
-		}
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleGetStoryboardStoryAttachment())))
-		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryAttachmentDelete(storyboardSvc))))
-		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryDelete(storyboardSvc))))
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/history", a.userOnly(a.storyboardUserOnly(a.handleStoryboardHistory())))
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/mentionable", a.userOnly(a.storyboardUserOnly(a.handleStoryboardMentionable())))
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/import", a.userOnly(a.storyboardUserOnly(a.handleStoryboardImport(storyboardSvc))))
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/duplicate", a.userOnly(a.storyboardUserOnly(a.handleStoryboardDuplicate())))
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/stories/transfer", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoriesTransfer(storyboardSvc))))
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/transfer-targets", a.userOnly(a.storyboardUserOnly(a.handleStoryboardTransferTargets())))
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/archive", a.userOnly(a.storyboardUserOnly(a.handleStoryboardArchive())))
-		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/snapshots", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshots())))
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/snapshots", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshotCreate(storyboardSvc))))
-		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/snapshots/{snapshotId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshotDelete())))
-		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/snapshots/{snapshotId}/restore", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshotRestore(storyboardSvc))))
-		if a.Config.FeaturePoker {
-			router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/poker", a.userOnly(a.storyboardUserOnly(a.handleStoryboardPokerSend(pokerSvc, storyboardSvc))))
-		}
 		// Storyboard websocket
 		router.Handle(""+prefix+"/api/storyboard/{storyboardId}", storyboardSvc.ServeWs())
 	}
@@ -1483,7 +1387,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	var handler http.Handler = router
 	handler = a.requestBodyLimit(handler, prefix)
 	handler = a.panicRecovery(handler)
-	handler = redactShareTokens(handler, prefix)
+	handler = storyboardapi.RedactShareTokens(handler, prefix)
 	handler = otelhttp.NewHandler(handler, "thunderdome")
 	handler = cspMiddleware(handler, secureMiddleware, prefix, a.Config.ExternalAPIEnabled)
 

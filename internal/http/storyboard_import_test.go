@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -78,16 +79,16 @@ func TestStoryboardImportRoute(t *testing.T) {
 		}
 		base := "/api/storyboards/" + pokerBoardID
 
-		assert.True(t, isStoryboardImport(post(base+"/import"), ""))
-		assert.True(t, isStoryboardImport(post("/pre"+base+"/import"), "/pre"))
-		assert.False(t, isStoryboardImport(post(base+"/snapshots"), ""))
-		assert.False(t, isStoryboardImport(post(base+"/import/x"), ""))
-		assert.False(t, isStoryboardImport(httptest.NewRequest(http.MethodGet, base+"/import", nil), ""))
+		assert.True(t, storyboardapi.IsStoryboardImport(post(base+"/import"), ""))
+		assert.True(t, storyboardapi.IsStoryboardImport(post("/pre"+base+"/import"), "/pre"))
+		assert.False(t, storyboardapi.IsStoryboardImport(post(base+"/snapshots"), ""))
+		assert.False(t, storyboardapi.IsStoryboardImport(post(base+"/import/x"), ""))
+		assert.False(t, storyboardapi.IsStoryboardImport(httptest.NewRequest(http.MethodGet, base+"/import", nil), ""))
 	})
 
 	t.Run("a body over its own limit is refused", func(t *testing.T) {
 		board := &storyboardHistoryStub{facilitator: true}
-		big := `{"rows":[{"goal":"` + strings.Repeat("g", int(maxStoryboardImportBodyBytes)) + `"}]}`
+		big := `{"rows":[{"goal":"` + strings.Repeat("g", int(storyboardapi.MaxStoryboardImportBodyBytes)) + `"}]}`
 
 		rec := historyRequest(storyboardHistoryRouter(board), http.MethodPost, "/import", big)
 
