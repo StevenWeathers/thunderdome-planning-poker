@@ -1,4 +1,4 @@
-package http
+package userapi
 
 import (
 	"bytes"
@@ -12,6 +12,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/registration"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/microcosm-cc/bluemonday"
 
@@ -28,25 +31,25 @@ import (
 //	@Description	Gets a users profile by session user ID
 //	@Tags			auth, user
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{data=thunderdome.User}
-//	@Failure		403	object	standardJsonResponse{}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{data=thunderdome.User}
+//	@Failure		403	object	http.standardJsonResponse{}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/auth/user [get]
 func (s *Service) handleSessionUserProfile() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		user, userErr := s.UserDataSvc.GetUserByID(ctx, sessionUserID)
 		if userErr != nil {
 			s.Logger.Ctx(ctx).Error("handleSessionUserProfile error", zap.Error(userErr),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+			web.Failure(w, http.StatusInternalServerError, userErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, user, nil)
+		web.Success(w, http.StatusOK, user, nil)
 	}
 }
 
@@ -57,20 +60,20 @@ func (s *Service) handleSessionUserProfile() http.HandlerFunc {
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.User}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.User}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId} [get]
 func (s *Service) handleUserProfile() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -78,11 +81,11 @@ func (s *Service) handleUserProfile() http.HandlerFunc {
 		if userErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserProfile error", zap.Error(userErr),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+			web.Failure(w, http.StatusInternalServerError, userErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, user, nil)
+		web.Success(w, http.StatusOK, user, nil)
 	}
 }
 
@@ -98,7 +101,7 @@ type userprofileUpdateRequestBody struct {
 	Theme                string `json:"theme" validate:"max=5"`
 	// SingleKeyShortcutsDisabled is left as it is when not given
 	SingleKeyShortcutsDisabled *bool `json:"singleKeyShortcutsDisabled"`
-}
+} //	@name	http.userprofileUpdateRequestBody
 
 // handleUserProfileUpdate attempts to update users profile
 //
@@ -108,67 +111,67 @@ type userprofileUpdateRequestBody struct {
 //	@Produce		json
 //	@Param			userId	path	string							true	"the user ID"
 //	@Param			user	body	userprofileUpdateRequestBody	true	"the user profile object to update"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.User}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.User}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId} [put]
 func (s *Service) handleUserProfileUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-		sessionUserType := ctx.Value(contextKeyUserType).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
+		sessionUserType := ctx.Value(web.ContextKeyUserType).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		var profile = userprofileUpdateRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		jsonErr := json.Unmarshal(body, &profile)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(profile)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
-		invalidUsername := containsLink(profile.Name)
+		invalidUsername := web.ContainsLink(profile.Name)
 		if invalidUsername {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_USERNAME"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_USERNAME"))
 			return
 		}
 
 		if sessionUserType == thunderdome.AdminUserType {
-			_, _, vErr := validateUserAccount(profile.Name, profile.Email)
+			_, _, vErr := registration.ValidateAccount(profile.Name, profile.Email)
 			if vErr != nil {
-				s.Failure(w, r, http.StatusBadRequest, vErr)
+				web.Failure(w, http.StatusBadRequest, vErr)
 				return
 			}
 			updateErr := s.UserDataSvc.UpdateUserAccount(ctx, userID, profile.Name, profile.Email, profile.Avatar, profile.NotificationsEnabled, profile.Country, profile.Locale, profile.Company, profile.JobTitle, profile.Theme)
 			if updateErr != nil {
 				s.Logger.Ctx(ctx).Error("handleUserProfileUpdate error", zap.Error(updateErr),
 					zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-				s.Failure(w, r, http.StatusInternalServerError, updateErr)
+				web.Failure(w, http.StatusInternalServerError, updateErr)
 				return
 			}
 		} else {
 			var updateErr error
 			if !s.Config.LdapEnabled {
 				if profile.Name == "" {
-					s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_USERNAME"))
+					web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_USERNAME"))
 					return
 				}
 				updateErr = s.UserDataSvc.UpdateUserProfile(ctx, userID, profile.Name, profile.Avatar, profile.NotificationsEnabled, profile.Country, profile.Locale, profile.Company, profile.JobTitle, profile.Theme)
@@ -178,7 +181,7 @@ func (s *Service) handleUserProfileUpdate() http.HandlerFunc {
 			if updateErr != nil {
 				s.Logger.Ctx(ctx).Error("handleUserProfileUpdate error", zap.Error(updateErr),
 					zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-				s.Failure(w, r, http.StatusInternalServerError, updateErr)
+				web.Failure(w, http.StatusInternalServerError, updateErr)
 				return
 			}
 		}
@@ -188,7 +191,7 @@ func (s *Service) handleUserProfileUpdate() http.HandlerFunc {
 			if updateErr != nil {
 				s.Logger.Ctx(ctx).Error("handleUserProfileUpdate error", zap.Error(updateErr),
 					zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-				s.Failure(w, r, http.StatusInternalServerError, updateErr)
+				web.Failure(w, http.StatusInternalServerError, updateErr)
 				return
 			}
 		}
@@ -197,11 +200,11 @@ func (s *Service) handleUserProfileUpdate() http.HandlerFunc {
 		if userErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserProfileUpdate error", zap.Error(userErr),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+			web.Failure(w, http.StatusInternalServerError, userErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, user, nil)
+		web.Success(w, http.StatusOK, user, nil)
 	}
 }
 
@@ -212,9 +215,9 @@ func (s *Service) handleUserProfileUpdate() http.HandlerFunc {
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId} [delete]
 func (s *Service) handleUserDelete() http.HandlerFunc {
@@ -223,17 +226,17 @@ func (s *Service) handleUserDelete() http.HandlerFunc {
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		user, userErr := s.UserDataSvc.GetUserByID(ctx, userID)
 		if userErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserDelete error", zap.Error(userErr),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+			web.Failure(w, http.StatusInternalServerError, userErr)
 			return
 		}
 
@@ -241,7 +244,7 @@ func (s *Service) handleUserDelete() http.HandlerFunc {
 		if updateErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserDelete error", zap.Error(updateErr),
 				zap.String("user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, updateErr)
+			web.Failure(w, http.StatusInternalServerError, updateErr)
 			return
 		}
 
@@ -259,8 +262,8 @@ func (s *Service) handleUserDelete() http.HandlerFunc {
 			s.Cookie.ClearUserCookies(w)
 		}
 
-		s.disconnectUser(userID)
-		s.Success(w, r, http.StatusOK, nil, nil)
+		s.DisconnectUser(userID)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -270,19 +273,19 @@ func (s *Service) handleUserDelete() http.HandlerFunc {
 //	@Description	Sends verification Email
 //	@Tags			user
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{}
-//	@Success		400		object	standardJsonResponse{}
-//	@Success		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Success		400		object	http.standardJsonResponse{}
+//	@Success		500		object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/request-verify [post]
 func (s *Service) handleVerifyRequest() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -290,7 +293,7 @@ func (s *Service) handleVerifyRequest() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleVerifyRequest error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -298,11 +301,11 @@ func (s *Service) handleVerifyRequest() http.HandlerFunc {
 		if emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleVerifyRequest error sending email verification", zap.Error(emailErr),
 				zap.String("entity_user_id", userID), zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, emailErr)
+			web.Failure(w, http.StatusInternalServerError, emailErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -311,24 +314,24 @@ func (s *Service) handleVerifyRequest() http.HandlerFunc {
 //	@Summary		Get Active Countries
 //	@Description	Gets a list of users countries
 //	@Produce		json
-//	@Success		200	object	standardJsonResponse{[]string}
-//	@Failure		500	object	standardJsonResponse{}
+//	@Success		200	object	http.standardJsonResponse{[]string}
+//	@Failure		500	object	http.standardJsonResponse{}
 //	@Router			/active-countries [get]
 func (s *Service) handleGetActiveCountries() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 		countries, err := s.UserDataSvc.GetActiveCountries(ctx)
 
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetActiveCountries error", zap.Error(err),
 				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		w.Header().Set("Cache-Control", "max-age=3600") // cache for 1 hour just to decrease load
-		s.Success(w, r, http.StatusOK, countries, nil)
+		web.Success(w, http.StatusOK, countries, nil)
 	}
 }
 
@@ -337,13 +340,13 @@ func (s *Service) handleUserAvatar() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		width, _ := strconv.Atoi(r.PathValue("width"))
 		userID := r.PathValue("id")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		avatarGender := govatar.MALE
@@ -394,44 +397,44 @@ func (s *Service) handleUserAvatar() http.HandlerFunc {
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
 //	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{}
-//	@Success		400			object	standardJsonResponse{}
-//	@Success		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Success		400			object	http.standardJsonResponse{}
+//	@Success		500			object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/invite/organization/{inviteId} [post]
 func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		inviteID := r.PathValue("inviteId")
 		idErr = validate.Var(inviteID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		user, err := s.UserDataSvc.GetUserByID(ctx, userID)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		orgInvite, err := s.OrganizationDataSvc.OrganizationUserGetInviteByID(ctx, inviteID)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if user.Email != orgInvite.Email {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
-		s.verifyInvitedUser(ctx, user)
+		s.VerifyInvitedUser(ctx, user)
 
 		orgID, inviteErr := s.OrganizationDataSvc.OrganizationAddUser(ctx, orgInvite.OrganizationID, userID, orgInvite.Role)
 		if inviteErr != nil {
@@ -439,7 +442,7 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 				zap.Error(inviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", orgInvite.InviteID))
-			s.memberFailure(w, r, inviteErr)
+			failure.Reporter{Logger: s.Logger}.Member(w, r, inviteErr)
 			return
 		}
 
@@ -449,7 +452,7 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 				zap.Error(delInviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", orgInvite.InviteID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -459,7 +462,7 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 				zap.Error(delInviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", orgInvite.InviteID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -468,7 +471,7 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 			Role:         orgInvite.Role,
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -479,26 +482,26 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
 //	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{}
-//	@Success		400			object	standardJsonResponse{}
-//	@Success		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Success		400			object	http.standardJsonResponse{}
+//	@Success		500			object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/invite/organization/{inviteId} [delete]
 func (s *Service) handleRejectUserOrganizationInvite() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		inviteID := r.PathValue("inviteId")
 		idErr = validate.Var(inviteID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -506,7 +509,7 @@ func (s *Service) handleRejectUserOrganizationInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserOrganizationInvite get user error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -514,12 +517,12 @@ func (s *Service) handleRejectUserOrganizationInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserOrganizationInvite get invite error", zap.Error(err),
 				zap.String("invite_id", inviteID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		if !strings.EqualFold(user.Email, invite.Email) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_INVITE"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_INVITE"))
 			return
 		}
 
@@ -527,11 +530,11 @@ func (s *Service) handleRejectUserOrganizationInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserOrganizationInvite delete invite error", zap.Error(err),
 				zap.String("invite_id", invite.InviteID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -540,7 +543,7 @@ type pendingUserInvitesResponse struct {
 	DepartmentInvites   []thunderdome.DepartmentUserInvite   `json:"departmentInvites"`
 	TeamInvites         []thunderdome.TeamUserInvite         `json:"teamInvites"`
 	ProjectInvites      []thunderdome.ProjectUserInvite      `json:"projectInvites"`
-}
+} //	@name	http.pendingUserInvitesResponse
 
 // handleGetPendingUserInvites gets pending invites for a verified user
 //
@@ -549,20 +552,20 @@ type pendingUserInvitesResponse struct {
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{data=pendingUserInvitesResponse}
-//	@Success		400		object	standardJsonResponse{}
-//	@Success		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=pendingUserInvitesResponse}
+//	@Success		400		object	http.standardJsonResponse{}
+//	@Success		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/invites [get]
 func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -570,7 +573,7 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetPendingUserInvites error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -580,7 +583,7 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetPendingUserInvites organization invites error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -588,7 +591,7 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetPendingUserInvites department invites error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -596,7 +599,7 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetPendingUserInvites team invites error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -606,7 +609,7 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 			if err != nil {
 				s.Logger.Ctx(ctx).Error("handleGetPendingUserInvites project invites error", zap.Error(err),
 					zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-				s.Failure(w, r, http.StatusInternalServerError, err)
+				web.Failure(w, http.StatusInternalServerError, err)
 				return
 			}
 		}
@@ -618,7 +621,7 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 			ProjectInvites:      projectInvites,
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -629,51 +632,51 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
 //	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{}
-//	@Success		400			object	standardJsonResponse{}
-//	@Success		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Success		400			object	http.standardJsonResponse{}
+//	@Success		500			object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/invite/department/{inviteId} [post]
 func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		inviteID := r.PathValue("inviteId")
 		idErr = validate.Var(inviteID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		user, err := s.UserDataSvc.GetUserByID(ctx, userID)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		deptInvite, err := s.OrganizationDataSvc.DepartmentUserGetInviteByID(ctx, inviteID)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if user.Email != deptInvite.Email {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
-		s.verifyInvitedUser(ctx, user)
+		s.VerifyInvitedUser(ctx, user)
 
 		dept, deptErr := s.OrganizationDataSvc.DepartmentGetByID(ctx, deptInvite.DepartmentID)
 		if deptErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserDepartmentInvite get department error", zap.Error(deptErr),
 				zap.String("department_id", dept.ID),
 				zap.String("session_user_id", *sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, deptErr)
+			web.Failure(w, http.StatusInternalServerError, deptErr)
 			return
 		}
 
@@ -683,7 +686,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 				zap.String("organization_id", org.ID),
 				zap.String("department_id", dept.ID),
 				zap.String("session_user_id", *sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, orgErr)
+			web.Failure(w, http.StatusInternalServerError, orgErr)
 			return
 		}
 
@@ -696,7 +699,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 				zap.String("organization_id", org.ID),
 				zap.String("department_id", dept.ID),
 				zap.String("user_id", userID), zap.String("user_role", parentRole))
-			s.Failure(w, r, http.StatusInternalServerError, orgAddErr)
+			web.Failure(w, http.StatusInternalServerError, orgAddErr)
 			return
 		}
 
@@ -706,7 +709,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 				zap.Error(inviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", deptInvite.InviteID))
-			s.memberFailure(w, r, inviteErr)
+			failure.Reporter{Logger: s.Logger}.Member(w, r, inviteErr)
 			return
 		}
 
@@ -716,7 +719,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 				zap.Error(delInviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", deptInvite.InviteID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -725,7 +728,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 			Role:       deptInvite.Role,
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -736,26 +739,26 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
 //	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{}
-//	@Success		400			object	standardJsonResponse{}
-//	@Success		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Success		400			object	http.standardJsonResponse{}
+//	@Success		500			object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/invite/department/{inviteId} [delete]
 func (s *Service) handleRejectUserDepartmentInvite() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		inviteID := r.PathValue("inviteId")
 		idErr = validate.Var(inviteID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -763,7 +766,7 @@ func (s *Service) handleRejectUserDepartmentInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserDepartmentInvite get user error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -771,12 +774,12 @@ func (s *Service) handleRejectUserDepartmentInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserDepartmentInvite get invite error", zap.Error(err),
 				zap.String("invite_id", inviteID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		if !strings.EqualFold(user.Email, invite.Email) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_INVITE"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_INVITE"))
 			return
 		}
 
@@ -784,11 +787,11 @@ func (s *Service) handleRejectUserDepartmentInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserDepartmentInvite delete invite error", zap.Error(err),
 				zap.String("invite_id", invite.InviteID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -799,50 +802,50 @@ func (s *Service) handleRejectUserDepartmentInvite() http.HandlerFunc {
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
 //	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{}
-//	@Success		400			object	standardJsonResponse{}
-//	@Success		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Success		400			object	http.standardJsonResponse{}
+//	@Success		500			object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/invite/team/{inviteId} [post]
 func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 		inviteID := r.PathValue("inviteId")
 		idErr = validate.Var(inviteID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		user, err := s.UserDataSvc.GetUserByID(ctx, userID)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		teamInvite, err := s.TeamDataSvc.TeamUserGetInviteByID(ctx, inviteID)
 		if err != nil {
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		if user.Email != teamInvite.Email {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
-		s.verifyInvitedUser(ctx, user)
+		s.VerifyInvitedUser(ctx, user)
 
 		team, teamErr := s.TeamDataSvc.TeamGetByID(ctx, teamInvite.TeamID)
 		if teamErr != nil {
 			s.Logger.Ctx(ctx).Error("handleTeamInviteUser error", zap.Error(teamErr),
 				zap.String("team_id", teamInvite.TeamID), zap.String("session_user_id", *sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, teamErr)
+			web.Failure(w, http.StatusInternalServerError, teamErr)
 			return
 		}
 
@@ -856,7 +859,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 					zap.String("session_user_id", *sessionUserID),
 					zap.String("organization_id", team.OrganizationID),
 					zap.String("user_id", userID), zap.String("user_role", parentRole))
-				s.Failure(w, r, http.StatusInternalServerError, orgAddErr)
+				web.Failure(w, http.StatusInternalServerError, orgAddErr)
 				return
 			}
 		}
@@ -867,7 +870,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 				s.Logger.Ctx(ctx).Error("handleTeamInviteUser get department error", zap.Error(deptErr),
 					zap.String("department_id", dept.ID),
 					zap.String("session_user_id", *sessionUserID))
-				s.Failure(w, r, http.StatusInternalServerError, deptErr)
+				web.Failure(w, http.StatusInternalServerError, deptErr)
 				return
 			}
 
@@ -877,7 +880,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 					zap.String("organization_id", org.ID),
 					zap.String("department_id", dept.ID),
 					zap.String("session_user_id", *sessionUserID))
-				s.Failure(w, r, http.StatusInternalServerError, orgErr)
+				web.Failure(w, http.StatusInternalServerError, orgErr)
 				return
 			}
 
@@ -891,7 +894,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 					zap.String("organization_id", org.ID),
 					zap.String("department_id", dept.ID),
 					zap.String("user_id", userID), zap.String("user_role", parentRole))
-				s.Failure(w, r, http.StatusInternalServerError, orgAddErr)
+				web.Failure(w, http.StatusInternalServerError, orgAddErr)
 				return
 			}
 
@@ -902,7 +905,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 					zap.String("session_user_id", *sessionUserID),
 					zap.String("department_id", team.DepartmentID),
 					zap.String("user_id", userID), zap.String("user_role", parentRole))
-				s.Failure(w, r, http.StatusInternalServerError, deptAddErr)
+				web.Failure(w, http.StatusInternalServerError, deptAddErr)
 				return
 			}
 		}
@@ -912,7 +915,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error adding invited user to team", zap.Error(inviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", teamInvite.InviteID))
-			s.memberFailure(w, r, inviteErr)
+			failure.Reporter{Logger: s.Logger}.Member(w, r, inviteErr)
 			return
 		}
 
@@ -921,7 +924,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error deleting user invite to team", zap.Error(delInviteErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("invite_id", teamInvite.InviteID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -930,7 +933,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 			Role: teamInvite.Role,
 		}
 
-		s.Success(w, r, http.StatusOK, result, nil)
+		web.Success(w, http.StatusOK, result, nil)
 	}
 }
 
@@ -941,26 +944,26 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
 //	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
-//	@Success		200			object	standardJsonResponse{}
-//	@Success		400			object	standardJsonResponse{}
-//	@Success		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{}
+//	@Success		400			object	http.standardJsonResponse{}
+//	@Success		500			object	http.standardJsonResponse{}
 //	@Router			/users/{userId}/invite/team/{inviteId} [delete]
 func (s *Service) handleRejectUserTeamInvite() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		inviteID := r.PathValue("inviteId")
 		idErr = validate.Var(inviteID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -968,7 +971,7 @@ func (s *Service) handleRejectUserTeamInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserTeamInvite get user error", zap.Error(err),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -976,12 +979,12 @@ func (s *Service) handleRejectUserTeamInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserTeamInvite get invite error", zap.Error(err),
 				zap.String("invite_id", inviteID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
 		if !strings.EqualFold(user.Email, invite.Email) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_INVITE"))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_INVITE"))
 			return
 		}
 
@@ -989,11 +992,11 @@ func (s *Service) handleRejectUserTeamInvite() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRejectUserTeamInvite delete invite error", zap.Error(err),
 				zap.String("invite_id", invite.InviteID), zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
@@ -1004,20 +1007,20 @@ func (s *Service) handleRejectUserTeamInvite() http.HandlerFunc {
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.Credential}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.Credential}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/credential [get]
 func (s *Service) handleUserCredential() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -1026,11 +1029,11 @@ func (s *Service) handleUserCredential() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleUserCredential error", zap.Error(userErr),
 				zap.String("entity_user_id", userID),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+			web.Failure(w, http.StatusInternalServerError, userErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, credential, nil)
+		web.Success(w, http.StatusOK, credential, nil)
 	}
 }
 
@@ -1041,25 +1044,25 @@ func (s *Service) handleUserCredential() http.HandlerFunc {
 //	@Tags			auth
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/user/{userId}/email-change [post]
 func (s *Service) handleChangeEmailRequest() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if s.ssoEnabled() {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, "SSO_ENABLED"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EINVALID, "SSO_ENABLED"))
 			return
 		}
 
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -1068,7 +1071,7 @@ func (s *Service) handleChangeEmailRequest() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleChangeEmailRequest error", zap.Error(userErr),
 				zap.String("session_user_id", sessionUserID),
 				zap.String("user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+			web.Failure(w, http.StatusInternalServerError, userErr)
 			return
 		}
 
@@ -1080,24 +1083,24 @@ func (s *Service) handleChangeEmailRequest() http.HandlerFunc {
 				s.Logger.Ctx(ctx).Error("handleChangeEmailRequest error", zap.Error(emailErr),
 					zap.String("session_user_id", sessionUserID),
 					zap.String("user_id", userID))
-				s.Failure(w, r, http.StatusInternalServerError, emailErr)
+				web.Failure(w, http.StatusInternalServerError, emailErr)
 				return
 			}
 		} else {
 			s.Logger.Ctx(ctx).Error("handleChangeEmailRequest error", zap.Error(changeErr),
 				zap.String("session_user_id", sessionUserID),
 				zap.String("user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+			web.Failure(w, http.StatusInternalServerError, userErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
 type changeEmailRequestBody struct {
 	Email string `json:"email" validate:"required,email"`
-}
+} //	@name	http.changeEmailRequestBody
 
 // handleChangeEmailAction emails a confirmation link to the user's requested new email
 //
@@ -1109,32 +1112,32 @@ type changeEmailRequestBody struct {
 //	@Param			userId		path	string					true	"the user ID"
 //	@Param			changeId	path	string					true	"the change ID"
 //	@Param			user		body	changeEmailRequestBody	true	"the new email"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.User}
-//	@Failure		403			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.User}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/user/{userId}/email-change/{changeId} [post]
 func (s *Service) handleChangeEmailAction() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if s.ssoEnabled() {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, "SSO_ENABLED"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EINVALID, "SSO_ENABLED"))
 			return
 		}
 
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		changeId := r.PathValue("changeId")
 		idErr = validate.Var(changeId, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
@@ -1142,26 +1145,26 @@ func (s *Service) handleChangeEmailAction() http.HandlerFunc {
 		if userErr != nil {
 			s.Logger.Ctx(ctx).Error("handleChangeEmailAction error", zap.Error(userErr),
 				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+			web.Failure(w, http.StatusInternalServerError, userErr)
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var cr = changeEmailRequestBody{}
 		jsonErr := json.Unmarshal(body, &cr)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(cr)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -1171,18 +1174,18 @@ func (s *Service) handleChangeEmailAction() http.HandlerFunc {
 		if changeErr != nil {
 			s.Logger.Ctx(ctx).Error("handleChangeEmailAction error", zap.Error(changeErr),
 				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, changeErr)
+			web.Failure(w, http.StatusInternalServerError, changeErr)
 			return
 		}
 
 		if emailErr := s.Email.SendNewEmailVerification(u.Name, newEmail, token); emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleChangeEmailAction error", zap.Error(emailErr),
 				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, emailErr)
+			web.Failure(w, http.StatusInternalServerError, emailErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, u, changeEmailMeta{NewEmail: newEmail})
+		web.Success(w, http.StatusOK, u, changeEmailMeta{NewEmail: newEmail})
 	}
 }
 
@@ -1200,26 +1203,26 @@ type changeEmailMeta struct {
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
 //	@Param			token	path	string	true	"the token sent to the new email"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.User}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.User}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/email-change/{token}/confirm [post]
 func (s *Service) handleChangeEmailConfirm() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if s.ssoEnabled() {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, "SSO_ENABLED"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EINVALID, "SSO_ENABLED"))
 			return
 		}
 
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
+		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		token := r.PathValue("token")
 		for _, id := range []string{userID, token} {
 			if idErr := validate.Var(id, "required,uuid"); idErr != nil {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 				return
 			}
 		}
@@ -1228,7 +1231,7 @@ func (s *Service) handleChangeEmailConfirm() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleChangeEmailConfirm error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 		oldEmail := u.Email
@@ -1237,7 +1240,7 @@ func (s *Service) handleChangeEmailConfirm() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleChangeEmailConfirm error", zap.Error(err),
 				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
 
@@ -1248,7 +1251,7 @@ func (s *Service) handleChangeEmailConfirm() http.HandlerFunc {
 		}
 
 		u.Email, u.Verified = newEmail, true
-		s.Success(w, r, http.StatusOK, u, nil)
+		web.Success(w, http.StatusOK, u, nil)
 	}
 }
 
@@ -1256,7 +1259,7 @@ type supportTicketRequestBody struct {
 	FullName string `json:"fullName" validate:"required" maxLength:"255" minLength:"2"`
 	Email    string `json:"email" validate:"required,email"`
 	Inquiry  string `json:"inquiry" validate:"required" maxLength:"2500" minLength:"10"`
-}
+} //	@name	http.supportTicketRequestBody
 
 // handleCreateSupportTicket creates a support ticket for the session user
 //
@@ -1265,40 +1268,40 @@ type supportTicketRequestBody struct {
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.SupportTicket}
-//	@Failure		403		object	standardJsonResponse{}
-//	@Failure		409		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.SupportTicket}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
+//	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/support-ticket [post]
 func (s *Service) handleCreateSupportTicket() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 
 		userID := r.PathValue("userId")
 		idErr := validate.Var(userID, "required,uuid")
 		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
 			return
 		}
 
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, bodyErr.Error()))
 			return
 		}
 
 		var cr = supportTicketRequestBody{}
 		jsonErr := json.Unmarshal(body, &cr)
 		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, jsonErr.Error()))
 			return
 		}
 
 		inputErr := validate.Struct(cr)
 		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, inputErr.Error()))
 			return
 		}
 
@@ -1309,14 +1312,14 @@ func (s *Service) handleCreateSupportTicket() http.HandlerFunc {
 
 		ticket, ticketErr := s.UserDataSvc.CreateSupportTicket(ctx, userID, cr.FullName, cr.Email, cr.Inquiry)
 		if errors.Is(ticketErr, thunderdome.ErrSupportTicketLimit) {
-			s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, ticketErr.Error()))
+			web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, ticketErr.Error()))
 			return
 		}
 		if ticketErr != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateSupportTicket error", zap.Error(ticketErr),
 				zap.String("session_user_id", sessionUserID),
 				zap.String("user_id", userID))
-			s.Failure(w, r, http.StatusInternalServerError, ticketErr)
+			web.Failure(w, http.StatusInternalServerError, ticketErr)
 			return
 		}
 
@@ -1345,6 +1348,6 @@ func (s *Service) handleCreateSupportTicket() http.HandlerFunc {
 			}
 		}(context.WithoutCancel(ctx))
 
-		s.Success(w, r, http.StatusOK, ticket, nil)
+		web.Success(w, http.StatusOK, ticket, nil)
 	}
 }

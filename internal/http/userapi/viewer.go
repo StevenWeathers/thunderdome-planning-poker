@@ -1,4 +1,4 @@
-package http
+package userapi
 
 import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"

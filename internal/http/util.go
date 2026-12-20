@@ -101,22 +101,6 @@ func (s *Service) inviteEmail(ctx context.Context, email string) (string, error)
 	return sanitized, nil
 }
 
-// ssoEnabled checks if SSO is enabled based on the configuration
-// It checks if LDAP, Header Auth, or OIDC Auth is enabled
-// and returns true if any of them are enabled, otherwise false
-// This is used to determine if SSO is enabled for the application
-func (s *Service) ssoEnabled() bool {
-	if s.Config.LdapEnabled {
-		return true
-	} else if s.Config.HeaderAuthEnabled {
-		return true
-	} else if s.Config.OIDCAuth.Enabled {
-		return true
-	} else {
-		return false
-	}
-}
-
 // immutableCache lets clients cache files forever, only use it for files with a content hash in their name
 func immutableCache(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -130,7 +114,6 @@ func immutableCache(next http.Handler) http.Handler {
 
 // the rules of accounts and text, shared with the sign in handlers
 var (
-	validateUserAccount              = registration.ValidateAccount
 	validateUserAccountWithPasswords = registration.ValidateAccountWithPasswords
 	validateUserPassword             = registration.ValidatePassword
 	sanitizeUserInputForLogs         = web.SanitizeForLogs

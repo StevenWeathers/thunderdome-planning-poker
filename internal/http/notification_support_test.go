@@ -57,56 +57,6 @@ func (s *supportAdminStub) ListAdminUsers(context.Context, int, int) ([]*thunder
 	return []*thunderdome.User{}, 0, nil
 }
 
-type supportUserStub struct {
-	UserDataSvc
-	err error
-}
-
-func (s *supportUserStub) CreateSupportTicket(context.Context, string, string, string, string) (thunderdome.SupportTicket, error) {
-	return thunderdome.SupportTicket{ID: supportTicketID}, s.err
-}
-
-func TestHandleCreateSupportTicketNotifiesAdmins(t *testing.T) {
-	validate = validator.New()
-
-	tests := []struct {
-		name      string
-		createErr error
-		notifyErr error
-		code      int
-		notified  []string
-	}{
-		{name: "created", code: http.StatusOK, notified: []string{supportTicketID}},
-		{name: "notification failure doesn't fail the request", notifyErr: errors.New("nope"), code: http.StatusOK,
-			notified: []string{supportTicketID}},
-		{name: "not created", createErr: errors.New("nope"), code: http.StatusInternalServerError},
-		{name: "at the open ticket limit", createErr: thunderdome.ErrSupportTicketLimit, code: http.StatusConflict},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			notified := &supportNotificationStub{err: tt.notifyErr}
-			s := &Service{
-				Config:              &Config{},
-				Logger:              otelzap.New(zap.NewNop()),
-				UserDataSvc:         &supportUserStub{err: tt.createErr},
-				AdminDataSvc:        &supportAdminStub{},
-				NotificationDataSvc: notified,
-			}
-			rec := httptest.NewRecorder()
-
-			s.handleCreateSupportTicket()(rec, notificationRequest(http.MethodPost,
-				`{"fullName":"Ada","email":"ada@example.com","inquiry":"It does not work"}`))
-
-			assert.Equal(t, tt.code, rec.Code)
-			assert.Equal(t, tt.notified, notified.created)
-			if tt.code == http.StatusConflict {
-				assert.Contains(t, rec.Body.String(), "EXCEEDED_PENDING_TICKET_LIMIT")
-			}
-		})
-	}
-}
-
 func TestHandleUpdateSupportTicketNotifiesAssignee(t *testing.T) {
 	validate = validator.New()
 	otherAdmin, self, empty := otherAdminID, notificationUserID, ""

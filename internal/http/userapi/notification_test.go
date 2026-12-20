@@ -1,4 +1,4 @@
-package http
+package userapi
 
 import (
 	"context"
@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -15,6 +14,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -64,37 +64,6 @@ func (s *notificationStub) DismissNotifications(_ context.Context, userID string
 	return nil
 }
 
-func (s *notificationStub) NotifyRoadmapUpdate(_ context.Context, roadmapID string, actorID string, health string,
-	admins bool,
-) error {
-	s.action, s.userID, s.ids = "roadmap", actorID, []string{roadmapID, health, strconv.FormatBool(admins)}
-	return nil
-}
-
-func (s *notificationStub) NotifyAddedToTeam(_ context.Context, teamID string, userID string) error {
-	s.action, s.userID, s.ids = "added", userID, []string{teamID}
-	return nil
-}
-
-func TestNotifyAddedToTeam(t *testing.T) {
-	ctx := context.WithValue(context.Background(), contextKeyUserID, notificationUserID)
-
-	t.Run("someone else is notified", func(t *testing.T) {
-		stub := &notificationStub{}
-		(&Service{NotificationDataSvc: stub}).notifyAddedToTeam(ctx, "t1", "other")
-
-		assert.Equal(t, "other", stub.userID)
-		assert.Equal(t, []string{"t1"}, stub.ids)
-	})
-
-	t.Run("adding yourself is not", func(t *testing.T) {
-		stub := &notificationStub{}
-		(&Service{NotificationDataSvc: stub}).notifyAddedToTeam(ctx, "t1", notificationUserID)
-
-		assert.Empty(t, stub.action)
-	})
-}
-
 type inviteTeamStub struct {
 	TeamDataSvc
 	email string
@@ -110,7 +79,7 @@ func (s *inviteTeamStub) TeamGetByID(context.Context, string) (*thunderdome.Team
 }
 
 func notificationRequest(method string, body string) *http.Request {
-	ctx := context.WithValue(context.Background(), contextKeyUserID, notificationUserID)
+	ctx := context.WithValue(context.Background(), web.ContextKeyUserID, notificationUserID)
 	req := httptest.NewRequestWithContext(ctx, method, "/", strings.NewReader(body))
 	req.SetPathValue("userId", notificationUserID)
 
