@@ -9,7 +9,7 @@
 
   let { up = false }: Props = $props();
 
-  let selectedTheme = localStorage.getItem('theme') || 'auto';
+  let selectedTheme = $state(localStorage.getItem('theme') || 'auto');
 
   const setTheme = (theme: string, toggleSubmenu?: () => void) => () => {
     selectedTheme = theme;
