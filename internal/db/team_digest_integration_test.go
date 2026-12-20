@@ -82,6 +82,13 @@ func TestTeamDigest(t *testing.T) {
 	exec(`INSERT INTO thunderdome.team_checkin (team_id, user_id, yesterday, today, blockers, goals_met, checkin_date)
 		VALUES ($1, $2, 'Did a thing', 'Doing more', 'Waiting on review', TRUE, CURRENT_DATE)`, f.team, author)
 
+	// blocked only by a work item, with nothing written under blockers
+	onlyItem := insertID(t, d, `INSERT INTO thunderdome.team_checkin
+		(team_id, user_id, yesterday, today, blockers, goals_met, checkin_date)
+		VALUES ($1, $2, '', '', '', TRUE, CURRENT_DATE) RETURNING id`, f.team, reader)
+	exec(`INSERT INTO thunderdome.team_checkin_work_item (checkin_id, field, item_id) VALUES ($1, 'blockers', $2)`,
+		onlyItem, blocked)
+
 	since, until := time.Now().Add(-time.Hour), time.Now().Add(time.Minute)
 
 	t.Run("holds the team's check-ins and the work its reader can open", func(t *testing.T) {
@@ -89,11 +96,10 @@ func TestTeamDigest(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, "integration", digest.TeamName)
-		assert.Equal(t, 1, digest.CheckinTotal)
-		assert.Equal(t, 1, digest.GoalsMetTotal)
-		assert.Equal(t, 1, digest.BlockerTotal)
-		require.Len(t, digest.Checkins, 1)
-		assert.Equal(t, "Waiting on review", digest.Checkins[0].Blockers)
+		assert.Equal(t, 2, digest.CheckinTotal)
+		assert.Equal(t, 2, digest.GoalsMetTotal)
+		assert.Equal(t, 2, digest.BlockerTotal, "written blockers and a named work item both count")
+		require.Len(t, digest.Checkins, 2)
 		require.Len(t, digest.ItemsCompleted.Items, 1)
 		assert.Equal(t, "Finished story", digest.ItemsCompleted.Items[0].Title)
 		require.Len(t, digest.ItemsStarted.Items, 1)
@@ -108,7 +114,8 @@ func TestTeamDigest(t *testing.T) {
 		digest, err := teams.DigestBuild(ctx, f.team, reader, since, until, false)
 		require.NoError(t, err)
 
-		assert.Equal(t, 1, digest.CheckinTotal)
+		assert.Equal(t, 2, digest.CheckinTotal)
+		assert.Equal(t, 1, digest.BlockerTotal, "named work items aren't shown when projects are off")
 		assert.Zero(t, digest.ItemsAdded.Total)
 	})
 
