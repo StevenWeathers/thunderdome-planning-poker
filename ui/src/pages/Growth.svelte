@@ -6,6 +6,7 @@
   import { appRoutes } from '../config';
   import { validateUserIsRegistered } from '../validationUtils';
   import PageLayout from '../components/PageLayout.svelte';
+  import { organizationFromAddress } from '../components/growth/myGrowth';
   import SelectInput from '../components/forms/SelectInput.svelte';
   import GrowthProfile from '../components/growth/GrowthProfile.svelte';
 
@@ -54,7 +55,7 @@
     }
     data('/api/growth-organizations').then(found => {
       organizations = found;
-      organizationId = found[0]?.id ?? '';
+      organizationId = organizationFromAddress(window.location.search, found);
       loadPeople();
     }, failed);
   });
