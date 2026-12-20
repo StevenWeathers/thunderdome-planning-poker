@@ -248,7 +248,7 @@ func (d *Service) sanitizeStory(story *thunderdome.Story) {
 	story.AcceptanceCriteria = d.HTMLSanitizerPolicy.Sanitize(story.AcceptanceCriteria)
 }
 
-// insertInitialStories adds the stories submitted along with a new poker game
+// insertInitialStories adds the stories submitted along with a new Planning Poker game
 func (d *Service) insertInitialStories(ctx context.Context, pokerID string, stories []*thunderdome.Story) {
 	for _, story := range stories {
 		d.sanitizeStory(story)

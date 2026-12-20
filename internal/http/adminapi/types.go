@@ -68,7 +68,7 @@ type AlertDataSvc interface {
 
 // PokerDataSvc is what these handlers need of it
 type PokerDataSvc interface {
-	// PurgeOldGames purges poker games older than a specified number of days
+	// PurgeOldGames purges Planning Poker games older than a specified number of days
 	PurgeOldGames(ctx context.Context, daysOld int) error
 }
 

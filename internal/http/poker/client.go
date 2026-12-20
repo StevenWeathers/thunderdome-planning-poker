@@ -44,7 +44,7 @@ func (s *Service) RetreatUser(roomID string, userID string) string {
 	return string(updatedUsers)
 }
 
-// APIEvent handles api driven events into the poker game (if active)
+// APIEvent handles api driven events into the Planning Poker game (if active)
 func (s *Service) APIEvent(ctx context.Context, pokerID string, userID, eventType string, eventValue string) (any, error) {
 	return s.hub.ProcessAPIEventHandler(ctx, userID, pokerID, eventType, eventValue)
 }

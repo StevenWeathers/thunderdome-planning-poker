@@ -119,7 +119,7 @@ type Config struct {
 	OrgSSOUnavailable []string
 	// Whether email is sent, which confirming an email an identity provider didn't verify needs
 	SMTPEnabled bool
-	// Feature flag for Poker Planning
+	// Feature flag for Planning Poker
 	FeaturePoker bool
 	// Feature flag for Retrospectives
 	FeatureRetro bool
@@ -377,42 +377,42 @@ type PokerDataSvc interface {
 	adminapi.PokerDataSvc
 	pokerapi.PokerDataSvc
 	storyboardapi.PokerDataSvc
-	// UpdateGame updates an existing poker game
+	// UpdateGame updates an existing Planning Poker game
 	UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string, voteTimer thunderdome.PokerVoteTimer) error
-	// OpenAsyncVoting opens an async poker game for voting from setup or review
+	// OpenAsyncVoting opens an async Planning Poker game for voting from setup or review
 	OpenAsyncVoting(ctx context.Context, pokerID string, deadline *time.Time) error
 	// CloseAsyncVoting closes async voting and moves the game to review
 	CloseAsyncVoting(ctx context.Context, pokerID string) error
 	// UpdateVotingDeadline sets or removes the deadline of an async game that is voting
 	UpdateVotingDeadline(ctx context.Context, pokerID string, deadline *time.Time) error
-	// GetFacilitatorCode retrieves the facilitator code for a poker game
+	// GetFacilitatorCode retrieves the facilitator code for a Planning Poker game
 	GetFacilitatorCode(pokerID string) (string, error)
-	// GetUsers retrieves a list of users in a poker game
+	// GetUsers retrieves a list of users in a Planning Poker game
 	GetUsers(pokerID string) []*thunderdome.PokerUser
-	// GetActiveUsers retrieves a list of active users in a poker game
+	// GetActiveUsers retrieves a list of active users in a Planning Poker game
 	GetActiveUsers(pokerID string) []*thunderdome.PokerUser
-	// AddUser adds a user to a poker game
+	// AddUser adds a user to a Planning Poker game
 	AddUser(pokerID string, userID string) ([]*thunderdome.PokerUser, error)
-	// RetreatUser sets a user as inactive in a poker game
+	// RetreatUser sets a user as inactive in a Planning Poker game
 	RetreatUser(pokerID string, userID string) []*thunderdome.PokerUser
-	// AbandonGame sets a user as abandoned in a poker game
+	// AbandonGame sets a user as abandoned in a Planning Poker game
 	AbandonGame(pokerID string, userID string) ([]*thunderdome.PokerUser, error)
-	// AddFacilitator adds a facilitator to a poker game
+	// AddFacilitator adds a facilitator to a Planning Poker game
 	AddFacilitator(pokerID string, userID string) ([]string, error)
-	// RemoveFacilitator removes a facilitator from a poker game
+	// RemoveFacilitator removes a facilitator from a Planning Poker game
 	RemoveFacilitator(pokerID string, userID string) ([]string, error)
-	// ToggleSpectator toggles a user's spectator status in a poker game
+	// ToggleSpectator toggles a user's spectator status in a Planning Poker game
 	ToggleSpectator(pokerID string, userID string, spectator bool) ([]*thunderdome.PokerUser, error)
 	// ConfirmTeamChange returns an error unless the user may move the game to the team
 	ConfirmTeamChange(pokerID string, userID string, teamID string) error
-	// GetStories retrieves a list of stories in a poker game
+	// GetStories retrieves a list of stories in a Planning Poker game
 	GetStories(pokerID string, userID string) []*thunderdome.Story
-	// CreateStory creates a new story in a poker game
+	// CreateStory creates a new story in a Planning Poker game
 	AddImportedStories(ctx context.Context, pokerID string, userID string, stories []thunderdome.ImportedStory) error
 	CreateStory(pokerID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)
-	// ActivateStoryVoting activates voting for a story in a poker game
+	// ActivateStoryVoting activates voting for a story in a Planning Poker game
 	ActivateStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error)
-	// SetVote sets a user's vote for a story in a poker game
+	// SetVote sets a user's vote for a story in a Planning Poker game
 	SetVote(pokerID string, userID string, storyID string, voteValue string) (stories []*thunderdome.Story, allUsersVoted bool, err error)
 	// SetVoteComment gives a user's vote on a story a reason, or clears it with an empty one
 	SetVoteComment(pokerID string, userID string, storyID string, comment string) ([]*thunderdome.Story, error)
@@ -422,29 +422,29 @@ type PokerDataSvc interface {
 	SetStoryNeedsInfo(pokerID string, storyID string, needsInfo bool, note string) ([]*thunderdome.Story, error)
 	// SetFinalRationale saves why a story was given its points
 	SetFinalRationale(pokerID string, storyID string, rationale string) ([]*thunderdome.Story, error)
-	// RetractVote retracts a user's vote for a story in a poker game
+	// RetractVote retracts a user's vote for a story in a Planning Poker game
 	RetractVote(pokerID string, userID string, storyID string) ([]*thunderdome.Story, error)
-	// EndStoryVoting ends voting for a story in a poker game
+	// EndStoryVoting ends voting for a story in a Planning Poker game
 	EndStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error)
 	// ExtendVoteTime gives live voting on the open story more time
 	ExtendVoteTime(pokerID string, storyID string, seconds int) ([]*thunderdome.Story, error)
 	// VoteTimeExpired reports whether voting on the story should now finish because its time ran out
 	VoteTimeExpired(pokerID string, storyID string) (bool, error)
-	// SkipStory skips a story in a poker game
+	// SkipStory skips a story in a Planning Poker game
 	SkipStory(pokerID string, storyID string) ([]*thunderdome.Story, error)
-	// UpdateStory updates an existing story in a poker game
+	// UpdateStory updates an existing story in a Planning Poker game
 	UpdateStory(pokerID string, storyID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)
-	// DeleteStory deletes a story from a poker game
+	// DeleteStory deletes a story from a Planning Poker game
 	DeleteStory(pokerID string, storyID string) ([]*thunderdome.Story, error)
 	// ArrangeStory sets the position of the story relative to the story it's being placed before
 	ArrangeStory(pokerID string, storyID string, beforeStoryID string) ([]*thunderdome.Story, error)
-	// FinalizeStory finalizes the points for a story in a poker game
+	// FinalizeStory finalizes the points for a story in a Planning Poker game
 	FinalizeStory(pokerID string, storyID string, points string) ([]*thunderdome.Story, error)
 	// GetDefaultEstimationScale retrieves the default estimation scale for an organization or team
 	GetDefaultEstimationScale(ctx context.Context, organizationID, teamID string) (*thunderdome.EstimationScale, error)
 	// UpdateSettings updates existing poker settings
 	UpdateSettings(ctx context.Context, settings *thunderdome.PokerSettings) (*thunderdome.PokerSettings, error)
-	// EndGame ends a poker game with a specified reason
+	// EndGame ends a Planning Poker game with a specified reason
 	EndGame(ctx context.Context, pokerID string, endReason string) (string, time.Time, error)
 }
 

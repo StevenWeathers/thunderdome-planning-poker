@@ -13,7 +13,7 @@ const pokerGame = (name: string, extra = {}) => ({
 });
 
 test.describe(
-  "Images of Jira descriptions in Poker Planning",
+  "Images of Jira descriptions in Planning Poker",
   { tag: ["@integration", "@poker"] },
   () => {
     test("copies them when asked, so that players see them", async ({

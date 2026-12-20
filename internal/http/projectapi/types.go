@@ -205,17 +205,17 @@ type ProjectDataSvc interface {
 
 // PokerDataSvc is what these handlers need of it
 type PokerDataSvc interface {
-	// ConfirmFacilitator confirms a user as a facilitator for a poker game
+	// ConfirmFacilitator confirms a user as a facilitator for a Planning Poker game
 	ConfirmFacilitator(pokerID string, userID string) error
-	// AddFacilitatorsByEmail adds facilitators to a poker game by email
+	// AddFacilitatorsByEmail adds facilitators to a Planning Poker game by email
 	AddFacilitatorsByEmail(ctx context.Context, pokerID string, facilitatorEmails []string) ([]string, error)
 	// GetOrganizationEstimationScales retrieves a list of estimation scales for an organization
 	GetOrganizationEstimationScales(ctx context.Context, orgID string, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
 	// GetTeamEstimationScales retrieves a list of estimation scales for a team
 	GetTeamEstimationScales(ctx context.Context, teamID string, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
-	// CreateGame creates a new poker game
+	// CreateGame creates a new Planning Poker game
 	CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
-	// TeamCreateGame creates a new poker game for a team
+	// TeamCreateGame creates a new Planning Poker game for a team
 	TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
 	// GetDefaultPublicEstimationScale retrieves the default public estimation scale
 	GetDefaultPublicEstimationScale(ctx context.Context) (*thunderdome.EstimationScale, error)

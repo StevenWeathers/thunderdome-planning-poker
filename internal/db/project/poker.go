@@ -7,14 +7,14 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// AssociatePoker associates a planning poker game with a project
+// AssociatePoker associates a Planning Poker game with a project
 func (s *Service) AssociatePoker(ctx context.Context, projectID string, pokerID string) error {
 	return s.associate(ctx,
 		`INSERT INTO thunderdome.project_poker (poker_id, project_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
 		projectID, pokerID)
 }
 
-// ListPokerGames retrieves a list of planning poker games associated with a project
+// ListPokerGames retrieves a list of Planning Poker games associated with a project
 func (s *Service) ListPokerGames(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.Poker, error) {
 	games := make([]*thunderdome.Poker, 0)
 
@@ -42,7 +42,7 @@ func (s *Service) ListPokerGames(ctx context.Context, projectID string, limit in
 	return games, nil
 }
 
-// RemovePokerGame removes the association of a planning poker game with a project
+// RemovePokerGame removes the association of a Planning Poker game with a project
 func (s *Service) RemovePokerGame(ctx context.Context, projectID string, pokerID string) error {
 	return s.deleteOne(ctx, fmt.Errorf("no poker game %s for project %s", pokerID, projectID),
 		`DELETE FROM thunderdome.project_poker WHERE project_id = $1 AND poker_id = $2`, projectID, pokerID)

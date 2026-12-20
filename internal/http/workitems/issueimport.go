@@ -67,12 +67,12 @@ func (s *Service) handleSearchConnectionIssues() http.HandlerFunc {
 
 // handlePokerImport adds stories from issues of another tool to a game
 //
-//	@Summary		Import Poker Stories
+//	@Summary		Import Planning Poker Stories
 //	@Description	add stories from another tool's issues, which are fetched with the facilitator's own connection.
 //	@Description	API keys can't be used.
 //	@Tags			poker
 //	@Produce		json
-//	@Param			battleId	path	string					true	"the poker game ID"
+//	@Param			battleId	path	string					true	"the Planning Poker game ID"
 //	@Param			import		body	pokerImportRequestBody	true	"the connection and issue keys"
 //	@Success		200			object	http.standardJsonResponse{}
 //	@Failure		400			object	http.standardJsonResponse{}
@@ -150,7 +150,7 @@ func importedStories(conn thunderdome.Connection, issues []thunderdome.ExternalI
 	return stories
 }
 
-// pokerStoryType is the Poker Planning type matching a tool's, Story when there is none
+// pokerStoryType is the Planning Poker type matching a tool's, Story when there is none
 func pokerStoryType(name string) string {
 	if matched, ok := map[string]string{
 		"story": "Story", "bug": "Bug", "spike": "Spike", "epic": "Epic", "task": "Task",
@@ -162,7 +162,7 @@ func pokerStoryType(name string) string {
 	return "Story"
 }
 
-// pokerStoryPriority is the Poker Planning priority matching a tool's, 99 for none
+// pokerStoryPriority is the Planning Poker priority matching a tool's, 99 for none
 func pokerStoryPriority(name string) int32 {
 	if priority, ok := map[string]int32{
 		"blocker": 1, "highest": 2, "high": 3, "medium": 4, "low": 5, "lowest": 6,

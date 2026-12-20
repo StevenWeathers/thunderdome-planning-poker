@@ -25,13 +25,13 @@ type pokerSettingsRequestBody struct {
 
 // handleCreateOrganizationPokerSettings creates new poker settings for an organization
 //
-//	@Summary		Create Organization Poker Settings
-//	@Description	Creates new poker settings for an organization
+//	@Summary		Create Organization Planning Poker Settings
+//	@Description	Creates new Planning Poker settings for an organization
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			orgId		path	string														true	"Organization ID"
-//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to create"
-//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"Planning Poker settings object to create"
+//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created Planning Poker settings"
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -99,13 +99,13 @@ func (s *Service) handleCreateOrganizationPokerSettings() http.HandlerFunc {
 
 // handleCreateTeamPokerSettings creates new poker settings for a team
 //
-//	@Summary		Create Team Poker Settings
-//	@Description	Creates new poker settings for a team
+//	@Summary		Create Team Planning Poker Settings
+//	@Description	Creates new Planning Poker settings for a team
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			teamId		path	string														true	"Team ID"
-//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to create"
-//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"Planning Poker settings object to create"
+//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created Planning Poker settings"
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -173,13 +173,13 @@ func (s *Service) handleCreateTeamPokerSettings() http.HandlerFunc {
 
 // handleCreateDepartmentPokerSettings creates new poker settings for a department
 //
-//	@Summary		Create Department Poker Settings
-//	@Description	Creates new poker settings for a department
+//	@Summary		Create Department Planning Poker Settings
+//	@Description	Creates new Planning Poker settings for a department
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			deptId		path	string														true	"Department ID"
-//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to create"
-//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created poker settings"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"Planning Poker settings object to create"
+//	@Success		201			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns created Planning Poker settings"
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -247,8 +247,8 @@ func (s *Service) handleCreateDepartmentPokerSettings() http.HandlerFunc {
 
 // handleGetOrganizationPokerSettings gets poker settings for a specific organization
 //
-//	@Summary		Get Organization Poker Settings
-//	@Description	get poker settings for a specific organization
+//	@Summary		Get Organization Planning Poker Settings
+//	@Description	get Planning Poker settings for a specific organization
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			orgId	path	string	true	"Organization ID"
@@ -283,13 +283,13 @@ func (s *Service) handleGetOrganizationPokerSettings() http.HandlerFunc {
 
 // handleOrganizationPokerSettingsUpdate updates poker settings for a specific organization
 //
-//	@Summary		Update Organization Poker Settings
-//	@Description	Updates poker settings for a specific organization
+//	@Summary		Update Organization Planning Poker Settings
+//	@Description	Updates Planning Poker settings for a specific organization
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			orgId		path	string														true	"Organization ID"
-//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to update"
-//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"Planning Poker settings object to update"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated Planning Poker settings"
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -357,8 +357,8 @@ func (s *Service) handleOrganizationPokerSettingsUpdate() http.HandlerFunc {
 
 // handleGetTeamPokerSettings gets poker settings for a specific team
 //
-//	@Summary		Get Team Poker Settings
-//	@Description	get poker settings for a specific team
+//	@Summary		Get Team Planning Poker Settings
+//	@Description	get Planning Poker settings for a specific team
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			teamId	path	string	true	"Team ID"
@@ -393,13 +393,13 @@ func (s *Service) handleGetTeamPokerSettings() http.HandlerFunc {
 
 // handleTeamPokerSettingsUpdate updates poker settings for a specific team
 //
-//	@Summary		Update Team Poker Settings
-//	@Description	Updates poker settings for a specific team
+//	@Summary		Update Team Planning Poker Settings
+//	@Description	Updates Planning Poker settings for a specific team
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			teamId		path	string														true	"Team ID"
-//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to update"
-//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"Planning Poker settings object to update"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated Planning Poker settings"
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -467,8 +467,8 @@ func (s *Service) handleTeamPokerSettingsUpdate() http.HandlerFunc {
 
 // handleGetDepartmentPokerSettings gets poker settings for a specific department
 //
-//	@Summary		Get Department Poker Settings
-//	@Description	get poker settings for a specific department
+//	@Summary		Get Department Planning Poker Settings
+//	@Description	get Planning Poker settings for a specific department
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			orgId	path	string	true	"Organization ID"
@@ -504,14 +504,14 @@ func (s *Service) handleGetDepartmentPokerSettings() http.HandlerFunc {
 
 // handleDepartmentPokerSettingsUpdate updates poker settings for a specific department
 //
-//	@Summary		Update Department Poker Settings
-//	@Description	Updates poker settings for a specific department
+//	@Summary		Update Department Planning Poker Settings
+//	@Description	Updates Planning Poker settings for a specific department
 //	@Tags			poker-settings
 //	@Produce		json
 //	@Param			orgId		path	string														true	"Organization ID"
 //	@Param			deptId		path	string														true	"Department ID"
-//	@Param			settings	body	pokerSettingsRequestBody									true	"poker settings object to update"
-//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated poker settings"
+//	@Param			settings	body	pokerSettingsRequestBody									true	"Planning Poker settings object to update"
+//	@Success		200			object	http.standardJsonResponse{data=thunderdome.PokerSettings}	"returns updated Planning Poker settings"
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -579,8 +579,8 @@ func (s *Service) handleDepartmentPokerSettingsUpdate() http.HandlerFunc {
 
 // handleDeletePokerSettings deletes poker settings
 //
-//	@Summary		Delete Poker Settings
-//	@Description	Deletes poker settings for an organization, department, or team
+//	@Summary		Delete Planning Poker Settings
+//	@Description	Deletes Planning Poker settings for an organization, department, or team
 //	@Tags			admin, poker-settings
 //	@Produce		json
 //	@Param			id	path	string						true	"Settings ID"
@@ -615,8 +615,8 @@ func (s *Service) handleDeletePokerSettings() http.HandlerFunc {
 
 // handleGetPokerSettingsByID gets poker settings by ID
 //
-//	@Summary		Get Poker Settings by ID
-//	@Description	get poker settings by ID
+//	@Summary		Get Planning Poker Settings by ID
+//	@Description	get Planning Poker settings by ID
 //	@Tags			admin, poker-settings
 //	@Produce		json
 //	@Param			id	path	string	true	"Settings ID"

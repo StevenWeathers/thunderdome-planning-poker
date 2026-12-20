@@ -1,4 +1,4 @@
-// Package pokerapi holds the REST handlers of Poker Planning: games and their stories, estimation scales, default
+// Package pokerapi holds the REST handlers of Planning Poker: games and their stories, estimation scales, default
 // settings and sending estimates to other tools. The websocket service of a game is internal/http/poker.
 package pokerapi
 

@@ -2,7 +2,7 @@ import { expect, test } from "@fixtures/user-sessions";
 import { StoryboardPage } from "@fixtures/pages/storyboard-page";
 import { seedStoryboard } from "@fixtures/storyboard-seed";
 
-test.describe("Storyboard and Poker Planning", { tag: ["@storyboard", "@poker"] }, () => {
+test.describe("Storyboard and Planning Poker", { tag: ["@storyboard", "@poker"] }, () => {
   test("a column is sent to a new game, and the points it is finalized with come back to the cards", async ({
     registeredPage,
   }) => {

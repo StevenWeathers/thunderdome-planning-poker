@@ -7,21 +7,21 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// PokerDataSvc is what Poker Planning needs of it
+// PokerDataSvc is what Planning Poker needs of it
 type PokerDataSvc interface {
 	// GetImportedImage returns an image copied into a game
 	GetImportedImage(ctx context.Context, pokerID string, imageID string) (*thunderdome.ProjectImage, error)
 	// CopyGame creates a game for the user from an existing one, with its stories without points or all of them
 	CopyGame(ctx context.Context, sourceID string, userID string, name string, allStories bool) (*thunderdome.Poker, error)
-	// GetGamesByUser retrieves a list of poker games for a user
+	// GetGamesByUser retrieves a list of Planning Poker games for a user
 	GetGamesByUser(userID string, limit int, offset int) ([]*thunderdome.Poker, int, error)
-	// GetUserActiveStatus retrieves the active status of a user in a poker game
+	// GetUserActiveStatus retrieves the active status of a user in a Planning Poker game
 	GetUserActiveStatus(pokerID string, userID string) error
-	// AddFacilitatorsByEmail adds facilitators to a poker game by email
+	// AddFacilitatorsByEmail adds facilitators to a Planning Poker game by email
 	AddFacilitatorsByEmail(ctx context.Context, pokerID string, facilitatorEmails []string) ([]string, error)
-	// GetGames retrieves a list of poker games
+	// GetGames retrieves a list of Planning Poker games
 	GetGames(limit int, offset int) ([]*thunderdome.Poker, int, error)
-	// GetActiveGames retrieves a list of active poker games
+	// GetActiveGames retrieves a list of active Planning Poker games
 	GetActiveGames(limit int, offset int) ([]*thunderdome.Poker, int, error)
 	// GetEstimationScales retrieves a list of estimation scales
 	GetEstimationScales(ctx context.Context, limit, offset int) ([]*thunderdome.EstimationScale, int, error)
@@ -65,11 +65,11 @@ type PokerDataSvc interface {
 	DeleteSettings(ctx context.Context, id string) error
 	// GetSettingsByID retrieves poker settings by its ID
 	GetSettingsByID(ctx context.Context, id string) (*thunderdome.PokerSettings, error)
-	// CreateGame creates a new poker game
+	// CreateGame creates a new Planning Poker game
 	CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
-	// TeamCreateGame creates a new poker game for a team
+	// TeamCreateGame creates a new Planning Poker game for a team
 	TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
-	// GetGameByID retrieves a poker game by its ID
+	// GetGameByID retrieves a Planning Poker game by its ID
 	GetGameByID(pokerID string, userID string) (*thunderdome.Poker, error)
 	// GetDefaultPublicEstimationScale retrieves the default public estimation scale
 	GetDefaultPublicEstimationScale(ctx context.Context) (*thunderdome.EstimationScale, error)
@@ -77,7 +77,7 @@ type PokerDataSvc interface {
 	GetEstimationScale(ctx context.Context, scaleID string) (*thunderdome.EstimationScale, error)
 }
 
-// IntegrationSvc is what Poker Planning needs of it
+// IntegrationSvc is what Planning Poker needs of it
 type IntegrationSvc interface {
 	SetAllowWrite(ctx context.Context, actor integration.Actor, connectionID string, allow bool) (thunderdome.Connection, error)
 	GameEstimates(ctx context.Context, pokerID string) (thunderdome.GameEstimates, error)
@@ -87,7 +87,7 @@ type IntegrationSvc interface {
 	SetEstimateField(ctx context.Context, actor integration.Actor, pokerID string, storyID string, fieldID string) error
 }
 
-// ProjectDataSvc is what Poker Planning needs of it
+// ProjectDataSvc is what Planning Poker needs of it
 type ProjectDataSvc interface {
 	// Project associated Poker Games
 	AssociatePoker(ctx context.Context, projectID string, pokerID string) error

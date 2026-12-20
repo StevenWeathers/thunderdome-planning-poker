@@ -22,7 +22,7 @@ type gameItem struct {
 	typeIsGlobal                                                           bool
 }
 
-// storyType is the Poker Planning story type matching a work item type, custom types keep their name
+// storyType is the Planning Poker story type matching a work item type, custom types keep their name
 func storyType(item gameItem) string {
 	if item.typeIsGlobal {
 		if name, ok := map[string]string{
@@ -35,7 +35,7 @@ func storyType(item gameItem) string {
 	return item.typeName
 }
 
-// storyPriority is the Poker Planning priority matching a work item priority, 99 for none
+// storyPriority is the Planning Poker priority matching a work item priority, 99 for none
 func storyPriority(priorityKey string) int32 {
 	if priority, ok := map[string]int32{
 		"blocker": 1, "urgent": 1, "highest": 2, "high": 3, "medium": 4, "low": 5, "lowest": 5,
@@ -111,7 +111,7 @@ func (s *Service) CheckGameItems(ctx context.Context, projectID string, userID s
 	return err
 }
 
-// AddItemsToGame adds a story to a Poker Planning game for each of the items the user can open that it doesn't have
+// AddItemsToGame adds a story to a Planning Poker game for each of the items the user can open that it doesn't have
 // yet. The link of each comes from itemLink.
 func (s *Service) AddItemsToGame(ctx context.Context, pokerID string, userID string, itemIDs []string,
 	itemLink func(projectID string, itemID string) string,

@@ -50,7 +50,7 @@ func requireVoteAccepted(result sql.Result) error {
 	return nil
 }
 
-// GetStories retrieves stories for given poker game
+// GetStories retrieves stories for given Planning Poker game
 func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story {
 	var stories = make([]*thunderdome.Story, 0)
 	var asyncHidden, hideIdentity bool

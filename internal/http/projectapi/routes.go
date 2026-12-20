@@ -348,7 +348,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-retros", s.ProjectUser(s.handleGetLinkableProjectRetros()))
 		}
 
-		// Project poker games
+		// Project Planning Poker games
 		if s.Config.FeaturePoker {
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/poker", s.Guard.UserOnly(s.Guard.ProjectUserOnly(s.handleGetProjectPokerGames())))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/poker", s.Guard.UserOnly(s.Guard.ProjectUserOnly(s.handleCreateProjectPokerGame())))

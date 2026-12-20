@@ -9,7 +9,7 @@ const pokerGame = (name: string) => ({
   autoFinishVoting: false,
 });
 
-test.describe("Searching Jira from Poker Planning", { tag: ["@integration", "@poker"] }, () => {
+test.describe("Searching Jira from Planning Poker", { tag: ["@integration", "@poker"] }, () => {
   test.beforeEach(async ({ page, member }) => {
     const created = await page.request.post(`/api/users/${member.id}/battles`, {
       data: pokerGame("Searches"),

@@ -164,7 +164,7 @@ describe('BulkBar', () => {
   });
 });
 
-describe('BulkBar sending to Poker Planning', () => {
+describe('BulkBar sending to Planning Poker', () => {
   const renderWithSend = (selected: string[], send: ReturnType<typeof vi.fn> | null) => {
     const view = new BoardView();
     view.startSelecting();

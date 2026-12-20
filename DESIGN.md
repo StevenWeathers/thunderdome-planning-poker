@@ -2,7 +2,7 @@
 version: alpha
 name: Thunderdome
 description: >-
-  Open source agile collaboration app (planning poker, retrospectives, story mapping, check-ins).
+  Open source agile collaboration app (Planning Poker, retrospectives, story mapping, check-ins).
   Friendly, utilitarian and high-contrast, with equal-weight light and dark themes.
 colors:
   # Brand

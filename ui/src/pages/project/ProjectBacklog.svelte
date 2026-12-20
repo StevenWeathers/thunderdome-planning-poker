@@ -74,7 +74,7 @@
   let starting = $state<Sprint | null>(null);
   let completing = $state<Sprint | null>(null);
   let deleting = $state<Sprint | null>(null);
-  // the sprint or backlog a Poker Planning game is being made from
+  // the sprint or backlog a Planning Poker game is being made from
   let estimating = $state<{ items: WorkItem[]; name: string } | null>(null);
   // the IDs of the items chosen to change together
   let chosenIds = $state<string[]>([]);

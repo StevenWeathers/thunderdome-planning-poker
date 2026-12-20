@@ -9,7 +9,7 @@ import (
 	"go.uber.org/zap"
 )
 
-// TeamPokerList gets a list of team poker games
+// TeamPokerList gets a list of team Planning Poker games
 func (d *Service) TeamPokerList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.Poker, int) {
 	var count int
 	var pokers = make([]*thunderdome.Poker, 0)
@@ -67,7 +67,7 @@ func (d *Service) TeamPokerList(ctx context.Context, teamID string, limit int, o
 	return pokers, count
 }
 
-// TeamAddPoker adds a poker game to a team
+// TeamAddPoker adds a Planning Poker game to a team
 func (d *Service) TeamAddPoker(ctx context.Context, teamID string, pokerID string) error {
 	_, err := d.DB.ExecContext(ctx,
 		`UPDATE thunderdome.poker SET team_id = $1 WHERE id = $2;`,
@@ -82,7 +82,7 @@ func (d *Service) TeamAddPoker(ctx context.Context, teamID string, pokerID strin
 	return nil
 }
 
-// TeamRemovePoker removes a poker game from a team
+// TeamRemovePoker removes a Planning Poker game from a team
 func (d *Service) TeamRemovePoker(ctx context.Context, teamID string, pokerID string) error {
 	_, err := d.DB.ExecContext(ctx,
 		`UPDATE thunderdome.poker SET team_id = null WHERE id = $2 AND team_id = $1;`,

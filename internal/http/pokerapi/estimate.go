@@ -84,11 +84,11 @@ func (s *Service) facilitatorOnly(w http.ResponseWriter, r *http.Request, games 
 
 // handleGetPokerEstimates returns what a game has sent to the tools its stories came from
 //
-//	@Summary		Get Poker Estimate Sending
+//	@Summary		Get Planning Poker Estimate Sending
 //	@Description	for facilitators, whether the game sends estimates back and how each imported story's has gone
 //	@Tags			poker
 //	@Produce		json
-//	@Param			battleId	path	string	true	"the poker game ID"
+//	@Param			battleId	path	string	true	"the Planning Poker game ID"
 //	@Success		200			object	http.standardJsonResponse{data=thunderdome.GameEstimates}
 //	@Failure		403			object	http.standardJsonResponse{}
 //	@Failure		500			object	http.standardJsonResponse{}
@@ -110,11 +110,11 @@ func (s *Service) handleGetPokerEstimates(games gameFacilitation) http.HandlerFu
 
 // handleSetPokerEstimates turns a game's sending of estimates on or off
 //
-//	@Summary		Set Poker Estimate Sending
+//	@Summary		Set Planning Poker Estimate Sending
 //	@Description	for facilitators, send final estimates back to the issues stories were imported from
 //	@Tags			poker
 //	@Produce		json
-//	@Param			battleId	path	string					true	"the poker game ID"
+//	@Param			battleId	path	string					true	"the Planning Poker game ID"
 //	@Param			setting		body	estimateSyncRequestBody	true	"setting"
 //	@Success		200			object	http.standardJsonResponse{}
 //	@Failure		403			object	http.standardJsonResponse{}
@@ -137,11 +137,11 @@ func (s *Service) handleSetPokerEstimates(games gameFacilitation) http.HandlerFu
 
 // handleGetPokerEstimateFields lists the fields a story's estimate could be written to
 //
-//	@Summary		Get Poker Estimate Fields
+//	@Summary		Get Planning Poker Estimate Fields
 //	@Description	for facilitators, the fields of a story's issue that their own connection can write
 //	@Tags			poker
 //	@Produce		json
-//	@Param			battleId	path	string	true	"the poker game ID"
+//	@Param			battleId	path	string	true	"the Planning Poker game ID"
 //	@Param			planId		path	string	true	"the story ID"
 //	@Success		200			object	http.standardJsonResponse{data=estimateFieldsResponse}
 //	@Failure		400			object	http.standardJsonResponse{}
@@ -168,11 +168,11 @@ func (s *Service) handleGetPokerEstimateFields(games gameFacilitation) http.Hand
 
 // handleSetPokerEstimateField chooses where the game writes estimates for a story's project
 //
-//	@Summary		Set Poker Estimate Field
+//	@Summary		Set Planning Poker Estimate Field
 //	@Description	for facilitators, choose the field written for stories of the same project
 //	@Tags			poker
 //	@Produce		json
-//	@Param			battleId	path	string						true	"the poker game ID"
+//	@Param			battleId	path	string						true	"the Planning Poker game ID"
 //	@Param			planId		path	string						true	"the story ID"
 //	@Param			field		body	estimateFieldRequestBody	true	"field"
 //	@Success		200			object	http.standardJsonResponse{}
@@ -201,11 +201,11 @@ func (s *Service) handleSetPokerEstimateField(games gameFacilitation) http.Handl
 
 // handleSendPokerEstimate sends a story's current points again, with the signed in facilitator's connection
 //
-//	@Summary		Send Poker Estimate
+//	@Summary		Send Planning Poker Estimate
 //	@Description	for facilitators, queue a story's current points to be sent again, with their own connection
 //	@Tags			poker
 //	@Produce		json
-//	@Param			battleId	path	string	true	"the poker game ID"
+//	@Param			battleId	path	string	true	"the Planning Poker game ID"
 //	@Param			planId		path	string	true	"the story ID"
 //	@Success		200			object	http.standardJsonResponse{}
 //	@Failure		403			object	http.standardJsonResponse{}

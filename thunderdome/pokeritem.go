@@ -2,7 +2,7 @@ package thunderdome
 
 import "errors"
 
-// GameMaxItems is the most work items one request brings into a Poker Planning game
+// GameMaxItems is the most work items one request brings into a Planning Poker game
 const GameMaxItems = 100
 
 // ErrGameItemInvalid is returned when a work item to bring into a game is missing, archived or out of the user's reach

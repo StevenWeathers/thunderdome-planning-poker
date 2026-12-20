@@ -19,7 +19,7 @@ type pokerStory struct {
 	criteria          []string
 }
 
-// AddStoriesToGame adds a Poker Planning game story for each of the storyboard stories, in the order of the
+// AddStoriesToGame adds a Planning Poker game story for each of the storyboard stories, in the order of the
 // storyboard, and remembers which story each came from so that its final points can be written back. Stories the game
 // already has from the storyboard are left as they are. Every story must be one of the storyboard that is not hidden
 // by a brainstorm. It returns how many stories the game gained.

@@ -158,7 +158,7 @@
   const storyMap = $derived(storiesById(storyboard.goals ?? []));
   // the people a comment can mention, from the server as who can open the board is for it to say
   let mentionable: { id: string; name: string }[] = $state([]);
-  // the stories to send to a Poker Planning game, and what they are from
+  // the stories to send to a Planning Poker game, and what they are from
   let pokerSend: { label: string; storyIds: string[] } | null = $state(null);
   // facilitators send stories, where there are games to send them to
   provideSendToPoker(() =>

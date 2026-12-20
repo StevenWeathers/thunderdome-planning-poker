@@ -12,7 +12,7 @@ import (
 )
 
 // sessionReader is the condition that the viewer, an SQL expression that is empty for a global admin, may open a
-// retro, storyboard or poker game queried as `e`, which is by being in it, owning it or running it, or being on its
+// retro, storyboard or Planning Poker game queried as `e`, which is by being in it, owning it or running it, or being on its
 // team. A storyboard or game without a join code is open to anyone, as it is to those who follow its address. One
 // with a join code is closed to those disabled where it belongs.
 func sessionReader(kind string, viewer string) string {
@@ -30,7 +30,7 @@ func sessionReader(kind string, viewer string) string {
 		OR COALESCE(` + db.TeamAdminCondition("e.team_id", user) + `, FALSE))))`
 }
 
-// sessionTables are the tables of the kinds of session, which are the retros, storyboards and poker games
+// sessionTables are the tables of the kinds of session, which are the retros, storyboards and Planning Poker games
 var sessionTables = map[string]string{
 	thunderdome.WikiLinkRetro:      "retro",
 	thunderdome.WikiLinkStoryboard: "storyboard",

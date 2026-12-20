@@ -27,7 +27,7 @@ func TestWikiLinks(t *testing.T) {
 		teamID, member)
 	require.NoError(t, err)
 
-	// a team's retro and a team's private storyboard, which only its members open, and a poker game anyone can
+	// a team's retro and a team's private storyboard, which only its members open, and a Planning Poker game anyone can
 	retroID := insert(`INSERT INTO thunderdome.retro (owner_id, team_id, name) VALUES ($1, $2, 'Sprint retro') RETURNING id`,
 		member, teamID)
 	boardID := insert(`INSERT INTO thunderdome.storyboard (owner_id, team_id, name, join_code)

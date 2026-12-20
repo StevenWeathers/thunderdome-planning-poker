@@ -33,7 +33,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("DELETE "+prefix+"/api/maintenance/clean-guests", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleCleanGuests())))
 }
 
-// RegisterCleanPokerRoute adds the route removing old Poker Planning games
+// RegisterCleanPokerRoute adds the route removing old Planning Poker games
 func (s *Service) RegisterCleanPokerRoute(router *http.ServeMux, prefix string) {
 	router.Handle("DELETE "+prefix+"/api/maintenance/clean-battles", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleCleanPokerGames())))
 }

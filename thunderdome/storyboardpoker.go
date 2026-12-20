@@ -2,7 +2,7 @@ package thunderdome
 
 import "errors"
 
-// StoryboardPokerMaxStories is the most stories one request sends from a storyboard to a Poker Planning game
+// StoryboardPokerMaxStories is the most stories one request sends from a storyboard to a Planning Poker game
 const StoryboardPokerMaxStories = GameMaxItems
 
 // StoryboardPokerNameMaxLength is the most characters the name of a game made from a storyboard can have
@@ -15,7 +15,7 @@ var ErrStoryboardPokerStoriesInvalid = errors.New("STORYBOARD_POKER_STORIES_INVA
 // ErrStoryboardPokerGameInvalid is returned when the game to send stories to isn't one the person facilitates
 var ErrStoryboardPokerGameInvalid = errors.New("STORYBOARD_POKER_GAME_INVALID")
 
-// StoryboardPokerResult is what sending stories to a Poker Planning game did
+// StoryboardPokerResult is what sending stories to a Planning Poker game did
 type StoryboardPokerResult struct {
 	GameID string `json:"gameId"`
 	Name   string `json:"name"`

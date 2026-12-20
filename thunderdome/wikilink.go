@@ -29,7 +29,7 @@ const (
 	WikiLinkTargetsMax = 8
 )
 
-// WikiLinkRef is a link in a page to another page, work item, retro, storyboard or poker game
+// WikiLinkRef is a link in a page to another page, work item, retro, storyboard or Planning Poker game
 type WikiLinkRef struct {
 	Kind string `json:"kind"`
 	ID   string `json:"id"`

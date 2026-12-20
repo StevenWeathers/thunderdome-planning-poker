@@ -1116,7 +1116,7 @@ const docTemplate = `{
         },
         "/admin/poker-settings/{id}": {
             "get": {
-                "description": "get poker settings by ID",
+                "description": "get Planning Poker settings by ID",
                 "produces": [
                     "application/json"
                 ],
@@ -1124,7 +1124,7 @@ const docTemplate = `{
                     "admin",
                     "poker-settings"
                 ],
-                "summary": "Get Poker Settings by ID",
+                "summary": "Get Planning Poker Settings by ID",
                 "parameters": [
                     {
                         "type": "string",
@@ -1173,7 +1173,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "Deletes poker settings for an organization, department, or team",
+                "description": "Deletes Planning Poker settings for an organization, department, or team",
                 "produces": [
                     "application/json"
                 ],
@@ -1181,7 +1181,7 @@ const docTemplate = `{
                     "admin",
                     "poker-settings"
                 ],
-                "summary": "Delete Poker Settings",
+                "summary": "Delete Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -2730,7 +2730,7 @@ const docTemplate = `{
         },
         "/admin/teams/{teamID}/metrics": {
             "get": {
-                "description": "Get metrics for a specific team such as user count, poker game count, etc.",
+                "description": "Get metrics for a specific team such as user count, Planning Poker game count, etc.",
                 "produces": [
                     "application/json"
                 ],
@@ -5147,14 +5147,14 @@ const docTemplate = `{
         },
         "/battles": {
             "get": {
-                "description": "get list of poker games",
+                "description": "get list of Planning Poker games",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Get Poker Games",
+                "summary": "Get Planning Poker Games",
                 "parameters": [
                     {
                         "type": "integer",
@@ -5170,7 +5170,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "boolean",
-                        "description": "Only active poker games",
+                        "description": "Only active Planning Poker games",
                         "name": "active",
                         "in": "query"
                     }
@@ -5213,18 +5213,18 @@ const docTemplate = `{
         },
         "/battles/{battleId}": {
             "get": {
-                "description": "get poker game by ID",
+                "description": "get Planning Poker game by ID",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Get Poker Game",
+                "summary": "Get Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID to get",
+                        "description": "the Planning Poker game ID to get",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5269,18 +5269,18 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "Deletes a poker game",
+                "description": "Deletes a Planning Poker game",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Delete Poker Game",
+                "summary": "Delete Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5315,18 +5315,18 @@ const docTemplate = `{
         },
         "/battles/{battleId}/copy": {
             "post": {
-                "description": "Create a poker game for the user from a game they facilitate, with its settings and its stories without points or all of them",
+                "description": "Create a Planning Poker game for the user from a game they facilitate, with its settings and its stories without points or all of them",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Copy Poker Game",
+                "summary": "Copy Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID to copy",
+                        "description": "the Planning Poker game ID to copy",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5388,18 +5388,18 @@ const docTemplate = `{
         },
         "/battles/{battleId}/end": {
             "post": {
-                "description": "Ends a poker game",
+                "description": "Ends a Planning Poker game",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "End Poker Game",
+                "summary": "End Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5450,11 +5450,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Get Poker Estimate Sending",
+                "summary": "Get Planning Poker Estimate Sending",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5501,11 +5501,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Set Poker Estimate Sending",
+                "summary": "Set Planning Poker Estimate Sending",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5551,11 +5551,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Set Poker Estimate Field",
+                "summary": "Set Planning Poker Estimate Field",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5614,11 +5614,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Get Poker Estimate Fields",
+                "summary": "Get Planning Poker Estimate Fields",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5680,11 +5680,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Send Poker Estimate",
+                "summary": "Send Planning Poker Estimate",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5730,11 +5730,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Get Poker Story Image",
+                "summary": "Get Planning Poker Story Image",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5789,11 +5789,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Import Poker Stories",
+                "summary": "Import Planning Poker Stories",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5845,11 +5845,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Create Poker Story",
+                "summary": "Create Planning Poker Story",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5900,11 +5900,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Update Poker Story",
+                "summary": "Update Planning Poker Story",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -5960,11 +5960,11 @@ const docTemplate = `{
                 "tags": [
                     "poker"
                 ],
-                "summary": "Delete Poker Story",
+                "summary": "Delete Planning Poker Story",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the poker game ID",
+                        "description": "the Planning Poker game ID",
                         "name": "battleId",
                         "in": "path",
                         "required": true
@@ -6052,14 +6052,14 @@ const docTemplate = `{
         },
         "/departments/{deptId}/poker-settings": {
             "post": {
-                "description": "Creates new poker settings for a department",
+                "description": "Creates new Planning Poker settings for a department",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Create Department Poker Settings",
+                "summary": "Create Department Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -6069,7 +6069,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "poker settings object to create",
+                        "description": "Planning Poker settings object to create",
                         "name": "settings",
                         "in": "body",
                         "required": true,
@@ -6080,7 +6080,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "201": {
-                        "description": "returns created poker settings",
+                        "description": "returns created Planning Poker settings",
                         "schema": {
                             "allOf": [
                                 {
@@ -6372,7 +6372,7 @@ const docTemplate = `{
         },
         "/link-targets": {
             "get": {
-                "description": "finds the work items, retros, storyboards and poker games the user can open that have the words searched\nfor in their title, or in a work item's key, for the picker that links to them from rich text",
+                "description": "finds the work items, retros, storyboards and Planning Poker games the user can open that have the words searched\nfor in their title, or in a work item's key, for the picker that links to them from rich text",
                 "produces": [
                     "application/json"
                 ],
@@ -6439,14 +6439,14 @@ const docTemplate = `{
         },
         "/maintenance/clean-battles": {
             "delete": {
-                "description": "Deletes battles older than {config.cleanup_battles_days_old} based on last activity date",
+                "description": "Deletes Planning Poker games older than {config.cleanup_battles_days_old} based on last activity date",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "maintenance"
                 ],
-                "summary": "Clean Old Battles",
+                "summary": "Clean Old Planning Poker Games",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -6563,7 +6563,7 @@ const docTemplate = `{
         },
         "/mcp": {
             "post": {
-                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features\non, poker games, retros, storyboards, health checks and wikis, create and update project work items, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
+                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features\non, Planning Poker games, retros, storyboards, health checks and wikis, create and update project work items, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -27361,7 +27361,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/links/broken": {
             "get": {
-                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
+                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
                 "produces": [
                     "application/json"
                 ],
@@ -35376,7 +35376,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/wiki/links/broken": {
             "get": {
-                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
+                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
                 "produces": [
                     "application/json"
                 ],
@@ -41477,14 +41477,14 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{deptId}/poker-settings": {
             "get": {
-                "description": "get poker settings for a specific department",
+                "description": "get Planning Poker settings for a specific department",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Get Department Poker Settings",
+                "summary": "Get Department Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -41540,14 +41540,14 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "Updates poker settings for a specific department",
+                "description": "Updates Planning Poker settings for a specific department",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Update Department Poker Settings",
+                "summary": "Update Department Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -41564,7 +41564,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "poker settings object to update",
+                        "description": "Planning Poker settings object to update",
                         "name": "settings",
                         "in": "body",
                         "required": true,
@@ -41575,7 +41575,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "returns updated poker settings",
+                        "description": "returns updated Planning Poker settings",
                         "schema": {
                             "allOf": [
                                 {
@@ -47826,14 +47826,14 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/poker-settings": {
             "get": {
-                "description": "get poker settings for a specific organization",
+                "description": "get Planning Poker settings for a specific organization",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Get Organization Poker Settings",
+                "summary": "Get Organization Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -47882,14 +47882,14 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "Updates poker settings for a specific organization",
+                "description": "Updates Planning Poker settings for a specific organization",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Update Organization Poker Settings",
+                "summary": "Update Organization Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -47899,7 +47899,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "poker settings object to update",
+                        "description": "Planning Poker settings object to update",
                         "name": "settings",
                         "in": "body",
                         "required": true,
@@ -47910,7 +47910,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "returns updated poker settings",
+                        "description": "returns updated Planning Poker settings",
                         "schema": {
                             "allOf": [
                                 {
@@ -47947,14 +47947,14 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Creates new poker settings for an organization",
+                "description": "Creates new Planning Poker settings for an organization",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Create Organization Poker Settings",
+                "summary": "Create Organization Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -47964,7 +47964,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "poker settings object to create",
+                        "description": "Planning Poker settings object to create",
                         "name": "settings",
                         "in": "body",
                         "required": true,
@@ -47975,7 +47975,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "201": {
-                        "description": "returns created poker settings",
+                        "description": "returns created Planning Poker settings",
                         "schema": {
                             "allOf": [
                                 {
@@ -64696,7 +64696,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/wiki/links/broken": {
             "get": {
-                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
+                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
                 "produces": [
                     "application/json"
                 ],
@@ -73332,7 +73332,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/wiki/links/broken": {
             "get": {
-                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
+                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
                 "produces": [
                     "application/json"
                 ],
@@ -91871,14 +91871,14 @@ const docTemplate = `{
         },
         "/projects/{projectId}/linkable-poker": {
             "get": {
-                "description": "get the poker games the session user facilitates that aren't on the project",
+                "description": "get the Planning Poker games the session user facilitates that aren't on the project",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "project"
                 ],
-                "summary": "Get Linkable Project Poker",
+                "summary": "Get Linkable Project Planning Poker Games",
                 "parameters": [
                     {
                         "type": "string",
@@ -92623,7 +92623,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/poker": {
             "get": {
-                "description": "Retrieve poker games for a specific project",
+                "description": "Retrieve Planning Poker games for a specific project",
                 "produces": [
                     "application/json"
                 ],
@@ -92631,7 +92631,7 @@ const docTemplate = `{
                     "projects",
                     "poker"
                 ],
-                "summary": "Get Project Pokers",
+                "summary": "Get Project Planning Poker Games",
                 "parameters": [
                     {
                         "type": "string",
@@ -92641,7 +92641,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the project ID to get pokergames for",
+                        "description": "the project ID to get Planning Poker games for",
                         "name": "projectId",
                         "in": "path",
                         "required": true
@@ -92701,7 +92701,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Create a new poker game associated with a specific project",
+                "description": "Create a new Planning Poker game associated with a specific project",
                 "consumes": [
                     "application/json"
                 ],
@@ -92712,17 +92712,17 @@ const docTemplate = `{
                     "projects",
                     "poker"
                 ],
-                "summary": "Create Project Poker",
+                "summary": "Create Project Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the project ID to associate the poker game with",
+                        "description": "the project ID to associate the Planning Poker game with",
                         "name": "projectId",
                         "in": "path",
                         "required": true
                     },
                     {
-                        "description": "The poker game request body",
+                        "description": "The Planning Poker game request body",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -92778,7 +92778,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/poker/{gameId}": {
             "post": {
-                "description": "Link a poker game the session user facilitates to the project",
+                "description": "Link a Planning Poker game the session user facilitates to the project",
                 "produces": [
                     "application/json"
                 ],
@@ -92786,7 +92786,7 @@ const docTemplate = `{
                     "projects",
                     "poker"
                 ],
-                "summary": "Link Project Poker",
+                "summary": "Link Project Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
@@ -92824,7 +92824,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "Remove a poker game from the project",
+                "description": "Remove a Planning Poker game from the project",
                 "produces": [
                     "application/json"
                 ],
@@ -92832,7 +92832,7 @@ const docTemplate = `{
                     "projects",
                     "poker"
                 ],
-                "summary": "Remove Project Poker",
+                "summary": "Remove Project Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
@@ -101060,7 +101060,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/wiki/links/broken": {
             "get": {
-                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
+                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
                 "produces": [
                     "application/json"
                 ],
@@ -110096,7 +110096,7 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/poker": {
             "post": {
-                "description": "Adds the stories to a Poker Planning game the facilitator runs, or to a new one. The points a story is finalized with are written back to it.",
+                "description": "Adds the stories to a Planning Poker game the facilitator runs, or to a new one. The points a story is finalized with are written back to it.",
                 "consumes": [
                     "application/json"
                 ],
@@ -110106,7 +110106,7 @@ const docTemplate = `{
                 "tags": [
                     "storyboard"
                 ],
-                "summary": "Send Storyboard Stories to Poker",
+                "summary": "Send Storyboard Stories to Planning Poker",
                 "parameters": [
                     {
                         "type": "string",
@@ -113158,14 +113158,14 @@ const docTemplate = `{
         },
         "/teams/{teamId}/battles": {
             "get": {
-                "description": "Get a list of battles associated to the team",
+                "description": "Get a list of Planning Poker games associated to the team",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "team"
                 ],
-                "summary": "Get Team Battles",
+                "summary": "Get Team Planning Poker Games",
                 "parameters": [
                     {
                         "type": "string",
@@ -113207,14 +113207,14 @@ const docTemplate = `{
         },
         "/teams/{teamId}/battles/{battleId}": {
             "delete": {
-                "description": "Remove a poker game from the team",
+                "description": "Remove a Planning Poker game from the team",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "team"
                 ],
-                "summary": "Remove Team Poker",
+                "summary": "Remove Team Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
@@ -120193,14 +120193,14 @@ const docTemplate = `{
         },
         "/teams/{teamId}/poker-settings": {
             "get": {
-                "description": "get poker settings for a specific team",
+                "description": "get Planning Poker settings for a specific team",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Get Team Poker Settings",
+                "summary": "Get Team Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -120249,14 +120249,14 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "Updates poker settings for a specific team",
+                "description": "Updates Planning Poker settings for a specific team",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Update Team Poker Settings",
+                "summary": "Update Team Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -120266,7 +120266,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "poker settings object to update",
+                        "description": "Planning Poker settings object to update",
                         "name": "settings",
                         "in": "body",
                         "required": true,
@@ -120277,7 +120277,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "returns updated poker settings",
+                        "description": "returns updated Planning Poker settings",
                         "schema": {
                             "allOf": [
                                 {
@@ -120314,14 +120314,14 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Creates new poker settings for a team",
+                "description": "Creates new Planning Poker settings for a team",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker-settings"
                 ],
-                "summary": "Create Team Poker Settings",
+                "summary": "Create Team Planning Poker Settings",
                 "parameters": [
                     {
                         "type": "string",
@@ -120331,7 +120331,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "poker settings object to create",
+                        "description": "Planning Poker settings object to create",
                         "name": "settings",
                         "in": "body",
                         "required": true,
@@ -120342,7 +120342,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "201": {
-                        "description": "returns created poker settings",
+                        "description": "returns created Planning Poker settings",
                         "schema": {
                             "allOf": [
                                 {
@@ -124748,14 +124748,14 @@ const docTemplate = `{
         },
         "/teams/{teamId}/users/{userId}/battles": {
             "post": {
-                "description": "Create a poker game associated to the user",
+                "description": "Create a Planning Poker game associated to the user",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Create Poker Game",
+                "summary": "Create Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
@@ -124771,7 +124771,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "new poker game object",
+                        "description": "new Planning Poker game object",
                         "name": "battle",
                         "in": "body",
                         "schema": {
@@ -127241,7 +127241,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/wiki/links/broken": {
             "get": {
-                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
+                "description": "lists the links in the wiki's pages whose page, work item, retro, storyboard or Planning Poker game has been\ndeleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to\nsomething that is there but that the reader can't open is not reported.",
                 "produces": [
                     "application/json"
                 ],
@@ -133647,18 +133647,18 @@ const docTemplate = `{
         },
         "/users/{userId}/battles": {
             "get": {
-                "description": "get list of poker games for the user",
+                "description": "get list of Planning Poker games for the user",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Get PokerGames",
+                "summary": "Get Planning Poker Games",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the user ID to get poker games for",
+                        "description": "the user ID to get Planning Poker games for",
                         "name": "userId",
                         "in": "path",
                         "required": true
@@ -133718,14 +133718,14 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Create a poker game associated to the user",
+                "description": "Create a Planning Poker game associated to the user",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Create Poker Game",
+                "summary": "Create Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
@@ -133735,7 +133735,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "new poker game object",
+                        "description": "new Planning Poker game object",
                         "name": "battle",
                         "in": "body",
                         "schema": {
@@ -138576,14 +138576,14 @@ const docTemplate = `{
         },
         "/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/battles": {
             "post": {
-                "description": "Create a poker game associated to the user",
+                "description": "Create a Planning Poker game associated to the user",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Create Poker Game",
+                "summary": "Create Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
@@ -138611,7 +138611,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "new poker game object",
+                        "description": "new Planning Poker game object",
                         "name": "battle",
                         "in": "body",
                         "schema": {
@@ -138828,14 +138828,14 @@ const docTemplate = `{
         },
         "/{orgId}/teams/{teamId}/users/{userId}/battles": {
             "post": {
-                "description": "Create a poker game associated to the user",
+                "description": "Create a Planning Poker game associated to the user",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "poker"
                 ],
-                "summary": "Create Poker Game",
+                "summary": "Create Planning Poker Game",
                 "parameters": [
                     {
                         "type": "string",
@@ -138857,7 +138857,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "new poker game object",
+                        "description": "new Planning Poker game object",
                         "name": "battle",
                         "in": "body",
                         "schema": {
@@ -158236,7 +158236,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "poker_game_id": {
-                    "description": "PokerGameID is the Poker Planning game the story was last sent to, nil while it never was",
+                    "description": "PokerGameID is the Planning Poker game the story was last sent to, nil while it never was",
                     "type": "string"
                 },
                 "release_id": {
@@ -160519,7 +160519,7 @@ const docTemplate = `{
                     }
                 },
                 "links": {
-                    "description": "Links say how each link to a page, work item, retro, storyboard or poker game reads to the reader",
+                    "description": "Links say how each link to a page, work item, retro, storyboard or Planning Poker game reads to the reader",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/thunderdome.WikiResolvedLink"

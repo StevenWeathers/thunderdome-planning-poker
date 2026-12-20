@@ -266,7 +266,7 @@ func (s *Service) registerTeamPathRoutes(router *http.ServeMux, prefix string) {
 	}
 }
 
-// RegisterTeamPokerRoutes adds the routes of a team's Poker Planning games
+// RegisterTeamPokerRoutes adds the routes of a team's Planning Poker games
 func (s *Service) RegisterTeamPokerRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/battles", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleGetTeamPokerGames())))
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/battles/{battleId}", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.Guard.TeamAdminOnly(s.handleTeamRemovePokerGame()))))

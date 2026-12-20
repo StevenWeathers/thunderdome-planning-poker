@@ -7,7 +7,7 @@ import { uniqueSuffix } from "@fixtures/random";
 // users seeded by createUser have this password
 const password = "kentRules!";
 
-test.describe("Project work items in Poker Planning", { tag: ["@project", "@poker"] }, () => {
+test.describe("Project work items in Planning Poker", { tag: ["@project", "@poker"] }, () => {
   test("estimates chosen work items and imports more into the game", async ({
     page,
     browser,

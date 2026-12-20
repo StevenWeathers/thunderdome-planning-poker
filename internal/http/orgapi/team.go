@@ -606,8 +606,8 @@ func (s *Service) handleTeamRemoveUser() http.HandlerFunc {
 
 // handleGetTeamPokerGames gets a list of battles associated to the team
 //
-//	@Summary		Get Team Battles
-//	@Description	Get a list of battles associated to the team
+//	@Summary		Get Team Planning Poker Games
+//	@Description	Get a list of Planning Poker games associated to the team
 //	@Tags			team
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
@@ -637,10 +637,10 @@ func (s *Service) handleGetTeamPokerGames() http.HandlerFunc {
 	}
 }
 
-// handleTeamRemovePokerGame handles removing poker game from a team
+// handleTeamRemovePokerGame handles removing Planning Poker game from a team
 //
-//	@Summary		Remove Team Poker
-//	@Description	Remove a poker game from the team
+//	@Summary		Remove Team Planning Poker Game
+//	@Description	Remove a Planning Poker game from the team
 //	@Tags			team
 //	@Produce		json
 //	@Param			teamId		path	string	true	"the team ID"
@@ -1000,7 +1000,7 @@ func (s *Service) handleDeleteTeamUserInvite() http.HandlerFunc {
 // handleTeamMetrics gets the metrics for a specific team
 //
 //	@Summary		Get Team Metrics
-//	@Description	Get metrics for a specific team such as user count, poker game count, etc.
+//	@Description	Get metrics for a specific team such as user count, Planning Poker game count, etc.
 //	@Tags			admin
 //	@Produce		json
 //	@Param			teamID	path	string	true	"Team ID"

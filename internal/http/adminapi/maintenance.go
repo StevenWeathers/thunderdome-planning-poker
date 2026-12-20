@@ -9,8 +9,8 @@ import (
 
 // handleCleanPokerGames handles cleaning up old battles (ADMIN Manually Triggered)
 //
-//	@Summary		Clean Old Battles
-//	@Description	Deletes battles older than {config.cleanup_battles_days_old} based on last activity date
+//	@Summary		Clean Old Planning Poker Games
+//	@Description	Deletes Planning Poker games older than {config.cleanup_battles_days_old} based on last activity date
 //	@Tags			maintenance
 //	@Produce		json
 //	@Success		200	object	http.standardJsonResponse{}

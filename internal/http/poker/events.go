@@ -140,7 +140,7 @@ func (s *Service) VoteTimeout(ctx context.Context, pokerID string, userID string
 	return s.StoryVoteEnd(ctx, pokerID, userID, eventValue)
 }
 
-// Revise handles editing the poker game settings
+// Revise handles editing the Planning Poker game settings
 func (s *Service) Revise(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var rb struct {
 		BattleName           string   `json:"battleName"`
@@ -190,7 +190,7 @@ func (s *Service) Revise(ctx context.Context, pokerID string, userID string, eve
 	return nil, msg, nil, false
 }
 
-// Delete handles deleting the poker game
+// Delete handles deleting the Planning Poker game
 func (s *Service) Delete(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	err := s.PokerService.DeleteGame(pokerID)
 	if err != nil {
@@ -201,7 +201,7 @@ func (s *Service) Delete(ctx context.Context, pokerID string, userID string, eve
 	return nil, msg, nil, false
 }
 
-// StoryAdd adds a new story to the poker game
+// StoryAdd adds a new story to the Planning Poker game
 func (s *Service) StoryAdd(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var p struct {
 		Name               string `json:"planName"`
@@ -404,7 +404,7 @@ func (s *Service) StoryFinalize(ctx context.Context, pokerID string, userID stri
 	return nil, msg, nil, false
 }
 
-// EndGame ends a poker game with a specified reason
+// EndGame ends a Planning Poker game with a specified reason
 func (s *Service) EndGame(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var p struct {
 		EndReason string `json:"endReason"`
@@ -436,7 +436,7 @@ func (s *Service) EndGame(ctx context.Context, pokerID string, userID string, ev
 	return nil, msg, nil, false
 }
 
-// Abandon handles setting abandoned true so game doesn't show up in users poker game list, then leaves game
+// Abandon handles setting abandoned true so game doesn't show up in users Planning Poker game list, then leaves game
 func (s *Service) Abandon(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	_, err := s.PokerService.AbandonGame(pokerID, userID)
 	if err != nil {

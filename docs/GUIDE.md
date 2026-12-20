@@ -1,6 +1,6 @@
 # A Users's Guide to Thunderdome
 
-Thunderdome is a fun way to facilitate agile scrum practices including Story pointing (games), Sprint Retrospectives,
+Thunderdome is a fun way to facilitate agile scrum practices including Planning Poker, Sprint Retrospectives,
 Story mapping, Async Daily Standup (team standup), and to track the work they plan in Projects, with a Wiki, Roadmaps,
 Objectives, Initiatives and a Service catalog beside it.
 
@@ -20,9 +20,9 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Delete Account](#delete-account)
 - [Navigating](#navigating)
 - [Writing in the text editor](#writing-in-the-text-editor)
-- [Game](#game)
+- [Planning Poker](#planning-poker)
   - [Create a Game](#create-a-game)
-  - [Game](#game-1)
+  - [Game](#game)
   - [Asynchronous Voting](#asynchronous-voting)
   - [Stories](#stories)
   - [Users](#users)
@@ -58,7 +58,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
     - [Check In](#check-in)
     - [Team digest](#team-digest)
     - [Parking Lot](#parking-lot)
-    - [Create Games, Retros, and Storyboards](#create-games-retros-and-storyboards)
+    - [Create Planning Poker Games, Retros, and Storyboards](#create-planning-poker-games-retros-and-storyboards)
   - [Working agreement](#working-agreement)
   - [Onboarding checklists](#onboarding-checklists)
   - [Settings](#settings)
@@ -81,7 +81,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Sprints and the Backlog](#sprints-and-the-backlog)
   - [Exporting Work Items](#exporting-work-items)
   - [Export a Project](#export-a-project)
-  - [Poker Planning from Work Items](#poker-planning-from-work-items)
+  - [Planning Poker from Work Items](#planning-poker-from-work-items)
   - [Import a Jira project into a Project](#import-a-jira-project-into-a-project)
   - [My Work and Search](#my-work-and-search)
   - [Reports](#reports)
@@ -278,7 +278,7 @@ Unless your instance has turned `feature.mcp` off, the External Connections tab 
 of your [API keys](#api-access) in the configuration, and an AI agent can look at your projects, work items, sprints,
 releases, reports and teams, your objectives, initiatives, service catalog and incidents, and create and update work
 items, as you. It can read and search your wikis, create pages
-and change the ones you can write, and read what your teams do in poker games, retros, storyboards, check-ins and health
+and change the ones you can write, and read what your teams do in Planning Poker games, retros, storyboards, check-ins and health
 checks, but taking part in them stays with people.
 
 Where your instance has [OAuth sign-in](CONFIGURATION.md#oauth-sign-in-for-mcp) turned on, you don't need an API key
@@ -376,7 +376,7 @@ _Other integrations coming soon._
 
 This is the Thunderdome, but you are free to leave. We will erase all data about you.
 
-**This is permanent:** All poker sessions, retros, story maps, and orgs/teams directly owned by your account will also
+**This is permanent:** All Planning Poker sessions, retros, story maps, and orgs/teams directly owned by your account will also
 be deleted.
 
 ![Delete Account](img/delete-account.png)
@@ -410,9 +410,9 @@ Descriptions, comments and other long text share one editor.
   saved.
 - Links can be web or email addresses, or a path within Thunderdome such as `/projects`.
 
-## Game
+## Planning Poker
 
-In Thunderdome, an agile poker planning session is known as a Game.
+In Thunderdome, an agile Planning Poker session is known as a Game.
 
 You can create a game to determine the size of a story, or join one in progress.
 
@@ -423,7 +423,7 @@ You can create a game to determine the size of a story, or join one in progress.
 - Name
 - Team (optional)
 - Voting Mode, default: Live  
-  Other options; [Asynchronous](#asynchronous-voting). It can't be changed after the game is created. Default poker
+  Other options; [Asynchronous](#asynchronous-voting). It can't be changed after the game is created. Default Planning Poker
   settings for a team, department or organization can set it.
 - Point Range Allowed, default: [ 1, 2, 3, 5, 8, 13, ? ]
 - Stories  
@@ -639,7 +639,7 @@ Stories are imported one at a time or with **Import all**, as from Jira.
 
 Facilitators can import. Each story takes the issue's title, key (`owner/name#12`), link, type, priority and description.
 Everyone in the game sees them, whether or not they can open the issue on GitHub. The type is the issue's GitHub type
-where your organization uses them, otherwise Bug for the label `bug`, and a story's type where Poker Planning has it
+where your organization uses them, otherwise Bug for the label `bug`, and a story's type where Planning Poker has it
 (Story, Bug, Spike, Epic, Task or Subtask), otherwise Story. GitHub has no priorities, so the priority is read from a
 label such as `priority: high` or `P1`, and a story without one has none. Descriptions are GitHub's own rendering of the markdown, with links made absolute. Task list items become ☐ and ☑,
 and images become links to GitHub.
@@ -697,7 +697,7 @@ A server can turn this off with `config.allow_csv_import`.
 #### Import stories from Work Items
 
 Where [Projects](#projects) are enabled, a facilitator can choose **Import from Work Items** under **Import Stories** in
-a game, then pick work items from any project they can open. See [Poker Planning from Work Items](#poker-planning-from-work-items).
+a game, then pick work items from any project they can open. See [Planning Poker from Work Items](#planning-poker-from-work-items).
 
 #### Create a Story
 
@@ -1054,10 +1054,10 @@ or `Enter`) announces what is picked up and where it is put, in the language of 
 the board is laid out from the right, and `Alt` + `←` `→` follow what is on the screen: `←` goes toward the left, which
 is the next column.
 
-### Sending stories to Poker Planning
+### Sending stories to Planning Poker
 
-Facilitators can take the stories of a storyboard into a Poker Planning game to estimate them. Choose **Send to Poker
-Planning** from the menu of a goal or a column, from the icon on a release lane (or the **Unscheduled** lane), or from
+Facilitators can take the stories of a storyboard into a Planning Poker game to estimate them. Choose **Send to Planning
+Poker** from the menu of a goal or a column, from the icon on a release lane (or the **Unscheduled** lane), or from
 the bar that appears while you **Select stories**. The dialog offers a new game, named after what you are sending, or
 a game you already facilitate.
 
@@ -1076,7 +1076,7 @@ without numeric points are left out, and where none of the stories have points t
 stories. The work item a story is linked to shows its key and status on the card.
 
 Sending is also available as `POST /api/storyboards/{storyboardId}/poker` with the story IDs and either a `gameId` or
-the `name` of a new game. It needs the Poker Planning feature to be on.
+the `name` of a new game. It needs the Planning Poker feature to be on.
 
 ### Running a workshop
 
@@ -1229,7 +1229,7 @@ order they have now.
   assignee when the person is on the target, and its project status when both storyboards belong to the same project.
 - Points, color, link, due date, criteria and comments, with their replies and reactions, come along.
 - A **copy** makes new stories and leaves the originals, their attachments and their dependencies as they are. A
-  **move** keeps the stories themselves, so their attachments and links to Poker Planning stay with them, and lets go of
+  **move** keeps the stories themselves, so their attachments and links to Planning Poker stay with them, and lets go of
   dependencies on stories that stay behind.
 - Stories that the board has archived can't be sent, and a storyboard's labels stay within the limit of 50.
 
@@ -1250,7 +1250,7 @@ Over REST, `GET /api/storyboards/{id}/transfer-targets` lists where stories can 
   columns added since are removed with what was on them. A person who has since been deleted is left off what they
   were assigned to. Save a snapshot first if you may want to return to how the board is now.
 - **Archive** lists the stories that were archived. **Archive** (in a story's menu, or on the bar when you select
-  stories) takes a story off the board and out of Poker Planning without deleting it, **Restore** puts it back where it
+  stories) takes a story off the board and out of Planning Poker without deleting it, **Restore** puts it back where it
   was, and **Delete forever** removes it for good. **Delete** on a story stays permanent.
 
 **Undo** and **redo** (the arrows in the toolbar, `Ctrl`/`Cmd` + `Z` and `Ctrl`/`Cmd` + `Shift` + `Z`) take back your
@@ -1528,7 +1528,7 @@ The limit applies to the **Reporting Lines** page too.
 
 #### Latest games, retros and storyboards
 
-The team page shows the latest five poker games, retros and storyboards of the team. When there are more, **View all** opens
+The team page shows the latest five Planning Poker games, retros and storyboards of the team. When there are more, **View all** opens
 the full list of that type, paginated, at `/team/{teamId}/games`, `/team/{teamId}/retros` or `/team/{teamId}/storyboards`
 (under the organization and department path for teams in them). The same lists are read from the team API with `limit` and
 `offset`, and the response `meta.count` holds the total.
@@ -1556,7 +1556,7 @@ taking part, such as stakeholders. A viewer sees what a member sees and can't cr
 - The most specific role applies. Someone who views an organization but is a member of one of its teams takes part in
   that team. A role on a project itself applies over the role from its team or organization.
 - Admins of a team's department or organization stay admins, whatever role they have in the team.
-- Being a viewer limits what the role gives, not what anyone with a link can do. Games, retrospectives and storyboards
+- Being a viewer limits what the role gives, not what anyone with a link can do. Planning Poker games, retrospectives and storyboards
   that you don't view, such as another team's, stay open to you as before, and so do the ones you join signed out as a
   guest.
 
@@ -2074,7 +2074,7 @@ The trend of each question is chosen with **Tab** and the arrow keys. Those who 
 **K** and **?**. Single keys can be turned off in your profile, as described under
 [keyboard shortcuts for Projects](#keyboard-shortcuts-for-projects).
 
-##### Create Games, Retros, and Storyboards
+##### Create Planning Poker Games, Retros, and Storyboards
 
 Creating these sessions within a Team, Organization, or Department will pre-populate those fields.
 
@@ -2155,7 +2155,7 @@ group is kept in the address, as in `?settings=work-items`, so a link opens it.
 
 ![Settings](img/settings.png)
 
-- **Poker Planning:** the default game settings and custom estimation scales.
+- **Planning Poker:** the default game settings and custom estimation scales.
 - **Retro:** the default retrospective settings, retro templates and tags.
 - **Storyboard:** color legend and persona templates.
 - **Work items:** [types, statuses and priorities](#item-types-statuses-and-priorities) and
@@ -2173,7 +2173,7 @@ organization is deleted from the organization's **Teams** page, or from its depa
 
 A team that only runs retros doesn't need to see Roadmaps, Services, Health Checks and the rest. Admins of an
 organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
-a checkbox each for **Poker Planning**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
+a checkbox each for **Planning Poker**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
 Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki**,
 **Projects**, **Shoutouts**, **Private feedback**, **Goals**, **1:1s**, **Competencies** and **Growth**.
 
@@ -2878,7 +2878,7 @@ organization, department, team and project has one of its own. It is on unless t
   lists the pages that name it. Only the keys of the wiki owner's projects are read, in capitals, and a key two of them
   share is left as text. Items created after a page was saved are linked at its next save.
 - **Links between things.** Type `[[` in rich text to link to a page, and the same list also offers the work items,
-  retros, storyboards and poker games you can open, found by their title (or a work item's key). Type `#` and the
+  retros, storyboards and Planning Poker games you can open, found by their title (or a work item's key). Type `#` and the
   start of a work item's key or title to link to a work item. The same pickers work in work item descriptions and
   comments. Links go by ID, so a page that is moved or renamed is still found, and **Pages linking here** on a page, and
   **Wiki pages** on a work item, list the pages you can read that link to it, by address or by key.
@@ -2886,8 +2886,8 @@ organization, department, team and project has one of its own. It is on unless t
   "You do not have access to this link", without saying what it is called. Which links you see follows what you can open:
   a retro or storyboard you have not joined, a work item of a project you can't open, or a page restricted to others.
 - **Broken links**, below the page list, lists the links in the wiki's pages whose page, work item, retro, storyboard or
-  poker game has been deleted, with the page they are in and what the page calls them. Links to something that exists
-  but that you can't open are not listed. Searching a wiki also lists the work items, retros, storyboards and poker games
+  Planning Poker game has been deleted, with the page they are in and what the page calls them. Links to something that exists
+  but that you can't open are not listed. Searching a wiki also lists the work items, retros, storyboards and Planning Poker games
   you can open that have the words, under **Linked items**. Markdown pages link with the address of the target; the
   pickers are for rich text.
 - If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
@@ -3039,7 +3039,7 @@ than 200 posts wait for approval at a time. The limits can be changed, see [Conf
 ### Turn off features a Project doesn't use
 
 Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,
-Timeline, Roadmaps, Reports, Time tracking, Poker Planning, Retros, Storyboards, Wiki, Traceability, Incidents, Services,
+Timeline, Roadmaps, Reports, Time tracking, Planning Poker, Retros, Storyboards, Wiki, Traceability, Incidents, Services,
 Feedback and Dependencies. Everything is on to begin with.
 
 - A feature that is off loses its sidebar link and pages, and its fields elsewhere. For example, without Releases work
@@ -3489,11 +3489,11 @@ wiki/attachments/<file id>/<file name>
 Importing an export back into Thunderdome is not available yet. The `version` in the manifest changes when a file
 changes in a way a reader would need to know about.
 
-### Poker Planning from Work Items
+### Planning Poker from Work Items
 
 Work items can be estimated in a game without retyping them.
 
-- Select items on the **Work items** page and choose **Create Poker Planning game**, or use the same button on a sprint
+- Select items on the **Work items** page and choose **Create Planning Poker game**, or use the same button on a sprint
   or the backlog on the **Backlog** page, where items without story points start selected. The game belongs to the
   project.
 - Facilitators can also add work items to a game that already exists, with **Import Stories**.
@@ -3872,7 +3872,7 @@ Single keys work when you aren't typing in a field and no dialog is open. An ite
 | Open item | **J**, **K** | Next and previous item of the list it was opened from |
 
 To turn single keys off, for example when you use speech input, edit your profile and untick **Single key shortcuts**.
-This applies to Retros, Poker Planning games, Storyboards, Team Checkins, Team Health Checks and Roadmaps too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
+This applies to Retros, Planning Poker games, Storyboards, Team Checkins, Team Health Checks and Roadmaps too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
 On keyboard layouts that type another alphabet, such as Cyrillic or Persian, use the key in the place it has on a US
 keyboard.
 
@@ -4355,7 +4355,7 @@ A work item has an **Acceptance criteria** section for the tests of what done me
 - [Item templates](#item-templates) can list criteria, which new items start with, none met. Cloning an item copies its
   criteria, none met. The [project export](#export-a-project) and the [work item export](#exporting-work-items) include
   them, and a CSV file's **Acceptance Criteria** column [imports](#import-from-a-csv-file) as criteria, one for each line.
-- Work items added to a [Poker Planning game](#poker-planning-from-work-items) show their criteria, with whether each is
+- Work items added to a [Planning Poker game](#planning-poker-from-work-items) show their criteria, with whether each is
   met, as the story's acceptance criteria. Like the rest of the story it is a copy.
 - Through the API, `GET` and `POST` `/api/projects/{projectId}/items/{itemId}/acceptance-criteria`, and `PUT` and
   `DELETE` `.../acceptance-criteria/{criterionId}`. `POST` takes `text` and the optional `given`, `when` and `then`,
@@ -4392,7 +4392,7 @@ items**.
 
 ### Prioritization scoring
 
-Poker estimates effort, but nothing says what is worth building. A project can score its work items with a **scoring
+Planning Poker estimates effort, but nothing says what is worth building. A project can score its work items with a **scoring
 model** and rank the backlog by the result. It is free, and set by project admins in **Settings**, under **Work
 items**.
 
@@ -4931,7 +4931,7 @@ follow.
 ### Item Types, Statuses and Priorities
 
 Admins can add their own types, statuses and priorities, and hide ones they don't use, in **Settings** › **Work items**
-of the organization, department or team. The settings page has a group for each feature, such as Poker Planning, Retro
+of the organization, department or team. The settings page has a group for each feature, such as Planning Poker, Retro
 and Work items, and other members can read them.
 
 - A project offers the defaults plus those of its owner and the owner's parents. Hiding applies to everything below.
