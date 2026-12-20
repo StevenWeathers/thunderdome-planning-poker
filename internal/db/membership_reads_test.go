@@ -69,13 +69,15 @@ var allowedDirectReads = map[string]directReads{
 	"internal/db/team/credential.go:MemberCredentialAdd":                     {1, managesMember},
 	"internal/db/team/memberprofile.go:MemberProfileStartDateSet":            {1, managesMember},
 	"internal/db/team/memberprofile.go:MemberProfileGet":                     {1, showsMember},
-	"internal/db/team/credentialbulk.go:OrganizationCredentialExport":        {1, movesMembers},
+	"internal/db/team/credentialbulk.go:credentialExport":                    {1, movesMembers},
 	"internal/db/team/credentialbulk.go:OrganizationCredentialImport":        {1, movesMembers},
 	"internal/db/team/organizationimport.go:importRoleLookup":                {1, movesMembers},
 	"internal/db/team/organizationimport.go:OrganizationReportingImport":     {1, movesMembers},
 	"internal/db/team/organizationimport.go:matchRows":                       {1, movesMembers},
 	"internal/db/team/organizationimport.go:OrganizationReportingExport":     {1, movesMembers},
 	"internal/db/team/organizationstructure.go:OrganizationStructureLog":     {2, showsHistory},
+	"internal/db/team/organizationexport.go:exportMembers":                   {1, movesMembers},
+	"internal/db/team/organizationexport.go:exportTeams":                     {3, movesMembers},
 	"internal/db/orgwebhook/changes.go:membersSQL":                           {1, tellsChanges},
 }
 

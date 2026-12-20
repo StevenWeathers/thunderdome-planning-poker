@@ -18,6 +18,7 @@
     Users,
     Vote,
   } from '@lucide/svelte';
+  import ExportPeopleButton from '../../components/organization/ExportPeopleButton.svelte';
   import DirectionCard from '../../components/organization/DirectionCard.svelte';
   import DeliveryHealthCard from '../../components/organization/DeliveryHealthCard.svelte';
   import NeedsAttentionCard from '../../components/organization/NeedsAttentionCard.svelte';
@@ -138,11 +139,16 @@
 </svelte:head>
 
 <OrgPageLayout activePage="organization" {organizationId}>
-  <h1 class="mb-4 text-3xl font-semibold font-rajdhani dark:text-white">
-    <span class="uppercase">{$LL.organization()}</span>
-    <ChevronRight class="w-8 h-8 inline-block" />
-    <EntityTile name={organization.name} color={organization.color} logo={logoSrc(`/api/organizations/${organization.id}`, organization.logoVersion)} size="2xl" class="align-middle me-2" />{organization.name}
-  </h1>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-3xl font-semibold font-rajdhani dark:text-white">
+      <span class="uppercase">{$LL.organization()}</span>
+      <ChevronRight class="w-8 h-8 inline-block" />
+      <EntityTile name={organization.name} color={organization.color} logo={logoSrc(`/api/organizations/${organization.id}`, organization.logoVersion)} size="2xl" class="align-middle me-2" />{organization.name}
+    </h1>
+    {#if role === 'ADMIN'}
+      <ExportPeopleButton {xfetch} {notifications} {organizationId} />
+    {/if}
+  </div>
 
   {#if role === 'ADMIN'}
     <SetupChecklistCard {xfetch} {notifications} {organizationId} subscribed={organization.subscribed} />

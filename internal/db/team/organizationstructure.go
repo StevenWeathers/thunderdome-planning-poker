@@ -108,7 +108,7 @@ func activeLinks(links []*thunderdome.OrganizationReportingLink) []*thunderdome.
 }
 
 // reportingLinks gets the links in place, each member's primary link first
-func reportingLinks(ctx context.Context, db *sql.DB, organizationID string) ([]*thunderdome.OrganizationReportingLink, error) {
+func reportingLinks(ctx context.Context, db querier, organizationID string) ([]*thunderdome.OrganizationReportingLink, error) {
 	links := make([]*thunderdome.OrganizationReportingLink, 0)
 
 	rows, err := db.QueryContext(ctx,

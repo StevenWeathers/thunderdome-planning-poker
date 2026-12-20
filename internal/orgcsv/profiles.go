@@ -118,17 +118,18 @@ func ParseSkills(data []byte) ([]thunderdome.SkillImportRow, error) {
 func WriteCredentials(w io.Writer, records []thunderdome.CredentialExportRow) error {
 	rows := make([][]string, 0, len(records))
 	for _, r := range records {
-		verified := "no"
-		if r.Verified {
-			verified = "yes"
-		}
-		rows = append(rows, []string{
-			r.ExternalID, r.Email, r.Name, r.Record.Kind, r.Record.Name, r.Record.Issuer, r.Record.EarnedDate,
-			r.Record.ExpiryDate, r.Record.CredentialNumber, r.Record.URL, strings.Join(r.Skills, "; "), verified,
-		})
+		rows = append(rows, credentialCells(r))
 	}
 
 	return writeTable(w, credentialHeader, rows)
+}
+
+// credentialCells are the values of a record under credentialHeader
+func credentialCells(r thunderdome.CredentialExportRow) []string {
+	return []string{
+		r.ExternalID, r.Email, r.Name, r.Record.Kind, r.Record.Name, r.Record.Issuer, r.Record.EarnedDate,
+		r.Record.ExpiryDate, r.Record.CredentialNumber, r.Record.URL, strings.Join(r.Skills, "; "), yesNo(r.Verified),
+	}
 }
 
 // ParseCredentials reads a certification records file. It needs a Certification column and one of Email or External

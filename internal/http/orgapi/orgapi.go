@@ -3,6 +3,7 @@ package orgapi
 
 import (
 	"context"
+	"sync"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -53,4 +54,7 @@ type Service struct {
 	DisconnectUser func(userID string)
 	// DisconnectFormerTeamMembers ends the live connections of those no longer in a team
 	DisconnectFormerTeamMembers func(ctx context.Context)
+
+	// exportingPeople holds the organizations whose people are being exported
+	exportingPeople sync.Map
 }

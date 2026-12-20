@@ -22,6 +22,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}", s.Guard.UserOnly(s.Guard.OrgUserOnly(s.handleGetOrganizationByUser())))
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}", s.Guard.UserOnly(s.Guard.OrgAdminOnly(s.handleOrganizationUpdate())))
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}", s.Guard.UserOnly(s.Guard.OrgAdminOnly(s.handleDeleteOrganization())))
+	router.Handle("GET "+orgPath+"/people/export", s.Guard.UserOnly(s.Guard.OrgAdminOnly(s.handleExportOrganizationPeople())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/metrics", s.Guard.UserOnly(s.Guard.OrgUserOnly(s.handleOrganizationMetrics())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/your-place", s.Guard.UserOnly(s.Guard.OrgUserOnly(s.handleGetOrganizationPlace())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/needs-attention", s.Guard.UserOnly(s.Guard.OrgAdminOnly(s.handleGetOrganizationAttention())))

@@ -2076,6 +2076,18 @@ type RootTranslation = {
 	 */
 	organizationMetricsError: string
 	/**
+	 * E​x​p​o​r​t​ ​p​e​o​p​l​e
+	 */
+	orgExportPeople: string
+	/**
+	 * T​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​’​s​ ​p​e​o​p​l​e​ ​a​r​e​ ​a​l​r​e​a​d​y​ ​b​e​i​n​g​ ​e​x​p​o​r​t​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​s​h​o​r​t​l​y​.
+	 */
+	orgExportPeopleBusy: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​e​x​p​o​r​t​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​’​s​ ​p​e​o​p​l​e
+	 */
+	orgExportPeopleError: string
+	/**
 	 * Y​o​u​r​ ​p​l​a​c​e
 	 */
 	organizationPlaceTitle: string
@@ -29037,6 +29049,18 @@ export type TranslationFunctions = {
 	 * Failed to get organization metrics
 	 */
 	organizationMetricsError: () => LocalizedString
+	/**
+	 * Export people
+	 */
+	orgExportPeople: () => LocalizedString
+	/**
+	 * This organization’s people are already being exported. Try again shortly.
+	 */
+	orgExportPeopleBusy: () => LocalizedString
+	/**
+	 * Failed to export the organization’s people
+	 */
+	orgExportPeopleError: () => LocalizedString
 	/**
 	 * Your place
 	 */

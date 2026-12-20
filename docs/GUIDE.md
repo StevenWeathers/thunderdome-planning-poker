@@ -1310,6 +1310,36 @@ has nothing to show.
   expire within 60 days (while organization profiles are on), and onboardings in progress. Disabled members aren't
   counted.
 
+#### Exporting people
+
+Organization admins can download a roster for planning, audits or an HR handover with **Export people** on the
+Organization page. It is free, and it is a zip of CSV files. It is not a backup and can't be imported.
+
+| File | One row for each | Holds |
+|------|------------------|-------|
+| `members.csv` | Member | Status, permission role, organization roles (primary first), job title, start date, bio, ask me about, and a column for each contact and about field |
+| `teams.csv` | Department or team membership | The department or team, the permission role in it, status, and whether they are a member of the organization |
+| `reporting-lines.csv` | Current lead | The lead, their role, and whether it is the primary lead. Ended lines are left out |
+| `skills.csv` | Person and skill | Level, mentor and wants to learn |
+| `certifications.csv` | Record | The columns of the [certification export](#importing-and-exporting-skills-and-records) |
+
+Every file has the person's user ID, email and external ID, so that the files can be joined.
+
+The export holds what organization admins see in the app, so **contact details that members have hidden, and fields only
+admins can see, are included**. Take care with where you keep the file.
+
+- A bio, ask me about line or skills list that a member has hidden is left out. Hidden certifications are left out
+  unless an admin added or verified them.
+- A job title is given where the [People Directory](#people-directory) shows it, so only for those who share theirs.
+- Disabled members are marked **Disabled** and have no job title, bio, ask me about line, start date or skills.
+- People on a team who aren't members of the organization are in `teams.csv` only.
+- Guests and pending invitations are left out.
+- While organization structure is off there are no organization roles or reporting lines. While organization profiles
+  are off there are no start dates, bios, ask me about lines, skills or certifications.
+
+An organization has one export at a time. Through the API it is
+`GET /api/organizations/{orgId}/people/export`.
+
 #### Organization webhooks
 
 An organization can tell another system, such as an HR tool or your own service, when its people change. Admins add a

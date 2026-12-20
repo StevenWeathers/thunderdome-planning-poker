@@ -85,6 +85,15 @@ describe('Organization', () => {
     await expect.element(page.getByText('Custom Estimation Scales')).not.toBeInTheDocument();
   });
 
+  it('offers admins alone an export of the people', async () => {
+    setup('export-member');
+    await expect.element(totals()).toBeInTheDocument();
+    expect(page.getByRole('button', { name: 'Export people' }).query()).toBeNull();
+
+    setup('export-admin', { role: 'ADMIN' });
+    await expect.element(page.getByRole('button', { name: 'Export people' })).toBeInTheDocument();
+  });
+
   it('leaves out the counts of features that are disabled or hidden', async () => {
     Object.assign(AppConfig, { FeaturePoker: false, FeatureProject: false });
     rememberScopeFeatures('/api/organizations/o2', { hidden: ['retro', 'checkin'], inherited: [] });
