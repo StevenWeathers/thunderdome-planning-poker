@@ -1,8 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { user } from '../../stores';
-  import { appRoutes } from '../../config';
+  import { FolderKanban } from '@lucide/svelte';
+  import { appRoutes, AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import RoadmapHealthBadge from '../roadmap/RoadmapHealthBadge.svelte';
   import ProjectKeyTag from '../global/ProjectKeyTag.svelte';
@@ -51,12 +53,12 @@
   onMount(() => getProjects(0));
 </script>
 
-{#if fullPage || projects.length > 0}
+{#if loaded}
   <section class="mb-8" data-testid="my-projects">
     <div class="mb-4 flex items-center justify-between gap-4">
       <h2 class="text-2xl font-bold text-slate-900 dark:text-white">{$LL.myProjects()}</h2>
-      {#if !fullPage && count > projects.length}
-        <a class="font-semibold text-blue-600 dark:text-sky-400" href={appRoutes.projects}>
+      {#if !fullPage && count > 0}
+        <a class="font-semibold text-blue-600 dark:text-sky-400" href={appRoutes.projects} data-testid="my-projects-link">
           {$LL.projectViewAll({ count })}
         </a>
       {/if}
@@ -73,7 +75,24 @@
       </label>
     {/if}
     {#if loaded && projects.length === 0}
-      <p class="text-slate-600 dark:text-slate-400">{$LL.projectNoneYet()}</p>
+      <div
+        class="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900/60"
+        data-testid="my-projects-empty"
+      >
+        <div
+          class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800"
+        >
+          <FolderKanban class="h-8 w-8 text-slate-400" aria-hidden="true" />
+        </div>
+        <p class="mb-2 text-xl text-slate-600 dark:text-slate-400">{$LL.projectNoneYet()}</p>
+        <!-- a filter that hides every favorite doesn't mean they have no projects -->
+        {#if !favoritesOnly}
+          <p class="mx-auto mb-6 max-w-md text-sm text-slate-500">{$LL.projectNoneYetHint()}</p>
+          <SolidButton href={appRoutes.teams} color="blue" testid="my-projects-empty-cta">
+            {AppConfig.OrganizationsEnabled ? $LL.orgsAndTeams() : $LL.teams()}
+          </SolidButton>
+        {/if}
+      </div>
     {/if}
     <ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       {#each projects as project (project.id)}

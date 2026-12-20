@@ -58,7 +58,7 @@ test.describe("My work and search", { tag: ["@project"] }, () => {
 
     await page.goto("/dashboard");
     await expect(page.getByTestId("my-work").getByTestId("found-item")).toHaveCount(2);
-    await page.getByRole("link", { name: "View all (2)" }).click();
+    await page.getByTestId("my-work").getByRole("link", { name: "View all (2)" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
     await expect(page.getByTestId("query-view-row")).toHaveCount(2);
     // everything made here was reported by the one who made it

@@ -243,7 +243,7 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     });
     expect(game.ok()).toBeTruthy();
 
-    await page.getByTestId("nav-projects").click();
+    await page.getByTestId("my-projects-link").click();
     await page.getByRole("link", { name: `Public ${run}` }).click();
     await expect(projectPage.title).toContainText(`Public ${run}`);
     await expect(projectPage.settingsLink).toHaveCount(0);
