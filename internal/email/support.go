@@ -20,7 +20,7 @@ func (s *Service) SendNewTicketToAdmins(adminUser thunderdome.User, ticketID str
 					Button: hermes.Button{
 						Color: "#22BC66",
 						Text:  "View Ticket",
-						Link:  s.Config.AppURL + "/admin/support-tickets/" + ticketID,
+						Link:  s.Config.AppURL + "admin/support-tickets/" + ticketID,
 					},
 				},
 			},
