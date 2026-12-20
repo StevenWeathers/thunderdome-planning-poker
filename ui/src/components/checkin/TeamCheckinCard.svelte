@@ -26,6 +26,8 @@
     isExpanded: boolean;
     // starts with the comments open, as a link to one does
     openComments?: boolean;
+    // whether the keys stop at the card, which they don't where a table row holds it
+    stop?: boolean;
     userMap: Map<string, UserDisplay>;
     // parks what is under discuss or blockers, with the work item it is about if any. Not offered when not given.
     onPark?: (checkin: TeamCheckin, field: 'discuss' | 'blockers', item?: LinkedItem) => void;
@@ -48,6 +50,7 @@
     isAdmin,
     isExpanded,
     openComments = false,
+    stop = true,
     userMap,
     onPark,
     onToggleSummary,
@@ -97,8 +100,8 @@
 
 <article
   class="group relative overflow-hidden rounded-2xl border border-gray-200/60 bg-white shadow-sm hover:shadow-lg dark:border-gray-700/60 dark:bg-gray-800 dark:shadow-gray-900/10 focus:outline focus:outline-2 focus:outline-indigo-500 dark:focus:outline-yellow-400"
-  tabindex="-1"
-  data-checkin-stop
+  tabindex={stop ? -1 : undefined}
+  data-checkin-stop={stop ? '' : undefined}
   data-testid="checkin"
   aria-labelledby={`checkin-user-${checkin.user.id}`}
 >

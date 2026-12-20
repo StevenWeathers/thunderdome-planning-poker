@@ -19588,6 +19588,23 @@ type RootTranslation = {
 	 */
 	checkinAddAll: string
 	/**
+	 * C​a​r​d​s
+	 */
+	checkinViewCards: string
+	/**
+	 * T​a​b​l​e
+	 */
+	checkinViewTable: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	checkinStatusColumn: string
+	/**
+	 * N​o​t​h​i​n​g​ ​t​o​ ​r​a​i​s​e​ ​(​{​c​o​u​n​t​}​)​:
+	 * @param {number} count
+	 */
+	checkinNothingToRaise: RequiredParams<'count'>
+	/**
 	 * S​a​v​e​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
 	 */
 	parkingLotSaved: string
@@ -45991,6 +46008,22 @@ export type TranslationFunctions = {
 	 * Add all
 	 */
 	checkinAddAll: () => LocalizedString
+	/**
+	 * Cards
+	 */
+	checkinViewCards: () => LocalizedString
+	/**
+	 * Table
+	 */
+	checkinViewTable: () => LocalizedString
+	/**
+	 * Status
+	 */
+	checkinStatusColumn: () => LocalizedString
+	/**
+	 * Nothing to raise ({count}):
+	 */
+	checkinNothingToRaise: (arg: { count: number }) => LocalizedString
 	/**
 	 * Saved the parking lot topic.
 	 */

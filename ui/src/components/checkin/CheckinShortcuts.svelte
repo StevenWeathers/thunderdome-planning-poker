@@ -39,7 +39,13 @@
   // opens the comments of the focused check-in, and starts writing one
   async function comment() {
     const checkin = focused();
-    checkin?.querySelector<HTMLElement>('[data-testid="checkin-comments-toggle"]')?.click();
+    const comments = () => checkin?.querySelector<HTMLElement>('[data-testid="checkin-comments-toggle"]');
+    // a table row has its comments once it is expanded
+    if (!comments()) {
+      checkin?.querySelector<HTMLElement>('[data-checkin-toggle]')?.click();
+      await tick();
+    }
+    comments()?.click();
     await tick();
     // once the dialog has taken the focus, or it would take it back from the field
     setTimeout(() => checkin?.querySelector<HTMLElement>('[data-testid="comment-add"]')?.click());

@@ -283,6 +283,24 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       ).toContainText(item.itemKey);
     });
 
+    test("shows check-ins as a table, and remembers it", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E TABLE VIEW TEAM");
+      await teamPage.goto(team.id);
+      await teamPage.page.locator('[data-testid="check-in"]').click();
+      await teamPage.page.locator("#blockers >> p").fill("Waiting on keys");
+      await teamPage.page.locator("data-testid=save").click();
+      await expect(teamPage.page.locator('[data-testid="checkin"]')).toBeVisible();
+
+      await teamPage.page.getByRole("button", { name: "Table", exact: true }).click();
+      const row = teamPage.page.locator('[data-testid="checkin-row"]');
+      await expect(row).toContainText("Waiting on keys");
+
+      await teamPage.page.reload();
+      await row.locator("[data-checkin-toggle]").first().click();
+      await expect(teamPage.page.locator('[data-testid="checkin-blockers"]')).toBeVisible();
+    });
+
     test("can checkin once today", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
 

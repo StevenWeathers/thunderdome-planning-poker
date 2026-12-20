@@ -9,6 +9,7 @@
   import ParkingLot from '../../components/checkin/ParkingLot.svelte';
   import { titleFromText } from '../../components/checkin/parkingLotView';
   import TeamCheckinCard from '../../components/checkin/TeamCheckinCard.svelte';
+  import TeamCheckinTable from '../../components/checkin/TeamCheckinTable.svelte';
   import CheckinShortcuts from '../../components/checkin/CheckinShortcuts.svelte';
   import { isBlocked, needsDiscussion } from '../../components/checkin/checkinStatus';
   import { whoIsOut } from '../../components/checkin/whoIsOut';
@@ -129,6 +130,14 @@
   let checkinColumns = $state<Array<{ checkins: TeamCheckin[] }>>([]);
   let expandedCheckins = $state<Record<string, boolean>>({});
   let showOnlyDiscussionItems = $state(false);
+  // cards or a table, kept for the person in this browser
+  const viewKey = `checkinView:${$user.id}`;
+  let view = $state(localStorage.getItem(viewKey) === 'table' ? 'table' : 'cards');
+
+  function showView(name: 'cards' | 'table') {
+    view = name;
+    localStorage.setItem(viewKey, name);
+  }
   let userMap: Map<string, UserDisplay> = $state(new Map());
   let checkinDateInput: HTMLInputElement | null = $state(null);
 
@@ -328,6 +337,11 @@
       ...expandedCheckins,
       [checkin.id]: !isCheckinExpanded(checkin),
     };
+  }
+
+  // under a table row Yesterday and Today start shown, as expanding the row is asking for them
+  function toggleTableSummary(checkin: TeamCheckin): void {
+    expandedCheckins = { ...expandedCheckins, [checkin.id]: !(expandedCheckins[checkin.id] ?? true) };
   }
 
   function getUniqueCheckinsByUser(sourceCheckins: TeamCheckin[]): Map<string, TeamCheckin> {
@@ -834,6 +848,7 @@
       'absent',
     ),
   );
+  const shownCheckins = $derived(checkinColumns.flatMap(column => column.checkins));
   const kudosCount = $derived(kudos.length);
   const kudosModalProps: any = $derived({
     kudos,
@@ -1112,6 +1127,22 @@
       <Keyboard class="h-5 w-5" aria-hidden="true" />
     </button>
 
+    <div class="inline-flex rounded-full border border-slate-200 p-0.5 dark:border-gray-600" role="group" aria-label={$LL.view()}>
+      {#each ['cards', 'table'] as const as name (name)}
+        <button
+          type="button"
+          class="rounded-full px-3 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 {view ===
+          name
+            ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/30 dark:text-indigo-100'
+            : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-gray-700'}"
+          aria-pressed={view === name}
+          onclick={() => showView(name)}
+        >
+          {name === 'cards' ? $LL.checkinViewCards() : $LL.checkinViewTable()}
+        </button>
+      {/each}
+    </div>
+
     <button
       type="button"
       class={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 ${
@@ -1150,30 +1181,45 @@
     />
   {/if}
 
-  <div class="w-full grid gap-6 md:grid-cols-2 xl:grid-cols-2">
-    {#each checkinColumns as col}
-      <div class="space-y-6" data-checkin-lane>
-        {#each col.checkins as checkin, i}
-          <TeamCheckinCard
-            {checkin}
-            currentUserId={$user.id}
-            {isAdmin}
-            isExpanded={isCheckinExpanded(checkin)}
-            openComments={checkin.id === linkedCheckinId}
-            {userMap}
-            onToggleSummary={toggleCheckinSummary}
-            onEdit={toggleCheckin}
-            onDelete={handleCheckinDelete}
-            onCreateComment={handleCheckinComment}
-            onEditComment={handleCheckinCommentEdit}
-            onDeleteComment={handleCommentDelete}
-            onCommentReaction={handleCommentReaction}
-            onPark={viewOnly ? undefined : handleParkThis}
-          />
-        {/each}
-      </div>
-    {/each}
-  </div>
+  {#snippet card(checkin: TeamCheckin, inTable = false)}
+    <TeamCheckinCard
+      {checkin}
+      stop={!inTable}
+      currentUserId={$user.id}
+      {isAdmin}
+      isExpanded={inTable ? (expandedCheckins[checkin.id] ?? true) : isCheckinExpanded(checkin)}
+      openComments={checkin.id === linkedCheckinId}
+      {userMap}
+      onToggleSummary={inTable ? toggleTableSummary : toggleCheckinSummary}
+      onEdit={toggleCheckin}
+      onDelete={handleCheckinDelete}
+      onCreateComment={handleCheckinComment}
+      onEditComment={handleCheckinCommentEdit}
+      onDeleteComment={handleCommentDelete}
+      onCommentReaction={handleCommentReaction}
+      onPark={viewOnly ? undefined : handleParkThis}
+    />
+  {/snippet}
+
+  {#snippet tableCard(checkin: TeamCheckin)}
+    {@render card(checkin, true)}
+  {/snippet}
+
+  {#if view === 'table'}
+    {#if shownCheckins.length > 0}
+      <TeamCheckinTable checkins={shownCheckins} {linkedCheckinId} card={tableCard} />
+    {/if}
+  {:else}
+    <div class="w-full grid gap-6 md:grid-cols-2 xl:grid-cols-2">
+      {#each checkinColumns as col}
+        <div class="space-y-6" data-checkin-lane>
+          {#each col.checkins as checkin (checkin.id)}
+            {@render card(checkin)}
+          {/each}
+        </div>
+      {/each}
+    </div>
+  {/if}
 
   {#if showCheckin}
     {#if selectedCheckin}
