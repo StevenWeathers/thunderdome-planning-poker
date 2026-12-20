@@ -35,7 +35,7 @@
     }
     // the highlighter is only downloaded for text that has code to color
     if (html.includes('data-language=')) {
-      import('../forms/codeHighlight').then(({ highlightCode }) => highlightCode(root));
+      import('../forms/codeHighlight').then(({ highlightCode }) => root && highlightCode(root));
     }
     // diagrams and equations are drawn from what they are written as, and their libraries downloaded for those alone
     if (hasDrawing(html)) {
@@ -44,7 +44,7 @@
         equation: $LL.wikiEquation(),
         failed: (message: string) => $LL.wikiDrawFailed({ message }),
       };
-      import('../forms/drawn').then(({ drawAll }) => drawAll(root, labels));
+      import('../forms/drawn').then(({ drawAll }) => root && drawAll(root, labels));
     }
   });
 </script>
