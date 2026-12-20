@@ -15,10 +15,11 @@
   import CheckinReminderSetting from '../../components/checkin/CheckinReminderSetting.svelte';
   import CheckinShortcuts from '../../components/checkin/CheckinShortcuts.svelte';
   import { isBlocked, needsDiscussion } from '../../components/checkin/checkinStatus';
+  import { isDay, readAddress, shiftDay, writeAddress } from '../../components/checkin/checkinDay';
   import { whoIsOut } from '../../components/checkin/whoIsOut';
   import UserAvatar from '../../components/user/UserAvatar.svelte';
   import { showShortcutHelp } from '../../components/work/shortcuts';
-  import { Calendar, ChevronRight, Gift, Keyboard } from '@lucide/svelte';
+  import { Calendar, ChevronLeft, ChevronRight, Gift, Keyboard } from '@lucide/svelte';
   import Gauge from '../../components/Gauge.svelte';
   import LL from '../../i18n/i18n-svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
@@ -144,27 +145,51 @@
   let userMap: Map<string, UserDisplay> = $state(new Map());
   let checkinDateInput: HTMLInputElement | null = $state(null);
 
-  // a link to a comment names the day and the check-in in the address, and opens its comments once it has loaded
+  // a link to a comment names the check-in too, whose comments open once it has loaded
   let linkedCheckinId = $state('');
-  let linkedDate = '';
+  // the day the address last named, to tell its changes from other history entries of this page
+  let addressDate: string | null = null;
+  let pagePath = '';
+  // a day named on arrival is shown, even while a stand-up goes through another
+  let keepDay = false;
 
-  function readLinkedCheckin(): void {
-    const params = new URLSearchParams(window.location.search);
-    const date = params.get('date') ?? '';
-    const id = params.get('checkin') ?? '';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !id) {
-      return;
-    }
-    linkedDate = date;
-    linkedCheckinId = id;
-    params.delete('date');
-    params.delete('checkin');
-    const query = params.toString();
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
-    );
+  const today = $derived(formatDayForInput(now, timezone));
+
+  // the day the address names if it can be shown, today if not. A link to a check-in reaches as far back as it was made.
+  function showAddressDay(): void {
+    const { date, checkinId } = readAddress();
+    const current = formatDayForInput(new Date(), timezone);
+    const valid = date !== null && isDay(date) && date <= current && (checkinId !== '' || date >= maxNegativeDate);
+
+    selectedDate = valid ? date : current;
+    linkedCheckinId = valid ? checkinId : '';
+    addressDate = valid ? date : null;
+    keepDay = valid;
+    writeAddress(addressDate);
+  }
+
+  function setDay(day: string): void {
+    selectedDate = day;
+    addressDate = day;
+    writeAddress(day);
+  }
+
+  function chooseDay(day: string): void {
+    setDay(day);
+    refreshDailyData();
+  }
+
+  // a link or Back within this page changes the address without loading the page again
+  function handleHistoryChange(): void {
+    // once the history has settled, as what wraps it is still at work while telling of the change
+    queueMicrotask(() => {
+      const { date, checkinId } = readAddress();
+      if (!selectedDate || window.location.pathname !== pagePath || (date === addressDate && !checkinId)) {
+        return;
+      }
+      showAddressDay();
+      refreshDailyData();
+    });
   }
 
   let ws: any;
@@ -217,6 +242,9 @@
 
     timezone = tz;
     syncDateBounds(referenceDate, timezone, shouldFollowCurrentDate);
+    if (shouldFollowCurrentDate && addressDate !== null) {
+      setDay(selectedDate);
+    }
     refreshDailyData();
   }
 
@@ -240,17 +268,26 @@
 
   // no earlier than the picker goes, and no later than today
   function showDay(day: string): void {
-    if (!selectedDate || day === selectedDate || day < maxNegativeDate || day > formatDayForInput(new Date(), timezone)) {
+    if (!selectedDate || day === selectedDate || (day < maxNegativeDate && day < selectedDate) || day > formatDayForInput(new Date(), timezone)) {
       return;
     }
-    selectedDate = day;
-    refreshDailyData();
+    chooseDay(day);
   }
 
   function stepDay(by: 1 | -1): void {
-    const [year, month, day] = selectedDate.split('-').map(Number);
-    if (year && month && day) {
-      showDay(new Date(Date.UTC(year, month - 1, day + by)).toISOString().slice(0, 10));
+    const day = shiftDay(selectedDate, by);
+    if (day) {
+      showDay(day);
+    }
+  }
+
+  function handlePickDay(event: Event & { currentTarget: HTMLInputElement }): void {
+    const input = event.currentTarget;
+    // a cleared or typed in day that can't be shown leaves the one that is
+    if (isDay(input.value) && input.value <= formatDayForInput(new Date(), timezone)) {
+      chooseDay(input.value);
+    } else {
+      input.value = selectedDate;
     }
   }
 
@@ -448,9 +485,13 @@
       return;
     }
 
-    xfetch(`${teamPrefix}/checkins?date=${selectedDate}&tz=${timezone}`)
+    const date = selectedDate;
+    xfetch(`${teamPrefix}/checkins?date=${date}&tz=${timezone}`)
       .then((res: Response) => res.json())
       .then(function (result: any) {
+        if (date !== selectedDate) {
+          return;
+        }
         expandedCheckins = syncExpandedCheckins(result.data);
         checkins = result.data;
         calculateCheckinStats();
@@ -468,10 +509,13 @@
       return;
     }
 
-    xfetch(`${teamPrefix}/checkins/kudos?date=${selectedDate}&tz=${timezone}`)
+    const date = selectedDate;
+    xfetch(`${teamPrefix}/checkins/kudos?date=${date}&tz=${timezone}`)
       .then((res: Response) => res.json())
       .then(function (result: any) {
-        kudos = result.data;
+        if (date === selectedDate) {
+          kudos = result.data;
+        }
       })
       .catch(function () {
         notifications.danger($LL.getCheckinsError());
@@ -737,10 +781,7 @@
   // opens the check-in an item was raised from, on its day
   function openParkedCheckin(date: string, checkinId: string) {
     linkedCheckinId = checkinId;
-    if (date !== selectedDate) {
-      selectedDate = date;
-    }
-    refreshDailyData();
+    chooseDay(date);
   }
 
   // the stand-up everyone on the page follows, and whether this person stepped out of it
@@ -761,10 +802,10 @@
         standup = result.data?.userIds ? result.data : null;
         if (!standup) {
           leftStandup = false;
-        } else if (started && !leftStandup && standup.date !== selectedDate) {
-          selectedDate = standup.date;
-          refreshDailyData();
+        } else if (started && !keepDay && !leftStandup && standup.date !== selectedDate) {
+          chooseDay(standup.date);
         }
+        keepDay = false;
       })
       .catch(function () {
         notifications.danger($LL.standupError());
@@ -805,8 +846,7 @@
   function joinStandup() {
     leftStandup = false;
     if (standup && standup.date !== selectedDate) {
-      selectedDate = standup.date;
-      refreshDailyData();
+      chooseDay(standup.date);
     }
   }
 
@@ -965,18 +1005,28 @@
   });
 
   onMount(() => {
+    // the next day button opens up once midnight passes
+    const clock = setInterval(() => (now = new Date()), 60_000);
+    window.addEventListener('popstate', handleHistoryChange);
+    window.addEventListener('pushstate', handleHistoryChange);
+    return () => {
+      clearInterval(clock);
+      window.removeEventListener('popstate', handleHistoryChange);
+      window.removeEventListener('pushstate', handleHistoryChange);
+    };
+  });
+
+  onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
       router.route(appRoutes.login);
       return;
     }
 
-    readLinkedCheckin();
+    pagePath = window.location.pathname;
     getTeam().then(() => {
       timezone = team.checkinTimezone || timezone;
-      syncDateBounds(new Date(), timezone, true);
-      if (linkedDate) {
-        selectedDate = linkedDate;
-      }
+      syncDateBounds(new Date(), timezone);
+      showAddressDay();
       refreshDailyData();
       getStandup();
     });
@@ -1020,6 +1070,23 @@
   onToggleFilter={toggleDiscussionFilter}
   onKudos={toggleKudos}
 />
+
+{#snippet dayStep(by: 1 | -1, label: string, disabled: boolean)}
+  <button
+    type="button"
+    class="rounded-full p-1 text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-gray-700"
+    aria-label={label}
+    title={label}
+    {disabled}
+    onclick={() => stepDay(by)}
+  >
+    {#if by < 0}
+      <ChevronLeft class="h-6 w-6 rtl:rotate-180" aria-hidden="true" />
+    {:else}
+      <ChevronRight class="h-6 w-6 rtl:rotate-180" aria-hidden="true" />
+    {/if}
+  </button>
+{/snippet}
 
 <PageLayout>
   {#if visible.hidden('checkin')}
@@ -1077,27 +1144,32 @@
         <div class="md:text-right">
           <Picker timezone={timezone || ''} onUpdate={(tz: string | null) => tz && updateTimezone(tz)} />
         </div>
-        <div class="relative me-2 md:me-4">
-          <button
-            type="button"
-            class="flex items-center gap-2 bg-transparent text-2xl font-rajdhani font-semibold leading-none uppercase dark:text-white sm:gap-2.5 sm:text-3xl"
-            aria-label="Open check-in date picker"
-            onclick={openCheckinDatePicker}
-          >
-            <span>{formatCheckinDateLabel(selectedDate)}</span>
-            <Calendar class="h-5 w-5 text-emerald-500 dark:text-emerald-400 sm:h-6 sm:w-6" />
-          </button>
-          <input
-            bind:this={checkinDateInput}
-            type="date"
-            id="checkindate"
-            bind:value={selectedDate}
-            min={maxNegativeDate}
-            onchange={refreshDailyData}
-            class="pointer-events-none absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            tabindex="-1"
-            aria-hidden="true"
-          />
+        <div class="me-2 flex items-center gap-1 md:me-4">
+          {@render dayStep(-1, $LL.checkinShortcutPreviousDay(), !selectedDate || selectedDate <= maxNegativeDate)}
+          <div class="relative">
+            <button
+              type="button"
+              class="flex items-center gap-2 bg-transparent text-2xl font-rajdhani font-semibold leading-none uppercase dark:text-white sm:gap-2.5 sm:text-3xl"
+              aria-label="Open check-in date picker"
+              onclick={openCheckinDatePicker}
+            >
+              <span>{formatCheckinDateLabel(selectedDate)}</span>
+              <Calendar class="h-5 w-5 text-emerald-500 dark:text-emerald-400 sm:h-6 sm:w-6" />
+            </button>
+            <input
+              bind:this={checkinDateInput}
+              type="date"
+              id="checkindate"
+              value={selectedDate}
+              min={maxNegativeDate}
+              max={today}
+              onchange={handlePickDay}
+              class="pointer-events-none absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              tabindex="-1"
+              aria-hidden="true"
+            />
+          </div>
+          {@render dayStep(1, $LL.checkinShortcutNextDay(), !selectedDate || selectedDate >= today)}
         </div>
         {#if !viewOnly}
         <SolidButton

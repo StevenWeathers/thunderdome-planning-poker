@@ -1,10 +1,16 @@
-import { Page } from "@playwright/test";
+import { Locator, Page } from "@playwright/test";
 
 export class TeamCheckinPage {
   readonly page: Page;
+  readonly previousDay: Locator;
+  readonly nextDay: Locator;
+  readonly datePicker: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.previousDay = page.getByRole("button", { name: "Previous day" });
+    this.nextDay = page.getByRole("button", { name: "Next day" });
+    this.datePicker = page.locator("#checkindate");
   }
 
   async goto(id) {

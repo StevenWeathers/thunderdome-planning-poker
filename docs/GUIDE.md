@@ -1961,6 +1961,15 @@ it before saving. Nothing moves unless ticked, and finished work is never moved 
 history and follow the project's [workflow](#workflow-rules) and required fields; if an item can't be moved, you're told why
 and the check-in is still saved. Ticks are only offered to people who can change the item.
 
+##### Choosing the day
+
+The check-in page opens on today. Choose another day with the date picker, or step a day back or forward with the arrows
+beside the date, or with **[** and **]**. You can go back 60 days, and not past today.
+
+The day you choose stays in the page's address (`?date=YYYY-MM-DD`), so refreshing keeps it and you can send the link to a
+teammate. An address naming no day, a future one or one further back than the date picker allows shows today. Changing
+days adds nothing to the browser's history, so **Back** still leaves the page.
+
 ##### Table view
 
 Switch from **Cards** to **Table** to fit a larger team on screen; the choice is remembered in your browser. Each
