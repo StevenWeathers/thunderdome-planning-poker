@@ -37,12 +37,6 @@ func (s *Service) connectionFailure(w http.ResponseWriter, r *http.Request, acti
 	connection.Failure(s.Logger, w, r, action, err)
 }
 
-func (s *Service) readConnectionBody(w http.ResponseWriter, r *http.Request, into any) bool {
-	return connection.ReadBody(w, r, into)
-}
-
 func integrationActor(ctx context.Context) integration.Actor { return connection.Actor(ctx) }
-
-func allowSlowCall(w http.ResponseWriter) { connection.AllowSlowCall(w) }
 
 func itemViewer(r *http.Request) thunderdome.ItemViewer { return access.ItemViewer(r) }

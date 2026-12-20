@@ -3,6 +3,7 @@ package http
 import (
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -90,7 +91,7 @@ func (s *Service) handleGetProjectSprints() http.HandlerFunc {
 			return
 		}
 
-		teamID, ok := s.teamFilter(w, r)
+		teamID, ok := web.TeamFilter(w, r)
 		if !ok {
 			return
 		}
@@ -472,17 +473,4 @@ func (s *Service) handleProjectItemSprint() http.HandlerFunc {
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
-}
-
-// teamFilter reads the optional teamId query: a team's ID, or none for the sprints without a team
-func (s *Service) teamFilter(w http.ResponseWriter, r *http.Request) (string, bool) {
-	teamID := r.URL.Query().Get("teamId")
-	if teamID != "" && teamID != thunderdome.SprintFilterNoTeam {
-		if err := validate.Var(teamID, "uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid teamId"))
-			return "", false
-		}
-	}
-
-	return teamID, true
 }

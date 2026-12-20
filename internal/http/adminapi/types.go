@@ -1,0 +1,98 @@
+package adminapi
+
+import (
+	"context"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// AdminDataSvc is what these handlers need of it
+type AdminDataSvc interface {
+	GetAppStats(ctx context.Context) (*thunderdome.ApplicationStats, error)
+	ListSupportTickets(ctx context.Context, limit, offset int) ([]*thunderdome.SupportTicket, int, error)
+	GetSupportTicketByID(ctx context.Context, ticketID string) (*thunderdome.SupportTicket, error)
+	UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) error
+	DeleteSupportTicket(ctx context.Context, ticketID string) error
+	ListAdminUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
+}
+
+// UserDataSvc is what these handlers need of it
+type UserDataSvc interface {
+	GetRegisteredUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
+	SearchRegisteredUsersByEmail(ctx context.Context, email string, limit int, offset int) ([]*thunderdome.User, int, error)
+	CreateUser(ctx context.Context, userName string, email string, userPassword string) (newUser *thunderdome.User, verifyID string, registerErr error)
+	PromoteUser(ctx context.Context, userID string) error
+	DemoteUser(ctx context.Context, userID string) error
+	DisableUser(ctx context.Context, userID string) error
+	EnableUser(ctx context.Context, userID string) error
+	CleanGuests(ctx context.Context, daysOld int) error
+}
+
+// EmailSvc is what these handlers need of it
+type EmailSvc interface {
+	SendWelcome(userName string, userEmail string, verifyID string) error
+	SendPasswordUpdate(userName string, userEmail string) error
+}
+
+// AuthDataSvc is what these handlers need of it
+type AuthDataSvc interface {
+	HasGoogleAccount(ctx context.Context, email string) (bool, error)
+	UserRecoverPassword(ctx context.Context, userID string, password string) (name string, email string, err error)
+}
+
+// OrganizationDataSvc is what these handlers need of it
+type OrganizationDataSvc interface {
+	OrganizationList(ctx context.Context, limit int, offset int) []*thunderdome.Organization
+	OrganizationUserRole(ctx context.Context, userID string, orgID string) (string, error)
+}
+
+// TeamDataSvc is what these handlers need of it
+type TeamDataSvc interface {
+	TeamList(ctx context.Context, limit int, offset int) ([]*thunderdome.Team, int)
+	TeamUserRolesByUserID(ctx context.Context, userID string, teamID string) (*thunderdome.UserTeamRoleInfo, error)
+}
+
+// ApiKeyDataSvc is what these handlers need of it
+type ApiKeyDataSvc interface {
+	GetAPIKeys(ctx context.Context, limit int, offset int) []*thunderdome.UserAPIKey
+}
+
+// AlertDataSvc is what these handlers need of it
+type AlertDataSvc interface {
+	GetActiveAlerts(ctx context.Context) []any
+	AlertsList(ctx context.Context, limit int, offset int) ([]*thunderdome.Alert, int, error)
+	AlertsCreate(ctx context.Context, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error
+	AlertsUpdate(ctx context.Context, alertID string, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error
+	AlertDelete(ctx context.Context, alertID string) error
+}
+
+// PokerDataSvc is what these handlers need of it
+type PokerDataSvc interface {
+	// PurgeOldGames purges poker games older than a specified number of days
+	PurgeOldGames(ctx context.Context, daysOld int) error
+}
+
+// RetroDataSvc is what these handlers need of it
+type RetroDataSvc interface {
+	CleanRetros(ctx context.Context, daysOld int) error
+}
+
+// StoryboardDataSvc is what these handlers need of it
+type StoryboardDataSvc interface {
+	CleanStoryboards(ctx context.Context, daysOld int) error
+}
+
+// SubscriptionDataSvc is what these handlers need of it
+type SubscriptionDataSvc interface {
+	GetSubscriptionByID(ctx context.Context, subscriptionID string) (thunderdome.Subscription, error)
+	GetActiveSubscriptionsByUserID(ctx context.Context, userID string) ([]thunderdome.Subscription, error)
+	CreateSubscription(ctx context.Context, subscription thunderdome.Subscription) (thunderdome.Subscription, error)
+	UpdateSubscription(ctx context.Context, subscriptionID string, subscription thunderdome.Subscription) (thunderdome.Subscription, error)
+	GetSubscriptions(ctx context.Context, limit int, offset int) ([]thunderdome.Subscription, int, error)
+	DeleteSubscription(ctx context.Context, subscriptionID string) error
+}
+
+// NotificationDataSvc is what these handlers need of it
+type NotificationDataSvc interface {
+	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
+}

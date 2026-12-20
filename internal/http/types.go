@@ -8,10 +8,15 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/adminapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/availabilityapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/integrationapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/pokerapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reportapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ritualapi"
@@ -23,7 +28,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikilive"
@@ -235,7 +239,7 @@ type Service struct {
 	storyboardShareLimiter *ratelimit.Limiter
 	// feedbackVoterLimiter counts votes by who casts them, feedbackDuplicates remembers what clients posted
 	feedbackVoterLimiter *ratelimit.Limiter
-	feedbackDuplicates   *duplicateGuard
+	feedbackDuplicates   *feedbackapi.DuplicateGuard
 
 	// OrgSSODataSvc stores organizations' SSO, nil when it is off
 	OrgSSODataSvc OrgSSODataSvc
@@ -327,35 +331,29 @@ type standardJsonResponse web.Response
 type pagination web.Pagination
 
 type CookieManager interface {
+	feedbackapi.Cookie
 	userapi.CookieManager
 	authapi.CookieManager
 	DeleteAuthStateCookie(w http.ResponseWriter) error
 }
 
 type AdminDataSvc interface {
+	adminapi.AdminDataSvc
 	userapi.AdminDataSvc
-	GetAppStats(ctx context.Context) (*thunderdome.ApplicationStats, error)
-	ListSupportTickets(ctx context.Context, limit, offset int) ([]*thunderdome.SupportTicket, int, error)
-	GetSupportTicketByID(ctx context.Context, ticketID string) (*thunderdome.SupportTicket, error)
-	UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) error
-	DeleteSupportTicket(ctx context.Context, ticketID string) error
 }
 
-type AlertDataSvc interface {
-	GetActiveAlerts(ctx context.Context) []any
-	AlertsList(ctx context.Context, limit int, offset int) ([]*thunderdome.Alert, int, error)
-	AlertsCreate(ctx context.Context, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error
-	AlertsUpdate(ctx context.Context, alertID string, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error
-	AlertDelete(ctx context.Context, alertID string) error
-}
+// AlertDataSvc is declared beside its handlers
+type AlertDataSvc = adminapi.AlertDataSvc
 
 type APIKeyDataSvc interface {
+	adminapi.ApiKeyDataSvc
 	userapi.APIKeyDataSvc
 	GetAPIKeyUser(ctx context.Context, apiKey string) (*thunderdome.User, error)
-	GetAPIKeys(ctx context.Context, limit int, offset int) []*thunderdome.UserAPIKey
 }
 
 type AuthDataSvc interface {
+	feedbackapi.AuthDataSvc
+	adminapi.AuthDataSvc
 	userapi.AuthDataSvc
 	authapi.AuthDataSvc
 	OauthCreateNonce(ctx context.Context) (string, error)
@@ -363,8 +361,6 @@ type AuthDataSvc interface {
 	OauthAuthUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string) (*thunderdome.User, string, error)
 	OauthUpsertUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string, requireVerifiedEmail bool) (*thunderdome.User, string, error)
 	EnableSession(ctx context.Context, sessionId string) error
-	GetSessionUserByID(ctx context.Context, sessionId string) (*thunderdome.User, error)
-	UserRecoverPassword(ctx context.Context, userID string, password string) (name string, email string, err error)
 }
 
 // OrgSSODataSvc stores organizations' single sign-on
@@ -393,25 +389,21 @@ type CheckinDataSvc interface {
 	ParkingLotDelete(ctx context.Context, teamID string, userID string, itemID string) error
 }
 
-type JiraDataSvc interface {
-	FindInstancesByUserID(ctx context.Context, userId string) ([]thunderdome.JiraInstance, error)
-	GetInstanceByID(ctx context.Context, instanceId string) (thunderdome.JiraInstance, error)
-	CreateInstance(ctx context.Context, userId string, host string, clientMail string, accessToken string, jiraDataCenter bool) (thunderdome.JiraInstance, error)
-	UpdateInstance(ctx context.Context, userID string, instanceId string, host string, clientMail string, accessToken string) (thunderdome.JiraInstance, error)
-	DeleteInstance(ctx context.Context, userID string, instanceId string) error
-}
+// JiraDataSvc is declared beside its handlers
+type JiraDataSvc = integrationapi.JiraDataSvc
 
 type OrganizationDataSvc interface {
+	adminapi.OrganizationDataSvc
 	orgapi.OrganizationDataSvc
 	wikiapi.OrganizationDataSvc
 	userapi.OrganizationDataSvc
 	OrganizationPathExists(ctx context.Context, orgID string, departmentID string, teamID string) (bool, error)
 	OrganizationTeamUserRole(ctx context.Context, userID string, orgID string, teamID string) (string, string, error)
-	OrganizationList(ctx context.Context, limit int, offset int) []*thunderdome.Organization
 	DepartmentTeamUserRole(ctx context.Context, userID string, orgID string, departmentID string, teamID string) (string, string, string, error)
 }
 
 type TeamDataSvc interface {
+	adminapi.TeamDataSvc
 	orgapi.TeamDataSvc
 	wikiapi.TeamDataSvc
 	userapi.TeamDataSvc
@@ -422,7 +414,6 @@ type TeamDataSvc interface {
 	TeamAddPoker(ctx context.Context, teamID string, pokerID string) error
 	TeamAddRetro(ctx context.Context, teamID string, retroID string) error
 	TeamAddStoryboard(ctx context.Context, teamID string, storyboardID string) error
-	TeamList(ctx context.Context, limit int, offset int) ([]*thunderdome.Team, int)
 }
 
 // EntityLogoDataSvc is declared beside its handlers
@@ -447,35 +438,24 @@ type ScopeFeatureDataSvc interface {
 }
 
 type SubscriptionDataSvc interface {
+	adminapi.SubscriptionDataSvc
 	wikiapi.SubscriptionDataSvc
 	storyboardapi.SubscriptionDataSvc
-	GetSubscriptionByID(ctx context.Context, subscriptionID string) (thunderdome.Subscription, error)
 	GetSubscriptionBySubscriptionID(ctx context.Context, subscriptionID string) (thunderdome.Subscription, error)
-	GetActiveSubscriptionsByUserID(ctx context.Context, userID string) ([]thunderdome.Subscription, error)
-	CreateSubscription(ctx context.Context, subscription thunderdome.Subscription) (thunderdome.Subscription, error)
-	UpdateSubscription(ctx context.Context, subscriptionID string, subscription thunderdome.Subscription) (thunderdome.Subscription, error)
-	GetSubscriptions(ctx context.Context, limit int, offset int) ([]thunderdome.Subscription, int, error)
-	DeleteSubscription(ctx context.Context, subscriptionID string) error
 	ProjectIsSubscribed(ctx context.Context, projectID string) (bool, error)
 }
 
 type UserDataSvc interface {
+	adminapi.UserDataSvc
 	orgapi.UserDataSvc
 	userapi.UserDataSvc
 	GetGuestUserByID(ctx context.Context, userID string) (*thunderdome.User, error)
-	GetRegisteredUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
-	SearchRegisteredUsersByEmail(ctx context.Context, email string, limit int, offset int) ([]*thunderdome.User, int, error)
-	CreateUser(ctx context.Context, userName string, email string, userPassword string) (newUser *thunderdome.User, verifyID string, registerErr error)
 	CreateUserGuest(ctx context.Context, userName string) (*thunderdome.User, error)
 	CreateUserRegistered(ctx context.Context, userName string, email string, userPassword string, activeuserID string) (newUser *thunderdome.User, verifyID string, registerErr error)
-	PromoteUser(ctx context.Context, userID string) error
-	DemoteUser(ctx context.Context, userID string) error
-	DisableUser(ctx context.Context, userID string) error
-	EnableUser(ctx context.Context, userID string) error
-	CleanGuests(ctx context.Context, daysOld int) error
 }
 
 type PokerDataSvc interface {
+	adminapi.PokerDataSvc
 	pokerapi.PokerDataSvc
 	storyboardapi.PokerDataSvc
 	// UpdateGame updates an existing poker game
@@ -508,8 +488,6 @@ type PokerDataSvc interface {
 	ToggleSpectator(pokerID string, userID string, spectator bool) ([]*thunderdome.PokerUser, error)
 	// ConfirmTeamChange returns an error unless the user may move the game to the team
 	ConfirmTeamChange(pokerID string, userID string, teamID string) error
-	// PurgeOldGames purges poker games older than a specified number of days
-	PurgeOldGames(ctx context.Context, daysOld int) error
 	// GetStories retrieves a list of stories in a poker game
 	GetStories(pokerID string, userID string) []*thunderdome.Story
 	// CreateStory creates a new story in a poker game
@@ -554,6 +532,7 @@ type PokerDataSvc interface {
 }
 
 type RetroDataSvc interface {
+	adminapi.RetroDataSvc
 	orgapi.RetroDataSvc
 	wikiapi.RetroDataSvc
 	retroapi.RetroDataSvc
@@ -576,7 +555,6 @@ type RetroDataSvc interface {
 	GetRetroPhaseGuard(ctx context.Context, retroID string, userID string) (thunderdome.RetroPhaseGuard, error)
 	RetroDelete(retroID string) error
 	GetRetroFacilitatorCode(retroID string) (string, error)
-	CleanRetros(ctx context.Context, daysOld int) error
 	MarkUserReady(retroID string, userID string) ([]string, error)
 	UnmarkUserReady(retroID string, userID string) ([]string, error)
 
@@ -643,6 +621,7 @@ type PersonaTemplateDataSvc interface {
 type ColorLegendTemplateDataSvc = storyboardapi.ColorLegendTemplateDataSvc
 
 type StoryboardDataSvc interface {
+	adminapi.StoryboardDataSvc
 	storyboardapi.StoryboardDataSvc
 	EditStoryboard(storyboardID string, storyboardName string, joinCode string, facilitatorCode string, estimationScaleID *string) error
 	GetStoryboardUsers(storyboardID string) []*thunderdome.StoryboardUser
@@ -655,7 +634,6 @@ type StoryboardDataSvc interface {
 	StoryboardFacilitatorRemove(StoryboardId string, userID string) (*thunderdome.Storyboard, error)
 	GetStoryboardFacilitatorCode(storyboardID string) (string, error)
 	StoryboardReviseColorLegend(storyboardID string, userID string, colorLegend string) (*thunderdome.Storyboard, error)
-	CleanStoryboards(ctx context.Context, daysOld int) error
 
 	AddStoryboardPersona(storyboardID string, userID string, name string, role string, description string) ([]*thunderdome.StoryboardPersona, error)
 	UpdateStoryboardPersona(storyboardID string, userID string, personaID string, name string, role string, description string) ([]*thunderdome.StoryboardPersona, error)
@@ -741,6 +719,7 @@ type StoryboardDataSvc interface {
 }
 
 type EmailService interface {
+	adminapi.EmailSvc
 	orgapi.EmailSvc
 	userapi.EmailService
 	ritualapi.EmailService
@@ -753,6 +732,9 @@ type EmailService interface {
 
 // WorkItemDataSvc represents the interface for work items and the values they pick from
 type WorkItemDataSvc interface {
+	availabilityapi.WorkItemDataSvc
+	feedbackapi.WorkItemDataSvc
+	reportapi.WorkItemDataSvc
 	orgapi.WorkItemDataSvc
 	wikiapi.WorkItemDataSvc
 	ritualapi.WorkItemDataSvc
@@ -767,7 +749,6 @@ type WorkItemDataSvc interface {
 	DeleteProjectTemplate(ctx context.Context, scope thunderdome.ItemScope, templateID string) error
 	CreateProjectFromTemplate(ctx context.Context, project *thunderdome.Project, templateID string, userID string, waiveSubscription bool) error
 	ExportProject(ctx context.Context, projectID string, w io.Writer) error
-	CreateItemForFeedbackPost(ctx context.Context, projectID string, postID string, userID string, input thunderdome.ItemInput) (string, error)
 	GetItemIncident(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) (*thunderdome.Incident, error)
 	UpdateItemIncident(ctx context.Context, projectID string, itemID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.IncidentInput) (*thunderdome.Incident, error)
 	ListIncidentServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]thunderdome.IncidentService, error)
@@ -801,21 +782,9 @@ type WorkItemDataSvc interface {
 	ListSprintReport(ctx context.Context, projectID string, sprintID string) ([]*thunderdome.SprintReportItem, error)
 	ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error
 	GetSprintCapacity(ctx context.Context, projectID string, sprintID string) (*thunderdome.SprintCapacity, error)
-	GetWorkload(ctx context.Context, owner thunderdome.ProjectOwnerFilter, viewerID string, r *thunderdome.WorkloadRange) (*thunderdome.Workload, error)
 	SetSprintCapacity(ctx context.Context, projectID string, sprintID string, userID string, input thunderdome.SprintCapacityInput) error
 	ClearSprintCapacity(ctx context.Context, projectID string, sprintID string, userID string) error
 	SetItemsSprint(ctx context.Context, projectID string, userID string, itemIDs []string, sprintID string, includeChildren bool, afterID string, beforeID string) error
-
-	GetSprintBurndown(ctx context.Context, projectID string, sprintID string, offsetMinutes int) (*thunderdome.SprintBurndown, error)
-	ListVelocity(ctx context.Context, projectID string, teamID string) ([]*thunderdome.SprintVelocity, error)
-	ListCycleTimes(ctx context.Context, projectID string, filter thunderdome.ReportFilter) ([]*thunderdome.CycleTimeItem, error)
-	GetCardAges(ctx context.Context, projectID string) (*thunderdome.CardAges, error)
-	GetCumulativeFlow(ctx context.Context, projectID string, filter thunderdome.ReportFilter, offsetMinutes int) (*thunderdome.CumulativeFlow, error)
-	GetForecast(ctx context.Context, projectID string, input thunderdome.ForecastInput) (*thunderdome.Forecast, error)
-	GetCreatedResolved(ctx context.Context, projectID string, filter thunderdome.ReportFilter, offsetMinutes int) (*thunderdome.CreatedResolved, error)
-	GetTechDebtReport(ctx context.Context, projectID string, filter thunderdome.TechDebtReportFilter) (*thunderdome.TechDebtReport, error)
-	GetReleaseBurnup(ctx context.Context, projectID string, releaseID string, offsetMinutes int) (*thunderdome.ReleaseBurnup, error)
-	ListTimesheet(ctx context.Context, projectID string, from time.Time, to time.Time, offsetMinutes int, userID string) (*thunderdome.Timesheet, error)
 	ListProjectLabels(ctx context.Context, projectID string) ([]*thunderdome.ProjectLabel, error)
 	CreateProjectLabel(ctx context.Context, projectID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)
 	UpdateProjectLabel(ctx context.Context, projectID string, labelID string, userID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)
@@ -1015,18 +984,8 @@ type CatalogDataSvc interface {
 // AgreementDataSvc is declared beside its handlers
 type AgreementDataSvc = ritualapi.AgreementDataSvc
 
-// AvailabilityDataSvc represents the interface for when people work, their time off and holidays
-type AvailabilityDataSvc interface {
-	ListTeamAvailability(ctx context.Context, teamID string) ([]*thunderdome.TeamMemberAvailability, error)
-	SetTeamMemberAvailability(ctx context.Context, teamID string, userID string, input thunderdome.Availability) error
-	ListTeamTimeOff(ctx context.Context, teamID string, from string, to string) ([]*thunderdome.TimeOff, error)
-	CreateTeamTimeOff(ctx context.Context, teamID string, userID string, input thunderdome.TimeOffInput) (string, error)
-	TeamTimeOffUser(ctx context.Context, teamID string, timeOffID string) (string, error)
-	DeleteTeamTimeOff(ctx context.Context, teamID string, timeOffID string) error
-	ListHolidays(ctx context.Context, scope availability.Scope) ([]*thunderdome.Holiday, error)
-	CreateHoliday(ctx context.Context, scope availability.Scope, input thunderdome.HolidayInput) (*thunderdome.Holiday, error)
-	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
-}
+// AvailabilityDataSvc is declared beside its handlers
+type AvailabilityDataSvc = availabilityapi.AvailabilityDataSvc
 
 // GrowthDataSvc is declared beside its handlers
 type GrowthDataSvc = reviews.GrowthDataSvc
@@ -1046,31 +1005,8 @@ type ObjectiveDataSvc = strategy.ObjectiveDataSvc
 // OnboardingDataSvc is declared beside its handlers
 type OnboardingDataSvc = orgapi.OnboardingDataSvc
 
-// FeedbackDataSvc represents the interface for the public feedback portals of projects
-type FeedbackDataSvc interface {
-	GetFeedbackPortal(ctx context.Context, projectID string) (*thunderdome.FeedbackPortal, error)
-	SaveFeedbackPortal(ctx context.Context, projectID string, input thunderdome.FeedbackPortalInput) (*thunderdome.FeedbackPortal, error)
-	CreateFeedbackCategory(ctx context.Context, projectID string, input thunderdome.FeedbackCategoryInput) (*thunderdome.FeedbackCategory, error)
-	UpdateFeedbackCategory(ctx context.Context, projectID string, categoryID string, input thunderdome.FeedbackCategoryInput) (*thunderdome.FeedbackCategory, error)
-	DeleteFeedbackCategory(ctx context.Context, projectID string, categoryID string) error
-	ListFeedbackPosts(ctx context.Context, projectID string, filter thunderdome.FeedbackPostFilter) ([]*thunderdome.FeedbackPost, error)
-	UpdateFeedbackPost(ctx context.Context, projectID string, postID string, patch thunderdome.FeedbackPostPatch) (*thunderdome.FeedbackPost, error)
-	LinkFeedbackPost(ctx context.Context, projectID string, postID string, input thunderdome.FeedbackLinkInput) (*thunderdome.FeedbackPost, error)
-	GetFeedbackPost(ctx context.Context, projectID string, postID string) (*thunderdome.FeedbackPost, error)
-	SyncFeedbackStatuses(ctx context.Context) error
-	MergeFeedbackPost(ctx context.Context, projectID string, postID string, intoID string) (*thunderdome.FeedbackPost, error)
-	DeleteFeedbackPost(ctx context.Context, projectID string, postID string) error
-	GetItemFeedbackSummary(ctx context.Context, projectID string, itemID string) (*thunderdome.FeedbackItemSummary, error)
-	FeedbackPortalProject(ctx context.Context, slug string) (string, error)
-	FeedbackPortalRequiresLogin(ctx context.Context, projectID string) (bool, error)
-	GetPublicFeedbackPortal(ctx context.Context, projectID string) (*thunderdome.FeedbackPublicPortal, error)
-	ListPublicFeedbackPosts(ctx context.Context, projectID string, query thunderdome.FeedbackPublicQuery) (*thunderdome.FeedbackPublicPage, error)
-	CreateFeedbackPost(ctx context.Context, projectID string, input thunderdome.FeedbackPostInput, voter thunderdome.FeedbackVoter) (*thunderdome.FeedbackSubmission, error)
-	VoteFeedbackPost(ctx context.Context, projectID string, postID string, voter thunderdome.FeedbackVoter) (*thunderdome.FeedbackPublicPost, error)
-	RemoveFeedbackVote(ctx context.Context, projectID string, postID string, voterKey string) (*thunderdome.FeedbackPublicPost, error)
-	UnsubscribeFeedback(ctx context.Context, token string) error
-	RecordFeedbackBlocked(ctx context.Context, projectID string, reason string) error
-}
+// FeedbackDataSvc is declared beside its handlers
+type FeedbackDataSvc = feedbackapi.FeedbackDataSvc
 
 // InitiativeDataSvc is declared beside its handlers
 type InitiativeDataSvc = strategy.InitiativeDataSvc

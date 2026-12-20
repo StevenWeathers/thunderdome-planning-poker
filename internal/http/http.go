@@ -21,9 +21,12 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/oauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/adminapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/docs/swagger"
@@ -64,7 +67,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.feedbackReadLimiter = ratelimit.New(120, time.Minute)
 	a.storyboardShareLimiter = storyboardapi.NewShareLimiter()
 	a.feedbackVoterLimiter = ratelimit.New(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
-	a.feedbackDuplicates = newDuplicateGuard(time.Duration(a.Config.FeedbackGuard.DuplicateWindowMinutes) * time.Minute)
+	a.feedbackDuplicates = feedbackapi.NewDuplicateGuard(time.Duration(a.Config.FeedbackGuard.DuplicateWindowMinutes) * time.Minute)
 	if a.Config.OrgSSOEnabled && a.OrgSSOProviders == nil {
 		a.OrgSSOProviders = &orgsso.Providers{Client: orgsso.NewClient(a.Config.OrgSSOAllowedPrefixes, nil)}
 	}
@@ -187,6 +190,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 	signIn.RegisterSessionRoutes(router, prefix)
 	orgs := a.orgAPI()
+	admins := a.adminAPI()
 	accounts := a.userAPI()
 	accounts.RegisterRoutes(router, prefix)
 	ownInvites := orgs.OwnInvitesAccess()
@@ -203,25 +207,18 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.strategy().RegisterGoalRoutes(router, prefix)
 	orgs.RegisterRoutes(router, prefix)
 	if a.Config.SubscriptionsEnabled {
-		router.Handle("GET "+prefix+"/api/users/{userId}/subscriptions", a.userOnly(a.entityUserOnly(a.handleGetEntityUserActiveSubs())))
-		router.Handle("PATCH "+prefix+"/api/users/{userId}/subscriptions/{subscriptionId}", a.userOnly(a.entityUserOnly(a.handleEntityUserUpdateSubscription())))
+		admins.RegisterUserSubscriptionRoutes(router, prefix)
 	}
-	router.Handle("GET "+prefix+"/api/users/{userId}/jira-instances", a.userOnly(a.entityUserOnly(a.subscribedEntityUserOnly(a.handleGetUserJiraInstances()))))
-	router.Handle("POST "+prefix+"/api/users/{userId}/jira-instances", a.userOnly(a.entityUserOnly(a.subscribedEntityUserOnly(a.handleJiraInstanceCreate()))))
-	router.Handle("PUT "+prefix+"/api/users/{userId}/jira-instances/{instanceId}", a.userOnly(a.entityUserOnly(a.subscribedEntityUserOnly(a.handleJiraInstanceUpdate()))))
-	router.Handle("DELETE "+prefix+"/api/users/{userId}/jira-instances/{instanceId}", a.userOnly(a.entityUserOnly(a.subscribedEntityUserOnly(a.handleJiraInstanceDelete()))))
-	router.Handle("POST "+prefix+"/api/users/{userId}/jira-instances/{instanceId}/jql-story-search", a.userOnly(a.entityUserOnly(a.subscribedEntityUserOnly(a.handleJiraStoryJQLSearch()))))
+	reports := a.reportAPI()
+	feedback := a.feedbackAPI()
+	availability := a.availabilityAPI()
+	integrations := a.integrationAPI()
 
 	// connections to other tools hold the person's tokens, so API keys can't reach them
 	connections := func(h http.HandlerFunc) http.HandlerFunc {
 		return a.userOnly(a.signedInOnly(a.registeredUserOnly(h)))
 	}
-	router.Handle("GET "+prefix+"/api/integration-providers", connections(a.handleGetIntegrationProviders()))
-	router.Handle("GET "+prefix+"/api/users/{userId}/connections", connections(a.entityUserOnly(a.handleGetUserConnections())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/connections", connections(a.entityUserOnly(a.handleCreateUserConnection())))
-	router.Handle("PUT "+prefix+"/api/users/{userId}/connections/{connectionId}/token", connections(a.entityUserOnly(a.handleReplaceUserConnectionToken())))
-	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/test", connections(a.entityUserOnly(a.handleTestUserConnection())))
-	router.Handle("DELETE "+prefix+"/api/users/{userId}/connections/{connectionId}", connections(a.entityUserOnly(a.handleDeleteUserConnection())))
+	integrations.RegisterRoutes(router, prefix, connections)
 	planning := a.pokerAPI()
 	planning.RegisterConnectionRoutes(router, prefix, connections)
 	wikis := a.wikiAPI()
@@ -296,39 +293,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		accounts.RegisterDigestRoutes(router, prefix, teamPath)
 	}
 	router.Handle(prefix+"/api/teams/{teamId}/checkin", checkinSvc.ServeWs())
-	// admin
-	router.Handle("GET "+prefix+"/api/admin/stats", a.userOnly(a.adminOnly(a.handleAppStats())))
-	router.Handle("GET "+prefix+"/api/admin/admin-users", a.userOnly(a.adminOnly(a.handleListAdminUsers())))
-	router.Handle("GET "+prefix+"/api/admin/users", a.userOnly(a.adminOnly(a.handleGetRegisteredUsers())))
-	router.Handle("POST "+prefix+"/api/admin/users", a.userOnly(a.adminOnly(a.handleUserCreate())))
-	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/promote", a.userOnly(a.adminOnly(a.handleUserPromote())))
-	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/demote", a.userOnly(a.adminOnly(a.handleUserDemote())))
-	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/disable", a.userOnly(a.adminOnly(a.handleUserDisable())))
-	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/enable", a.userOnly(a.adminOnly(a.handleUserEnable())))
+	admins.RegisterRoutes(router, prefix)
 	signIn.RegisterAdminRoutes(router, prefix)
-	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/password", a.userOnly(a.adminOnly(a.handleAdminUpdateUserPassword())))
-	router.Handle("GET "+prefix+"/api/admin/organizations", a.userOnly(a.adminOnly(a.handleGetOrganizations())))
-	router.Handle("GET "+prefix+"/api/admin/teams", a.userOnly(a.adminOnly(a.handleGetTeams())))
-	router.Handle("GET "+prefix+"/api/admin/apikeys", a.userOnly(a.adminOnly(a.handleGetAPIKeys())))
-	router.Handle("GET "+prefix+"/api/admin/search/users/email", a.userOnly(a.adminOnly(a.handleSearchRegisteredUsersByEmail())))
 
-	// Admin support ticket routes
-	router.Handle("GET "+prefix+"/api/admin/support-tickets", a.userOnly(a.adminOnly(a.handleListSupportTickets())))
-	router.Handle("GET "+prefix+"/api/admin/support-tickets/{ticketId}", a.userOnly(a.adminOnly(a.handleGetSupportTicketByID())))
-	router.Handle("PUT "+prefix+"/api/admin/support-tickets/{ticketId}", a.userOnly(a.adminOnly(a.handleUpdateSupportTicket())))
-	router.Handle("DELETE "+prefix+"/api/admin/support-tickets/{ticketId}", a.userOnly(a.adminOnly(a.handleDeleteSupportTicket())))
-	// alert
-	router.Handle("GET "+prefix+"/api/alerts", a.userOnly(a.adminOnly(a.handleGetAlerts())))
-	router.Handle("POST "+prefix+"/api/alerts", a.userOnly(a.adminOnly(a.handleAlertCreate())))
-	router.Handle("PUT "+prefix+"/api/alerts/{alertId}", a.userOnly(a.adminOnly(a.handleAlertUpdate())))
-	router.Handle("DELETE "+prefix+"/api/alerts/{alertId}", a.userOnly(a.adminOnly(a.handleAlertDelete())))
-	// maintenance
-	router.Handle("DELETE "+prefix+"/api/maintenance/clean-guests", a.userOnly(a.adminOnly(a.handleCleanGuests())))
 	// poker games(s)
 	if a.Config.FeaturePoker {
 		planning.RegisterRoutes(router, prefix, pokerSvc)
 		orgs.RegisterTeamPokerRoutes(router, prefix)
-		router.Handle("DELETE "+prefix+"/api/maintenance/clean-battles", a.userOnly(a.adminOnly(a.handleCleanPokerGames())))
+		admins.RegisterCleanPokerRoute(router, prefix)
 		router.Handle(prefix+"/api/arena/{battleId}", pokerSvc.ServeBattleWs())
 	}
 	// team health checks
@@ -339,7 +311,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	if a.Config.FeatureRetro {
 		a.retroAPI().RegisterRoutes(router, prefix, retroSvc)
 		orgs.RegisterTeamRetroRoutes(router, prefix)
-		router.Handle("DELETE "+prefix+"/api/maintenance/clean-retros", a.userOnly(a.adminOnly(a.handleCleanRetros())))
+		admins.RegisterCleanRetroRoute(router, prefix)
 
 		// Retro websocket
 		router.Handle(prefix+"/api/retro/{retroId}", retroSvc.ServeWs())
@@ -348,7 +320,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	if a.Config.FeatureStoryboard {
 		a.storyboardAPI().RegisterRoutes(router, prefix, storyboardSvc, pokerSvc)
 		orgs.RegisterTeamStoryboardRoutes(router, prefix)
-		router.Handle("DELETE "+prefix+"/api/maintenance/clean-storyboards", a.userOnly(a.adminOnly(a.handleCleanStoryboards())))
+		admins.RegisterCleanStoryboardRoute(router, prefix)
 
 		// Persona Templates
 		router.Handle("GET "+prefix+"/api/admin/persona-templates", a.userOnly(a.adminOnly(a.handleGetAdminPersonaTemplates())))
@@ -401,10 +373,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectCreate())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectDelete())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/workload", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleGetOrganizationWorkload()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/holidays", a.userOnly(a.orgUserOnly(a.handleGetOrganizationHolidays())))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/holidays", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationHolidayCreate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/holidays/{holidayId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationHolidayDelete())))
+		availability.RegisterOrganizationRoutes(router, prefix)
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}/archive", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectArchive())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}/archive", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectRestore())))
 
@@ -413,10 +382,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectCreate())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectDelete())))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/workload", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleGetDepartmentWorkload()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/holidays", a.userOnly(a.departmentUserOnly(a.handleGetDepartmentHolidays())))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/holidays", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentHolidayCreate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/holidays/{holidayId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentHolidayDelete())))
+		availability.RegisterDepartmentRoutes(router, prefix)
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectArchive())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectRestore())))
 
@@ -431,17 +397,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+path, a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectCreate()))))
 			router.Handle("PUT "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate()))))
 			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete()))))
-			router.Handle("GET "+prefix+teamPath+"/workload", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleGetTeamWorkload())))))
-			// Availability and time off feed the capacity of sprints. Reading stays open to the team so that what a
-			// subscription made is still seen after it ends, changing is premium.
-			router.Handle("GET "+prefix+teamPath+"/availability", a.userOnly(a.teamUserOnly(a.handleGetTeamAvailability())))
-			router.Handle("PUT "+prefix+teamPath+"/users/{userId}/availability", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleTeamAvailabilitySet()))))
-			router.Handle("GET "+prefix+teamPath+"/time-off", a.userOnly(a.teamUserOnly(a.handleGetTeamTimeOff())))
-			router.Handle("POST "+prefix+teamPath+"/users/{userId}/time-off", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleTeamTimeOffCreate()))))
-			router.Handle("DELETE "+prefix+teamPath+"/time-off/{timeOffId}", a.userOnly(a.teamUserOnly(a.handleTeamTimeOffDelete())))
-			router.Handle("GET "+prefix+teamPath+"/holidays", a.userOnly(a.teamUserOnly(a.handleGetTeamHolidays())))
-			router.Handle("POST "+prefix+teamPath+"/holidays", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamHolidayCreate())))))
-			router.Handle("DELETE "+prefix+teamPath+"/holidays/{holidayId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamHolidayDelete()))))
+			availability.RegisterTeamRoutes(router, prefix, teamPath)
 			router.Handle("PUT "+path+"/{projectId}/archive", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectArchive()))))
 			router.Handle("DELETE "+path+"/{projectId}/archive", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectRestore()))))
 			router.Handle("GET "+prefix+teamPath+"/project-templates", a.userOnly(a.teamUserOnly(a.handleGetTeamProjectTemplates())))
@@ -464,12 +420,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// A project's feedback portal is used by anyone with its address, without signing in. Its limits, and the
 		// project being subscribed, are checked as it is used.
 		if a.Config.FeatureProjectFeedbackPortal {
-			router.Handle("GET "+prefix+"/api/shared/feedback/{slug}", a.handleGetPublicFeedbackPortal())
-			router.Handle("GET "+prefix+"/api/shared/feedback/{slug}/posts", a.handleGetPublicFeedbackPosts())
-			router.Handle("POST "+prefix+"/api/shared/feedback/{slug}/posts", a.handlePublicFeedbackPostCreate())
-			router.Handle("PUT "+prefix+"/api/shared/feedback/{slug}/posts/{postId}/vote", a.handlePublicFeedbackVote(true))
-			router.Handle("DELETE "+prefix+"/api/shared/feedback/{slug}/posts/{postId}/vote", a.handlePublicFeedbackVote(false))
-			router.Handle("POST "+prefix+"/api/shared/feedback-unsubscribe", a.handleFeedbackUnsubscribe())
+			feedback.RegisterPublicRoutes(router, prefix)
 		}
 
 		// Roadmaps of an organization, department, team (on each of its paths) or project. Everyone who can see the
@@ -634,20 +585,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// saved views are the person's own, so viewers keep theirs as they follow items
 		// viewers and members of participating teams may send a form too, which only makes the work item it describes
 		if a.Config.FeatureProjectFeedbackPortal {
-			// the admins of a project set up and moderate its feedback portal, those who read the project see how much a
-			// work item was asked for
-			router.Handle("GET "+prefix+"/api/projects/{projectId}/feedback/portal", a.userOnly(a.projectAdminOnly(a.handleGetFeedbackPortalSettings())))
-			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/portal", projectAdmin(a.handleSaveFeedbackPortal()))
-			router.Handle("POST "+prefix+"/api/projects/{projectId}/feedback/categories", projectAdmin(a.handleFeedbackCategoryCreate()))
-			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/categories/{categoryId}", projectAdmin(a.handleFeedbackCategoryUpdate()))
-			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/feedback/categories/{categoryId}", projectAdmin(a.handleFeedbackCategoryDelete()))
-			router.Handle("GET "+prefix+"/api/projects/{projectId}/feedback/posts", a.userOnly(a.projectAdminOnly(a.handleGetFeedbackPosts())))
-			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}", projectAdmin(a.handleFeedbackPostUpdate()))
-			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}/link", projectAdmin(a.handleFeedbackPostLink()))
-			router.Handle("POST "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}/work-item", projectAdmin(a.handleFeedbackPostWorkItem()))
-			router.Handle("POST "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}/merge", projectAdmin(a.handleFeedbackPostMerge()))
-			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}", projectAdmin(a.handleFeedbackPostDelete()))
-			router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/feedback", a.userOnly(a.projectReaderOnly(a.handleGetItemFeedback())))
+			feedback.RegisterProjectRoutes(router, prefix, projectAdmin)
 		}
 		// importing holds the person's token for a while, so API keys can't start one
 		projectImport := func(h http.HandlerFunc) http.HandlerFunc {
@@ -679,19 +617,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/reopen", projectUser(a.handleProjectSprintReopen()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/drop-preview", projectUser(a.handleGetProjectSprintDropPreview()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/report", projectUser(a.handleGetProjectSprintReport()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/burndown", projectUser(a.handleGetProjectSprintBurndown()))
+		reports.RegisterRoutes(router, prefix, projectUser)
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/capacity", projectUser(a.handleGetProjectSprintCapacity()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/capacity/{userId}", projectUser(a.handleProjectSprintCapacitySet()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/capacity/{userId}", projectUser(a.handleProjectSprintCapacityClear()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/velocity", projectUser(a.handleGetProjectVelocity()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/cycle-time", projectUser(a.handleGetProjectCycleTime()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/card-ages", projectUser(a.handleGetProjectCardAges()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/cumulative-flow", projectUser(a.handleGetProjectCumulativeFlow()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/created-resolved", projectUser(a.handleGetProjectCreatedResolved()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/tech-debt", projectUser(a.handleGetProjectTechDebt()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/forecast", projectUser(a.handleGetProjectForecast()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}/burnup", projectUser(a.handleGetProjectReleaseBurnup()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/timesheet", projectUser(a.handleGetProjectTimesheet()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.guardDrag(a.handleProjectItemSprint())))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/incident-services", projectUser(a.handleGetIncidentServices()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/incident/runbooks", projectUser(a.handleGetIncidentRunbooks()))
@@ -733,7 +662,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// code hosts prove they know the project's secret instead of signing in
 		// stories made from work items show these to whoever joins the game, those without access are told so
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/images/{imageId}",
-			a.userOnly(withImageNotice(a.projectUserOnly(a.handleGetProjectImage()))))
+			a.userOnly(web.WithImageNotice(a.projectUserOnly(a.handleGetProjectImage()))))
 
 		// Project members and invites
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/available-users", projectAdmin(a.handleGetProjectAvailableUsers()))
@@ -792,11 +721,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 
 	if a.Config.SubscriptionsEnabled {
-		router.Handle("GET "+prefix+"/api/subscriptions/{subscriptionId}", a.userOnly(a.adminOnly(a.handleSubscriptionGetByID())))
-		router.Handle("PUT "+prefix+"/api/subscriptions/{subscriptionId}", a.userOnly(a.adminOnly(a.handleSubscriptionUpdate())))
-		router.Handle("DELETE "+prefix+"/api/subscriptions/{subscriptionId}", a.userOnly(a.adminOnly(a.handleSubscriptionDelete())))
-		router.Handle("GET "+prefix+"/api/subscriptions", a.userOnly(a.adminOnly(a.handleGetSubscriptions())))
-		router.Handle("POST "+prefix+"/api/subscriptions", a.userOnly(a.adminOnly(a.handleSubscriptionCreate())))
+		admins.RegisterSubscriptionRoutes(router, prefix)
 		router.Handle("POST "+prefix+"/webhooks/subscriptions", a.SubscriptionSvc.HandleWebhook())
 	}
 
@@ -906,10 +831,10 @@ func (s *Service) ListenAndServe() error {
 func (s *Service) handleIndex(filesystem fs.FS, uiConfig thunderdome.UIConfig) http.HandlerFunc {
 	tmpl := s.getIndexTemplate(filesystem)
 
-	ActiveAlerts = s.AlertDataSvc.GetActiveAlerts(context.Background()) // prime the active alerts cache
+	adminapi.ActiveAlerts = s.AlertDataSvc.GetActiveAlerts(context.Background()) // prime the active alerts cache
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		uiConfig.ActiveAlerts = ActiveAlerts // get the latest alerts from memory
+		uiConfig.ActiveAlerts = adminapi.ActiveAlerts // get the latest alerts from memory
 		nonce := secure.CSPNonce(r.Context())
 
 		// revalidate so deploys are picked up and a page with its nonce is never reused

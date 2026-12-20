@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/go-playground/validator/v10"
 )
 
@@ -241,7 +242,7 @@ func TestGetSearchFromRequest(t *testing.T) {
 				t.Fatalf("Failed to create request: %v", err)
 			}
 
-			search, err := getSearchFromRequest(req)
+			search, err := web.SearchFromRequest(req)
 
 			if tt.expectError {
 				if err == nil {

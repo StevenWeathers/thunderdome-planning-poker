@@ -28,18 +28,6 @@ func getLimitOffsetFromRequest(r *http.Request) (limit int, offset int) {
 	return web.LimitOffset(r)
 }
 
-// getSearchFromRequest gets the search query parameter from the request
-func getSearchFromRequest(r *http.Request) (search string, err error) {
-	query := r.URL.Query()
-	Search := query.Get("search")
-	searchErr := validate.Var(Search, "required,min=3")
-	if searchErr != nil {
-		return "", searchErr
-	}
-
-	return Search, nil
-}
-
 // get the index template from embedded filesystem
 func (s *Service) getIndexTemplate(filesystem fs.FS) *template.Template {
 	ctx := context.Background()
@@ -95,7 +83,3 @@ var (
 	sanitizeUserInputForLogs         = web.SanitizeForLogs
 	containsLink                     = web.ContainsLink
 )
-
-func (s *Service) googleAccountBlocksRegistration(ctx context.Context, email string) (bool, error) {
-	return registration.GoogleAccountBlocksRegistration(ctx, s.Config.MagicLinkRequired, s.AuthDataSvc, email)
-}

@@ -2,9 +2,6 @@ package http
 
 import "github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
 
-// updatePasswordRequestBody is declared beside the sign in handlers, app admins set passwords with it too
-type updatePasswordRequestBody = authapi.UpdatePasswordRequestBody
-
 // signIn serves signing in and proving who one is. It keeps the limits on guessing, so New makes just one.
 func (s *Service) signIn() *authapi.Service {
 	return authapi.NewService(authapi.Service{

@@ -115,7 +115,7 @@ func TestCreateAccountPasswords(t *testing.T) {
 			s.signIn().RegisterAccountRoutes(mux, "")
 			return mux
 		},
-		"admin create": func(s *Service) http.Handler { return s.handleUserCreate() },
+		"admin create": func(s *Service) http.Handler { return s.adminAPI().HandleUserCreate() },
 	}
 
 	for handlerName, handler := range handlers {

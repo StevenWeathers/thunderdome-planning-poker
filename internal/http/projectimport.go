@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/importfile"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -37,7 +38,7 @@ type projectImportRequest struct {
 //	@Router			/projects/{projectId}/imports [post]
 func (s *Service) handleProjectImportStart() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "projectId") {
+		if _, ok := web.PathIDs(w, r, "projectId"); !ok {
 			return
 		}
 		var body projectImportRequest
@@ -79,7 +80,7 @@ func (s *Service) handleProjectImportStart() http.HandlerFunc {
 //	@Router			/projects/{projectId}/imports/{importId} [get]
 func (s *Service) handleProjectImportGet() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "projectId", "importId") {
+		if _, ok := web.PathIDs(w, r, "projectId", "importId"); !ok {
 			return
 		}
 
@@ -109,7 +110,7 @@ func (s *Service) handleProjectImportGet() http.HandlerFunc {
 //	@Router			/projects/{projectId}/imports/{importId} [delete]
 func (s *Service) handleProjectImportCancel() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "projectId", "importId") {
+		if _, ok := web.PathIDs(w, r, "projectId", "importId"); !ok {
 			return
 		}
 
@@ -139,7 +140,7 @@ func (s *Service) handleProjectImportCancel() http.HandlerFunc {
 //	@Router			/projects/{projectId}/imports/{importId}/mapping [get]
 func (s *Service) handleProjectImportMappingGet() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "projectId", "importId") {
+		if _, ok := web.PathIDs(w, r, "projectId", "importId"); !ok {
 			return
 		}
 
@@ -177,7 +178,7 @@ func (s *Service) handleProjectImportMappingGet() http.HandlerFunc {
 //	@Router			/projects/{projectId}/imports/{importId}/mapping [put]
 func (s *Service) handleProjectImportMappingSave() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "projectId", "importId") {
+		if _, ok := web.PathIDs(w, r, "projectId", "importId"); !ok {
 			return
 		}
 		var mapping thunderdome.ImportMapping
@@ -221,7 +222,7 @@ func (s *Service) handleProjectImportMappingSave() http.HandlerFunc {
 //	@Router			/projects/{projectId}/imports/{importId}/run [post]
 func (s *Service) handleProjectImportRun() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "projectId", "importId") {
+		if _, ok := web.PathIDs(w, r, "projectId", "importId"); !ok {
 			return
 		}
 		if !s.confirmProjectSubscribed(w, r, r.PathValue("projectId")) {
@@ -256,7 +257,7 @@ func (s *Service) handleProjectImportRun() http.HandlerFunc {
 //	@Router			/projects/{projectId}/imports/current [get]
 func (s *Service) handleProjectImportCurrent() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "projectId") {
+		if _, ok := web.PathIDs(w, r, "projectId"); !ok {
 			return
 		}
 
@@ -326,7 +327,7 @@ func isProjectImportFileUpload(r *http.Request, prefix string) bool {
 //	@Router			/projects/{projectId}/imports/file [post]
 func (s *Service) handleProjectImportFileStart() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.validIDs(w, r, "projectId") {
+		if _, ok := web.PathIDs(w, r, "projectId"); !ok {
 			return
 		}
 
