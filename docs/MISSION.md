@@ -54,10 +54,11 @@ maintainer changes this document first. Some existing features come close, so ea
 | A CRM | Feedback that leads into the team's work | Sales pipelines, marketing, customer account management |
 | A finance or billing tool | Time tracking and timesheets to understand where effort goes | Invoicing, expenses, budgeting, accounting |
 | A file storage or office suite | Wikis, and attachments that support the work | General file sync and sharing, spreadsheets, slide decks, email |
-| A UI design tool | Diagrams for planning and technical design, on a visual canvas or as text, and embedded designs from other tools | UI mockups, prototyping, graphic design |
+| A UI design tool | Diagrams for planning and technical design, on a visual canvas or as text, embedded designs from other tools, and attaching finished mockups to work items | Creating UI mockups, prototyping, graphic design |
 | An AI product | Letting your own assistant look up your work over MCP | AI that does the team's thinking, such as estimating, summarizing discussions or deciding what matters |
 
-AI for small, routine chores that nobody collaborates on is considered case by case. Open an issue before building it.
+AI for small, routine chores that nobody collaborates on is considered case by case. Open an issue and get feedback from the maintainer
+before building it.
 
 ## Open Questions
 
@@ -68,10 +69,10 @@ These are neither goals nor non-goals yet, so discuss them in an issue before bu
 ## Deciding Whether an Idea Fits
 
 1. Does it help a software team plan, deliver, reflect or improve?
-2. Is it clear of the non-goals?
+2. Does it conflict with any of the non-goals above?
 3. Do the ceremonies still work without it?
 4. Does it keep people doing the thinking and talking?
 5. Can it run with only the Thunderdome binary and PostgreSQL?
 
-If you're not sure, [open an issue](https://github.com/StevenWeathers/thunderdome-planning-poker/issues) and let's talk
-about it before you build anything. This document can change as the project and its users do.
+If you're not sure, [open an issue](https://github.com/StevenWeathers/thunderdome-planning-poker/issues) and get
+feedback from the maintainer before you build anything. This document can change as the project and its users do.
