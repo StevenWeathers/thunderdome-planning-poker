@@ -262,11 +262,12 @@ func (d *Service) DigestBuild(
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT t.name,
 			COUNT(tc.id), COUNT(tc.id) FILTER (WHERE tc.goals_met),
-			COUNT(tc.id) FILTER (WHERE COALESCE(tc.blockers, '') <> '')
+			COUNT(tc.id) FILTER (WHERE COALESCE(tc.blockers, '') <> '' OR ($4 AND EXISTS (
+				SELECT 1 FROM thunderdome.team_checkin_work_item w WHERE w.checkin_id = tc.id AND w.field = 'blockers')))
 		FROM thunderdome.team t
 		LEFT JOIN thunderdome.team_checkin tc ON tc.team_id = t.id AND tc.created_date > $2 AND tc.created_date <= $3
 		WHERE t.id = $1 GROUP BY t.name`,
-		teamID, since, until,
+		teamID, since, until, withProjects,
 	).Scan(&digest.TeamName, &digest.CheckinTotal, &digest.GoalsMetTotal, &digest.BlockerTotal)
 	if err != nil {
 		return nil, fmt.Errorf("digest build check-in totals error: %w", err)
