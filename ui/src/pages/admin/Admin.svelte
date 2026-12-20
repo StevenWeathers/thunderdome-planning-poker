@@ -65,6 +65,7 @@
     FeatureStoryboard,
     FeatureProject,
     FeatureHealthCheck,
+    FeatureProjectWebhooks,
     OrganizationsEnabled,
   } = AppConfig;
 
@@ -724,7 +725,7 @@
           icon: KeyRound,
           active: true,
         })),
-        { name: 'adminStatOrganizationWebhooks', count: appStats.organizationWebhookCount, icon: Zap, active: OrganizationsEnabled },
+        { name: 'adminStatOrganizationWebhooks', count: appStats.organizationWebhookCount, icon: Zap, active: OrganizationsEnabled && FeatureProjectWebhooks },
         { name: 'adminStatProjectWebhooks', count: appStats.projectWebhookCount, icon: Zap, active: FeatureProject },
         { name: 'adminStatCodeWebhooks', count: appStats.codeWebhookCount, icon: Zap, active: FeatureProject },
       ],

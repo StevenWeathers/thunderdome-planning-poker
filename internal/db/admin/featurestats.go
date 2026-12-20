@@ -62,7 +62,7 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
     (SELECT COUNT(*) FROM thunderdome.project_code_webhook),
     (SELECT COUNT(*) FROM thunderdome.integration_connection),
     (SELECT COUNT(*) FROM thunderdome.organization_user_role),
-    (SELECT COUNT(*) FROM thunderdome.organization_reporting_link WHERE ended_at IS NULL),
+    (SELECT COUNT(*) FROM thunderdome.organization_reporting_link WHERE ended_at IS NULL AND role_kind = 'reporting'),
     (SELECT COUNT(*) FROM thunderdome.organization_skill WHERE status = 'active'),
     (SELECT COUNT(*) FROM thunderdome.organization_member_skill),
     (SELECT COUNT(*) FROM thunderdome.organization_member_credential),

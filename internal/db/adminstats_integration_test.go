@@ -85,7 +85,7 @@ func TestAppStatsPeopleCounts(t *testing.T) {
 		orgID, lead, roleID)
 	exec(`INSERT INTO thunderdome.organization_reporting_link
 		(organization_id, user_id, lead_id, role_name, role_kind, ended_at)
-		VALUES ($1, $2, $3, 'Lead', 'reporting', NULL), ($1, $3, $2, 'Lead', 'support', NOW())`, orgID, report, lead)
+		VALUES ($1, $2, $3, 'Lead', 'reporting', NULL), ($1, $3, $2, 'Lead', 'support', NOW()), ($1, $2, $3, 'Mentor', 'support', NULL)`, orgID, report, lead)
 	skillID := insertID(t, d, `INSERT INTO thunderdome.organization_skill (organization_id, name)
 		VALUES ($1, 'Go') RETURNING id`, orgID)
 	exec(`INSERT INTO thunderdome.organization_skill (organization_id, name, status) VALUES ($1, 'Old', 'retired')`, orgID)
@@ -115,7 +115,7 @@ func TestAppStatsPeopleCounts(t *testing.T) {
 	stats, err := (&admin.Service{DB: d.DB, Logger: d.Logger}).GetAppStats(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, 1, stats.AssignedOrganizationRoleCount)
-	assert.Equal(t, 1, stats.ReportingLineCount, "ended lines are not counted")
+	assert.Equal(t, 1, stats.ReportingLineCount, "ended and support links are not counted")
 	assert.Equal(t, 1, stats.SkillCount, "retired skills are not counted")
 	assert.Equal(t, 1, stats.MemberSkillCount)
 	assert.Equal(t, 1, stats.CredentialRecordCount)

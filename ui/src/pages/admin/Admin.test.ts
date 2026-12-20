@@ -16,6 +16,7 @@ vi.mock('../../config', async importOriginal => {
       FeatureRetro: true,
       FeatureStoryboard: true,
       FeatureProject: true,
+      FeatureProjectWebhooks: true,
     },
   };
 });
