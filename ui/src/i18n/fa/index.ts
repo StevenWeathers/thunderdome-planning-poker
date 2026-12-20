@@ -540,6 +540,8 @@ const fa: Translation = {
   organizationPlaceTitle: 'جایگاه شما',
   organizationPlaceReportsTo: 'گزارش به',
   organizationPlaceError: 'دریافت جایگاه شما ناموفق بود',
+  organizationDirectionTitle: 'جهت‌گیری',
+  organizationDirectionError: 'دریافت جهت‌گیری سازمان ناموفق بود',
   organizationGetTeamsError: 'خطا در دریافت تیم‌های سازمان',
   organizationGetUsersError: 'خطا در دریافت کاربران سازمان',
   organizationName: 'نام سازمان',

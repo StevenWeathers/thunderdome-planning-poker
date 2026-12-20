@@ -2088,6 +2088,14 @@ type RootTranslation = {
 	 */
 	organizationPlaceError: string
 	/**
+	 * D​i​r​e​c​t​i​o​n
+	 */
+	organizationDirectionTitle: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​'​s​ ​d​i​r​e​c​t​i​o​n
+	 */
+	organizationDirectionError: string
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​e​a​m​s
 	 */
 	organizationGetTeamsError: string
@@ -28358,6 +28366,14 @@ export type TranslationFunctions = {
 	 * Failed to get your place
 	 */
 	organizationPlaceError: () => LocalizedString
+	/**
+	 * Direction
+	 */
+	organizationDirectionTitle: () => LocalizedString
+	/**
+	 * Failed to get the organization's direction
+	 */
+	organizationDirectionError: () => LocalizedString
 	/**
 	 * Error getting organization teams
 	 */

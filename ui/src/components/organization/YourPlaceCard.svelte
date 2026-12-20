@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
 
   import LL from '../../i18n/i18n-svelte';
+  import OverviewCard from './OverviewCard.svelte';
   import EntityTile from '../global/EntityTile.svelte';
   import { logoSrc } from '../global/entityColor';
   import { scopeApiPrefix, useScopeFeatures } from '../settings/featureVisibility.svelte';
@@ -69,11 +70,11 @@
 </script>
 
 {#if groups.length || people.length}
-  <section class="mb-8" aria-labelledby="organization-your-place">
-    <h2 id="organization-your-place" class="mb-3 text-xl font-semibold font-rajdhani uppercase dark:text-white">
-      {$LL.organizationPlaceTitle()}
-    </h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 bg-white dark:bg-gray-700 rounded-lg shadow-sm p-4">
+  <OverviewCard
+    id="organization-your-place"
+    title={$LL.organizationPlaceTitle()}
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+  >
       {#each groups as { title, items } (title)}
         <div class="min-w-0">
           <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-gray-400">{title}</h3>
@@ -109,6 +110,5 @@
           </ul>
         </div>
       {/each}
-    </div>
-  </section>
+  </OverviewCard>
 {/if}

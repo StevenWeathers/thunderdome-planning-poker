@@ -546,6 +546,8 @@ const ru: Translation = {
   organizationPlaceTitle: 'Ваше место',
   organizationPlaceReportsTo: 'Подчиняется',
   organizationPlaceError: 'Не удалось получить ваше место в организации',
+  organizationDirectionTitle: 'Направление',
+  organizationDirectionError: 'Не удалось получить направление организации',
   organizationGetTeamsError: 'Error getting organization teams',
   organizationGetUsersError: 'Error getting organization users',
   organizationName: 'Organization Name',

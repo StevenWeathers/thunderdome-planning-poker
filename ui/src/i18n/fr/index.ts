@@ -554,6 +554,8 @@ const fr: Translation = {
   organizationPlaceTitle: 'Votre place',
   organizationPlaceReportsTo: 'Rattaché à',
   organizationPlaceError: 'Impossible de récupérer votre place',
+  organizationDirectionTitle: 'Cap',
+  organizationDirectionError: "Impossible de récupérer le cap de l'organisation",
   organizationGetTeamsError: "Erreur lors de la récupération des équipes de l'organisation",
   organizationGetUsersError: "Erreur lors de la récupération des utilisateurs de l'organisation",
   organizationName: "Nom de l'organisation",
