@@ -3613,6 +3613,22 @@ definitions:
     required:
     - type
     type: object
+  http.supportTicketAdminReplyRequestBody:
+    properties:
+      body:
+        maxLength: 2500
+        type: string
+    required:
+    - body
+    type: object
+  http.supportTicketReplyRequestBody:
+    properties:
+      body:
+        maxLength: 2500
+        type: string
+    required:
+    - body
+    type: object
   http.supportTicketUpdateRequestBody:
     properties:
       assignedTo:
@@ -4430,6 +4446,21 @@ definitions:
       prefix:
         type: string
       updatedDate:
+        type: string
+      userId:
+        type: string
+    type: object
+  thunderdome.AdminSupportTicketMessage:
+    properties:
+      authorName:
+        type: string
+      body:
+        type: string
+      createdAt:
+        type: string
+      fromAdmin:
+        type: boolean
+      id:
         type: string
       userId:
         type: string
@@ -13970,6 +14001,10 @@ definitions:
     properties:
       assignedTo:
         type: string
+      awaitingReply:
+        description: AwaitingReply is whether an open ticket is waiting on an admin's
+          reply
+        type: boolean
       createdAt:
         type: string
       email:
@@ -13980,6 +14015,12 @@ definitions:
         type: string
       inquiry:
         type: string
+      messages:
+        description: Messages are the replies, oldest first, only included when getting
+          one ticket
+        items:
+          $ref: '#/definitions/thunderdome.AdminSupportTicketMessage'
+        type: array
       notes:
         type: string
       resolvedAt:
@@ -13989,6 +14030,17 @@ definitions:
       updatedAt:
         type: string
       userId:
+        type: string
+    type: object
+  thunderdome.SupportTicketMessage:
+    properties:
+      body:
+        type: string
+      createdAt:
+        type: string
+      fromAdmin:
+        type: boolean
+      id:
         type: string
     type: object
   thunderdome.Team:
@@ -14707,6 +14759,12 @@ definitions:
         type: string
       inquiry:
         type: string
+      messages:
+        description: Messages are the replies, oldest first, only included when getting
+          one ticket
+        items:
+          $ref: '#/definitions/thunderdome.SupportTicketMessage'
+        type: array
       resolvedAt:
         type: string
       updatedAt:
@@ -17994,6 +18052,61 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Support Ticket
+      tags:
+      - admin
+  /admin/support-tickets/{ticketId}/replies:
+    post:
+      consumes:
+      - application/json
+      description: Adds an admin's reply to a support ticket, which its submitter
+        can read
+      parameters:
+      - description: The support ticket ID
+        in: path
+        name: ticketId
+        required: true
+        type: string
+      - description: the reply
+        in: body
+        name: reply
+        required: true
+        schema:
+          $ref: '#/definitions/http.supportTicketAdminReplyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.AdminSupportTicketMessage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Admin Reply to Support Ticket
       tags:
       - admin
   /admin/teams:
@@ -104885,6 +104998,66 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get User Support Ticket
+      tags:
+      - user
+  /users/{userId}/support-tickets/{ticketId}/replies:
+    post:
+      consumes:
+      - application/json
+      description: Adds the submitter's reply to their support ticket, reopening it
+        when it was resolved
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the support ticket ID
+        in: path
+        name: ticketId
+        required: true
+        type: string
+      - description: the reply
+        in: body
+        name: reply
+        required: true
+        schema:
+          $ref: '#/definitions/http.supportTicketReplyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SupportTicketMessage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reply to Support Ticket
       tags:
       - user
   /users/{userId}/teams:

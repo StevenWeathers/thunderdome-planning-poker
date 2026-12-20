@@ -165,7 +165,8 @@ someone has added you to, with a **View Team** button. Your account email has to
 sign in with LDAP or header authentication.
 
 Admins are also notified when a support ticket is submitted, and when another admin assigns a ticket to them, with a
-**View Ticket** button.
+**View Ticket** button. When a submitter replies on a ticket, its assignee, or every admin when nobody is assigned, is
+notified and emailed.
 
 Admins of a project, team, department or organization are also notified when someone else changes the health of one of
 its roadmaps and projects, from one status to another (**On track**, **At risk**, **Off track**, **Completed**,
@@ -210,6 +211,10 @@ a time.
 
 **My Support Tickets** in the user menu lists the tickets you have submitted, with whether each is open or resolved, and
 opens them. This includes guests, for as long as the guest session lasts.
+
+On a ticket's page you can read replies from support and reply to them. A reply on a resolved ticket reopens it, even
+when you already have 3 open tickets. Admins reply from the ticket in the admin area; their internal notes are never
+shown to you.
 
 ## Profile
 

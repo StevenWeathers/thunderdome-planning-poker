@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { ArrowLeft } from '@lucide/svelte';
   import PageLayout from '../../components/PageLayout.svelte';
+  import TicketThread from '../../components/support/TicketThread.svelte';
   import TicketStatus from '../../components/support/TicketStatus.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
@@ -23,9 +24,11 @@
   let ticket: UserSupportTicket | null = $state(null);
   let notFound: boolean = $state(false);
 
-  function getTicket(id: string) {
-    ticket = null;
-    notFound = false;
+  function getTicket(id: string, clear: boolean = true) {
+    if (clear) {
+      ticket = null;
+      notFound = false;
+    }
     xfetch(`/api/users/${$user.id}/support-tickets/${id}`)
       .then(res => res.json())
       .then(result => {
@@ -39,6 +42,19 @@
         }
         notifications.danger($LL.getSupportTicketsError());
       });
+  }
+
+  async function reply(body: string) {
+    const id = ticketId;
+    try {
+      await xfetch(`/api/users/${$user.id}/support-tickets/${id}/replies`, { body: { body } });
+    } catch (error: any) {
+      notifications.danger(error?.[1]?.status === 429 ? $LL.supportTicketReplyTooMany() : $LL.supportTicketReplyError());
+      return false;
+    }
+    // the reply may have reopened it
+    getTicket(id, false);
+    return true;
   }
 
   // this component is reused when moving between tickets, such as from a notification
@@ -76,6 +92,15 @@
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{formatTimestamp(ticket.createdAt)}</p>
         <p class="whitespace-pre-line break-words">{ticket.inquiry}</p>
       </section>
+      <div class="mt-4">
+        {#key ticket.id}
+          <TicketThread
+            messages={ticket.messages ?? []}
+            hint={ticket.resolvedAt ? $LL.supportTicketReopenHint() : ''}
+            onReply={reply}
+          />
+        {/key}
+      </div>
     {/if}
   </div>
 </PageLayout>

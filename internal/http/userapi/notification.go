@@ -344,3 +344,21 @@ func (s *Service) handleSetItemEmailPreferences() http.HandlerFunc {
 		web.Success(w, http.StatusOK, prefs, nil)
 	}
 }
+
+// notifySupportTicketReply tells the admins that a submitter replied, in the app and, in the background, by email.
+// A failure is only logged, as the reply has been saved either way.
+func (s *Service) notifySupportTicketReply(ctx context.Context, ticketID string) {
+	admins, err := s.NotificationDataSvc.NotifySupportTicketReply(ctx, ticketID)
+	if err != nil {
+		s.Logger.Ctx(ctx).Error("notifySupportTicketReply error", zap.Error(err), zap.String("ticket_id", ticketID))
+		return
+	}
+
+	go func(ctx context.Context) {
+		for _, admin := range admins {
+			if err := s.Email.SendSupportTicketReplyToAdmins(*admin, ticketID); err != nil {
+				s.Logger.Ctx(ctx).Error("notifySupportTicketReply error", zap.Error(err), zap.String("ticket_id", ticketID))
+			}
+		}
+	}(context.WithoutCancel(ctx))
+}

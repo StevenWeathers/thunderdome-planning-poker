@@ -1,6 +1,8 @@
 package email
 
 import (
+	"fmt"
+
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/matcornic/hermes/v2"
 	"go.uber.org/zap"
@@ -46,4 +48,30 @@ func (s *Service) SendNewTicketToAdmins(adminUser thunderdome.User, ticketID str
 	}
 
 	return nil
+}
+
+// SendSupportTicketReplyToAdmins tells an admin that the submitter of a support ticket replied to it
+func (s *Service) SendSupportTicketReplyToAdmins(adminUser thunderdome.User, ticketID string) error {
+	const subject = "There is a new reply on a Support Ticket."
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   adminUser.Name,
+			Intros: []string{subject},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Please take a moment to read the reply.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Ticket",
+						Link:  s.Config.AppURL + "admin/support-tickets/" + ticketID,
+					},
+				},
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate support ticket reply email error: %w", err)
+	}
+
+	return s.send(adminUser.Name, adminUser.Email, subject, emailBody)
 }

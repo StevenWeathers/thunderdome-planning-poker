@@ -13,6 +13,7 @@ type AdminDataSvc interface {
 	GetSupportTicketByID(ctx context.Context, ticketID string) (*thunderdome.SupportTicket, error)
 	UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) error
 	DeleteSupportTicket(ctx context.Context, ticketID string) error
+	ReplyToSupportTicket(ctx context.Context, ticketID string, adminID string, body string) (*thunderdome.AdminSupportTicketMessage, error)
 	ListAdminUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
 }
 

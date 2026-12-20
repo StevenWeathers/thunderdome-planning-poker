@@ -1,3 +1,5 @@
+import type { SupportTicketMessage } from './support';
+
 export type User = {
   avatar: string;
   company: string;
@@ -47,6 +49,8 @@ export type SupportTicket = {
   notes: string | null;
   createdAt: string;
   updatedAt: string;
+  awaitingReply?: boolean;
+  messages?: SupportTicketMessage[];
 };
 
 export type SessionUser = {
