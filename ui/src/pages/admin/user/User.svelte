@@ -15,6 +15,7 @@
   import TableRow from '../../../components/table/TableRow.svelte';
   import RowCol from '../../../components/table/RowCol.svelte';
   import AdminPageLayout from '../../../components/admin/AdminPageLayout.svelte';
+  import AccountSubscriptions from '../../../components/subscription/AccountSubscriptions.svelte';
   import SolidButton from '../../../components/global/SolidButton.svelte';
   import HollowButton from '../../../components/global/HollowButton.svelte';
   import TableContainer from '../../../components/table/TableContainer.svelte';
@@ -294,6 +295,8 @@
       <p class="px-4 py-2 text-sm text-gray-600 dark:text-gray-400">{$LL.lastActiveNote()}</p>
     </TableContainer>
   </div>
+
+  <AccountSubscriptions {xfetch} {notifications} {userId} />
 
   {#if AppConfig.PasskeyEnabled}
     <AdminPasskeys {userId} {xfetch} {notifications} />

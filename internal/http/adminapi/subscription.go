@@ -2,8 +2,10 @@ package adminapi
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
@@ -59,16 +61,40 @@ func (s *Service) handleSubscriptionGetByID() http.HandlerFunc {
 	}
 }
 
+func validateSubscriptionFilter(filter thunderdome.SubscriptionFilter) error {
+	statuses := "omitempty,oneof=" + strings.Join([]string{
+		thunderdome.SubscriptionStatusActive, thunderdome.SubscriptionStatusExpiring,
+		thunderdome.SubscriptionStatusExpired, thunderdome.SubscriptionStatusInactive,
+	}, " ")
+	types := "omitempty,oneof=" + strings.Join([]string{
+		thunderdome.SubscriptionTypeUser, thunderdome.SubscriptionTypeTeam, thunderdome.SubscriptionTypeOrganization,
+	}, " ")
+
+	return errors.Join(
+		validate.Var(filter.Status, statuses),
+		validate.Var(filter.Type, types),
+		validate.Var(filter.UserID, "omitempty,uuid"),
+		validate.Var(filter.TeamID, "omitempty,uuid"),
+		validate.Var(filter.OrganizationID, "omitempty,uuid"),
+	)
+}
+
 // handleGetSubscriptions gets a list of subscriptions
 //
 //	@Summary		Get Subscriptions
 //	@Description	get list of subscriptions
 //	@Tags			subscription
 //	@Produce		json
-//	@Param			limit	query	int	false	"Max number of results to return"
-//	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Subscription}
-//	@Failure		500		object	http.standardJsonResponse{}
+//	@Param			limit			query	int		false	"Max number of results to return"
+//	@Param			offset			query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Param			status			query	string	false	"active (including expiring), expiring (within 30 days), expired or inactive"	Enums(active, expiring, expired, inactive)
+//	@Param			type			query	string	false	"Subscription type"																Enums(user, team, organization)
+//	@Param			userId			query	string	false	"Only those bought by the user"
+//	@Param			teamId			query	string	false	"Only those of the team or of the organization covering it"
+//	@Param			organizationId	query	string	false	"Only those of the organization"
+//	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.Subscription}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/subscriptions [get]
 func (s *Service) handleGetSubscriptions() http.HandlerFunc {
@@ -76,7 +102,21 @@ func (s *Service) handleGetSubscriptions() http.HandlerFunc {
 		ctx := r.Context()
 		sessionUserID, _ := ctx.Value(web.ContextKeyUserID).(*string)
 		limit, offset := web.LimitOffset(r)
-		subscriptions, count, err := s.SubscriptionDataSvc.GetSubscriptions(ctx, limit, offset)
+
+		query := r.URL.Query()
+		filter := thunderdome.SubscriptionFilter{
+			Status:         query.Get("status"),
+			Type:           query.Get("type"),
+			UserID:         query.Get("userId"),
+			TeamID:         query.Get("teamId"),
+			OrganizationID: query.Get("organizationId"),
+		}
+		if err := validateSubscriptionFilter(filter); err != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_SUBSCRIPTION_QUERY"))
+			return
+		}
+
+		subscriptions, count, err := s.SubscriptionDataSvc.GetSubscriptions(ctx, filter, limit, offset)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetSubscriptions error", zap.Error(err),
 				zap.Int("limit", limit), zap.Int("offset", offset),

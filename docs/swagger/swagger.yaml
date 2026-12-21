@@ -91088,6 +91088,36 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: active (including expiring), expiring (within 30 days), expired
+          or inactive
+        enum:
+        - active
+        - expiring
+        - expired
+        - inactive
+        in: query
+        name: status
+        type: string
+      - description: Subscription type
+        enum:
+        - user
+        - team
+        - organization
+        in: query
+        name: type
+        type: string
+      - description: Only those bought by the user
+        in: query
+        name: userId
+        type: string
+      - description: Only those of the team or of the organization covering it
+        in: query
+        name: teamId
+        type: string
+      - description: Only those of the organization
+        in: query
+        name: organizationId
+        type: string
       produces:
       - application/json
       responses:
@@ -91102,6 +91132,10 @@ paths:
                     $ref: '#/definitions/thunderdome.Subscription'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
