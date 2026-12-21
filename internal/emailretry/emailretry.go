@@ -1,5 +1,6 @@
 // Package emailretry sends again the emails whose send failed: Mailer queues them, and Sender retries what is queued.
-// Only the emails that carry no link or token are retried, as those would have to be stored or issued again.
+// Only the emails that carry no sign in or confirmation link are retried, as a token would have to be stored or issued
+// again.
 package emailretry
 
 import (
@@ -31,20 +32,35 @@ type Email interface {
 	SendPasswordUpdate(userName string, userEmail string) error
 	SendEmailChangeConfirmation(userName string, userEmail string, newEmail string) error
 	SendDeleteConfirmation(userName string, userEmail string) error
+	SendHealthCheckInvite(userName string, userEmail string, teamName string, healthCheckName string,
+		deadline time.Time, teamID string, healthCheckID string) error
+	SendCheckinReminder(teamID string, teamName string, userName string, userEmail string) error
+	SendTeamDigest(d *thunderdome.TeamDigest, userName string, userEmail string) error
+	SendRetroOverview(retro *thunderdome.Retro, template *thunderdome.RetroTemplate, userName string,
+		userEmail string) error
+	SendProjectAdded(projectName string, userEmail string, projectID string) error
+	SendSupportTicketUpdate(userEmail string, ticketID string, resolved bool) error
+	SendNewTicketToAdmins(adminUser thunderdome.User, ticketID string) error
+	SendSupportTicketReplyToAdmins(adminUser thunderdome.User, ticketID string) error
+	SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string,
+		subscriptionID string) error
+	SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string,
+		subscriptionID string) error
 }
 
 // Queue is where the emails to send again are kept
 type Queue interface {
 	EmailRetryQueue(ctx context.Context, q thunderdome.QueuedEmail, reason string) error
 	EmailRetryClaim(
-		ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int,
+		ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int, off []string,
 	) ([]thunderdome.QueuedEmail, error)
 	EmailRetryPurge(ctx context.Context) error
-	EmailRetrySent(ctx context.Context, id string) error
+	EmailRetrySupersede(ctx context.Context, subscriptionID string) error
+	EmailRetryRemove(ctx context.Context, id string) error
 	EmailRetryFailed(ctx context.Context, id string, reason string) error
 }
 
-// send writes and sends a queued email, for the first time or again
+// send writes and sends a queued email that says all it needs to, for the first time or again
 func send(e Email, q thunderdome.QueuedEmail) error {
 	d := q.Data
 	var when time.Time
@@ -86,7 +102,12 @@ type Mailer struct {
 // sendOrQueue sends an email now, and queues it if that fails. The send error is returned either way.
 func (m *Mailer) sendOrQueue(emailType string, recipient string, data thunderdome.EmailData) error {
 	q := thunderdome.QueuedEmail{Type: emailType, Recipient: recipient, Data: data}
-	sendErr := send(m.Email, q)
+
+	return m.queueIfFailed(send(m.Email, q), q)
+}
+
+// queueIfFailed queues an email whose send returned sendErr, which is returned
+func (m *Mailer) queueIfFailed(sendErr error, q thunderdome.QueuedEmail) error {
 	if sendErr == nil {
 		return nil
 	}
@@ -95,7 +116,7 @@ func (m *Mailer) sendOrQueue(emailType string, recipient string, data thunderdom
 	ctx, cancel := context.WithTimeout(context.Background(), queueTimeout)
 	defer cancel()
 	if err := m.Queue.EmailRetryQueue(ctx, q, sendErr.Error()); err != nil {
-		m.Logger.Ctx(ctx).Error("email retry queue error", zap.Error(err), zap.String("type", emailType))
+		m.Logger.Ctx(ctx).Error("email retry queue error", zap.Error(err), zap.String("type", q.Type))
 	}
 
 	return sendErr
@@ -155,6 +176,18 @@ type Sender struct {
 	Queue  Queue
 	Email  Email
 	Logger *otelzap.Logger
+	// what the emails are about is read from these, to write them as things are when they are tried again
+	Subjects  Subjects
+	Checkins  Checkins
+	Digests   Digests
+	Retros    Retros
+	Templates Templates
+	// Off are the types of email of the features that are turned off, which are left queued
+	Off []string
+	// WithProjects is whether the work in the teams' projects is in the digests, which it is where Projects are on
+	WithProjects bool
+	// Now is the time, the clock unless a test sets it
+	Now func() time.Time
 	// MaxAttempts is how many times sending an email is tried, RetryDelay how long a failed try waits per try made
 	// before the next, and BatchSize how many are sent a minute
 	MaxAttempts int
@@ -177,7 +210,7 @@ func (s *Sender) RunOnce(ctx context.Context) error {
 		return errors.Join(errs...)
 	}
 
-	queued, err := s.Queue.EmailRetryClaim(ctx, s.MaxAttempts, s.RetryDelay, s.BatchSize)
+	queued, err := s.Queue.EmailRetryClaim(ctx, s.MaxAttempts, s.RetryDelay, s.BatchSize, s.Off)
 	if err != nil {
 		failed("claim", err)
 		return errors.Join(errs...)
@@ -185,12 +218,17 @@ func (s *Sender) RunOnce(ctx context.Context) error {
 
 	for _, q := range queued {
 		fields := []zap.Field{zap.String("type", q.Type), zap.String("id", q.ID)}
-		if err := send(s.Email, q); err != nil {
+		// nothing to write it with means that it is no longer wanted
+		write, err := s.prepare(ctx, q)
+		if err == nil && write != nil {
+			err = write()
+		}
+		if err != nil {
 			failed("send", err, fields...)
 			if err := s.Queue.EmailRetryFailed(ctx, q.ID, err.Error()); err != nil {
 				failed("update", err, fields...)
 			}
-		} else if err := s.Queue.EmailRetrySent(ctx, q.ID); err != nil {
+		} else if err := s.Queue.EmailRetryRemove(ctx, q.ID); err != nil {
 			failed("update", err, fields...)
 		}
 	}

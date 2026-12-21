@@ -7455,7 +7455,7 @@ const ru: Translation = {
   adminClearSearch: 'Сбросить поиск и фильтры',
   deliveryPageTitle: 'Доставка',
   deliveryQueueInvite: 'Приглашения',
-  deliveryQueueEmail: 'Безопасность и учётная запись',
+  deliveryQueueEmail: 'Другие письма',
   deliveryQueueNotification: 'Письма с уведомлениями',
   deliveryQueueFeedback: 'Новости по отзывам',
   deliveryQueueWebhook: 'Вебхуки',

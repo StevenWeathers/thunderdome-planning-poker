@@ -121,6 +121,7 @@ func TestCheckinReminders(t *testing.T) {
 		exec(`UPDATE thunderdome.team_checkin_reminder SET last_sent_date = NULL WHERE team_id = $1`, f.team)
 		exec(`INSERT INTO thunderdome.team_hidden_feature (team_id, feature) VALUES ($1, 'checkin')`, f.team)
 		assert.Empty(t, claimed(at("20:00")))
+		assert.Empty(t, ids(day), "nor is a reminder queued before they were hidden sent again")
 		exec(`DELETE FROM thunderdome.team_hidden_feature WHERE team_id = $1`, f.team)
 
 		_, err := checkins.CheckinReminderSave(ctx, f.team, false, "09:00", at("08:00"))

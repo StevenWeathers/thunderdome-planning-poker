@@ -88,11 +88,13 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 		Off: offWhen(!c.Smtp.Enabled, thunderdome.JobOffSMTP),
 	})
 
-	// sends again the security and account emails that failed to send. It isn't turned off without SMTP, so that the
-	// addresses queued aren't kept past their time. A batch is small enough to be sent, however slow the mail server,
+	// sends again the emails that failed to send. It isn't turned off without SMTP, so that the addresses queued aren't
+	// kept past their time. A batch is small enough to be sent, however slow the mail server,
 	// before the retry delay lets another instance take it.
 	emailRetrySender := &emailretry.Sender{
 		Queue: data.emailRetries, Logger: logger,
+		Subjects: data.emailRetries, Checkins: data.checkins, Digests: data.teams, Retros: data.retros,
+		Templates: data.retroTemplate, Off: emailTypesOff(c), WithProjects: c.Feature.Project,
 		MaxAttempts: thunderdome.EmailRetryMaxAttempts, RetryDelay: 5 * time.Minute, BatchSize: 10,
 	}
 	if c.Smtp.Enabled {
@@ -128,7 +130,7 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	})
 
 	// emails the members of teams that turned on digests a summary of what happened, on the team's schedule
-	digests := &teamdigest.Runner{Store: data.teams, Email: emailSvc, Logger: logger, WithProjects: c.Feature.Project}
+	digests := &teamdigest.Runner{Store: data.teams, Email: data.mailer, Logger: logger, WithProjects: c.Feature.Project}
 	scheduler.Start(ctx, jobs.Job{
 		Name: "team_digests", Every: teamdigest.Interval, Run: digests.RunOnce,
 		Off: offWhen(!c.Smtp.Enabled, thunderdome.JobOffSMTP),
@@ -137,7 +139,7 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	// reminds the members of teams that turned it on to check in, in the app and, with SMTP on, by email
 	reminders := &checkinreminder.Runner{Store: data.checkins, Logger: logger}
 	if c.Smtp.Enabled {
-		reminders.Email = emailSvc
+		reminders.Email = data.mailer
 	}
 	scheduler.Start(ctx, jobs.Job{Name: "checkin_reminders", Every: checkinreminder.Interval, Run: reminders.RunOnce})
 

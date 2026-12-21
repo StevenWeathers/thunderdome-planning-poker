@@ -7555,7 +7555,7 @@ const fr: Translation = {
   adminClearSearch: 'Effacer la recherche et les filtres',
   deliveryPageTitle: 'Distribution',
   deliveryQueueInvite: 'Invitations',
-  deliveryQueueEmail: 'Sécurité et compte',
+  deliveryQueueEmail: 'Autres e-mails',
   deliveryQueueNotification: 'E-mails de notification',
   deliveryQueueFeedback: 'Suivi des retours',
   deliveryQueueWebhook: 'Webhooks',

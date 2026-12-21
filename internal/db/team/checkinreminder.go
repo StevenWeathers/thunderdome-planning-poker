@@ -137,7 +137,7 @@ func (d *CheckinService) CheckinReminderClaimDue(
 }
 
 // CheckinReminderRecipients gets the members to remind of a day: those who check in, work that day, aren't away and
-// haven't checked in or turned reminders off
+// haven't checked in or turned reminders off, none where check-ins are hidden for the team
 func (d *CheckinService) CheckinReminderRecipients(
 	ctx context.Context, teamID string, date string,
 ) ([]*thunderdome.CheckinReminderRecipient, error) {
@@ -151,6 +151,7 @@ func (d *CheckinService) CheckinReminderRecipients(
 		LEFT JOIN thunderdome.user_availability a ON a.user_id = u.id
 		LEFT JOIN thunderdome.user_checkin_reminder_preference p ON p.user_id = u.id
 		WHERE tu.team_id = $1 AND tu.role <> 'VIEWER' AND u.disabled IS NOT TRUE AND u.type <> 'GUEST'
+			AND NOT `+checkinReminderHidden+`
 			AND COALESCE(p.reminders, TRUE)
 			AND COALESCE(a.working_days, 62) & (1 << EXTRACT(DOW FROM $2::date)::int) <> 0
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.team_checkin c

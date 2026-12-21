@@ -60,15 +60,61 @@ func (f *fakeEmail) SendDeleteConfirmation(name, email string) error {
 	return f.record("delete confirmation", name, email)
 }
 
+func (f *fakeEmail) SendHealthCheckInvite(
+	name, email, team, healthCheck string, deadline time.Time, teamID, healthCheckID string,
+) error {
+	return f.record("health check", name, email, team, healthCheck, deadline, teamID, healthCheckID)
+}
+
+func (f *fakeEmail) SendCheckinReminder(teamID, team, name, email string) error {
+	return f.record("checkin reminder", teamID, team, name, email)
+}
+
+func (f *fakeEmail) SendTeamDigest(d *thunderdome.TeamDigest, name, email string) error {
+	return f.record("digest", d.TeamID, d.Since, d.Until, name, email)
+}
+
+func (f *fakeEmail) SendRetroOverview(
+	retro *thunderdome.Retro, template *thunderdome.RetroTemplate, name, email string,
+) error {
+	return f.record("retro", retro.ID, template.ID, name, email)
+}
+
+func (f *fakeEmail) SendProjectAdded(project, email, projectID string) error {
+	return f.record("project added", project, email, projectID)
+}
+
+func (f *fakeEmail) SendSupportTicketUpdate(email, ticketID string, resolved bool) error {
+	return f.record("ticket update", email, ticketID, resolved)
+}
+
+func (f *fakeEmail) SendNewTicketToAdmins(admin thunderdome.User, ticketID string) error {
+	return f.record("new ticket", admin.Name, admin.Email, ticketID)
+}
+
+func (f *fakeEmail) SendSupportTicketReplyToAdmins(admin thunderdome.User, ticketID string) error {
+	return f.record("ticket reply", admin.Name, admin.Email, ticketID)
+}
+
+func (f *fakeEmail) SendUserSubscriptionActive(name, email, kind, id string) error {
+	return f.record("subscription active", name, email, kind, id)
+}
+
+func (f *fakeEmail) SendUserSubscriptionDeactivated(name, email, kind, id string) error {
+	return f.record("subscription deactivated", name, email, kind, id)
+}
+
 type fakeQueue struct {
 	queued  []thunderdome.QueuedEmail
 	reasons []string
 	claim   []thunderdome.QueuedEmail
 	claimed []any
-	sent    []string
-	failed  []string
-	purged  int
-	err     error
+	removed []string
+	// superseded are the subscriptions whose queued emails were dropped
+	superseded []string
+	failed     []string
+	purged     int
+	err        error
 }
 
 func (q *fakeQueue) EmailRetryQueue(_ context.Context, queued thunderdome.QueuedEmail, reason string) error {
@@ -78,10 +124,15 @@ func (q *fakeQueue) EmailRetryQueue(_ context.Context, queued thunderdome.Queued
 }
 
 func (q *fakeQueue) EmailRetryClaim(
-	_ context.Context, maxAttempts int, retryDelay time.Duration, limit int,
+	_ context.Context, maxAttempts int, retryDelay time.Duration, limit int, off []string,
 ) ([]thunderdome.QueuedEmail, error) {
-	q.claimed = []any{maxAttempts, retryDelay, limit}
+	q.claimed = []any{maxAttempts, retryDelay, limit, off}
 	return q.claim, nil
+}
+
+func (q *fakeQueue) EmailRetrySupersede(_ context.Context, subscriptionID string) error {
+	q.superseded = append(q.superseded, subscriptionID)
+	return nil
 }
 
 func (q *fakeQueue) EmailRetryPurge(_ context.Context) error {
@@ -89,8 +140,8 @@ func (q *fakeQueue) EmailRetryPurge(_ context.Context) error {
 	return nil
 }
 
-func (q *fakeQueue) EmailRetrySent(_ context.Context, id string) error {
-	q.sent = append(q.sent, id)
+func (q *fakeQueue) EmailRetryRemove(_ context.Context, id string) error {
+	q.removed = append(q.removed, id)
 	return nil
 }
 
@@ -128,6 +179,37 @@ var emails = []struct {
 	{thunderdome.EmailTypeDeleteConfirmation, func(m *Mailer) error {
 		return m.SendDeleteConfirmation("Thor", "thor@example.com")
 	}},
+	{thunderdome.EmailTypeHealthCheckInvite, func(m *Mailer) error {
+		return m.SendHealthCheckInvite("Thor", "thor@example.com", "Avengers", "Morale", deadline, "team", "check")
+	}},
+	{thunderdome.EmailTypeCheckinReminder, func(m *Mailer) error {
+		return m.SendCheckinReminder("team", "Avengers", "Thor", "thor@example.com")
+	}},
+	{thunderdome.EmailTypeTeamDigest, func(m *Mailer) error {
+		return m.SendTeamDigest(newDigest(since, until), "Thor", "thor@example.com")
+	}},
+	{thunderdome.EmailTypeRetroOverview, func(m *Mailer) error {
+		return m.SendRetroOverview(&thunderdome.Retro{ID: "retro"}, &thunderdome.RetroTemplate{ID: "template"},
+			"Thor", "thor@example.com")
+	}},
+	{thunderdome.EmailTypeProjectAdded, func(m *Mailer) error {
+		return m.SendProjectAdded("Bifrost", "thor@example.com", "project")
+	}},
+	{thunderdome.EmailTypeSupportTicketUpdate, func(m *Mailer) error {
+		return m.SendSupportTicketUpdate("thor@example.com", "ticket", true)
+	}},
+	{thunderdome.EmailTypeSupportTicketNew, func(m *Mailer) error {
+		return m.SendNewTicketToAdmins(thunderdome.User{Name: "Thor", Email: "thor@example.com"}, "ticket")
+	}},
+	{thunderdome.EmailTypeSupportTicketReply, func(m *Mailer) error {
+		return m.SendSupportTicketReplyToAdmins(thunderdome.User{Name: "Thor", Email: "thor@example.com"}, "ticket")
+	}},
+	{thunderdome.EmailTypeSubscriptionActive, func(m *Mailer) error {
+		return m.SendUserSubscriptionActive("Thor", "thor@example.com", "team", "sub")
+	}},
+	{thunderdome.EmailTypeSubscriptionDeactivated, func(m *Mailer) error {
+		return m.SendUserSubscriptionDeactivated("Thor", "thor@example.com", "team", "sub")
+	}},
 }
 
 func TestMailer(t *testing.T) {
@@ -152,11 +234,22 @@ func TestMailer(t *testing.T) {
 			retried := &fakeEmail{}
 			queue.claim = []thunderdome.QueuedEmail{queue.queued[0]}
 			queue.claim[0].ID = "id"
-			require.NoError(t, (&Sender{Queue: queue, Email: retried, Logger: logger}).RunOnce(context.Background()))
+			queue.removed = nil
+			require.NoError(t, newSender(queue, retried, newWorld()).RunOnce(context.Background()))
 			assert.Equal(t, working.sent, retried.sent)
-			assert.Equal(t, []string{"id"}, queue.sent)
+			assert.Equal(t, []string{"id"}, queue.removed)
 		})
 	}
+
+	t.Run("a subscription that changes drops what is queued of it, sent or not", func(t *testing.T) {
+		queue := &fakeQueue{}
+		m := &Mailer{Email: &fakeEmail{}, Queue: queue, Logger: logger}
+
+		require.NoError(t, m.SendUserSubscriptionActive("Thor", "thor@example.com", "team", "sub"))
+		require.NoError(t, m.SendUserSubscriptionDeactivated("Thor", "thor@example.com", "team", "sub"))
+
+		assert.Equal(t, []string{"sub", "sub"}, queue.superseded)
+	})
 
 	t.Run("the send error is returned when queueing fails too", func(t *testing.T) {
 		m := &Mailer{Email: &fakeEmail{err: errors.New("refused")}, Queue: &fakeQueue{err: errors.New("db down")},
@@ -171,14 +264,14 @@ func TestSender(t *testing.T) {
 		{ID: "2", Type: "FROM_A_NEWER_VERSION", Recipient: "loki@example.com"},
 	}}
 	s := &Sender{Queue: queue, Email: &fakeEmail{err: errors.New("refused")}, Logger: otelzap.New(zap.NewNop()),
-		MaxAttempts: 5, RetryDelay: time.Minute, BatchSize: 20}
+		MaxAttempts: 5, RetryDelay: time.Minute, BatchSize: 20, Off: []string{"OFF"}}
 
 	err := s.RunOnce(context.Background())
 
 	assert.ErrorContains(t, err, "refused", "the run is recorded as failed")
 
-	assert.Equal(t, []any{5, time.Minute, 20}, queue.claimed)
-	assert.Empty(t, queue.sent)
+	assert.Equal(t, []any{5, time.Minute, 20, []string{"OFF"}}, queue.claimed)
+	assert.Empty(t, queue.removed)
 	assert.Equal(t, []string{"1:refused", "2:unknown email type FROM_A_NEWER_VERSION"}, queue.failed)
 }
 

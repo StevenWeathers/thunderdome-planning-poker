@@ -73,6 +73,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/email"
+	emailRetry "github.com/StevenWeathers/thunderdome-planning-poker/internal/emailretry"
 	"go.uber.org/zap"
 )
 
@@ -85,12 +86,16 @@ type dataServices struct {
 	http.ReviewServices
 
 	// the services background jobs need more of than the server does
-	integration   *integration.Service
-	admin         *admin.Service
-	orgSSO        *orgSSOData.Service
-	scim          *orgscim.Service
-	invites       *invitecode.Service
-	emailRetries  *emailretry.Service
+	integration  *integration.Service
+	admin        *admin.Service
+	orgSSO       *orgSSOData.Service
+	scim         *orgscim.Service
+	invites      *invitecode.Service
+	emailRetries *emailretry.Service
+	// mailer sends mail, queueing what is retried when it fails to send
+	mailer        *emailRetry.Mailer
+	retros        *retro.Service
+	retroTemplate *retrotemplate.Service
 	teams         *team.Service
 	checkins      *team.CheckinService
 	organizations *team.OrganizationService
@@ -101,6 +106,12 @@ type dataServices struct {
 	orgWebhooks   *orgwebhook.Service
 	wiki          *wiki.Service
 	reviewCycles  *reviewcycle.Service
+}
+
+// emailTypesOff are the types of queued email of the features turned off
+func emailTypesOff(c config.Config) []string {
+	return thunderdome.EmailTypesOff(c.Feature.Retro, c.Feature.HealthCheck, c.Feature.Project,
+		c.Config.SubscriptionsEnabled)
 }
 
 // newDataServices makes the data services, and applies what has to be in place before anything is served
@@ -185,8 +196,10 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	catalogDataSvc := &catalog.Service{DB: d.DB, Logger: logger}
 	objectiveDataSvc := &objective.Service{DB: d.DB, Logger: logger}
 	inviteMaxAttempts, _, _ := c.InviteResendLimits()
+	emailRetryDataSvc := &emailretry.Service{DB: d.DB, Logger: logger}
+	mailer := &emailRetry.Mailer{Service: emailSvc, Email: emailSvc, Queue: emailRetryDataSvc, Logger: logger}
 	deliveryDataSvc := &delivery.Service{
-		DB: d.DB, Logger: logger, InviteMaxAttempts: inviteMaxAttempts,
+		DB: d.DB, Logger: logger, InviteMaxAttempts: inviteMaxAttempts, EmailTypesOff: emailTypesOff(c),
 		InviteKinds: thunderdome.InviteKinds(c.Config.OrganizationsEnabled, c.Feature.Project),
 	}
 	feedbackDataSvc := &feedback.Service{
@@ -199,7 +212,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	subscriptionService := subscription.New(subscription.Config{
 		AccountSecret: c.Subscription.AccountSecret,
 		WebhookSecret: c.Subscription.WebhookSecret,
-	}, logger, subscriptionDataSvc, emailSvc, userService,
+	}, logger, subscriptionDataSvc, mailer, userService,
 	)
 
 	// SCIM provisions the members of organizations with their own SSO, so is off where that is
@@ -294,7 +307,10 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 		orgSSO:        orgSSODataSvc,
 		scim:          scimStore,
 		invites:       inviteCodeDataSvc,
-		emailRetries:  &emailretry.Service{DB: d.DB, Logger: logger},
+		emailRetries:  emailRetryDataSvc,
+		mailer:        mailer,
+		retros:        retroService,
+		retroTemplate: retroTemplateDataSvc,
 		teams:         teamService,
 		checkins:      checkinService,
 		organizations: organizationService,
