@@ -125,9 +125,9 @@ type AppConfig struct {
 	AttachmentMaxMB         int `mapstructure:"attachment_max_mb"`
 	ProjectAttachmentsMaxMB int `mapstructure:"project_attachments_max_mb"`
 
-	// InviteResendMaxAttempts is how many times emailing an invite is tried, InviteResendRetryMinutes how long a failed
-	// try waits per try made before the next, and InviteResendBatchSize how many invites are emailed a minute.
-	// They only matter to the invites queued by the upgrade that moved invite links to codes.
+	// InviteResendMaxAttempts is how many times emailing a queued invite is tried, InviteResendRetryMinutes how long a
+	// failed try waits per try made before the next, and InviteResendBatchSize how many of them are emailed a minute.
+	// Invites are queued when their email fails to send, and by the upgrade that moved invite links to codes.
 	InviteResendMaxAttempts  int `mapstructure:"invite_resend_max_attempts"`
 	InviteResendRetryMinutes int `mapstructure:"invite_resend_retry_minutes"`
 	InviteResendBatchSize    int `mapstructure:"invite_resend_batch_size"`

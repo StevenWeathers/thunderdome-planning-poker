@@ -41,6 +41,7 @@ type EmailSvc interface {
 	SendWelcome(userName string, userEmail string, verifyID string) error
 	SendPasswordUpdate(userName string, userEmail string) error
 	SendSupportTicketUpdate(userEmail string, ticketID string, resolved bool) error
+	SendPublicLinkLocked(userName string, userEmail string, linkType string, name string, reason string) error
 }
 
 // AuthDataSvc is what these handlers need of it
@@ -113,4 +114,12 @@ type SubscriptionDataSvc interface {
 type NotificationDataSvc interface {
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
 	NotifySupportTicketSubmitter(ctx context.Context, ticketID string, notificationType string, actorID string) (string, error)
+	NotifyPublicLinkLocked(ctx context.Context, linkType string, id string, actorID string) (*thunderdome.PublicLinkNotice, error)
+}
+
+// PublicLinkDataSvc is what these handlers need of it
+type PublicLinkDataSvc interface {
+	ListPublicLinks(ctx context.Context, filter thunderdome.PublicLinkFilter, limit int, offset int) ([]*thunderdome.PublicLink, int, error)
+	LockPublicLink(ctx context.Context, linkType string, id string, adminID string, reason string) error
+	UnlockPublicLink(ctx context.Context, linkType string, id string) error
 }

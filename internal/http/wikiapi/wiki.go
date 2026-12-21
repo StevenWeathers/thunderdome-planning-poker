@@ -176,6 +176,8 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, thunderdome.ErrWikiFull.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageForbidden):
 		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrWikiPageForbidden.Error()))
+	case errors.Is(err, thunderdome.ErrPublicLinkLocked):
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrPublicLinkLocked.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageRestricted):
 		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, thunderdome.ErrWikiPageRestricted.Error()))
 	case errors.Is(err, thunderdome.ErrWikiRestrictionInvalid):

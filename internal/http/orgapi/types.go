@@ -152,6 +152,8 @@ type EntityLogoDataSvc interface {
 // InviteCodeDataSvc is what these handlers need of it
 type InviteCodeDataSvc interface {
 	InviteCodeIssue(ctx context.Context, kind string, inviteID string) (string, error)
+	InviteSendQueue(ctx context.Context, kind string, inviteID string, reason string) error
+	InviteSendGone(ctx context.Context, kind string, inviteID string) error
 	InviteCodeResolve(ctx context.Context, kind string, code string) (string, error)
 	InviteCodeVerifyEmail(ctx context.Context, userID string, email string) error
 }

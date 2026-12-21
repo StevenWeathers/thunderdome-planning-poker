@@ -17,6 +17,7 @@ func (s *Service) orgConfig() *orgapi.Config {
 		OrganizationsEnabled: s.Config.OrganizationsEnabled,
 		SubscriptionsEnabled: s.Config.SubscriptionsEnabled,
 		OIDCAuthEnabled:      s.Config.OIDCAuth.Enabled,
+		SMTPEnabled:          s.Config.SMTPEnabled,
 	}
 }
 

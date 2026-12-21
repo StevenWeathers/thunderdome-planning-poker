@@ -30,6 +30,10 @@ type storyboardShareResponse struct {
 	CanCreate bool `json:"canCreate"`
 	// NeedsSubscription is set when the user could create a link if someone subscribed
 	NeedsSubscription bool `json:"needsSubscription"`
+	// Locked is set while an admin has locked public sharing, when a link isn't served and none can be made
+	Locked bool `json:"locked"`
+	// LockReason is why it was locked
+	LockReason string `json:"lockReason"`
 } //	@name	http.storyboardShareResponse
 
 // storyboardShareNotifier tells the people of a storyboard about its share link
@@ -133,6 +137,10 @@ func (s *Service) storyboardIsSubscribed(r *http.Request, storyboardID string) (
 func (s *Service) storyboardShareFailure(w http.ResponseWriter, r *http.Request, access storyboardShareAccess,
 	action string, err error,
 ) {
+	if errors.Is(err, thunderdome.ErrPublicLinkLocked) {
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, err.Error()))
+		return
+	}
 	if errors.Is(err, thunderdome.ErrStoryboardNotFound) {
 		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
 		return
@@ -164,7 +172,7 @@ func (s *Service) handleGetStoryboardShare() http.HandlerFunc {
 			return
 		}
 
-		token, err := s.StoryboardDataSvc.GetStoryboardShare(r.Context(), access.storyboardID)
+		token, lock, err := s.StoryboardDataSvc.GetStoryboardShare(r.Context(), access.storyboardID)
 		if err != nil {
 			s.storyboardShareFailure(w, r, access, "get storyboard share", err)
 			return
@@ -172,6 +180,9 @@ func (s *Service) handleGetStoryboardShare() http.HandlerFunc {
 		response := storyboardShareResponse{
 			Token:     token,
 			CanCreate: access.create && s.Config.FeatureStoryboardPublicLinks,
+		}
+		if lock != nil {
+			response.Locked, response.LockReason, response.CanCreate = true, lock.Reason, false
 		}
 		if response.CanCreate {
 			subscribed, err := s.storyboardIsSubscribed(r, access.storyboardID)
@@ -193,6 +204,7 @@ func (s *Service) handleGetStoryboardShare() http.HandlerFunc {
 //	@Description	gives a storyboard a view only link that anyone who has it can read, without signing in. A new link
 //	@Description	replaces the old one. For registered facilitators, who on a team storyboard are also members or admins
 //	@Description	of the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.
+//	@Description	Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
 //	@Tags			storyboard
 //	@Produce		json
 //	@Param			storyboardId	path		string	true	"Storyboard ID"

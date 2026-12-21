@@ -56,3 +56,28 @@ describe('StoryboardShare', () => {
     expect(page.getByLabelText('View only link', { exact: true }).query()).toBeNull();
   });
 });
+
+describe('StoryboardShare while an admin has locked sharing', () => {
+  it('says why, and offers only to remove the link', async () => {
+    show(vi.fn(() => respond({ token: 'secret', canCreate: false, locked: true, lockReason: 'spam links' })));
+
+    await expect.element(page.getByTestId('share-locked')).toHaveTextContent('Reason: spam links');
+    await expect.element(page.getByTestId('storyboard-share-stop')).toBeVisible();
+    expect(page.getByTestId('storyboard-share-new').query()).toBeNull();
+    expect(page.getByLabelText('View only link', { exact: true }).query()).toBeNull();
+  });
+
+  it('shows the lock when it was made after the link was looked at', async () => {
+    const refused = { status: 403, json: () => Promise.resolve({ error: 'PUBLIC_LINK_LOCKED' }) };
+    const xfetch = vi
+      .fn()
+      .mockImplementationOnce(() => respond({ token: '', canCreate: true }))
+      .mockImplementationOnce(() => Promise.reject([new Error('no'), refused]))
+      .mockImplementationOnce(() => respond({ token: '', canCreate: false, locked: true, lockReason: 'abuse' }));
+    show(xfetch);
+
+    await page.getByTestId('storyboard-share-create').click();
+
+    await expect.element(page.getByTestId('share-locked')).toHaveTextContent('abuse');
+  });
+});

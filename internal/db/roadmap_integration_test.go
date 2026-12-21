@@ -198,7 +198,7 @@ func TestRoadmap(t *testing.T) {
 			thunderdome.RoadmapUpdateInput{Health: thunderdome.RoadmapHealthAtRisk, Body: "late"})
 		require.NoError(t, err)
 
-		token, err := roadmaps.GetRoadmapShare(ctx, projectScope, r.ID)
+		token, _, err := roadmaps.GetRoadmapShare(ctx, projectScope, r.ID)
 		require.NoError(t, err)
 		assert.Empty(t, token)
 
@@ -224,7 +224,7 @@ func TestRoadmap(t *testing.T) {
 		assert.False(t, item.CanEdit)
 
 		// another roadmap's owner can't read or stop it, and a new link replaces the old
-		_, err = roadmaps.GetRoadmapShare(ctx, teamScope, r.ID)
+		_, _, err = roadmaps.GetRoadmapShare(ctx, teamScope, r.ID)
 		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
 		assert.ErrorIs(t, roadmaps.DeleteRoadmapShare(ctx, teamScope, r.ID), thunderdome.ErrRoadmapNotFound)
 		next, err := roadmaps.CreateRoadmapShare(ctx, projectScope, r.ID)

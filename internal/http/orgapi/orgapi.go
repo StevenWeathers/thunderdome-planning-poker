@@ -21,6 +21,8 @@ type Config struct {
 	OrganizationsEnabled bool
 	SubscriptionsEnabled bool
 	OIDCAuthEnabled      bool
+	// SMTPEnabled is whether email is sent at all
+	SMTPEnabled bool
 }
 
 // Service serves the handlers

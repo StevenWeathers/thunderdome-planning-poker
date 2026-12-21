@@ -31,6 +31,10 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("PUT "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleUpdateSupportTicket())))
 	router.Handle("DELETE "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeleteSupportTicket())))
 	router.Handle("POST "+prefix+"/api/admin/support-tickets/{ticketId}/replies", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleSupportTicketReply())))
+	// What is public, and locking it
+	router.Handle("GET "+prefix+"/api/admin/public-links", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleListPublicLinks())))
+	router.Handle("PUT "+prefix+"/api/admin/public-links/{linkType}/{linkId}/lock", s.Guard.UserOnly(s.Guard.AdminOnly(s.handlePublicLinkLock())))
+	router.Handle("DELETE "+prefix+"/api/admin/public-links/{linkType}/{linkId}/lock", s.Guard.UserOnly(s.Guard.AdminOnly(s.handlePublicLinkUnlock())))
 	// queued email
 	router.Handle("GET "+prefix+"/api/admin/delivery", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryOverview())))
 	router.Handle("GET "+prefix+"/api/admin/delivery/{queue}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryList())))
