@@ -96,4 +96,8 @@ export type TimeSuggestion = {
   minutes: number | null;
   startedAt: string;
   endedAt: string;
+  /** the scheduled ceremony it was held in, empty when it was not in one */
+  ceremonyId: string;
+  ceremonyTitle: string;
+  occurrenceDate: string;
 };

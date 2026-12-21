@@ -15271,6 +15271,11 @@ type RootTranslation = {
 	 */
 	timeSuggestionGone: string
 	/**
+	 * H​e​l​d​ ​i​n​ ​{​t​i​t​l​e​}​.​ ​C​o​n​f​i​r​m​i​n​g​ ​a​l​s​o​ ​a​n​s​w​e​r​s​ ​t​h​a​t​ ​s​c​h​e​d​u​l​e​d​ ​c​e​r​e​m​o​n​y​.
+	 * @param {string} title
+	 */
+	timeSuggestionCeremony: RequiredParams<'title'>
+	/**
 	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e
 	 */
 	timeSourcePoker: string
@@ -42982,6 +42987,10 @@ export type TranslationFunctions = {
 	 * This suggestion was already answered or is no longer listed.
 	 */
 	timeSuggestionGone: () => LocalizedString
+	/**
+	 * Held in {title}. Confirming also answers that scheduled ceremony.
+	 */
+	timeSuggestionCeremony: (arg: { title: string }) => LocalizedString
 	/**
 	 * Planning Poker game
 	 */

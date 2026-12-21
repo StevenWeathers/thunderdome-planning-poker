@@ -3853,6 +3853,7 @@ const pt: Translation = {
   timeSuggestionDismiss: 'Descartar',
   timeSuggestionDismissed: 'Descartada.',
   timeSuggestionGone: 'Esta sugestão já foi respondida ou não está mais na lista.',
+  timeSuggestionCeremony: 'Realizada em {title:string}. Confirmar também responde a essa cerimônia agendada.',
   timeSourcePoker: 'Jogo de Planning Poker',
   timeSourceRetro: 'Retrospectiva',
   timeSourceStoryboard: 'Storyboard de Story Mapping',

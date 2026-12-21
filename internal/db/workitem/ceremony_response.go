@@ -21,26 +21,19 @@ func (s *Service) ListPendingCeremonies(ctx context.Context, projectID string, u
 		return nil, err
 	}
 
-	answered := make(map[string]bool)
-	rows, err := s.DB.QueryContext(ctx,
-		`SELECT a.ceremony_id, to_char(a.occurrence_date, 'YYYY-MM-DD')
-		FROM thunderdome.project_ceremony_response a
-		JOIN thunderdome.project_ceremony r ON r.id = a.ceremony_id
-		WHERE r.project_id = $1 AND a.user_id = $2 AND a.occurrence_date >= $3::date - 2`,
-		projectID, userID, now.AddDate(0, 0, -thunderdome.CeremonyPendingDays).Format(time.DateOnly))
+	answered, err := s.ceremonyResponses(ctx, projectID, userID, now)
 	if err != nil {
-		return nil, fmt.Errorf("list ceremony responses error: %w", err)
+		return nil, err
 	}
-	defer rows.Close()
-	for rows.Next() {
-		var id, date string
-		if err := rows.Scan(&id, &date); err != nil {
-			return nil, fmt.Errorf("scan ceremony response error: %w", err)
+	// an occurrence a game or retro was held in is answered by confirming that suggestion instead
+	suggestions, err := s.ListTimeSuggestions(ctx, projectID, userID, now)
+	if err != nil {
+		return nil, err
+	}
+	for _, suggestion := range suggestions {
+		if suggestion.CeremonyID != "" {
+			answered[suggestion.CeremonyID+suggestion.OccurrenceDate] = thunderdome.CeremonyResponseSuggested
 		}
-		answered[id+date] = true
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("list ceremony responses error: %w", err)
 	}
 
 	for _, ceremony := range ceremonies {
@@ -48,7 +41,7 @@ func (s *Service) ListPendingCeremonies(ctx context.Context, projectID string, u
 			continue
 		}
 		for _, occurrence := range ceremony.Finished(now) {
-			if answered[ceremony.ID+occurrence.Date] {
+			if answered[ceremony.ID+occurrence.Date] != "" {
 				continue
 			}
 			pending = append(pending, &thunderdome.PendingCeremonyOccurrence{
@@ -69,6 +62,35 @@ func (s *Service) ListPendingCeremonies(ctx context.Context, projectID string, u
 	})
 
 	return pending, nil
+}
+
+// ceremonyResponses gets what the person answered for the project's ceremony occurrences in the last
+// thunderdome.CeremonyPendingDays days, CONFIRMED or SKIPPED, by ceremony ID and day
+func (s *Service) ceremonyResponses(ctx context.Context, projectID string, userID string, now time.Time,
+) (map[string]string, error) {
+	answered := make(map[string]string)
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT a.ceremony_id, to_char(a.occurrence_date, 'YYYY-MM-DD'), a.status
+		FROM thunderdome.project_ceremony_response a
+		JOIN thunderdome.project_ceremony r ON r.id = a.ceremony_id
+		WHERE r.project_id = $1 AND a.user_id = $2 AND a.occurrence_date >= $3::date - 2`,
+		projectID, userID, now.AddDate(0, 0, -thunderdome.CeremonyPendingDays).Format(time.DateOnly))
+	if err != nil {
+		return nil, fmt.Errorf("list ceremony responses error: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, date, status string
+		if err := rows.Scan(&id, &date, &status); err != nil {
+			return nil, fmt.Errorf("scan ceremony response error: %w", err)
+		}
+		answered[id+date] = status
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list ceremony responses error: %w", err)
+	}
+
+	return answered, nil
 }
 
 // answerCeremony records the person's answer to an occurrence, and what time it logged, in one step so that an

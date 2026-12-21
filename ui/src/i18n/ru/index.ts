@@ -3841,6 +3841,8 @@ const ru: Translation = {
   timeSuggestionDismiss: 'Отклонить',
   timeSuggestionDismissed: 'Отклонено.',
   timeSuggestionGone: 'На это предложение уже ответили, или его больше нет в списке.',
+  timeSuggestionCeremony:
+    'Проведено во время «{title:string}». Подтверждение также отвечает на эту запланированную церемонию.',
   timeSourcePoker: 'Игра Planning Poker',
   timeSourceRetro: 'Ретроспектива',
   timeSourceStoryboard: 'Сториборд Story Mapping',

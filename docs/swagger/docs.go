@@ -162375,6 +162375,13 @@ const docTemplate = `{
                     "description": "CategoryID is the category that fits it best, empty when the project has none that does",
                     "type": "string"
                 },
+                "ceremonyId": {
+                    "description": "CeremonyID and OccurrenceDate name the scheduled ceremony it was held in, when there is one. Confirming it\nanswers that occurrence too, so the time is logged once.",
+                    "type": "string"
+                },
+                "ceremonyTitle": {
+                    "type": "string"
+                },
                 "endedAt": {
                     "type": "string"
                 },
@@ -162384,6 +162391,9 @@ const docTemplate = `{
                 },
                 "name": {
                     "description": "Name is what the game, retro or storyboard is called",
+                    "type": "string"
+                },
+                "occurrenceDate": {
                     "type": "string"
                 },
                 "sourceId": {

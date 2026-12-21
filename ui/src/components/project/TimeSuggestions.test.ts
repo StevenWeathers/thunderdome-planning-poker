@@ -16,6 +16,9 @@ const suggestion = (id: string, extra: object = {}) => ({
   minutes: 30,
   startedAt: '2026-12-17T14:00:00Z',
   endedAt: '2026-12-17T15:00:00Z',
+  ceremonyId: '',
+  ceremonyTitle: '',
+  occurrenceDate: '',
   ...extra,
 });
 
@@ -83,6 +86,23 @@ describe('TimeSuggestions', () => {
         body: { categoryId: 'c2', minutes: 75 },
       }),
     );
+  });
+
+  it('says when it was held in a scheduled ceremony', async () => {
+    setup({
+      suggestions: [
+        suggestion('g1', { ceremonyId: 'r1', ceremonyTitle: 'Sprint retro', occurrenceDate: '2026-12-17' }),
+      ],
+    });
+
+    await expect.element(page.getByTestId('suggestion-ceremony')).toHaveTextContent('Held in Sprint retro');
+  });
+
+  it('says nothing of ceremonies when it was not held in one', async () => {
+    setup({ suggestions: [suggestion('g1')] });
+
+    await expect.element(page.getByTestId('time-suggestion')).toBeVisible();
+    await expect.element(page.getByTestId('suggestion-ceremony')).not.toBeInTheDocument();
   });
 
   it('needs minutes when none could be worked out, and a category when none fits', async () => {

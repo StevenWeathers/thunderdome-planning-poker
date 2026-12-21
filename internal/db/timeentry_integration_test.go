@@ -903,3 +903,145 @@ func TestTimeSuggestionsFromStoryboards(t *testing.T) {
 		assert.Empty(t, list(sam))
 	})
 }
+
+func TestSuggestionsInsideCeremonies(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	sam := insertUser(t, d)
+	insertID(t, d, `INSERT INTO thunderdome.team_user (team_id, user_id) VALUES ($1, $2) RETURNING user_id`, f.team, sam)
+	created := &thunderdome.Project{ProjectKey: "OVER", Name: "overlap", TeamID: &f.team}
+	require.NoError(t, projects.CreateProject(ctx, created))
+	categories, err := items.ListTimeCategories(ctx, created.ID, false)
+	require.NoError(t, err)
+	planning, retroCategory := categories[1], categories[4]
+
+	// Thursdays at 15:00 for an hour is 20:00 to 21:00 UTC, Wednesdays at 10:00 is 15:00 to 16:00 UTC
+	schedule := func(title string, category string, weekday int, clock string) *thunderdome.ProjectCeremony {
+		input := thunderdome.CeremonyInput{
+			CategoryID: category, Title: title, DurationMinutes: 60, StartTime: clock, TimeZone: "America/New_York",
+			Weekdays: []int{weekday}, StartDate: "2026-12-01", Active: true, AllMembers: true,
+		}
+		require.NoError(t, input.Normalize())
+		ceremony, err := items.CreateCeremony(ctx, created.ID, sam, input)
+		require.NoError(t, err)
+		return ceremony
+	}
+	retroSlot := schedule("Sprint retro", retroCategory.ID, 4, "15:00")
+	planningSlot := schedule("Planning", planning.ID, 3, "10:00")
+
+	now := time.Date(2026, 12, 18, 17, 0, 0, 0, time.UTC)
+	at := func(day int, hour int, minute int) time.Time {
+		return time.Date(2026, 12, day, hour, minute, 0, 0, time.UTC)
+	}
+	retro := func(name string, started time.Time, ended time.Time) string {
+		id := insertID(t, d, `INSERT INTO thunderdome.retro (owner_id, name, phase, created_date, updated_date)
+			VALUES ($1, $2, 'completed', $3, $4) RETURNING id`, sam, name, started, ended)
+		insertID(t, d, `INSERT INTO thunderdome.project_retro (retro_id, project_id) VALUES ($1, $2) RETURNING retro_id`, id, created.ID)
+		insertID(t, d, `INSERT INTO thunderdome.retro_user (retro_id, user_id) VALUES ($1, $2) RETURNING user_id`, id, sam)
+		return id
+	}
+	game := func(name string, started time.Time, ended time.Time) string {
+		id := insertID(t, d, `INSERT INTO thunderdome.poker (owner_id, name, created_date, end_time)
+			VALUES ($1, $2, $3, $4) RETURNING id`, sam, name, started, ended)
+		insertID(t, d, `INSERT INTO thunderdome.project_poker (poker_id, project_id) VALUES ($1, $2) RETURNING poker_id`, id, created.ID)
+		insertID(t, d, `INSERT INTO thunderdome.poker_user (poker_id, user_id) VALUES ($1, $2) RETURNING user_id`, id, sam)
+		return id
+	}
+	suggestion := func(name string) *thunderdome.TimeSuggestion {
+		suggestions, err := items.ListTimeSuggestions(ctx, created.ID, sam, now)
+		require.NoError(t, err)
+		for _, s := range suggestions {
+			if s.Name == name {
+				return s
+			}
+		}
+		return nil
+	}
+	pendingDates := func() []string {
+		pending, err := items.ListPendingCeremonies(ctx, created.ID, sam, now)
+		require.NoError(t, err)
+		list := make([]string, 0, len(pending))
+		for _, p := range pending {
+			list = append(list, p.Title+" "+p.Date)
+		}
+		return list
+	}
+	entryCount := func() int {
+		entries, err := items.ListTimeEntries(ctx, created.ID, thunderdome.TimeEntryFilter{UserID: sam})
+		require.NoError(t, err)
+		return len(entries)
+	}
+	day := func(value string) time.Time {
+		return time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC).AddDate(0, 0, mustDays(t, value))
+	}
+
+	inSlot := retro("Retro in the slot", at(17, 20, 0), at(17, 20, 50))
+	confirmedFirst := retro("Retro after the ceremony was confirmed", at(10, 20, 0), at(10, 20, 55))
+	touching := retro("Retro right after the slot", at(17, 21, 0), at(17, 22, 0))
+	game("Game in a retro slot", at(17, 20, 0), at(17, 20, 40))
+	dismissed := game("Game in the planning slot", at(16, 15, 0), at(16, 15, 45))
+
+	t.Run("a retro inside the retro slot is one suggestion tied to it, and the slot isn't asked again", func(t *testing.T) {
+		got := suggestion("Retro in the slot")
+
+		require.NotNil(t, got)
+		assert.Equal(t, retroSlot.ID, got.CeremonyID)
+		assert.Equal(t, "2026-12-17", got.OccurrenceDate)
+		assert.NotContains(t, pendingDates(), "Sprint retro 2026-12-17")
+		assert.Contains(t, pendingDates(), "Planning 2026-12-09", "a slot with nothing held in it is still asked")
+	})
+
+	t.Run("a retro right after the slot, or a game of another category inside it, stands alone", func(t *testing.T) {
+		assert.Empty(t, suggestion("Retro right after the slot").CeremonyID, "touching isn't overlap")
+		assert.Empty(t, suggestion("Game in a retro slot").CeremonyID, "Planning isn't Retrospective")
+		_ = touching
+	})
+
+	t.Run("confirming the suggestion logs one entry for both", func(t *testing.T) {
+		entry, err := items.ConfirmTimeSuggestion(ctx, created.ID, sam, thunderdome.TimeSourceRetro, inSlot,
+			thunderdome.TimeSuggestionConfirmation{CategoryID: retroCategory.ID, Minutes: 50}, now)
+
+		require.NoError(t, err)
+		assert.Equal(t, 50, entry.Minutes)
+		assert.Equal(t, 1, entryCount())
+		assert.Nil(t, suggestion("Retro in the slot"))
+		assert.NotContains(t, pendingDates(), "Sprint retro 2026-12-17")
+		_, err = items.ConfirmCeremonyOccurrence(ctx, created.ID, retroSlot.ID, sam, day("2026-12-17"), 0, now)
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyOccurrenceNotPending, "answered by the suggestion")
+		assert.Equal(t, 1, entryCount())
+	})
+
+	t.Run("a slot confirmed first leaves nothing to suggest for the same time", func(t *testing.T) {
+		_, err := items.ConfirmCeremonyOccurrence(ctx, created.ID, retroSlot.ID, sam, day("2026-12-10"), 0, now)
+		require.NoError(t, err)
+
+		assert.Nil(t, suggestion("Retro after the ceremony was confirmed"))
+		assert.Equal(t, 2, entryCount())
+		_ = confirmedFirst
+	})
+
+	t.Run("dismissing the suggestion asks about the slot again", func(t *testing.T) {
+		got := suggestion("Game in the planning slot")
+		require.NotNil(t, got)
+		assert.Equal(t, planningSlot.ID, got.CeremonyID)
+		assert.NotContains(t, pendingDates(), "Planning 2026-12-16")
+
+		require.NoError(t, items.DismissTimeSuggestion(ctx, created.ID, sam, thunderdome.TimeSourcePoker, dismissed, now))
+
+		assert.Contains(t, pendingDates(), "Planning 2026-12-16")
+	})
+
+	t.Run("a slot that was skipped doesn't hide a game held in it", func(t *testing.T) {
+		skipped := game("Game after a skipped slot", at(9, 15, 0), at(9, 15, 30))
+		require.NoError(t, items.SkipCeremonyOccurrence(ctx, created.ID, planningSlot.ID, sam, day("2026-12-09"), now))
+
+		got := suggestion("Game after a skipped slot")
+
+		require.NotNil(t, got)
+		assert.Empty(t, got.CeremonyID)
+		_ = skipped
+	})
+}

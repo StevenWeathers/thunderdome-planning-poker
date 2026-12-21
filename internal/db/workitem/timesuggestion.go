@@ -96,11 +96,23 @@ func (s *Service) ListTimeSuggestions(ctx context.Context, projectID string, use
 	if err != nil {
 		return nil, err
 	}
+	ceremonies, err := s.ListCeremonies(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
+	responses, err := s.ceremonyResponses(ctx, projectID, userID, now)
+	if err != nil {
+		return nil, err
+	}
 	for _, suggestion := range suggestions {
 		if answered[suggestion.SourceType+suggestion.SourceID] {
 			continue
 		}
 		suggestion.CategoryID = thunderdome.SuggestedCategoryID(categories, suggestion.SourceType)
+		if heldInCeremony(suggestion, ceremonies, responses, userID) {
+			// that time was already logged from the ceremony
+			continue
+		}
 		open = append(open, suggestion)
 	}
 	// the latest first, then by name so that the order is the same on every read
@@ -113,6 +125,41 @@ func (s *Service) ListTimeSuggestions(ctx context.Context, projectID string, use
 	})
 
 	return open, nil
+}
+
+// heldInCeremony ties a suggestion to the scheduled occurrence its time falls in, among the ceremonies of the same
+// category the person is asked about, so that both are not offered for the same time. It says when the person
+// already confirmed that occurrence, as then the time is logged. An occurrence they skipped is left alone, as it
+// says they weren't there but the game or retro says they were.
+func heldInCeremony(suggestion *thunderdome.TimeSuggestion, ceremonies []*thunderdome.ProjectCeremony,
+	responses map[string]string, userID string,
+) (confirmed bool) {
+	if suggestion.CategoryID == "" {
+		return false
+	}
+	start, end := suggestion.Span()
+	for _, ceremony := range ceremonies {
+		if ceremony.CategoryID != suggestion.CategoryID || !ceremony.AsksAbout(userID) {
+			continue
+		}
+		for _, occurrence := range ceremony.Occurrences(start.AddDate(0, 0, -1), end.AddDate(0, 0, 1)) {
+			if occurrence.Cancelled || !occurrence.Overlaps(start, end) {
+				continue
+			}
+			switch responses[ceremony.ID+occurrence.Date] {
+			case thunderdome.CeremonyResponseConfirmed:
+				return true
+			case thunderdome.CeremonyResponseSkipped:
+				continue
+			}
+			suggestion.CeremonyID, suggestion.CeremonyTitle = ceremony.ID, ceremony.Title
+			suggestion.OccurrenceDate = occurrence.Date
+
+			return false
+		}
+	}
+
+	return false
 }
 
 // answerTimeSuggestion records what the person did with a suggestion, and the time it logged when they confirmed it,
@@ -165,12 +212,27 @@ func (s *Service) answerTimeSuggestion(ctx context.Context, projectID string, us
 		}
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.project_time_entry
-				(project_id, user_id, category_id, source_type, source_id, minutes, started_at, description)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			projectID, userID, confirmation.CategoryID, sourceType, sourceID, confirmation.Minutes, found.StartedAt,
-			description,
+				(project_id, user_id, category_id, ceremony_id, source_type, source_id, minutes, started_at, description)
+			VALUES ($1, $2, $3, NULLIF($4, '')::uuid, $5, $6, $7, $8, $9) RETURNING id`,
+			projectID, userID, confirmation.CategoryID, found.CeremonyID, sourceType, sourceID, confirmation.Minutes,
+			found.StartedAt, description,
 		).Scan(&entryID); err != nil {
 			return timeEntryWriteError("create suggested time entry", err)
+		}
+		if found.CeremonyID != "" {
+			// the scheduled occurrence is answered by the same time, never logged a second time
+			var linked bool
+			if err := tx.QueryRowContext(ctx,
+				`INSERT INTO thunderdome.project_ceremony_response
+					(ceremony_id, user_id, occurrence_date, status, entry_id)
+				VALUES ($1, $2, $3::date, 'CONFIRMED', $4) ON CONFLICT DO NOTHING RETURNING TRUE`,
+				found.CeremonyID, userID, found.OccurrenceDate, entryID,
+			).Scan(&linked); err != nil {
+				if errors.Is(err, sql.ErrNoRows) {
+					return thunderdome.ErrCeremonyOccurrenceNotPending
+				}
+				return fmt.Errorf("answer suggested ceremony error: %w", err)
+			}
 		}
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.project_time_suggestion_answer SET entry_id = $4

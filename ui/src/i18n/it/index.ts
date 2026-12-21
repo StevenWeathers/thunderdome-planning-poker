@@ -3868,6 +3868,8 @@ const it: Translation = {
   timeSuggestionDismiss: 'Scarta',
   timeSuggestionDismissed: 'Scartato.',
   timeSuggestionGone: 'Questo suggerimento ha già ricevuto risposta o non è più elencato.',
+  timeSuggestionCeremony:
+    'Tenuta durante {title:string}. Confermando si risponde anche a quella cerimonia programmata.',
   timeSourcePoker: 'Partita di Planning Poker',
   timeSourceRetro: 'Retrospettiva',
   timeSourceStoryboard: 'Storyboard di Story Mapping',
