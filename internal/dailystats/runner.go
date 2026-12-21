@@ -9,9 +9,22 @@ import (
 	"go.uber.org/zap"
 )
 
-// interval is how often the day is recorded again. The last run of a day is what's kept of it, so it is the most
-// that the day's totals and active users can miss.
+// interval is how often the day is recorded again
 const interval = time.Hour
+
+// closing is how long before the end of a UTC day it is recorded a last time. What is recorded last is what is kept of
+// the day's totals and active users, and this leaves room for the clocks of the app and the database to differ.
+const closing = 5 * time.Minute
+
+// untilNext is how long to wait after a run at now for the next one
+func untilNext(now time.Time) time.Duration {
+	untilClosing := now.UTC().Truncate(24 * time.Hour).Add(24*time.Hour - closing).Sub(now)
+	if untilClosing > 0 && untilClosing < interval {
+		return untilClosing
+	}
+
+	return interval
+}
 
 // Store is where the counts are taken and kept
 type Store interface {
@@ -27,9 +40,6 @@ type Runner struct {
 
 // Run records the day now and then, until the context ends. A failure is left to the next run.
 func (r *Runner) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
 	for {
 		if err := r.Store.RecordDailyStats(ctx); err != nil {
 			r.Logger.Ctx(ctx).Error("daily stats record error", zap.Error(err))
@@ -37,7 +47,7 @@ func (r *Runner) Run(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker.C:
+		case <-time.After(untilNext(time.Now())):
 		}
 	}
 }
