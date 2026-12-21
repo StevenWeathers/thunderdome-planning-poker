@@ -4,6 +4,8 @@
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import ShareLockNotice from '../publicLink/ShareLockNotice.svelte';
+  import { isShareLocked } from '../publicLink/shareLock';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
@@ -26,6 +28,8 @@
   let token = $state('');
   let loaded = $state(false);
   let saving = $state(false);
+  let locked = $state(false);
+  let lockReason = $state('');
   // whether the link covers the pages below the page too
   let subpages = $state(false);
   // whether only admins may add pages under those shared with their sub pages, anywhere in the wiki
@@ -47,9 +51,14 @@
           notifications.success($LL.wikiShareStopped());
         }
       })
-      .catch(error =>
-        notifications.danger(shareError(error?.[1]?.status)),
-      )
+      .catch(async error => {
+        if (await isShareLocked(error)) {
+          onChange(false);
+          load();
+          return;
+        }
+        notifications.danger(shareError(error?.[1]?.status));
+      })
       .finally(() => (saving = false));
   }
 
@@ -77,15 +86,21 @@
       .catch(() => notifications.danger($LL.wikiShareError()));
   }
 
-  onMount(() => {
+  function load() {
     xfetch(path)
       .then(res => res.json())
       .then(result => {
         token = result.data.token;
         subpages = !!result.data.subpages;
+        locked = !!result.data.locked;
+        lockReason = result.data.lockReason ?? '';
         loaded = true;
       })
       .catch(() => notifications.danger($LL.wikiShareError()));
+  }
+
+  onMount(() => {
+    load();
     xfetch(settingsPath)
       .then(res => res.json())
       .then(result => (adminOnly = !!result.data.adminOnly))
@@ -98,7 +113,14 @@
     <h2 class="text-xl font-semibold">{$LL.wikiShare()}</h2>
     <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiShareHint()}</p>
 
-    {#if loaded}
+    {#if loaded && locked}
+      <ShareLockNotice reason={lockReason} />
+      {#if token}
+        <HollowButton onClick={() => change('DELETE')} disabled={saving} color="red">
+          {$LL.wikiShareStop()}
+        </HollowButton>
+      {/if}
+    {:else if loaded}
       <fieldset class="space-y-2" data-testid="wiki-share-scope">
         <legend class="mb-1 font-bold text-gray-700 dark:text-gray-400">{$LL.wikiShareScope()}</legend>
         <label class="flex items-center gap-2">

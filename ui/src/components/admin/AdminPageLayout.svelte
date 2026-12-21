@@ -23,6 +23,7 @@
     HeartPulse,
     HardDrive,
     KeyRound,
+    Link,
     Send,
   } from '@lucide/svelte';
 
@@ -77,6 +78,14 @@
             icon: Bell,
             label: $LL.adminPageAlerts(),
             path: appRoutes.adminAlerts,
+            enabled: true,
+          },
+          {
+            name: 'Public Links',
+            section: 'overview',
+            icon: Link,
+            label: $LL.publicLinks(),
+            path: appRoutes.adminPublicLinks,
             enabled: true,
           },
           {

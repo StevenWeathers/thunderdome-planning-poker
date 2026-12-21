@@ -126,7 +126,7 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 	editable, editableArgs := accessOf(ctx).can("p", true, 3)
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT p.id, p.parent_id, p.title, p.position, p.format, p.markdown, p.body_html, p.version, COALESCE(p.created_by::text, ''),
-			COALESCE(u.name, ''), p.updated_at, p.icon, p.cover, p.share_token IS NOT NULL,
+			COALESCE(u.name, ''), p.updated_at, p.icon, p.cover, p.share_token IS NOT NULL AND p.share_locked_at IS NULL,
 			COALESCE(p.owner_id, p.created_by)::text, COALESCE(ou.name, ''),
 			COALESCE(to_char(p.review_by, 'YYYY-MM-DD'), ''), COALESCE(p.review_by < CURRENT_DATE, false),
 			`+verificationStatus("p")+`, COALESCE(p.verified_by::text, ''), COALESCE(vu.name, ''),

@@ -1796,6 +1796,233 @@ const docTemplate = `{
                 ]
             }
         },
+        "/admin/public-links": {
+            "get": {
+                "description": "lists the wiki pages, storyboards and roadmaps that have a public link or whose sharing is locked,\nthe locked first. The public page of one with a token is the app's /shared/wiki/{token},\n/shared/storyboards/{token} or /shared/roadmaps/{token}.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "List Public Links",
+                "parameters": [
+                    {
+                        "enum": [
+                            "wiki_page",
+                            "storyboard",
+                            "roadmap"
+                        ],
+                        "type": "string",
+                        "description": "the kind of content",
+                        "name": "type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only what is locked, or only what isn't",
+                        "name": "locked",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "part of the name",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.PublicLink"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/public-links/{linkType}/{linkId}/lock": {
+            "put": {
+                "description": "locks public sharing of a wiki page, storyboard or roadmap. It isn't served by a public link and none\ncan be made until it is unlocked. Those who manage it are told the reason, in the app and by email.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Lock Public Link",
+                "parameters": [
+                    {
+                        "enum": [
+                            "wiki_page",
+                            "storyboard",
+                            "roadmap"
+                        ],
+                        "type": "string",
+                        "description": "the kind of content",
+                        "name": "linkType",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the wiki page, storyboard or roadmap ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "why it is locked",
+                        "name": "lock",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.publicLinkLockRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "lifts the lock on public sharing. A link the content still has works again; one that was removed isn't\nrestored.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Unlock Public Link",
+                "parameters": [
+                    {
+                        "enum": [
+                            "wiki_page",
+                            "storyboard",
+                            "roadmap"
+                        ],
+                        "type": "string",
+                        "description": "the kind of content",
+                        "name": "linkType",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the wiki page, storyboard or roadmap ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/retro-settings/{id}": {
             "get": {
                 "description": "get retro settings by ID",
@@ -17767,7 +17994,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -17805,6 +18032,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -24415,7 +24648,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -24453,6 +24686,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -39025,7 +39264,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with\nPUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.",
                 "consumes": [
                     "application/json"
                 ],
@@ -52607,7 +52846,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -52645,6 +52884,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -62465,7 +62710,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -62503,6 +62748,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -77377,7 +77628,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with\nPUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.",
                 "consumes": [
                     "application/json"
                 ],
@@ -97896,7 +98147,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -97934,6 +98185,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -106433,7 +106690,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with\nPUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.",
                 "consumes": [
                     "application/json"
                 ],
@@ -114047,7 +114304,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a storyboard a view only link that anyone who has it can read, without signing in. A new link\nreplaces the old one. For registered facilitators, who on a team storyboard are also members or admins\nof the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.",
+                "description": "gives a storyboard a view only link that anyone who has it can read, without signing in. A new link\nreplaces the old one. For registered facilitators, who on a team storyboard are also members or admins\nof the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.\nRefused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -126718,7 +126975,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -126756,6 +127013,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -134187,7 +134450,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with\nPUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.",
                 "consumes": [
                     "application/json"
                 ],
@@ -147500,6 +147763,18 @@ const docTemplate = `{
                 }
             }
         },
+        "http.publicLinkLockRequestBody": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            }
+        },
         "http.publishRetroPageBody": {
             "type": "object",
             "required": [
@@ -148038,6 +148313,14 @@ const docTemplate = `{
         "http.roadmapShareResponse": {
             "type": "object",
             "properties": {
+                "lockReason": {
+                    "description": "LockReason is why it was locked",
+                    "type": "string"
+                },
+                "locked": {
+                    "description": "Locked is set while an admin has locked public sharing, when a link isn't served and none can be made",
+                    "type": "boolean"
+                },
                 "token": {
                     "description": "Token is empty when the roadmap isn't shared. The link is the app's /shared/roadmaps/{token} page.",
                     "type": "string"
@@ -148583,6 +148866,14 @@ const docTemplate = `{
             "properties": {
                 "canCreate": {
                     "description": "CanCreate is whether the user may create a link, or replace the one there is",
+                    "type": "boolean"
+                },
+                "lockReason": {
+                    "description": "LockReason is why it was locked",
+                    "type": "string"
+                },
+                "locked": {
+                    "description": "Locked is set while an admin has locked public sharing, when a link isn't served and none can be made",
                     "type": "boolean"
                 },
                 "needsSubscription": {
@@ -149865,6 +150156,14 @@ const docTemplate = `{
         "http.wikiShareResponse": {
             "type": "object",
             "properties": {
+                "lockReason": {
+                    "description": "LockReason is why it was locked",
+                    "type": "string"
+                },
+                "locked": {
+                    "description": "Locked is set while an admin has locked public sharing, when a link isn't served and none can be made",
+                    "type": "boolean"
+                },
                 "subpages": {
                     "description": "Subpages is whether the link covers the pages below the page too",
                     "type": "boolean"
@@ -159558,6 +159857,47 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.PublicLink": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "lock": {
+                    "description": "Lock is nil while sharing isn't locked",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ShareLock"
+                        }
+                    ]
+                },
+                "lockedByName": {
+                    "description": "LockedByName is the admin who locked it, empty when they are gone",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "ownerName": {
+                    "type": "string"
+                },
+                "ownerType": {
+                    "description": "OwnerType and OwnerName are of the organization, department, team or user it belongs to",
+                    "type": "string"
+                },
+                "subpages": {
+                    "description": "Subpages is whether a wiki page's link covers the pages below it",
+                    "type": "boolean"
+                },
+                "token": {
+                    "description": "Token is of the public link, empty when there is none",
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.PublishedPage": {
             "type": "object",
             "properties": {
@@ -162055,6 +162395,17 @@ const docTemplate = `{
                 "techDebt": {
                     "description": "TechDebt flags the new work item as tech debt",
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.ShareLock": {
+            "type": "object",
+            "properties": {
+                "lockedAt": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
                 }
             }
         },

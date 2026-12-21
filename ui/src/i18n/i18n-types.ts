@@ -28739,6 +28739,152 @@ type RootTranslation = {
 	 */
 	scimActionGivesRole: string
 	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k​s
+	 */
+	publicLinks: string
+	/**
+	 * W​i​k​i​ ​p​a​g​e
+	 */
+	publicLinkTypeWikiPage: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d
+	 */
+	publicLinkTypeStoryboard: string
+	/**
+	 * R​o​a​d​m​a​p
+	 */
+	publicLinkTypeRoadmap: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	publicLinkAllTypes: string
+	/**
+	 * L​o​c​k​e​d​ ​o​r​ ​n​o​t
+	 */
+	publicLinkAllStatuses: string
+	/**
+	 * L​o​c​k​e​d
+	 */
+	publicLinkLocked: string
+	/**
+	 * N​o​t​ ​l​o​c​k​e​d
+	 */
+	publicLinkUnlocked: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	publicLinkOwnerOrganization: string
+	/**
+	 * D​e​p​a​r​t​m​e​n​t
+	 */
+	publicLinkOwnerDepartment: string
+	/**
+	 * T​e​a​m
+	 */
+	publicLinkOwnerTeam: string
+	/**
+	 * U​s​e​r
+	 */
+	publicLinkOwnerUser: string
+	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k
+	 */
+	publicLinkLink: string
+	/**
+	 * O​p​e​n​ ​p​u​b​l​i​c​ ​p​a​g​e
+	 */
+	publicLinkOpen: string
+	/**
+	 * N​o​ ​l​i​n​k
+	 */
+	publicLinkNone: string
+	/**
+	 * W​i​t​h​ ​s​u​b​p​a​g​e​s
+	 */
+	publicLinkSubpages: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	publicLinkStatus: string
+	/**
+	 * L​o​c​k
+	 */
+	publicLinkLock: string
+	/**
+	 * U​n​l​o​c​k
+	 */
+	publicLinkUnlock: string
+	/**
+	 * L​o​c​k​ ​p​u​b​l​i​c​ ​s​h​a​r​i​n​g​ ​o​f​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	publicLinkLockTitle: RequiredParams<'name'>
+	/**
+	 * R​e​a​s​o​n
+	 */
+	publicLinkLockReason: string
+	/**
+	 * T​h​o​s​e​ ​w​h​o​ ​m​a​n​a​g​e​ ​i​t​ ​a​r​e​ ​n​o​t​i​f​i​e​d​ ​a​n​d​ ​s​e​e​ ​t​h​i​s​ ​r​e​a​s​o​n​.
+	 */
+	publicLinkLockHint: string
+	/**
+	 * L​o​c​k​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	publicLinkLockedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​n​a​m​e
+	 */
+	publicLinkSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​.
+	 */
+	publicLinksEmpty: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​g​e​t​ ​t​h​e​ ​p​u​b​l​i​c​ ​l​i​n​k​s​.
+	 */
+	publicLinksError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​c​k​ ​s​h​a​r​i​n​g​.
+	 */
+	publicLinkLockError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​n​l​o​c​k​ ​s​h​a​r​i​n​g​.
+	 */
+	publicLinkUnlockError: string
+	/**
+	 * S​h​a​r​i​n​g​ ​l​o​c​k​e​d​.
+	 */
+	publicLinkLockSuccess: string
+	/**
+	 * S​h​a​r​i​n​g​ ​u​n​l​o​c​k​e​d​.
+	 */
+	publicLinkUnlockSuccess: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​p​u​b​l​i​c​ ​s​h​a​r​i​n​g​.​ ​N​o​ ​p​u​b​l​i​c​ ​l​i​n​k​ ​w​o​r​k​s​ ​o​r​ ​c​a​n​ ​b​e​ ​m​a​d​e​.
+	 */
+	shareLocked: string
+	/**
+	 * R​e​a​s​o​n​:​ ​{​r​e​a​s​o​n​}
+	 * @param {string} reason
+	 */
+	shareLockedReason: RequiredParams<'reason'>
+	/**
+	 * C​o​n​t​e​s​t​ ​i​t​ ​w​i​t​h​ ​a​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t
+	 */
+	shareLockedContest: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​p​u​b​l​i​c​ ​s​h​a​r​i​n​g​ ​o​f​ ​{​n​a​m​e​}​:​ ​{​r​e​a​s​o​n​}
+	 * @param {string} name
+	 * @param {string} reason
+	 */
+	notificationPublicLinkLocked: RequiredParams<'name' | 'reason'>
+	/**
+	 * C​o​n​t​a​c​t​ ​S​u​p​p​o​r​t
+	 */
+	notificationContactSupport: string
+	/**
 	 * N​a​m​e​ ​o​r​ ​e​m​a​i​l
 	 */
 	adminSearchNameOrEmail: string
@@ -56669,6 +56815,146 @@ export type TranslationFunctions = {
 	 * They are given this role
 	 */
 	scimActionGivesRole: () => LocalizedString
+	/**
+	 * Public links
+	 */
+	publicLinks: () => LocalizedString
+	/**
+	 * Wiki page
+	 */
+	publicLinkTypeWikiPage: () => LocalizedString
+	/**
+	 * Storyboard
+	 */
+	publicLinkTypeStoryboard: () => LocalizedString
+	/**
+	 * Roadmap
+	 */
+	publicLinkTypeRoadmap: () => LocalizedString
+	/**
+	 * All types
+	 */
+	publicLinkAllTypes: () => LocalizedString
+	/**
+	 * Locked or not
+	 */
+	publicLinkAllStatuses: () => LocalizedString
+	/**
+	 * Locked
+	 */
+	publicLinkLocked: () => LocalizedString
+	/**
+	 * Not locked
+	 */
+	publicLinkUnlocked: () => LocalizedString
+	/**
+	 * Organization
+	 */
+	publicLinkOwnerOrganization: () => LocalizedString
+	/**
+	 * Department
+	 */
+	publicLinkOwnerDepartment: () => LocalizedString
+	/**
+	 * Team
+	 */
+	publicLinkOwnerTeam: () => LocalizedString
+	/**
+	 * User
+	 */
+	publicLinkOwnerUser: () => LocalizedString
+	/**
+	 * Public link
+	 */
+	publicLinkLink: () => LocalizedString
+	/**
+	 * Open public page
+	 */
+	publicLinkOpen: () => LocalizedString
+	/**
+	 * No link
+	 */
+	publicLinkNone: () => LocalizedString
+	/**
+	 * With subpages
+	 */
+	publicLinkSubpages: () => LocalizedString
+	/**
+	 * Status
+	 */
+	publicLinkStatus: () => LocalizedString
+	/**
+	 * Lock
+	 */
+	publicLinkLock: () => LocalizedString
+	/**
+	 * Unlock
+	 */
+	publicLinkUnlock: () => LocalizedString
+	/**
+	 * Lock public sharing of {name}
+	 */
+	publicLinkLockTitle: (arg: { name: string }) => LocalizedString
+	/**
+	 * Reason
+	 */
+	publicLinkLockReason: () => LocalizedString
+	/**
+	 * Those who manage it are notified and see this reason.
+	 */
+	publicLinkLockHint: () => LocalizedString
+	/**
+	 * Locked by {name} on {date}
+	 */
+	publicLinkLockedBy: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * Search by name
+	 */
+	publicLinkSearch: () => LocalizedString
+	/**
+	 * Nothing found.
+	 */
+	publicLinksEmpty: () => LocalizedString
+	/**
+	 * Couldn't get the public links.
+	 */
+	publicLinksError: () => LocalizedString
+	/**
+	 * Couldn't lock sharing.
+	 */
+	publicLinkLockError: () => LocalizedString
+	/**
+	 * Couldn't unlock sharing.
+	 */
+	publicLinkUnlockError: () => LocalizedString
+	/**
+	 * Sharing locked.
+	 */
+	publicLinkLockSuccess: () => LocalizedString
+	/**
+	 * Sharing unlocked.
+	 */
+	publicLinkUnlockSuccess: () => LocalizedString
+	/**
+	 * An admin locked public sharing. No public link works or can be made.
+	 */
+	shareLocked: () => LocalizedString
+	/**
+	 * Reason: {reason}
+	 */
+	shareLockedReason: (arg: { reason: string }) => LocalizedString
+	/**
+	 * Contest it with a support ticket
+	 */
+	shareLockedContest: () => LocalizedString
+	/**
+	 * An admin locked public sharing of {name}: {reason}
+	 */
+	notificationPublicLinkLocked: (arg: { name: string, reason: string }) => LocalizedString
+	/**
+	 * Contact Support
+	 */
+	notificationContactSupport: () => LocalizedString
 	/**
 	 * Name or email
 	 */

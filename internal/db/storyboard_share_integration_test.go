@@ -46,7 +46,7 @@ func TestStoryboardShare(t *testing.T) {
 		return boards[0].HasPublicLink
 	}
 
-	token, err := svc.GetStoryboardShare(ctx, boardID)
+	token, _, err := svc.GetStoryboardShare(ctx, boardID)
 	require.NoError(t, err)
 	assert.Empty(t, token)
 	assert.False(t, teamMarked())

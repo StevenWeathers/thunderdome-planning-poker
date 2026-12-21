@@ -27,6 +27,7 @@ type AccountServices struct {
 	SubscriptionDataSvc SubscriptionDataSvc
 	SubscriptionSvc     *subscription.Service
 	NotificationDataSvc NotificationDataSvc
+	PublicLinkDataSvc   PublicLinkDataSvc
 	InviteCodeDataSvc   InviteCodeDataSvc
 	DeliveryDataSvc     DeliveryDataSvc
 }

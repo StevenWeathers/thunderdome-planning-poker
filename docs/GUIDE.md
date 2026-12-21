@@ -5349,6 +5349,29 @@ webhooks, and a **Last 30 Days** group with new registered users, projects, work
 - The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
   every page load. The counts of the other groups are always live.
 
+### Public links
+
+Instance admins find **Public links** in the admin menu: every wiki page, storyboard and roadmap that has a public link
+or whose sharing is locked, with the organization, department, team or user that owns it. Filter by type and by whether
+it is locked, and search by name. Opening its public link shows what anyone with the link sees. The page gives admins no
+other view of private content.
+
+**Lock** stops public sharing of an item without deleting it, and asks for a reason.
+
+- While locked, no public link shows it, its images included, and no new link can be made. A locked wiki page, and the
+  pages below it, are also left out of a public link to a page above it that covers subpages.
+- Those who manage it see the lock and the reason where they share it, and are told in the app, and by email when the
+  instance sends it and their address is verified: the admins of a wiki's or roadmap's owner (and for a Project, its
+  own admins too), or a storyboard's owner, facilitators and team admins. They can contest it with a
+  [support ticket](#support-tickets).
+- The lock stays when the link is removed, and when the item is moved, including a wiki page sent to another wiki with
+  **Send to**. A copy is a new item, and needs its own lock.
+- **Unlock** allows sharing again. A link that was never removed works again; one that was removed stays gone until the
+  owner shares the item again.
+- A wiki page reached only through a link to a page above it isn't listed. Lock the listed page to stop the whole link,
+  or lock the page alone with the API (`PUT /api/admin/public-links/wiki_page/{pageId}/lock`), its ID being the last part
+  of its public address.
+
 ### Finding users, organizations and teams
 
 The Users, Organizations and Teams admin pages can each be searched (at least 3 characters, ignoring case): users by
