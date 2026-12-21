@@ -18,6 +18,9 @@ type Config struct {
 	CleanupRetrosDaysOld      int
 	CleanupStoryboardsDaysOld int
 	CleanupGuestsDaysOld      int
+	SubscriptionsEnabled      bool
+	// ProjectAttachmentsMaxBytes is the most a project's attachments may take up together
+	ProjectAttachmentsMaxBytes int64
 }
 
 // Service serves the handlers

@@ -2271,6 +2271,205 @@
                 ]
             }
         },
+        "/admin/storage": {
+            "get": {
+                "description": "get the bytes each kind of file takes up across the instance, from the recorded sizes",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Storage Totals",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.StorageTotals"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/storage/limits": {
+            "get": {
+                "description": "get how much of the image and attachment limits the instance enforces each project and wiki owner has\nused, the fullest first. Those at 80% and above are flagged.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Storage Limit Use",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, at most 100",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from, should be multiplied by limit or 0",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.StorageLimitUse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/storage/owners": {
+            "get": {
+                "description": "get what organizations (with their departments, teams and projects), teams outside of any\norganization or users keep, broken down by kind of file. No file names or contents are returned.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Storage Owners",
+                "parameters": [
+                    {
+                        "enum": [
+                            "organization",
+                            "team",
+                            "user"
+                        ],
+                        "type": "string",
+                        "default": "organization",
+                        "description": "Who to list",
+                        "name": "type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "default": "total",
+                        "description": "total, name or a kind",
+                        "name": "sort",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "asc",
+                            "desc"
+                        ],
+                        "type": "string",
+                        "default": "desc",
+                        "description": "Sort order",
+                        "name": "order",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, at most 100",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from, should be multiplied by limit or 0",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.StorageOwner"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/storyboard-templates": {
             "get": {
                 "description": "get list of global default storyboard templates",
@@ -162181,6 +162380,76 @@
                     "items": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "thunderdome.StorageLimitUse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "limitBytes": {
+                    "type": "integer"
+                },
+                "measure": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "nearLimit": {
+                    "type": "boolean"
+                },
+                "organizationId": {
+                    "description": "OrganizationID is that of a department, to link to it",
+                    "type": "string"
+                },
+                "percent": {
+                    "type": "integer"
+                },
+                "type": {
+                    "description": "Type is project, organization, department or team",
+                    "type": "string"
+                },
+                "usedBytes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.StorageOwner": {
+            "type": "object",
+            "properties": {
+                "byKind": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "totalBytes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.StorageTotals": {
+            "type": "object",
+            "properties": {
+                "byKind": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "totalBytes": {
+                    "type": "integer"
                 }
             }
         },
