@@ -4,14 +4,16 @@ package itemautomation
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 )
 
-// interval is how often the projects are looked at, which is enough for something counted in days
-const interval = time.Hour
+// Interval is how often the projects are looked at, which is enough for something counted in days
+const Interval = time.Hour
 
 // Store is where the projects and their work are kept
 type Store interface {
@@ -25,37 +27,25 @@ type Runner struct {
 	Logger *otelzap.Logger
 }
 
-// Run does what is due, now and then, until the context ends
-func (r *Runner) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		r.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
-
-// RunOnce looks at each project that archives its done work. One that fails doesn't keep the others from it.
-func (r *Runner) RunOnce(ctx context.Context) {
+// RunOnce looks at each project that archives its done work, returning what went wrong. One that fails doesn't keep
+// the others from it.
+func (r *Runner) RunOnce(ctx context.Context) error {
 	projects, err := r.Store.ListAutomationProjects(ctx)
 	if err != nil {
 		r.Logger.Ctx(ctx).Error("item automation list error", zap.Error(err))
-		return
+		return fmt.Errorf("list projects that archive done work: %w", err)
 	}
 
+	var errs []error
 	for _, projectID := range projects {
 		if ctx.Err() != nil {
-			return
+			break
 		}
 		archived, err := r.Store.ArchiveDoneItems(ctx, projectID)
 		if err != nil {
 			r.Logger.Ctx(ctx).Error("item automation archive error", zap.Error(err),
 				zap.String("project_id", projectID))
+			errs = append(errs, fmt.Errorf("archive done work: %w", err))
 			continue
 		}
 		if archived > 0 {
@@ -63,4 +53,6 @@ func (r *Runner) RunOnce(ctx context.Context) {
 				zap.Int("archived", archived))
 		}
 	}
+
+	return errors.Join(errs...)
 }

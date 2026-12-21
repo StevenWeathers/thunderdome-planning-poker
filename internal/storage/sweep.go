@@ -35,7 +35,7 @@ const (
 	// a file kept this recently may be one whose row isn't saved yet
 	defaultGrace = time.Hour
 	// sweeps are this far apart
-	defaultInterval = time.Hour
+	SweepInterval = time.Hour
 	// the most orphans removed by one sweep, the rest are for the next
 	maxPerSweep = 10000
 	// something this much of what is kept isn't the app's own to remove, so it isn't
@@ -53,34 +53,22 @@ type Sweeper struct {
 	DB     *sql.DB
 	Store  *Store
 	Logger *otelzap.Logger
-	// Interval is how long between sweeps, an hour when zero
-	Interval time.Duration
 	// Grace is how old a file is before it can be removed, an hour when zero
 	Grace time.Duration
 }
 
-// Run sweeps until the context ends, once soon after starting and then every interval
-func (s *Sweeper) Run(ctx context.Context) {
-	interval := s.Interval
-	if interval <= 0 {
-		interval = defaultInterval
+// RunOnce sweeps, logging what it removed
+func (s *Sweeper) RunOnce(ctx context.Context) error {
+	removed, err := s.Sweep(ctx)
+	if err != nil {
+		s.Logger.Ctx(ctx).Error("sweep stored files error", zap.Error(err))
+		return fmt.Errorf("sweep stored files: %w", err)
 	}
-	timer := time.NewTimer(time.Minute)
-	defer timer.Stop()
+	if removed > 0 {
+		s.Logger.Ctx(ctx).Info("swept stored files", zap.Int("removed", removed))
+	}
 
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-timer.C:
-		}
-		if removed, err := s.Sweep(ctx); err != nil {
-			s.Logger.Ctx(ctx).Error("sweep stored files error", zap.Error(err))
-		} else if removed > 0 {
-			s.Logger.Ctx(ctx).Info("swept stored files", zap.Int("removed", removed))
-		}
-		timer.Reset(interval)
-	}
+	return nil
 }
 
 // Sweep makes one pass over every place files are kept outside the database, returning how many it removed. Only one

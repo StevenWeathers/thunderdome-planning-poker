@@ -68,6 +68,11 @@ func (s *Service) MigrateStatus() error {
 }
 
 // MigrateVersion returns the current migration version
-func (s *Service) MigrateVersion() (int64, error) {
-	return goose.GetDBVersion(s.DB)
+func (s *Service) MigrateVersion(ctx context.Context) (int64, error) {
+	return goose.GetDBVersionContext(ctx, s.DB)
+}
+
+// Ping checks that the database answers
+func (s *Service) Ping(ctx context.Context) error {
+	return s.DB.PingContext(ctx)
 }

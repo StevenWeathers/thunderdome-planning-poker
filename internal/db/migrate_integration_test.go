@@ -78,7 +78,7 @@ func TestInstancesStartingTogetherMigrateOnce(t *testing.T) {
 	for _, entry := range logs.All() {
 		assert.NotEqual(t, "migrations error", entry.Message, "%v", entry.ContextMap())
 	}
-	version, err := services[0].MigrateVersion()
+	version, err := services[0].MigrateVersion(context.Background())
 	require.NoError(t, err)
 	assert.Positive(t, version)
 	var users int

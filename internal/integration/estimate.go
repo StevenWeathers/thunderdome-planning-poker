@@ -19,7 +19,7 @@ const (
 	// longer than a job's calls can take, after which another instance may run it
 	jobLease = 2 * time.Minute
 	// how long to wait for new work when there is none, covering jobs queued by other instances and retries
-	jobPoll        = 5 * time.Second
+	JobPoll        = 5 * time.Second
 	jobMaxAttempts = 5
 	retryBase      = 30 * time.Second
 	retryMax       = time.Hour
@@ -276,31 +276,24 @@ func (s *Service) wake() {
 	}
 }
 
-// RunJobs sends what is queued until the context ends. Each instance of the app runs one.
-func (s *Service) RunJobs(ctx context.Context) {
-	ticker := time.NewTicker(jobPoll)
-	defer ticker.Stop()
-
-	for {
-		for {
-			ran, err := s.RunNextJob(ctx)
-			if !ran && err == nil && s.Imports != nil {
-				ran, err = s.RunNextImport(ctx)
-			}
-			if err != nil {
-				s.Logger.Ctx(ctx).Error("integration job error", zap.Error(err))
-			}
-			if !ran || err != nil {
-				break
-			}
+// RunDue runs what is queued until there is nothing left that is due, or something goes wrong. Each instance of the app
+// runs it every JobPoll, and when Wake says there is new work.
+func (s *Service) RunDue(ctx context.Context) error {
+	for ctx.Err() == nil {
+		ran, err := s.RunNextJob(ctx)
+		if !ran && err == nil && s.Imports != nil {
+			ran, err = s.RunNextImport(ctx)
 		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-s.Wake:
-		case <-ticker.C:
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("integration job error", zap.Error(err))
+			return fmt.Errorf("run integration job: %w", err)
+		}
+		if !ran {
+			break
 		}
 	}
+
+	return nil
 }
 
 // outcome is how a job ended

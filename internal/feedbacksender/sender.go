@@ -4,6 +4,8 @@ package feedbacksender
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -12,8 +14,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// interval is how often what is waiting is looked at
-const interval = time.Minute
+// Interval is how often what is waiting is looked at
+const Interval = time.Minute
 
 // Queue is where the statuses and the emails to send are kept
 type Queue interface {
@@ -42,46 +44,38 @@ type Sender struct {
 	BatchSize   int
 }
 
-// Run does its work, now and then, until the context ends
-func (s *Sender) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		s.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
-
-// RunOnce syncs the statuses and sends a batch of what is queued
-func (s *Sender) RunOnce(ctx context.Context) {
+// RunOnce syncs the statuses and sends a batch of what is queued, returning what went wrong
+func (s *Sender) RunOnce(ctx context.Context) error {
+	var errs []error
 	if err := s.Queue.SyncFeedbackStatuses(ctx); err != nil {
 		s.Logger.Ctx(ctx).Error("feedback sender sync error", zap.Error(err))
+		errs = append(errs, fmt.Errorf("sync feedback statuses: %w", err))
 	}
 	if s.Email == nil {
-		return
+		return errors.Join(errs...)
 	}
 
 	queued, err := s.Queue.ClaimFeedbackEmails(ctx, s.MaxAttempts, s.RetryDelay, s.BatchSize)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("feedback sender claim error", zap.Error(err))
-		return
+		return errors.Join(append(errs, fmt.Errorf("claim feedback emails: %w", err))...)
 	}
 
 	for _, q := range queued {
 		if err := s.Email.SendFeedbackStatus(q); err != nil {
 			s.Logger.Ctx(ctx).Error("feedback sender send error", zap.Error(err), zap.String("notification_id", q.ID))
+			errs = append(errs, fmt.Errorf("send feedback email: %w", err))
 			if err := s.Queue.FeedbackEmailFailed(ctx, q.ID, err.Error()); err != nil {
 				s.Logger.Ctx(ctx).Error("feedback sender queue error", zap.Error(err), zap.String("notification_id", q.ID))
+				errs = append(errs, fmt.Errorf("update feedback email queue: %w", err))
 			}
 			continue
 		}
 		if err := s.Queue.FeedbackEmailSent(ctx, q.ID); err != nil {
 			s.Logger.Ctx(ctx).Error("feedback sender queue error", zap.Error(err), zap.String("notification_id", q.ID))
+			errs = append(errs, fmt.Errorf("update feedback email queue: %w", err))
 		}
 	}
+
+	return errors.Join(errs...)
 }
