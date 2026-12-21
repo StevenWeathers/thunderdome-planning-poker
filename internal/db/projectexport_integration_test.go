@@ -123,6 +123,32 @@ func TestProjectExport(t *testing.T) {
 	_, err = pages.CreatePage(ctx, teamWiki, author, nil,
 		thunderdome.WikiPageInput{Title: "Team secrets", BodyHTML: "<p>not this</p>"})
 	require.NoError(t, err)
+	// time that isn't on a work item, by someone who did nothing else in the project, and a ceremony with all that hangs
+	// off it
+	timer, attendee := insertUser(t, d), insertUser(t, d)
+	canceller, responder, dismisser := insertUser(t, d), insertUser(t, d), insertUser(t, d)
+	category := insert(`INSERT INTO thunderdome.project_time_category (project_id, name)
+		VALUES ($1, 'Workshop') RETURNING id`, f.teamProject)
+	entry := insert(`INSERT INTO thunderdome.project_time_entry (project_id, user_id, category_id, minutes, started_at)
+		VALUES ($1, $2, $3, 30, now()) RETURNING id`, f.teamProject, timer, category)
+	ceremony := insert(`INSERT INTO thunderdome.project_ceremony
+		(project_id, category_id, title, duration_minutes, start_time, time_zone, weekdays, start_date, all_members)
+		VALUES ($1, $2, 'Standup', 15, '09:00', 'UTC', 62, '2026-01-05', false) RETURNING id`, f.teamProject, category)
+	insert(`INSERT INTO thunderdome.project_ceremony_attendee (ceremony_id, user_id) VALUES ($1, $2)
+		RETURNING user_id`, ceremony, attendee)
+	insert(`INSERT INTO thunderdome.project_ceremony_cancellation (ceremony_id, occurrence_date, cancelled_by)
+		VALUES ($1, '2026-01-06', $2) RETURNING ceremony_id`, ceremony, canceller)
+	insert(`INSERT INTO thunderdome.project_ceremony_response (ceremony_id, user_id, occurrence_date, status)
+		VALUES ($1, $2, '2026-01-07', 'SKIPPED') RETURNING ceremony_id`, ceremony, responder)
+	insert(`INSERT INTO thunderdome.project_ceremony_setting (project_id, subtract_from_capacity)
+		VALUES ($1, true) RETURNING project_id`, f.teamProject)
+	insert(`INSERT INTO thunderdome.project_time_suggestion_answer (project_id, user_id, source_type, source_id, status)
+		VALUES ($1, $2, 'RETRO', gen_random_uuid(), 'DISMISSED') RETURNING project_id`, f.teamProject, dismisser)
+	// another project's time stays out
+	otherEntry := insert(`INSERT INTO thunderdome.project_time_entry (project_id, user_id, category_id, minutes, started_at)
+		VALUES ($1, $2, $3, 10, now())
+		RETURNING id`, f.soloProject, author, insert(`INSERT INTO thunderdome.project_time_category (project_id, name)
+		VALUES ($1, 'Theirs') RETURNING id`, f.soloProject))
 	// something of another project, which must not be in the export
 	soloLookups, err := items.GetProjectItemLookups(ctx, f.soloProject)
 	require.NoError(t, err)
@@ -190,6 +216,30 @@ func TestProjectExport(t *testing.T) {
 		assert.Equal(t, 2, manifest.Images.Exported)
 	})
 
+	t.Run("holds the time that isn't on a work item and the ceremonies", func(t *testing.T) {
+		var out bytes.Buffer
+		require.NoError(t, items.ExportProject(ctx, f.teamProject, &out))
+		files := readExport(t, out.Bytes())
+
+		entries := jsonLines(t, files["data/time_entries.jsonl"])
+		require.Len(t, entries, 1)
+		assert.Equal(t, entry, entries[0]["id"])
+		assert.NotContains(t, string(files["data/time_entries.jsonl"]), otherEntry)
+		assert.Contains(t, string(files["data/time_categories.jsonl"]), category)
+		for _, name := range []string{
+			"ceremonies", "ceremony_attendees", "ceremony_cancellations", "ceremony_responses", "ceremony_settings",
+			"time_suggestion_answers",
+		} {
+			assert.Len(t, jsonLines(t, files["data/"+name+".jsonl"]), 1, name)
+		}
+
+		people := []any{}
+		for _, row := range jsonLines(t, files["data/people.jsonl"]) {
+			people = append(people, row["id"])
+		}
+		assert.ElementsMatch(t, []any{author, timer, attendee, canceller, responder, dismisser}, people)
+	})
+
 	t.Run("leaves out secrets and email addresses", func(t *testing.T) {
 		var out bytes.Buffer
 		require.NoError(t, items.ExportProject(ctx, f.teamProject, &out))
@@ -203,9 +253,10 @@ func TestProjectExport(t *testing.T) {
 			assert.NotContains(t, string(content), "author@example.com", name)
 		}
 		people := jsonLines(t, files["data/people.jsonl"])
-		require.Len(t, people, 1)
-		assert.Equal(t, author, people[0]["id"])
-		assert.NotContains(t, people[0], "email")
+		require.NotEmpty(t, people)
+		for _, person := range people {
+			assert.NotContains(t, person, "email")
+		}
 	})
 
 	t.Run("an unknown project is not found, and nothing is written", func(t *testing.T) {

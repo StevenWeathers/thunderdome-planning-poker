@@ -25,6 +25,13 @@ Everything in this file is the project's own data, in open formats.
   camelCase is not applied. Rows refer to each other by id. Names of people are in data/people.jsonl, without email
   addresses.
 - data/items.jsonl: the work items, archived ones too. Descriptions are HTML.
+- data/time_entries.jsonl: time logged that isn't on a work item, each against one of data/time_categories.jsonl. Time
+  on work items is in data/worklogs.jsonl.
+- data/ceremonies.jsonl: the scheduled ceremonies. weekdays is one bit for each day, from Sunday (1) to Saturday (64).
+  data/ceremony_attendees.jsonl names who is asked when it isn't everyone, data/ceremony_cancellations.jsonl the days
+  one is not held, and data/ceremony_responses.jsonl who confirmed or skipped which day. data/ceremony_settings.jsonl
+  says how the project treats them, and data/time_suggestion_answers.jsonl which suggested time was confirmed or
+  dismissed.
 - attachments/<attachment id>/<file name>: the files attached to work items. data/attachments.jsonl says which item
   and who attached each.
 - images/<image id>.<extension>: the pictures in descriptions and comments. Their HTML points at
@@ -105,6 +112,24 @@ var exportQueries = []exportQuery{
 		WHERE t.project_id = $1 ORDER BY t.item_id, t.position, t.id`},
 	{"code_links", `SELECT to_jsonb(t) FROM thunderdome.project_item_code_link t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"worklogs", `SELECT to_jsonb(t) FROM thunderdome.project_item_worklog t WHERE t.project_id = $1 ORDER BY t.started_at, t.id`},
+	{"time_categories", `SELECT to_jsonb(t) FROM thunderdome.project_time_category t WHERE t.project_id = $1
+		ORDER BY t.sort_order, t.name, t.id`},
+	{"time_entries", `SELECT to_jsonb(t) FROM thunderdome.project_time_entry t WHERE t.project_id = $1
+		ORDER BY t.started_at, t.id`},
+	{"ceremonies", `SELECT to_jsonb(t) FROM thunderdome.project_ceremony t WHERE t.project_id = $1
+		ORDER BY t.created_at, t.id`},
+	{"ceremony_attendees", `SELECT to_jsonb(t) FROM thunderdome.project_ceremony_attendee t
+		JOIN thunderdome.project_ceremony c ON c.id = t.ceremony_id WHERE c.project_id = $1
+		ORDER BY t.ceremony_id, t.user_id`},
+	{"ceremony_cancellations", `SELECT to_jsonb(t) FROM thunderdome.project_ceremony_cancellation t
+		JOIN thunderdome.project_ceremony c ON c.id = t.ceremony_id WHERE c.project_id = $1
+		ORDER BY t.ceremony_id, t.occurrence_date`},
+	{"ceremony_responses", `SELECT to_jsonb(t) FROM thunderdome.project_ceremony_response t
+		JOIN thunderdome.project_ceremony c ON c.id = t.ceremony_id WHERE c.project_id = $1
+		ORDER BY t.ceremony_id, t.occurrence_date, t.user_id`},
+	{"ceremony_settings", `SELECT to_jsonb(t) FROM thunderdome.project_ceremony_setting t WHERE t.project_id = $1`},
+	{"time_suggestion_answers", `SELECT to_jsonb(t) FROM thunderdome.project_time_suggestion_answer t
+		WHERE t.project_id = $1 ORDER BY t.created_at, t.source_type, t.source_id, t.user_id`},
 	{"attachments", `SELECT to_jsonb(t) - 'storage' - 'storage_key' FROM thunderdome.project_item_attachment t
 		WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"images", `SELECT to_jsonb(t) - 'data' - 'storage' - 'storage_key' FROM thunderdome.project_image t
@@ -143,6 +168,15 @@ var exportQueries = []exportQuery{
 				JOIN thunderdome.project_item i ON i.id = l.source_item_id WHERE i.project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_item_web_link WHERE project_id = $1
 			UNION SELECT user_id FROM thunderdome.project_item_worklog WHERE project_id = $1
+			UNION SELECT user_id FROM thunderdome.project_time_entry WHERE project_id = $1
+			UNION SELECT created_by FROM thunderdome.project_ceremony WHERE project_id = $1
+			UNION SELECT a.user_id FROM thunderdome.project_ceremony_attendee a
+				JOIN thunderdome.project_ceremony c ON c.id = a.ceremony_id WHERE c.project_id = $1
+			UNION SELECT x.cancelled_by FROM thunderdome.project_ceremony_cancellation x
+				JOIN thunderdome.project_ceremony c ON c.id = x.ceremony_id WHERE c.project_id = $1
+			UNION SELECT r.user_id FROM thunderdome.project_ceremony_response r
+				JOIN thunderdome.project_ceremony c ON c.id = r.ceremony_id WHERE c.project_id = $1
+			UNION SELECT user_id FROM thunderdome.project_time_suggestion_answer WHERE project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_item_attachment WHERE project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_image WHERE project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_release WHERE project_id = $1

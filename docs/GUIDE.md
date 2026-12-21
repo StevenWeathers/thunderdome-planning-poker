@@ -3645,6 +3645,8 @@ wiki/attachments/<file id>/<file name>
   pull requests, history, worklogs and attachments. The pictures in descriptions and comments. Sprints and their
   capacity, releases, labels, the board and backlog settings, item types, statuses and priorities, workflow rules, custom
   fields, templates and intake forms, webhooks, status updates, members, and the sessions linked to the project.
+- **Project time.** Time categories and the time logged against them, scheduled ceremonies with their attendees,
+  called-off days, answers and capacity setting, and which suggested time was confirmed or dismissed.
 - **The wiki.** The pages of the project's wiki, those in the trash too, with every saved version of each, and their
   pictures and files under `wiki/`. Wikis of its team, department or organization are not part of it.
 - **Rows keep the database's columns** and refer to each other by id, so a work item's comments are the rows of

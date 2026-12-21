@@ -83745,7 +83745,7 @@
         },
         "/projects/{projectId}/export": {
             "get": {
-                "description": "downloads a ZIP of everything the project holds, so that nothing is locked in: its work items, with their\ncomments, links, history, worklogs and attachments, the pictures in descriptions, sprints, releases,\nlabels, board, workflow, custom fields, templates, status updates and members. Records are JSON lines in\ndata/, the files are in attachments/ and images/, and manifest.json says what is in it. Left out are secrets,\nAPI keys, invitations and email addresses. For project admins and the admins of its owner, free, and an\narchived project can be exported. One export of a project runs at a time.",
+                "description": "downloads a ZIP of everything the project holds, so that nothing is locked in: its work items, with their\ncomments, links, history, worklogs and attachments, the pictures in descriptions, sprints, releases,\nlabels, board, workflow, custom fields, templates, status updates, members, time logged against\ncategories and scheduled ceremonies. Records are JSON lines in data/, the files are in attachments/ and\nimages/, and manifest.json says what is in it. Left out are secrets,\nAPI keys, invitations and email addresses. For project admins and the admins of its owner, free, and an\narchived project can be exported. One export of a project runs at a time.",
                 "produces": [
                     "application/zip"
                 ],

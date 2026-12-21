@@ -70697,8 +70697,9 @@ paths:
       description: |-
         downloads a ZIP of everything the project holds, so that nothing is locked in: its work items, with their
         comments, links, history, worklogs and attachments, the pictures in descriptions, sprints, releases,
-        labels, board, workflow, custom fields, templates, status updates and members. Records are JSON lines in
-        data/, the files are in attachments/ and images/, and manifest.json says what is in it. Left out are secrets,
+        labels, board, workflow, custom fields, templates, status updates, members, time logged against
+        categories and scheduled ceremonies. Records are JSON lines in data/, the files are in attachments/ and
+        images/, and manifest.json says what is in it. Left out are secrets,
         API keys, invitations and email addresses. For project admins and the admins of its owner, free, and an
         archived project can be exported. One export of a project runs at a time.
       parameters:
