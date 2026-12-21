@@ -189,9 +189,9 @@ The neutral scale is Tailwind **gray**; it carries almost all of the UI.
 
 ## Typography
 
-- **Display and headings:** `Rajdhani` (Google Fonts, weight 500, fallback `Arial Narrow`, `sans-serif`) via the
-  `font-rajdhani` utility. Used for page titles, hero text and section headings, typically `text-2xl` to `text-4xl`
-  and often bold.
+- **Display and headings:** `Rajdhani` (served by the app from `ui/src/fonts.css`, weight 500, fallback
+  `Arial Narrow`, `sans-serif`) via the `font-rajdhani` utility. Used for page titles, hero text and section headings,
+  typically `text-2xl` to `text-4xl` and often bold.
 - **Body and UI:** the Tailwind default system sans stack. `text-sm` is the workhorse (labels, tables, menus),
   `text-lg` for form inputs, `text-xs` for captions and metadata.
 - **Weights:** `font-semibold` for labels, buttons and active states; `font-bold` for headings; `font-medium` for

@@ -48,9 +48,9 @@ export default defineConfig({
     postcss: './postcss.config.js',
   },
   experimental: {
-    // resolve lazy chunks relative to the importing file so they work under a PathPrefix
+    // resolve lazy chunks, and the fonts stylesheets name, relative to the importing file so they work under a PathPrefix
     renderBuiltUrl(_filename, { hostType }) {
-      return hostType === 'js' ? { relative: true } : undefined;
+      return hostType === 'html' ? undefined : { relative: true };
     },
   },
   build: {
