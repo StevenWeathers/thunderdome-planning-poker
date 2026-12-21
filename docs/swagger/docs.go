@@ -2796,7 +2796,7 @@ const docTemplate = `{
         },
         "/admin/stats": {
             "get": {
-                "description": "Get application stats such as count of registered users, plus aggregate counts of Projects, wiki, planning and integration features. Those feature counts are cached for a minute.",
+                "description": "Get application stats such as count of registered users, plus aggregate counts of Projects, wiki, planning and integration features. Those feature counts are cached for a minute. Deprecated, use /admin/stats/overview and /admin/stats/{area}.",
                 "produces": [
                     "application/json"
                 ],
@@ -2804,6 +2804,7 @@ const docTemplate = `{
                     "admin"
                 ],
                 "summary": "Get Application Stats",
+                "deprecated": true,
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -2820,6 +2821,49 @@ const docTemplate = `{
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.ApplicationStats"
                                             }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/stats/overview": {
+            "get": {
+                "description": "get the headline counts of the application, what is being used now and the open support tickets.\nThe counts are cached for a minute, what is being used and the tickets are not.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Stats Overview",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.AdminStatsOverview"
                                         }
                                     }
                                 }
@@ -2894,6 +2938,73 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/stats/{area}": {
+            "get": {
+                "description": "get the counts of one area of the application, keyed by name. No names or content are returned.\nTotals are cached for a minute, the sessions and users active now are not.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Area Stats",
+                "parameters": [
+                    {
+                        "enum": [
+                            "users",
+                            "organizations",
+                            "poker",
+                            "retros",
+                            "storyboards",
+                            "projects",
+                            "integrations"
+                        ],
+                        "type": "string",
+                        "description": "The area",
+                        "name": "area",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.AdminStatsArea"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -2995,6 +3106,9 @@ const docTemplate = `{
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.StorageLimitUse"
                                             }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/StorageLimitMeta"
                                         }
                                     }
                                 }
@@ -144528,6 +144642,24 @@ const docTemplate = `{
                 }
             }
         },
+        "StorageLimitMeta": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "nearLimitCount": {
+                    "description": "NearLimitCount is how many projects and wiki owners are at 80% or more of a limit, over every page",
+                    "type": "integer"
+                },
+                "offset": {
+                    "type": "integer"
+                }
+            }
+        },
         "adminapi.testEmailResponse": {
             "type": "object",
             "properties": {
@@ -151200,6 +151332,85 @@ const docTemplate = `{
                 },
                 "userId": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ActiveNow": {
+            "type": "object",
+            "properties": {
+                "poker": {
+                    "$ref": "#/definitions/thunderdome.ActiveSessions"
+                },
+                "retro": {
+                    "$ref": "#/definitions/thunderdome.ActiveSessions"
+                },
+                "storyboard": {
+                    "$ref": "#/definitions/thunderdome.ActiveSessions"
+                }
+            }
+        },
+        "thunderdome.ActiveSessions": {
+            "type": "object",
+            "properties": {
+                "sessions": {
+                    "type": "integer"
+                },
+                "users": {
+                    "description": "Users counts a person once however many of the feature's sessions they are in",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.AdminStatsArea": {
+            "type": "object",
+            "properties": {
+                "breakdowns": {
+                    "description": "Breakdowns are counts split by a key, such as work items by built-in type",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                },
+                "counts": {
+                    "description": "Counts are keyed by the names the fields of ApplicationStats have",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            }
+        },
+        "thunderdome.AdminStatsOverview": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "$ref": "#/definitions/thunderdome.ActiveNow"
+                },
+                "activeSubscriptionCount": {
+                    "type": "integer"
+                },
+                "openSupportTicketCount": {
+                    "type": "integer"
+                },
+                "organizationCount": {
+                    "type": "integer"
+                },
+                "projectCount": {
+                    "type": "integer"
+                },
+                "registeredUserCount": {
+                    "type": "integer"
+                },
+                "teamCount": {
+                    "type": "integer"
+                },
+                "unregisteredUserCount": {
+                    "type": "integer"
                 }
             }
         },

@@ -1,0 +1,104 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
+
+import Statistics from './Statistics.svelte';
+import { user } from '../../stores';
+
+vi.mock('../../config', async importOriginal => {
+  const config = await importOriginal<typeof import('../../config')>();
+  return {
+    ...config,
+    AppConfig: {
+      ...config.AppConfig,
+      OrganizationsEnabled: true,
+      FeaturePoker: true,
+      FeatureRetro: true,
+      FeatureStoryboard: false,
+      FeatureProject: true,
+      FeatureHealthCheck: true,
+      ExternalAPIEnabled: false,
+    },
+  };
+});
+
+const areas: Record<string, unknown> = {
+  users: { counts: { registeredUserCount: 1234, unregisteredUserCount: 5, apikeyCount: 9 }, breakdowns: {} },
+  projects: {
+    counts: { projectCount: 3, attachmentStorageBytes: 5 * 1024 * 1024 },
+    breakdowns: { workItemCountsByType: { bug: 101, story: 202 } },
+  },
+  integrations: {
+    counts: { integrationConnectionCount: 6 },
+    breakdowns: { integrationConnectionsByProvider: { jira_cloud: 2 } },
+  },
+  retros: { counts: { retroCount: 42 }, breakdowns: {} },
+};
+
+const respond = (data: unknown) => Promise.resolve({ json: () => ({ data }) });
+
+function setup(answer = (area: string) => respond(areas[area])) {
+  const xfetch = vi.fn((url: string) => answer(url.replace('/api/admin/stats/', '')));
+  render(Statistics, { xfetch, notifications: { danger: vi.fn() }, router: { route: vi.fn() } } as any);
+
+  return { xfetch };
+}
+
+const section = (name: string) => page.getByRole('button', { name, exact: true });
+const stat = (key: string) => page.getByTestId(`stat-${key}`);
+
+describe('Admin statistics page', () => {
+  beforeEach(() => {
+    user.create({ id: 'admin-id', name: 'Admin', rank: 'ADMIN' } as any);
+  });
+
+  it('starts with only users and access open, and reads only it', async () => {
+    const { xfetch } = setup();
+
+    await expect.element(stat('registeredUserCount')).toHaveTextContent(/Registered Users\s*1,234/);
+    await expect.element(section('Users and access')).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(section('Retrospectives')).toHaveAttribute('aria-expanded', 'false');
+    expect(xfetch.mock.calls).toEqual([['/api/admin/stats/users']]);
+    // the API is off
+    expect(stat('apikeyCount').query()).toBeNull();
+    expect(section('Story Mapping').query()).toBeNull();
+  });
+
+  it('reads a section the first time it is opened', async () => {
+    const { xfetch } = setup();
+
+    await section('Retrospectives').click();
+    await expect.element(stat('retroCount')).toHaveTextContent('42');
+    await section('Retrospectives').click();
+    await expect.element(stat('retroCount')).not.toBeVisible();
+    await section('Retrospectives').click();
+    await expect.element(stat('retroCount')).toBeVisible();
+
+    expect(xfetch.mock.calls.filter(([url]) => url === '/api/admin/stats/retros')).toHaveLength(1);
+  });
+
+  it('shows breakdowns and sizes', async () => {
+    setup();
+
+    await section('Projects').click();
+    await expect.element(stat('workItemCountsByType-bug')).toHaveTextContent(/bug\s*101/);
+    await expect.element(stat('workItemCountsByType-story')).toHaveTextContent(/story\s*202/);
+    await expect.element(stat('attachmentStorageBytes')).toHaveTextContent('5 MB');
+
+    await section('Integrations').click();
+    await expect.element(stat('integrationConnectionsByProvider-jira_cloud')).toHaveTextContent(/Jira Cloud\s*2/);
+  });
+
+  it('says when a section fails, which can be tried again, without holding up the others', async () => {
+    let fail = true;
+    setup(area => (area === 'retros' && fail ? Promise.reject([new Error('nope')]) : respond(areas[area])));
+
+    await section('Retrospectives').click();
+    await expect.element(page.getByText('These numbers could not be read.')).toBeVisible();
+    await expect.element(stat('registeredUserCount')).toBeVisible();
+
+    fail = false;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect.element(stat('retroCount')).toHaveTextContent('42');
+  });
+});

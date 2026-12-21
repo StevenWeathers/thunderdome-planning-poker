@@ -44,6 +44,7 @@ const (
 // keyed by the file, from the root of the repository, and the function or declaration reading the tables
 var allowedDirectReads = map[string]directReads{
 	"internal/db/admin/featurestats.go:addFeatureStats":                      {3, countsDisabled},
+	"internal/db/admin/statsarea.go:areaCounts":                              {3, countsDisabled},
 	"internal/db/admin/user.go:ListUserMemberships":                          {4, supportsUser},
 	"internal/db/team/memberdisable.go:organizationMembers":                  {1, managesMember},
 	"internal/db/team/memberdisable.go:departmentMembers":                    {1, managesMember},
