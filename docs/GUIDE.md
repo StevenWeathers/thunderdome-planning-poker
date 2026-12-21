@@ -5345,6 +5345,19 @@ webhooks, and a **Last 30 Days** group with new registered users, projects, work
 - The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
   every page load. The counts of the other groups are always live.
 
+### Trends
+
+The **Trends** page in the admin navigation charts the counts recorded each day over the last 30, 90 or 365 days:
+sign-ups (registered users and guests), registered users active in the past day, 7 days and 30 days, and the new
+organizations, teams, projects, work items, games, retros, storyboards and wiki pages. Turned off features are left
+out.
+
+- Dashed lines and hollow points are estimates from before recording began (see above).
+- A break in a line is a day nothing is known of. It is not zero.
+- Each chart's **Show figures** lists the same numbers in a table, and hovering a day shows its numbers.
+- Until at least two days in the range have counts, the page says there is not enough data yet.
+- It is free, and only for instance admins.
+
 ### Finding users, organizations and teams
 
 The Users, Organizations and Teams admin pages can each be searched (at least 3 characters, ignoring case): users by

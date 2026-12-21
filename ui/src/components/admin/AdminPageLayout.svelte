@@ -3,6 +3,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import {
+    ChartLine,
     ChartNoAxesColumn,
     Bell,
     Building,
@@ -53,6 +54,14 @@
             label: $LL.adminPageAdmin(),
             path: appRoutes.admin,
             icon: Settings,
+            enabled: true,
+          },
+          {
+            name: 'Trends',
+            section: 'overview',
+            icon: ChartLine,
+            label: $LL.adminPageTrends(),
+            path: appRoutes.adminTrends,
             enabled: true,
           },
           {

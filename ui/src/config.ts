@@ -79,6 +79,7 @@ const appRoutes = {
   adminUsers: `${adminPrefix}/users`,
   adminSubscriptions: `${adminPrefix}/subscriptions`,
   adminStorage: `${adminPrefix}/storage`,
+  adminTrends: `${adminPrefix}/trends`,
   adminEstimationScales: `${adminPrefix}/estimation-scales`,
   adminRetroTemplates: `${adminPrefix}/retro-templates`,
   adminRetroTags: `${adminPrefix}/retro-tags`,
