@@ -7365,7 +7365,7 @@ const fa: Translation = {
   adminClearSearch: 'پاک کردن جستجو و فیلترها',
   deliveryPageTitle: 'تحویل',
   deliveryQueueInvite: 'دعوت‌نامه‌ها',
-  deliveryQueueEmail: 'امنیت و حساب کاربری',
+  deliveryQueueEmail: 'سایر ایمیل‌ها',
   deliveryQueueNotification: 'ایمیل‌های اعلان',
   deliveryQueueFeedback: 'به‌روزرسانی‌های بازخورد',
   deliveryQueueWebhook: 'وب‌هوک‌ها',

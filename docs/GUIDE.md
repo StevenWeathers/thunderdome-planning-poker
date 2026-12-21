@@ -5427,9 +5427,8 @@ stuck without querying the database. It is free, and has a tab for each queue:
 
 - **Invites**: invites whose email failed to send, and those the upgrade that moved invite links to codes queued to
   have their link emailed again.
-- **Security and account**: notices about two-factor authentication, passkeys, password and email changes, and the
-  confirmation that an account was deleted, when they failed to send. A sent one is removed, and any still unsent
-  after 30 days is removed too.
+- **Other emails**: the emails below, when they failed to send. A sent one is removed, and any still unsent after 30
+  days is removed too.
 - **Notification emails**: work item and other notifications people chose to get by email, shown when
   `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
 - **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals
@@ -5443,6 +5442,22 @@ Each tab counts what is pending and what failed, and lists the failed first with
 attempt, error and when it was queued. An email has failed once its attempts are used up: 5, or for invites
 `CONFIG_INVITE_RESEND_MAX_ATTEMPTS`. Email addresses, links and secrets are removed from error text, and messages are
 never shown.
+
+**Other emails** are written again when they are retried, so they say what is true then. They are removed without
+being sent once they are no longer wanted:
+
+| Email | Stops being retried when |
+|---|---|
+| Invite to a health check | it closes or its deadline passes, or the person leaves the team |
+| Check-in reminder | the day ends in the team's time zone, or the person checks in or is no longer reminded |
+| Team digest | the next digest is due, or the person is no longer sent it |
+| Retrospective overview | the retro is deleted or reopened, or the person turns these emails off or loses access |
+| Added to a project | the person is removed from the project |
+| Support ticket replies and resolutions, and new tickets and replies to admins | the ticket is deleted, or for admins they are no longer one |
+| Subscription active or deactivated | the subscription has changed again |
+| Two-factor authentication removed or locked, passkey added or possibly copied, password or email changed, account deleted | the attempts are used up |
+
+Emails of features that are turned off are neither listed nor retried.
 
 Webhooks and Integrations show the project (or what else it belongs to), the host or tool it is sent to, the event or
 kind, and the next attempt. Full addresses, payloads and what an endpoint answered with are never shown, only its HTTP

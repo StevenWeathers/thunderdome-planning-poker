@@ -12,7 +12,45 @@ const (
 	EmailTypePasswordUpdate      = "PASSWORD_UPDATE"
 	EmailTypeEmailChanged        = "EMAIL_CHANGED"
 	EmailTypeDeleteConfirmation  = "DELETE_CONFIRMATION"
+
+	EmailTypeHealthCheckInvite       = "HEALTH_CHECK_INVITE"
+	EmailTypeCheckinReminder         = "CHECKIN_REMINDER"
+	EmailTypeTeamDigest              = "TEAM_DIGEST"
+	EmailTypeRetroOverview           = "RETRO_OVERVIEW"
+	EmailTypeProjectAdded            = "PROJECT_ADDED"
+	EmailTypeSupportTicketUpdate     = "SUPPORT_TICKET_UPDATE"
+	EmailTypeSupportTicketNew        = "SUPPORT_TICKET_NEW"
+	EmailTypeSupportTicketReply      = "SUPPORT_TICKET_REPLY"
+	EmailTypeSubscriptionActive      = "SUBSCRIPTION_ACTIVE"
+	EmailTypeSubscriptionDeactivated = "SUBSCRIPTION_DEACTIVATED"
 )
+
+// EmailTypesOff are the types of queued email of the features that are turned off, which are neither sent nor listed
+func EmailTypesOff(retro bool, healthCheck bool, project bool, subscriptions bool) []string {
+	off := make([]string, 0)
+	if !retro {
+		off = append(off, EmailTypeRetroOverview)
+	}
+	if !healthCheck {
+		off = append(off, EmailTypeHealthCheckInvite)
+	}
+	if !project {
+		off = append(off, EmailTypeProjectAdded)
+	}
+	if !subscriptions {
+		off = append(off, EmailTypeSubscriptionActive, EmailTypeSubscriptionDeactivated)
+	}
+
+	return off
+}
+
+// HealthCheckEmail is what an invite to a health check says of it
+type HealthCheckEmail struct {
+	UserName string
+	TeamName string
+	Name     string
+	Deadline time.Time
+}
 
 // EmailRetryMaxAttempts is how many times sending a queued email is tried before it is given up on
 const EmailRetryMaxAttempts = 5
@@ -28,8 +66,8 @@ type QueuedEmail struct {
 	Data      EmailData
 }
 
-// EmailData is what an email says, kept with it as it may not be readable later. Each type uses only some of it,
-// and none of it is a link, a token or the message.
+// EmailData is what is needed to write an email: what it says where that may not be readable later, else the IDs of
+// what it is about. Each type uses only some of it, and none of it is a link, a token or the message.
 type EmailData struct {
 	Name           string     `json:"name,omitempty"`
 	PasskeyName    string     `json:"passkeyName,omitempty"`
@@ -38,4 +76,15 @@ type EmailData struct {
 	Minutes        int        `json:"minutes,omitempty"`
 	PasswordLogin  bool       `json:"passwordLogin,omitempty"`
 	MagicLinkLogin bool       `json:"magicLinkLogin,omitempty"`
+
+	TeamID           string `json:"teamId,omitempty"`
+	HealthCheckID    string `json:"healthCheckId,omitempty"`
+	RetroID          string `json:"retroId,omitempty"`
+	ProjectID        string `json:"projectId,omitempty"`
+	TicketID         string `json:"ticketId,omitempty"`
+	Resolved         bool   `json:"resolved,omitempty"`
+	SubscriptionType string `json:"subscriptionType,omitempty"`
+	// Since and Until are the stretch a team digest covers
+	Since string `json:"since,omitempty"`
+	Until string `json:"until,omitempty"`
 }

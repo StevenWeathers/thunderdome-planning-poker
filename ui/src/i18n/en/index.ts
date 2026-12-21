@@ -7390,7 +7390,7 @@ const en: BaseTranslation = {
   adminClearSearch: 'Clear search and filters',
   deliveryPageTitle: 'Delivery',
   deliveryQueueInvite: 'Invites',
-  deliveryQueueEmail: 'Security and account',
+  deliveryQueueEmail: 'Other emails',
   deliveryQueueNotification: 'Notification emails',
   deliveryQueueFeedback: 'Feedback updates',
   deliveryQueueWebhook: 'Webhooks',

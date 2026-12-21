@@ -88,6 +88,27 @@ func digestZone(name string, checkinName string) *time.Location {
 	return time.UTC
 }
 
+// DigestStillLatest is whether no later digest of the team has been due since one sent at the time, nor the digest
+// turned off
+func (d *Service) DigestStillLatest(ctx context.Context, teamID string, at time.Time) (bool, error) {
+	var enabled bool
+	var zone, checkinZone, lastSent string
+	err := d.DB.QueryRowContext(ctx,
+		`SELECT s.enabled, s.timezone, t.checkin_timezone, COALESCE(to_char(s.last_sent_date, 'YYYY-MM-DD'), '')
+		FROM thunderdome.team_digest_setting s JOIN thunderdome.team t ON t.id = s.team_id
+		WHERE s.team_id = $1`,
+		teamID,
+	).Scan(&enabled, &zone, &checkinZone, &lastSent)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("digest still latest error: %w", err)
+	}
+
+	return enabled && lastSent <= at.In(digestZone(zone, checkinZone)).Format("2006-01-02"), nil
+}
+
 // DigestClaimDue takes the teams whose digest is due at now, once for the day in their zone, so that instances
 // running together don't send it twice. A team is due on a chosen weekday from its hour on.
 func (d *Service) DigestClaimDue(ctx context.Context, now time.Time) ([]string, error) {

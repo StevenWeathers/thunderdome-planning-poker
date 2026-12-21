@@ -22,6 +22,8 @@ type Service struct {
 	// InviteMaxAttempts and InviteKinds are what the invite sender follows
 	InviteMaxAttempts int
 	InviteKinds       []string
+	// EmailTypesOff are the types of queued email of the features that are turned off, which aren't listed
+	EmailTypesOff []string
 }
 
 // queue is how one queue is read and changed
@@ -78,12 +80,13 @@ func (s *Service) queue(name string) (queue, error) {
 	case thunderdome.DeliveryQueueEmail:
 		return queue{
 			failed: emailFailed,
-			args:   []any{thunderdome.EmailRetryMaxAttempts},
+			args:   []any{thunderdome.EmailRetryMaxAttempts, s.EmailTypesOff},
 			// sent ones are dropped, so all that is left waits to be sent
 			unsent: `SELECT id, recipient, type, attempts, last_attempt_date AS last_attempt, last_error AS error,
 					created_date, TRUE AS sendable,
 					` + noDetails + `
-				FROM thunderdome.email_retry`,
+				FROM thunderdome.email_retry
+				WHERE NOT type = ANY(COALESCE($2::text[], '{}'))`,
 			retry:   `UPDATE thunderdome.email_retry SET attempts = 0 WHERE id = $1`,
 			discard: `DELETE FROM thunderdome.email_retry WHERE id = $1`,
 		}, nil

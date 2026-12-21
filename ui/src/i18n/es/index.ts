@@ -7481,7 +7481,7 @@ const es: Translation = {
   adminClearSearch: 'Borrar búsqueda y filtros',
   deliveryPageTitle: 'Entrega',
   deliveryQueueInvite: 'Invitaciones',
-  deliveryQueueEmail: 'Seguridad y cuenta',
+  deliveryQueueEmail: 'Otros correos',
   deliveryQueueNotification: 'Correos de notificación',
   deliveryQueueFeedback: 'Novedades de comentarios',
   deliveryQueueWebhook: 'Webhooks',

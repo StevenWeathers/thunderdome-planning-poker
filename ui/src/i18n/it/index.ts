@@ -7490,7 +7490,7 @@ const it: Translation = {
   adminClearSearch: 'Cancella ricerca e filtri',
   deliveryPageTitle: 'Consegna',
   deliveryQueueInvite: 'Inviti',
-  deliveryQueueEmail: 'Sicurezza e account',
+  deliveryQueueEmail: 'Altre e-mail',
   deliveryQueueNotification: 'Email di notifica',
   deliveryQueueFeedback: 'Aggiornamenti sui feedback',
   deliveryQueueWebhook: 'Webhook',
