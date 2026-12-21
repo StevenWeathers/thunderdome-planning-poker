@@ -5,6 +5,7 @@
   import { htmlToText } from '../integration/htmlToText';
   import LL from '../../i18n/i18n-svelte';
   import { boardImage, boardPrintHtml, svgToPng } from './boardImage';
+  import { useBoardView } from './boardView.svelte';
   import type { Storyboard } from '../../types/storyboard';
 
   interface Props {
@@ -192,6 +193,10 @@
     }
   }
 
+  // pictures and print are split into release rows when the board is
+  const view = useBoardView();
+  const swimlanes = $derived(view.swimlanes ? { unscheduled: $LL.storyboardReleaseUnscheduled() } : undefined);
+
   let png: { url: string; filename: string } | null = $state(null);
   let makingPng = $state(false);
   let pngFailed = $state(false);
@@ -200,7 +205,7 @@
     if (!storyboard) return;
     makingPng = true;
     pngFailed = false;
-    const blob = await svgToPng(boardImage(storyboard));
+    const blob = await svgToPng(boardImage(storyboard, swimlanes));
     makingPng = false;
     if (!blob) {
       pngFailed = true;
@@ -216,7 +221,7 @@
     const frame = document.createElement('iframe');
     frame.setAttribute('aria-hidden', 'true');
     frame.style.cssText = 'position:fixed;inset-inline-end:0;bottom:0;width:0;height:0;border:0';
-    frame.srcdoc = boardPrintHtml(storyboard, $LL.done(), document.dir === 'rtl' ? 'rtl' : 'ltr');
+    frame.srcdoc = boardPrintHtml(storyboard, $LL.done(), document.dir === 'rtl' ? 'rtl' : 'ltr', swimlanes);
     frame.onload = () => {
       frame.contentWindow?.focus();
       frame.contentWindow?.print();

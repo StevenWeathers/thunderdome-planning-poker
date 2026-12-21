@@ -1414,6 +1414,8 @@ const en: BaseTranslation = {
   storyboardReleaseNamePlaceholder: 'e.g. MVP',
   storyboardReleaseDescriptionPlaceholder: 'What should this release achieve?',
   storyboardReleaseUnscheduled: 'Unscheduled',
+  storyboardSwimlanes: 'Release swimlanes',
+  storyboardSwimlaneAddStory: 'Add a story to {column:string} in {release:string}',
   storyboardReleaseDelete: 'Delete release',
   storyboardReleaseDeleteConfirm: 'Are you sure you want to delete this release? Its stories return to Unscheduled.',
   storyboardReleaseMoveUp: 'Move release up',

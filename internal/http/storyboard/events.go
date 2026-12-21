@@ -257,13 +257,15 @@ func (s *Service) AddStory(ctx context.Context, storyboardID string, userID stri
 		GoalID   string  `json:"goalId"`
 		ColumnID string  `json:"columnId"`
 		Color    *string `json:"color"`
+		// ReleaseID schedules the story, which is unscheduled when empty
+		ReleaseID string `json:"releaseId"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &ns)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	story, err := s.StoryboardService.CreateStoryboardStory(storyboardID, ns.GoalID, ns.ColumnID, userID, ns.Color)
+	story, err := s.StoryboardService.CreateStoryboardStory(storyboardID, ns.GoalID, ns.ColumnID, userID, ns.Color, ns.ReleaseID)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -398,22 +400,25 @@ func (s *Service) UpdateStoryLink(ctx context.Context, storyboardID string, user
 
 // MoveStory handles moving a storyboard story between columns/goals
 func (s *Service) MoveStory(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
-	goalObj := make(map[string]string)
-	err := json.Unmarshal([]byte(eventValue), &goalObj)
-	if err != nil {
+	var move struct {
+		StoryID     string `json:"storyId"`
+		GoalID      string `json:"goalId"`
+		ColumnID    string `json:"columnId"`
+		PlaceBefore string `json:"placeBefore"`
+		// ReleaseID reschedules the story: absent keeps its release, empty unschedules it
+		ReleaseID *string `json:"releaseId"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &move); err != nil {
 		return nil, nil, err, false
 	}
-	storyID := goalObj["storyId"]
-	goalID := goalObj["goalId"]
-	columnID := goalObj["columnId"]
-	placeBefore := goalObj["placeBefore"]
+	storyID := move.StoryID
 
 	// someone else is mid drag with this story, their drop would be overwritten
 	if err := s.claims.Check(storyboardID, "", storyID, userID); err != nil {
 		return nil, nil, err, false
 	}
 
-	goals, err := s.StoryboardService.MoveStoryboardStory(storyboardID, userID, storyID, goalID, columnID, placeBefore)
+	goals, err := s.StoryboardService.MoveStoryboardStory(storyboardID, userID, storyID, move.GoalID, move.ColumnID, move.PlaceBefore, move.ReleaseID)
 	if err != nil {
 		return nil, nil, err, false
 	}

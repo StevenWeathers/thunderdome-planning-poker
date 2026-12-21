@@ -65,11 +65,11 @@ test.describe("Storyboard story data", { label: ["@storyboard"] }, () => {
     await bp.page.getByTestId("story-dependency-add").click();
     await expect(bp.page.getByTestId("story-dependency")).toContainText("Foundation");
     // scheduled in the first release, while what it waits on is in the second
-    await bp.page.getByLabel("Release").selectOption({ label: "First" });
+    await bp.page.getByLabel("Release", { exact: true }).selectOption({ label: "First" });
     await bp.page.keyboard.press("Escape");
 
     await bp.page.getByTestId("column-story").filter({ hasText: "Foundation" }).click();
-    await bp.page.getByLabel("Release").selectOption({ label: "Second" });
+    await bp.page.getByLabel("Release", { exact: true }).selectOption({ label: "Second" });
     await expect(bp.page.getByTestId("story-dependent")).toContainText("Feature");
     await bp.page.keyboard.press("Escape");
 

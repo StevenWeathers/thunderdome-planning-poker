@@ -29,7 +29,7 @@ func (m *moveStub) StoryHiddenFrom(context.Context, string, string, string) (boo
 	return m.hidden, nil
 }
 
-func (m *moveStub) MoveStoryboardStory(string, string, string, string, string, string) ([]*thunderdome.StoryboardGoal, error) {
+func (m *moveStub) MoveStoryboardStory(string, string, string, string, string, string, *string) ([]*thunderdome.StoryboardGoal, error) {
 	m.moved++
 	return make([]*thunderdome.StoryboardGoal, 0), nil
 }

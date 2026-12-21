@@ -1,4 +1,22 @@
-import type { Storyboard } from '../../types/storyboard';
+import { releaseLaneOf, releaseRows } from './releases';
+import type { Storyboard, StoryboardColumn, StoryboardRelease, StoryboardStory } from '../../types/storyboard';
+
+/** given when an export is split into release rows, with what heads the row of the stories in no release */
+export type ExportSwimlanes = { unscheduled: string };
+
+type ExportedBoard = Pick<Storyboard, 'name' | 'goals'> & { releases?: StoryboardRelease[] };
+
+/** the rows an export is split into, one unnamed row of whole columns when it isn't */
+function exportRows(releases: StoryboardRelease[], swimlanes?: ExportSwimlanes) {
+  if (!swimlanes || releases.length === 0) {
+    return [{ name: null, stories: (column: StoryboardColumn): StoryboardStory[] => column.stories }];
+  }
+
+  return releaseRows(releases).map(row => ({
+    name: row.release?.name ?? swimlanes.unscheduled,
+    stories: (column: StoryboardColumn) => column.stories.filter(story => releaseLaneOf(story, releases) === row.key),
+  }));
+}
 
 // the fills of the story colors, which the board gets from Tailwind classes an image can't use
 const fills: Record<string, string> = {
@@ -27,6 +45,7 @@ const TITLE_HEIGHT = 48;
 const GOAL_HEIGHT = 36;
 const COLUMN_HEAD_HEIGHT = 28;
 const CARD_GAP = 8;
+const ROW_HEAD_HEIGHT = 26;
 const GOAL_GAP = 24;
 // browsers refuse canvases bigger than this on a side, or a few times this in area
 const MAX_CANVAS_SIDE = 16384;
@@ -79,7 +98,8 @@ export function wrapText(text: string, width = CHARS_PER_LINE, maxLines = MAX_LI
 export type BoardImage = { svg: string; width: number; height: number };
 
 /** draws the goals, columns and stories of a storyboard as an SVG, so that it can be an image of any size */
-export function boardImage(storyboard: Pick<Storyboard, 'name' | 'goals'>): BoardImage {
+export function boardImage(storyboard: ExportedBoard, swimlanes?: ExportSwimlanes): BoardImage {
+  const rows = exportRows(storyboard.releases ?? [], swimlanes);
   const goals = storyboard.goals ?? [];
   let width = PADDING * 2 + COLUMN_WIDTH;
   let y = PADDING;
@@ -99,36 +119,51 @@ export function boardImage(storyboard: Pick<Storyboard, 'name' | 'goals'>): Boar
     );
     y += GOAL_HEIGHT + CARD_GAP;
 
-    let tallest = COLUMN_HEAD_HEIGHT;
+    const xOf = (index: number) => PADDING + index * (COLUMN_WIDTH + COLUMN_GAP);
     goal.columns.forEach((column, index) => {
-      const x = PADDING + index * (COLUMN_WIDTH + COLUMN_GAP);
-      let cy = y;
       parts.push(
-        `<text x="${x + 4}" y="${cy + 18}" font-size="13" font-weight="700" fill="#374151">${escapeXml(column.name)}</text>`,
+        `<text x="${xOf(index) + 4}" y="${y + 18}" font-size="13" font-weight="700" fill="#374151">${escapeXml(column.name)}</text>`,
       );
-      cy += COLUMN_HEAD_HEIGHT;
-      for (const story of column.stories) {
-        const lines = wrapText(story.name || '');
-        const points = story.points ? ` · ${story.points}` : '';
-        const height = CARD_PADDING * 2 + lines.length * LINE_HEIGHT + (points || story.closed ? LINE_HEIGHT : 0);
-        parts.push(
-          `<rect x="${x}" y="${cy}" width="${COLUMN_WIDTH}" height="${height}" rx="6" fill="${fillOf(story.color)}" stroke="#9ca3af"/>`,
-        );
-        lines.forEach((text, i) => {
-          parts.push(
-            `<text x="${x + CARD_PADDING}" y="${cy + CARD_PADDING + LINE_HEIGHT * (i + 1) - 4}" font-size="12" fill="#111827">${escapeXml(text)}</text>`,
-          );
-        });
-        if (points || story.closed) {
-          parts.push(
-            `<text x="${x + CARD_PADDING}" y="${cy + height - CARD_PADDING}" font-size="11" fill="#4b5563">${escapeXml(`${story.closed ? '✓' : ''}${points}`.trim())}</text>`,
-          );
-        }
-        cy += height + CARD_GAP;
-      }
-      tallest = Math.max(tallest, cy - y);
     });
-    y += tallest + GOAL_GAP;
+    y += COLUMN_HEAD_HEIGHT;
+
+    for (const row of rows) {
+      if (row.name !== null) {
+        parts.push(
+          `<line x1="${PADDING}" x2="${PADDING + goalWidth}" y1="${y}" y2="${y}" stroke="#a5b4fc" stroke-width="2"/>`,
+          `<text x="${PADDING + 4}" y="${y + 18}" font-size="13" font-weight="700" fill="#3730a3">${escapeXml(row.name)}</text>`,
+        );
+        y += ROW_HEAD_HEIGHT;
+      }
+      // an empty row still has its height, so that the slice can be seen
+      let tallest = row.name === null ? 0 : ROW_HEAD_HEIGHT;
+      goal.columns.forEach((column, index) => {
+        const x = xOf(index);
+        let cy = y;
+        for (const story of row.stories(column)) {
+          const lines = wrapText(story.name || '');
+          const points = story.points ? ` · ${story.points}` : '';
+          const height = CARD_PADDING * 2 + lines.length * LINE_HEIGHT + (points || story.closed ? LINE_HEIGHT : 0);
+          parts.push(
+            `<rect x="${x}" y="${cy}" width="${COLUMN_WIDTH}" height="${height}" rx="6" fill="${fillOf(story.color)}" stroke="#9ca3af"/>`,
+          );
+          lines.forEach((text, i) => {
+            parts.push(
+              `<text x="${x + CARD_PADDING}" y="${cy + CARD_PADDING + LINE_HEIGHT * (i + 1) - 4}" font-size="12" fill="#111827">${escapeXml(text)}</text>`,
+            );
+          });
+          if (points || story.closed) {
+            parts.push(
+              `<text x="${x + CARD_PADDING}" y="${cy + height - CARD_PADDING}" font-size="11" fill="#4b5563">${escapeXml(`${story.closed ? '✓' : ''}${points}`.trim())}</text>`,
+            );
+          }
+          cy += height + CARD_GAP;
+        }
+        tallest = Math.max(tallest, cy - y);
+      });
+      y += tallest;
+    }
+    y += GOAL_GAP;
   }
 
   const height = Math.max(y, PADDING * 2 + TITLE_HEIGHT);
@@ -173,33 +208,51 @@ export async function svgToPng({ svg, width, height }: BoardImage): Promise<Blob
   return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/png'));
 }
 
-/** a printable page of a storyboard: each goal starts a block, and a story or a column heading is never split between pages */
+/**
+ * a printable page of a storyboard: each goal starts a block, and a story or a column heading is never split between
+ * pages. In release swimlanes each goal is a table, whose column headings repeat on each page
+ */
 export function boardPrintHtml(
-  storyboard: Pick<Storyboard, 'name' | 'goals'>,
+  storyboard: ExportedBoard,
   doneLabel: string,
   direction: 'ltr' | 'rtl' = 'ltr',
+  swimlanes?: ExportSwimlanes,
 ): string {
+  const rows = exportRows(storyboard.releases ?? [], swimlanes);
+  const list = (stories: StoryboardStory[]) =>
+    `<ul>${stories
+      .map(story => {
+        const meta = [story.closed ? doneLabel : '', story.points].filter(Boolean).join(' · ');
+
+        return (
+          `<li style="background:${fillOf(story.color)}"><span>${escapeXml(story.name || '')}</span>` +
+          (meta ? `<small>${escapeXml(meta)}</small>` : '') +
+          '</li>'
+        );
+      })
+      .join('')}</ul>`;
+
   const goals = (storyboard.goals ?? [])
     .map(goal => {
-      const columns = goal.columns
-        .map(column => {
-          const stories = column.stories
-            .map(story => {
-              const meta = [story.closed ? doneLabel : '', story.points].filter(Boolean).join(' · ');
+      let body: string;
+      if (rows[0].name === null || goal.columns.length === 0) {
+        const columns = goal.columns
+          .map(column => `<section class="column"><h3>${escapeXml(column.name)}</h3>${list(column.stories)}</section>`)
+          .join('');
+        body = `<div class="columns">${columns}</div>`;
+      } else {
+        const head = goal.columns.map(column => `<th scope="col">${escapeXml(column.name)}</th>`).join('');
+        const lanes = rows
+          .map(
+            row =>
+              `<tr><th class="release" scope="rowgroup" colspan="${goal.columns.length}">${escapeXml(row.name ?? '')}</th></tr>` +
+              `<tr>${goal.columns.map(column => `<td>${list(row.stories(column))}</td>`).join('')}</tr>`,
+          )
+          .join('');
+        body = `<table><thead><tr>${head}</tr></thead><tbody>${lanes}</tbody></table>`;
+      }
 
-              return (
-                `<li style="background:${fillOf(story.color)}"><span>${escapeXml(story.name || '')}</span>` +
-                (meta ? `<small>${escapeXml(meta)}</small>` : '') +
-                '</li>'
-              );
-            })
-            .join('');
-
-          return `<section class="column"><h3>${escapeXml(column.name)}</h3><ul>${stories}</ul></section>`;
-        })
-        .join('');
-
-      return `<section class="goal"><h2>${escapeXml(goal.name)}</h2><div class="columns">${columns}</div></section>`;
+      return `<section class="goal"><h2>${escapeXml(goal.name)}</h2>${body}</section>`;
     })
     .join('');
 
@@ -213,6 +266,10 @@ export function boardPrintHtml(
     '.goal{margin-bottom:16px}' +
     '.columns{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}' +
     '.column{width:200px;break-inside:avoid-column}' +
+    'table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:6px 0}' +
+    'th{font-size:13px;text-align:start;vertical-align:top;padding:0 0 4px}' +
+    'th.release{border-top:2px solid #a5b4fc;color:#3730a3;padding:4px 0;break-after:avoid}' +
+    'td{vertical-align:top}' +
     'ul{list-style:none;margin:0;padding:0}' +
     'li{border:1px solid #9ca3af;border-radius:4px;padding:6px 8px;margin-bottom:6px;font-size:12px;break-inside:avoid;' +
     '-webkit-print-color-adjust:exact;print-color-adjust:exact}' +

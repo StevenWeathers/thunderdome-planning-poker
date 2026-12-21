@@ -70,7 +70,7 @@ test.describe("Storyboard releases", { tag: ["@storyboard"] }, () => {
     await bp.goto(id);
 
     await bp.page.getByTestId("column-story").first().click();
-    await bp.page.getByLabel("Release").selectOption({ label: "MVP" });
+    await bp.page.getByLabel("Release", { exact: true }).selectOption({ label: "MVP" });
     await bp.page.keyboard.press("Escape");
 
     await bp.page.getByTestId("view-releases").click();
@@ -133,6 +133,49 @@ test.describe("Storyboard releases", { tag: ["@storyboard"] }, () => {
 
     await expect(bp.page.getByRole("region", { name: "Launch day" })).toBeVisible();
     await expect(bp.page.getByTestId("release-lanes-empty")).toHaveCount(0);
+  });
+});
+
+test.describe("Storyboard release swimlanes", { tag: ["@storyboard"] }, () => {
+  test("a story is dragged between rows, and one added in a cell gets its release", async ({
+    registeredPage,
+  }) => {
+    const { id } = await seedStoryboard(registeredPage, "e2e swimlanes", ["Sliced"], ["MVP"]);
+    const bp = new StoryboardPage(registeredPage.page);
+    await bp.page.setViewportSize({ width: 1280, height: 1100 });
+    await bp.goto(id);
+    await bp.page.getByTestId("swimlanes-toggle").click();
+
+    const mvp = bp.page.getByRole("group", { name: "MVP", exact: true });
+    const unscheduled = bp.page.getByRole("group", { name: "Unscheduled", exact: true });
+    await expect(unscheduled.getByTestId("column-story")).toHaveCount(1);
+    await expect(mvp.getByTestId("column-story")).toHaveCount(0);
+
+    const card = unscheduled.getByTestId("column-story");
+    const cardBox = (await card.boundingBox())!;
+    const targetBox = (await mvp.getByTestId("column-dropzone").boundingBox())!;
+    await bp.page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
+    await bp.page.mouse.down();
+    await bp.page.mouse.move(cardBox.x + cardBox.width / 2 + 10, cardBox.y + 10, { steps: 5 });
+    // the library follows the pointer on a timer, so give it time to pick the card up and to reach the cell
+    await bp.page.waitForTimeout(150);
+    await bp.page.mouse.move(
+      targetBox.x + targetBox.width / 2,
+      targetBox.y + targetBox.height / 2,
+      { steps: 20 },
+    );
+    await expect(mvp.getByTestId("column-story-shadowitem")).toBeVisible();
+    await bp.page.mouse.up();
+    await expect(mvp.getByTestId("story-name")).toHaveText("Sliced");
+    await expect(unscheduled.getByTestId("column-story")).toHaveCount(0);
+
+    await mvp.getByRole("button", { name: "Add a story to Start in MVP" }).click();
+    await expect(mvp.getByTestId("column-story")).toHaveCount(2);
+
+    // saved for everyone, and the person's swimlanes are still on
+    await bp.page.reload();
+    await expect(mvp.getByTestId("column-story")).toHaveCount(2);
+    await expect(unscheduled.getByTestId("column-story")).toHaveCount(0);
   });
 });
 

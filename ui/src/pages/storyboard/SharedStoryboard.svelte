@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { MinusIcon, PlusIcon, Printer, RefreshCw, Rows3, User } from '@lucide/svelte';
+  import { MinusIcon, PlusIcon, Printer, RefreshCw, Rows3, StretchHorizontal, User } from '@lucide/svelte';
   import PageLayout from '../../components/PageLayout.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { provideViewOnly } from '../../components/global/viewOnly';
@@ -205,6 +205,17 @@
             title={$LL.storyboardCompactCards()}
             aria-label={$LL.storyboardCompactCards()}><Rows3 class="h-4 w-4" /></button
           >
+          {#if boardView === 'goals' && releases.length > 0}
+            <button
+              type="button"
+              class="{toolButton} {view.swimlanes ? 'ring-2 ring-indigo-500 dark:ring-yellow-400' : ''}"
+              aria-pressed={view.swimlanes}
+              onclick={() => view.toggleSwimlanes()}
+              title={$LL.storyboardSwimlanes()}
+              aria-label={$LL.storyboardSwimlanes()}
+              data-testid="swimlanes-toggle"><StretchHorizontal class="h-4 w-4" /></button
+            >
+          {/if}
         </div>
         <HollowButton onClick={load} disabled={loading} testid="shared-storyboard-refresh">
           <span class="inline-flex items-center gap-1">
