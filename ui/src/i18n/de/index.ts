@@ -1458,6 +1458,8 @@ const de: Translation = {
   storyboardReleaseNamePlaceholder: 'z. B. MVP',
   storyboardReleaseDescriptionPlaceholder: 'Was soll dieses Release erreichen?',
   storyboardReleaseUnscheduled: 'Nicht eingeplant',
+  storyboardSwimlanes: 'Release-Bahnen',
+  storyboardSwimlaneAddStory: 'Story zu {column} in {release} hinzufügen',
   storyboardReleaseDelete: 'Release löschen',
   storyboardReleaseDeleteConfirm:
     'Möchtest du dieses Release wirklich löschen? Seine Stories werden wieder nicht eingeplant.',

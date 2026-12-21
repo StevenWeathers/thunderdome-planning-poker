@@ -146,6 +146,43 @@ func TestStoryboardReleases(t *testing.T) {
 		assert.Nil(t, releaseIDs(goals)[1])
 	})
 
+	t.Run("adds and moves stories into a release's cell", func(t *testing.T) {
+		boardID, storyIDs := newBoard()
+		mvp, err := svc.CreateStoryboardRelease(ctx, boardID, userID, "MVP", "", "")
+		require.NoError(t, err)
+		otherID, _ := newBoard()
+		other, err := svc.CreateStoryboardRelease(ctx, otherID, userID, "Other", "", "")
+		require.NoError(t, err)
+		goals := svc.GetStoryboardGoals(boardID)
+		goalID, columnID := goals[0].ID, goals[0].Columns[0].ID
+
+		story, err := svc.CreateStoryboardStory(boardID, goalID, columnID, userID, nil, mvp.ID)
+		require.NoError(t, err)
+		added := releaseIDs(svc.GetStoryboardGoals(boardID))[1]
+		require.NotNil(t, added)
+		assert.Equal(t, mvp.ID, *added)
+
+		_, err = svc.CreateStoryboardStory(boardID, goalID, columnID, userID, nil, other.ID)
+		assert.ErrorIs(t, err, thunderdome.ErrStoryboardReleaseNotFound)
+		_, err = svc.MoveStoryboardStory(boardID, userID, storyIDs[0], goalID, columnID, "", &other.ID)
+		assert.ErrorIs(t, err, thunderdome.ErrStoryboardReleaseNotFound)
+
+		goals, err = svc.MoveStoryboardStory(boardID, userID, storyIDs[0], goalID, columnID, "", &mvp.ID)
+		require.NoError(t, err)
+		require.Len(t, goals[0].Columns[0].Stories, 2)
+		assert.Equal(t, story.ID, goals[0].Columns[0].Stories[0].ID)
+		assert.Equal(t, mvp.ID, *goals[0].Columns[0].Stories[1].ReleaseID)
+
+		goals, err = svc.MoveStoryboardStory(boardID, userID, storyIDs[0], goalID, columnID, story.ID, nil)
+		require.NoError(t, err)
+		assert.Equal(t, mvp.ID, *goals[0].Columns[0].Stories[0].ReleaseID, "a move that names no release keeps it")
+
+		unscheduled := ""
+		goals, err = svc.MoveStoryboardStory(boardID, userID, storyIDs[0], goalID, columnID, "", &unscheduled)
+		require.NoError(t, err)
+		assert.Nil(t, goals[0].Columns[0].Stories[1].ReleaseID)
+	})
+
 	t.Run("a storyboard carries its releases", func(t *testing.T) {
 		boardID, _ := newBoard()
 		_, err := svc.CreateStoryboardRelease(ctx, boardID, userID, "MVP", "", "")

@@ -1448,6 +1448,8 @@ const it: Translation = {
   storyboardReleaseNamePlaceholder: 'es. MVP',
   storyboardReleaseDescriptionPlaceholder: 'Cosa deve ottenere questo rilascio?',
   storyboardReleaseUnscheduled: 'Non pianificate',
+  storyboardSwimlanes: 'Corsie per release',
+  storyboardSwimlaneAddStory: 'Aggiungi una storia a {column} in {release}',
   storyboardReleaseDelete: 'Elimina rilascio',
   storyboardReleaseDeleteConfirm: 'Vuoi davvero eliminare questo rilascio? Le sue storie tornano in Non pianificate.',
   storyboardReleaseMoveUp: 'Sposta il rilascio in alto',

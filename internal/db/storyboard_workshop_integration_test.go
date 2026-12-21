@@ -86,9 +86,9 @@ func TestStoryboardWorkshop(t *testing.T) {
 		boardID, goalID, columnID := newBoard(t)
 		require.NoError(t, svc.SetStoryboardBrainstorm(ctx, boardID, true))
 
-		mine, err := svc.CreateStoryboardStory(boardID, goalID, columnID, alice, nil)
+		mine, err := svc.CreateStoryboardStory(boardID, goalID, columnID, alice, nil, "")
 		require.NoError(t, err)
-		_, err = svc.CreateStoryboardStory(boardID, goalID, columnID, bob, nil)
+		_, err = svc.CreateStoryboardStory(boardID, goalID, columnID, bob, nil, "")
 		require.NoError(t, err)
 		_, err = svc.ReviseStoryName(boardID, alice, mine.ID, "Alice's idea")
 		require.NoError(t, err)
@@ -126,7 +126,7 @@ func TestStoryboardWorkshop(t *testing.T) {
 	t.Run("the storyboard sent to a room is left for each person's connection to hide from", func(t *testing.T) {
 		boardID, goalID, columnID := newBoard(t)
 		require.NoError(t, svc.SetStoryboardBrainstorm(ctx, boardID, true))
-		story, err := svc.CreateStoryboardStory(boardID, goalID, columnID, alice, nil)
+		story, err := svc.CreateStoryboardStory(boardID, goalID, columnID, alice, nil, "")
 		require.NoError(t, err)
 		_, err = svc.ReviseStoryName(boardID, alice, story.ID, "Alice's idea")
 		require.NoError(t, err)
@@ -144,7 +144,7 @@ func TestStoryboardWorkshop(t *testing.T) {
 	t.Run("stories added outside a brainstorm are not hidden", func(t *testing.T) {
 		boardID, goalID, columnID := newBoard(t)
 
-		story, err := svc.CreateStoryboardStory(boardID, goalID, columnID, alice, nil)
+		story, err := svc.CreateStoryboardStory(boardID, goalID, columnID, alice, nil, "")
 		require.NoError(t, err)
 
 		hidden, err := svc.StoryHiddenFrom(ctx, boardID, story.ID, bob)
@@ -164,9 +164,9 @@ func TestStoryboardWorkshop(t *testing.T) {
 
 	t.Run("dot voting gives each person their dots, keeps them private and reveals the counts", func(t *testing.T) {
 		boardID, goalID, columnID := newBoard(t)
-		first, err := svc.CreateStoryboardStory(boardID, goalID, columnID, owner, nil)
+		first, err := svc.CreateStoryboardStory(boardID, goalID, columnID, owner, nil, "")
 		require.NoError(t, err)
-		second, err := svc.CreateStoryboardStory(boardID, goalID, columnID, owner, nil)
+		second, err := svc.CreateStoryboardStory(boardID, goalID, columnID, owner, nil, "")
 		require.NoError(t, err)
 
 		// closed until a round is started
@@ -217,7 +217,7 @@ func TestStoryboardWorkshop(t *testing.T) {
 
 	t.Run("a new round starts without the dots of the last", func(t *testing.T) {
 		boardID, goalID, columnID := newBoard(t)
-		story, err := svc.CreateStoryboardStory(boardID, goalID, columnID, owner, nil)
+		story, err := svc.CreateStoryboardStory(boardID, goalID, columnID, owner, nil, "")
 		require.NoError(t, err)
 		require.NoError(t, svc.StartStoryboardDotVoting(ctx, boardID, 2))
 		_, err = svc.ChangeStoryboardDot(ctx, boardID, alice, story.ID, true)
@@ -233,7 +233,7 @@ func TestStoryboardWorkshop(t *testing.T) {
 	t.Run("dots can't go on a story that is hidden from the voter", func(t *testing.T) {
 		boardID, goalID, columnID := newBoard(t)
 		require.NoError(t, svc.SetStoryboardBrainstorm(ctx, boardID, true))
-		secret, err := svc.CreateStoryboardStory(boardID, goalID, columnID, alice, nil)
+		secret, err := svc.CreateStoryboardStory(boardID, goalID, columnID, alice, nil, "")
 		require.NoError(t, err)
 		require.NoError(t, svc.StartStoryboardDotVoting(ctx, boardID, 2))
 
@@ -246,7 +246,7 @@ func TestStoryboardWorkshop(t *testing.T) {
 	t.Run("dots are only for stories of the storyboard", func(t *testing.T) {
 		boardID, _, _ := newBoard(t)
 		otherBoard, goalID, columnID := newBoard(t)
-		foreign, err := svc.CreateStoryboardStory(otherBoard, goalID, columnID, owner, nil)
+		foreign, err := svc.CreateStoryboardStory(otherBoard, goalID, columnID, owner, nil, "")
 		require.NoError(t, err)
 		require.NoError(t, svc.StartStoryboardDotVoting(ctx, boardID, 2))
 

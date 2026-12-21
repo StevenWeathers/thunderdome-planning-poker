@@ -1435,6 +1435,8 @@ const ru: Translation = {
   storyboardReleaseNamePlaceholder: 'например, MVP',
   storyboardReleaseDescriptionPlaceholder: 'Чего должен достичь этот релиз?',
   storyboardReleaseUnscheduled: 'Не запланированы',
+  storyboardSwimlanes: 'Дорожки по релизам',
+  storyboardSwimlaneAddStory: 'Добавить историю в {column} для {release}',
   storyboardReleaseDelete: 'Удалить релиз',
   storyboardReleaseDeleteConfirm:
     'Вы уверены, что хотите удалить этот релиз? Его истории вернутся в «Не запланированы».',

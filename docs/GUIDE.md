@@ -1039,6 +1039,17 @@ aren't scheduled in an **Unscheduled** lane. Drag a story from one lane into ano
 release in the story. The story's goal and column are shown above it, and the lanes show the points and the open and
 closed stories of each release, and of each goal within it. Switch back to **Goals** to see the board as it was.
 
+To slice the map itself, turn on **Release swimlanes**, the button next to **Compact cards** in the **Goals** view once
+the storyboard has releases. Each goal's columns are split into a row for each release, in release order, and a row for
+unscheduled stories, so the rows line up across the columns and a column with nothing in a release is left empty there.
+
+- Drag a story into another row to set its release, and into another column as before.
+- The **+** at the foot of a cell adds a story in that column with that row's release. It shows when the pointer or the
+  keyboard is on it, and always on touch screens.
+- The swimlanes are your own view, kept on your device. The picture and PDF exports show them while they are on, and
+  people opening a view only link can turn them on too.
+- While columns are reordered or selected for deletion, that goal shows its whole columns.
+
 Open **Storyboard Settings** and choose **Manage releases** to add, edit, reorder and delete releases. Deleting a
 release returns its stories to Unscheduled. Releases are included in the JSON, CSV and XML exports.
 

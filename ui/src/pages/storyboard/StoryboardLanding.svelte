@@ -57,7 +57,7 @@
         '<strong>Plan releases:</strong> Switch to one lane for each release, with the points and progress of every goal in it',
         '<strong>Size each goal:</strong> Point stories on your estimation scale and see the total for each',
       ],
-      shot: { name: 'storyboard_overview', alt: 'A full storyboard with two releases of pointed stories' },
+      shot: { name: 'storyboard_overview', alt: 'A full storyboard of pointed stories split into release swimlanes' },
     },
     {
       title: 'Map Together, Ship Faster',

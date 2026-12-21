@@ -13,7 +13,11 @@ import (
 )
 
 // CreateStoryboardStory adds a new story to a Storyboard
-func (d *Service) CreateStoryboardStory(storyboardID string, goalID string, columnID string, userID string, storyColor *string) (*thunderdome.StoryboardStory, error) {
+func (d *Service) CreateStoryboardStory(storyboardID string, goalID string, columnID string, userID string, storyColor *string, releaseID string) (*thunderdome.StoryboardStory, error) {
+	if err := d.checkRelease(context.Background(), storyboardID, releaseID); err != nil {
+		return nil, err
+	}
+
 	var betweenAkey sql.NullString
 	var logger = d.Logger.With(
 		zap.String("user_id", userID),
@@ -60,7 +64,7 @@ func (d *Service) CreateStoryboardStory(storyboardID string, goalID string, colu
 	}
 
 	if err := tx.QueryRow(
-		`INSERT INTO thunderdome.storyboard_story (storyboard_id, goal_id, column_id, display_order, color, hidden, author_id)
+		`INSERT INTO thunderdome.storyboard_story (storyboard_id, goal_id, column_id, display_order, color, hidden, author_id, release_id)
 		SELECT
 			c.storyboard_id,
 			c.goal_id,
@@ -73,11 +77,12 @@ func (d *Service) CreateStoryboardStory(storyboardID string, goalID string, colu
 				'gray'
 			),
 			COALESCE((SELECT w.brainstorm FROM thunderdome.storyboard_workshop w WHERE w.storyboard_id = c.storyboard_id), false),
-			$6::uuid
+			$6::uuid,
+			$7::uuid
 		FROM thunderdome.storyboard_column c
 		WHERE c.id = $3 AND c.goal_id = $2 AND c.storyboard_id = $1
 		RETURNING id, color;`,
-		storyboardID, goalID, columnID, displayOrder, storyColor, userID,
+		storyboardID, goalID, columnID, displayOrder, storyColor, userID, nullIfEmpty(releaseID),
 	).Scan(&story.ID, &story.Color); err != nil {
 		logger.Error(
 			"create story error",
@@ -229,7 +234,17 @@ func (d *Service) ReviseStoryLink(storyboardID string, userID string, storyID st
 }
 
 // MoveStoryboardStory moves the story by ID to Goal/Column by ID
-func (d *Service) MoveStoryboardStory(storyboardID string, userID string, storyID string, goalID string, columnID string, placeBefore string) ([]*thunderdome.StoryboardGoal, error) {
+func (d *Service) MoveStoryboardStory(storyboardID string, userID string, storyID string, goalID string, columnID string, placeBefore string, releaseID *string) ([]*thunderdome.StoryboardGoal, error) {
+	// a move that names no release keeps the story's own
+	reschedule := releaseID != nil
+	newReleaseID := ""
+	if reschedule {
+		newReleaseID = *releaseID
+		if err := d.checkRelease(context.Background(), storyboardID, newReleaseID); err != nil {
+			return nil, err
+		}
+	}
+
 	var betweenAkey sql.NullString
 	var betweenBkey sql.NullString
 	var logger = d.Logger.With(
@@ -307,12 +322,13 @@ func (d *Service) MoveStoryboardStory(storyboardID string, userID string, storyI
 
 	if _, err := tx.Exec(
 		`UPDATE thunderdome.storyboard_story
-		SET display_order = $1, column_id = $2, goal_id = $3, updated_date = NOW()
+		SET display_order = $1, column_id = $2, goal_id = $3, updated_date = NOW(),
+			release_id = CASE WHEN $6::boolean THEN $7::uuid ELSE release_id END
 		WHERE id = $4 AND storyboard_id = $5 AND EXISTS (
 			SELECT 1 FROM thunderdome.storyboard_column c
 			WHERE c.id = $2 AND c.goal_id = $3 AND c.storyboard_id = $5
 		);`,
-		displayOrder, columnID, goalID, storyID, storyboardID,
+		displayOrder, columnID, goalID, storyID, storyboardID, reschedule, nullIfEmpty(newReleaseID),
 	); err != nil {
 		logger.Error(
 			"update story display_order",

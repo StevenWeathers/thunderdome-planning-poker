@@ -113,6 +113,16 @@ describe('SharedStoryboard', () => {
     await expect.element(page.getByTestId('release-lane').first()).toBeVisible();
   });
 
+  it('splits the map into release swimlanes', async () => {
+    window.localStorage.clear();
+    await show();
+
+    await page.getByTestId('swimlanes-toggle').click();
+
+    await expect.element(page.getByTestId('swimlane-name').first()).toHaveTextContent('MVP');
+    expect(page.getByTestId('swimlane-story-add').query()).toBeNull();
+  });
+
   it('loads the board again on refresh', async () => {
     const xfetch = vi
       .fn()
