@@ -5,6 +5,8 @@ export type GlobalAlert = {
   allowDismiss?: boolean;
   registeredOnly?: boolean;
   active?: boolean;
+  startsAt?: string | null;
+  endsAt?: string | null;
   createdDate?: string;
   name?: string;
   updatedDate?: string;

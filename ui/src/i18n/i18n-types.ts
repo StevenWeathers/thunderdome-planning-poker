@@ -399,6 +399,43 @@ type RootTranslation = {
 	 */
 	alertTypePlaceholder: string
 	/**
+	 * T​h​e​ ​e​n​d​ ​m​u​s​t​ ​b​e​ ​a​f​t​e​r​ ​t​h​e​ ​s​t​a​r​t​.
+	 */
+	alertEndBeforeStart: string
+	/**
+	 * E​n​d​s
+	 */
+	alertEndsAt: string
+	/**
+	 * S​t​a​r​t​s
+	 */
+	alertStartsAt: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	alertStatus: string
+	/**
+	 * E​n​d​e​d
+	 */
+	alertStatusEnded: string
+	/**
+	 * L​i​v​e
+	 */
+	alertStatusLive: string
+	/**
+	 * O​f​f
+	 */
+	alertStatusOff: string
+	/**
+	 * S​c​h​e​d​u​l​e​d
+	 */
+	alertStatusScheduled: string
+	/**
+	 * T​i​m​e​s​ ​a​r​e​ ​i​n​ ​y​o​u​r​ ​t​i​m​e​ ​z​o​n​e​:​ ​{​z​o​n​e​}
+	 * @param {string} zone
+	 */
+	alertTimeZone: RequiredParams<'zone'>
+	/**
 	 * A​l​l​ ​v​o​t​e​s​ ​i​n
 	 */
 	allVotesIn: string
@@ -29635,6 +29672,42 @@ export type TranslationFunctions = {
 	 * Select an alert type
 	 */
 	alertTypePlaceholder: () => LocalizedString
+	/**
+	 * The end must be after the start.
+	 */
+	alertEndBeforeStart: () => LocalizedString
+	/**
+	 * Ends
+	 */
+	alertEndsAt: () => LocalizedString
+	/**
+	 * Starts
+	 */
+	alertStartsAt: () => LocalizedString
+	/**
+	 * Status
+	 */
+	alertStatus: () => LocalizedString
+	/**
+	 * Ended
+	 */
+	alertStatusEnded: () => LocalizedString
+	/**
+	 * Live
+	 */
+	alertStatusLive: () => LocalizedString
+	/**
+	 * Off
+	 */
+	alertStatusOff: () => LocalizedString
+	/**
+	 * Scheduled
+	 */
+	alertStatusScheduled: () => LocalizedString
+	/**
+	 * Times are in your time zone: {zone}
+	 */
+	alertTimeZone: (arg: { zone: string }) => LocalizedString
 	/**
 	 * All votes in
 	 */

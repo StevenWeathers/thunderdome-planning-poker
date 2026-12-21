@@ -4658,6 +4658,12 @@ const docTemplate = `{
                             ]
                         }
                     },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -4720,6 +4726,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -144344,11 +144356,18 @@ const docTemplate = `{
                 "content": {
                     "type": "string"
                 },
+                "endsAt": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },
                 "registeredOnly": {
                     "type": "boolean"
+                },
+                "startsAt": {
+                    "description": "optional RFC 3339 times from and until which the alert is shown, the end after the start",
+                    "type": "string"
                 },
                 "type": {
                     "type": "string",
@@ -151181,6 +151200,9 @@ const docTemplate = `{
                 "createdDate": {
                     "type": "string"
                 },
+                "endsAt": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -151189,6 +151211,10 @@ const docTemplate = `{
                 },
                 "registeredOnly": {
                     "type": "boolean"
+                },
+                "startsAt": {
+                    "description": "when the alert starts and stops being shown, either left out for no limit",
+                    "type": "string"
                 },
                 "type": {
                     "type": "string"
