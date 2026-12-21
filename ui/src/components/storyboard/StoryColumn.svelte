@@ -216,14 +216,25 @@
     }
 
     const full = goalColumn.stories.filter(story => story.id !== storyId);
-    const next = stories[at + 1];
-    const previous = stories[at - 1];
-    const placeBefore = next
-      ? next.id
-      : previous
-        ? (full[full.findIndex(story => story.id === previous.id) + 1]?.id ?? '')
-        : '';
+    const indexOf = (story: StoryboardStory) => full.findIndex(other => other.id === story.id);
+    const after = stories[at - 1] ? indexOf(stories[at - 1]) : -1;
+    const before = stories[at + 1] ? indexOf(stories[at + 1]) : full.length;
+    // where it is in the column now, -1 when it comes from another one
+    const from = goalColumn.stories.findIndex(story => story.id === storyId);
+    // the order of the column is shared by its rows, so a story keeps its place wherever its row allows
+    let to: number;
+    if (from !== -1) {
+      to = from <= after ? after + 1 : Math.min(from, before);
+    } else if (stories[at + 1]) {
+      to = before;
+    } else {
+      to = stories[at - 1] ? after + 1 : full.length;
+    }
     const movedRow = releaseLaneOf(stories[at], view.releases()) !== (row?.key ?? UNSCHEDULED);
+    if (to === from && !movedRow) {
+      return;
+    }
+    const placeBefore = full[to]?.id ?? '';
 
     sendSocketEvent(
       'move_story',

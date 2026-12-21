@@ -46,6 +46,8 @@ const GOAL_HEIGHT = 36;
 const COLUMN_HEAD_HEIGHT = 28;
 const CARD_GAP = 8;
 const ROW_HEAD_HEIGHT = 26;
+// more columns than this in one printed table are too narrow to read
+const PRINT_TABLE_COLUMNS = 6;
 const GOAL_GAP = 24;
 // browsers refuse canvases bigger than this on a side, or a few times this in area
 const MAX_CANVAS_SIDE = 16384;
@@ -241,15 +243,20 @@ export function boardPrintHtml(
           .join('');
         body = `<div class="columns">${columns}</div>`;
       } else {
-        const head = goal.columns.map(column => `<th scope="col">${escapeXml(column.name)}</th>`).join('');
-        const lanes = rows
-          .map(
-            row =>
-              `<tr><th class="release" scope="rowgroup" colspan="${goal.columns.length}">${escapeXml(row.name ?? '')}</th></tr>` +
-              `<tr>${goal.columns.map(column => `<td>${list(row.stories(column))}</td>`).join('')}</tr>`,
-          )
-          .join('');
-        body = `<table><thead><tr>${head}</tr></thead><tbody>${lanes}</tbody></table>`;
+        const tables: string[] = [];
+        for (let start = 0; start < goal.columns.length; start += PRINT_TABLE_COLUMNS) {
+          const columns = goal.columns.slice(start, start + PRINT_TABLE_COLUMNS);
+          const head = columns.map(column => `<th scope="col">${escapeXml(column.name)}</th>`).join('');
+          const lanes = rows
+            .map(
+              row =>
+                `<tr><th class="release" scope="rowgroup" colspan="${columns.length}">${escapeXml(row.name ?? '')}</th></tr>` +
+                `<tr>${columns.map(column => `<td>${list(row.stories(column))}</td>`).join('')}</tr>`,
+            )
+            .join('');
+          tables.push(`<table><thead><tr>${head}</tr></thead><tbody>${lanes}</tbody></table>`);
+        }
+        body = tables.join('');
       }
 
       return `<section class="goal"><h2>${escapeXml(goal.name)}</h2>${body}</section>`;
@@ -266,7 +273,7 @@ export function boardPrintHtml(
     '.goal{margin-bottom:16px}' +
     '.columns{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}' +
     '.column{width:200px;break-inside:avoid-column}' +
-    'table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:6px 0}' +
+    'table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:6px 0;margin-bottom:12px;overflow-wrap:anywhere}' +
     'th{font-size:13px;text-align:start;vertical-align:top;padding:0 0 4px}' +
     'th.release{border-top:2px solid #a5b4fc;color:#3730a3;padding:4px 0;break-after:avoid}' +
     'td{vertical-align:top}' +

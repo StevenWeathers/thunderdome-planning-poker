@@ -1072,7 +1072,7 @@
       const holder = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-columnid]');
       if (!viewOnly && holder?.dataset.goalid && holder.dataset.columnid) {
         e.preventDefault();
-        const row = boardView === 'goals' ? holder.parentElement?.closest<HTMLElement>('[data-releaseid]') : null;
+        const row = boardView === 'goals' ? holder.closest<HTMLElement>('[data-releaseid]') : null;
         addStory(holder.dataset.goalid, holder.dataset.columnid, row?.dataset.releaseid)();
       }
     }

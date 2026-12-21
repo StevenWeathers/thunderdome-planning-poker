@@ -208,7 +208,7 @@
       {personas}
       {widthOf}
       collapsed={columnId => view.isColumnCollapsed(columnId)}
-{sendSocketEvent}
+      {sendSocketEvent}
     />
   {/if}
   {#if rows.length > 0}
@@ -261,99 +261,99 @@
       {/each}
     </div>
   {:else}
-  <div class="relative">
-    <!-- a sibling of the drop zone, as every child of the zone is treated as a draggable item -->
-    {#if columnOrderEditMode && goal.columns.length === 0}
-      <div
-        class="absolute inset-0 flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 pointer-events-none"
-        data-testid="column-drop-hint"
-      >
-        {$LL.storyboardDropColumnHere()}
-      </div>
-    {/if}
-    <div
-      class="flex gap-4 items-stretch {columnOrderEditMode ? 'min-h-40' : ''}"
-      data-goalid={goal.id}
-      data-goalindex={goalIndex}
-      data-testid="goal-columns-dropzone"
-      aria-label={goal.name}
-      use:dndzone={{
-        items: goal.columns,
-        type: 'column' as const,
-        dropTargetStyle: {},
-        dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
-        dragDisabled: !columnOrderEditMode,
-      }}
-      onconsider={handleDndConsider}
-      onfinalize={handleDndFinalize}
-    >
-      {#each goal.columns as goalColumn, columnIndex (goalColumn.id)}
+    <div class="relative">
+      <!-- a sibling of the drop zone, as every child of the zone is treated as a draggable item -->
+      {#if columnOrderEditMode && goal.columns.length === 0}
         <div
-          class="self-stretch"
-          role="group"
-          aria-label={goalColumn.name}
-          class:relative={columnOrderEditMode || columnSelectionMode}
-          class:cursor-move={columnOrderEditMode}
+          class="absolute inset-0 flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 pointer-events-none"
+          data-testid="column-drop-hint"
         >
-          {#if view.isColumnCollapsed(goalColumn.id)}
-            <div class="h-full min-h-40" style="width: {collapsedWidth}" data-testid="column-collapsed"></div>
-          {:else}
-          <!-- inert while selecting columns so the stories underneath can't be focused or opened -->
-          <div class="h-full" inert={columnSelectionMode}>
-            <StoryColumn
-              bind:goals
-              {goal}
-              {goalIndex}
-              {columnOrderEditMode}
-              {sendSocketEvent}
-              {goalColumn}
-              {columnIndex}
-              {scale}
-              {columnWidth}
-              {notifications}
-              {colorLegend}
-              {users}
-              {pointValues}
-              {projectId}
-              selectionMode={selectionColumnId === goalColumn.id}
-              {selectedStoryIds}
-              {toggleStorySelection}
-            />
-          </div>
-          {/if}
-
-          {#if columnSelectionMode}
-            {@const selected = selectedColumnIds.includes(goalColumn.id)}
-            <button
-              type="button"
-              class="absolute inset-0 z-10 flex items-start justify-end p-1 rounded border-2 {selected
-                ? 'border-red-500 bg-red-500/20'
-                : 'border-dashed border-gray-400 dark:border-gray-500'}"
-              onclick={() => toggleColumnSelection(goalColumn.id)}
-              aria-pressed={selected}
-              aria-label={goalColumn.name || `Column ${columnIndex + 1}`}
-              data-testid="column-select"
-            >
-              <span class="bg-white dark:bg-gray-700 rounded">
-                {#if selected}
-                  <SquareCheckIcon class="w-6 h-6 text-red-600 dark:text-red-400" />
-                {:else}
-                  <SquareIcon class="w-6 h-6 text-gray-400" />
-                {/if}
-              </span>
-            </button>
-          {/if}
-
-          {#if columnOrderEditMode}
-            <div class="absolute inset-0 z-5 bg-gray-900 opacity-50" aria-hidden="true"></div>
-            <div class="absolute inset-0 z-10 flex flex-col items-center justify-center">
-              <Grip class="h-8 w-8 text-white mb-2" />
-              <div class="text-white font-bold">{$LL.storyboardDragToReorder()}</div>
-            </div>
-          {/if}
+          {$LL.storyboardDropColumnHere()}
         </div>
-      {/each}
+      {/if}
+      <div
+        class="flex gap-4 items-stretch {columnOrderEditMode ? 'min-h-40' : ''}"
+        data-goalid={goal.id}
+        data-goalindex={goalIndex}
+        data-testid="goal-columns-dropzone"
+        aria-label={goal.name}
+        use:dndzone={{
+          items: goal.columns,
+          type: 'column' as const,
+          dropTargetStyle: {},
+          dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
+          dragDisabled: !columnOrderEditMode,
+        }}
+        onconsider={handleDndConsider}
+        onfinalize={handleDndFinalize}
+      >
+        {#each goal.columns as goalColumn, columnIndex (goalColumn.id)}
+          <div
+            class="self-stretch"
+            role="group"
+            aria-label={goalColumn.name}
+            class:relative={columnOrderEditMode || columnSelectionMode}
+            class:cursor-move={columnOrderEditMode}
+          >
+            {#if view.isColumnCollapsed(goalColumn.id)}
+              <div class="h-full min-h-40" style="width: {collapsedWidth}" data-testid="column-collapsed"></div>
+            {:else}
+            <!-- inert while selecting columns so the stories underneath can't be focused or opened -->
+            <div class="h-full" inert={columnSelectionMode}>
+              <StoryColumn
+                bind:goals
+                {goal}
+                {goalIndex}
+                {columnOrderEditMode}
+                {sendSocketEvent}
+                {goalColumn}
+                {columnIndex}
+                {scale}
+                {columnWidth}
+                {notifications}
+                {colorLegend}
+                {users}
+                {pointValues}
+                {projectId}
+                selectionMode={selectionColumnId === goalColumn.id}
+                {selectedStoryIds}
+                {toggleStorySelection}
+              />
+            </div>
+            {/if}
+
+            {#if columnSelectionMode}
+              {@const selected = selectedColumnIds.includes(goalColumn.id)}
+              <button
+                type="button"
+                class="absolute inset-0 z-10 flex items-start justify-end p-1 rounded border-2 {selected
+                  ? 'border-red-500 bg-red-500/20'
+                  : 'border-dashed border-gray-400 dark:border-gray-500'}"
+                onclick={() => toggleColumnSelection(goalColumn.id)}
+                aria-pressed={selected}
+                aria-label={goalColumn.name || `Column ${columnIndex + 1}`}
+                data-testid="column-select"
+              >
+                <span class="bg-white dark:bg-gray-700 rounded">
+                  {#if selected}
+                    <SquareCheckIcon class="w-6 h-6 text-red-600 dark:text-red-400" />
+                  {:else}
+                    <SquareIcon class="w-6 h-6 text-gray-400" />
+                  {/if}
+                </span>
+              </button>
+            {/if}
+
+            {#if columnOrderEditMode}
+              <div class="absolute inset-0 z-5 bg-gray-900 opacity-50" aria-hidden="true"></div>
+              <div class="absolute inset-0 z-10 flex flex-col items-center justify-center">
+                <Grip class="h-8 w-8 text-white mb-2" />
+                <div class="text-white font-bold">{$LL.storyboardDragToReorder()}</div>
+              </div>
+            {/if}
+          </div>
+        {/each}
+      </div>
     </div>
-  </div>
   {/if}
 </div>

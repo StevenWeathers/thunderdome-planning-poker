@@ -158,6 +158,17 @@ describe('release swimlanes in exports', () => {
     expect(rows).toEqual([['MVP <1>'], ['First thing', ''], ['Unscheduled'], ['Later thing', 'Also later']]);
   });
 
+  it('prints a wide goal as tables of a few columns, so they can be read', () => {
+    const columns = Array.from({ length: 8 }, (_, i) => ({ id: `c${i}`, name: `Column ${i}`, stories: [] }));
+    const wide = { ...released, goals: [{ id: 'g1', name: 'Pay', columns }] } as unknown as Storyboard;
+    const html = boardPrintHtml(wide, 'Done', 'ltr', swimlanes);
+    const document = new DOMParser().parseFromString(html, 'text/html');
+
+    expect([...document.querySelectorAll('table')].map(table => table.querySelectorAll('thead th').length)).toEqual([
+      6, 2,
+    ]);
+  });
+
   it('keeps the columns whole without the swimlanes', () => {
     expect(boardImage(released).svg).not.toContain('MVP');
     expect(boardPrintHtml(released, 'Done')).not.toContain('<table');

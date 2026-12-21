@@ -181,6 +181,28 @@ describe('GoalColumns release swimlanes', () => {
     );
   });
 
+  it('leaves the order of the column alone when a story changes only its row', async () => {
+    const { sendSocketEvent } = renderSwimlanes();
+
+    // Add item is first in its column, and the Unscheduled cell it goes to is empty
+    drop(zone(2, 0), [goal().columns[0].stories[0]], 's1');
+
+    expect(sendSocketEvent).toHaveBeenCalledExactlyOnceWith(
+      'move_story',
+      JSON.stringify({ storyId: 's1', goalId: 'goal-1', columnId: 'column-1', placeBefore: 's2', releaseId: '' }),
+    );
+  });
+
+  it('sends nothing when a story is dropped back where it was', async () => {
+    const { sendSocketEvent } = renderSwimlanes();
+    const [addItem, saveCart, gift] = goal().columns[0].stories;
+
+    drop(zone(0, 0), [addItem, gift], 's1');
+    drop(zone(1, 0), [saveCart], 's2');
+
+    expect(sendSocketEvent).not.toHaveBeenCalled();
+  });
+
   it('moves a story within its cell with the keyboard', async () => {
     const { sendSocketEvent } = renderSwimlanes();
     (card('Gift').element() as HTMLElement).focus();
