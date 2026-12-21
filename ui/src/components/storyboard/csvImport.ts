@@ -97,6 +97,7 @@ export function parseStoryboardCsv(text: string): ParsedImport {
       release: value(fields, 'release'),
       assignee: value(fields, 'assignee'),
       due: value(fields, 'due'),
+      activity: value(fields, 'activity'),
       labels: splitList(value(fields, 'labels')),
       criteria: splitList(value(fields, 'criteria'))
         .map(parseCriterion)

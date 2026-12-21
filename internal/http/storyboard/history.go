@@ -22,6 +22,7 @@ var loggedEvents = map[string]struct{}{
 	"add_goal": {}, "revise_goal": {}, "delete_goal": {}, "move_goal": {},
 	"add_column": {}, "revise_column": {}, "delete_column": {}, "delete_columns": {}, "move_column": {},
 	"column_persona_add": {}, "column_persona_remove": {},
+	"add_activity": {}, "revise_activity": {}, "delete_activity": {}, "move_activity": {}, "set_column_activity": {},
 	"add_story": {}, "update_story_name": {}, "update_story_content": {}, "update_story_color": {},
 	"update_story_points": {}, "update_story_closed": {}, "update_story_status": {}, "update_story_link": {},
 	"move_story": {}, "delete_story": {}, "delete_stories": {}, "bulk_update_stories": {},

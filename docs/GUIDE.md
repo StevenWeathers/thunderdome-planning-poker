@@ -986,6 +986,27 @@ A column is customizable and serves as a way to track stories throughout the goa
 
 - Title Text (optional)
 
+#### Activities
+
+An **activity** is something a user sets out to do, such as checking out. It heads neighbouring columns of a goal, the
+steps it takes, so it is named once and reads as one heading across them.
+
+- **Add** one from a column's menu: choose **Edit**, pick **New activity…** under **Activity** and name it (up to 500
+  characters).
+- **Add more columns** to it the same way, by picking the activity, or drag a column between two of its columns in the
+  column order mode. A column picked into an activity moves next to its other columns.
+- **Take a column out** by picking **No activity**, or by dragging it away from the activity. Columns don't need one.
+  Moving the only column of an activity, to another goal for example, takes the activity along.
+- **Rename** it, **move** it earlier or later with all its columns, or **remove** it with the buttons on its heading.
+  Removing an activity keeps its columns. One that loses its last column is removed.
+
+Activities are part of the board's history, snapshots, duplicates, templates, share links and exports. Anyone who can
+edit the columns can change them. Over REST, `POST /api/storyboards/{id}/activities` takes a `name` and the
+`columnIds` of neighbouring columns in no activity, `PUT` and `DELETE` on `.../activities/{activityId}` rename and
+remove one, `PUT .../activities/{activityId}/position` takes the column to `placeBefore` (empty for the end), and `PUT
+.../columns/{columnId}/activity` takes an `activityId`, empty for none. A goal lists its `activities` and each column
+its `activity_id`.
+
 #### Add Story
 
 A story is a unit of work. Its status is To do, In progress or Done, or one of the statuses of the project the
@@ -1039,7 +1060,7 @@ A release is a milestone that stories are scheduled into, across all the goals o
 
 Choose **Releases** next to the view switch to see the storyboard as one lane for each release, with the stories that
 aren't scheduled in an **Unscheduled** lane. Drag a story from one lane into another to schedule it, or choose its
-release in the story. The story's goal and column are shown above it, and the lanes show the points and the open and
+release in the story. The story's goal, activity and column are shown above it, and the lanes show the points and the open and
 closed stories of each release, and of each goal within it. Switch back to **Goals** to see the board as it was.
 
 To slice the map itself, turn on **Release swimlanes**, the button next to **Compact cards** in the **Goals** view once
@@ -1168,16 +1189,17 @@ a set at once from a **persona template**.
 - **Columns with no persona.** Once a storyboard has personas, a warning icon marks the column headers that have none,
   neither on the column nor on its goal. It is only a hint, and it is only shown to you.
 - **Journey rows.** Facilitators open **Storyboard Settings → Journey and templates** and turn on **Show the journey
-  rows**. Under the headers of every column appear five rows: **Activity**, **Step**, **Emotion** (from 1, unhappy, to
+  rows**. Under the headers of every column appear four rows: **Step**, **Emotion** (from 1, unhappy, to
   5, happy), **Pain point** and **Opportunity**. Each is a short text of up to 500 characters, and emotion and pain
   point can say which persona they are about. Everyone on the storyboard can write in them, and they follow the editing
   pause of a workshop. Turning the rows off hides them without losing what was written, and deleting a column deletes
-  its cells. The rows are off by default.
+  its cells. The rows are off by default. The journey once had an **Activity** row too; what was written in it became
+  [activities](#activities), with neighbouring columns that had the same text under one.
 
 ### Storyboard templates
 
-A **storyboard template** keeps the structure of a storyboard without its stories: its goals and columns, their default
-colors, the color legend, the personas, and whether the journey rows are shown.
+A **storyboard template** keeps the structure of a storyboard without its stories: its goals, activities and columns,
+their default colors, the color legend, the personas, and whether the journey rows are shown.
 
 - **Start from a template.** **Create Storyboard** offers a **Start from** list. Three templates are built in and free
   for everyone: **Story map**, **User journey** (with a Customer persona and the journey rows on) and **Impact map**.
@@ -1234,7 +1256,9 @@ Facilitators choose **Import** in the storyboard menu to add stories from a CSV,
 from this storyboard or made in a spreadsheet. **File format** in the dialog opens an example of each.
 
 - A **CSV** has a header row naming its columns, in any order: `goal`, `column`, `story`, `points`, `closed`, `color`,
-  `link`, `release`, `assignee`, `due`, `labels` and `criteria`. Only `goal`, `column` and `story` are needed. Labels
+  `link`, `release`, `assignee`, `due`, `labels`, `criteria` and `activity`. Only `goal`, `column` and `story` are
+  needed. A new column is put in the activity its row names; a column already on the board stays as it is. Rows that
+  name the same new activity for columns that aren't next to each other make separate ones, as an export does. Labels
   and criteria are separated by semicolons, and a criterion starts with `[x]` when done or `[ ]` when open.
 - A **JSON** file can be the JSON export of a storyboard, or a list of rows with the CSV column names. The export names
   releases, labels and people by id, so a person is only found when the export lists them, which the JSON export leaves

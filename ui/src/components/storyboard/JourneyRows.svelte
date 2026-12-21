@@ -34,8 +34,6 @@
 
   const rowLabel = (row: StoryboardJourneyRow) => {
     switch (row) {
-      case 'activity':
-        return $LL.storyboardJourneyActivity();
       case 'step':
         return $LL.storyboardJourneyStep();
       case 'emotion':

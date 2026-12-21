@@ -114,7 +114,7 @@ func TestStoryboardJourney(t *testing.T) {
 	t.Run("deleting a column removes its cells", func(t *testing.T) {
 		boardID, columnID, _ := newBoard(t)
 		require.NoError(t, svc.ReviseStoryboardJourneyCell(ctx, boardID, thunderdome.StoryboardJourneyCell{
-			ColumnID: columnID, Row: thunderdome.StoryboardJourneyRowActivity, Text: "x",
+			ColumnID: columnID, Row: thunderdome.StoryboardJourneyRowStep, Text: "x",
 		}))
 
 		_, err := d.DB.ExecContext(ctx, `DELETE FROM thunderdome.storyboard_column WHERE id = $1`, columnID)

@@ -327,14 +327,13 @@
             <div class="flex items-center gap-2">
               <div class="flex-1">
                 <TextInput
-              id="storyName"
-              disabled={viewOnly()}
-              onchange={updateName}
-              value={story.name}
-              placeholder={$LL.storyboardStoryNamePlaceholder()}
-              name="storyName"
-              bind:this={focusInput}
-            />
+                  id="storyName"
+                  disabled={viewOnly()}
+                  onchange={updateName}
+                  value={story.name}
+                  placeholder={$LL.storyboardStoryNamePlaceholder()}
+                  name="storyName"
+                  bind:this={focusInput}
                 />
               </div>
               {#if story.id}

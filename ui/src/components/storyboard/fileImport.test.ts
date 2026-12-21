@@ -12,6 +12,7 @@ import {
 const first = {
   goal: 'Onboarding',
   column: 'Sign up',
+  activity: 'Join',
   story: 'Create an account',
   points: '3',
   closed: false,

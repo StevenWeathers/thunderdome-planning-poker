@@ -76,6 +76,12 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, sb *story
 	router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/columns", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardColumnAdd(sb))))
 	router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/columns/{columnId}", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardColumnUpdate(sb))))
 	router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/columns/{columnId}", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardColumnDelete(sb))))
+	// Storyboard activity operations
+	router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/activities", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardActivityAdd(sb))))
+	router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/activities/{activityId}", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardActivityUpdate(sb))))
+	router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/activities/{activityId}", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardActivityDelete(sb))))
+	router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/activities/{activityId}/position", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardActivityMove(sb))))
+	router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/columns/{columnId}/activity", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardColumnActivityUpdate(sb))))
 	// Storyboard story operations
 	router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/stories", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardStoryAdd(sb))))
 	router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/name", s.Guard.UserOnly(s.Guard.StoryboardUserOnly(s.handleStoryboardStoryNameUpdate(sb))))

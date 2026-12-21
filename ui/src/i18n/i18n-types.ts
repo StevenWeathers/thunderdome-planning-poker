@@ -6205,6 +6205,42 @@ type RootTranslation = {
 	 */
 	storyboardEventReleasesChanged: string
 	/**
+	 * A​c​t​i​v​i​t​y
+	 */
+	storyboardUserActivity: string
+	/**
+	 * N​o​ ​a​c​t​i​v​i​t​y
+	 */
+	storyboardActivityNone: string
+	/**
+	 * N​e​w​ ​a​c​t​i​v​i​t​y​…
+	 */
+	storyboardActivityNew: string
+	/**
+	 * A​c​t​i​v​i​t​y​ ​n​a​m​e
+	 */
+	storyboardActivityName: string
+	/**
+	 * R​e​n​a​m​e​ ​a​c​t​i​v​i​t​y
+	 */
+	storyboardActivityRename: string
+	/**
+	 * R​e​m​o​v​e​ ​a​c​t​i​v​i​t​y
+	 */
+	storyboardActivityRemove: string
+	/**
+	 * M​o​v​e​ ​a​c​t​i​v​i​t​y​ ​e​a​r​l​i​e​r
+	 */
+	storyboardActivityMoveEarlier: string
+	/**
+	 * M​o​v​e​ ​a​c​t​i​v​i​t​y​ ​l​a​t​e​r
+	 */
+	storyboardActivityMoveLater: string
+	/**
+	 * c​h​a​n​g​e​d​ ​t​h​e​ ​a​c​t​i​v​i​t​i​e​s
+	 */
+	storyboardEventActivitiesChanged: string
+	/**
 	 * c​h​a​n​g​e​d​ ​t​h​e​ ​b​o​a​r​d​ ​s​e​t​u​p
 	 */
 	storyboardEventSetupChanged: string
@@ -6336,6 +6372,10 @@ type RootTranslation = {
 	 */
 	storyboardImportLabelsDropped: string
 	/**
+	 * a​n​ ​a​c​t​i​v​i​t​y​ ​n​a​m​e​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​5​0​0​ ​c​h​a​r​a​c​t​e​r​s
+	 */
+	storyboardImportActivityDropped: string
+	/**
 	 * t​h​e​ ​b​o​a​r​d​ ​i​s​ ​a​t​ ​i​t​s​ ​l​i​m​i​t​ ​o​f​ ​l​a​b​e​l​s
 	 */
 	storyboardImportLabelLimit: string
@@ -6440,10 +6480,6 @@ type RootTranslation = {
 	 */
 	storyboardTemplateUse: string
 	/**
-	 * A​c​t​i​v​i​t​y
-	 */
-	storyboardJourneyActivity: string
-	/**
 	 * S​t​e​p
 	 */
 	storyboardJourneyStep: string
@@ -6488,7 +6524,7 @@ type RootTranslation = {
 	 */
 	storyboardJourney: string
 	/**
-	 * R​o​w​s​ ​f​o​r​ ​w​h​a​t​ ​p​e​o​p​l​e​ ​d​o​ ​i​n​ ​e​a​c​h​ ​c​o​l​u​m​n​:​ ​t​h​e​i​r​ ​a​c​t​i​v​i​t​y​,​ ​s​t​e​p​,​ ​e​m​o​t​i​o​n​,​ ​p​a​i​n​ ​p​o​i​n​t​ ​a​n​d​ ​t​h​e​ ​o​p​p​o​r​t​u​n​i​t​y​ ​i​t​ ​g​i​v​e​s​.
+	 * R​o​w​s​ ​f​o​r​ ​w​h​a​t​ ​p​e​o​p​l​e​ ​d​o​ ​i​n​ ​e​a​c​h​ ​c​o​l​u​m​n​:​ ​t​h​e​i​r​ ​s​t​e​p​,​ ​e​m​o​t​i​o​n​,​ ​p​a​i​n​ ​p​o​i​n​t​ ​a​n​d​ ​t​h​e​ ​o​p​p​o​r​t​u​n​i​t​y​ ​i​t​ ​g​i​v​e​s​.
 	 */
 	storyboardJourneyHelp: string
 	/**
@@ -36220,6 +36256,42 @@ export type TranslationFunctions = {
 	 */
 	storyboardEventReleasesChanged: () => LocalizedString
 	/**
+	 * Activity
+	 */
+	storyboardUserActivity: () => LocalizedString
+	/**
+	 * No activity
+	 */
+	storyboardActivityNone: () => LocalizedString
+	/**
+	 * New activity…
+	 */
+	storyboardActivityNew: () => LocalizedString
+	/**
+	 * Activity name
+	 */
+	storyboardActivityName: () => LocalizedString
+	/**
+	 * Rename activity
+	 */
+	storyboardActivityRename: () => LocalizedString
+	/**
+	 * Remove activity
+	 */
+	storyboardActivityRemove: () => LocalizedString
+	/**
+	 * Move activity earlier
+	 */
+	storyboardActivityMoveEarlier: () => LocalizedString
+	/**
+	 * Move activity later
+	 */
+	storyboardActivityMoveLater: () => LocalizedString
+	/**
+	 * changed the activities
+	 */
+	storyboardEventActivitiesChanged: () => LocalizedString
+	/**
 	 * changed the board setup
 	 */
 	storyboardEventSetupChanged: () => LocalizedString
@@ -36344,6 +36416,10 @@ export type TranslationFunctions = {
 	 */
 	storyboardImportLabelsDropped: () => LocalizedString
 	/**
+	 * an activity name can have up to 500 characters
+	 */
+	storyboardImportActivityDropped: () => LocalizedString
+	/**
 	 * the board is at its limit of labels
 	 */
 	storyboardImportLabelLimit: () => LocalizedString
@@ -36448,10 +36524,6 @@ export type TranslationFunctions = {
 	 */
 	storyboardTemplateUse: () => LocalizedString
 	/**
-	 * Activity
-	 */
-	storyboardJourneyActivity: () => LocalizedString
-	/**
 	 * Step
 	 */
 	storyboardJourneyStep: () => LocalizedString
@@ -36496,7 +36568,7 @@ export type TranslationFunctions = {
 	 */
 	storyboardJourney: () => LocalizedString
 	/**
-	 * Rows for what people do in each column: their activity, step, emotion, pain point and the opportunity it gives.
+	 * Rows for what people do in each column: their step, emotion, pain point and the opportunity it gives.
 	 */
 	storyboardJourneyHelp: () => LocalizedString
 	/**

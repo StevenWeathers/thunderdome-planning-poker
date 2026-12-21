@@ -83,10 +83,17 @@ func (d *Service) CreateStoryboardTemplateFromStoryboard(ctx context.Context, st
 			DefaultStoryColor: g.DefaultStoryColor,
 			Columns:           make([]*thunderdome.StoryboardTemplateColumn, 0, len(g.Columns)),
 		}
+		activities := make(map[string]int, len(g.Activities))
+		for i, a := range g.Activities {
+			activities[a.ID] = i + 1
+			goal.Activities = append(goal.Activities, a.Name)
+		}
 		for _, c := range g.Columns {
-			goal.Columns = append(goal.Columns, &thunderdome.StoryboardTemplateColumn{
-				Name: c.Name, DefaultStoryColor: c.DefaultStoryColor,
-			})
+			column := &thunderdome.StoryboardTemplateColumn{Name: c.Name, DefaultStoryColor: c.DefaultStoryColor}
+			if c.ActivityID != nil {
+				column.Activity = activities[*c.ActivityID]
+			}
+			goal.Columns = append(goal.Columns, column)
 		}
 		if len(goal.Columns) > thunderdome.StoryboardTemplateMaxColumnsPerGoal {
 			return thunderdome.ErrStoryboardTemplateTooLarge
@@ -178,16 +185,30 @@ func (d *Service) ApplyStoryboardTemplate(ctx context.Context, storyboardID stri
 			return fmt.Errorf("apply storyboard template goal error: %w", err)
 		}
 
+		activityIDs := make([]string, len(g.Activities))
+		for i, name := range g.Activities {
+			if err := tx.QueryRowContext(ctx,
+				`INSERT INTO thunderdome.storyboard_activity (storyboard_id, name) VALUES ($1, $2) RETURNING id;`,
+				storyboardID, name,
+			).Scan(&activityIDs[i]); err != nil {
+				return fmt.Errorf("apply storyboard template activity error: %w", err)
+			}
+		}
+
 		columnKey := ""
 		for _, c := range g.Columns {
+			var activityID any
+			if c.Activity > 0 && c.Activity <= len(activityIDs) {
+				activityID = activityIDs[c.Activity-1]
+			}
 			columnKey, err = fracdex.KeyBetween(columnKey, "")
 			if err != nil {
 				return fmt.Errorf("apply storyboard template column order error: %w", err)
 			}
 			if _, err := tx.ExecContext(ctx,
-				`INSERT INTO thunderdome.storyboard_column (storyboard_id, goal_id, name, display_order, default_story_color)
-				VALUES ($1, $2, $3, $4, $5);`,
-				storyboardID, goalID, c.Name, columnKey, c.DefaultStoryColor,
+				`INSERT INTO thunderdome.storyboard_column (storyboard_id, goal_id, name, display_order, default_story_color, activity_id)
+				VALUES ($1, $2, $3, $4, $5, $6);`,
+				storyboardID, goalID, c.Name, columnKey, c.DefaultStoryColor, activityID,
 			); err != nil {
 				return fmt.Errorf("apply storyboard template column error: %w", err)
 			}

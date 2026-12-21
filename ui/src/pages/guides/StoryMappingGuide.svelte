@@ -166,12 +166,12 @@
   {#snippet inThunderdome()}
     <p>
       In Thunderdome a map is a <strong>storyboard</strong>. Its goals hold columns, and its columns hold stories. Use a
-      goal for a journey, a column for each activity or step along it, and releases for your slices.
+      goal for a journey, a column for each step along it, activities to group the steps, and releases for your slices.
     </p>
     <ol>
       <li>
         <strong>Create a storyboard.</strong> The <em>Start from</em> list offers built-in templates, including
-        <em>Story map</em> (a column for each user activity) and <em>User journey</em>. Share its link with the people you invited.
+        <em>Story map</em> (columns across the top to rename to your steps) and <em>User journey</em>. Share its link with the people you invited.
       </li>
       <li>
         <strong>Add personas.</strong> Open <em>Storyboard Settings → Personas</em>, then tag the columns each persona
@@ -179,9 +179,10 @@
       </li>
       <li>
         <strong>Build the backbone.</strong> Choose <em>Add Goal</em>, add a column for each step, and add stories below.
-        Everyone sees changes as they happen. A facilitator can turn on journey rows in
-        <em>Storyboard Settings → Journey and templates</em> to record the activity, step, emotion, pain point and
-        opportunity of each column.
+        Everyone sees changes as they happen. Group neighbouring steps under an <em>activity</em> from a column’s
+        <em>Edit</em> menu, so the top row reads as the backbone. A facilitator can turn on journey rows in
+        <em>Storyboard Settings → Journey and templates</em> to record the step, emotion, pain point and opportunity of
+        each column.
       </li>
       <li>
         <strong>Run the workshop.</strong> A facilitator opens <em>Storyboard Settings → Workshop</em> for a countdown

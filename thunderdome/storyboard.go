@@ -115,6 +115,8 @@ type StoryboardGoal struct {
 	Personas          []*StoryboardPersona `json:"personas"`
 	Columns           []*StoryboardColumn  `json:"columns"`
 	SortOrder         string               `json:"sort_order"`
+	// Activities are the headings over the goal's columns, in the order of the columns
+	Activities []*StoryboardActivity `json:"activities"`
 }
 
 // StoryboardColumn A column in a storyboard goal
@@ -125,6 +127,8 @@ type StoryboardColumn struct {
 	Personas          []*StoryboardPersona `json:"personas"`
 	Stories           []*StoryboardStory   `json:"stories"`
 	SortOrder         string               `json:"sort_order"`
+	// ActivityID is the activity the column is in, nil while it is in none
+	ActivityID *string `json:"activity_id"`
 }
 
 // StoryboardStory A story in a storyboard goal column

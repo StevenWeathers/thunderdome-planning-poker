@@ -83,6 +83,39 @@ describe('boardImage', () => {
   });
 });
 
+describe('activities', () => {
+  const grouped = {
+    name: 'Map',
+    goals: [
+      {
+        id: 'g1',
+        name: 'Shop',
+        activities: [{ id: 'a1', name: 'Buy <now>' }],
+        columns: [
+          { id: 'c1', name: 'Search', activity_id: 'a1', stories: [] },
+          { id: 'c2', name: 'Pay', activity_id: 'a1', stories: [] },
+          { id: 'c3', name: 'Later', stories: [] },
+        ],
+      },
+    ],
+  } as unknown as Storyboard;
+
+  it('heads the columns of the picture', () => {
+    const { svg } = boardImage(grouped);
+
+    expect(svg).toContain('Buy &lt;now&gt;');
+    expect(svg).toContain('width="452" height="28"');
+  });
+
+  it('wraps the columns of the printed page', () => {
+    const page = new DOMParser().parseFromString(boardPrintHtml(grouped, 'Done'), 'text/html');
+
+    expect(page.querySelector('.activity h4')?.textContent).toBe('Buy <now>');
+    expect(page.querySelectorAll('.activity .column')).toHaveLength(2);
+    expect(page.querySelectorAll('.column')).toHaveLength(3);
+  });
+});
+
 describe('canvasScale', () => {
   it('sharpens a small image', () => {
     expect(canvasScale(800, 600)).toBe(2);
@@ -147,6 +180,33 @@ describe('release swimlanes in exports', () => {
     expect(yOf(svg, 'Unscheduled')).toBeLessThan(yOf(svg, 'Later thing'));
     // the stories of the two columns in a row line up, whatever is above them in their column
     expect(yOf(svg, 'Later thing')).toBe(yOf(svg, 'Also later'));
+  });
+
+  it('heads swimlanes with the activities, above the columns in the picture and the printed table', () => {
+    const goal = released.goals[0];
+    const grouped = {
+      ...released,
+      goals: [
+        {
+          ...goal,
+          activities: [{ id: 'a1', name: 'Buy' }],
+          columns: [goal.columns[0], { ...goal.columns[1], activity_id: 'a1' }],
+        },
+      ],
+    } as Storyboard;
+
+    const { svg } = boardImage(grouped, swimlanes);
+    const html = boardPrintHtml(grouped, 'Done', 'ltr', swimlanes);
+    const printed = new DOMParser().parseFromString(html, 'text/html');
+
+    expect(yOf(svg, 'Buy')).toBeLessThan(yOf(svg, 'Card'));
+    const headings = [...printed.querySelectorAll('thead tr')].map(row =>
+      [...row.children].map(cell => cell.textContent),
+    );
+    expect(headings).toEqual([
+      ['', 'Buy'],
+      ['Cart', 'Card'],
+    ]);
   });
 
   it('prints a table with a row for each release, leaving an empty cell empty', () => {

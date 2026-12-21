@@ -35,12 +35,49 @@ func importLink(link string) string {
 type importColumn struct {
 	id   string
 	last string
+	// activity is the matching name of the column's activity, empty when it is in none
+	activity string
+	// existing is whether the column was there before the import
+	existing bool
 }
 
 type importGoal struct {
-	id      string
-	columns map[string]*importColumn
-	lastCol string
+	id string
+	// columns are those of each name, in order
+	columns map[string][]*importColumn
+	// activities are the ids of the activities the goal had before the import, by matching name
+	activities map[string]string
+	// openName and openID are of an activity the import made that the last column of the goal is in
+	openName string
+	openID   string
+	lastCol  string
+}
+
+func newImportGoal(id string) *importGoal {
+	return &importGoal{id: id, columns: map[string][]*importColumn{}, activities: map[string]string{}}
+}
+
+// matchImportColumn finds the column of a row among those of its name. A row with an activity takes the column in
+// that activity, or else one in none. When the goal had no activity of that name, as after a rename, it takes a column
+// that was there before. A column that is taken is left as it is.
+func matchImportColumn(columns []*importColumn, activity string, known bool) *importColumn {
+	var loose, renamed *importColumn
+	for _, c := range columns {
+		if activity == "" || c.activity == activity {
+			return c
+		}
+		if loose == nil && c.activity == "" {
+			loose = c
+		}
+		if renamed == nil && c.existing && !known {
+			renamed = c
+		}
+	}
+	if loose != nil {
+		return loose
+	}
+
+	return renamed
 }
 
 // importState is what the rows of an import are matched against, and what they have added
@@ -143,7 +180,7 @@ func (d *Service) loadImportState(ctx context.Context, tx *sql.Tx, storyboardID 
 			rows.Close()
 			return nil, fmt.Errorf("import storyboard goals scan error: %w", err)
 		}
-		g := &importGoal{id: id, columns: map[string]*importColumn{}}
+		g := newImportGoal(id)
 		byID[id] = g
 		if _, taken := st.goals[importKey(name)]; !taken {
 			st.goals[importKey(name)] = g
@@ -156,14 +193,17 @@ func (d *Service) loadImportState(ctx context.Context, tx *sql.Tx, storyboardID 
 
 	rows, err = tx.QueryContext(ctx,
 		`SELECT c.id, c.goal_id, c.name, c.display_order, COALESCE((
-			SELECT max(s.display_order) FROM thunderdome.storyboard_story s WHERE s.column_id = c.id), '')
-		FROM thunderdome.storyboard_column c WHERE c.storyboard_id = $1 ORDER BY c.display_order`, storyboardID)
+			SELECT max(s.display_order) FROM thunderdome.storyboard_story s WHERE s.column_id = c.id), ''),
+			COALESCE(a.id::text, ''), COALESCE(a.name, '')
+		FROM thunderdome.storyboard_column c
+		LEFT JOIN thunderdome.storyboard_activity a ON a.id = c.activity_id
+		WHERE c.storyboard_id = $1 ORDER BY c.display_order`, storyboardID)
 	if err != nil {
 		return nil, fmt.Errorf("import storyboard columns error: %w", err)
 	}
 	for rows.Next() {
-		var id, goalID, name, order, lastStory string
-		if err := rows.Scan(&id, &goalID, &name, &order, &lastStory); err != nil {
+		var id, goalID, name, order, lastStory, activityID, activity string
+		if err := rows.Scan(&id, &goalID, &name, &order, &lastStory, &activityID, &activity); err != nil {
 			rows.Close()
 			return nil, fmt.Errorf("import storyboard columns scan error: %w", err)
 		}
@@ -171,8 +211,10 @@ func (d *Service) loadImportState(ctx context.Context, tx *sql.Tx, storyboardID 
 		if g == nil {
 			continue
 		}
-		if _, taken := g.columns[importKey(name)]; !taken {
-			g.columns[importKey(name)] = &importColumn{id: id, last: lastStory}
+		g.columns[importKey(name)] = append(g.columns[importKey(name)],
+			&importColumn{id: id, last: lastStory, activity: importKey(activity), existing: true})
+		if _, taken := g.activities[importKey(activity)]; activityID != "" && !taken {
+			g.activities[importKey(activity)] = activityID
 		}
 		g.lastCol = order
 	}
@@ -250,12 +292,19 @@ func (d *Service) importRow(ctx context.Context, tx *sql.Tx, st *importState, st
 	if err != nil {
 		return err
 	}
-	col, err := d.importColumnFor(ctx, tx, st, storyboardID, goal, strings.TrimSpace(row.Column))
+	warn := func(code string) { st.issue(&st.result.Warnings, n, code) }
+
+	activity := strings.TrimSpace(row.Activity)
+	if activity != "" {
+		if _, err := thunderdome.NormalizeStoryboardActivityName(activity); err != nil {
+			activity = ""
+			warn(thunderdome.StoryboardImportActivityDropped)
+		}
+	}
+	col, err := d.importColumnFor(ctx, tx, st, storyboardID, goal, strings.TrimSpace(row.Column), activity)
 	if err != nil {
 		return err
 	}
-
-	warn := func(code string) { st.issue(&st.result.Warnings, n, code) }
 
 	points := strings.TrimSpace(row.Points)
 	if utf8.RuneCountInString(points) > thunderdome.StoryboardStoryPointsMaxLength {
@@ -398,7 +447,7 @@ func (d *Service) importGoalFor(ctx context.Context, tx *sql.Tx, st *importState
 	if err != nil {
 		return nil, fmt.Errorf("import storyboard goal order error: %w", err)
 	}
-	g := &importGoal{columns: map[string]*importColumn{}}
+	g := newImportGoal("")
 	if err := tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.storyboard_goal (storyboard_id, name, display_order) VALUES ($1, $2, $3) RETURNING id`,
 		storyboardID, name, order,
@@ -412,15 +461,19 @@ func (d *Service) importGoalFor(ctx context.Context, tx *sql.Tx, st *importState
 	return g, nil
 }
 
-func (d *Service) importColumnFor(ctx context.Context, tx *sql.Tx, st *importState, storyboardID string, g *importGoal, name string) (*importColumn, error) {
-	if c, ok := g.columns[importKey(name)]; ok {
+func (d *Service) importColumnFor(ctx context.Context, tx *sql.Tx, st *importState, storyboardID string, g *importGoal,
+	name string, activity string,
+) (*importColumn, error) {
+	key := importKey(activity)
+	existingID, known := g.activities[key]
+	if c := matchImportColumn(g.columns[importKey(name)], key, known); c != nil {
 		return c, nil
 	}
 	order, err := fracdex.KeyBetween(g.lastCol, "")
 	if err != nil {
 		return nil, fmt.Errorf("import storyboard column order error: %w", err)
 	}
-	c := &importColumn{}
+	c := &importColumn{activity: key}
 	if err := tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.storyboard_column (storyboard_id, goal_id, name, display_order) VALUES ($1, $2, $3, $4) RETURNING id`,
 		storyboardID, g.id, name, order,
@@ -428,8 +481,24 @@ func (d *Service) importColumnFor(ctx context.Context, tx *sql.Tx, st *importSta
 		return nil, fmt.Errorf("import storyboard column error: %w", err)
 	}
 	g.lastCol = order
-	g.columns[importKey(name)] = c
+	g.columns[importKey(name)] = append(g.columns[importKey(name)], c)
 	st.result.Columns++
 
-	return c, nil
+	// an activity that was there takes the column, moving it next to the others
+	if known {
+		return c, setColumnActivity(ctx, tx, storyboardID, c.id, existingID)
+	}
+	if key == "" {
+		g.openName, g.openID = "", ""
+		return c, nil
+	}
+	// the new activities of a file are of neighbouring columns, so the same name further on starts another
+	if key != g.openName {
+		if g.openID, err = insertActivity(ctx, tx, storyboardID, activity); err != nil {
+			return nil, err
+		}
+		g.openName = key
+	}
+
+	return c, writeColumnActivity(ctx, tx, []string{c.id}, g.openID)
 }

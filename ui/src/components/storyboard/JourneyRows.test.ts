@@ -37,25 +37,25 @@ function renderRows(over: object = {}) {
 }
 
 describe('JourneyRows', () => {
-  it('shows the five rows for each column that is not collapsed', async () => {
+  it('shows the four rows for each column that is not collapsed', async () => {
     renderRows();
 
     await expect.element(page.getByTestId('journey-column')).toBeInTheDocument();
     expect(page.getByTestId('journey-column').elements()).toHaveLength(1);
-    expect(page.getByTestId('journey-cell').elements()).toHaveLength(5);
-    await expect.element(page.getByTestId('journey-text').nth(1)).toHaveValue('Browses');
+    expect(page.getByTestId('journey-cell').elements()).toHaveLength(4);
+    await expect.element(page.getByTestId('journey-text').first()).toHaveValue('Browses');
   });
 
   it('sends what is written in a cell', async () => {
     const send = renderRows();
 
-    const activity = page.getByTestId('journey-text').first();
-    await userEvent.fill(activity, 'Searches');
+    const step = page.getByTestId('journey-text').first();
+    await userEvent.fill(step, 'Searches');
     await userEvent.tab();
 
     expect(send).toHaveBeenCalledWith(
       'update_journey_cell',
-      JSON.stringify({ columnId: 'c1', row: 'activity', text: 'Searches', emotion: 0, personaId: '' }),
+      JSON.stringify({ columnId: 'c1', row: 'step', text: 'Searches', emotion: 0, personaId: '' }),
     );
   });
 

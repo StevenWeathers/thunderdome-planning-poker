@@ -1,3 +1,4 @@
+import { activitySegments } from './activities';
 import { releaseLaneOf, releaseRows } from './releases';
 import type { Storyboard, StoryboardColumn, StoryboardRelease, StoryboardStory } from '../../types/storyboard';
 
@@ -44,6 +45,7 @@ const MAX_LINES = 6;
 const TITLE_HEIGHT = 48;
 const GOAL_HEIGHT = 36;
 const COLUMN_HEAD_HEIGHT = 28;
+const ACTIVITY_HEIGHT = 28;
 const CARD_GAP = 8;
 const ROW_HEAD_HEIGHT = 26;
 // more columns than this in one printed table are too narrow to read
@@ -122,6 +124,23 @@ export function boardImage(storyboard: ExportedBoard, swimlanes?: ExportSwimlane
     y += GOAL_HEIGHT + CARD_GAP;
 
     const xOf = (index: number) => PADDING + index * (COLUMN_WIDTH + COLUMN_GAP);
+    if (goal.activities?.length) {
+      let index = 0;
+      for (const { activity, columns } of activitySegments(goal)) {
+        if (activity) {
+          const x = xOf(index);
+          const span = columns.length * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP;
+          // about as many characters as the heading is wide
+          const [name] = wrapText(activity.name, columns.length * CHARS_PER_LINE, 1);
+          parts.push(
+            `<rect x="${x}" y="${y}" width="${span}" height="${ACTIVITY_HEIGHT}" rx="4" fill="#e0e7ff"/>`,
+            `<text x="${x + 8}" y="${y + 19}" font-size="13" font-weight="700" fill="#312e81">${escapeXml(name)}</text>`,
+          );
+        }
+        index += columns.length;
+      }
+      y += ACTIVITY_HEIGHT + CARD_GAP;
+    }
     goal.columns.forEach((column, index) => {
       parts.push(
         `<text x="${xOf(index) + 4}" y="${y + 18}" font-size="13" font-weight="700" fill="#374151">${escapeXml(column.name)}</text>`,
@@ -236,10 +255,31 @@ export function boardPrintHtml(
 
   const goals = (storyboard.goals ?? [])
     .map(goal => {
+      const section = (column: StoryboardColumn) =>
+        `<section class="column"><h3>${escapeXml(column.name)}</h3>${list(column.stories)}</section>`;
+      // one cell for each activity, or run of columns in none, of the columns of a table
+      const activityRow = (columns: StoryboardColumn[]) => {
+        if (!goal.activities?.length) {
+          return '';
+        }
+        const cells = activitySegments({ ...goal, columns }).map(({ activity, columns }) =>
+          activity
+            ? `<th class="activity" scope="colgroup" colspan="${columns.length}">${escapeXml(activity.name)}</th>`
+            : `<td colspan="${columns.length}"></td>`,
+        );
+
+        return `<tr>${cells.join('')}</tr>`;
+      };
       let body: string;
       if (rows[0].name === null || goal.columns.length === 0) {
-        const columns = goal.columns
-          .map(column => `<section class="column"><h3>${escapeXml(column.name)}</h3>${list(column.stories)}</section>`)
+        const columns = activitySegments(goal)
+          .map(({ activity, columns }) => {
+            const sections = columns.map(section).join('');
+
+            return activity
+              ? `<div class="activity"><h4>${escapeXml(activity.name)}</h4><div class="columns">${sections}</div></div>`
+              : sections;
+          })
           .join('');
         body = `<div class="columns">${columns}</div>`;
       } else {
@@ -254,7 +294,7 @@ export function boardPrintHtml(
                 `<tr>${columns.map(column => `<td>${list(row.stories(column))}</td>`).join('')}</tr>`,
             )
             .join('');
-          tables.push(`<table><thead><tr>${head}</tr></thead><tbody>${lanes}</tbody></table>`);
+          tables.push(`<table><thead>${activityRow(columns)}<tr>${head}</tr></thead><tbody>${lanes}</tbody></table>`);
         }
         body = tables.join('');
       }
@@ -270,11 +310,15 @@ export function boardPrintHtml(
     'h1{font-size:20px;margin:0 0 12px}' +
     'h2{font-size:15px;background:#1f2937;color:#fff;padding:6px 10px;border-radius:4px;margin:0 0 8px}' +
     'h3{font-size:13px;margin:0 0 6px}' +
+    'h4{font-size:13px;margin:0 0 6px;padding:4px 8px;background:#e0e7ff;color:#312e81;border-radius:4px;' +
+    '-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}' +
     '.goal{margin-bottom:16px}' +
     '.columns{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}' +
     '.column{width:200px;break-inside:avoid-column}' +
     'table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:6px 0;margin-bottom:12px;overflow-wrap:anywhere}' +
     'th{font-size:13px;text-align:start;vertical-align:top;padding:0 0 4px}' +
+    'th.activity{padding:4px 8px;background:#e0e7ff;color:#312e81;border-radius:4px;' +
+    '-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     'th.release{border-top:2px solid #a5b4fc;color:#3730a3;padding:4px 0;break-after:avoid}' +
     'td{vertical-align:top}' +
     'ul{list-style:none;margin:0;padding:0}' +

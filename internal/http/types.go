@@ -595,6 +595,11 @@ type StoryboardDataSvc interface {
 	ColumnPersonaAdd(storyboardID string, columnID string, personaID string) ([]*thunderdome.StoryboardGoal, error)
 	ColumnPersonaRemove(storyboardID string, columnID string, personaID string) ([]*thunderdome.StoryboardGoal, error)
 	MoveStoryboardColumn(storyboardID string, userID string, columnID string, goalID string, placeBeforeID string) error
+	CreateStoryboardActivity(ctx context.Context, storyboardID string, name string, columnIDs []string) (*thunderdome.StoryboardActivity, error)
+	ReviseStoryboardActivity(ctx context.Context, storyboardID string, activityID string, name string) error
+	DeleteStoryboardActivity(ctx context.Context, storyboardID string, activityID string) error
+	MoveStoryboardActivity(ctx context.Context, storyboardID string, activityID string, placeBeforeID string) error
+	SetStoryboardColumnActivity(ctx context.Context, storyboardID string, columnID string, activityID string) error
 
 	CreateStoryboardStory(storyboardID string, goalID string, columnID string, userID string, storyColor *string, releaseID string) (*thunderdome.StoryboardStory, error)
 	ReviseStoryName(storyboardID string, userID string, storyID string, storyName string) ([]*thunderdome.StoryboardGoal, error)

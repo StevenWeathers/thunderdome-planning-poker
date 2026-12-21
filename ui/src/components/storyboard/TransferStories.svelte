@@ -133,7 +133,7 @@
       <label for="transfer-column" class={label}>{$LL.storyboardTransferColumn()}</label>
       <SelectInput id="transfer-column" bind:value={columnId} disabled={!goal || goal.columns.length === 0} data-testid="transfer-column">
         {#each goal?.columns ?? [] as c (c.id)}
-          <option value={c.id}>{c.name}</option>
+          <option value={c.id}>{c.activity ? `${c.activity} › ${c.name}` : c.name}</option>
         {/each}
       </SelectInput>
     </div>

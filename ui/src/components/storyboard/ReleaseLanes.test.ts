@@ -74,6 +74,19 @@ const renderLanes = (over: object = {}) => {
 const lane = (name: string) => page.getByRole('region', { name });
 
 describe('ReleaseLanes', () => {
+  it('names the activity of a story between its goal and column', async () => {
+    const [first, ...rest] = goals;
+    const grouped = {
+      ...first,
+      activities: [{ id: 'a1', name: 'Join' }],
+      columns: [{ ...first.columns[0], activity_id: 'a1' }, first.columns[1]],
+    };
+    renderLanes({ goals: [grouped, ...rest] });
+
+    await expect.element(page.getByTitle('Sign up › Join › Column c1').first()).toBeInTheDocument();
+    await expect.element(page.getByTitle('Sign up › Column c2').first()).toBeInTheDocument();
+  });
+
   it('shows a lane for each release and one for the unscheduled stories', async () => {
     renderLanes();
 

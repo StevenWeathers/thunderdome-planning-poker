@@ -5,6 +5,7 @@
   import { htmlToText } from '../integration/htmlToText';
   import LL from '../../i18n/i18n-svelte';
   import { boardImage, boardPrintHtml, svgToPng } from './boardImage';
+  import { columnActivity } from './activities';
   import { useBoardView } from './boardView.svelte';
   import type { Storyboard } from '../../types/storyboard';
 
@@ -77,7 +78,7 @@
     if (!storyboard) return;
     const rows: string[] = [];
     // a release is last, so that the columns of earlier exports stay where they were
-    rows.push('Goal,Column,Story,Points,Closed,Color,Link,Release,Assignee,Due,Labels,Criteria');
+    rows.push('Goal,Column,Story,Points,Closed,Color,Link,Release,Assignee,Due,Labels,Criteria,Activity');
     const people = new Map([...(storyboard.users ?? []), ...(storyboard.projectUsers ?? [])].map(u => [u.id, u.name]));
     const tagNames = new Map((storyboard.labels ?? []).map(label => [label.id, label.name]));
     const releaseNames = new Map((storyboard.releases ?? []).map(release => [release.id, release.name]));
@@ -86,7 +87,7 @@
         c.stories.forEach(s => {
           const safe = (val: string | number | boolean) => `"${String(val).replace(/"/g, '""')}"`;
           rows.push(
-            [safe(g.name), safe(c.name), safe(s.name), safe(s.points ?? ''), s.closed, safe(s.color), safe(s.link || ''), safe(releaseNames.get(s.release_id ?? '') ?? ''), safe(people.get(s.assignee_id ?? '') ?? ''), safe(s.due_date ?? ''), safe((s.label_ids ?? []).map(id => tagNames.get(id)).filter(Boolean).join('; ')), safe((s.criteria ?? []).map(c => `${c.done ? '[x]' : '[ ]'} ${c.text}`).join('; '))].join(
+            [safe(g.name), safe(c.name), safe(s.name), safe(s.points ?? ''), s.closed, safe(s.color), safe(s.link || ''), safe(releaseNames.get(s.release_id ?? '') ?? ''), safe(people.get(s.assignee_id ?? '') ?? ''), safe(s.due_date ?? ''), safe((s.label_ids ?? []).map(id => tagNames.get(id)).filter(Boolean).join('; ')), safe((s.criteria ?? []).map(c => `${c.done ? '[x]' : '[ ]'} ${c.text}`).join('; ')), safe(columnActivity(g, c)?.name ?? '')].join(
               ',',
             ),
           );
@@ -123,7 +124,8 @@
       xml += `\n  <goal id="${esc(g.id)}" name="${esc(g.name)}">`;
       if (g.description) xml += `\n    <description>${esc(g.description)}</description>`;
       g.columns.forEach(c => {
-        xml += `\n    <column id="${esc(c.id)}" name="${esc(c.name)}">`;
+        const activity = columnActivity(g, c);
+        xml += `\n    <column id="${esc(c.id)}" name="${esc(c.name)}"${activity ? ` activity="${esc(activity.name)}"` : ''}>`;
         c.stories.forEach(s => {
           xml += `\n      <story id="${esc(s.id)}" name="${esc(s.name)}" points="${esc(s.points ?? '')}" closed="${s.closed}" color="${esc(s.color)}"${s.release_id ? ` release="${esc(s.release_id)}"` : ''}${s.assignee_id ? ` assignee="${esc(people.get(s.assignee_id) ?? '')}"` : ''}${s.due_date ? ` due="${esc(s.due_date)}"` : ''}>`;
           if (s.link) xml += `\n        <link>${esc(s.link)}</link>`;

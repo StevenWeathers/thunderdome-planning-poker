@@ -249,8 +249,10 @@ func (d *Service) GetStoryboardTransferTargets(ctx context.Context, userID strin
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT s.id, s.name, COALESCE((
 			SELECT json_agg(json_build_object('id', g.id, 'name', g.name, 'columns', COALESCE((
-				SELECT json_agg(json_build_object('id', c.id, 'name', c.name) ORDER BY c.display_order)
-				FROM thunderdome.storyboard_column c WHERE c.goal_id = g.id), '[]'::json)) ORDER BY g.display_order)
+				SELECT json_agg(json_build_object('id', c.id, 'name', c.name, 'activity', COALESCE(a.name, ''))
+					ORDER BY c.display_order)
+				FROM thunderdome.storyboard_column c
+				LEFT JOIN thunderdome.storyboard_activity a ON a.id = c.activity_id WHERE c.goal_id = g.id), '[]'::json)) ORDER BY g.display_order)
 			FROM thunderdome.storyboard_goal g WHERE g.storyboard_id = s.id), '[]'::json)
 		FROM thunderdome.storyboard s
 		JOIN thunderdome.storyboard_facilitator f ON f.storyboard_id = s.id AND f.user_id = $1

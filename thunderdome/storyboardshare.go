@@ -27,12 +27,19 @@ type SharedStoryboard struct {
 
 // SharedStoryboardGoal is a goal of a shared storyboard
 type SharedStoryboardGoal struct {
-	ID          string                     `json:"id"`
-	Name        string                     `json:"name"`
-	Description string                     `json:"description"`
-	SortOrder   string                     `json:"sort_order"`
-	Personas    []*SharedStoryboardPersona `json:"personas"`
-	Columns     []*SharedStoryboardColumn  `json:"columns"`
+	ID          string                      `json:"id"`
+	Name        string                      `json:"name"`
+	Description string                      `json:"description"`
+	SortOrder   string                      `json:"sort_order"`
+	Personas    []*SharedStoryboardPersona  `json:"personas"`
+	Columns     []*SharedStoryboardColumn   `json:"columns"`
+	Activities  []*SharedStoryboardActivity `json:"activities"`
+}
+
+// SharedStoryboardActivity is an activity of a shared storyboard
+type SharedStoryboardActivity struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // SharedStoryboardColumn is a column of a shared storyboard
@@ -42,6 +49,8 @@ type SharedStoryboardColumn struct {
 	SortOrder string                     `json:"sort_order"`
 	Personas  []*SharedStoryboardPersona `json:"personas"`
 	Stories   []*SharedStoryboardStory   `json:"stories"`
+	// ActivityID is the activity the column is in, nil while it is in none
+	ActivityID *string `json:"activity_id"`
 }
 
 // SharedStoryboardStory is a story of a shared storyboard
@@ -186,13 +195,18 @@ func NewSharedStoryboard(board *Storyboard, statuses []*ItemLookup) *SharedStory
 	for _, goal := range board.Goals {
 		sharedGoal := &SharedStoryboardGoal{
 			ID: goal.ID, Name: goal.Name, Description: goal.Description, SortOrder: goal.SortOrder,
-			Personas: sharedPersonas(goal.Personas),
-			Columns:  make([]*SharedStoryboardColumn, 0, len(goal.Columns)),
+			Personas:   sharedPersonas(goal.Personas),
+			Columns:    make([]*SharedStoryboardColumn, 0, len(goal.Columns)),
+			Activities: make([]*SharedStoryboardActivity, 0, len(goal.Activities)),
+		}
+		for _, activity := range goal.Activities {
+			sharedGoal.Activities = append(sharedGoal.Activities, &SharedStoryboardActivity{ID: activity.ID, Name: activity.Name})
 		}
 		for _, column := range goal.Columns {
 			sharedColumn := &SharedStoryboardColumn{
 				ID: column.ID, Name: column.Name, SortOrder: column.SortOrder, Personas: sharedPersonas(column.Personas),
-				Stories: make([]*SharedStoryboardStory, 0, len(column.Stories)),
+				Stories:    make([]*SharedStoryboardStory, 0, len(column.Stories)),
+				ActivityID: column.ActivityID,
 			}
 			for _, story := range column.Stories {
 				if shown[story.ID] {

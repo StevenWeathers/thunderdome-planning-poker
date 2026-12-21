@@ -3492,6 +3492,37 @@ definitions:
       type:
         type: string
     type: object
+  http.storyboardActivityAddRequestBody:
+    properties:
+      columnIds:
+        description: ColumnIDs are neighbouring columns of one goal that are in no
+          activity
+        items:
+          type: string
+        minItems: 1
+        type: array
+      name:
+        maxLength: 500
+        type: string
+    required:
+    - columnIds
+    - name
+    type: object
+  http.storyboardActivityPositionRequestBody:
+    properties:
+      placeBefore:
+        description: PlaceBefore is the column of the activity's goal to move it in
+          front of, empty for the end
+        type: string
+    type: object
+  http.storyboardActivityUpdateRequestBody:
+    properties:
+      name:
+        maxLength: 500
+        type: string
+    required:
+    - name
+    type: object
   http.storyboardColorRequestBody:
     properties:
       color:
@@ -3503,6 +3534,13 @@ definitions:
         type: string
     required:
     - color
+    type: object
+  http.storyboardColumnActivityRequestBody:
+    properties:
+      activityId:
+        description: ActivityID is the activity to put the column in, empty to take
+          it out of its activity
+        type: string
     type: object
   http.storyboardColumnAddRequestBody:
     properties:
@@ -13539,6 +13577,13 @@ definitions:
           $ref: '#/definitions/thunderdome.SharedStoryboardRelease'
         type: array
     type: object
+  thunderdome.SharedStoryboardActivity:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.SharedStoryboardColor:
     properties:
       color:
@@ -13548,6 +13593,10 @@ definitions:
     type: object
   thunderdome.SharedStoryboardColumn:
     properties:
+      activity_id:
+        description: ActivityID is the activity the column is in, nil while it is
+          in none
+        type: string
       id:
         type: string
       name:
@@ -13574,6 +13623,10 @@ definitions:
     type: object
   thunderdome.SharedStoryboardGoal:
     properties:
+      activities:
+        items:
+          $ref: '#/definitions/thunderdome.SharedStoryboardActivity'
+        type: array
       columns:
         items:
           $ref: '#/definitions/thunderdome.SharedStoryboardColumn'
@@ -14472,6 +14525,13 @@ definitions:
         - $ref: '#/definitions/thunderdome.StoryboardWorkshop'
         description: Workshop is the state of the workshop the facilitator runs
     type: object
+  thunderdome.StoryboardActivity:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.StoryboardArchivedStory:
     properties:
       archivedAt:
@@ -14491,6 +14551,10 @@ definitions:
     type: object
   thunderdome.StoryboardColumn:
     properties:
+      activity_id:
+        description: ActivityID is the activity the column is in, nil while it is
+          in none
+        type: string
       default_story_color:
         type: string
       id:
@@ -14541,6 +14605,12 @@ definitions:
     type: object
   thunderdome.StoryboardGoal:
     properties:
+      activities:
+        description: Activities are the headings over the goal's columns, in the order
+          of the columns
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardActivity'
+        type: array
       columns:
         items:
           $ref: '#/definitions/thunderdome.StoryboardColumn'
@@ -14597,6 +14667,9 @@ definitions:
     type: object
   thunderdome.StoryboardImportRow:
     properties:
+      activity:
+        description: Activity is the activity of the column, empty when it is in none
+        type: string
       assignee:
         type: string
       closed:
@@ -14839,6 +14912,10 @@ definitions:
     type: object
   thunderdome.StoryboardTemplateColumn:
     properties:
+      activity:
+        description: Activity is which of the goal's activities the column is in,
+          counting from 1, zero when it is in none
+        type: integer
       defaultStoryColor:
         type: string
       name:
@@ -14863,6 +14940,12 @@ definitions:
     type: object
   thunderdome.StoryboardTemplateGoal:
     properties:
+      activities:
+        description: Activities are the names of the goal's activities, which its
+          columns refer to
+        items:
+          type: string
+        type: array
       columns:
         items:
           $ref: '#/definitions/thunderdome.StoryboardTemplateColumn'
@@ -14876,6 +14959,10 @@ definitions:
     type: object
   thunderdome.StoryboardTransferColumn:
     properties:
+      activity:
+        description: Activity is the name of the activity the column is in, empty
+          when it is in none
+        type: string
       id:
         type: string
       name:
@@ -90530,6 +90617,187 @@ paths:
       summary: Get Storyboard
       tags:
       - storyboard
+  /storyboards/{storyboardId}/activities:
+    post:
+      description: Group neighbouring columns of a goal under a new activity
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the activity to add
+        in: body
+        name: activity
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardActivityAddRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.StoryboardActivity'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Activity Add
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/activities/{activityId}:
+    delete:
+      description: Remove an activity from a storyboard, its columns are kept
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the activity ID
+        in: path
+        name: activityId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Activity Delete
+      tags:
+      - storyboard
+    put:
+      description: Rename an activity of a storyboard
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the activity ID
+        in: path
+        name: activityId
+        required: true
+        type: string
+      - description: the activity's new name
+        in: body
+        name: activity
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardActivityUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Activity Update
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/activities/{activityId}/position:
+    put:
+      description: Move an activity, with its columns, within its goal
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the activity ID
+        in: path
+        name: activityId
+        required: true
+        type: string
+      - description: where to move it
+        in: body
+        name: position
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardActivityPositionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Activity Move
+      tags:
+      - storyboard
   /storyboards/{storyboardId}/archive:
     get:
       description: Gets the stories that were taken off the board
@@ -90675,6 +90943,56 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Storyboard Column Update
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/columns/{columnId}/activity:
+    put:
+      description: |-
+        Put a column in an activity, or take it out of its activity with an empty one. The column moves as
+        needed to stay next to the other columns of its activity.
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the column ID
+        in: path
+        name: columnId
+        required: true
+        type: string
+      - description: the activity, empty for none
+        in: body
+        name: activity
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardColumnActivityRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Column Activity Update
       tags:
       - storyboard
   /storyboards/{storyboardId}/duplicate:

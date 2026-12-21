@@ -96,11 +96,13 @@ test("story mapping guide", async () => {
     name: "Sam can buy a product and know it is coming",
   });
   for (const activity of activities) {
+    const stepIds: string[] = [];
     for (const [step, ...stories] of activity.steps) {
       const { id: columnId } = await api(facilitator, "POST", `${base}/columns`, {
         goalId,
         name: step,
       });
+      stepIds.push(columnId);
       for (const [release, name] of stories.entries()) {
         if (!name) continue;
         const story = await api(facilitator, "POST", `${base}/stories`, {
@@ -114,6 +116,10 @@ test("story mapping guide", async () => {
         });
       }
     }
+    await api(facilitator, "POST", `${base}/activities`, {
+      name: activity.name,
+      columnIds: stepIds,
+    });
   }
 
   const page = facilitator.page;
@@ -124,15 +130,15 @@ test("story mapping guide", async () => {
 
   // the app header goes before measuring, as hiding it moves everything up
   await tidy(page);
-  // the map itself, from the column headings down to the last release, without the empty unscheduled row
-  const top = (await page.getByText("Track delivery", { exact: true }).boundingBox())!.y - 20;
+  // the map itself, from the activity headings down to the last release, without the empty unscheduled row
+  const top = (await page.getByTestId("activity-heading").first().boundingBox())!.y - 12;
   const bottom = (await page.getByTestId("swimlane").last().boundingBox())!.y - 8;
   await capture(page, "story_mapping_guide", {
     clip: { x: 0, y: top, width: 1424, height: bottom - top },
   });
   // a closer part of it for the guide's tile in the index
   await capture(page, "story_mapping_guide_tile", {
-    clip: { x: 0, y: top + 8, width: 720, height: 405 },
+    clip: { x: 0, y: top, width: 720, height: 405 },
   });
 });
 

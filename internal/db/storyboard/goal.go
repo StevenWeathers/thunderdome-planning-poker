@@ -68,6 +68,7 @@ func (d *Service) CreateStoryboardGoal(storyboardID string, userID string, goalN
 		DefaultStoryColor: defaultStoryColor,
 		Personas:          make([]*thunderdome.StoryboardPersona, 0),
 		Columns:           make([]*thunderdome.StoryboardColumn, 0),
+		Activities:        make([]*thunderdome.StoryboardActivity, 0),
 		SortOrder:         displayOrder,
 	}
 
@@ -123,6 +124,7 @@ func (d *Service) DeleteStoryboardGoal(storyboardID string, userID string, goalI
 		`DELETE FROM thunderdome.storyboard_goal WHERE id = $1 AND storyboard_id = $2;`, goalID, storyboardID); err != nil {
 		d.Logger.Error("storyboard goal delete error", zap.Error(err))
 	}
+	d.pruneActivities(context.Background(), storyboardID)
 
 	goals := d.GetStoryboardGoals(storyboardID)
 
@@ -227,7 +229,12 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
             (SELECT COALESCE(json_agg(to_jsonb(sp)) FILTER (WHERE gp.goal_id IS NOT NULL), '[]') AS personas
             FROM thunderdome.storyboard_goal_persona gp
             LEFT JOIN thunderdome.storyboard_persona sp ON sp.id = gp.persona_id
-            WHERE gp.goal_id = sg.id) as personas
+            WHERE gp.goal_id = sg.id) as personas,
+			(SELECT COALESCE(json_agg(json_build_object('id', a.id, 'name', a.name) ORDER BY a.first_column), '[]')
+				FROM (SELECT sa.id, sa.name, min(ac.display_order) AS first_column
+					FROM thunderdome.storyboard_activity sa
+					JOIN thunderdome.storyboard_column ac ON ac.activity_id = sa.id
+					WHERE ac.goal_id = sg.id GROUP BY sa.id) a) as activities
         FROM thunderdome.storyboard_goal sg
         LEFT JOIN (
             SELECT
@@ -284,6 +291,7 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
 		for goalRows.Next() {
 			var columns string
 			var personas string
+			var activities string
 			var defaultStoryColor sql.NullString
 			var sg = &thunderdome.StoryboardGoal{
 				ID:                "",
@@ -292,7 +300,7 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
 				SortOrder:         "",
 				Columns:           make([]*thunderdome.StoryboardColumn, 0),
 			}
-			if err := goalRows.Scan(&sg.ID, &sg.SortOrder, &sg.Name, &sg.Description, &defaultStoryColor, &columns, &personas); err != nil {
+			if err := goalRows.Scan(&sg.ID, &sg.SortOrder, &sg.Name, &sg.Description, &defaultStoryColor, &columns, &personas, &activities); err != nil {
 				d.Logger.Error("get_storyboard_goals query scan error", zap.Error(err))
 			} else {
 				sg.DefaultStoryColor = nullableStringPointer(defaultStoryColor)
@@ -308,6 +316,9 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
 					d.Logger.Error("storyboard goals json error", zap.Error(pJsonErr))
 				}
 				sg.Personas = goalPersonas
+				if err := json.Unmarshal([]byte(activities), &sg.Activities); err != nil {
+					d.Logger.Error("storyboard goals activities json error", zap.Error(err))
+				}
 				goals = append(goals, sg)
 			}
 		}
