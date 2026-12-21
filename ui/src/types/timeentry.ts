@@ -82,3 +82,18 @@ export type PendingCeremonyOccurrence = {
   startsAt: string;
   endsAt: string;
 };
+
+export type TimeSuggestionSource = 'POKER' | 'RETRO' | 'STORYBOARD';
+
+/** time a person may have spent on a game, retro or storyboard, logged only when they confirm it */
+export type TimeSuggestion = {
+  sourceType: TimeSuggestionSource;
+  sourceId: string;
+  name: string;
+  /** the category that fits it, empty when none does */
+  categoryId: string;
+  /** null when it can't be worked out, and the person has to say */
+  minutes: number | null;
+  startedAt: string;
+  endedAt: string;
+};

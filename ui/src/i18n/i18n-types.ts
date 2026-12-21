@@ -15247,6 +15247,42 @@ type RootTranslation = {
 	 */
 	ceremonyAnswerError: string
 	/**
+	 * S​u​g​g​e​s​t​e​d​ ​t​i​m​e
+	 */
+	timeSuggestionsTitle: string
+	/**
+	 * G​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​y​o​u​ ​t​o​o​k​ ​p​a​r​t​ ​i​n​ ​o​v​e​r​ ​t​h​e​ ​l​a​s​t​ ​1​4​ ​d​a​y​s​.​ ​N​o​t​h​i​n​g​ ​i​s​ ​l​o​g​g​e​d​ ​u​n​t​i​l​ ​y​o​u​ ​c​o​n​f​i​r​m​ ​i​t​.​ ​A​d​j​u​s​t​ ​t​h​e​ ​t​i​m​e​ ​f​i​r​s​t​,​ ​o​r​ ​d​i​s​m​i​s​s​ ​i​t​.
+	 */
+	timeSuggestionsDescription: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​s​u​g​g​e​s​t​e​d​ ​t​i​m​e​.
+	 */
+	timeSuggestionsLoadError: string
+	/**
+	 * D​i​s​m​i​s​s
+	 */
+	timeSuggestionDismiss: string
+	/**
+	 * D​i​s​m​i​s​s​e​d​.
+	 */
+	timeSuggestionDismissed: string
+	/**
+	 * T​h​i​s​ ​s​u​g​g​e​s​t​i​o​n​ ​w​a​s​ ​a​l​r​e​a​d​y​ ​a​n​s​w​e​r​e​d​ ​o​r​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​l​i​s​t​e​d​.
+	 */
+	timeSuggestionGone: string
+	/**
+	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e
+	 */
+	timeSourcePoker: string
+	/**
+	 * R​e​t​r​o​s​p​e​c​t​i​v​e
+	 */
+	timeSourceRetro: string
+	/**
+	 * S​t​o​r​y​ ​M​a​p​p​i​n​g​ ​s​t​o​r​y​b​o​a​r​d
+	 */
+	timeSourceStoryboard: string
+	/**
 	 * {​c​o​u​n​t​}​ ​{​{​p​e​r​s​o​n​|​p​e​o​p​l​e​}​}
 	 * @param {number} count
 	 */
@@ -42922,6 +42958,42 @@ export type TranslationFunctions = {
 	 * Failed to save your answer.
 	 */
 	ceremonyAnswerError: () => LocalizedString
+	/**
+	 * Suggested time
+	 */
+	timeSuggestionsTitle: () => LocalizedString
+	/**
+	 * Games, retros and storyboards you took part in over the last 14 days. Nothing is logged until you confirm it. Adjust the time first, or dismiss it.
+	 */
+	timeSuggestionsDescription: () => LocalizedString
+	/**
+	 * Failed to load the suggested time.
+	 */
+	timeSuggestionsLoadError: () => LocalizedString
+	/**
+	 * Dismiss
+	 */
+	timeSuggestionDismiss: () => LocalizedString
+	/**
+	 * Dismissed.
+	 */
+	timeSuggestionDismissed: () => LocalizedString
+	/**
+	 * This suggestion was already answered or is no longer listed.
+	 */
+	timeSuggestionGone: () => LocalizedString
+	/**
+	 * Planning Poker game
+	 */
+	timeSourcePoker: () => LocalizedString
+	/**
+	 * Retrospective
+	 */
+	timeSourceRetro: () => LocalizedString
+	/**
+	 * Story Mapping storyboard
+	 */
+	timeSourceStoryboard: () => LocalizedString
 	/**
 	 * {count} {{person|people}}
 	 */

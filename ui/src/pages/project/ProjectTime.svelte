@@ -4,6 +4,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import TimeEntryForm from '../../components/project/TimeEntryForm.svelte';
   import PendingCeremonies from '../../components/project/PendingCeremonies.svelte';
+  import TimeSuggestions from '../../components/project/TimeSuggestions.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import TextInput from '../../components/forms/TextInput.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -182,6 +183,7 @@
     {#if ready}
       {#if !meta.archivedAt}
         <PendingCeremonies {xfetch} {notifications} {projectId} onconfirmed={load} />
+        <TimeSuggestions {xfetch} {notifications} {projectId} categories={openCategories} onconfirmed={load} />
       {/if}
 
       {#if openCategories.length === 0}

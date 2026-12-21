@@ -644,3 +644,134 @@ func mustDays(t *testing.T, value string) int {
 
 	return int(parsed.Sub(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)).Hours() / 24)
 }
+
+func TestTimeSuggestionsFromGames(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	sam := insertUser(t, d)
+	alex := insertUser(t, d)
+	spectator := insertUser(t, d)
+	created := &thunderdome.Project{ProjectKey: "SUGG", Name: "suggest", TeamID: &f.team}
+	require.NoError(t, projects.CreateProject(ctx, created))
+	categories, err := items.ListTimeCategories(ctx, created.ID, false)
+	require.NoError(t, err)
+
+	now := time.Date(2026, 12, 18, 17, 0, 0, 0, time.UTC)
+	game := func(name string, linked bool, started time.Time, ended *time.Time) string {
+		id := insertID(t, d, `INSERT INTO thunderdome.poker (owner_id, name, created_date, end_time)
+			VALUES ($1, $2, $3, $4) RETURNING id`, sam, name, started, ended)
+		if linked {
+			insertID(t, d, `INSERT INTO thunderdome.project_poker (poker_id, project_id) VALUES ($1, $2) RETURNING poker_id`, id, created.ID)
+		}
+		insertID(t, d, `INSERT INTO thunderdome.poker_user (poker_id, user_id) VALUES ($1, $2) RETURNING user_id`, id, sam)
+		insertID(t, d, `INSERT INTO thunderdome.poker_user (poker_id, user_id, spectator) VALUES ($1, $2, true) RETURNING user_id`, id, spectator)
+
+		return id
+	}
+	story := func(gameID string, position int, started time.Time, minutes int) {
+		insertID(t, d, `INSERT INTO thunderdome.poker_story (poker_id, name, "position", votestart_time, voteend_time)
+			VALUES ($1, 'story', $2, $3, $4) RETURNING id`, gameID, position, started, started.Add(time.Duration(minutes)*time.Minute))
+	}
+	ended := func(at time.Time) *time.Time { return &at }
+
+	voted := game("Voted game", true, now.Add(-5*time.Hour), ended(now.Add(-1*time.Hour)))
+	story(voted, 1, now.Add(-4*time.Hour), 10)
+	story(voted, 2, now.Add(-3*time.Hour), 20)
+	game("Quiet game", true, now.Add(-3*time.Hour), ended(now.Add(-2*time.Hour)))
+	game("Marathon", true, now.Add(-40*time.Hour), ended(now.Add(-30*time.Minute)))
+	game("Still running", true, now.Add(-time.Hour), nil)
+	game("Not in the project", false, now.Add(-3*time.Hour), ended(now.Add(-2*time.Hour)))
+	game("Too old", true, now.AddDate(0, 0, -20), ended(now.AddDate(0, 0, -20).Add(time.Hour)))
+
+	list := func(user string) []*thunderdome.TimeSuggestion {
+		suggestions, err := items.ListTimeSuggestions(ctx, created.ID, user, now)
+		require.NoError(t, err)
+		return suggestions
+	}
+	names := func(suggestions []*thunderdome.TimeSuggestion) []string {
+		list := make([]string, 0, len(suggestions))
+		for _, suggestion := range suggestions {
+			list = append(list, suggestion.Name)
+		}
+		return list
+	}
+
+	t.Run("a player gets the finished games of the project from the last 14 days, the latest first", func(t *testing.T) {
+		assert.Equal(t, []string{"Marathon", "Voted game", "Quiet game"}, names(list(sam)))
+	})
+
+	t.Run("the minutes are the voting, else the length of the game, capped at 8 hours", func(t *testing.T) {
+		got := list(sam)
+
+		require.NotNil(t, got[1].Minutes)
+		assert.Equal(t, 30, *got[1].Minutes, "10m and 20m of voting")
+		assert.Equal(t, 60, *got[2].Minutes, "no voting, so creation to end")
+		assert.Equal(t, 480, *got[0].Minutes, "39 and a half hours is capped")
+		assert.Equal(t, thunderdome.TimeSourcePoker, got[1].SourceType)
+		assert.Equal(t, categories[1].ID, got[1].CategoryID, "Planning")
+	})
+
+	t.Run("only people who played are asked, not spectators", func(t *testing.T) {
+		assert.Empty(t, list(alex))
+		assert.Empty(t, list(spectator))
+	})
+
+	t.Run("confirming logs the time once, with the minutes and category given", func(t *testing.T) {
+		got := list(sam)[1]
+
+		entry, err := items.ConfirmTimeSuggestion(ctx, created.ID, sam, got.SourceType, got.SourceID,
+			thunderdome.TimeSuggestionConfirmation{CategoryID: categories[1].ID, Minutes: 45}, now)
+
+		require.NoError(t, err)
+		assert.Equal(t, 45, entry.Minutes)
+		assert.Equal(t, "Voted game", entry.Description)
+		assert.Equal(t, []string{"Marathon", "Quiet game"}, names(list(sam)))
+
+		_, err = items.ConfirmTimeSuggestion(ctx, created.ID, sam, got.SourceType, got.SourceID,
+			thunderdome.TimeSuggestionConfirmation{CategoryID: categories[1].ID, Minutes: 45}, now)
+		assert.ErrorIs(t, err, thunderdome.ErrTimeSuggestionNotFound)
+	})
+
+	t.Run("an archived category refuses the time and keeps the suggestion", func(t *testing.T) {
+		archived, err := items.CreateTimeCategory(ctx, created.ID, thunderdome.TimeCategoryInput{Name: "Gone", Color: "gray", Archived: true})
+		require.NoError(t, err)
+		got := list(sam)[0]
+
+		_, err = items.ConfirmTimeSuggestion(ctx, created.ID, sam, got.SourceType, got.SourceID,
+			thunderdome.TimeSuggestionConfirmation{CategoryID: archived.ID, Minutes: 5}, now)
+
+		assert.ErrorIs(t, err, thunderdome.ErrTimeCategoryArchived)
+		assert.Len(t, list(sam), 2)
+	})
+
+	t.Run("dismissing logs nothing and isn't suggested again", func(t *testing.T) {
+		got := list(sam)[0]
+
+		require.NoError(t, items.DismissTimeSuggestion(ctx, created.ID, sam, got.SourceType, got.SourceID, now))
+
+		assert.Equal(t, []string{"Quiet game"}, names(list(sam)))
+		assert.ErrorIs(t, items.DismissTimeSuggestion(ctx, created.ID, sam, got.SourceType, got.SourceID, now),
+			thunderdome.ErrTimeSuggestionNotFound)
+		entries, err := items.ListTimeEntries(ctx, created.ID, thunderdome.TimeEntryFilter{UserID: sam})
+		require.NoError(t, err)
+		assert.Len(t, entries, 1)
+	})
+
+	t.Run("one's answer is not another's", func(t *testing.T) {
+		quiet := list(sam)[0]
+		insertID(t, d, `INSERT INTO thunderdome.poker_user (poker_id, user_id) VALUES ($1, $2) RETURNING user_id`, quiet.SourceID, alex)
+
+		require.NoError(t, items.DismissTimeSuggestion(ctx, created.ID, alex, quiet.SourceType, quiet.SourceID, now))
+
+		assert.Equal(t, []string{"Quiet game"}, names(list(sam)))
+	})
+
+	t.Run("a game that isn't theirs can't be answered", func(t *testing.T) {
+		err := items.DismissTimeSuggestion(ctx, created.ID, spectator, thunderdome.TimeSourcePoker, voted, now)
+
+		assert.ErrorIs(t, err, thunderdome.ErrTimeSuggestionNotFound)
+	})
+}

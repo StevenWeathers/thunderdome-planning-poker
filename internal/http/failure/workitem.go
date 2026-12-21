@@ -93,6 +93,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrCeremonyOccurrenceInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrCeremonyLimitReached, http.StatusConflict, web.ECONFLICT},
 	{thunderdome.ErrCeremonyOccurrenceNotPending, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrTimeSuggestionNotFound, http.StatusNotFound, web.ENOTFOUND},
 	{thunderdome.ErrTimesheetInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrProjectNotFound, http.StatusNotFound, web.ENOTFOUND},
 	{thunderdome.ErrProjectArchived, http.StatusConflict, web.ECONFLICT},
