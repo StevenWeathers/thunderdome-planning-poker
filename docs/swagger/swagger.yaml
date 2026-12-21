@@ -94762,7 +94762,7 @@ paths:
     post:
       description: |-
         give an invite to the team, expired or not, another 30 days and email it again, with a new link that
-        replaces the last one. An email that fails to send is queued to be tried again.
+        replaces the last one
         An email that fails to send is queued to be tried again.
       parameters:
       - description: the team ID

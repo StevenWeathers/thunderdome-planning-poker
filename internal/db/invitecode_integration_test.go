@@ -188,7 +188,13 @@ func TestInviteSendQueueFailedEmail(t *testing.T) {
 		return attempts, lastError, sent
 	}
 
-	t.Run("queues it to be claimed", func(t *testing.T) {
+	due := func() {
+		_, err := d.DB.Exec(`UPDATE thunderdome.invite_send SET last_attempt_date = NOW() - INTERVAL '2 hours',
+			created_date = NOW() - INTERVAL '3 hours' WHERE invite_id = $1`, inviteID)
+		require.NoError(t, err)
+	}
+
+	t.Run("queues it to be claimed after the retry delay", func(t *testing.T) {
 		require.NoError(t, codes.InviteSendQueue(ctx, thunderdome.InviteKindTeam, inviteID, "smtp timeout"))
 
 		attempts, lastError, sent := row()
@@ -198,7 +204,20 @@ func TestInviteSendQueueFailedEmail(t *testing.T) {
 
 		claimed, err := codes.InviteSendClaim(ctx, kinds, 5, time.Hour, 10)
 		require.NoError(t, err)
+		assert.Empty(t, claimed)
+
+		due()
+		claimed, err = codes.InviteSendClaim(ctx, kinds, 5, time.Hour, 10)
+		require.NoError(t, err)
 		assert.Len(t, claimed, 1)
+	})
+
+	t.Run("a send under way when it is queued again does not mark it sent", func(t *testing.T) {
+		require.NoError(t, codes.InviteSendQueue(ctx, thunderdome.InviteKindTeam, inviteID, "refused"))
+		require.NoError(t, codes.InviteSendSent(ctx, thunderdome.InviteKindTeam, inviteID))
+
+		_, _, sent := row()
+		assert.False(t, sent)
 	})
 
 	t.Run("one already sent or given up on starts over", func(t *testing.T) {

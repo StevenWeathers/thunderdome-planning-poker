@@ -121039,7 +121039,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "give an invite to the team, expired or not, another 30 days and email it again, with a new link that\nreplaces the last one. An email that fails to send is queued to be tried again.\nAn email that fails to send is queued to be tried again.",
+                "description": "give an invite to the team, expired or not, another 30 days and email it again, with a new link that\nreplaces the last one\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],

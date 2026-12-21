@@ -101,6 +101,10 @@ func (s *Service) SendInviteEmail(
 	queueCtx := context.WithoutCancel(ctx)
 	fields := []zap.Field{zap.String("kind", kind), zap.String("invite_id", inviteID)}
 	if err == nil {
+		// with email off nothing went out, so what is queued waits until it is on
+		if !s.Config.SMTPEnabled {
+			return false, nil
+		}
 		// the email is out, so a failure here is not the request's
 		if goneErr := s.InviteCodeDataSvc.InviteSendGone(queueCtx, kind, inviteID); goneErr != nil {
 			s.Logger.Ctx(ctx).Error("SendInviteEmail dequeue error", append(fields, zap.Error(goneErr))...)

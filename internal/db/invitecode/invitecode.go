@@ -151,11 +151,12 @@ func (s *Service) InviteSendClaim(
 	return claimed, nil
 }
 
-// InviteSendSent marks a queued invite sent
+// InviteSendSent marks a queued invite sent, unless it was queued again while that send was under way, as the newer
+// code revoked the one sent. A row just queued is told apart by its last attempt being when it was queued.
 func (s *Service) InviteSendSent(ctx context.Context, kind string, inviteID string) error {
 	if _, err := s.DB.ExecContext(ctx,
 		`UPDATE thunderdome.invite_send SET sent_date = NOW(), last_error = ''
-		WHERE kind = $1 AND invite_id = $2`, kind, inviteID,
+		WHERE kind = $1 AND invite_id = $2 AND last_attempt_date IS DISTINCT FROM created_date`, kind, inviteID,
 	); err != nil {
 		return fmt.Errorf("invite send mark sent query error: %w", err)
 	}

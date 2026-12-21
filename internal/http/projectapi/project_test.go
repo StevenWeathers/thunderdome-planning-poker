@@ -734,3 +734,31 @@ func TestHandleProjectInviteUserQueuesAFailedEmail(t *testing.T) {
 	assert.Contains(t, rec.Body.String(), `"email_queued":true`)
 	assert.Len(t, codes.queued, 1)
 }
+
+type projectResendStub struct{ *projectStub }
+
+func (projectResendStub) ProjectGetUserInvites(context.Context, string) ([]thunderdome.ProjectUserInvite, error) {
+	return nil, nil
+}
+
+func (projectResendStub) ProjectRenewUserInvite(
+	_ context.Context, _ string, id string,
+) (thunderdome.ProjectUserInvite, error) {
+	return thunderdome.ProjectUserInvite{InviteID: id, Email: "person@thunderdome.dev"}, nil
+}
+
+func TestHandleResendProjectUserInviteQueuesAFailedEmail(t *testing.T) {
+	codes := &inviteCodeStub{}
+	s := projectService(&projectStub{})
+	s.ProjectDataSvc = projectResendStub{&projectStub{}}
+	s.OrgAPI().InviteCodeDataSvc = codes
+	s.UserDataSvc = projectUserStub{email: "someone-else@thunderdome.dev"}
+	s.Email = failingProjectEmailStub{}
+
+	rec := serveProject(s.handleResendProjectUserInvite(), http.MethodPost, "", "REGISTERED", "ADMIN",
+		map[string]string{"projectId": testProjectID, "inviteId": testEntityID})
+
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"email_queued":true`)
+	assert.Equal(t, []string{"PROJECT:" + testEntityID + ":refused"}, codes.queued)
+}

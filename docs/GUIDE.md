@@ -5347,8 +5347,8 @@ webhooks, and a **Last 30 Days** group with new registered users, projects, work
 Some email is queued and tried again when it fails. **Admin → Delivery** shows what hasn't been sent, so that instance
 admins can see what is stuck without querying the database. It is free, and has a tab for each queue:
 
-- **Invites**: invites queued to have their link emailed again, which the upgrade that moved invite links to codes did
-  for the invites pending then.
+- **Invites**: invites whose email failed to send, and those the upgrade that moved invite links to codes queued to
+  have their link emailed again.
 - **Notification emails**: work item and other notifications people chose to get by email, shown when
   `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
 - **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals

@@ -60,7 +60,7 @@ func TestHandleTeamInviteUserEmailFailure(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			codes := &inviteCodeStub{queueErr: tt.queueErr}
 			s := &Service{
-				Config:            &Config{},
+				Config:            &Config{SMTPEnabled: true},
 				TeamDataSvc:       teamInviteDataStub{},
 				InviteCodeDataSvc: codes,
 				Email:             teamInviteEmailStub{err: tt.emailErr},
@@ -79,4 +79,16 @@ func TestHandleTeamInviteUserEmailFailure(t *testing.T) {
 			assert.Equal(t, tt.wantCleared, codes.cleared)
 		})
 	}
+}
+
+func TestSendInviteEmailKeepsTheQueueWhileEmailIsOff(t *testing.T) {
+	codes := &inviteCodeStub{}
+	s := &Service{Config: &Config{}, InviteCodeDataSvc: codes, Logger: otelzap.New(zap.NewNop())}
+
+	queued, err := s.SendInviteEmail(context.Background(), thunderdome.InviteKindTeam, "invite-id",
+		func(string) error { return nil })
+
+	assert.NoError(t, err)
+	assert.False(t, queued)
+	assert.Empty(t, codes.cleared)
 }

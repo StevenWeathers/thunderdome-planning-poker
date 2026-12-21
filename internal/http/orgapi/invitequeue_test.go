@@ -36,6 +36,18 @@ func (orgInviteDataStub) DepartmentGetByID(context.Context, string) (*thunderdom
 	return &thunderdome.Department{Name: "R&D"}, nil
 }
 
+func (orgInviteDataStub) OrganizationRenewUserInvite(
+	_ context.Context, _ string, id string,
+) (thunderdome.OrganizationUserInvite, error) {
+	return thunderdome.OrganizationUserInvite{InviteID: id}, nil
+}
+
+func (orgInviteDataStub) DepartmentRenewUserInvite(
+	_ context.Context, _ string, id string,
+) (thunderdome.DepartmentUserInvite, error) {
+	return thunderdome.DepartmentUserInvite{InviteID: id}, nil
+}
+
 type failingInviteEmailStub struct{ EmailSvc }
 
 func (failingInviteEmailStub) SendTeamInvite(string, string, string) error {
@@ -69,6 +81,12 @@ func TestInviteEmailFailureIsQueued(t *testing.T) {
 		{name: "resending a team invite", handler: (*Service).handleResendTeamUserInvite,
 			path:       map[string]string{"teamId": teamID, "inviteId": inviteCodeTestID},
 			wantQueued: "TEAM:" + inviteCodeTestID + ":refused"},
+		{name: "resending an organization invite", handler: (*Service).handleResendOrganizationUserInvite,
+			path:       map[string]string{"orgId": id, "inviteId": id},
+			wantQueued: "ORGANIZATION:" + id + ":refused"},
+		{name: "resending a department invite", handler: (*Service).handleResendDepartmentUserInvite,
+			path:       map[string]string{"orgId": id, "departmentId": id, "inviteId": id},
+			wantQueued: "DEPARTMENT:" + id + ":refused"},
 	}
 
 	for _, tt := range tests {
