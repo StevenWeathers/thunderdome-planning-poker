@@ -358,3 +358,75 @@ func TestProjectCeremonyRoutes(t *testing.T) {
 		}, stub.input)
 	})
 }
+
+type occurrenceStub struct {
+	WorkItemDataSvc
+	err       error
+	day       time.Time
+	cancelled bool
+}
+
+func (s *occurrenceStub) GetCeremony(context.Context, string, string) (*thunderdome.ProjectCeremony, error) {
+	return &thunderdome.ProjectCeremony{
+		ID: "r1", DurationMinutes: 15, StartTime: "09:00", TimeZone: "America/New_York",
+		Weekdays: []int{1, 2, 3, 4, 5}, IntervalWeeks: 1, StartDate: "2026-12-01", Active: true,
+	}, s.err
+}
+
+func (s *occurrenceStub) CancelCeremonyOccurrence(_ context.Context, _ string, _ string, day time.Time, _ string, cancelled bool,
+) (*thunderdome.ProjectCeremony, error) {
+	s.day, s.cancelled = day, cancelled
+	return &thunderdome.ProjectCeremony{ID: "r1"}, s.err
+}
+
+func TestProjectCeremonyOccurrenceRoutes(t *testing.T) {
+	one := "/api/projects/" + scopeProjectID + "/ceremonies/" + scopeItemID
+
+	tests := []struct {
+		name      string
+		method    string
+		path      string
+		member    bool
+		role      string
+		err       error
+		status    int
+		cancelled bool
+	}{
+		{"a member lists", http.MethodGet, one + "/occurrences?from=2026-12-01&to=2026-12-07", true, "MEMBER", nil, http.StatusOK, false},
+		{"an outsider can't list", http.MethodGet, one + "/occurrences?from=2026-12-01&to=2026-12-07", false, "", nil, http.StatusForbidden, false},
+		{"no days", http.MethodGet, one + "/occurrences", true, "MEMBER", nil, http.StatusBadRequest, false},
+		{"too many days", http.MethodGet, one + "/occurrences?from=2026-01-01&to=2027-12-31", true, "MEMBER", nil, http.StatusBadRequest, false},
+		{"no such ceremony", http.MethodGet, one + "/occurrences?from=2026-12-01&to=2026-12-07", true, "MEMBER", thunderdome.ErrCeremonyNotFound, http.StatusNotFound, false},
+		{"an admin calls a day off", http.MethodPut, one + "/cancellations/2026-12-25", true, "ADMIN", nil, http.StatusOK, true},
+		{"a member can't", http.MethodPut, one + "/cancellations/2026-12-25", true, "MEMBER", nil, http.StatusForbidden, false},
+		{"not a day", http.MethodPut, one + "/cancellations/christmas", true, "ADMIN", nil, http.StatusBadRequest, false},
+		{"a day it isn't held on", http.MethodPut, one + "/cancellations/2026-12-26", true, "ADMIN", thunderdome.ErrCeremonyOccurrenceInvalid, http.StatusBadRequest, true},
+		{"an admin brings a day back", http.MethodDelete, one + "/cancellations/2026-12-25", true, "ADMIN", nil, http.StatusOK, false},
+		{"a member can't bring it back", http.MethodDelete, one + "/cancellations/2026-12-25", true, "MEMBER", nil, http.StatusForbidden, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &occurrenceStub{err: tt.err}
+			rec := httptest.NewRecorder()
+
+			timeEntryHandler(tt.member, tt.role, &timeEntryStub{WorkItemDataSvc: stub}).
+				ServeHTTP(rec, httptest.NewRequest(tt.method, tt.path, nil))
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.cancelled, stub.cancelled)
+		})
+	}
+
+	t.Run("the occurrences come with when they start", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+
+		timeEntryHandler(true, "MEMBER", &timeEntryStub{WorkItemDataSvc: &occurrenceStub{}}).
+			ServeHTTP(rec, httptest.NewRequest(http.MethodGet, one+"/occurrences?from=2026-12-04&to=2026-12-07", nil))
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Body.String(), `"date":"2026-12-04"`)
+		assert.Contains(t, rec.Body.String(), `"startsAt":"2026-12-04T14:00:00Z"`)
+		assert.NotContains(t, rec.Body.String(), `"date":"2026-12-05"`, "a Saturday")
+	})
+}

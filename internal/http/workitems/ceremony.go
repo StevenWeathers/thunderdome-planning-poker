@@ -199,3 +199,108 @@ func (s *Service) handleCeremonyDelete() http.HandlerFunc {
 		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
+
+// handleGetCeremonyOccurrences lists when a ceremony is held
+//
+//	@Summary		Get Project Ceremony Occurrences
+//	@Description	lists the times a ceremony is held from the first to the last day, up to 366 days apart. The days are
+//	@Description	dates in the ceremony's own time zone, and occurrences called off are listed as cancelled.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			ceremonyId	path		string	true	"the ceremony ID"
+//	@Param			from		query		string	true	"the first day, YYYY-MM-DD"
+//	@Param			to			query		string	true	"the last day, YYYY-MM-DD"
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.CeremonyOccurrence}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/ceremonies/{ceremonyId}/occurrences [get]
+func (s *Service) handleGetCeremonyOccurrences() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "ceremonyId")
+		if !ok {
+			return
+		}
+		query := r.URL.Query()
+		from, to, err := thunderdome.NewTimesheetRange(query.Get("from"), query.Get("to"))
+		if err != nil {
+			s.failures().WorkItem(w, r, "read ceremony occurrence days", err)
+			return
+		}
+
+		ceremony, err := s.WorkItemDataSvc.GetCeremony(r.Context(), ids[0], ids[1])
+		if err != nil {
+			s.failures().WorkItem(w, r, "get ceremony", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, ceremony.Occurrences(from, to), nil)
+	}
+}
+
+// handleCeremonyOccurrenceCancel calls off one occurrence of a ceremony
+//
+//	@Summary		Cancel Project Ceremony Occurrence
+//	@Description	calls off the ceremony on one day it would be held, such as a holiday, without ending the series
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			ceremonyId	path		string	true	"the ceremony ID"
+//	@Param			date		path		string	true	"the day, YYYY-MM-DD, in the ceremony's time zone"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ProjectCeremony}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/ceremonies/{ceremonyId}/cancellations/{date} [put]
+func (s *Service) handleCeremonyOccurrenceCancel() http.HandlerFunc {
+	return s.ceremonyOccurrenceChange(true)
+}
+
+// handleCeremonyOccurrenceRestore brings back an occurrence that was called off
+//
+//	@Summary		Restore Project Ceremony Occurrence
+//	@Description	brings back an occurrence of a ceremony that was called off
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			ceremonyId	path		string	true	"the ceremony ID"
+//	@Param			date		path		string	true	"the day, YYYY-MM-DD, in the ceremony's time zone"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.ProjectCeremony}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/ceremonies/{ceremonyId}/cancellations/{date} [delete]
+func (s *Service) handleCeremonyOccurrenceRestore() http.HandlerFunc {
+	return s.ceremonyOccurrenceChange(false)
+}
+
+func (s *Service) ceremonyOccurrenceChange(cancelled bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "ceremonyId")
+		if !ok {
+			return
+		}
+		day, err := thunderdome.NewCeremonyOccurrenceDay(r.PathValue("date"))
+		if err != nil {
+			s.failures().WorkItem(w, r, "read ceremony occurrence day", err)
+			return
+		}
+
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
+		ceremony, err := s.WorkItemDataSvc.CancelCeremonyOccurrence(r.Context(), ids[0], ids[1], day, userID, cancelled)
+		if err != nil {
+			s.failures().WorkItem(w, r, "change ceremony occurrence", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, ceremony, nil)
+	}
+}

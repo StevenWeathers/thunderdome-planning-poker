@@ -212,3 +212,25 @@ func TestCeremonyOccurrences(t *testing.T) {
 		assert.Len(t, got, CeremonyMaxOccurrenceDays)
 	})
 }
+
+func TestCeremonyOccurrencesCancelled(t *testing.T) {
+	c := ceremony(func(c *ProjectCeremony) { c.CancelledDates = []string{"2026-12-02"} })
+
+	got := c.Occurrences(day("2026-12-01"), day("2026-12-03"))
+
+	require.Len(t, got, 3)
+	assert.False(t, got[0].Cancelled)
+	assert.True(t, got[1].Cancelled, "called off, though still listed so it can be brought back")
+	assert.False(t, got[2].Cancelled)
+}
+
+func TestNewCeremonyOccurrenceDay(t *testing.T) {
+	got, err := NewCeremonyOccurrenceDay(" 2026-12-25 ")
+	require.NoError(t, err)
+	assert.Equal(t, day("2026-12-25"), got)
+
+	for _, bad := range []string{"", "tomorrow", "2026-12-25T00:00:00Z", "2026-02-30"} {
+		_, err := NewCeremonyOccurrenceDay(bad)
+		assert.ErrorIs(t, err, ErrCeremonyOccurrenceInvalid, bad)
+	}
+}

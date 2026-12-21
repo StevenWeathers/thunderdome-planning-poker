@@ -455,3 +455,64 @@ func TestProjectCeremonies(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrCeremonyLimitReached)
 	})
 }
+
+func TestCeremonyOccurrenceCancellation(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	admin := insertUser(t, d)
+
+	created := &thunderdome.Project{ProjectKey: "HOLI", Name: "holiday", TeamID: &f.team}
+	require.NoError(t, projects.CreateProject(ctx, created))
+	categories, err := items.ListTimeCategories(ctx, created.ID, false)
+	require.NoError(t, err)
+	input := thunderdome.CeremonyInput{
+		CategoryID: categories[0].ID, Title: "Standup", DurationMinutes: 15, StartTime: "09:00", TimeZone: "America/New_York",
+		Weekdays: []int{1, 2, 3, 4, 5}, StartDate: "2026-12-01", Active: true, AllMembers: true,
+	}
+	require.NoError(t, input.Normalize())
+	ceremony, err := items.CreateCeremony(ctx, created.ID, admin, input)
+	require.NoError(t, err)
+	christmas := time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC)
+
+	t.Run("one day is called off and the series goes on", func(t *testing.T) {
+		changed, err := items.CancelCeremonyOccurrence(ctx, created.ID, ceremony.ID, christmas, admin, true)
+
+		require.NoError(t, err)
+		assert.Equal(t, []string{"2026-12-25"}, changed.CancelledDates)
+		occurrences := changed.Occurrences(time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC), time.Date(2026, 12, 28, 0, 0, 0, 0, time.UTC))
+		require.Len(t, occurrences, 3)
+		assert.True(t, occurrences[1].Cancelled)
+		assert.False(t, occurrences[2].Cancelled)
+	})
+
+	t.Run("calling off a day again changes nothing", func(t *testing.T) {
+		changed, err := items.CancelCeremonyOccurrence(ctx, created.ID, ceremony.ID, christmas, admin, true)
+
+		require.NoError(t, err)
+		assert.Len(t, changed.CancelledDates, 1)
+	})
+
+	t.Run("a day it is not held on can't be called off", func(t *testing.T) {
+		saturday := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+
+		_, err := items.CancelCeremonyOccurrence(ctx, created.ID, ceremony.ID, saturday, admin, true)
+
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyOccurrenceInvalid)
+	})
+
+	t.Run("another project's ceremony is not found", func(t *testing.T) {
+		_, err := items.CancelCeremonyOccurrence(ctx, f.orgProject, ceremony.ID, christmas, admin, true)
+
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyNotFound)
+	})
+
+	t.Run("the day is brought back", func(t *testing.T) {
+		changed, err := items.CancelCeremonyOccurrence(ctx, created.ID, ceremony.ID, christmas, admin, false)
+
+		require.NoError(t, err)
+		assert.Empty(t, changed.CancelledDates)
+	})
+}

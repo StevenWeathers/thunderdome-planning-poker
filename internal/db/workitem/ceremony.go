@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
 
@@ -19,7 +20,7 @@ const ceremonyTables = `FROM thunderdome.project_ceremony r
 	JOIN thunderdome.project_time_category c ON c.id = r.category_id`
 
 func scanCeremony(row interface{ Scan(dest ...any) error }) (*thunderdome.ProjectCeremony, error) {
-	r := &thunderdome.ProjectCeremony{Attendees: make([]*thunderdome.ItemAssignee, 0)}
+	r := &thunderdome.ProjectCeremony{Attendees: make([]*thunderdome.ItemAssignee, 0), CancelledDates: make([]string, 0)}
 	var weekdays int
 	if err := row.Scan(&r.ID, &r.ProjectID, &r.CategoryID, &r.CategoryName, &r.CategoryColor, &r.Title,
 		&r.DurationMinutes, &r.StartTime, &r.TimeZone, &weekdays, &r.IntervalWeeks, &r.StartDate, &r.EndDate, &r.Active,
@@ -95,6 +96,30 @@ func (s *Service) listCeremonies(ctx context.Context, projectID string, ceremony
 	}
 	if err := attendees.Err(); err != nil {
 		return nil, fmt.Errorf("list ceremony attendees error: %w", err)
+	}
+
+	cancelled, err := s.DB.QueryContext(ctx,
+		`SELECT x.ceremony_id, to_char(x.occurrence_date, 'YYYY-MM-DD')
+		FROM thunderdome.project_ceremony_cancellation x
+		JOIN thunderdome.project_ceremony r ON r.id = x.ceremony_id
+		WHERE r.project_id = $1 AND ($2 = '' OR r.id = NULLIF($2, '')::uuid)
+		ORDER BY x.occurrence_date`,
+		projectID, ceremonyID)
+	if err != nil {
+		return nil, fmt.Errorf("list ceremony cancellations error: %w", err)
+	}
+	defer cancelled.Close()
+	for cancelled.Next() {
+		var id, date string
+		if err := cancelled.Scan(&id, &date); err != nil {
+			return nil, fmt.Errorf("scan ceremony cancellation error: %w", err)
+		}
+		if r := byID[id]; r != nil {
+			r.CancelledDates = append(r.CancelledDates, date)
+		}
+	}
+	if err := cancelled.Err(); err != nil {
+		return nil, fmt.Errorf("list ceremony cancellations error: %w", err)
 	}
 
 	return ceremonies, nil
@@ -231,4 +256,54 @@ func (s *Service) DeleteCeremony(ctx context.Context, projectID string, ceremony
 
 		return nil
 	})
+}
+
+// CancelCeremonyOccurrence calls off the ceremony on one day it would be held, or brings it back. The day is in the
+// ceremony's own time zone.
+func (s *Service) CancelCeremonyOccurrence(ctx context.Context, projectID string, ceremonyID string, day time.Time,
+	userID string, cancelled bool,
+) (*thunderdome.ProjectCeremony, error) {
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		var exists bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT TRUE FROM thunderdome.project_ceremony WHERE project_id = $1 AND id = $2`, projectID, ceremonyID,
+		).Scan(&exists); err != nil {
+			return ceremonyWriteError("find ceremony", err)
+		}
+
+		date := day.Format(time.DateOnly)
+		if !cancelled {
+			if _, err := tx.ExecContext(ctx,
+				`DELETE FROM thunderdome.project_ceremony_cancellation WHERE ceremony_id = $1 AND occurrence_date = $2::date`,
+				ceremonyID, date,
+			); err != nil {
+				return fmt.Errorf("restore ceremony occurrence error: %w", err)
+			}
+
+			return nil
+		}
+
+		// only a day the ceremony is held on is called off
+		ceremony, err := s.GetCeremony(ctx, projectID, ceremonyID)
+		if err != nil {
+			return err
+		}
+		if len(ceremony.Occurrences(day, day)) == 0 {
+			return thunderdome.ErrCeremonyOccurrenceInvalid
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_ceremony_cancellation (ceremony_id, occurrence_date, cancelled_by)
+			VALUES ($1, $2::date, NULLIF($3, '')::uuid) ON CONFLICT DO NOTHING`,
+			ceremonyID, date, userID,
+		); err != nil {
+			return fmt.Errorf("cancel ceremony occurrence error: %w", err)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetCeremony(ctx, projectID, ceremonyID)
 }
