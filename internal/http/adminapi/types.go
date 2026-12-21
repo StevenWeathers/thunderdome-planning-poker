@@ -17,6 +17,9 @@ type AdminDataSvc interface {
 	DeleteSupportTicket(ctx context.Context, ticketID string) error
 	ReplyToSupportTicket(ctx context.Context, ticketID string, adminID string, body string) (*thunderdome.AdminSupportTicketMessage, error)
 	ListAdminUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
+	StorageTotals(ctx context.Context) (*thunderdome.StorageTotals, error)
+	StorageOwners(ctx context.Context, ownerType string, sort string, desc bool, limit int, offset int) ([]*thunderdome.StorageOwner, int, error)
+	StorageLimitUse(ctx context.Context, limits thunderdome.StorageLimits, limit int, offset int) ([]*thunderdome.StorageLimitUse, int, error)
 }
 
 // UserDataSvc is what these handlers need of it
