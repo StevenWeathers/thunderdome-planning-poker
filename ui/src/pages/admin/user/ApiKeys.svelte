@@ -40,24 +40,15 @@
 
   const apikeysPageLimit = 100;
 
-  let appStats = $state({
-    unregisteredUserCount: 0,
-    registeredUserCount: 0,
-    battleCount: 0,
-    planCount: 0,
-    organizationCount: 0,
-    departmentCount: 0,
-    teamCount: 0,
-    apikeyCount: 0,
-  });
+  let apikeyCount = $state(0);
   let apikeys = $state<ApiKey[]>([]);
   let apikeysPage = $state(1);
 
-  function getAppStats() {
-    xfetch('/api/admin/stats')
+  function getApiKeyCount() {
+    xfetch('/api/admin/stats/users')
       .then(res => res.json())
       .then(function (result) {
-        appStats = result.data;
+        apikeyCount = result.data.counts.apikeyCount;
       })
       .catch(function () {
         notifications.danger($LL.applicationStatsError());
@@ -84,7 +75,7 @@
         .then(res => res.json())
         .then(function () {
           notifications.success($LL.apiKeyDeleteSuccess());
-          getAppStats();
+          getApiKeyCount();
           getApiKeys();
         })
         .catch(function () {
@@ -129,7 +120,7 @@
       return;
     }
 
-    getAppStats();
+    getApiKeyCount();
     getApiKeys();
   });
 </script>
@@ -219,7 +210,7 @@
     </Table>
     <TableFooter
       bind:current={apikeysPage}
-      num_items={appStats.apikeyCount}
+      num_items={apikeyCount}
       per_page={apikeysPageLimit}
       on:navigate={changePage}
     />

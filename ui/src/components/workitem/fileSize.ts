@@ -1,4 +1,4 @@
-const units = ['B', 'KB', 'MB', 'GB'];
+const units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
 /** a size in bytes as people read it, such as "1.5 MB" */
 export function formatFileSize(bytes: number, locale = 'en'): string {

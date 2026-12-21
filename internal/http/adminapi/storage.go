@@ -100,6 +100,13 @@ func (s *Service) handleGetStorageOwners() http.HandlerFunc {
 	}
 }
 
+// storageLimitMeta is the page of limit use, with how many are near a limit
+type storageLimitMeta struct {
+	web.Pagination
+	// NearLimitCount is how many projects and wiki owners are at 80% or more of a limit, over every page
+	NearLimitCount int `json:"nearLimitCount"`
+} //	@name	StorageLimitMeta
+
 // handleGetStorageLimits gets how much of their limits projects and wiki owners have used
 //
 //	@Summary		Get Storage Limit Use
@@ -109,7 +116,7 @@ func (s *Service) handleGetStorageOwners() http.HandlerFunc {
 //	@Produce		json
 //	@Param			limit	query	int	false	"Max number of results to return, at most 100"
 //	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.StorageLimitUse}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.StorageLimitUse,meta=StorageLimitMeta}
 //	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/storage/limits [get]
@@ -117,7 +124,7 @@ func (s *Service) handleGetStorageLimits() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		limit, offset := storagePage(r)
 
-		use, count, err := s.AdminDataSvc.StorageLimitUse(r.Context(), thunderdome.StorageLimits{
+		use, count, near, err := s.AdminDataSvc.StorageLimitUse(r.Context(), thunderdome.StorageLimits{
 			SubscriptionsEnabled: s.Config.SubscriptionsEnabled,
 			ImagesBytes:          thunderdome.ProjectImagesMaxTotalBytes,
 			ImagesFreeBytes:      thunderdome.ProjectImagesMaxFreeBytes,
@@ -128,6 +135,8 @@ func (s *Service) handleGetStorageLimits() http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, use, &web.Pagination{Count: count, Limit: limit, Offset: offset})
+		web.Success(w, http.StatusOK, use, &storageLimitMeta{
+			Pagination: web.Pagination{Count: count, Limit: limit, Offset: offset}, NearLimitCount: near,
+		})
 	}
 }

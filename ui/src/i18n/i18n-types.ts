@@ -3960,6 +3960,10 @@ type RootTranslation = {
 	 */
 	planningPokerGuideLink: string
 	/**
+	 * N​e​w​ ​t​o​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	retroGuideLink: string
+	/**
 	 * A​d​d​ ​S​t​o​r​y​ ​t​o​ ​C​o​l​u​m​n
 	 */
 	storyboardAddStoryToColumn: string
@@ -5125,6 +5129,123 @@ type RootTranslation = {
 	 * M​a​i​n​t​e​n​a​n​c​e
 	 */
 	maintenance: string
+	/**
+	 * N​e​e​d​s​ ​a​t​t​e​n​t​i​o​n
+	 */
+	dashboardAttention: string
+	/**
+	 * N​o​t​h​i​n​g​ ​n​e​e​d​s​ ​a​t​t​e​n​t​i​o​n​.
+	 */
+	dashboardAllClear: string
+	/**
+	 * C​h​e​c​k​i​n​g​…
+	 */
+	dashboardChecking: string
+	/**
+	 * {​c​o​u​n​t​}​ ​o​p​e​n​ ​s​u​p​p​o​r​t​ ​{​{​t​i​c​k​e​t​|​t​i​c​k​e​t​s​}​}
+	 * @param {number} count
+	 */
+	dashboardTickets: RequiredParams<'count'>
+	/**
+	 * {​q​u​e​u​e​}​:​ ​{​c​o​u​n​t​}​ ​f​a​i​l​e​d
+	 * @param {number} count
+	 * @param {unknown} queue
+	 */
+	dashboardDeliveryFailed: RequiredParams<'count' | 'queue'>
+	/**
+	 * E​m​a​i​l​ ​i​s​ ​o​f​f​ ​a​n​d​ ​{​c​o​u​n​t​}​ ​{​{​e​m​a​i​l​ ​i​s​|​e​m​a​i​l​s​ ​a​r​e​}​}​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t
+	 * @param {number} count
+	 */
+	dashboardSmtpOff: RequiredParams<'count'>
+	/**
+	 * B​a​c​k​g​r​o​u​n​d​ ​j​o​b​ ​l​a​t​e​:​ ​{​j​o​b​}
+	 * @param {unknown} job
+	 */
+	dashboardJobLate: RequiredParams<'job'>
+	/**
+	 * B​a​c​k​g​r​o​u​n​d​ ​j​o​b​ ​f​a​i​l​e​d​:​ ​{​j​o​b​}
+	 * @param {unknown} job
+	 */
+	dashboardJobFailed: RequiredParams<'job'>
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​p​r​o​j​e​c​t​ ​o​r​ ​w​i​k​i​ ​o​w​n​e​r​ ​i​s​|​p​r​o​j​e​c​t​s​ ​a​n​d​ ​w​i​k​i​ ​o​w​n​e​r​s​ ​a​r​e​}​}​ ​n​e​a​r​ ​a​ ​s​t​o​r​a​g​e​ ​l​i​m​i​t
+	 * @param {number} count
+	 */
+	dashboardStorage: RequiredParams<'count'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​.
+	 */
+	dashboardCheckTickets: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​d​e​l​i​v​e​r​i​e​s​.
+	 */
+	dashboardCheckDelivery: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​b​a​c​k​g​r​o​u​n​d​ ​j​o​b​s​.
+	 */
+	dashboardCheckJobs: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​s​t​o​r​a​g​e​ ​l​i​m​i​t​s​.
+	 */
+	dashboardCheckStorage: string
+	/**
+	 * R​e​f​r​e​s​h
+	 */
+	dashboardRefresh: string
+	/**
+	 * T​h​e​ ​h​e​a​d​l​i​n​e​ ​n​u​m​b​e​r​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​.
+	 */
+	dashboardOverviewError: string
+	/**
+	 * A​c​t​i​v​e​ ​n​o​w
+	 */
+	dashboardActiveNow: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​s​e​s​s​i​o​n​|​s​e​s​s​i​o​n​s​}​}
+	 * @param {number} count
+	 */
+	dashboardSessions: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​p​e​r​s​o​n​|​p​e​o​p​l​e​}​}​ ​c​o​n​n​e​c​t​e​d
+	 * @param {number} count
+	 */
+	dashboardPeople: RequiredParams<'count'>
+	/**
+	 * {​n​a​m​e​}​:​ ​{​s​e​s​s​i​o​n​s​}​ ​{​{​s​e​s​s​i​o​n​|​s​e​s​s​i​o​n​s​}​}​,​ ​{​u​s​e​r​s​}​ ​{​{​p​e​r​s​o​n​|​p​e​o​p​l​e​}​}
+	 * @param {unknown} name
+	 * @param {number} sessions
+	 * @param {number} users
+	 */
+	dashboardActiveFeature: RequiredParams<'name' | 'sessions' | 'users'>
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​g​u​e​s​t​|​g​u​e​s​t​s​}​}
+	 * @param {number} count
+	 */
+	dashboardGuests: RequiredParams<'count'>
+	/**
+	 * S​t​a​t​i​s​t​i​c​s
+	 */
+	adminPageStatistics: string
+	/**
+	 * U​s​e​r​s​ ​a​n​d​ ​a​c​c​e​s​s
+	 */
+	statisticsUsersAccess: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​s​ ​a​n​d​ ​t​e​a​m​s
+	 */
+	statisticsOrganizationsTeams: string
+	/**
+	 * L​o​a​d​i​n​g​…
+	 */
+	statisticsLoading: string
+	/**
+	 * T​h​e​s​e​ ​n​u​m​b​e​r​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​.
+	 */
+	statisticsError: string
+	/**
+	 * T​r​y​ ​a​g​a​i​n
+	 */
+	statisticsRetry: string
 	/**
 	 * D​e​l​e​t​e​ ​w​h​a​t​ ​h​a​s​n​'​t​ ​b​e​e​n​ ​u​s​e​d​ ​i​n​ ​a​ ​l​o​n​g​ ​t​i​m​e​.​ ​D​e​l​e​t​e​d​ ​r​e​c​o​r​d​s​ ​c​a​n​'​t​ ​b​e​ ​r​e​c​o​v​e​r​e​d​.
 	 */
@@ -20367,10 +20488,6 @@ type RootTranslation = {
 	 */
 	ssoRequired: string
 	/**
-	 * P​r​o​j​e​c​t​ ​A​c​t​i​v​i​t​y
-	 */
-	adminStatsGroupProjectActivity: string
-	/**
 	 * W​o​r​k​ ​I​t​e​m​s​ ​b​y​ ​T​y​p​e
 	 */
 	adminStatsGroupWorkItemTypes: string
@@ -33581,6 +33698,10 @@ export type TranslationFunctions = {
 	 */
 	planningPokerGuideLink: () => LocalizedString
 	/**
+	 * New to Retrospectives? Read the guide
+	 */
+	retroGuideLink: () => LocalizedString
+	/**
 	 * Add Story to Column
 	 */
 	storyboardAddStoryToColumn: () => LocalizedString
@@ -34706,6 +34827,110 @@ export type TranslationFunctions = {
 	 * Maintenance
 	 */
 	maintenance: () => LocalizedString
+	/**
+	 * Needs attention
+	 */
+	dashboardAttention: () => LocalizedString
+	/**
+	 * Nothing needs attention.
+	 */
+	dashboardAllClear: () => LocalizedString
+	/**
+	 * Checking…
+	 */
+	dashboardChecking: () => LocalizedString
+	/**
+	 * {count} open support {{ticket|tickets}}
+	 */
+	dashboardTickets: (arg: { count: number }) => LocalizedString
+	/**
+	 * {queue}: {count} failed
+	 */
+	dashboardDeliveryFailed: (arg: { count: number, queue: unknown }) => LocalizedString
+	/**
+	 * Email is off and {count} {{email is|emails are}} waiting to be sent
+	 */
+	dashboardSmtpOff: (arg: { count: number }) => LocalizedString
+	/**
+	 * Background job late: {job}
+	 */
+	dashboardJobLate: (arg: { job: unknown }) => LocalizedString
+	/**
+	 * Background job failed: {job}
+	 */
+	dashboardJobFailed: (arg: { job: unknown }) => LocalizedString
+	/**
+	 * {count} {{project or wiki owner is|projects and wiki owners are}} near a storage limit
+	 */
+	dashboardStorage: (arg: { count: number }) => LocalizedString
+	/**
+	 * Couldn't check support tickets.
+	 */
+	dashboardCheckTickets: () => LocalizedString
+	/**
+	 * Couldn't check deliveries.
+	 */
+	dashboardCheckDelivery: () => LocalizedString
+	/**
+	 * Couldn't check background jobs.
+	 */
+	dashboardCheckJobs: () => LocalizedString
+	/**
+	 * Couldn't check storage limits.
+	 */
+	dashboardCheckStorage: () => LocalizedString
+	/**
+	 * Refresh
+	 */
+	dashboardRefresh: () => LocalizedString
+	/**
+	 * The headline numbers could not be read.
+	 */
+	dashboardOverviewError: () => LocalizedString
+	/**
+	 * Active now
+	 */
+	dashboardActiveNow: () => LocalizedString
+	/**
+	 * {count} {{session|sessions}}
+	 */
+	dashboardSessions: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} {{person|people}} connected
+	 */
+	dashboardPeople: (arg: { count: number }) => LocalizedString
+	/**
+	 * {name}: {sessions} {{session|sessions}}, {users} {{person|people}}
+	 */
+	dashboardActiveFeature: (arg: { name: unknown, sessions: number, users: number }) => LocalizedString
+	/**
+	 * {count} {{guest|guests}}
+	 */
+	dashboardGuests: (arg: { count: number }) => LocalizedString
+	/**
+	 * Statistics
+	 */
+	adminPageStatistics: () => LocalizedString
+	/**
+	 * Users and access
+	 */
+	statisticsUsersAccess: () => LocalizedString
+	/**
+	 * Organizations and teams
+	 */
+	statisticsOrganizationsTeams: () => LocalizedString
+	/**
+	 * Loading…
+	 */
+	statisticsLoading: () => LocalizedString
+	/**
+	 * These numbers could not be read.
+	 */
+	statisticsError: () => LocalizedString
+	/**
+	 * Try again
+	 */
+	statisticsRetry: () => LocalizedString
 	/**
 	 * Delete what hasn't been used in a long time. Deleted records can't be recovered.
 	 */
@@ -49410,10 +49635,6 @@ export type TranslationFunctions = {
 	 * Required SSO
 	 */
 	ssoRequired: () => LocalizedString
-	/**
-	 * Project Activity
-	 */
-	adminStatsGroupProjectActivity: () => LocalizedString
 	/**
 	 * Work Items by Type
 	 */

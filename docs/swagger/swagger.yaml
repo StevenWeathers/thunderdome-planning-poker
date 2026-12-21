@@ -82,6 +82,19 @@ definitions:
       queue:
         type: string
     type: object
+  StorageLimitMeta:
+    properties:
+      count:
+        type: integer
+      limit:
+        type: integer
+      nearLimitCount:
+        description: NearLimitCount is how many projects and wiki owners are at 80%
+          or more of a limit, over every page
+        type: integer
+      offset:
+        type: integer
+    type: object
   adminapi.testEmailResponse:
     properties:
       email:
@@ -4924,6 +4937,62 @@ definitions:
         type: string
       userId:
         type: string
+    type: object
+  thunderdome.ActiveNow:
+    properties:
+      poker:
+        $ref: '#/definitions/thunderdome.ActiveSessions'
+      retro:
+        $ref: '#/definitions/thunderdome.ActiveSessions'
+      storyboard:
+        $ref: '#/definitions/thunderdome.ActiveSessions'
+    type: object
+  thunderdome.ActiveSessions:
+    properties:
+      sessions:
+        type: integer
+      users:
+        description: Users counts a person once however many of the feature's sessions
+          they are in
+        type: integer
+    type: object
+  thunderdome.AdminStatsArea:
+    properties:
+      breakdowns:
+        additionalProperties:
+          additionalProperties:
+            format: int64
+            type: integer
+          type: object
+        description: Breakdowns are counts split by a key, such as work items by built-in
+          type
+        type: object
+      counts:
+        additionalProperties:
+          format: int64
+          type: integer
+        description: Counts are keyed by the names the fields of ApplicationStats
+          have
+        type: object
+    type: object
+  thunderdome.AdminStatsOverview:
+    properties:
+      active:
+        $ref: '#/definitions/thunderdome.ActiveNow'
+      activeSubscriptionCount:
+        type: integer
+      openSupportTicketCount:
+        type: integer
+      organizationCount:
+        type: integer
+      projectCount:
+        type: integer
+      registeredUserCount:
+        type: integer
+      teamCount:
+        type: integer
+      unregisteredUserCount:
+        type: integer
     type: object
   thunderdome.AdminSupportTicketMessage:
     properties:
@@ -19379,9 +19448,11 @@ paths:
       - admin
   /admin/stats:
     get:
+      deprecated: true
       description: Get application stats such as count of registered users, plus aggregate
         counts of Projects, wiki, planning and integration features. Those feature
-        counts are cached for a minute.
+        counts are cached for a minute. Deprecated, use /admin/stats/overview and
+        /admin/stats/{area}.
       produces:
       - application/json
       responses:
@@ -19403,6 +19474,76 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Application Stats
+      tags:
+      - admin
+  /admin/stats/{area}:
+    get:
+      description: |-
+        get the counts of one area of the application, keyed by name. No names or content are returned.
+        Totals are cached for a minute, the sessions and users active now and the API key count are not.
+      parameters:
+      - description: The area
+        enum:
+        - users
+        - organizations
+        - poker
+        - retros
+        - storyboards
+        - projects
+        - integrations
+        in: path
+        name: area
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.AdminStatsArea'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Area Stats
+      tags:
+      - admin
+  /admin/stats/overview:
+    get:
+      description: |-
+        get the headline counts of the application, what is being used now and the open support tickets.
+        The counts are cached for a minute, what is being used and the tickets are not.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.AdminStatsOverview'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Stats Overview
       tags:
       - admin
   /admin/stats/trends:
@@ -19507,6 +19648,8 @@ paths:
                   items:
                     $ref: '#/definitions/thunderdome.StorageLimitUse'
                   type: array
+                meta:
+                  $ref: '#/definitions/StorageLimitMeta'
               type: object
         "500":
           description: Internal Server Error
