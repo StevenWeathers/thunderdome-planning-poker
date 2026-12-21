@@ -745,6 +745,9 @@
     router.on(`${appRoutes.projects}/:projectId/timesheet`, params => {
       showPage(() => import('./pages/project/ProjectTimesheet.svelte'), params, 'project-timesheet');
     });
+    router.on(`${appRoutes.projects}/:projectId/time`, params => {
+      showPage(() => import('./pages/project/ProjectTime.svelte'), params, 'project-time');
+    });
     router.on(`${appRoutes.projects}/:projectId/timeline`, params => {
       showPage(() => import('./pages/project/ProjectTimeline.svelte'), params, 'project-timeline');
     });

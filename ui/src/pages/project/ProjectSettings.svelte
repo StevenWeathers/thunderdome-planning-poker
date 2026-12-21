@@ -21,6 +21,7 @@
   import ItemTemplateSettings from '../../components/project/ItemTemplateSettings.svelte';
   import SaveProjectTemplate from '../../components/project/SaveProjectTemplate.svelte';
   import ProjectLabels from '../../components/project/ProjectLabels.svelte';
+  import ProjectTimeCategories from '../../components/project/ProjectTimeCategories.svelte';
   import LogoUpload from '../../components/global/LogoUpload.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
@@ -269,6 +270,8 @@
         <ProjectScoring {xfetch} {notifications} {projectId} />
 
         <ProjectLabels {xfetch} {notifications} {projectId} />
+
+        <ProjectTimeCategories {xfetch} {notifications} {projectId} />
 
         <ItemTemplateSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
 
