@@ -120,12 +120,12 @@
         <strong>Open the sprint's page</strong> for its goal, progress and items by status, and its burndown once started.
       </li>
       <li>
-        <strong>Complete the sprint</strong> and the page keeps a record of what was committed, completed, added and
+        <strong>Complete the sprint</strong> from the Backlog page, and the sprint’s page keeps a record of what was committed, completed, added and
         removed. Unfinished work moves to the next sprint or the backlog, or is dropped.
       </li>
       <li>
-        <strong>Look ahead</strong> with the velocity report, releases and a roadmap, and post a status update so those
-        who were away know where the project stands.
+        <strong>Look ahead</strong> with the velocity report, releases and a roadmap. Admins can post a status update, so those who
+        were away know where the project stands.
       </li>
       <li><strong>Capture feedback</strong> as work items, or as comments on the ones it is about.</li>
     </ol>
@@ -155,8 +155,8 @@
     The completed sprint in Thunderdome.
   </GuideShot>
   <p>
-    Trying it on a phone, someone from customer support asks how a customer would know which card is saved. Nobody had
-    thought to show the last four digits. It becomes a backlog item on the spot, above the reporting work, and removing a
-    card goes into the next sprint because support expects to be asked for it.
+    Trying it on a phone, someone from customer support asks what a customer sees when their saved card has expired. Nobody
+    has an answer. It becomes a backlog item on the spot, above the reporting work, and removing a card goes into the next
+    sprint because support expects to be asked for it.
   </p>
 {/snippet}

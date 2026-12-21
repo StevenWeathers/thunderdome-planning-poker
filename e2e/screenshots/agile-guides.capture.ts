@@ -321,6 +321,12 @@ test("daily standup guide", async () => {
   );
   const blocked = checkins.find((c) => c.user.id === crew.sam.id);
   await api(crew.jordan, "POST", `/api/teams/${teamId}/checkins/${blocked.id}/help`);
+  // the question too big for the standup is parked for the product owner
+  await api(facilitator, "POST", `/api/teams/${teamId}/parking-lot`, {
+    title: "Release without saved cards if the test account stays broken?",
+    severity: "high",
+    ownerId: facilitator.id,
+  });
 
   await page.goto(`/team/${teamId}/checkin`);
   const blocker = page.getByText(standup[0][3]!);
