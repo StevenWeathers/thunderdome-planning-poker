@@ -287,6 +287,17 @@ describe('ProjectTimesheet', () => {
     await vi.waitFor(() => expect(address()).toEqual({ from: week.from, to: week.to }));
   });
 
+  it('names the member picked in the address while the days chosen cannot be shown', async () => {
+    setup();
+    await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
+
+    await userEvent.fill(page.getByLabelText('From'), '2099-12-10');
+    await expect.element(page.getByTestId('timesheet-range-invalid')).toBeVisible();
+    await userEvent.selectOptions(page.getByLabelText('Member'), 'alex');
+
+    await vi.waitFor(() => expect(address()).toEqual({ from: week.from, to: week.to, userId: 'alex' }));
+  });
+
   it('sends those who are not registered to sign in', async () => {
     const { router, xfetch } = setup({ registered: false });
 

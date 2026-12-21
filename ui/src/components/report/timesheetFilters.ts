@@ -25,11 +25,16 @@ export function readTimesheetFilters(search: string): { period: TimesheetPeriod 
   };
 }
 
-/** names the filters in the address, in place so that Back doesn't go through every period shown */
-export function writeTimesheetFilters({ from, to }: TimesheetPeriod, memberId: string): void {
+/**
+ * names the filters in the address, in place so that Back doesn't go through every period shown. A null period leaves
+ * the days it names as they are.
+ */
+export function writeTimesheetFilters(period: TimesheetPeriod | null, memberId: string): void {
   const url = new URL(window.location.href);
-  url.searchParams.set('from', from);
-  url.searchParams.set('to', to);
+  if (period) {
+    url.searchParams.set('from', period.from);
+    url.searchParams.set('to', period.to);
+  }
   if (memberId) {
     url.searchParams.set('userId', memberId);
   } else {

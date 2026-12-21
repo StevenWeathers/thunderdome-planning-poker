@@ -42,12 +42,12 @@
   const projectPrefix = $derived(`/api/projects/${projectId}`);
   // what a shared link asks for, this week being what there is otherwise
   const linked = readTimesheetFilters(window.location.search);
-  const first = linked.period ?? weekOf(formatDayForInput(new Date()));
+  const initialPeriod = linked.period ?? weekOf(formatDayForInput(new Date()));
 
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
-  let from = $state(first.from);
-  let to = $state(first.to);
+  let from = $state(initialPeriod.from);
+  let to = $state(initialPeriod.to);
   // the member the timesheet is limited to, empty for all of them
   let memberId = $state(linked.memberId);
   let timesheet = $state<TimesheetData | null>(null);
@@ -96,12 +96,9 @@
       });
   }
 
-  // for when the filters change. Days that can't be shown leave the address with those that were.
-  function apply() {
-    if (!rangeValid) {
-      return;
-    }
-    writeTimesheetFilters({ from, to }, memberId);
+  // days that can't be shown leave the address with those that were, while the member is named all the same
+  function filtersChanged() {
+    writeTimesheetFilters(rangeValid ? { from, to } : null, memberId);
     load();
   }
 
@@ -123,12 +120,12 @@
     const span = spanDays(from, to);
     from = addDays(from, direction * span);
     to = addDays(to, direction * span);
-    apply();
+    filtersChanged();
   }
 
   function showThisWeek() {
     ({ from, to } = weekOf(formatDayForInput(new Date())));
-    apply();
+    filtersChanged();
   }
 
   function download() {
@@ -202,11 +199,11 @@
           </HollowButton>
           <div>
             <label for="timesheet-from" class={labelClass}>{$LL.timesheetFrom()}</label>
-            <TextInput bind:value={from} id="timesheet-from" type="date" onchange={apply} />
+            <TextInput bind:value={from} id="timesheet-from" type="date" onchange={filtersChanged} />
           </div>
           <div>
             <label for="timesheet-to" class={labelClass}>{$LL.timesheetTo()}</label>
-            <TextInput bind:value={to} id="timesheet-to" type="date" min={from || undefined} onchange={apply} />
+            <TextInput bind:value={to} id="timesheet-to" type="date" min={from || undefined} onchange={filtersChanged} />
           </div>
           <HollowButton onClick={() => shift(1)} testid="timesheet-next" options={{ 'aria-label': $LL.timesheetNext(), title: $LL.timesheetNext() }}>
             <ChevronRight class="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
@@ -214,7 +211,7 @@
           <HollowButton onClick={showThisWeek} testid="timesheet-this-week">{$LL.timesheetThisWeek()}</HollowButton>
           <div class="min-w-48">
             <label for="timesheet-member" class={labelClass}>{$LL.timesheetMember()}</label>
-            <SelectInput bind:value={memberId} id="timesheet-member" onchange={apply}>
+            <SelectInput bind:value={memberId} id="timesheet-member" onchange={filtersChanged}>
               <option value="">{$LL.timesheetAllMembers()}</option>
               {#each options as member (member.id)}
                 <option value={member.id}>{member.name || $LL.commentDeletedUser()}</option>
