@@ -200,11 +200,15 @@ gives the invite another 30 days. Expired invites stay in that list, marked expi
 resent. Inviting the same address again replaces its earlier invite. The invite itself can only be accepted from the emailed link, or by someone signed in with the invited email address.
 Accepting through the emailed link also verifies your account's email, as it proves you own the address.
 
+Invite emails are sent right away. If one fails to send, the invite still stands, whoever sent it is told the email will
+be retried, and it is tried again in the background with a new link, by default up to 5 times (see
+`config.invite_resend_max_attempts`). The reason it failed is kept in the `invite_send` table. A later **Resend** that
+succeeds ends the retries, as does accepting, rejecting or withdrawing the invite, or its expiry. The same applies to
+invitations sent by SCIM provisioning.
+
 Links in invite emails sent before invites worked this way no longer open anything. When Thunderdome is upgraded, the
-invites still pending get 30 days and, where email is enabled, are emailed again with a new link in the background. A
-send that fails is tried again later, by default up to 5 times (see `config.invite_resend_max_attempts`), and the reason
-is kept in the `invite_send` table. Invites that had already expired are not sent again, but can be from the
-**Invites** list.
+invites still pending get 30 days and, where email is enabled, are emailed again with a new link in the background.
+Invites that had already expired are not sent again, but can be from the **Invites** list.
 
 You are notified of an invite only if you had an account when it was sent. An invite sent before you registered is still
 on the Dashboard and in your email.
@@ -5360,8 +5364,8 @@ bookmarked or shared.
 Some email is queued and tried again when it fails. **Admin → Delivery** shows what hasn't been sent, so that instance
 admins can see what is stuck without querying the database. It is free, and has a tab for each queue:
 
-- **Invites**: invites queued to have their link emailed again, which the upgrade that moved invite links to codes did
-  for the invites pending then.
+- **Invites**: invites whose email failed to send, and those the upgrade that moved invite links to codes queued to
+  have their link emailed again.
 - **Notification emails**: work item and other notifications people chose to get by email, shown when
   `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
 - **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals

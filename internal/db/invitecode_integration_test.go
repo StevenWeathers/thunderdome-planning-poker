@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -168,5 +169,73 @@ func TestInviteSendQueue(t *testing.T) {
 		var left int
 		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.invite_send WHERE invite_id = $1`, projectInvite).Scan(&left))
 		assert.Zero(t, left)
+	})
+}
+
+func TestInviteSendQueueFailedEmail(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	codes := &invitecode.Service{DB: d.DB, Logger: d.Logger}
+	inviteID := "7f4a0d4e-0a4b-4d52-8f0e-2c7f1f1c9a11"
+	kinds := []string{thunderdome.InviteKindTeam}
+
+	row := func() (attempts int, lastError string, sent bool) {
+		require.NoError(t, d.DB.QueryRow(
+			`SELECT attempts, last_error, sent_date IS NOT NULL FROM thunderdome.invite_send WHERE invite_id = $1`,
+			inviteID,
+		).Scan(&attempts, &lastError, &sent))
+
+		return attempts, lastError, sent
+	}
+
+	due := func() {
+		_, err := d.DB.Exec(`UPDATE thunderdome.invite_send SET last_attempt_date = NOW() - INTERVAL '2 hours',
+			created_date = NOW() - INTERVAL '3 hours' WHERE invite_id = $1`, inviteID)
+		require.NoError(t, err)
+	}
+
+	t.Run("queues it to be claimed after the retry delay", func(t *testing.T) {
+		require.NoError(t, codes.InviteSendQueue(ctx, thunderdome.InviteKindTeam, inviteID, "smtp timeout"))
+
+		attempts, lastError, sent := row()
+		assert.Zero(t, attempts)
+		assert.Equal(t, "smtp timeout", lastError)
+		assert.False(t, sent)
+
+		claimed, err := codes.InviteSendClaim(ctx, kinds, 5, time.Hour, 10)
+		require.NoError(t, err)
+		assert.Empty(t, claimed)
+
+		due()
+		claimed, err = codes.InviteSendClaim(ctx, kinds, 5, time.Hour, 10)
+		require.NoError(t, err)
+		assert.Len(t, claimed, 1)
+	})
+
+	t.Run("a send under way when it is queued again does not mark it sent", func(t *testing.T) {
+		require.NoError(t, codes.InviteSendQueue(ctx, thunderdome.InviteKindTeam, inviteID, "refused"))
+		require.NoError(t, codes.InviteSendSent(ctx, thunderdome.InviteKindTeam, inviteID))
+
+		_, _, sent := row()
+		assert.False(t, sent)
+	})
+
+	t.Run("one already sent or given up on starts over", func(t *testing.T) {
+		_, err := d.DB.Exec(`UPDATE thunderdome.invite_send SET attempts = 5, sent_date = NOW() WHERE invite_id = $1`, inviteID)
+		require.NoError(t, err)
+
+		require.NoError(t, codes.InviteSendQueue(ctx, thunderdome.InviteKindTeam, inviteID, "refused"))
+
+		attempts, lastError, sent := row()
+		assert.Zero(t, attempts)
+		assert.Equal(t, "refused", lastError)
+		assert.False(t, sent)
+	})
+
+	t.Run("a long reason is cut without breaking a character", func(t *testing.T) {
+		require.NoError(t, codes.InviteSendQueue(ctx, thunderdome.InviteKindTeam, inviteID, strings.Repeat("é", 400)))
+
+		_, lastError, _ := row()
+		assert.Equal(t, strings.Repeat("é", 250), lastError)
 	})
 }

@@ -1,5 +1,5 @@
-// Package invitesender emails again the invites queued by the migration that moved invite links from the invite's ID to
-// a code, as the old links no longer open anything
+// Package invitesender emails again the queued invites: those whose email failed to send, and those queued by the
+// migration that moved invite links from the invite's ID to a code, as the old links no longer open anything
 package invitesender
 
 import (

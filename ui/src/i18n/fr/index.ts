@@ -1323,6 +1323,7 @@ const fr: Translation = {
   invites: 'Invitations',
   userInvites: "Invitations d'utilisateur",
   userInviteSent: "Invitation d'utilisateur envoyée",
+  userInviteQueued: "Utilisateur invité, mais l'e-mail n'a pas pu être envoyé. Nous réessaierons.",
   userInviteConfirmDelete: "Êtes-vous sûr de vouloir supprimer cette invitation d'utilisateur ?",
   userInviteDelete: "Supprimer l'invitation",
   acceptInvite: "Accepter l'invitation",

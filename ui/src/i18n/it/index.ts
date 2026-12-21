@@ -1318,6 +1318,7 @@ const it: Translation = {
   invites: 'Inviti',
   userInvites: 'Inviti Utente',
   userInviteSent: 'Invito utente inviato',
+  userInviteQueued: "Utente invitato, ma non è stato possibile inviare l'email. Riproveremo.",
   userInviteConfirmDelete: 'Sei sicuro di voler eliminare questo invito utente?',
   userInviteDelete: 'Elimina Invito',
   acceptInvite: 'Accetta invito',

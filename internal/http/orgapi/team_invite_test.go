@@ -39,21 +39,30 @@ func (e teamInviteEmailStub) SendTeamInvite(_ string, _ string, _ string) error 
 
 func TestHandleTeamInviteUserEmailFailure(t *testing.T) {
 	tests := []struct {
-		name       string
-		emailErr   error
-		wantStatus int
+		name        string
+		emailErr    error
+		queueErr    error
+		wantStatus  int
+		wantBody    string
+		wantQueued  []string
+		wantCleared []string
 	}{
-		{name: "email sent", wantStatus: http.StatusOK},
-		{name: "email failure responds with an error", emailErr: errors.New("smtp timeout"),
-			wantStatus: http.StatusInternalServerError},
+		{name: "email sent clears anything queued", wantStatus: http.StatusOK, wantBody: `"email_queued":false`,
+			wantCleared: []string{"TEAM:invite-id"}},
+		{name: "email failure is queued for a retry", emailErr: errors.New("smtp timeout"), wantStatus: http.StatusOK,
+			wantBody: `"email_queued":true`, wantQueued: []string{"TEAM:invite-id:smtp timeout"}},
+		{name: "email that can't be queued responds with an error", emailErr: errors.New("smtp timeout"),
+			queueErr: errors.New("db down"), wantStatus: http.StatusInternalServerError,
+			wantQueued: []string{"TEAM:invite-id:smtp timeout"}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			codes := &inviteCodeStub{queueErr: tt.queueErr}
 			s := &Service{
-				Config:            &Config{},
+				Config:            &Config{SMTPEnabled: true},
 				TeamDataSvc:       teamInviteDataStub{},
-				InviteCodeDataSvc: &inviteCodeStub{},
+				InviteCodeDataSvc: codes,
 				Email:             teamInviteEmailStub{err: tt.emailErr},
 				Logger:            otelzap.New(zap.NewNop()),
 			}
@@ -65,6 +74,21 @@ func TestHandleTeamInviteUserEmailFailure(t *testing.T) {
 			s.handleTeamInviteUser()(rec, req)
 
 			assert.Equal(t, tt.wantStatus, rec.Code)
+			assert.Contains(t, rec.Body.String(), tt.wantBody)
+			assert.Equal(t, tt.wantQueued, codes.queued)
+			assert.Equal(t, tt.wantCleared, codes.cleared)
 		})
 	}
+}
+
+func TestSendInviteEmailKeepsTheQueueWhileEmailIsOff(t *testing.T) {
+	codes := &inviteCodeStub{}
+	s := &Service{Config: &Config{}, InviteCodeDataSvc: codes, Logger: otelzap.New(zap.NewNop())}
+
+	queued, err := s.SendInviteEmail(context.Background(), thunderdome.InviteKindTeam, "invite-id",
+		func(string) error { return nil })
+
+	assert.NoError(t, err)
+	assert.False(t, queued)
+	assert.Empty(t, codes.cleared)
 }

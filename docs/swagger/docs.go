@@ -13933,7 +13933,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Invite a department User",
+                "description": "Invite a department User\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],
@@ -13970,7 +13970,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "$ref": "#/definitions/http.userAddMeta"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -14049,7 +14061,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "give an invite to the department, expired or not, another 30 days and email it again, with a new\nlink that replaces the last one",
+                "description": "give an invite to the department, expired or not, another 30 days and email it again, with a new\nlink that replaces the last one\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],
@@ -14084,7 +14096,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "$ref": "#/definitions/http.userAddMeta"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "404": {
@@ -45637,7 +45661,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Invite user to organization",
+                "description": "Invite user to organization\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],
@@ -45667,7 +45691,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "$ref": "#/definitions/http.userAddMeta"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "403": {
@@ -45745,7 +45781,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "give an invite to the organization, expired or not, another 30 days and email it again, with a new\nlink that replaces the last one",
+                "description": "give an invite to the organization, expired or not, another 30 days and email it again, with a new\nlink that replaces the last one\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],
@@ -45773,7 +45809,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "$ref": "#/definitions/http.userAddMeta"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "404": {
@@ -86448,7 +86496,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "add a user by email. People of the project's organization, or its team when it has none, are added\nright away and anyone else is sent an invite, which needs the project to be subscribed where the\ninstance requires subscriptions.",
+                "description": "add a user by email. People of the project's organization, or its team when it has none, are added\nright away and anyone else is sent an invite, which needs the project to be subscribed where the\ninstance requires subscriptions.\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],
@@ -86478,7 +86526,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "$ref": "#/definitions/http.userAddMeta"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "403": {
@@ -86544,7 +86604,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "give an invite, expired or not, another 30 days and email it again with a new link. Someone who has since joined the\nproject's organization or team is added right away instead.",
+                "description": "give an invite, expired or not, another 30 days and email it again with a new link. Someone who has since joined the\nproject's organization or team is added right away instead.\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],
@@ -86572,7 +86632,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "$ref": "#/definitions/http.userAddMeta"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "404": {
@@ -121035,7 +121107,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Invites a user to the team",
+                "description": "Invites a user to the team\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],
@@ -121065,7 +121137,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "$ref": "#/definitions/http.userAddMeta"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "403": {
@@ -121143,7 +121227,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "give an invite to the team, expired or not, another 30 days and email it again, with a new link that\nreplaces the last one",
+                "description": "give an invite to the team, expired or not, another 30 days and email it again, with a new link that\nreplaces the last one\nAn email that fails to send is queued to be tried again.",
                 "produces": [
                     "application/json"
                 ],
@@ -121171,7 +121255,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "$ref": "#/definitions/http.userAddMeta"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "404": {
@@ -149009,6 +149105,21 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 72,
                     "minLength": 6
+                }
+            }
+        },
+        "http.userAddMeta": {
+            "type": "object",
+            "properties": {
+                "email_queued": {
+                    "description": "EmailQueued is that the invite stands but its email failed to send, and will be tried again",
+                    "type": "boolean"
+                },
+                "user_added": {
+                    "type": "boolean"
+                },
+                "user_invited": {
+                    "type": "boolean"
                 }
             }
         },

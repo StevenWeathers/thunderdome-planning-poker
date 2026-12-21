@@ -1298,6 +1298,7 @@ const fa: Translation = {
   invites: 'دعوت‌نامه‌ها',
   userInvites: 'دعوت‌نامه‌های کاربر',
   userInviteSent: 'دعوت‌نامه کاربر ارسال شد',
+  userInviteQueued: 'کاربر دعوت شد، اما ارسال ایمیل ممکن نشد. دوباره تلاش می‌کنیم.',
   userInviteConfirmDelete: 'آیا مطمئن هستید که می‌خواهید این دعوت‌نامه کاربر را حذف کنید؟',
   userInviteDelete: 'حذف دعوت‌نامه',
   acceptInvite: 'پذیرش دعوت‌نامه',

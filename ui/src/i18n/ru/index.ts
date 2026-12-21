@@ -1305,6 +1305,7 @@ const ru: Translation = {
   invites: 'Invites',
   userInvites: 'User Invites',
   userInviteSent: 'User invite sent',
+  userInviteQueued: 'Пользователь приглашён, но отправить письмо не удалось. Мы повторим попытку.',
   userInviteConfirmDelete: 'Are you sure you want to delete this user invite?',
   userInviteDelete: 'Delete Invite',
   acceptInvite: 'Accept Invite',

@@ -279,11 +279,12 @@ func (s *Service) handleGetProjectUserInvites() http.HandlerFunc {
 //	@Description	add a user by email. People of the project's organization, or its team when it has none, are added
 //	@Description	right away and anyone else is sent an invite, which needs the project to be subscribed where the
 //	@Description	instance requires subscriptions.
+//	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			project
 //	@Produce		json
 //	@Param			projectId	path		string								true	"the project ID"
 //	@Param			user		body		orgapi.TeamInviteUserRequestBody	true	"the user to invite"
-//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{meta=orgapi.UserAddMeta}
 //	@Failure		403			{object}	http.standardJsonResponse{}
 //	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -346,7 +347,7 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 			fail(err)
 			return
 		}
-		err = s.OrgAPI().SendInviteEmail(ctx, thunderdome.InviteKindProject, inviteID, func(code string) error {
+		queued, err := s.OrgAPI().SendInviteEmail(ctx, thunderdome.InviteKindProject, inviteID, func(code string) error {
 			return s.Email.SendProjectInvite(project.Name, email, code)
 		})
 		if err != nil {
@@ -354,7 +355,7 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, nil, orgapi.UserAddMeta{Invited: true, Added: false})
+		web.Success(w, http.StatusOK, nil, orgapi.UserAddMeta{Invited: true, Added: false, EmailQueued: queued})
 	}
 }
 
@@ -363,11 +364,12 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 //	@Summary		Resend Project Invite
 //	@Description	give an invite, expired or not, another 30 days and email it again with a new link. Someone who has since joined the
 //	@Description	project's organization or team is added right away instead.
+//	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			project
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			inviteId	path		string	true	"the invite ID"
-//	@Success		200			object		http.standardJsonResponse{}
+//	@Success		200			{object}	http.standardJsonResponse{meta=orgapi.UserAddMeta}
 //	@Failure		404			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/invites/{inviteId}/resend [post]
@@ -437,7 +439,7 @@ func (s *Service) handleResendProjectUserInvite() http.HandlerFunc {
 			return
 		}
 
-		err = s.OrgAPI().SendInviteEmail(ctx, thunderdome.InviteKindProject, invite.InviteID, func(code string) error {
+		queued, err := s.OrgAPI().SendInviteEmail(ctx, thunderdome.InviteKindProject, invite.InviteID, func(code string) error {
 			return s.Email.SendProjectInvite(invite.ProjectName, invite.Email, code)
 		})
 		if err != nil {
@@ -445,7 +447,7 @@ func (s *Service) handleResendProjectUserInvite() http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, nil, orgapi.UserAddMeta{Invited: true, Added: false})
+		web.Success(w, http.StatusOK, nil, orgapi.UserAddMeta{Invited: true, Added: false, EmailQueued: queued})
 	}
 }
 
