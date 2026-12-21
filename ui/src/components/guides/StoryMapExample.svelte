@@ -1,4 +1,10 @@
 <script lang="ts">
+  import ProductShot from '../landing/ProductShot.svelte';
+  import { previewSources } from '../landing/previews';
+
+  // the map below on a storyboard, taken by e2e/screenshots
+  const picture = 'story_mapping_guide';
+  const sources = previewSources(picture);
   const activities = [
     { name: 'Find a product', steps: ['Search', 'View a product'] },
     { name: 'Fill the cart', steps: ['Add an item', 'Review the cart'] },
@@ -53,9 +59,22 @@
 </script>
 
 <figure aria-labelledby="story-map-example-caption" class="my-6">
-  <!-- focusable, so the keyboard can scroll a map wider than the screen -->
+  <!-- focusable, so the keyboard can scroll a picture wider than the screen -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Story map diagram">
+  <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Story map picture">
+    <div class="min-w-[48rem]">
+      <ProductShot
+        name={picture}
+        alt="A storyboard with a column for each step of the checkout, and story cards colored green for release 1, blue for release 2 and yellow for later"
+      />
+    </div>
+  </div>
+  <details class="mt-3">
+    <summary class="cursor-pointer text-base text-indigo-600 dark:text-indigo-400">
+      Read the map as a table, with its activities
+    </summary>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="mt-3 overflow-x-auto" tabindex="0" role="group" aria-label="Story map table">
     <table class="min-w-[48rem] w-full table-fixed border-collapse text-xs text-gray-800 dark:text-gray-200">
       <thead>
         <tr>
@@ -90,9 +109,15 @@
         {/each}
       </tbody>
     </table>
-  </div>
+    </div>
+  </details>
+
   <figcaption id="story-map-example-caption" class="mt-2 text-base text-gray-600 dark:text-gray-400">
-    A story map of an online store checkout. Activities and steps run left to right in the order a shopper meets them,
-    and each row below is a release.
+    A story map of an online store checkout in Thunderdome. Steps run left to right in the order a shopper meets them,
+    and the color of each card is its release.
+    <a href={sources.light} target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline dark:hidden"
+      >View full size</a
+    >
+    <a href={sources.dark} target="_blank" class="hidden dark:inline text-indigo-400 hover:underline">View full size</a>
   </figcaption>
 </figure>

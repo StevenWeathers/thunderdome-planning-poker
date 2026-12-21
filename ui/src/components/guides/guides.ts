@@ -7,6 +7,8 @@ export interface Guide {
   slug: string;
   title: string;
   summary: string;
+  // the preview, from e2e/screenshots, its tile in the index shows
+  picture: string;
   load: ModuleLoader;
 }
 
@@ -16,6 +18,7 @@ export const guides: Guide[] = [
     title: 'Story Mapping',
     summary:
       'Lay your product out along the journey your users take, find what is missing, and slice releases that are useful on their own.',
+    picture: 'story_mapping_guide_tile',
     load: () => import('../../pages/guides/StoryMappingGuide.svelte'),
   },
 ];

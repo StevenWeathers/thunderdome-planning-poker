@@ -217,7 +217,7 @@
   <p>
     <strong>Release 1</strong> goes all the way across. Search is basic, the cart is plain and there is no tracking page,
     yet Sam can find something, pay for it and get a receipt. Nothing under <em>Track delivery</em> is needed for that,
-    so its cell is empty.
+    so it has no green card.
   </p>
   <p>
     <strong>Release 2</strong> has a different goal, making a second purchase easy, so saved addresses and order history

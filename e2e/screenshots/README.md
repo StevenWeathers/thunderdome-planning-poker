@@ -85,6 +85,12 @@ makes Slack, X and search engines fetch the new picture instead of one they cach
 instance, then run it with `npm run screenshots -- guide`, or add `-g "poker game"` to retake one scene. Several scenes
 use the demo team, so the first run seeds it as above.
 
+## Agile guide pictures
+
+[agile-guides.capture.ts](agile-guides.capture.ts) takes the pictures of the [agile guides](../../ui/src/pages/guides):
+the worked example of each on the real screen, and the closer crop its tile in the index shows. Run it with
+`npm run screenshots -- agile-guides`, then set their dates in `previewStamps`.
+
 ## Roadmaps, objectives, initiatives and services
 
 The `planning` scene shoots a team roadmap and an objective with its key results (`team_roadmap`,

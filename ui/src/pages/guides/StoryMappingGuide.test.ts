@@ -52,10 +52,14 @@ describe('Story Mapping guide', () => {
     await expect.element(article).toHaveAttribute('dir', 'ltr');
   });
 
-  it('shows the worked example as a diagram', async () => {
-    render(StoryMappingGuide);
+  it('shows the worked example on a storyboard, with the map also written out as a table', async () => {
+    const { container } = render(StoryMappingGuide);
 
     await expect.element(page.getByRole('figure', { name: /story map of an online store/i })).toBeInTheDocument();
+    const figure = container.querySelector('figure')!;
+    expect(figure.querySelector('img')!.getAttribute('src')).toMatch(/story_mapping_guide_\d+_light\.png$/);
+    expect(figure.querySelector('img')!.getAttribute('alt')).toContain('storyboard');
+    expect(figure.querySelector('details table')!.textContent).toContain('Pay with a digital wallet');
   });
 
   it('closes with a call to action into Story Mapping', async () => {
