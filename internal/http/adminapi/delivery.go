@@ -27,8 +27,10 @@ var deliveryErrorSecrets = []struct {
 }{
 	{regexp.MustCompile(`(?i)\b[a-z][a-z0-9+.-]*://[^\s"'<>]+`), "[link]"},
 	{regexp.MustCompile(`[^\s"'<>()\[\]:;,=]+@[^\s"'<>()\[\]:;,=]+`), "[email]"},
-	{regexp.MustCompile(`(?i)\b(password|passwd|pwd|secret|token|key|code|authorization)(["']?(?:\s*[=:]\s*|\s+is\s+)["']?)[^\s"',}]+`),
-		"$1$2[hidden]"},
+	// a named secret: the name may be prefixed or quoted, and the value quoted or led by an authorization scheme
+	{regexp.MustCompile(`(?i)\b([\w-]*(?:password|passwd|pwd|secret|token|key|code|authorization))` +
+		`((?:\\?["'])?(?:\s*[=:]\s*|\s+is\s+)(?:(?:bearer|basic)\s+)?)` +
+		`(\\"[^"]*"?|"(?:\\.|[^"\\])*"?|'[^']*'?|[^\s"']+)`), "$1$2[hidden]"},
 	{regexp.MustCompile(`[A-Za-z0-9+/_=-]{24,}`), "[hidden]"},
 }
 

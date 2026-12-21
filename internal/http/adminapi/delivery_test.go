@@ -112,6 +112,12 @@ func TestHandleDeliveryListTrimsErrors(t *testing.T) {
 			without: []string{"hunter2", "abc123"}},
 		{name: "quoted and worded credentials", error: `rejected {"password":"hunter2"}, api key is abc123`,
 			without: []string{"hunter2", "abc123"}},
+		{name: "prefixed names", error: `client_secret=abc123 access_token: def456 apiKey=ghi789`,
+			without: []string{"abc123", "def456", "ghi789"}},
+		{name: "punctuation in a secret", error: `password="ab,cd ef}gh" pwd=ij,kl secret='mn op'`,
+			without: []string{"cd", "gh", "kl", "op"}},
+		{name: "escaped quotes and schemes", error: `{\"password\":\"qr st\"} Authorization: Bearer uv12`,
+			without: []string{"qr", "st\\", "uv12"}},
 		{name: "long", error: strings.Repeat("no. ", 200), without: []string{strings.Repeat("no. ", 100)}},
 	}
 
