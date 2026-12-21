@@ -43,7 +43,29 @@
     invite: $LL.deliveryQueueInvite(),
     notification: $LL.deliveryQueueNotification(),
     feedback: $LL.deliveryQueueFeedback(),
+    webhook: $LL.deliveryQueueWebhook(),
+    integration: $LL.deliveryQueueIntegration(),
   });
+
+  // webhook deliveries and integration jobs are sent to a host, the other queues are of email
+  const isEmail = $derived(activeQueue !== 'webhook' && activeQueue !== 'integration');
+
+  const ownerTypeNames = $derived<Record<NonNullable<DeliveryItem['ownerType']>, string>>({
+    project: $LL.project(),
+    organization: $LL.organization(),
+    department: $LL.department(),
+    team: $LL.team(),
+    game: $LL.battle(),
+  });
+
+  function statusName(item: DeliveryItem) {
+    if (item.failed) return $LL.deliveryStatusFailed();
+    if (item.state === 'running') return $LL.deliveryStatusRunning();
+    if (item.state === 'held') return $LL.deliveryStatusHeld();
+    return $LL.deliveryStatusPending();
+  }
+
+  const formatDate = (date: string) => new Date(date).toLocaleString();
 
   function getOverview() {
     return xfetch('/api/admin/delivery')
@@ -99,8 +121,9 @@
         refresh();
       })
       .catch(function (error: [unknown, Response?]) {
-        if (error?.[1]?.status === 404) {
-          notifications.danger($LL.deliveryGone());
+        const status = error?.[1]?.status;
+        if (status === 404 || status === 409) {
+          notifications.danger(status === 404 ? $LL.deliveryGone() : $LL.deliveryRunning());
           refresh();
           return;
         }
@@ -112,8 +135,8 @@
     change(
       `/api/admin/delivery/${activeQueue}/${item.id}/retry`,
       'POST',
-      $LL.deliveryRetrySuccess(),
-      $LL.deliveryRetryError(),
+      isEmail ? $LL.deliveryRetrySuccess() : $LL.deliveryRetryQueuedSuccess(),
+      isEmail ? $LL.deliveryRetryError() : $LL.deliveryRetryQueuedError(),
     );
   }
 
@@ -121,8 +144,8 @@
     change(
       `/api/admin/delivery/${activeQueue}/${discarding?.id}`,
       'DELETE',
-      $LL.deliveryDiscardSuccess(),
-      $LL.deliveryDiscardError(),
+      isEmail ? $LL.deliveryDiscardSuccess() : $LL.deliveryDiscardQueuedSuccess(),
+      isEmail ? $LL.deliveryDiscardError() : $LL.deliveryDiscardQueuedError(),
     );
     discarding = null;
   }
@@ -152,7 +175,7 @@
 </svelte:head>
 
 <AdminPageLayout activePage="delivery">
-  {#if overview && !overview.smtpEnabled}
+  {#if overview && !overview.smtpEnabled && isEmail}
     <p
       role="status"
       class="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-200"
@@ -186,7 +209,7 @@
     <Table>
       {#snippet header()}
         <tr>
-          <HeadCol>{$LL.deliveryRecipient()}</HeadCol>
+          <HeadCol>{isEmail ? $LL.deliveryRecipient() : $LL.deliveryDestination()}</HeadCol>
           <HeadCol>{$LL.deliveryType()}</HeadCol>
           <HeadCol>{$LL.deliveryAttempts()}</HeadCol>
           <HeadCol>{$LL.deliveryLastAttempt()}</HeadCol>
@@ -211,41 +234,70 @@
             {#each items as item, i (item.id)}
               <TableRow itemIndex={i}>
                 <RowCol>
-                  {item.recipient}
+                  <span dir="auto">{item.recipient}</span>
+                  {#if item.provider}
+                    <span class="block text-xs text-gray-500 dark:text-gray-400">{item.provider}</span>
+                  {/if}
+                  {#if item.owner && item.ownerType}
+                    <span class="block text-xs text-gray-500 dark:text-gray-400" dir="auto">
+                      {ownerTypeNames[item.ownerType]}: {item.owner}
+                    </span>
+                  {/if}
                   <span
                     class="block text-xs {item.failed
                       ? 'text-red-600 dark:text-red-400'
                       : 'text-gray-500 dark:text-gray-400'}"
                   >
-                    {item.failed ? $LL.deliveryStatusFailed() : $LL.deliveryStatusPending()}
+                    {statusName(item)}
                   </span>
                 </RowCol>
                 <RowCol><code class="text-xs">{item.type}</code></RowCol>
                 <RowCol>{item.attempts}</RowCol>
                 <RowCol>
-                  {item.lastAttemptDate ? new Date(item.lastAttemptDate).toLocaleString() : ''}
+                  {item.lastAttemptDate ? formatDate(item.lastAttemptDate) : ''}
+                  {#if item.nextAttemptDate}
+                    <span class="block text-xs text-gray-500 dark:text-gray-400">
+                      {$LL.deliveryNextAttempt({ date: formatDate(item.nextAttemptDate) })}
+                    </span>
+                  {/if}
                 </RowCol>
                 <RowCol>
-                  <div class="min-w-[14rem] whitespace-normal break-words" dir="auto">{item.error}</div>
-                </RowCol>
-                <RowCol>{new Date(item.createdDate).toLocaleString()}</RowCol>
-                <RowCol type="action">
-                  <div class="flex justify-end gap-2">
-                    <HollowButton
-                      color="blue"
-                      onClick={() => retry(item)}
-                      options={{ 'aria-label': $LL.deliveryRetryFor({ recipient: item.recipient }) }}
-                    >
-                      {$LL.deliveryRetry()}
-                    </HollowButton>
-                    <HollowButton
-                      color="red"
-                      onClick={() => (discarding = item)}
-                      options={{ 'aria-label': $LL.deliveryDiscardFor({ recipient: item.recipient }) }}
-                    >
-                      {$LL.deliveryDiscard()}
-                    </HollowButton>
+                  <div class="min-w-[14rem] whitespace-normal break-words" dir="auto">
+                    <!-- the error of an endpoint that answered is only its status -->
+                    {#if item.status && item.error !== `HTTP ${item.status}`}<span class="block text-xs">HTTP {item.status}</span>{/if}
+                    {#if item.reason}<code class="block text-xs">{item.reason}</code>{/if}
+                    {item.error}
                   </div>
+                </RowCol>
+                <RowCol>{formatDate(item.createdDate)}</RowCol>
+                <RowCol type="action">
+                  <!-- a job being run can't be changed until it ends -->
+                  {#if item.state !== 'running'}
+                    <div class="flex justify-end gap-2">
+                      <HollowButton
+                        color="blue"
+                        onClick={() => retry(item)}
+                        options={{
+                          'aria-label': isEmail
+                            ? $LL.deliveryRetryFor({ recipient: item.recipient })
+                            : $LL.deliveryRetryQueuedFor({ type: item.type, destination: item.recipient }),
+                        }}
+                      >
+                        {$LL.deliveryRetry()}
+                      </HollowButton>
+                      <HollowButton
+                        color="red"
+                        onClick={() => (discarding = item)}
+                        options={{
+                          'aria-label': isEmail
+                            ? $LL.deliveryDiscardFor({ recipient: item.recipient })
+                            : $LL.deliveryDiscardQueuedFor({ type: item.type, destination: item.recipient }),
+                        }}
+                      >
+                        {$LL.deliveryDiscard()}
+                      </HollowButton>
+                    </div>
+                  {/if}
                 </RowCol>
               </TableRow>
             {/each}
@@ -263,7 +315,9 @@
     <DeleteConfirmation
       toggleDelete={() => (discarding = null)}
       handleDelete={discard}
-      confirmText={$LL.deliveryDiscardConfirm({ recipient: discarding.recipient })}
+      confirmText={isEmail
+        ? $LL.deliveryDiscardConfirm({ recipient: discarding.recipient })
+        : $LL.deliveryDiscardQueuedConfirm({ type: discarding.type, destination: discarding.recipient })}
       confirmBtnText={$LL.deliveryDiscard()}
       ariaLabel={$LL.deliveryDiscard()}
     />
