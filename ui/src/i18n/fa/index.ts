@@ -5147,7 +5147,6 @@ const fa: Translation = {
   ssoConfigured: 'SSO پیکربندی‌شده',
   ssoActive: 'SSO فعال',
   ssoRequired: 'SSO اجباری',
-  adminStatsGroupProjectActivity: 'فعالیت پروژه‌ها',
   adminStatsGroupWorkItemTypes: 'آیتم‌های کاری بر اساس نوع',
   adminStatsGroupAttachments: 'پیوست‌ها',
   adminStatsGroupKnowledge: 'دانش',

@@ -5230,7 +5230,6 @@ const es: Translation = {
   ssoConfigured: 'SSO configurado',
   ssoActive: 'SSO activo',
   ssoRequired: 'SSO obligatorio',
-  adminStatsGroupProjectActivity: 'Actividad de proyectos',
   adminStatsGroupWorkItemTypes: 'Elementos de trabajo por tipo',
   adminStatsGroupAttachments: 'Archivos adjuntos',
   adminStatsGroupKnowledge: 'Conocimiento',

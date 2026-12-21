@@ -5167,7 +5167,6 @@ const en: BaseTranslation = {
   ssoConfigured: 'Configured SSO',
   ssoActive: 'Active SSO',
   ssoRequired: 'Required SSO',
-  adminStatsGroupProjectActivity: 'Project Activity',
   adminStatsGroupWorkItemTypes: 'Work Items by Type',
   adminStatsGroupAttachments: 'Attachments',
   adminStatsGroupKnowledge: 'Knowledge',

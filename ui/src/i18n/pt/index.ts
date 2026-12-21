@@ -5211,7 +5211,6 @@ const pt: Translation = {
   ssoConfigured: 'SSO configurado',
   ssoActive: 'SSO ativo',
   ssoRequired: 'SSO obrigatório',
-  adminStatsGroupProjectActivity: 'Atividade dos projetos',
   adminStatsGroupWorkItemTypes: 'Itens de trabalho por tipo',
   adminStatsGroupAttachments: 'Anexos',
   adminStatsGroupKnowledge: 'Conhecimento',

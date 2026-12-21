@@ -10,7 +10,7 @@
 
   let { overview }: Props = $props();
 
-  const { OrganizationsEnabled, SubscriptionsEnabled, FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject } =
+  const { OrganizationsEnabled, SubscriptionsEnabled, FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, AllowGuests } =
     AppConfig;
 
   const format = (count: number) => count.toLocaleString($locale);
@@ -37,7 +37,7 @@
         key: 'registeredUserCount',
         label: $LL.registeredUsers(),
         href: appRoutes.adminUsers,
-        note: $LL.dashboardGuests({ count: data.unregisteredUserCount }),
+        note: AllowGuests ? $LL.dashboardGuests({ count: data.unregisteredUserCount }) : undefined,
         value: data.registeredUserCount,
       },
       {
@@ -76,18 +76,20 @@
   <p class="text-gray-600 dark:text-gray-400">{$LL.statisticsLoading()}</p>
 {:else}
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-    <div class="{card} sm:col-span-2 xl:col-span-3" data-testid="headline-active">
-      <h2 class={label}>{$LL.dashboardActiveNow()}</h2>
-      <p class={figure}>{$LL.dashboardSessions({ count: sessions })}</p>
-      <p class="text-gray-700 dark:text-gray-300">{$LL.dashboardPeople({ count: people })}</p>
-      <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
-        {#each active as feature (feature.name)}
-          <li>
-            {$LL.dashboardActiveFeature({ name: feature.name, sessions: feature.sessions, users: feature.users })}
-          </li>
-        {/each}
-      </ul>
-    </div>
+    {#if active.length}
+      <div class="{card} sm:col-span-2 xl:col-span-3" data-testid="headline-active">
+        <h2 class={label}>{$LL.dashboardActiveNow()}</h2>
+        <p class={figure}>{$LL.dashboardSessions({ count: sessions })}</p>
+        <p class="text-gray-700 dark:text-gray-300">{$LL.dashboardPeople({ count: people })}</p>
+        <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
+          {#each active as feature (feature.name)}
+            <li>
+              {$LL.dashboardActiveFeature({ name: feature.name, sessions: feature.sessions, users: feature.users })}
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
 
     {#each totals as total (total.key)}
       <a

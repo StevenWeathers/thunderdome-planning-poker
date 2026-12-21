@@ -25,7 +25,7 @@
   let latest = 0;
 
   // each is read on its own, so a slow or failed one doesn't hold up the others
-  function read<T>(into: () => Read<T>, path: string, pick: (result: any) => T) {
+  function read<T>(into: () => Read<T>, path: string, pick: (result: { data: T; meta: T }) => T) {
     const asked = latest;
     xfetch(path)
       .then(res => res.json())

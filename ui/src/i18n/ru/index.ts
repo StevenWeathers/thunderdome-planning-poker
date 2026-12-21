@@ -5193,7 +5193,6 @@ const ru: Translation = {
   ssoConfigured: 'Настроенный SSO',
   ssoActive: 'Активный SSO',
   ssoRequired: 'Обязательный SSO',
-  adminStatsGroupProjectActivity: 'Активность проектов',
   adminStatsGroupWorkItemTypes: 'Рабочие элементы по типам',
   adminStatsGroupAttachments: 'Вложения',
   adminStatsGroupKnowledge: 'Знания',

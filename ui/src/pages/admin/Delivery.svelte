@@ -5,7 +5,7 @@
   import { appRoutes } from '../../config';
   import { validateUserIsAdmin } from '../../validationUtils';
   import AdminPageLayout from '../../components/admin/AdminPageLayout.svelte';
-  import { deliveryQueueNames } from '../../components/admin/names';
+  import { deliveryQueueNames, isEmailQueue } from '../../components/admin/names';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import HeadCol from '../../components/table/HeadCol.svelte';
@@ -43,7 +43,7 @@
   const queueNames = $derived(deliveryQueueNames($LL));
 
   // webhook deliveries and integration jobs are sent to a host, the other queues are of email
-  const isEmail = $derived(activeQueue !== 'webhook' && activeQueue !== 'integration');
+  const isEmail = $derived(isEmailQueue(activeQueue));
 
   const ownerTypeNames = $derived<Record<NonNullable<DeliveryItem['ownerType']>, string>>({
     project: $LL.project(),

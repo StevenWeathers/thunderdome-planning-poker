@@ -20434,10 +20434,6 @@ type RootTranslation = {
 	 */
 	ssoRequired: string
 	/**
-	 * P​r​o​j​e​c​t​ ​A​c​t​i​v​i​t​y
-	 */
-	adminStatsGroupProjectActivity: string
-	/**
 	 * W​o​r​k​ ​I​t​e​m​s​ ​b​y​ ​T​y​p​e
 	 */
 	adminStatsGroupWorkItemTypes: string
@@ -49533,10 +49529,6 @@ export type TranslationFunctions = {
 	 * Required SSO
 	 */
 	ssoRequired: () => LocalizedString
-	/**
-	 * Project Activity
-	 */
-	adminStatsGroupProjectActivity: () => LocalizedString
 	/**
 	 * Work Items by Type
 	 */

@@ -5,19 +5,24 @@ import { page } from 'vitest/browser';
 import Admin from './Admin.svelte';
 import { user } from '../../stores';
 
+// switched by a test, and back before the next
+const features = vi.hoisted(() => ({ off: false }));
+
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
+  const on = (value: boolean) => ({ enumerable: true, get: () => !features.off && value });
   return {
     ...config,
-    AppConfig: {
-      ...config.AppConfig,
-      OrganizationsEnabled: true,
-      SubscriptionsEnabled: false,
-      FeaturePoker: true,
-      FeatureRetro: true,
-      FeatureStoryboard: false,
-      FeatureProject: true,
-    },
+    AppConfig: Object.defineProperties(
+      { ...config.AppConfig, OrganizationsEnabled: true, SubscriptionsEnabled: false, FeatureStoryboard: false },
+      {
+        AllowGuests: on(true),
+        FeaturePoker: on(true),
+        FeatureRetro: on(true),
+        FeatureProject: on(true),
+        FeatureWiki: on(true),
+      },
+    ),
   };
 });
 
@@ -83,6 +88,7 @@ const allClear = () => page.getByText('Nothing needs attention.');
 
 describe('Admin dashboard', () => {
   beforeEach(() => {
+    features.off = false;
     user.create({ id: 'admin-id', name: 'Admin', rank: 'ADMIN' } as any);
   });
 
@@ -154,6 +160,16 @@ describe('Admin dashboard', () => {
     await expect.element(headline('organizationCount')).toHaveTextContent(/7/);
     await expect.element(headline('projectCount')).toHaveTextContent(/9/);
     expect(headline('activeSubscriptionCount').query()).toBeNull();
+  });
+
+  it('says nothing of what is turned off', async () => {
+    features.off = true;
+    setup({ storage: { nearLimitCount: 4 } });
+
+    await expect.element(allClear()).toBeVisible();
+    await expect.element(headline('registeredUserCount')).not.toHaveTextContent(/guest/);
+    expect(headline('active').query()).toBeNull();
+    expect(headline('projectCount').query()).toBeNull();
   });
 
   it('reads everything again when refreshed, and only then', async () => {

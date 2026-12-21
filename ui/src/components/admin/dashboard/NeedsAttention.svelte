@@ -1,8 +1,8 @@
 <script lang="ts">
   import { ChevronRight, CircleCheck, TriangleAlert } from '@lucide/svelte';
   import LL from '../../../i18n/i18n-svelte';
-  import { appRoutes } from '../../../config';
-  import { backgroundJobNames, deliveryQueueNames } from '../names';
+  import { AppConfig, appRoutes } from '../../../config';
+  import { backgroundJobNames, deliveryQueueNames, isEmailQueue } from '../names';
 
   import type { DashboardReads } from '../../../types/admin-dashboard';
   import type { JobStatus } from '../../../types/system';
@@ -42,7 +42,7 @@
     }
     // without SMTP queued email is never sent, and may never show as failed
     if (delivery && !delivery.smtpEnabled) {
-      const waiting = delivery.queues.filter(q => q.pending && q.queue !== 'webhook' && q.queue !== 'integration');
+      const waiting = delivery.queues.filter(q => q.pending && isEmailQueue(q.queue));
       if (waiting.length) {
         found.push({
           key: 'smtp',
@@ -65,7 +65,8 @@
     }
 
     const near = reads.storage.data?.nearLimitCount;
-    if (near) {
+    // only projects and wikis store files
+    if (near && (AppConfig.FeatureProject || AppConfig.FeatureWiki)) {
       found.push({ key: 'storage', text: $LL.dashboardStorage({ count: near }), href: appRoutes.adminStorage });
     }
 

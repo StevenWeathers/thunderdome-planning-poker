@@ -12,6 +12,10 @@ export function deliveryQueueNames(LL: TranslationFunctions): Record<DeliveryQue
   };
 }
 
+export function isEmailQueue(queue: DeliveryQueue): boolean {
+  return queue !== 'webhook' && queue !== 'integration';
+}
+
 /** a job added later shows by its own name until it is given one here */
 export function backgroundJobNames(LL: TranslationFunctions): Record<string, string> {
   return {
