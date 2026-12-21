@@ -7,6 +7,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 var validate = validator.New()
@@ -34,6 +35,8 @@ type Config struct {
 	Version        string
 	WebsocketBus   string
 	StorageBackend string
+	// Settings are what the System page shows of the configuration
+	Settings []*thunderdome.ConfigSection
 }
 
 // Service serves the handlers

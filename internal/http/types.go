@@ -123,6 +123,8 @@ type Config struct {
 	// WebsocketBus is the driver websocket rooms are shared with, and StorageBackend where new files are kept
 	WebsocketBus   string
 	StorageBackend string
+	// InstanceConfig is what admins are shown of the configuration, holding no secrets
+	InstanceConfig []*thunderdome.ConfigSection
 	// Whether email is sent, which confirming an email an identity provider didn't verify needs
 	SMTPEnabled bool
 	// ItemEmailNotifications emails work item notifications to the people who haven't turned them off
