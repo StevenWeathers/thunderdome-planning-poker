@@ -7,6 +7,7 @@
   import { user } from '../../stores';
   import LocaleMenu from './LocaleMenu.svelte';
   import ThemeSelector from './ThemeSelector.svelte';
+  import { guidePath, listedCategories } from '../guides/guides';
   import FullLogoVertical from '../logos/FullLogo.svelte';
   import FullLogoVerticalDarkText from '../logos/FullLogoLight.svelte';
 
@@ -18,6 +19,8 @@
   const { AppVersion, RepoURL, PathPrefix, SubscriptionsEnabled } = AppConfig;
   const footerLinkClasses =
     'no-underline text-indigo-600 dark:text-indigo-400 hover:text-yellow-thunder dark:hover:text-yellow-thunder transition-all duration-300 font-medium';
+  const headingClasses =
+    'font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4 text-center lg:text-start';
   const navLinkClasses =
     'text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300 relative after:absolute after:w-0 after:h-0.5 after:bg-indigo-600 after:dark:bg-indigo-400 after:start-0 after:-bottom-1 hover:after:w-full after:transition-all after:duration-300';
 </script>
@@ -71,56 +74,72 @@
         </div>
 
         <!-- Navigation links -->
-        <div class="lg:flex-shrink-0">
-          <h3
-            class="font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4 text-center lg:text-start"
-          >
-            Quick Links
-          </h3>
-          <nav>
-            <ul class="grid grid-cols-2 lg:grid-cols-1 gap-3 text-center lg:text-start">
-              {#if SubscriptionsEnabled}
+        <div class="flex flex-col sm:flex-row sm:justify-center gap-8 lg:gap-16 lg:flex-shrink-0">
+          <div>
+            <h3
+              class={headingClasses}
+            >
+              Quick Links
+            </h3>
+            <nav>
+              <ul class="grid grid-cols-2 lg:grid-cols-1 gap-3 text-center lg:text-start">
+                {#if SubscriptionsEnabled}
+                  <li>
+                    <a href={appRoutes.subscriptionPricing} class="{navLinkClasses} block py-1"> Pricing </a>
+                  </li>
+                  <li>
+                    <a href={appRoutes.selfHosting} class="{navLinkClasses} block py-1">
+                      {$LL.selfHostingNav()}
+                    </a>
+                  </li>
+                {/if}
                 <li>
-                  <a href={appRoutes.subscriptionPricing} class="{navLinkClasses} block py-1"> Pricing </a>
-                </li>
-                <li>
-                  <a href={appRoutes.selfHosting} class="{navLinkClasses} block py-1">
-                    {$LL.selfHostingNav()}
+                  <a href="{RepoURL}/blob/main/docs/GUIDE.md" target="_blank" class="{navLinkClasses} block py-1">
+                    {$LL.userGuide()}
                   </a>
                 </li>
-              {/if}
-              <li>
-                <a href="{RepoURL}/blob/main/docs/GUIDE.md" target="_blank" class="{navLinkClasses} block py-1">
-                  {$LL.userGuide()}
-                </a>
-              </li>
-              <li>
-                <a href={appRoutes.guides} class="{navLinkClasses} block py-1">
-                  {$LL.agileGuides()}
-                </a>
-              </li>
-              <li>
-                <a href={appRoutes.openSource} class="{navLinkClasses} block py-1">
-                  {$LL.openSource()}
-                </a>
-              </li>
-              <li>
-                <a href={appRoutes.privacyPolicy} class="{navLinkClasses} block py-1">
-                  {$LL.privacyPolicy()}
-                </a>
-              </li>
-              <li>
-                <a href={appRoutes.termsConditions} class="{navLinkClasses} block py-1">
-                  {$LL.termsConditions()}
-                </a>
-              </li>
-              <li>
-                <a href={appRoutes.support} class="{navLinkClasses} block py-1">
-                  {$LL.support()}
-                </a>
-              </li>
-            </ul>
-          </nav>
+                <li>
+                  <a href={appRoutes.openSource} class="{navLinkClasses} block py-1">
+                    {$LL.openSource()}
+                  </a>
+                </li>
+                <li>
+                  <a href={appRoutes.privacyPolicy} class="{navLinkClasses} block py-1">
+                    {$LL.privacyPolicy()}
+                  </a>
+                </li>
+                <li>
+                  <a href={appRoutes.termsConditions} class="{navLinkClasses} block py-1">
+                    {$LL.termsConditions()}
+                  </a>
+                </li>
+                <li>
+                  <a href={appRoutes.support} class="{navLinkClasses} block py-1">
+                    {$LL.support()}
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+          <div>
+            <h3
+              id="footer-learn"
+              class={headingClasses}
+            >
+              {$LL.learn()}
+            </h3>
+            <nav aria-labelledby="footer-learn">
+              <ul class="grid gap-3 text-center lg:text-start">
+                {#each listedCategories as category (category.slug)}
+                  <li>
+                    <a href={guidePath(category.slug)} class="{navLinkClasses} block py-1">
+                      {$LL[category.label]()}
+                    </a>
+                  </li>
+                {/each}
+              </ul>
+            </nav>
+          </div>
         </div>
       </div>
     </div>

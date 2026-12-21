@@ -110,6 +110,8 @@ xfetch(`${apiPrefix}/user-titles`, { method: 'POST', body: { name } })
 - Run `npm run locales`. Don't edit generated `src/i18n/i18n-*.ts` files.
 - Exception: the agile guides (`src/pages/guides/`, `src/components/guides/`) are English only, marked
   `lang="en" dir="ltr"`. Links to them from the rest of the app are translated.
+- A guide names its category in `components/guides/guides.ts`. The first guide of a category also adds the category's
+  page to `internal/http/pagemeta.go` and `sitemap.go`.
 
 ## Security
 

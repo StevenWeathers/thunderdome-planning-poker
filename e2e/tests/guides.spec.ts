@@ -1,13 +1,13 @@
 import { test } from "@fixtures/user-sessions";
 import { expect } from "@playwright/test";
 
-test.describe("Agile guides", { tag: ["@landing"] }, () => {
-  test("are reached from the footer and read by visitors", async ({ page }) => {
+test.describe("Guides", { tag: ["@landing"] }, () => {
+  test("are reached by category from the footer and read by visitors", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("contentinfo").getByRole("link", { name: "Agile Guides" }).click();
-    await expect(page).toHaveURL(/\/guides$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Agile Guides" })).toBeVisible();
+    await page.getByRole("contentinfo").getByRole("link", { name: "Agile Ceremonies" }).click();
+    await expect(page).toHaveURL(/\/guides\/agile-ceremonies$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Agile Ceremonies" })).toBeVisible();
 
     await page
       .getByRole("main")
@@ -15,6 +15,29 @@ test.describe("Agile guides", { tag: ["@landing"] }, () => {
       .click();
     await expect(page).toHaveURL(/\/guides\/story-mapping$/);
     await expect(page.getByRole("heading", { level: 1, name: "Story Mapping" })).toBeVisible();
+  });
+
+  test("are all listed by category in the index", async ({ page }) => {
+    await page.goto("/guides");
+    await expect(page.getByRole("heading", { level: 1, name: "Guides" })).toBeVisible();
+
+    await page.getByRole("main").getByRole("link", { name: "Agile Ceremonies" }).click();
+
+    await expect(page).toHaveURL(/\/guides\/agile-ceremonies$/);
+  });
+
+  test("serve every category the footer lists with its own metadata", async ({ page, request }) => {
+    await page.goto("/");
+    const links = page.getByRole("navigation", { name: "Learn" }).getByRole("link");
+    await expect(links.first()).toBeVisible();
+
+    for (const link of await links.all()) {
+      const path = (await link.getAttribute("href"))!;
+      const html = await (await request.get(path)).text();
+
+      expect(html).toContain(`<title>${await link.innerText()} Guides | Thunderdome</title>`);
+      expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]*${path}"`));
+    }
   });
 
   test("keep their title when a section is opened from the table of contents", async ({ page }) => {

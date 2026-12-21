@@ -8,7 +8,7 @@ describe('Guides index', () => {
   it('sets its own title', async () => {
     render(GuideIndex);
 
-    await expect.poll(() => document.title).toBe('Agile Guides | Thunderdome');
+    await expect.poll(() => document.title).toBe('Guides | Thunderdome');
   });
 
   it('links to each guide', async () => {
@@ -61,6 +61,15 @@ describe('Guides index', () => {
     await expect
       .element(page.getByRole('link', { name: new RegExp(`^${title}`) }))
       .toHaveAttribute('href', `/guides/${slug}`);
+  });
+
+  it('groups the guides under their category, leaving out the empty ones', async () => {
+    render(GuideIndex);
+
+    const category = page.getByRole('link', { name: 'Agile Ceremonies', exact: true });
+    await expect.element(category).toHaveAttribute('href', '/guides/agile-ceremonies');
+    expect(page.getByRole('heading', { level: 2 }).elements()).toHaveLength(1);
+    expect(page.getByText('Ways of Working').query()).toBeNull();
   });
 
   it('reads as English, left to right, whatever language the app is in', async () => {

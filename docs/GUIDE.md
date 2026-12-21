@@ -969,8 +969,8 @@ Group or earlier asks for confirmation first, since moving on from Group to Vote
 
 ## Story Mapping
 
-New to the practice? The Story Mapping guide at `/guides/story-mapping` explains it, with a worked example. All agile
-guides are listed at `/guides`, linked from the footer, and need no account.
+New to the practice? The Story Mapping guide at `/guides/story-mapping` explains it, with a worked example. The guides
+are listed by category at `/guides`, and each category has a page linked under Learn in the footer. None needs an account.
 
 Stories are units of work that need to be sized.
 
