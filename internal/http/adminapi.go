@@ -12,6 +12,10 @@ func (s *Service) adminConfig() *adminapi.Config {
 		CleanupGuestsDaysOld:       s.Config.CleanupGuestsDaysOld,
 		SubscriptionsEnabled:       s.Config.SubscriptionsEnabled,
 		ProjectAttachmentsMaxBytes: s.Config.ProjectAttachmentsMaxBytes,
+		SMTPEnabled:                s.Config.SMTPEnabled,
+
+		ItemEmailNotifications:       s.Config.ItemEmailNotifications,
+		FeatureProjectFeedbackPortal: s.Config.FeatureProjectFeedbackPortal,
 	}
 }
 
@@ -22,6 +26,7 @@ func (s *Service) adminAPI() *adminapi.Service {
 		Logger:              s.Logger,
 		AuthDataSvc:         s.AuthDataSvc,
 		NotificationDataSvc: s.NotificationDataSvc,
+		DeliveryDataSvc:     s.DeliveryDataSvc,
 		DisconnectUser:      s.disconnectUser,
 		AdminDataSvc:        s.AdminDataSvc,
 		UserDataSvc:         s.UserDataSvc,

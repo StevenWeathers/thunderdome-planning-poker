@@ -122,6 +122,8 @@ type Config struct {
 	OrgSSOUnavailable []string
 	// Whether email is sent, which confirming an email an identity provider didn't verify needs
 	SMTPEnabled bool
+	// ItemEmailNotifications emails work item notifications to the people who haven't turned them off
+	ItemEmailNotifications bool
 	// Feature flag for Planning Poker
 	FeaturePoker bool
 	// Feature flag for Retrospectives
@@ -267,6 +269,9 @@ type AdminDataSvc interface {
 
 // AlertDataSvc is declared beside its handlers
 type AlertDataSvc = adminapi.AlertDataSvc
+
+// DeliveryDataSvc reads and changes the queued email that hasn't been sent
+type DeliveryDataSvc = adminapi.DeliveryDataSvc
 
 type APIKeyDataSvc interface {
 	adminapi.ApiKeyDataSvc
