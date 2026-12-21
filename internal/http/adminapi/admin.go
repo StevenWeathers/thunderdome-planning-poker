@@ -43,13 +43,18 @@ func (s *Service) handleAppStats() http.HandlerFunc {
 // handleGetRegisteredUsers gets a list of registered users
 //
 //	@Summary		Get Registered Users
-//	@Description	Get list of registered users
+//	@Description	Get list of registered users, optionally searched and filtered
 //	@Tags			admin
 //	@Produce		json
-//	@Param			limit	query	int	false	"Max number of results to return"
-//	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.User}
-//	@Failure		500		object	http.standardJsonResponse{}
+//	@Param			search		query	string	false	"Part of a name or email, at least 3 characters"
+//	@Param			disabled	query	bool	false	"Only disabled users when true, only enabled ones when false"
+//	@Param			unverified	query	bool	false	"Only unverified users when true, only verified ones when false"
+//	@Param			inactive	query	int		false	"Only users not active in this many days"	Enums(30, 90, 180, 365)
+//	@Param			limit		query	int		false	"Max number of results to return"
+//	@Param			offset		query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.User}
+//	@Failure		400			object	http.standardJsonResponse{}
+//	@Failure		500			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/users [get]
 func (s *Service) handleGetRegisteredUsers() http.HandlerFunc {
@@ -58,7 +63,13 @@ func (s *Service) handleGetRegisteredUsers() http.HandlerFunc {
 		sessionUserID := ctx.Value(web.ContextKeyUserID).(string)
 		limit, offset := web.LimitOffset(r)
 
-		users, count, err := s.UserDataSvc.GetRegisteredUsers(ctx, limit, offset)
+		filter, err := userFilter(r)
+		if err != nil {
+			web.Failure(w, http.StatusBadRequest, err)
+			return
+		}
+
+		users, count, err := s.UserDataSvc.GetRegisteredUsers(ctx, filter, limit, offset)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetRegisteredUsers error", zap.Error(err),
 				zap.Int("limit", limit), zap.Int("offset", offset), zap.String("session_user_id", sessionUserID))
@@ -358,12 +369,14 @@ func (s *Service) handleAdminUpdateUserPassword() http.HandlerFunc {
 // handleGetOrganizations gets a list of organizations
 //
 //	@Summary		Get Organizations
-//	@Description	Get a list of organizations
+//	@Description	Get a list of organizations, optionally searched by name
 //	@Tags			admin
 //	@Produce		json
-//	@Param			limit	query	int	false	"Max number of results to return"
-//	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Param			search	query	string	false	"Part of the name, at least 3 characters"
+//	@Param			limit	query	int		false	"Max number of results to return"
+//	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Organization}
+//	@Failure		400		object	http.standardJsonResponse{}
 //	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/organizations [get]
@@ -376,21 +389,43 @@ func (s *Service) handleGetOrganizations() http.HandlerFunc {
 		}
 		limit, offset := web.LimitOffset(r)
 
-		organizations := s.OrganizationDataSvc.OrganizationList(ctx, limit, offset)
+		search, err := optionalSearch(r)
+		if err != nil {
+			web.Failure(w, http.StatusBadRequest, err)
+			return
+		}
 
-		web.Success(w, http.StatusOK, organizations, nil)
+		organizations, count, err := s.OrganizationDataSvc.OrganizationList(ctx, search, limit, offset)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleGetOrganizations error", zap.Error(err),
+				zap.Int("limit", limit), zap.Int("offset", offset))
+			web.Failure(w, http.StatusInternalServerError, err)
+			return
+		}
+
+		meta := &web.Pagination{
+			Count:  count,
+			Offset: offset,
+			Limit:  limit,
+		}
+
+		web.Success(w, http.StatusOK, organizations, meta)
 	}
 }
 
 // handleGetTeams gets a list of teams
 //
 //	@Summary		Get Teams
-//	@Description	Get a list of teams
+//	@Description	Get a list of teams that are outside of organizations and departments, or with scope=all every team
+//	@Description	along with the names of its organization and department
 //	@Tags			admin
 //	@Produce		json
-//	@Param			limit	query	int	false	"Max number of results to return"
-//	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.Team}
+//	@Param			search	query	string	false	"Part of the team name, at least 3 characters"
+//	@Param			scope	query	string	false	"all to include organization and department teams"	Enums(all)
+//	@Param			limit	query	int		false	"Max number of results to return"
+//	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.AdminTeam}
+//	@Failure		400		object	http.standardJsonResponse{}
 //	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/teams [get]
@@ -399,7 +434,24 @@ func (s *Service) handleGetTeams() http.HandlerFunc {
 		ctx := r.Context()
 		limit, offset := web.LimitOffset(r)
 
-		teams, count := s.TeamDataSvc.TeamList(ctx, limit, offset)
+		search, err := optionalSearch(r)
+		if err != nil {
+			web.Failure(w, http.StatusBadRequest, err)
+			return
+		}
+		scope := r.URL.Query().Get("scope")
+		if scope != "" && scope != "all" {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "scope must be all"))
+			return
+		}
+
+		teams, count, err := s.TeamDataSvc.TeamList(ctx, search, scope == "all", limit, offset)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleGetTeams error", zap.Error(err),
+				zap.Int("limit", limit), zap.Int("offset", offset))
+			web.Failure(w, http.StatusInternalServerError, err)
+			return
+		}
 
 		meta := &web.Pagination{
 			Count:  count,

@@ -12,6 +12,8 @@
   import TableNav from '../../../components/table/TableNav.svelte';
   import TableContainer from '../../../components/table/TableContainer.svelte';
   import TableFooter from '../../../components/table/TableFooter.svelte';
+  import AdminListEmpty from '../../../components/admin/AdminListEmpty.svelte';
+  import { adminList } from '../../../components/admin/adminList.svelte';
 
   import type { NotificationService } from '../../../types/notifications';
   import type { ApiClient } from '../../../types/apiclient';
@@ -27,45 +29,13 @@
 
   const organizationsPageLimit = 100;
 
-  let appStats = $state({
-    unregisteredUserCount: 0,
-    registeredUserCount: 0,
-    battleCount: 0,
-    planCount: 0,
-    organizationCount: 0,
-    departmentCount: 0,
-    teamCount: 0,
+  const list = adminList<Organization>({
+    xfetch: (url, options) => xfetch(url, options),
+    endpoint: '/api/admin/organizations',
+    limit: organizationsPageLimit,
+    onSearchTooShort: () => notifications.danger($LL.searchLengthError()),
+    onError: () => notifications.danger($LL.getOrganizationsError()),
   });
-  let organizations = $state<Organization[]>([]);
-  let organizationsPage = $state(1);
-
-  function getAppStats() {
-    xfetch('/api/admin/stats')
-      .then(res => res.json())
-      .then(function (result) {
-        appStats = result.data;
-      })
-      .catch(function () {
-        notifications.danger($LL.applicationStatsError());
-      });
-  }
-
-  function getOrganizations() {
-    const organizationsOffset = (organizationsPage - 1) * organizationsPageLimit;
-    xfetch(`/api/admin/organizations?limit=${organizationsPageLimit}&offset=${organizationsOffset}`)
-      .then(res => res.json())
-      .then(function (result) {
-        organizations = result.data;
-      })
-      .catch(function () {
-        notifications.danger($LL.getOrganizationsError());
-      });
-  }
-
-  const changePage = (evt: CustomEvent) => {
-    organizationsPage = evt.detail;
-    getOrganizations();
-  };
 
   onMount(() => {
     if (!$user.id) {
@@ -77,8 +47,7 @@
       return;
     }
 
-    getAppStats();
-    getOrganizations();
+    return list.start();
   });
 </script>
 
@@ -91,7 +60,14 @@
 
 <AdminPageLayout activePage="organizations">
   <TableContainer>
-    <TableNav title={$LL.organizations()} createBtnEnabled={false} />
+    <TableNav
+      title={$LL.organizations()}
+      createBtnEnabled={false}
+      searchEnabled={true}
+      searchPlaceholder={$LL.name()}
+      searchValue={list.search}
+      searchHandler={list.submitSearch}
+    />
     <Table>
       {#snippet header()}
         <tr>
@@ -108,7 +84,7 @@
       {/snippet}
       {#snippet body({ class: className })}
         <tbody class={className}>
-          {#each organizations as org, i}
+          {#each list.items as org, i}
             <TableRow itemIndex={i}>
               <RowCol>
                 <a
@@ -127,11 +103,15 @@
         </tbody>
       {/snippet}
     </Table>
-    <TableFooter
-      bind:current={organizationsPage}
-      num_items={appStats.organizationCount}
-      per_page={organizationsPageLimit}
-      on:navigate={changePage}
-    />
+    {#if list.loaded && list.items.length === 0}
+      <AdminListEmpty message={$LL.adminNoOrganizationsFound()} filtered={list.search !== ''} onClear={list.clear} />
+    {:else}
+      <TableFooter
+        bind:current={list.page}
+        num_items={list.count}
+        per_page={organizationsPageLimit}
+        on:navigate={e => list.showPage(e.detail)}
+      />
+    {/if}
   </TableContainer>
 </AdminPageLayout>

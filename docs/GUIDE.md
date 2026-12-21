@@ -5338,6 +5338,16 @@ webhooks, and a **Last 30 Days** group with new registered users, projects, work
 - The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
   every page load. The counts of the other groups are always live.
 
+### Finding users, organizations and teams
+
+The Users, Organizations and Teams admin pages can each be searched (at least 3 characters, ignoring case): users by
+name or email, organizations and teams by name. The search, filters and page are kept in the address, so a view can be
+bookmarked or shared.
+
+- Users can be narrowed to disabled, unverified, or inactive for 30, 90, 180 or 365 days. Filtering never disables or
+  deletes anyone. Activity is only accurate from when the server was upgraded to record it.
+- Teams lists those outside any organization until **Include organization and department teams** is checked.
+
 ### Email delivery
 
 Some email is queued and tried again when it fails. **Admin → Delivery** shows what hasn't been sent, so that instance

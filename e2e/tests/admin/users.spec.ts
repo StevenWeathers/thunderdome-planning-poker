@@ -48,5 +48,20 @@ test.describe("The Admin Users Page", { tag: ["@administration", "@user"] }, () 
       const title = ap.page.locator('[data-testid="tablenav-title"]');
       await expect(title).toHaveText("Registered Users");
     });
+
+    test("searches and filters, keeping both in the address", async ({ adminPage }) => {
+      const ap = new AdminUsersPage(adminPage.page);
+
+      await ap.goto("?search=nobody-is-called-this&disabled=true");
+
+      await expect(ap.emptyMessage).toBeVisible();
+      await ap.clearFiltersButton.click();
+
+      await expect(ap.page).toHaveURL(/\/admin\/users$/);
+      await ap.search("E2EADMIN");
+
+      await expect(ap.page).toHaveURL(/search=E2EADMIN/);
+      await expect(ap.rows.first()).toContainText(/e2eadmin/i);
+    });
   });
 });

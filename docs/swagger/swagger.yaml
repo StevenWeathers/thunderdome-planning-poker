@@ -4814,6 +4814,39 @@ definitions:
       userId:
         type: string
     type: object
+  thunderdome.AdminTeam:
+    properties:
+      checkinTimezone:
+        description: CheckinTimezone is the IANA time zone check-ins default to, empty
+          when the team hasn't chosen one
+        type: string
+      color:
+        description: Color is the color of the tile shown beside the name, one of
+          the label colors
+        type: string
+      createdDate:
+        type: string
+      department_id:
+        type: string
+      departmentName:
+        type: string
+      id:
+        type: string
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
+      name:
+        type: string
+      organization_id:
+        type: string
+      organizationName:
+        type: string
+      subscribed:
+        type: boolean
+      updatedDate:
+        type: string
+    type: object
   thunderdome.AgreementChange:
     properties:
       before:
@@ -17766,8 +17799,12 @@ paths:
       - admin
   /admin/organizations:
     get:
-      description: Get a list of organizations
+      description: Get a list of organizations, optionally searched by name
       parameters:
+      - description: Part of the name, at least 3 characters
+        in: query
+        name: search
+        type: string
       - description: Max number of results to return
         in: query
         name: limit
@@ -17791,6 +17828,10 @@ paths:
                     $ref: '#/definitions/thunderdome.Organization'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -19168,8 +19209,20 @@ paths:
       - admin
   /admin/teams:
     get:
-      description: Get a list of teams
+      description: |-
+        Get a list of teams that are outside of organizations and departments, or with scope=all every team
+        along with the names of its organization and department
       parameters:
+      - description: Part of the team name, at least 3 characters
+        in: query
+        name: search
+        type: string
+      - description: all to include organization and department teams
+        enum:
+        - all
+        in: query
+        name: scope
+        type: string
       - description: Max number of results to return
         in: query
         name: limit
@@ -19190,9 +19243,13 @@ paths:
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/thunderdome.Team'
+                    $ref: '#/definitions/thunderdome.AdminTeam'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -19243,8 +19300,29 @@ paths:
       - admin
   /admin/users:
     get:
-      description: Get list of registered users
+      description: Get list of registered users, optionally searched and filtered
       parameters:
+      - description: Part of a name or email, at least 3 characters
+        in: query
+        name: search
+        type: string
+      - description: Only disabled users when true, only enabled ones when false
+        in: query
+        name: disabled
+        type: boolean
+      - description: Only unverified users when true, only verified ones when false
+        in: query
+        name: unverified
+        type: boolean
+      - description: Only users not active in this many days
+        enum:
+        - 30
+        - 90
+        - 180
+        - 365
+        in: query
+        name: inactive
+        type: integer
       - description: Max number of results to return
         in: query
         name: limit
@@ -19268,6 +19346,10 @@ paths:
                     $ref: '#/definitions/thunderdome.User'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:

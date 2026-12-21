@@ -22,7 +22,7 @@ type AdminDataSvc interface {
 
 // UserDataSvc is what these handlers need of it
 type UserDataSvc interface {
-	GetRegisteredUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
+	GetRegisteredUsers(ctx context.Context, filter thunderdome.AdminUserFilter, limit int, offset int) ([]*thunderdome.User, int, error)
 	SearchRegisteredUsersByEmail(ctx context.Context, email string, limit int, offset int) ([]*thunderdome.User, int, error)
 	CreateUser(ctx context.Context, userName string, email string, userPassword string) (newUser *thunderdome.User, verifyID string, registerErr error)
 	PromoteUser(ctx context.Context, userID string) error
@@ -47,13 +47,13 @@ type AuthDataSvc interface {
 
 // OrganizationDataSvc is what these handlers need of it
 type OrganizationDataSvc interface {
-	OrganizationList(ctx context.Context, limit int, offset int) []*thunderdome.Organization
+	OrganizationList(ctx context.Context, search string, limit int, offset int) ([]*thunderdome.Organization, int, error)
 	OrganizationUserRole(ctx context.Context, userID string, orgID string) (string, error)
 }
 
 // TeamDataSvc is what these handlers need of it
 type TeamDataSvc interface {
-	TeamList(ctx context.Context, limit int, offset int) ([]*thunderdome.Team, int)
+	TeamList(ctx context.Context, search string, allScopes bool, limit int, offset int) ([]*thunderdome.AdminTeam, int, error)
 	TeamUserRolesByUserID(ctx context.Context, userID string, teamID string) (*thunderdome.UserTeamRoleInfo, error)
 }
 

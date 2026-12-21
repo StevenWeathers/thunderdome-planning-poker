@@ -7,6 +7,8 @@
     createBtnTestId?: string;
     searchEnabled?: boolean;
     searchPlaceholder?: string;
+    /** the search in use, shown in the box */
+    searchValue?: string;
     searchHandler?: any;
     children?: import('svelte').Snippet;
   }
@@ -19,11 +21,12 @@
     createBtnTestId = '',
     searchEnabled = false,
     searchPlaceholder = '',
+    searchValue = '',
     searchHandler = (term: string) => {},
     children,
   }: Props = $props();
 
-  let searchTerm = $state('');
+  let searchTerm = $derived(searchValue);
 
   function onSearchSubmit(e: SubmitEvent) {
     e.preventDefault();
@@ -63,6 +66,7 @@
             <input
               type="text"
               placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
               bind:value={searchTerm}
               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
             />

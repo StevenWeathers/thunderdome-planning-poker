@@ -22,34 +22,36 @@ type Service struct {
 	Storage *storage.Store
 }
 
-// GetRegisteredUsers gets a list of registered users
-func (d *Service) GetRegisteredUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error) {
+// registeredUserFilter keeps the users matching a thunderdome.AdminUserFilter, a parameter at its zero value keeps all
+const registeredUserFilter = `
+	FROM thunderdome.users u
+	WHERE u.type <> 'GUEST'
+		AND ($1::text = '' OR u.name ILIKE '%' || $1 || '%' ESCAPE '\' OR u.email ILIKE '%' || $1 || '%' ESCAPE '\')
+		AND ($2::boolean IS NULL OR COALESCE(u.disabled, FALSE) = $2)
+		AND ($3::boolean IS NULL OR COALESCE(u.verified, FALSE) <> $3)
+		AND ($4::int = 0 OR COALESCE(u.last_active, u.created_date) < NOW() - make_interval(days => $4::int))`
+
+// GetRegisteredUsers gets a page of the registered users matching the filter, and how many match it in all
+func (d *Service) GetRegisteredUsers(ctx context.Context, filter thunderdome.AdminUserFilter, limit int, offset int) ([]*thunderdome.User, int, error) {
 	var users = make([]*thunderdome.User, 0)
 	var count int
+	args := []any{db.EscapeLike(filter.Search), filter.Disabled, filter.Unverified, filter.InactiveDays}
 
-	err := d.DB.QueryRowContext(ctx,
-		"SELECT COUNT(*) FROM thunderdome.users WHERE type <> 'GUEST';",
-	).Scan(
-		&count,
-	)
-	if err != nil {
-		d.Logger.Ctx(ctx).Error("get registered users query error", zap.Error(err))
+	if err := d.DB.QueryRowContext(ctx, `SELECT COUNT(*)`+registeredUserFilter, args...).Scan(&count); err != nil {
+		return nil, 0, fmt.Errorf("get registered users count query error: %w", err)
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`
-		SELECT u.id, u.name, COALESCE(u.email, ''), u.type, u.avatar, u.verified, COALESCE(u.country, ''),
-		 COALESCE(u.company, ''), COALESCE(u.job_title, ''), u.disabled, COALESCE(u.picture, '')
-		FROM thunderdome.users u
-		WHERE u.type <> 'GUEST'
-		ORDER BY u.created_date
-		LIMIT $1
-		OFFSET $2;`,
-		limit,
-		offset,
+		`SELECT u.id, u.name, COALESCE(u.email, ''), u.type, u.avatar, u.verified, COALESCE(u.country, ''),
+		 COALESCE(u.company, ''), COALESCE(u.job_title, ''), u.disabled, COALESCE(u.picture, '')`+
+			registeredUserFilter+`
+		ORDER BY u.created_date, u.id
+		LIMIT $5
+		OFFSET $6;`,
+		append(args, limit, offset)...,
 	)
 	if err != nil {
-		return nil, count, fmt.Errorf("get registered users query error: %v", err)
+		return nil, count, fmt.Errorf("get registered users query error: %w", err)
 	}
 
 	defer rows.Close()
@@ -74,6 +76,9 @@ func (d *Service) GetRegisteredUsers(ctx context.Context, limit int, offset int)
 			w.GravatarHash = db.CreateGravatarHash(w.Email)
 			users = append(users, &w)
 		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, count, fmt.Errorf("get registered users rows error: %w", err)
 	}
 
 	return users, count, nil
