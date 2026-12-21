@@ -113,6 +113,17 @@ func TestAdminStatsOverviewAndAreas(t *testing.T) {
 	assert.EqualValues(t, 3, poker.Counts["battleCount"])
 	assert.EqualValues(t, 0, poker.Counts["activeBattleCount"])
 
+	// the API Keys page pages by this count, so a deleted key is gone from it at once
+	keys := func() int64 {
+		users, usersErr := svc.StatsArea(ctx, thunderdome.AdminStatsAreaUsers)
+		require.NoError(t, usersErr)
+		return users.Counts["apikeyCount"]
+	}
+	insertID(t, d, `INSERT INTO thunderdome.api_key (id, user_id, name) VALUES ('stats.key', $1, 'k') RETURNING id`, ada)
+	assert.EqualValues(t, 1, keys())
+	exec(`DELETE FROM thunderdome.api_key`)
+	assert.EqualValues(t, 0, keys())
+
 	_, err = svc.StatsArea(ctx, "nope")
 	assert.ErrorIs(t, err, thunderdome.ErrAdminStatsAreaNotFound)
 }
