@@ -32,6 +32,7 @@ type UserDataSvc interface {
 	DisableUser(ctx context.Context, userID string) error
 	EnableUser(ctx context.Context, userID string) error
 	CleanGuests(ctx context.Context, daysOld int) error
+	GetUserByID(ctx context.Context, userID string) (*thunderdome.User, error)
 }
 
 // EmailSvc is what these handlers need of it

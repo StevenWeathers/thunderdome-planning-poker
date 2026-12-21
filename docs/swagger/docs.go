@@ -115830,7 +115830,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Creates a subscription",
+                "description": "Creates a subscription. Guests can't own one, their user_id is refused",
                 "produces": [
                     "application/json"
                 ],
@@ -115866,6 +115866,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -115934,7 +115940,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "Updates a Subscription",
+                "description": "Updates a Subscription. The owner doesn't change, and a guest's user_id is refused unless they are it",
                 "produces": [
                     "application/json"
                 ],
@@ -115977,6 +115983,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {

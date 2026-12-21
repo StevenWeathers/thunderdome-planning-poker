@@ -134,13 +134,15 @@ func (s *Service) GetSubscriptionBySubscriptionID(ctx context.Context, subscript
 }
 
 // CreateSubscription creates a new subscription in the database.
+// Guests can't own one, so for a guest or unknown user it returns ErrSubscriptionUserNotRegistered.
 func (s *Service) CreateSubscription(ctx context.Context, subscription thunderdome.Subscription) (thunderdome.Subscription, error) {
 	sub := thunderdome.Subscription{}
 
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.subscription
 				(user_id, team_id, organization_id, customer_id, subscription_id, type, expires)
-				VALUES ($1, NULLIF($2::text,'')::uuid, NULLIF($3::text,'')::uuid, $4, $5, $6, $7)
+				SELECT u.id, NULLIF($2::text,'')::uuid, NULLIF($3::text,'')::uuid, $4, $5, $6, $7
+				FROM thunderdome.users u WHERE u.id = $1 AND u.type <> 'GUEST'
 				RETURNING id, user_id, COALESCE(team_id::text, ''), COALESCE(organization_id::text, ''), customer_id, subscription_id, active, type, expires, created_date, updated_date;`,
 		subscription.UserID, subscription.TeamID, subscription.OrganizationID,
 		subscription.CustomerID, subscription.SubscriptionID, subscription.Type, subscription.Expires,
@@ -149,6 +151,9 @@ func (s *Service) CreateSubscription(ctx context.Context, subscription thunderdo
 		&sub.CustomerID, &sub.SubscriptionID, &sub.Active, &sub.Type, &sub.Expires,
 		&sub.CreatedDate, &sub.UpdatedDate,
 	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return sub, thunderdome.ErrSubscriptionUserNotRegistered
+	}
 	if err != nil {
 		return sub, fmt.Errorf("error encountered creating subscription: %v", err)
 	}
