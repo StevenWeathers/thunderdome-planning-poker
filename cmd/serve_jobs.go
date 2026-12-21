@@ -25,6 +25,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/adminapi"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/config"
 
@@ -130,6 +131,9 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 
 	// records the counts of each day, so usage can be seen over time
 	go (&dailystats.Runner{Store: data.admin, Logger: logger}).Run(context.Background())
+
+	// catches up with the alerts changed on other instances
+	go adminapi.ActiveAlerts.Run(context.Background(), data.AlertDataSvc, logger)
 
 	// removes the files of images that are gone, from where files are kept outside the database
 	if len(files.blobs.Backends()) > 0 {

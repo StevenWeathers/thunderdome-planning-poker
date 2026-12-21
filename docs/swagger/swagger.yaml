@@ -135,10 +135,16 @@ definitions:
         type: boolean
       content:
         type: string
+      endsAt:
+        type: string
       name:
         type: string
       registeredOnly:
         type: boolean
+      startsAt:
+        description: optional RFC 3339 times from and until which the alert is shown,
+          the end after the start
+        type: string
       type:
         enum:
         - ERROR
@@ -4994,12 +5000,18 @@ definitions:
         type: string
       createdDate:
         type: string
+      endsAt:
+        type: string
       id:
         type: string
       name:
         type: string
       registeredOnly:
         type: boolean
+      startsAt:
+        description: when the alert starts and stops being shown, either left out
+          for no limit
+        type: string
       type:
         type: string
       updatedDate:
@@ -20112,6 +20124,10 @@ paths:
                     $ref: '#/definitions/thunderdome.Alert'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -20181,6 +20197,10 @@ paths:
                     $ref: '#/definitions/thunderdome.Alert'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:

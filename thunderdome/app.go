@@ -87,5 +87,5 @@ type AppConfig struct {
 
 type UIConfig struct {
 	AppConfig    AppConfig
-	ActiveAlerts []any
+	ActiveAlerts []*Alert
 }

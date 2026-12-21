@@ -75,10 +75,10 @@ type DeliveryDataSvc interface {
 
 // AlertDataSvc is what these handlers need of it
 type AlertDataSvc interface {
-	GetActiveAlerts(ctx context.Context) []any
+	GetActiveAlerts(ctx context.Context) ([]*thunderdome.Alert, error)
 	AlertsList(ctx context.Context, limit int, offset int) ([]*thunderdome.Alert, int, error)
-	AlertsCreate(ctx context.Context, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error
-	AlertsUpdate(ctx context.Context, alertID string, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error
+	AlertsCreate(ctx context.Context, alert thunderdome.Alert) error
+	AlertsUpdate(ctx context.Context, alert thunderdome.Alert) error
 	AlertDelete(ctx context.Context, alertID string) error
 }
 

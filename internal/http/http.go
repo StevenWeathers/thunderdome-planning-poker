@@ -155,10 +155,15 @@ func (s *Service) ListenAndServe() error {
 func (s *Service) handleIndex(filesystem fs.FS, uiConfig thunderdome.UIConfig) http.HandlerFunc {
 	tmpl := s.getIndexTemplate(filesystem)
 
-	adminapi.ActiveAlerts = s.AlertDataSvc.GetActiveAlerts(context.Background()) // prime the active alerts cache
+	// prime the active alerts cache
+	if err := adminapi.ActiveAlerts.Refresh(context.Background(), s.AlertDataSvc); err != nil {
+		s.Logger.Error("active alerts refresh error", zap.Error(err))
+	}
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		uiConfig.ActiveAlerts = adminapi.ActiveAlerts // get the latest alerts from memory
+		// a copy, as requests are served side by side
+		uiConfig := uiConfig
+		uiConfig.ActiveAlerts = adminapi.ActiveAlerts.Live(time.Now())
 		nonce := secure.CSPNonce(r.Context())
 
 		// revalidate so deploys are picked up and a page with its nonce is never reused

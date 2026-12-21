@@ -3,12 +3,12 @@ package alert
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
-
-	"go.uber.org/zap"
 )
 
 // Service represents the alert database service
@@ -17,54 +17,60 @@ type Service struct {
 	Logger *otelzap.Logger
 }
 
-// GetActiveAlerts gets a list of active global alerts
-func (d *Service) GetActiveAlerts(ctx context.Context) []any {
-	alerts := make([]any, 0)
+const alertColumns = "id, name, type, content, active, allow_dismiss, registered_only, starts_at, ends_at, created_date, updated_date"
 
-	rows, err := d.DB.QueryContext(ctx,
-		`SELECT id, name, type, content, active, allow_dismiss, registered_only FROM thunderdome.alert WHERE active IS TRUE;`,
-	)
+func scanAlerts(rows *sql.Rows) ([]*thunderdome.Alert, error) {
+	defer rows.Close()
+	alerts := make([]*thunderdome.Alert, 0)
 
-	if err == nil {
-		defer rows.Close()
-		for rows.Next() {
-			var a thunderdome.Alert
+	for rows.Next() {
+		var a thunderdome.Alert
 
-			if err := rows.Scan(
-				&a.ID,
-				&a.Name,
-				&a.Type,
-				&a.Content,
-				&a.Active,
-				&a.AllowDismiss,
-				&a.RegisteredOnly,
-			); err != nil {
-				d.Logger.Ctx(ctx).Error("GetActiveAlerts row scan error", zap.Error(err))
-			} else {
-				alerts = append(alerts, &a)
-			}
+		if err := rows.Scan(
+			&a.ID,
+			&a.Name,
+			&a.Type,
+			&a.Content,
+			&a.Active,
+			&a.AllowDismiss,
+			&a.RegisteredOnly,
+			&a.StartsAt,
+			&a.EndsAt,
+			&a.CreatedDate,
+			&a.UpdatedDate,
+		); err != nil {
+			return nil, fmt.Errorf("alert row scan error: %w", err)
 		}
+		alerts = append(alerts, &a)
 	}
 
-	return alerts
+	return alerts, rows.Err()
+}
+
+// GetActiveAlerts gets the global alerts that are switched on, whatever their schedule
+func (d *Service) GetActiveAlerts(ctx context.Context) ([]*thunderdome.Alert, error) {
+	rows, err := d.DB.QueryContext(ctx,
+		`SELECT `+alertColumns+` FROM thunderdome.alert WHERE active IS TRUE;`,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("error getting active alerts: %w", err)
+	}
+
+	return scanAlerts(rows)
 }
 
 // AlertsList gets a list of global alerts
 func (d *Service) AlertsList(ctx context.Context, limit int, offset int) ([]*thunderdome.Alert, int, error) {
-	alerts := make([]*thunderdome.Alert, 0)
 	var alertCount int
 
-	e := d.DB.QueryRowContext(ctx,
+	if err := d.DB.QueryRowContext(ctx,
 		"SELECT COUNT(*) FROM thunderdome.alert;",
-	).Scan(
-		&alertCount,
-	)
-	if e != nil {
-		d.Logger.Ctx(ctx).Error("AlertsList query scan error", zap.Error(e))
+	).Scan(&alertCount); err != nil {
+		return nil, 0, fmt.Errorf("error counting alerts: %w", err)
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT id, name, type, content, active, allow_dismiss, registered_only, created_date, updated_date
+		`SELECT `+alertColumns+`
 		FROM thunderdome.alert
 		LIMIT $1
 		OFFSET $2;
@@ -72,72 +78,68 @@ func (d *Service) AlertsList(ctx context.Context, limit int, offset int) ([]*thu
 		limit,
 		offset,
 	)
-
-	if err == nil {
-		defer rows.Close()
-		for rows.Next() {
-			var a thunderdome.Alert
-
-			if err := rows.Scan(
-				&a.ID,
-				&a.Name,
-				&a.Type,
-				&a.Content,
-				&a.Active,
-				&a.AllowDismiss,
-				&a.RegisteredOnly,
-				&a.CreatedDate,
-				&a.UpdatedDate,
-			); err != nil {
-				return nil, alertCount, fmt.Errorf("AlertsList row scan error: %v", err)
-			} else {
-				alerts = append(alerts, &a)
-			}
-		}
+	if err != nil {
+		return nil, alertCount, fmt.Errorf("error listing alerts: %w", err)
 	}
+
+	alerts, err := scanAlerts(rows)
 
 	return alerts, alertCount, err
 }
 
 // AlertsCreate creates a global alert
-func (d *Service) AlertsCreate(ctx context.Context, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error {
+func (d *Service) AlertsCreate(ctx context.Context, a thunderdome.Alert) error {
 	if _, err := d.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.alert (name, type, content, active, allow_dismiss, registered_only)
-		VALUES ($1, $2, $3, $4, $5, $6);
+		`INSERT INTO thunderdome.alert (name, type, content, active, allow_dismiss, registered_only, starts_at, ends_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
 		`,
-		name,
-		alertType,
-		content,
-		active,
-		allowDismiss,
-		registeredOnly,
+		a.Name,
+		a.Type,
+		a.Content,
+		a.Active,
+		a.AllowDismiss,
+		a.RegisteredOnly,
+		a.StartsAt,
+		a.EndsAt,
 	); err != nil {
-		return fmt.Errorf("error creating new alert: %v", err)
+		return writeError("creating new alert", err)
 	}
 
 	return nil
 }
 
 // AlertsUpdate updates a global alert
-func (d *Service) AlertsUpdate(ctx context.Context, alertID string, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error {
+func (d *Service) AlertsUpdate(ctx context.Context, a thunderdome.Alert) error {
 	if _, err := d.DB.ExecContext(ctx,
 		`
 		UPDATE thunderdome.alert
-		SET name = $2, type = $3, content = $4, active = $5, allow_dismiss = $6, registered_only = $7
+		SET name = $2, type = $3, content = $4, active = $5, allow_dismiss = $6, registered_only = $7,
+			starts_at = $8, ends_at = $9
 		WHERE id = $1;
 		`,
-		alertID,
-		name,
-		alertType,
-		content,
-		active,
-		allowDismiss,
-		registeredOnly,
+		a.ID,
+		a.Name,
+		a.Type,
+		a.Content,
+		a.Active,
+		a.AllowDismiss,
+		a.RegisteredOnly,
+		a.StartsAt,
+		a.EndsAt,
 	); err != nil {
-		return fmt.Errorf("error updating alert: %v", err)
+		return writeError("updating alert", err)
 	}
 
 	return nil
+}
+
+func writeError(action string, err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.ConstraintName == "alert_ends_after_start" {
+		return thunderdome.ErrAlertEndNotAfterStart
+	}
+
+	return fmt.Errorf("error %s: %w", action, err)
 }
 
 // AlertDelete deletes a global alert
@@ -148,7 +150,7 @@ func (d *Service) AlertDelete(ctx context.Context, alertID string) error {
 	)
 
 	if err != nil {
-		return fmt.Errorf("error deleting alert: %v", err)
+		return fmt.Errorf("error deleting alert: %w", err)
 	}
 
 	return nil

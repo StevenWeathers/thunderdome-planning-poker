@@ -16,6 +16,7 @@
   import TableFooter from '../../components/table/TableFooter.svelte';
   import CrudActions from '../../components/table/CrudActions.svelte';
   import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
+  import { alertStatus, timeZone, type AlertStatus } from '../../components/alert/alertSchedule';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -34,6 +35,8 @@
     active: boolean;
     registeredOnly: boolean;
     allowDismiss: boolean;
+    startsAt: string | null;
+    endsAt: string | null;
     updatedDate: string;
   }
 
@@ -50,6 +53,8 @@
     active: false,
     registeredOnly: false,
     allowDismiss: true,
+    startsAt: null,
+    endsAt: null,
     updatedDate: '',
   };
 
@@ -60,6 +65,15 @@
   let showDeleteAlert = $state(false);
   let selectedAlert = $state<Alert>({ ...defaultAlert });
   let deleteAlertId = $state<string | null>(null);
+
+  const statusLabels: Record<AlertStatus, () => string> = {
+    scheduled: () => $LL.alertStatusScheduled(),
+    live: () => $LL.alertStatusLive(),
+    ended: () => $LL.alertStatusEnded(),
+    off: () => $LL.alertStatusOff(),
+  };
+
+  const formatTime = (time: string | null) => (time ? new Date(time).toLocaleString() : '—');
 
   function toggleCreateAlert() {
     showAlertCreate = !showAlertCreate;
@@ -85,7 +99,7 @@
         notifications.success($LL.createAlertSuccess());
       })
       .catch(function () {
-        notifications.danger('createAlertError');
+        notifications.danger($LL.createAlertError());
       });
   }
 
@@ -161,6 +175,7 @@
       createButtonHandler={toggleCreateAlert}
       createBtnTestId="alert-create"
     />
+    <p class="px-4 pb-2 text-sm text-gray-600 dark:text-gray-400">{$LL.alertTimeZone({ zone: timeZone() })}</p>
     <Table>
       {#snippet header()}
         <tr>
@@ -171,7 +186,13 @@
             {$LL.type()}
           </HeadCol>
           <HeadCol>
-            {$LL.active()}
+            {$LL.alertStatus()}
+          </HeadCol>
+          <HeadCol>
+            {$LL.alertStartsAt()}
+          </HeadCol>
+          <HeadCol>
+            {$LL.alertEndsAt()}
           </HeadCol>
           <HeadCol>
             {$LL.alertRegisteredOnly()}
@@ -198,9 +219,13 @@
                 {alert.type}
               </RowCol>
               <RowCol>
-                {#if alert.active}
-                  <BooleanDisplay boolValue={alert.active} />
-                {/if}
+                <span data-testid="alert-status">{statusLabels[alertStatus(alert)]()}</span>
+              </RowCol>
+              <RowCol>
+                {formatTime(alert.startsAt)}
+              </RowCol>
+              <RowCol>
+                {formatTime(alert.endsAt)}
               </RowCol>
               <RowCol>
                 {#if alert.registeredOnly}
@@ -243,6 +268,8 @@
       active={selectedAlert.active}
       registeredOnly={selectedAlert.registeredOnly}
       allowDismiss={selectedAlert.allowDismiss}
+      startsAt={selectedAlert.startsAt}
+      endsAt={selectedAlert.endsAt}
     />
   {/if}
 
