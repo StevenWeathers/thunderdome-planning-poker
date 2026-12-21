@@ -47,6 +47,7 @@
   } from '../../components/workitem/itemLookups';
   import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
   import LL from '../../i18n/i18n-svelte';
+  import { guidePath } from '../../components/guides/guides';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -760,5 +761,11 @@
         onComplete={complete}
       />
     {/if}
+
+    <p class="mt-8 text-center">
+      <a class="text-indigo-600 dark:text-indigo-400 hover:underline" href={guidePath('kanban')}>
+        {$LL.kanbanGuideLink()}
+      </a>
+    </p>
   </div>
 </ProjectPageLayout>

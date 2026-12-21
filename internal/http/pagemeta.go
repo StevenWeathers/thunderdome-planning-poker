@@ -110,6 +110,26 @@ var publicPages = map[string]publicPage{
 		description: "Learn Backlog Refinement: splitting stories, acceptance criteria, INVEST, Definition of Ready, cadence, attendees and pitfalls.",
 		enabled:     always,
 	},
+	"/guides/ways-of-working": {
+		title:       "Ways of Working Guides | Thunderdome",
+		description: "Guides to Scrum, Kanban and choosing a way of working, agile or not: how work is planned, limited, finished and improved.",
+		enabled:     always,
+	},
+	"/guides/scrum": {
+		title:       "Scrum Guide | Thunderdome",
+		description: "Learn Scrum: accountabilities, events and artifacts, the Product Goal, Sprint Goal and Definition of Done, and pitfalls to avoid.",
+		enabled:     always,
+	},
+	"/guides/kanban": {
+		title:       "Kanban Guide | Thunderdome",
+		description: "Learn Kanban: visualizing work, pull, WIP limits, cycle time, throughput, card age, cumulative flow and forecasting.",
+		enabled:     always,
+	},
+	"/guides/choosing-a-way-of-working": {
+		title:       "Choosing a Way of Working Guide | Thunderdome",
+		description: "Compare Scrum, Kanban and Shape Up: cadence, commitment, roles and planning, which suits which work, and mixing them.",
+		enabled:     always,
+	},
 	"/for-teams": {
 		title:       "Team Goals, Services and Ways of Working | Thunderdome",
 		description: "Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.",

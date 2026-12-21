@@ -70,6 +70,9 @@ describe('Projects landing page guides', () => {
     ['New to Sprint Planning? Read the guide', 'sprint-planning'],
     ['New to the Sprint Review? Read the guide', 'sprint-review'],
     ['New to backlog refinement? Read the guide', 'backlog-refinement'],
+    ['New to Scrum? Read the guide', 'scrum'],
+    ['New to Kanban? Read the guide', 'kanban'],
+    ['Scrum, Kanban or Shape Up? Compare them', 'choosing-a-way-of-working'],
   ])('links to "%s"', async (name, slug) => {
     render(ProjectsLanding);
 

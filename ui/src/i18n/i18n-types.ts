@@ -3996,6 +3996,18 @@ type RootTranslation = {
 	 */
 	backlogRefinementGuideLink: string
 	/**
+	 * N​e​w​ ​t​o​ ​S​c​r​u​m​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	scrumGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​K​a​n​b​a​n​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	kanbanGuideLink: string
+	/**
+	 * S​c​r​u​m​,​ ​K​a​n​b​a​n​ ​o​r​ ​S​h​a​p​e​ ​U​p​?​ ​C​o​m​p​a​r​e​ ​t​h​e​m
+	 */
+	waysOfWorkingGuideLink: string
+	/**
 	 * A​d​d​ ​S​t​o​r​y​ ​t​o​ ​C​o​l​u​m​n
 	 */
 	storyboardAddStoryToColumn: string
@@ -34185,6 +34197,18 @@ export type TranslationFunctions = {
 	 * New to backlog refinement? Read the guide
 	 */
 	backlogRefinementGuideLink: () => LocalizedString
+	/**
+	 * New to Scrum? Read the guide
+	 */
+	scrumGuideLink: () => LocalizedString
+	/**
+	 * New to Kanban? Read the guide
+	 */
+	kanbanGuideLink: () => LocalizedString
+	/**
+	 * Scrum, Kanban or Shape Up? Compare them
+	 */
+	waysOfWorkingGuideLink: () => LocalizedString
 	/**
 	 * Add Story to Column
 	 */

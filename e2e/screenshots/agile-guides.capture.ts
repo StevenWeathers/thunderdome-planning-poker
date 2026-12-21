@@ -497,3 +497,84 @@ test("backlog refinement guide", async () => {
   });
   await capture(page, "backlog_refinement_guide", { height: 1044 });
 });
+
+// cards spread over the board's columns, for the Scrum and Kanban guides
+const boardCards: [string, string, PersonKey?][] = [
+  ["Remove a saved card", "todo"],
+  ["Email a receipt after payment", "todo"],
+  ["Pay with a saved card", "in_progress", "sam"],
+  ["Show the card's brand and last four digits", "in_progress", "taylor"],
+  ["Record payment errors", "in_progress", "morgan"],
+  ["Save a card at checkout", "done", "jordan"],
+];
+
+// the tile is framed on the text given, so that the Scrum and Kanban ones differ
+async function captureBoard(projectId: string, name: string, tileFrom: string) {
+  const page = facilitator.page;
+  await page.goto(`/projects/${projectId}/board`);
+  await expect(page.getByText(boardCards[0][0])).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  const from = (await page.getByText(tileFrom).first().boundingBox())!;
+  await capture(page, `${name}_tile`, {
+    clip: { x: Math.max(from.x - 40, 0), y: Math.max(from.y - 110, 0), width: 720, height: 405 },
+  });
+  await capture(page, name, { height: 900 });
+}
+
+test("scrum guide", async () => {
+  const { project, base, sprint, statusId, make } = await cardSprint("SCR", "Saved card checkout");
+  for (const [title, category, who] of boardCards) {
+    const item = await make(title, "3", who);
+    await api(facilitator, "PATCH", `${base}/items/${item.id}`, { statusId: statusId(category) });
+  }
+  await api(facilitator, "POST", `${base}/sprints/${sprint.id}/start`, {
+    startDate: sprint.startDate,
+    endDate: sprint.endDate,
+  });
+  await captureBoard(project.id, "scrum_guide", "A returning customer can pay with a saved card");
+});
+
+test("kanban guide", async () => {
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey: "FLOW",
+    name: "Payments support",
+    disabledFeatures: ["sprints"],
+  });
+  const base = `/api/projects/${project.id}`;
+  const options = await api(facilitator, "GET", `${base}/item-options`);
+  const statusId = (category: string) =>
+    options.statuses.find((s) => s.category === category && s.name !== "Backlog").id;
+  for (const [title, category, who] of boardCards) {
+    const item = await api(facilitator, "POST", `${base}/items`, {
+      title,
+      typeId: options.types.find((t) => t.key === "story").id,
+      statusId: statusId("todo"),
+      assigneeIds: who ? [crew[who].id] : [],
+      labels: [],
+    });
+    await api(facilitator, "PATCH", `${base}/items/${item.id}`, { statusId: statusId(category) });
+  }
+  await api(facilitator, "PUT", `${base}/board-limits`, { in_progress: 3 });
+  await captureBoard(project.id, "kanban_guide", boardCards[0][0]);
+});
+
+test("ways of working guide", async () => {
+  const page = facilitator.page;
+  await page.goto(`/team/${teamId}/projects`);
+  await page.getByRole("button", { name: "Create Project" }).click();
+  const pattern = page.getByTestId("project-pattern");
+  await expect(pattern).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  // the dialog itself, in the middle of the picture, without the page behind it
+  await pattern.scrollIntoViewIfNeeded();
+  const box = (await pattern.boundingBox())!;
+  const dialog = { x: box.x - 12, y: box.y - 16, width: box.width + 24 };
+  await capture(page, "ways_of_working_guide_tile", {
+    clip: { ...dialog, height: Math.round((dialog.width * 9) / 16) },
+  });
+  await capture(page, "ways_of_working_guide", {
+    clip: { ...dialog, height: Math.min(box.height + 32, 800 - dialog.y) },
+  });
+});

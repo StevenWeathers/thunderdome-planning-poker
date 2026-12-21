@@ -16,7 +16,7 @@ export const categories = [
   {
     slug: 'ways-of-working',
     title: 'Ways of Working',
-    intro: 'Scrum, Kanban, Shape Up and choosing between them, agile or not.',
+    intro: 'Scrum, Kanban and choosing how to work, agile or not.',
     label: 'guidesWaysOfWorking',
   },
   {
@@ -103,6 +103,30 @@ export const guides: Guide[] = [
     summary: 'Split stories, write acceptance criteria and get the next items small and clear enough to plan.',
     picture: 'backlog_refinement_guide_tile',
     load: () => import('../../pages/guides/BacklogRefinementGuide.svelte'),
+  },
+  {
+    slug: 'scrum',
+    category: 'ways-of-working',
+    title: 'Scrum',
+    summary: 'Short sprints, three accountabilities and a goal for each, and how the events fit together.',
+    picture: 'scrum_guide_tile',
+    load: () => import('../../pages/guides/ScrumGuide.svelte'),
+  },
+  {
+    slug: 'kanban',
+    category: 'ways-of-working',
+    title: 'Kanban',
+    summary: 'Make work visible, limit how much is underway, and measure how it flows to done.',
+    picture: 'kanban_guide_tile',
+    load: () => import('../../pages/guides/KanbanGuide.svelte'),
+  },
+  {
+    slug: 'choosing-a-way-of-working',
+    category: 'ways-of-working',
+    title: 'Choosing a Way of Working',
+    summary: 'Compare Scrum, Kanban and Shape Up, and pick from the problems your team has.',
+    picture: 'ways_of_working_guide_tile',
+    load: () => import('../../pages/guides/WaysOfWorkingGuide.svelte'),
   },
 ];
 

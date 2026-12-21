@@ -171,6 +171,9 @@
     { slug: 'sprint-planning', label: $LL.sprintPlanningGuideLink() },
     { slug: 'sprint-review', label: $LL.sprintReviewGuideLink() },
     { slug: 'backlog-refinement', label: $LL.backlogRefinementGuideLink() },
+    { slug: 'scrum', label: $LL.scrumGuideLink() },
+    { slug: 'kanban', label: $LL.kanbanGuideLink() },
+    { slug: 'choosing-a-way-of-working', label: $LL.waysOfWorkingGuideLink() },
   ]);
 
   const finalCtaData = {
