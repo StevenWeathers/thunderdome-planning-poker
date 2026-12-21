@@ -443,6 +443,8 @@ func (d *Service) advancePhase(retroID string, phase string, auto bool) (*thunde
 	err = tx.QueryRow(
 		`UPDATE thunderdome.retro
 			SET updated_date = NOW(), phase = $2::varchar, phase_time_start = NOW(), ready_users = '[]'::jsonb,
+				completed_date = CASE WHEN $2::varchar <> 'completed' THEN NULL
+					WHEN phase = 'completed' THEN completed_date ELSE NOW() END,
 				-- the discussion starts on the group with the most votes unless it is picking up where it left off
 				focus_group_id = CASE WHEN $2::varchar = 'discuss' THEN COALESCE(focus_group_id, (
 					SELECT g.id FROM thunderdome.retro_group g
