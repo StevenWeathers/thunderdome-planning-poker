@@ -34,7 +34,10 @@ describe('GlobalFooter', () => {
     await expect
       .element(learn.getByRole('link', { name: 'Ways of Working' }))
       .toHaveAttribute('href', '/guides/ways-of-working');
-    expect(learn.getByRole('link').elements()).toHaveLength(2);
+    await expect
+      .element(learn.getByRole('link', { name: 'Project Management' }))
+      .toHaveAttribute('href', '/guides/project-management');
+    expect(learn.getByRole('link').elements()).toHaveLength(3);
     expect(page.getByRole('link', { name: 'Agile Guides' }).query()).toBeNull();
   });
 

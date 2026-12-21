@@ -120,6 +120,16 @@ test.describe("Guides", { tag: ["@landing"] }, () => {
     ["scrum", "Scrum"],
     ["kanban", "Kanban"],
     ["choosing-a-way-of-working", "Choosing a Way of Working"],
+    ["release-planning", "Release Planning and Forecasting"],
+    ["prioritization", "Prioritization Techniques"],
+    ["objectives-and-key-results", "Objectives and Key Results"],
+    ["team-agreements", "Definition of Ready, Done and Working Agreements"],
+    ["tech-debt", "Managing Tech Debt"],
+    ["blameless-postmortems", "Incidents and Blameless Postmortems"],
+    ["customer-feedback-loops", "Customer Feedback Loops"],
+    ["decision-records", "Decision Records and Team Documentation"],
+    ["capacity-planning", "Capacity Planning"],
+    ["service-ownership", "Service Ownership"],
   ];
 
   for (const [slug, title] of fromTheIndex) {

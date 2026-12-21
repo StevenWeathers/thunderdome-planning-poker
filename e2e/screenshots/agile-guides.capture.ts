@@ -578,3 +578,146 @@ test("ways of working guide", async () => {
     clip: { ...dialog, height: Math.min(box.height + 32, 800 - dialog.y) },
   });
 });
+
+// a project of the demo team for one of the Project Management guides
+async function guideProject(projectKey: string, name: string) {
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey,
+    name,
+  });
+  const base = `/api/projects/${project.id}`;
+  const options = await api(facilitator, "GET", `${base}/item-options`);
+  const make = (title: string, more: Record<string, unknown> = {}, typeKey = "story") =>
+    api(facilitator, "POST", `${base}/items`, {
+      title,
+      typeId: options.types.find((t) => t.key === typeKey).id,
+      assigneeIds: [],
+      labels: [],
+      ...more,
+    });
+  return { project, base, options, make };
+}
+
+// the whole width, and a closer part from the element given for the guide's tile
+async function captureFrom(testId: string, name: string, height: number, above = 16) {
+  const page = facilitator.page;
+  await expect(page.getByTestId(testId).first()).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  const from = (await page.getByTestId(testId).first().boundingBox())!;
+  const top = Math.max(from.y - above, 0);
+  // the page's own links to guides would be noise in a guide's picture
+  await page.evaluate(() =>
+    document.querySelectorAll('a[href^="/guides/"]').forEach((a) => a.remove()),
+  );
+  await capture(page, `${name}_tile`, {
+    clip: { x: Math.max(from.x - 16, 0), y: top, width: 720, height: 405 },
+  });
+  const bottom = await page.evaluate(() => document.documentElement.scrollHeight);
+  await capture(page, name, {
+    clip: { x: 0, y: top, width: 1280, height: Math.min(bottom - top, height) },
+  });
+}
+
+test("prioritization guide", async () => {
+  const { project, base, make } = await guideProject("RANK", "Ideas");
+  const model = await api(facilitator, "PUT", `${base}/scoring`, { model: "rice" });
+  const field = (role: string) => model.inputs.find((i) => i.role === role).fieldId;
+  for (const [title, reach, impact, confidence, effort] of [
+    ["Saved cards", 800, 2, 80, 4],
+    ["A new home page", 2000, 1, 30, 10],
+    ["Gift wrapping", 150, 1, 50, 2],
+  ] as const) {
+    await make(title, {
+      customFields: {
+        [field("reach")]: reach,
+        [field("impact")]: impact,
+        [field("confidence")]: confidence,
+        [field("effort")]: effort,
+      },
+    });
+  }
+  await api(facilitator, "POST", `${base}/scoring/rank`, {});
+  await facilitator.page.goto(`/projects/${project.id}/backlog`);
+  await captureFrom("backlog", "prioritization_guide", 420);
+  // a project that still scores stops the next run deleting the demo team
+  await api(facilitator, "DELETE", `${base}/scoring`);
+});
+
+test("tech debt guide", async () => {
+  const { project, make } = await guideProject("DEBT", "Storefront upkeep");
+  for (const [title, impact, effort] of [
+    ["The nightly receipt job fails and is restarted by hand", "high", "low"],
+    ["Checkout totals are worked out in two places", "medium", "medium"],
+    ["The image library is two major versions behind", "medium", "high"],
+  ]) {
+    await make(title, { techDebt: true, debtImpact: impact, debtEffort: effort });
+  }
+  await make("Pay with a saved card");
+  await facilitator.page.goto(`/projects/${project.id}/reports`);
+  await captureFrom("tech-debt-ages", "tech_debt_guide", 440, 56);
+});
+
+test("postmortem guide", async () => {
+  const { project, base, options, make } = await guideProject("OPS", "Operations");
+  const incidentType = "incident";
+  const ago = (days: number, minutes = 0) =>
+    new Date(Date.now() - days * 864e5 + minutes * 6e4).toISOString();
+  for (const [title, severity, days, detect, resolve] of [
+    ["Payments failing at checkout", "sev1", 3, 6, 40],
+    ["Receipts arriving late", "sev3", 12, 45, 180],
+    ["Search returning no results", "sev2", 40, 10, 75],
+  ] as const) {
+    const item = await make(title, {}, incidentType);
+    await api(facilitator, "PUT", `${base}/items/${item.id}/incident`, {
+      severity,
+      startedAt: ago(days),
+      detectedAt: ago(days, detect),
+      resolvedAt: ago(days, resolve),
+    });
+  }
+  await facilitator.page.goto(`/projects/${project.id}/incidents`);
+  await captureFrom("incidents-summary", "postmortem_guide", 720);
+});
+
+test("feedback loop guide", async () => {
+  const { base } = await guideProject("IDEA", "Customer ideas");
+  const slug = "checkout-ideas";
+  await api(facilitator, "PUT", `${base}/feedback/portal`, {
+    enabled: true,
+    slug,
+    title: "Checkout ideas",
+    description: "Tell us what would make buying easier.",
+    moderate: false,
+    requireLogin: false,
+  });
+  const portal = await api(facilitator, "GET", `/api/shared/feedback/${slug}`);
+  // the portal turns away a form sent as soon as it was opened
+  await facilitator.page.waitForTimeout(5000);
+  for (const [title, body] of [
+    ["Export my orders", "I share figures with my accountant every month."],
+    ["Pay with a saved card", "Typing the number each time is a chore."],
+    ["Deliver to a pickup point", "I am rarely at home."],
+  ]) {
+    await api(facilitator, "POST", `/api/shared/feedback/${slug}/posts`, {
+      title,
+      body,
+      token: portal.formToken,
+    });
+  }
+  const page = facilitator.page;
+  await page.goto(`/feedback/${slug}`);
+  await expect(page.getByText("Export my orders")).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  // the ideas and their votes, without the form above them
+  const heading = (await page.getByRole("heading", { name: "Ideas", exact: true }).boundingBox())!;
+  const last = (await page.getByText("Export my orders").boundingBox())!;
+  const list = { x: heading.x - 16, y: heading.y - 16, width: 928 };
+  await capture(page, "feedback_loop_guide_tile", {
+    clip: { ...list, width: 720, height: 405 },
+  });
+  await capture(page, "feedback_loop_guide", {
+    clip: { ...list, height: Math.max(last.y - list.y + 90, 405) },
+  });
+});

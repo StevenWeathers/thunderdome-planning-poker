@@ -71,6 +71,12 @@ describe('Projects landing page guides', () => {
     ['New to the Sprint Review? Read the guide', 'sprint-review'],
     ['New to backlog refinement? Read the guide', 'backlog-refinement'],
     ['New to Scrum? Read the guide', 'scrum'],
+    ['New to release planning? Read the guide', 'release-planning'],
+    ['New to prioritization? Read the guide', 'prioritization'],
+    ['New to tech debt? Read the guide', 'tech-debt'],
+    ['New to blameless postmortems? Read the guide', 'blameless-postmortems'],
+    ['New to feedback loops? Read the guide', 'customer-feedback-loops'],
+    ['New to capacity planning? Read the guide', 'capacity-planning'],
     ['New to Kanban? Read the guide', 'kanban'],
     ['Scrum, Kanban or Shape Up? Compare them', 'choosing-a-way-of-working'],
   ])('links to "%s"', async (name, slug) => {

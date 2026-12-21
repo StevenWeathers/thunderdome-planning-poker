@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
 
@@ -75,4 +76,5 @@
   {#if loaded}
     <Workload {xfetch} {notifications} apiPrefix={teamPrefix} subscribed={team.subscribed || organization.subscribed} />
   {/if}
+  <GuideLink slug="capacity-planning" label={$LL.capacityGuideLink()} />
 </TeamPageLayout>

@@ -53,7 +53,11 @@
     ].filter(section => !!section),
   );
 
-  const related = $derived(guides.filter(guide => guide.slug !== slug));
+  // the others of its category, as all of them would be a long list
+  const related = $derived.by(() => {
+    const category = guides.find(guide => guide.slug === slug)?.category;
+    return guides.filter(guide => guide.category === category && guide.slug !== slug);
+  });
 
   const linkClasses = 'text-indigo-600 dark:text-indigo-400 hover:underline';
   const proseClasses = [

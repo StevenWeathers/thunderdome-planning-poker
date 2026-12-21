@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
 
@@ -78,4 +79,5 @@
       canManage={isAdmin}
     />
   {/if}
+  <GuideLink slug="capacity-planning" label={$LL.capacityGuideLink()} />
 </TeamPageLayout>

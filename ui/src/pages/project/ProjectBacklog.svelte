@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { featureEnabled } from '../../components/project/projectFeatures';
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
@@ -682,5 +683,6 @@
         {$LL.backlogRefinementGuideLink()}
       </a>
     </p>
+    <GuideLink slug="prioritization" label={$LL.prioritizationGuideLink()} />
   </div>
 </ProjectPageLayout>

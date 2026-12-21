@@ -70,6 +70,14 @@ describe('Retrospectives guide', () => {
       .toHaveAttribute('href', '/guides/planning-poker');
   });
 
+  it('relates only the guides of its own category', async () => {
+    render(RetrospectivesGuide);
+
+    await expect.element(page.getByRole('heading', { name: 'Related guides' })).toBeInTheDocument();
+    const related = document.querySelector('section[aria-labelledby="related-guides"]')!;
+    expect(related.querySelector('a[href="/guides/scrum"]')).toBeNull();
+  });
+
   it('closes with a call to action into Retrospectives', async () => {
     render(RetrospectivesGuide);
 

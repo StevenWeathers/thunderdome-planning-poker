@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import Wiki from '../../components/wiki/Wiki.svelte';
@@ -70,5 +71,6 @@
         {notifications}
       />
     {/if}
+    <GuideLink slug="decision-records" label={$LL.decisionRecordsGuideLink()} />
   </div>
 </ProjectPageLayout>
