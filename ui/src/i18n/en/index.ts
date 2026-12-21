@@ -3812,6 +3812,13 @@ const en: BaseTranslation = {
   ceremonyLimit: 'A project can have at most {max:number} ceremonies.',
   ceremonyGone: 'This ceremony was already deleted.',
   ceremonyOccurrenceInvalid: 'The ceremony is not held on that day.',
+  sprintCapacityCeremoniesApplied:
+    'Ceremonies take about {hours:number}h per person this sprint, and are taken from the capacity above.',
+  sprintCapacityCeremoniesNotApplied:
+    'Ceremonies take about {hours:number}h per person this sprint. They are not taken from the capacity above. An admin can turn that on in the project settings.',
+  ceremonySubtractCapacity: 'Take ceremony time from sprint capacity',
+  ceremonySubtractCapacityHelp:
+    "Off by default. When on, the hours of the scheduled ceremonies each person attends on the sprint's working days are taken from what they give, and points shrink by the same share. Time logged is not used.",
   ceremonyPendingTitle: 'My ceremonies',
   ceremonyPendingDescription:
     "Confirm the ones you attended to log your time, or skip the ones you didn't. Nothing is logged until you confirm. Meetings from the last 14 days are listed.",

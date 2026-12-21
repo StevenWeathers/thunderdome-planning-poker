@@ -149,6 +149,13 @@
           {$LL.sprintCapacityHolidays({ list: capacity.holidays.map(h => `${h.name} (${h.date})`).join(', ') })}
         </p>
       {/if}
+      {#if (capacity.ceremonyHoursPerPerson ?? 0) > 0}
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="capacity-ceremonies">
+          {capacity.ceremoniesSubtracted
+            ? $LL.sprintCapacityCeremoniesApplied({ hours: round(capacity.ceremonyHoursPerPerson ?? 0) })
+            : $LL.sprintCapacityCeremoniesNotApplied({ hours: round(capacity.ceremonyHoursPerPerson ?? 0) })}
+        </p>
+      {/if}
       {#if overMembers.length > 0}
         <p class="mt-1 font-semibold text-red-600 dark:text-red-400" role="status" data-testid="capacity-members-over">
           {$LL.sprintCapacityMemberOver()}: {overMembers.map(m => m.user.name).join(', ')}

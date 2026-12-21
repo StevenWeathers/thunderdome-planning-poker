@@ -45,11 +45,14 @@ const occurrence = (date: string, cancelled = false) => ({
   cancelled,
 });
 
-function setup(options: { ceremonies?: object[]; occurrences?: object[]; failWith?: string } = {}) {
+function setup(options: { ceremonies?: object[]; occurrences?: object[]; failWith?: string; subtract?: boolean } = {}) {
   const xfetch = vi.fn((url: string, init?: { method?: string; body?: any }) => {
     const reply = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
     if (options.failWith && init?.method) {
       return Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: options.failWith }) }]);
+    }
+    if (url.endsWith('/ceremony-settings')) {
+      return reply({ subtractFromCapacity: options.subtract ?? false });
     }
     if (url.includes('/occurrences')) {
       return reply(options.occurrences ?? []);
@@ -263,6 +266,31 @@ describe('ProjectCeremonies', () => {
     await page.getByTestId('project-ceremony-upcoming').click();
 
     await expect.element(page.getByTestId('ceremony-upcoming-none')).toBeVisible();
+  });
+
+  it('leaves ceremonies out of the sprint capacity until it is turned on', async () => {
+    const { xfetch, notifications } = setup();
+
+    await expect.element(page.getByTestId('ceremony-subtract-capacity')).not.toBeChecked();
+    await page.getByTestId('ceremony-subtract-capacity').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/ceremony-settings', {
+        method: 'PUT',
+        body: { subtractFromCapacity: true },
+      }),
+    );
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Ceremony saved.'));
+  });
+
+  it('shows the setting as it is and puts it back when it could not be saved', async () => {
+    const { notifications } = setup({ subtract: true, failWith: 'ANY' });
+
+    await expect.element(page.getByTestId('ceremony-subtract-capacity')).toBeChecked();
+    await page.getByTestId('ceremony-subtract-capacity').click();
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Failed to save the ceremony.'));
+    await expect.element(page.getByTestId('ceremony-subtract-capacity')).toBeChecked();
   });
 
   it('asks before deleting', async () => {

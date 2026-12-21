@@ -5177,6 +5177,14 @@ definitions:
         description: StartsAt and EndsAt are the moments it begins and ends
         type: string
     type: object
+  thunderdome.CeremonySettings:
+    properties:
+      subtractFromCapacity:
+        description: |-
+          SubtractFromCapacity takes the scheduled ceremony time from what members give a sprint. It is off by default,
+          as the capacity view only shows the hours until then.
+        type: boolean
+    type: object
   thunderdome.CheckinComment:
     properties:
       checkin_id:
@@ -13340,6 +13348,14 @@ definitions:
         description: AverageVelocity is the mean of the points finished by the latest
           completed sprints, nil when there are none
         type: number
+      ceremoniesSubtracted:
+        description: CeremoniesSubtracted is whether those hours were taken from what
+          the members give, per the project's setting
+        type: boolean
+      ceremonyHoursPerPerson:
+        description: CeremonyHoursPerPerson is the mean of the ceremony hours of the
+          members, 0 when there are none
+        type: number
       holidays:
         description: Holidays are the days off in the sprint that apply to its members
         items:
@@ -13386,6 +13402,10 @@ definitions:
           AvailableDays is how many of the sprint weekdays they work, once their working days, time off and holidays are
           taken from them. Days off entered for the sprint come on top.
         type: integer
+      ceremonyHours:
+        description: CeremonyHours is the time of the scheduled ceremonies they attend
+          on the sprint's working days
+        type: number
       daysOff:
         type: number
       effectiveHours:
@@ -69094,6 +69114,92 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Pending Project Ceremonies
+      tags:
+      - workItem
+  /projects/{projectId}/ceremony-settings:
+    get:
+      description: gets whether the time of scheduled ceremonies is taken from the
+        sprint capacity of the members
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CeremonySettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Ceremony Settings
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets whether the time of scheduled ceremonies is taken from the sprint capacity of the members. It is
+        off until an admin turns it on, and then hours and points both shrink by the share the ceremonies take.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the settings
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CeremonySettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CeremonySettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Ceremony Settings
       tags:
       - workItem
   /projects/{projectId}/code-webhook:

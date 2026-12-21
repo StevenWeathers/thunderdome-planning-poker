@@ -14,6 +14,10 @@ export type SprintReportItem = {
   dropped?: boolean;
   /** the points counted then, null when it had none to count */
   startPoints: number | null;
+  /** the mean of the ceremony hours of the members */
+  ceremonyHoursPerPerson?: number;
+  /** whether those hours were taken from what the members give */
+  ceremoniesSubtracted?: boolean;
   endPoints: number | null;
 };
 
@@ -59,6 +63,8 @@ export type SprintCapacityMember = SprintCapacityValues & {
   /** the work assigned to them in the sprint, shared with the others assigned */
   plannedPoints: number;
   plannedHours: number;
+  /** the time of the scheduled ceremonies they attend in the sprint */
+  ceremonyHours?: number;
   over: boolean;
 };
 

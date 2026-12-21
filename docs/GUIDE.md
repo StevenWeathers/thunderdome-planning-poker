@@ -3520,6 +3520,15 @@ sprint's capacity is fixed.
 - The summary adds up the team's capacity and shows the points planned in the sprint against it, warning when it's
   over. It also shows the average points finished by the project's latest completed sprints (up to 10), as a guide to
   what the team has managed. Work items have no hours estimate, so hours are shown as capacity only.
+- **Ceremonies.** When the project has scheduled [ceremonies](#ceremonies), the section always shows a line such as
+  "ceremonies take about 6h per person this sprint": the mean over the people listed of the time of the ceremonies each
+  attends on the sprint's working days, leaving out days a ceremony is called off, paused ceremonies and weekends. Each
+  person's own hours are in `ceremonyHours` of the capacity API.
+  By default that time is only shown. A project admin can turn on **Take ceremony time from sprint capacity** in the
+  project settings, under **Ceremonies**, to take it from what each person gives: their hours are cut by the ceremony
+  hours over the hours they work on the project (their available days, times 8 hours, times their allocation), and their
+  points by the same share. It uses the scheduled time, never the time logged, and the forecast is not changed by it,
+  as that only looks at finished work.
 
 #### Availability, time off and holidays
 

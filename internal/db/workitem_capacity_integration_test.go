@@ -89,3 +89,92 @@ func TestWorkItemSprintCapacity(t *testing.T) {
 		assert.ErrorIs(t, items.ClearSprintCapacity(ctx, f.teamProject, sprint.ID, author), thunderdome.ErrSprintCompleted)
 	})
 }
+
+func TestSprintCapacityCeremonies(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	author := insertUser(t, d)
+	other := insertUser(t, d)
+	for _, user := range []string{author, other} {
+		_, err := d.DB.Exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+			f.team, user)
+		require.NoError(t, err)
+	}
+	sprint, err := items.CreateSprint(ctx, f.teamProject, author, thunderdome.SprintInput{
+		Name: "Sprint 1", StartDate: "2027-01-04", EndDate: "2027-01-15",
+	})
+	require.NoError(t, err)
+	category, err := items.CreateTimeCategory(ctx, f.teamProject, thunderdome.TimeCategoryInput{Name: "Meeting", Color: "blue"})
+	require.NoError(t, err)
+	// an hour on each of the 10 working days, but only the author is asked
+	input := thunderdome.CeremonyInput{
+		CategoryID: category.ID, Title: "Daily sync", DurationMinutes: 60, StartTime: "09:00", TimeZone: "UTC",
+		Weekdays: []int{1, 2, 3, 4, 5}, StartDate: "2027-01-01", Active: true, AttendeeIDs: []string{author},
+	}
+	require.NoError(t, input.Normalize())
+	_, err = items.CreateCeremony(ctx, f.teamProject, author, input)
+	require.NoError(t, err)
+	for _, user := range []string{author, other} {
+		require.NoError(t, items.SetSprintCapacity(ctx, f.teamProject, sprint.ID, user,
+			thunderdome.SprintCapacityInput{Points: 20, Hours: 80, AllocationPercent: 100}))
+	}
+	member := func(capacity *thunderdome.SprintCapacity, id string) *thunderdome.SprintCapacityMember {
+		for _, m := range capacity.Members {
+			if m.User.ID == id {
+				return m
+			}
+		}
+		t.Fatalf("no member %s", id)
+		return nil
+	}
+
+	t.Run("the hours are shown but nothing is taken until the project says so", func(t *testing.T) {
+		settings, err := items.GetCeremonySettings(ctx, f.teamProject)
+		require.NoError(t, err)
+		assert.False(t, settings.SubtractFromCapacity, "off by default")
+
+		capacity, err := items.GetSprintCapacity(ctx, f.teamProject, sprint.ID)
+
+		require.NoError(t, err)
+		assert.False(t, capacity.CeremoniesSubtracted)
+		assert.InDelta(t, 10, member(capacity, author).CeremonyHours, 0.001)
+		assert.Zero(t, member(capacity, other).CeremonyHours)
+		assert.InDelta(t, 5, capacity.CeremonyHoursPerPerson, 0.001, "the mean of 10 and 0")
+		assert.InDelta(t, 80, member(capacity, author).EffectiveHours, 0.001)
+		assert.InDelta(t, 40, capacity.Points, 0.001)
+	})
+
+	t.Run("turned on, hours and points shrink by the same share, for those who attend", func(t *testing.T) {
+		require.NoError(t, items.SetCeremonySettings(ctx, f.teamProject, thunderdome.CeremonySettings{SubtractFromCapacity: true}))
+
+		capacity, err := items.GetSprintCapacity(ctx, f.teamProject, sprint.ID)
+
+		require.NoError(t, err)
+		assert.True(t, capacity.CeremoniesSubtracted)
+		assert.InDelta(t, 70, member(capacity, author).EffectiveHours, 0.001, "10 of 80 hours")
+		assert.InDelta(t, 17.5, member(capacity, author).EffectivePoints, 0.001, "the same 87.5%")
+		assert.InDelta(t, 80, member(capacity, other).EffectiveHours, 0.001, "not asked, so nothing taken")
+		assert.InDelta(t, 150, capacity.Hours, 0.001)
+		assert.InDelta(t, 37.5, capacity.Points, 0.001)
+	})
+
+	t.Run("turned off again, it is back as it was", func(t *testing.T) {
+		require.NoError(t, items.SetCeremonySettings(ctx, f.teamProject, thunderdome.CeremonySettings{}))
+
+		capacity, err := items.GetSprintCapacity(ctx, f.teamProject, sprint.ID)
+
+		require.NoError(t, err)
+		assert.InDelta(t, 160, capacity.Hours, 0.001)
+	})
+
+	t.Run("the setting is per project", func(t *testing.T) {
+		require.NoError(t, items.SetCeremonySettings(ctx, f.teamProject, thunderdome.CeremonySettings{SubtractFromCapacity: true}))
+
+		settings, err := items.GetCeremonySettings(ctx, f.soloProject)
+
+		require.NoError(t, err)
+		assert.False(t, settings.SubtractFromCapacity)
+	})
+}

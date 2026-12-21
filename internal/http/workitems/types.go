@@ -164,6 +164,8 @@ type WorkItemDataSvc interface {
 	ConfirmCeremonyOccurrence(ctx context.Context, projectID string, ceremonyID string, userID string, day time.Time, minutes int, now time.Time) (*thunderdome.TimeEntry, error)
 	SkipCeremonyOccurrence(ctx context.Context, projectID string, ceremonyID string, userID string, day time.Time, now time.Time) error
 	ListTimeSuggestions(ctx context.Context, projectID string, userID string, now time.Time) ([]*thunderdome.TimeSuggestion, error)
+	GetCeremonySettings(ctx context.Context, projectID string) (thunderdome.CeremonySettings, error)
+	SetCeremonySettings(ctx context.Context, projectID string, settings thunderdome.CeremonySettings) error
 	ConfirmTimeSuggestion(ctx context.Context, projectID string, userID string, sourceType string, sourceID string, confirmation thunderdome.TimeSuggestionConfirmation, now time.Time) (*thunderdome.TimeEntry, error)
 	DismissTimeSuggestion(ctx context.Context, projectID string, userID string, sourceType string, sourceID string, now time.Time) error
 }

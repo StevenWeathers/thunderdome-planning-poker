@@ -56,6 +56,8 @@ type SprintCapacityMember struct {
 	SprintCapacityInput
 	EffectivePoints float64 `json:"effectivePoints"`
 	EffectiveHours  float64 `json:"effectiveHours"`
+	// CeremonyHours is the time of the scheduled ceremonies they attend on the sprint's working days
+	CeremonyHours float64 `json:"ceremonyHours"`
 	// FocusPercent is how much of their working time goes to planned work, from their availability
 	FocusPercent int `json:"focusPercent"`
 	// AvailableDays is how many of the sprint weekdays they work, once their working days, time off and holidays are
@@ -92,6 +94,10 @@ type SprintCapacity struct {
 	Hours  float64 `json:"hours"`
 	// PlannedPoints is the points of the work in the sprint
 	PlannedPoints float64 `json:"plannedPoints"`
+	// CeremonyHoursPerPerson is the mean of the ceremony hours of the members, 0 when there are none
+	CeremonyHoursPerPerson float64 `json:"ceremonyHoursPerPerson"`
+	// CeremoniesSubtracted is whether those hours were taken from what the members give, per the project's setting
+	CeremoniesSubtracted bool `json:"ceremoniesSubtracted"`
 	// AverageVelocity is the mean of the points finished by the latest completed sprints, nil when there are none
 	AverageVelocity *float64 `json:"averageVelocity"`
 }
@@ -135,4 +141,56 @@ func EffectiveWith(amount float64, allocationPercent int, focusPercent int, avai
 	}
 
 	return round2(amount * float64(allocationPercent) / 100 * float64(focusPercent) / 100 * available)
+}
+
+// SprintCapacityHoursPerDay is the length of a working day when ceremony time is taken from what a person gives
+const SprintCapacityHoursPerDay = 8
+
+// CeremonyHoursInSprint adds up the time of the ceremonies a person is asked about that are held on the sprint's
+// working days, start to end YYYY-MM-DD. Ceremonies called off and paused ones don't count, nor do those held on a
+// weekend. It is 0 when the sprint has no readable dates.
+func CeremonyHoursInSprint(ceremonies []*ProjectCeremony, userID string, start string, end string) float64 {
+	from, err := time.Parse(time.DateOnly, start)
+	if err != nil {
+		return 0
+	}
+	to, err := time.Parse(time.DateOnly, end)
+	if err != nil || to.Before(from) {
+		return 0
+	}
+
+	minutes := 0
+	for _, ceremony := range ceremonies {
+		if !ceremony.AsksAbout(userID) {
+			continue
+		}
+		for _, occurrence := range ceremony.Occurrences(from, to) {
+			held, err := time.Parse(time.DateOnly, occurrence.Date)
+			if err != nil || occurrence.Cancelled || held.Weekday() == time.Saturday || held.Weekday() == time.Sunday {
+				continue
+			}
+			minutes += ceremony.DurationMinutes
+		}
+	}
+
+	return round2(float64(minutes) / 60)
+}
+
+// CeremonyFraction is how much of what a person gives a sprint is left once their ceremonies are taken from it: the
+// hours they work on the project, from their allocation and the days they are there, less the hours of ceremonies they
+// attend, over those hours. Ceremonies are only held on days they work, so their hours shrink with their time off.
+func CeremonyFraction(ceremonyHours float64, allocationPercent int, availableDays int, daysOff float64,
+	workingDays int,
+) float64 {
+	if workingDays <= 0 || ceremonyHours <= 0 {
+		return 1
+	}
+	days := math.Max(0, math.Min(float64(availableDays), float64(workingDays))-daysOff)
+	working := days * SprintCapacityHoursPerDay * float64(allocationPercent) / 100
+	if working <= 0 {
+		return 1
+	}
+	held := ceremonyHours * days / float64(workingDays)
+
+	return math.Max(0, (working-held)/working)
 }

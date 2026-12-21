@@ -431,3 +431,69 @@ func (s *Service) handleCeremonyOccurrenceSkip() http.HandlerFunc {
 		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
+
+// handleGetCeremonySettings gets how a project treats its ceremonies
+//
+//	@Summary		Get Project Ceremony Settings
+//	@Description	gets whether the time of scheduled ceremonies is taken from the sprint capacity of the members
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.CeremonySettings}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/ceremony-settings [get]
+func (s *Service) handleGetCeremonySettings() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		settings, err := s.WorkItemDataSvc.GetCeremonySettings(r.Context(), ids[0])
+		if err != nil {
+			s.failures().WorkItem(w, r, "get ceremony settings", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, settings, nil)
+	}
+}
+
+// handleSetCeremonySettings sets how a project treats its ceremonies
+//
+//	@Summary		Update Project Ceremony Settings
+//	@Description	sets whether the time of scheduled ceremonies is taken from the sprint capacity of the members. It is
+//	@Description	off until an admin turns it on, and then hours and points both shrink by the share the ceremonies take.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			body		body		thunderdome.CeremonySettings	true	"the settings"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.CeremonySettings}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/ceremony-settings [put]
+func (s *Service) handleSetCeremonySettings() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		var settings thunderdome.CeremonySettings
+		if !web.DecodeBody(w, r, &settings) {
+			return
+		}
+
+		if err := s.WorkItemDataSvc.SetCeremonySettings(r.Context(), ids[0], settings); err != nil {
+			s.failures().WorkItem(w, r, "set ceremony settings", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, settings, nil)
+	}
+}
