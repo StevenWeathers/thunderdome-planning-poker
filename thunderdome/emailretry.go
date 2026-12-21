@@ -84,6 +84,7 @@ type EmailData struct {
 	TicketID         string `json:"ticketId,omitempty"`
 	Resolved         bool   `json:"resolved,omitempty"`
 	SubscriptionType string `json:"subscriptionType,omitempty"`
+	SubscriptionID   string `json:"subscriptionId,omitempty"`
 	// Since and Until are the stretch a team digest covers
 	Since string `json:"since,omitempty"`
 	Until string `json:"until,omitempty"`

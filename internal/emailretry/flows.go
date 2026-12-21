@@ -18,11 +18,12 @@ type Subjects interface {
 	EmailRetryTeam(ctx context.Context, teamID string) (string, error)
 	// EmailRetryProject is the project's name, empty once the person is removed from it
 	EmailRetryProject(ctx context.Context, projectID string, email string) (string, error)
-	EmailRetryTicket(ctx context.Context, ticketID string) (bool, error)
+	// EmailRetrySubmitter is false once the ticket is deleted or its submitter is no longer emailed at the address
+	EmailRetrySubmitter(ctx context.Context, ticketID string, email string) (bool, error)
 	// EmailRetryAdmin is nil once the ticket is deleted or the person is no longer an admin
 	EmailRetryAdmin(ctx context.Context, ticketID string, email string) (*thunderdome.User, error)
 	// EmailRetrySubscriber is the person's name, empty once their subscription is no longer active or inactive as told
-	EmailRetrySubscriber(ctx context.Context, email string, subscriptionType string, active bool) (string, error)
+	EmailRetrySubscriber(ctx context.Context, email string, subscriptionID string, active bool) (string, error)
 }
 
 // Checkins is who is still to be reminded to check in
@@ -141,23 +142,39 @@ func (m *Mailer) SendSupportTicketReplyToAdmins(adminUser thunderdome.User, tick
 }
 
 // SendUserSubscriptionActive tells a user that their subscription is now active
-func (m *Mailer) SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string) error {
-	err := m.Email.SendUserSubscriptionActive(userName, userEmail, subscriptionType)
+func (m *Mailer) SendUserSubscriptionActive(
+	userName string, userEmail string, subscriptionType string, subscriptionID string,
+) error {
+	m.supersede(subscriptionID)
+	err := m.Email.SendUserSubscriptionActive(userName, userEmail, subscriptionType, subscriptionID)
 
 	return m.queueIfFailed(err, thunderdome.QueuedEmail{
 		Type: thunderdome.EmailTypeSubscriptionActive, Recipient: userEmail,
-		Data: thunderdome.EmailData{SubscriptionType: subscriptionType},
+		Data: thunderdome.EmailData{SubscriptionType: subscriptionType, SubscriptionID: subscriptionID},
 	})
 }
 
 // SendUserSubscriptionDeactivated tells a user that their subscription is now deactivated
-func (m *Mailer) SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string) error {
-	err := m.Email.SendUserSubscriptionDeactivated(userName, userEmail, subscriptionType)
+func (m *Mailer) SendUserSubscriptionDeactivated(
+	userName string, userEmail string, subscriptionType string, subscriptionID string,
+) error {
+	m.supersede(subscriptionID)
+	err := m.Email.SendUserSubscriptionDeactivated(userName, userEmail, subscriptionType, subscriptionID)
 
 	return m.queueIfFailed(err, thunderdome.QueuedEmail{
 		Type: thunderdome.EmailTypeSubscriptionDeactivated, Recipient: userEmail,
-		Data: thunderdome.EmailData{SubscriptionType: subscriptionType},
+		Data: thunderdome.EmailData{SubscriptionType: subscriptionType, SubscriptionID: subscriptionID},
 	})
+}
+
+// supersede drops what is still queued of a subscription whose state changed again, as it is out of date
+func (m *Mailer) supersede(subscriptionID string) {
+	ctx, cancel := context.WithTimeout(context.Background(), queueTimeout)
+	defer cancel()
+	if err := m.Queue.EmailRetrySupersede(ctx, subscriptionID); err != nil {
+		m.Logger.Ctx(ctx).Error("email retry supersede error", zap.Error(err),
+			zap.String("subscription_id", subscriptionID))
+	}
 }
 
 // prepare reads what a queued email is about as it is now, and returns how to write and send it, or nil when it is no
@@ -190,7 +207,7 @@ func (s *Sender) prepare(ctx context.Context, q thunderdome.QueuedEmail) (func()
 
 		return func() error { return s.Email.SendProjectAdded(name, q.Recipient, d.ProjectID) }, nil
 	case thunderdome.EmailTypeSupportTicketUpdate:
-		exists, err := s.Subjects.EmailRetryTicket(ctx, d.TicketID)
+		exists, err := s.Subjects.EmailRetrySubmitter(ctx, d.TicketID, q.Recipient)
 		if err != nil || !exists {
 			return nil, err
 		}
@@ -209,7 +226,7 @@ func (s *Sender) prepare(ctx context.Context, q thunderdome.QueuedEmail) (func()
 		return func() error { return tell(*admin, d.TicketID) }, nil
 	case thunderdome.EmailTypeSubscriptionActive, thunderdome.EmailTypeSubscriptionDeactivated:
 		active := q.Type == thunderdome.EmailTypeSubscriptionActive
-		name, err := s.Subjects.EmailRetrySubscriber(ctx, q.Recipient, d.SubscriptionType, active)
+		name, err := s.Subjects.EmailRetrySubscriber(ctx, q.Recipient, d.SubscriptionID, active)
 		if err != nil || name == "" {
 			return nil, err
 		}
@@ -218,7 +235,7 @@ func (s *Sender) prepare(ctx context.Context, q thunderdome.QueuedEmail) (func()
 			tell = s.Email.SendUserSubscriptionActive
 		}
 
-		return func() error { return tell(name, q.Recipient, d.SubscriptionType) }, nil
+		return func() error { return tell(name, q.Recipient, d.SubscriptionType, d.SubscriptionID) }, nil
 	default:
 		// the others say all they need to
 		return func() error { return send(s.Email, q) }, nil

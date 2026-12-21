@@ -42,8 +42,10 @@ type UserDataSvc interface {
 
 // EmailService is the interface for the email service
 type EmailService interface {
-	SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string) error
-	SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string) error
+	SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string,
+		subscriptionID string) error
+	SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string,
+		subscriptionID string) error
 }
 
 // Service is the subscription service
@@ -207,7 +209,8 @@ func (s *Service) HandleWebhook() http.HandlerFunc {
 						zap.String("eventId", event.ID))
 					return
 				}
-				emailErr := s.emailSvc.SendUserSubscriptionActive(user.Name, user.Email, sub.Type)
+				emailErr := s.emailSvc.SendUserSubscriptionActive(user.Name, user.Email, sub.Type,
+					sub.SubscriptionID)
 				if emailErr != nil {
 					logger.Error(fmt.Sprintf("error sending subscription active email: %v", emailErr),
 						zap.String("eventId", event.ID))
@@ -261,7 +264,8 @@ func (s *Service) HandleWebhook() http.HandlerFunc {
 								zap.String("eventId", event.ID))
 							return
 						}
-						emailErr := s.emailSvc.SendUserSubscriptionDeactivated(user.Name, user.Email, subscription.Type)
+						emailErr := s.emailSvc.SendUserSubscriptionDeactivated(user.Name, user.Email, subscription.Type,
+							subscription.SubscriptionID)
 						if emailErr != nil {
 							logger.Error(fmt.Sprintf("error sending subscription deactivated email: %v", emailErr),
 								zap.String("eventId", event.ID))
@@ -275,7 +279,8 @@ func (s *Service) HandleWebhook() http.HandlerFunc {
 								zap.String("eventId", event.ID))
 							return
 						}
-						emailErr := s.emailSvc.SendUserSubscriptionActive(user.Name, user.Email, subscription.Type)
+						emailErr := s.emailSvc.SendUserSubscriptionActive(user.Name, user.Email, subscription.Type,
+							subscription.SubscriptionID)
 						if emailErr != nil {
 							logger.Error(fmt.Sprintf("error sending subscription activate email: %v", emailErr),
 								zap.String("eventId", event.ID))

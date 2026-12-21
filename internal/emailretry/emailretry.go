@@ -42,8 +42,10 @@ type Email interface {
 	SendSupportTicketUpdate(userEmail string, ticketID string, resolved bool) error
 	SendNewTicketToAdmins(adminUser thunderdome.User, ticketID string) error
 	SendSupportTicketReplyToAdmins(adminUser thunderdome.User, ticketID string) error
-	SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string) error
-	SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string) error
+	SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string,
+		subscriptionID string) error
+	SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string,
+		subscriptionID string) error
 }
 
 // Queue is where the emails to send again are kept
@@ -53,6 +55,7 @@ type Queue interface {
 		ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int, off []string,
 	) ([]thunderdome.QueuedEmail, error)
 	EmailRetryPurge(ctx context.Context) error
+	EmailRetrySupersede(ctx context.Context, subscriptionID string) error
 	EmailRetryRemove(ctx context.Context, id string) error
 	EmailRetryFailed(ctx context.Context, id string, reason string) error
 }

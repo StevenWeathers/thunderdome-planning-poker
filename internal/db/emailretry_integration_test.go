@@ -200,9 +200,16 @@ func TestEmailRetrySubjects(t *testing.T) {
 		id := insertID(t, d, `INSERT INTO thunderdome.support_ticket (user_id, full_name, email, inquiry)
 			VALUES ($1, 'Thor', 'thor@example.com', 'Help') RETURNING id`, thor)
 
-		exists, err := queue.EmailRetryTicket(ctx, id)
-		require.NoError(t, err)
-		assert.True(t, exists)
+		submitter := func(email string) bool {
+			ok, err := queue.EmailRetrySubmitter(ctx, id, email)
+			require.NoError(t, err)
+			return ok
+		}
+		assert.True(t, submitter("thor@example.com"))
+		assert.False(t, submitter("old@example.com"), "an address no longer theirs")
+		exec(`UPDATE thunderdome.users SET disabled = TRUE WHERE id = $1`, thor)
+		assert.False(t, submitter("thor@example.com"))
+		exec(`UPDATE thunderdome.users SET disabled = FALSE WHERE id = $1`, thor)
 		admin, err := queue.EmailRetryAdmin(ctx, id, "odin@example.com")
 		require.NoError(t, err)
 		require.NotNil(t, admin)
@@ -212,9 +219,7 @@ func TestEmailRetrySubjects(t *testing.T) {
 		assert.Nil(t, notAdmin)
 
 		exec(`DELETE FROM thunderdome.support_ticket WHERE id = $1`, id)
-		exists, err = queue.EmailRetryTicket(ctx, id)
-		require.NoError(t, err)
-		assert.False(t, exists)
+		assert.False(t, submitter("thor@example.com"))
 		admin, err = queue.EmailRetryAdmin(ctx, id, "odin@example.com")
 		require.NoError(t, err)
 		assert.Nil(t, admin)
@@ -222,17 +227,26 @@ func TestEmailRetrySubjects(t *testing.T) {
 
 	t.Run("subscription", func(t *testing.T) {
 		subscriber := func(active bool) string {
-			name, err := queue.EmailRetrySubscriber(ctx, "thor@example.com", "user", active)
+			name, err := queue.EmailRetrySubscriber(ctx, "thor@example.com", "sub", active)
 			require.NoError(t, err)
 			return name
 		}
-		assert.Equal(t, "Thor", subscriber(false))
+		assert.Empty(t, subscriber(false))
 		assert.Empty(t, subscriber(true))
 
 		exec(`INSERT INTO thunderdome.subscription (user_id, customer_id, subscription_id, type, active)
 			VALUES ($1, 'cus', 'sub', 'user', TRUE)`, thor)
 		assert.Equal(t, "Thor", subscriber(true))
 		assert.Empty(t, subscriber(false))
+
+		require.NoError(t, queue.EmailRetryQueue(ctx, thunderdome.QueuedEmail{
+			Type: thunderdome.EmailTypeSubscriptionActive, Recipient: "thor@example.com",
+			Data: thunderdome.EmailData{SubscriptionID: "sub"},
+		}, "refused"))
+		require.NoError(t, queue.EmailRetrySupersede(ctx, "sub"))
+		var rows int
+		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.email_retry`).Scan(&rows))
+		assert.Zero(t, rows)
 	})
 
 	t.Run("digest", func(t *testing.T) {

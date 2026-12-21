@@ -82,6 +82,17 @@ func (s *Service) EmailRetryClaim(
 	return claimed, nil
 }
 
+// EmailRetrySupersede drops the queued emails about a subscription
+func (s *Service) EmailRetrySupersede(ctx context.Context, subscriptionID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.email_retry WHERE data->>'subscriptionId' = $1`, subscriptionID,
+	); err != nil {
+		return fmt.Errorf("email retry supersede query error: %w", err)
+	}
+
+	return nil
+}
+
 // EmailRetryPurge lets go of the emails kept longer than they may be, as they hold people's addresses
 func (s *Service) EmailRetryPurge(ctx context.Context) error {
 	if _, err := s.DB.ExecContext(ctx,

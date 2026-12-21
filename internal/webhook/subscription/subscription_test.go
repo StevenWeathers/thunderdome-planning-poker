@@ -51,11 +51,11 @@ func (s stubUserDataSvc) GetUserByID(ctx context.Context, userID string) (*thund
 
 type stubEmailSvc struct{}
 
-func (s stubEmailSvc) SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string) error {
+func (s stubEmailSvc) SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string, _ string) error {
 	return nil
 }
 
-func (s stubEmailSvc) SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string) error {
+func (s stubEmailSvc) SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string, _ string) error {
 	return nil
 }
 

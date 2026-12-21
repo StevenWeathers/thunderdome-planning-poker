@@ -83,7 +83,9 @@ func (w *world) EmailRetryProject(context.Context, string, string) (string, erro
 	return w.project, w.err
 }
 
-func (w *world) EmailRetryTicket(context.Context, string) (bool, error) { return w.ticket, w.err }
+func (w *world) EmailRetrySubmitter(context.Context, string, string) (bool, error) {
+	return w.ticket, w.err
+}
 
 func (w *world) EmailRetryAdmin(context.Context, string, string) (*thunderdome.User, error) {
 	if !w.admin {
@@ -194,7 +196,7 @@ func TestSenderStopsWhenNoLongerWanted(t *testing.T) {
 			change: func(w *world) { w.retroPhase = "brainstorm" }},
 		{name: "removed from the project", emailType: thunderdome.EmailTypeProjectAdded,
 			change: func(w *world) { w.project = "" }},
-		{name: "ticket deleted", emailType: thunderdome.EmailTypeSupportTicketUpdate,
+		{name: "ticket deleted or submitter gone", emailType: thunderdome.EmailTypeSupportTicketUpdate,
 			change: func(w *world) { w.ticket = false }},
 		{name: "new ticket deleted or no longer admin", emailType: thunderdome.EmailTypeSupportTicketNew,
 			change: func(w *world) { w.admin = false }},

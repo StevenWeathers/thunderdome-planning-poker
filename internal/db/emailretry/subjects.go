@@ -9,8 +9,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// found runs a query for the one row that says a queued email is still wanted, false when there is none
-func (s *Service) found(ctx context.Context, action string, query string, args []any, dest ...any) (bool, error) {
+// queryWanted runs a query for the one row that says a queued email is still wanted, false when there is none
+func (s *Service) queryWanted(ctx context.Context, action string, query string, args []any, dest ...any) (bool, error) {
 	err := s.DB.QueryRowContext(ctx, query, args...).Scan(dest...)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
@@ -27,7 +27,7 @@ func (s *Service) EmailRetryHealthCheck(
 	ctx context.Context, healthCheckID string, email string,
 ) (*thunderdome.HealthCheckEmail, error) {
 	hc := &thunderdome.HealthCheckEmail{}
-	ok, err := s.found(ctx, "health check",
+	ok, err := s.queryWanted(ctx, "health check",
 		`SELECT u.name, t.name, h.name, h.deadline
 		FROM thunderdome.health_check h
 		JOIN thunderdome.team t ON t.id = h.team_id
@@ -45,7 +45,7 @@ func (s *Service) EmailRetryHealthCheck(
 // EmailRetryTeam gets the name of a team, empty once it is deleted
 func (s *Service) EmailRetryTeam(ctx context.Context, teamID string) (string, error) {
 	var name string
-	_, err := s.found(ctx, "team", `SELECT name FROM thunderdome.team WHERE id = $1`, []any{teamID}, &name)
+	_, err := s.queryWanted(ctx, "team", `SELECT name FROM thunderdome.team WHERE id = $1`, []any{teamID}, &name)
 
 	return name, err
 }
@@ -53,7 +53,7 @@ func (s *Service) EmailRetryTeam(ctx context.Context, teamID string) (string, er
 // EmailRetryProject gets the name of a project the person still has a role on, empty if they don't
 func (s *Service) EmailRetryProject(ctx context.Context, projectID string, email string) (string, error) {
 	var name string
-	_, err := s.found(ctx, "project",
+	_, err := s.queryWanted(ctx, "project",
 		`SELECT p.name
 		FROM thunderdome.project p
 		JOIN thunderdome.active_project_user pu ON pu.project_id = p.id
@@ -64,18 +64,22 @@ func (s *Service) EmailRetryProject(ctx context.Context, projectID string, email
 	return name, err
 }
 
-// EmailRetryTicket is whether a support ticket still exists
-func (s *Service) EmailRetryTicket(ctx context.Context, ticketID string) (bool, error) {
+// EmailRetrySubmitter is whether a support ticket still exists and its submitter is still told of it at the address
+func (s *Service) EmailRetrySubmitter(ctx context.Context, ticketID string, email string) (bool, error) {
 	var id string
 
-	return s.found(ctx, "support ticket", `SELECT id FROM thunderdome.support_ticket WHERE id = $1`,
-		[]any{ticketID}, &id)
+	return s.queryWanted(ctx, "support ticket",
+		`SELECT st.id FROM thunderdome.support_ticket st
+		JOIN thunderdome.users u ON u.id = st.user_id
+		WHERE st.id = $1 AND u.disabled IS NOT TRUE
+			AND CASE WHEN u.type = 'GUEST' THEN st.email ELSE u.email END = $2`,
+		[]any{ticketID, email}, &id)
 }
 
 // EmailRetryAdmin gets the admin to tell of a support ticket that still exists, nil if they are no longer one
 func (s *Service) EmailRetryAdmin(ctx context.Context, ticketID string, email string) (*thunderdome.User, error) {
 	admin := &thunderdome.User{Email: email}
-	ok, err := s.found(ctx, "support ticket admin",
+	ok, err := s.queryWanted(ctx, "support ticket admin",
 		`SELECT u.id, u.name FROM thunderdome.users u
 		WHERE u.email = $2 AND u.type = 'ADMIN' AND u.disabled IS NOT TRUE
 			AND EXISTS (SELECT 1 FROM thunderdome.support_ticket WHERE id = $1)`,
@@ -87,20 +91,19 @@ func (s *Service) EmailRetryAdmin(ctx context.Context, ticketID string, email st
 	return admin, nil
 }
 
-// EmailRetrySubscriber gets the name of a person with a subscription of the type that is active, or not, as given,
-// empty once that has changed
+// EmailRetrySubscriber gets the name of the person whose subscription is active, or not, as given, empty once that has
+// changed
 func (s *Service) EmailRetrySubscriber(
-	ctx context.Context, email string, subscriptionType string, active bool,
+	ctx context.Context, email string, subscriptionID string, active bool,
 ) (string, error) {
 	var name string
-	_, err := s.found(ctx, "subscriber",
+	_, err := s.queryWanted(ctx, "subscriber",
 		`SELECT u.name
-		FROM thunderdome.users u
-		WHERE u.email = $1 AND u.disabled IS NOT TRUE AND $3 = EXISTS (
-			SELECT 1 FROM thunderdome.subscription s
-			WHERE s.user_id = u.id AND s.type = $2 AND s.active)
+		FROM thunderdome.subscription s
+		JOIN thunderdome.users u ON u.id = s.user_id
+		WHERE u.email = $1 AND u.disabled IS NOT TRUE AND s.subscription_id = $2 AND s.active = $3
 		LIMIT 1`,
-		[]any{email, subscriptionType, active}, &name)
+		[]any{email, subscriptionID, active}, &name)
 
 	return name, err
 }
