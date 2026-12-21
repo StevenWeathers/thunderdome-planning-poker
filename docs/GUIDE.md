@@ -5354,6 +5354,18 @@ reads the recorded size of each file, never file names or contents.
   attachments of each project against `CONFIG_PROJECT_ATTACHMENTS_MAX_MB`. Those at 80% or more are flagged. The same
   setting also caps each storyboard and other wiki, which aren't listed here.
 
+### Subscriptions
+
+![Admin team page showing a team covered by its organization](img/admin-team-subscription.png)
+
+With subscriptions enabled, the admin pages of a user, organization, department and team list their subscriptions, with
+status, type, expiry and a link to each. They are read only.
+
+- A **user** page lists the subscriptions that user bought, not those of their teams or organizations.
+- A **team** or **department** covered by its organization's subscription says so.
+- The **Subscriptions** page can be filtered by type and by status: active (including those expiring), expiring within
+  30 days, expired (turned on but past its expiry) and inactive (turned off). The filters are kept in the address.
+
 ## Languages
 
 🌍 Thunderdome has made every effort to be an international tool, and help developers of all nationalities unite
