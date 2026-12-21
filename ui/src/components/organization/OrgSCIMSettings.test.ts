@@ -33,7 +33,13 @@ function setup(responses: Record<string, any> = {}) {
     '/api/organizations/o1/scim/log?limit=50&offset=0': [],
     ...responses,
   };
-  const xfetch = vi.fn((url: string, init?: any) => respond(!init && url in data ? data[url] : {}));
+  const xfetch = vi.fn((url: string, init?: any) => {
+    // a saved setting is what the next read returns
+    if (init?.method === 'PUT' && url === '/api/organizations/o1/scim') {
+      data[url] = { ...data[url], config: { ...data[url].config, ...init.body } };
+    }
+    return respond(!init && url in data ? data[url] : {});
+  });
   const notes = notifications();
   render(OrgSCIMSettings, { xfetch, notifications: notes, organizationId: 'o1' });
 
@@ -92,13 +98,17 @@ describe('OrgSCIMSettings', () => {
 
     await userEvent.selectOptions(page.getByTestId('org-scim-role'), 'r1');
 
-    await expect.element(page.getByTestId('org-scim-role-access')).toBeVisible();
     await vi.waitFor(() =>
       expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/scim', {
         method: 'PUT',
         body: { reportingRoleId: 'r1' },
       }),
     );
+    // the settings are read again after saving, and have to keep the role
+    await vi.waitFor(() =>
+      expect(xfetch.mock.calls.filter(([url]) => url === '/api/organizations/o1/scim/waiting')).toHaveLength(2),
+    );
+    await expect.element(page.getByTestId('org-scim-role-access')).toBeVisible();
   });
 
   it('approves the held users it was told to', async () => {
