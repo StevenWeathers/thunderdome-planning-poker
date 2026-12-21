@@ -38,3 +38,15 @@ func TestContentSecurityPolicyFrames(t *testing.T) {
 		}
 	})
 }
+
+func TestContentSecurityPolicyFonts(t *testing.T) {
+	t.Run("fonts and styles load only from the app, so browsers make no request to a font service", func(t *testing.T) {
+		directives := strings.Split(contentSecurityPolicy("example.com", []string{"'self'"}, nil), ";")
+		for i := range directives {
+			directives[i] = strings.TrimSpace(directives[i])
+		}
+
+		assert.Contains(t, directives, "font-src 'self'")
+		assert.Contains(t, directives, "style-src 'self' 'unsafe-inline'")
+	})
+}
