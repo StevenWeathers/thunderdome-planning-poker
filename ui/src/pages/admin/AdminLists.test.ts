@@ -100,6 +100,15 @@ describe('Admin users list', () => {
     await vi.waitFor(() => expect(asked(xfetch)).toBe('/api/admin/users?limit=100&offset=0&search=a%26b'));
   });
 
+  it('leaves out a search in the address that is too short to ask for', async () => {
+    visit('?search=ab');
+    const xfetch = apiFor([person('Ada')]);
+    show(xfetch);
+
+    await expect.element(page.getByRole('link', { name: 'Ada' })).toBeVisible();
+    expect(asked(xfetch)).toBe('/api/admin/users?limit=100&offset=0');
+  });
+
   it('says when nothing matches and clears the filters', async () => {
     visit('?search=nobody&unverified=true');
     const xfetch = apiFor();

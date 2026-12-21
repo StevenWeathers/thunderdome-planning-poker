@@ -50,18 +50,18 @@ test.describe("The Admin Users Page", { tag: ["@administration", "@user"] }, () 
     });
 
     test("searches and filters, keeping both in the address", async ({ adminPage }) => {
-      const page = adminPage.page;
-      await page.goto("/admin/users?search=nobody-is-called-this&disabled=true");
+      const ap = new AdminUsersPage(adminPage.page);
 
-      await expect(page.getByText("No users found")).toBeVisible();
-      await page.getByRole("button", { name: "Clear search and filters" }).click();
+      await ap.goto("?search=nobody-is-called-this&disabled=true");
 
-      await expect(page).toHaveURL(/\/admin\/users$/);
-      await page.getByRole("textbox", { name: "Name or email" }).fill("E2EADMIN");
-      await page.keyboard.press("Enter");
+      await expect(ap.emptyMessage).toBeVisible();
+      await ap.clearFiltersButton.click();
 
-      await expect(page).toHaveURL(/search=E2EADMIN/);
-      await expect(page.locator("tbody tr").first()).toContainText(/e2eadmin/i);
+      await expect(ap.page).toHaveURL(/\/admin\/users$/);
+      await ap.search("E2EADMIN");
+
+      await expect(ap.page).toHaveURL(/search=E2EADMIN/);
+      await expect(ap.rows.first()).toContainText(/e2eadmin/i);
     });
   });
 });

@@ -1,5 +1,8 @@
 package thunderdome
 
+// AdminSearchMinLength is the fewest characters the administrator lists can be searched for
+const AdminSearchMinLength = 3
+
 // AdminUserInactiveDays are the idle periods administrators can filter users by
 var AdminUserInactiveDays = []int{30, 90, 180, 365}
 

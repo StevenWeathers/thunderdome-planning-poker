@@ -13,7 +13,7 @@
   import TableContainer from '../../../components/table/TableContainer.svelte';
   import TableFooter from '../../../components/table/TableFooter.svelte';
   import AdminListEmpty from '../../../components/admin/AdminListEmpty.svelte';
-  import { listAddress, pageFromAddress } from '../../../components/admin/listAddress';
+  import { adminList } from '../../../components/admin/adminList.svelte';
   import Checkbox from '../../../components/forms/Checkbox.svelte';
 
   import type { NotificationService } from '../../../types/notifications';
@@ -30,24 +30,19 @@
 
   const teamsPageLimit = 100;
 
-  let teamCount = $state(0);
-  let teams = $state<Team[]>([]);
-  let teamsPage = $state(1);
-  let search = $state('');
   let allScopes = $state(false);
-  let loaded = $state(false);
-  let latestRequest = 0;
-  let address: ReturnType<typeof listAddress> | undefined;
 
-  function filterValues(): Record<string, string> {
-    return { search, scope: allScopes ? 'all' : '' };
-  }
-
-  function readAddress(params: URLSearchParams) {
-    search = params.get('search') ?? '';
-    allScopes = params.get('scope') === 'all';
-    teamsPage = pageFromAddress(params);
-  }
+  const list = adminList<Team>({
+    xfetch: (url, options) => xfetch(url, options),
+    endpoint: '/api/admin/teams',
+    limit: teamsPageLimit,
+    filters: () => ({ scope: allScopes ? 'all' : '' }),
+    readFilters: params => {
+      allScopes = params.get('scope') === 'all';
+    },
+    onSearchTooShort: () => notifications.danger($LL.searchLengthError()),
+    onError: () => notifications.danger($LL.getTeamsError()),
+  });
 
   /** where a team is managed, under what it belongs to */
   function teamPath(team: Team): string {
@@ -60,59 +55,6 @@
     return `${parent}/team/${team.id}`;
   }
 
-  function getTeams() {
-    const request = ++latestRequest;
-    const params = new URLSearchParams({
-      limit: String(teamsPageLimit),
-      offset: String((teamsPage - 1) * teamsPageLimit),
-    });
-    Object.entries(filterValues()).forEach(([name, value]) => value && params.set(name, value));
-
-    xfetch(`/api/admin/teams?${params}`)
-      .then(res => res.json())
-      .then(function (result) {
-        if (request !== latestRequest) return;
-
-        const lastPage = Math.ceil(result.meta.count / teamsPageLimit);
-        if (result.data.length === 0 && lastPage > 0 && teamsPage > lastPage) {
-          showPage(lastPage);
-          return;
-        }
-
-        teams = result.data;
-        teamCount = result.meta.count;
-        loaded = true;
-      })
-      .catch(function () {
-        notifications.danger($LL.getTeamsError());
-      });
-  }
-
-  function showPage(page: number) {
-    teamsPage = page;
-    address?.write(filterValues(), page);
-    getTeams();
-  }
-
-  function onSearchSubmit(term: string) {
-    const wanted = term.trim();
-    if (wanted !== '' && wanted.length < 3) {
-      notifications.danger($LL.searchLengthError());
-      return;
-    }
-    search = wanted;
-    showPage(1);
-  }
-
-  function clearSearch() {
-    search = '';
-    showPage(1);
-  }
-
-  const changePage = (evt: CustomEvent) => {
-    showPage(evt.detail);
-  };
-
   onMount(() => {
     if (!$user.id) {
       router.route(appRoutes.login);
@@ -123,14 +65,7 @@
       return;
     }
 
-    address = listAddress(params => {
-      readAddress(params);
-      getTeams();
-    });
-    readAddress(new URLSearchParams(window.location.search));
-    getTeams();
-
-    return () => address?.stop();
+    return list.start();
   });
 </script>
 
@@ -145,8 +80,8 @@
       createBtnEnabled={false}
       searchEnabled={true}
       searchPlaceholder={$LL.name()}
-      searchValue={search}
-      searchHandler={onSearchSubmit}
+      searchValue={list.search}
+      searchHandler={list.submitSearch}
     >
       {#if AppConfig.OrganizationsEnabled}
         <Checkbox
@@ -156,7 +91,7 @@
             () => allScopes,
             checked => {
               allScopes = !!checked;
-              showPage(1);
+              list.showPage(1);
             }
           }
         />
@@ -186,7 +121,7 @@
       {/snippet}
       {#snippet body({ class: className })}
         <tbody class={className}>
-          {#each teams as team, i}
+          {#each list.items as team, i}
             <TableRow itemIndex={i}>
               <RowCol>
                 <a href={teamPath(team)} class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
@@ -208,10 +143,13 @@
         </tbody>
       {/snippet}
     </Table>
-    {#if loaded && teams.length === 0}
-      <AdminListEmpty message={$LL.adminNoTeamsFound()} filtered={search !== ''} onClear={clearSearch} />
+    {#if list.loaded && list.items.length === 0}
+      <AdminListEmpty message={$LL.adminNoTeamsFound()} filtered={list.search !== ''} onClear={list.clear} />
     {:else}
-      <TableFooter bind:current={teamsPage} num_items={teamCount} per_page={teamsPageLimit} on:navigate={changePage} />
+      <TableFooter bind:current={list.page}
+        num_items={list.count}
+        per_page={teamsPageLimit}
+        on:navigate={e => list.showPage(e.detail)} />
     {/if}
   </TableContainer>
 </AdminPageLayout>

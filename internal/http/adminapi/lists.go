@@ -1,10 +1,12 @@
 package adminapi
 
 import (
+	"fmt"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -17,8 +19,9 @@ func optionalSearch(r *http.Request) (string, error) {
 		return "", nil
 	}
 	search = strings.TrimSpace(search)
-	if err := validate.Var(search, "required,min=3"); err != nil {
-		return "", web.Errorf(web.EINVALID, "search must be at least 3 characters")
+	if utf8.RuneCountInString(search) < thunderdome.AdminSearchMinLength {
+		return "", web.Errorf(web.EINVALID,
+			fmt.Sprintf("search must be at least %d characters", thunderdome.AdminSearchMinLength))
 	}
 
 	return search, nil
@@ -55,7 +58,8 @@ func userFilter(r *http.Request) (thunderdome.AdminUserFilter, error) {
 	if value := r.URL.Query().Get("inactive"); value != "" {
 		days, convErr := strconv.Atoi(value)
 		if convErr != nil || !slices.Contains(thunderdome.AdminUserInactiveDays, days) {
-			return filter, web.Errorf(web.EINVALID, "inactive must be 30, 90, 180 or 365")
+			return filter, web.Errorf(web.EINVALID,
+				fmt.Sprintf("inactive must be one of %v", thunderdome.AdminUserInactiveDays))
 		}
 		filter.InactiveDays = days
 	}
