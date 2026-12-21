@@ -1008,6 +1008,7 @@ const en: BaseTranslation = {
   agileGuides: 'Agile Guides',
   storyMappingGuideLink: 'New to Story Mapping? Read the guide',
   planningPokerGuideLink: 'New to Planning Poker? Read the guide',
+  retroGuideLink: 'New to Retrospectives? Read the guide',
   storyboardAddStoryToColumn: 'Add Story to Column',
   storyboardAddSuccess: 'Storyboard added successfully.',
   storyboardColumns: 'Storyboard Columns',

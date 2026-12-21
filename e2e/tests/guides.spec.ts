@@ -72,6 +72,23 @@ test.describe("Agile guides", { tag: ["@landing"] }, () => {
     }
   });
 
+  test("include Retrospectives, linked from its landing page and the retros of a signed in user", async ({
+    page,
+    registeredPage,
+  }) => {
+    const link = "New to Retrospectives? Read the guide";
+
+    for (const visitor of [page, registeredPage.page]) {
+      await visitor.goto("/retros");
+      await visitor.getByRole("link", { name: link }).click();
+
+      await expect(visitor).toHaveURL(/\/guides\/retrospectives$/);
+      await expect(
+        visitor.getByRole("heading", { level: 1, name: "Retrospectives" }),
+      ).toBeVisible();
+    }
+  });
+
   test("are served with their own metadata and listed in the sitemap", async ({ request }) => {
     const html = await (await request.get("/guides/story-mapping")).text();
     expect(html).toContain("<title>Story Mapping Guide | Thunderdome</title>");

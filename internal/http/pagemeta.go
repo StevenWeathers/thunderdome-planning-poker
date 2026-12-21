@@ -79,6 +79,11 @@ var publicPages = map[string]publicPage{
 		description: "Learn Planning Poker: story points, estimation scales, private voting and reveal, discussing outliers, async voting and pitfalls to avoid.",
 		enabled:     always,
 	},
+	"/guides/retrospectives": {
+		title:       "Retrospectives Guide | Thunderdome",
+		description: "Learn agile retrospectives: the stages, common formats, psychological safety, facilitation, action items with owners and pitfalls.",
+		enabled:     always,
+	},
 	"/for-teams": {
 		title:       "Team Goals, Services and Ways of Working | Thunderdome",
 		description: "Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.",
