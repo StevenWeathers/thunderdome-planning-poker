@@ -58,6 +58,17 @@ describe('Admin user page email verification', () => {
     await expect.element(page.getByTestId('admin-verify-email')).toBeInTheDocument();
   });
 
+  it('says from when last active is accurate', async () => {
+    render(User, {
+      xfetch: apiFor(details()),
+      router: { route: vi.fn() },
+      notifications: notifications(),
+      userId: 'u2',
+    });
+
+    await expect.element(page.getByText(/only accurate from the release/)).toBeInTheDocument();
+  });
+
   it('has no button for an email that is verified', async () => {
     const xfetch = apiFor(details({ verified: true }));
     render(User, { xfetch, router: { route: vi.fn() }, notifications: notifications(), userId: 'u2' });

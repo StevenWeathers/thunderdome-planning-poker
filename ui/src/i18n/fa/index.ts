@@ -477,6 +477,8 @@ const fa: Translation = {
   pricingPlanFreePlanning: 'نقشه راه و خواندن اهداف، ابتکارها و سرویس‌ها',
   pricingPlanTeamPlanning: 'اهداف، ابتکارها و فهرست سرویس‌ها',
   lastActive: 'آخرین فعالیت',
+  lastActiveNote:
+    'آخرین فعالیت حداکثر هر ساعت یک‌بار به‌روز می‌شود و تنها از نسخه‌ای که ثبت آن را هنگام ورود و استفاده از API آغاز کرد دقیق است.',
   leaveRetro: 'ترک رترو',
   leaveStoryboard: 'ترک استوری‌بورد',
   legendRetroPlaceholder: 'راهنمای رنگ را وارد کنید',

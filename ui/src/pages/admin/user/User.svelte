@@ -291,6 +291,7 @@
           </tbody>
         {/snippet}
       </Table>
+      <p class="px-4 py-2 text-sm text-gray-600 dark:text-gray-400">{$LL.lastActiveNote()}</p>
     </TableContainer>
   </div>
 
