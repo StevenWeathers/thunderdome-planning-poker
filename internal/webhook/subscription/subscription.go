@@ -4,6 +4,7 @@ package subscription
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -180,9 +181,17 @@ func (s *Service) HandleWebhook() http.HandlerFunc {
 
 			_, err = s.dataSvc.CreateSubscription(ctx, sub)
 			if err != nil {
-				logger.Error(fmt.Sprintf("Error creating subscription: %v", err),
+				message := fmt.Sprintf("Error creating subscription: %v", err)
+				// the payment is taken, failing has Stripe retry, which succeeds if the guest registers with email and
+				// password meanwhile. Signing in another way makes a new user, so that one needs creating by hand
+				if errors.Is(err, thunderdome.ErrSubscriptionUserNotRegistered) {
+					message = "Paid subscription not created for a guest or unknown user. Stripe will retry; " +
+						"if that doesn't succeed, create it for the registered user with these IDs"
+				}
+				logger.Error(message,
 					zap.String("eventId", event.ID),
 					zap.String("subUserId", sub.UserID),
+					zap.String("subCustomerId", sub.CustomerID),
 					zap.String("subId", sub.SubscriptionID),
 					zap.String("subType", sub.Type),
 					zap.Time("subExpires", sub.Expires),

@@ -123,7 +123,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Automation](#automation)
   - [Custom Fields](#custom-fields)
 - [Admin Dashboard](#admin-dashboard)
-  - [Email delivery](#email-delivery)
+  - [Delivery](#delivery)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -5395,10 +5395,11 @@ bookmarked or shared.
   deletes anyone. Activity is only accurate from when the server was upgraded to record it.
 - Teams lists those outside any organization until **Include organization and department teams** is checked.
 
-### Email delivery
+### Delivery
 
-Some email is queued and tried again when it fails. **Admin → Delivery** shows what hasn't been sent, so that instance
-admins can see what is stuck without querying the database. It is free, and has a tab for each queue:
+Some email, the deliveries of [outbound webhooks](#outbound-webhooks) and what is sent to other tools are queued and
+tried again when they fail. **Admin → Delivery** shows what hasn't been sent, so that instance admins can see what is
+stuck without querying the database. It is free, and has a tab for each queue:
 
 - **Invites**: invites whose email failed to send, and those the upgrade that moved invite links to codes queued to
   have their link emailed again.
@@ -5406,18 +5407,28 @@ admins can see what is stuck without querying the database. It is free, and has 
   `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
 - **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals
   are on.
+- **Webhooks**: deliveries to the webhooks of projects, wikis and organizations, shown when
+  `feature.project_outbound_webhooks` is on.
+- **Integrations**: estimates to send to the tools that Planning Poker stories came from, and story images to copy from
+  them, shown when Planning Poker is on. Project imports aren't listed.
 
 Each tab counts what is pending and what failed, and lists the failed first with the recipient, type, attempts, last
 attempt, error and when it was queued. An email has failed once its attempts are used up: 5, or for invites
 `CONFIG_INVITE_RESEND_MAX_ATTEMPTS`. Email addresses, links and secrets are removed from error text, and messages are
 never shown.
 
+Webhooks and Integrations show the project (or what else it belongs to), the host or tool it is sent to, the event or
+kind, and the next attempt. Full addresses, payloads and what an endpoint answered with are never shown, only its HTTP
+status. A delivery **On hold** is for a webhook that is turned off or an archived project, and waits for that to change.
+A job that is **Running** can't be retried or discarded until it ends. A discarded delivery stays in its webhook's
+delivery log as failed, and a discarded estimate can be sent again from its game.
+
 - **Retry** starts the attempts over, and the email is sent the next time the sender runs. One tried moments ago first
   waits out its retry delay, which gives a send already under way time to finish.
 - **Discard** stops trying to send it, after you confirm. The invite or notification itself is kept. One being sent at
   that moment may still arrive, so an email on its last attempt can show as failed while it is still going out.
 
-Nothing is sent while SMTP is off, which the page says. Email sent immediately, such as password resets and new
+No email is sent while SMTP is off, which the page says. Email sent immediately, such as password resets and new
 invites, isn't queued and isn't listed.
 
 ### Storage

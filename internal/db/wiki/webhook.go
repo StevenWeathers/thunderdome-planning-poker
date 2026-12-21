@@ -177,7 +177,8 @@ func (s *Service) queueWebhooks(ctx context.Context, event string, pageID string
 			// a save of a page still waiting to be told of takes the place of it
 			result, err := s.DB.ExecContext(ctx,
 				`UPDATE thunderdome.project_webhook_delivery SET payload = $3::jsonb
-				WHERE webhook_id = $1 AND event = $4 AND attempts = 0 AND delivered_at IS NULL AND failed_at IS NULL
+				WHERE webhook_id = $1 AND event = $4 AND attempts = 0 AND last_attempt_at IS NULL
+					AND delivered_at IS NULL AND failed_at IS NULL
 					AND payload->'page'->>'id' = $2`,
 				endpoint, pageID, string(encoded), event)
 			if err != nil {

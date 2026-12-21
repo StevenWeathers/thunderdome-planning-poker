@@ -138,11 +138,12 @@ func (s *Service) handleGetSubscriptions() http.HandlerFunc {
 // handleSubscriptionCreate creates a new subscription
 //
 //	@Summary		Create Subscription
-//	@Description	Creates a subscription
+//	@Description	Creates a subscription. Guests can't own one, their user_id is refused
 //	@Tags			subscription
 //	@Produce		json
 //	@Param			subscription	body	subscriptionRequestBody	true	"new subscription object"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.Subscription}
+//	@Failure		400				object	http.standardJsonResponse{}
 //	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/subscriptions [post]
@@ -178,6 +179,10 @@ func (s *Service) handleSubscriptionCreate() http.HandlerFunc {
 			Type:           sub.Type,
 			Expires:        sub.Expires,
 		})
+		if errors.Is(err, thunderdome.ErrSubscriptionUserNotRegistered) {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleSubscriptionCreate error", zap.Error(err),
 				zap.String("sub_user_id", sub.UserID),
@@ -197,12 +202,13 @@ func (s *Service) handleSubscriptionCreate() http.HandlerFunc {
 // handleSubscriptionUpdate updates a subscription
 //
 //	@Summary		Update Subscription
-//	@Description	Updates a Subscription
+//	@Description	Updates a Subscription. The owner doesn't change, and a user_id other than the owner's is refused when it is a guest or unknown
 //	@Tags			subscription
 //	@Produce		json
 //	@Param			subscriptionId	path	string					true	"the subscription ID to update"
 //	@Param			subscription	body	subscriptionRequestBody	true	"subscription object to update"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.Subscription}
+//	@Failure		400				object	http.standardJsonResponse{}
 //	@Failure		500				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/subscriptions/{subscriptionId} [put]
@@ -247,6 +253,10 @@ func (s *Service) handleSubscriptionUpdate() http.HandlerFunc {
 			Type:           sub.Type,
 			Expires:        sub.Expires,
 		})
+		if errors.Is(err, thunderdome.ErrSubscriptionUserNotRegistered) {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleSubscriptionUpdate error",
 				zap.Error(err), zap.String("subscription_id", subscriptionID),

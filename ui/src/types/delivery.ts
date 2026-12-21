@@ -1,4 +1,4 @@
-export type DeliveryQueue = 'invite' | 'notification' | 'feedback';
+export type DeliveryQueue = 'invite' | 'notification' | 'feedback' | 'webhook' | 'integration';
 
 export interface DeliveryQueueSummary {
   queue: DeliveryQueue;
@@ -20,4 +20,11 @@ export interface DeliveryItem {
   lastAttemptDate: string | null;
   error: string;
   createdDate: string;
+  owner?: string;
+  ownerType?: 'project' | 'organization' | 'department' | 'team' | 'game';
+  provider?: string;
+  status?: number;
+  reason?: string;
+  state?: 'running' | 'held';
+  nextAttemptDate?: string;
 }

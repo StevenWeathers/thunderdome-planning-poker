@@ -18,6 +18,27 @@ const failedInvite = {
 
 const feedbackEmail = { ...failedInvite, id: 'f1', recipient: 'bob@example.com', type: 'planned', failed: false };
 
+const failedJob = {
+  ...failedInvite,
+  id: 'j1',
+  recipient: 'acme.atlassian.net',
+  type: 'poker_estimate',
+  error: 'Field is read only',
+  provider: 'jira',
+  reason: 'refused',
+  owner: 'Apollo',
+  ownerType: 'project',
+};
+
+const runningJob = {
+  ...failedJob,
+  id: 'j2',
+  recipient: 'github.com',
+  provider: 'github',
+  failed: false,
+  state: 'running',
+};
+
 const respond = (data: unknown, count = 0) => Promise.resolve({ json: () => ({ data, meta: { count } }) });
 
 function setup({ smtpEnabled = true, queues = ['invite', 'feedback'], change = () => respond({}) } = {}) {
@@ -26,6 +47,7 @@ function setup({ smtpEnabled = true, queues = ['invite', 'feedback'], change = (
     if (url === '/api/admin/delivery') {
       return respond({ smtpEnabled, queues: queues.map(queue => ({ queue, pending: 2, failed: 1 })) });
     }
+    if (url.startsWith('/api/admin/delivery/integration')) return respond([failedJob, runningJob], 2);
     return url.startsWith('/api/admin/delivery/invite') ? respond([failedInvite], 1) : respond([feedbackEmail], 1);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() };
@@ -59,6 +81,22 @@ describe('Admin delivery page', () => {
     await expect.element(page.getByText(/Email is turned off/)).toBeVisible();
   });
 
+  it('lists the jobs of other tools, and leaves those running alone', async () => {
+    const { xfetch } = setup({ smtpEnabled: false, queues: ['invite', 'integration'] });
+
+    await page.getByRole('tab', { name: /Integrations/ }).click();
+
+    await expect.element(page.getByText('acme.atlassian.net')).toBeVisible();
+    await expect.element(page.getByText('Project: Apollo').first()).toBeVisible();
+    await expect.element(page.getByText('refused').first()).toBeVisible();
+    await expect.element(page.getByText('Running')).toBeVisible();
+    expect(page.getByText(/Email is turned off/).query()).toBeNull();
+    expect(page.getByRole('button', { name: 'Retry poker_estimate to github.com' }).query()).toBeNull();
+
+    await page.getByRole('button', { name: 'Retry poker_estimate to acme.atlassian.net' }).click();
+    expect(xfetch).toHaveBeenCalledWith('/api/admin/delivery/integration/j1/retry', { method: 'POST' });
+  });
+
   it('retries an email', async () => {
     const { xfetch, notifications } = setup();
 
@@ -83,8 +121,6 @@ describe('Admin delivery page', () => {
 
     await page.getByRole('button', { name: 'Retry email to ada@example.com' }).click();
 
-    await vi.waitFor(() =>
-      expect(notifications.danger).toHaveBeenCalledWith('This email is no longer waiting to be sent.'),
-    );
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('This is no longer waiting to be sent.'));
   });
 });

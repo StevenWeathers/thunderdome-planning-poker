@@ -10,9 +10,11 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/delivery"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/feedback"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/invitecode"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -321,5 +323,190 @@ func TestFeedbackDelivery(t *testing.T) {
 		require.NoError(t, d.DB.QueryRow(
 			`SELECT COUNT(*) FROM thunderdome.feedback_notification WHERE id = $1`, id).Scan(&kept))
 		assert.Equal(t, 1, kept)
+	})
+}
+
+func TestWebhookDelivery(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	queue := &workitem.Service{DB: d.DB, Logger: d.Logger, AESHashKey: "test-aes-key"}
+	deliveries := &delivery.Service{DB: d.DB, Logger: d.Logger}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	f := newProjectFixture(insert)
+
+	webhook, err := queue.CreateProjectWebhook(ctx, f.teamProject, insertUser(t, d),
+		"https://hooks.example.com/services/path-secret", []string{thunderdome.WebhookEventItemCreated})
+	require.NoError(t, err)
+	queued := func(attempts int, set string) string {
+		id := insert(`INSERT INTO thunderdome.project_webhook_delivery (webhook_id, event, payload, attempts)
+			VALUES ($1, 'ping', '{}', $2) RETURNING id`, webhook.ID, attempts)
+		if set != "" {
+			_, err := d.DB.Exec(`UPDATE thunderdome.project_webhook_delivery SET `+set+` WHERE id = $1`, id)
+			require.NoError(t, err)
+		}
+
+		return id
+	}
+	failed := queued(8, `failed_at = NOW(), last_status = 500, last_error = 'HTTP 500'`)
+	pending := queued(0, `next_attempt_at = NOW() + INTERVAL '1 hour'`)
+	queued(1, `delivered_at = NOW()`)
+
+	list := func() []*thunderdome.DeliveryItem {
+		items, _, err := deliveries.DeliveryList(ctx, thunderdome.DeliveryQueueWebhook, 10, 0)
+		require.NoError(t, err)
+
+		return items
+	}
+	claim := func() []string {
+		claimed, err := queue.WebhookDeliveryClaim(ctx, time.Minute, 10)
+		require.NoError(t, err)
+		ids := make([]string, 0, len(claimed))
+		for _, c := range claimed {
+			ids = append(ids, c.ID)
+		}
+
+		return ids
+	}
+
+	t.Run("lists the undelivered, failed first", func(t *testing.T) {
+		summary, err := deliveries.DeliverySummary(ctx, []string{thunderdome.DeliveryQueueWebhook})
+		require.NoError(t, err)
+		assert.Equal(t, []thunderdome.DeliveryQueueSummary{
+			{Queue: thunderdome.DeliveryQueueWebhook, Pending: 1, Failed: 1},
+		}, summary)
+
+		items := list()
+		require.Len(t, items, 2)
+		assert.Equal(t, failed, items[0].ID)
+		assert.True(t, items[0].Failed)
+		assert.Equal(t, "hooks.example.com", items[0].Recipient)
+		assert.Equal(t, "project", items[0].OwnerType)
+		assert.NotEmpty(t, items[0].Owner)
+		assert.Equal(t, 500, items[0].Status)
+		assert.Nil(t, items[0].NextAttemptDate)
+		assert.Equal(t, pending, items[1].ID)
+		assert.NotNil(t, items[1].NextAttemptDate)
+	})
+
+	t.Run("a retry is picked up by the sender", func(t *testing.T) {
+		require.NoError(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueWebhook, failed))
+		assert.Equal(t, []string{failed}, claim())
+	})
+
+	t.Run("a retry while the sender holds it does not send it twice", func(t *testing.T) {
+		require.NoError(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueWebhook, failed))
+		assert.Empty(t, claim())
+	})
+
+	t.Run("says when the webhook is turned off", func(t *testing.T) {
+		_, err := d.DB.Exec(`UPDATE thunderdome.project_webhook SET active = FALSE WHERE id = $1`, webhook.ID)
+		require.NoError(t, err)
+
+		for _, item := range list() {
+			assert.Equal(t, thunderdome.DeliveryStateHeld, item.State)
+		}
+	})
+
+	t.Run("discarding keeps it in the webhook's log", func(t *testing.T) {
+		require.NoError(t, deliveries.DeliveryDiscard(ctx, thunderdome.DeliveryQueueWebhook, pending))
+
+		require.Len(t, list(), 1)
+		var kept bool
+		require.NoError(t, d.DB.QueryRow(`SELECT failed_at IS NOT NULL
+			FROM thunderdome.project_webhook_delivery WHERE id = $1`, pending).Scan(&kept))
+		assert.True(t, kept)
+		assert.ErrorIs(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueWebhook, pending),
+			thunderdome.ErrDeliveryNotFound)
+	})
+}
+
+func TestIntegrationJobDelivery(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	queue := &integration.Service{DB: d.DB, Logger: d.Logger}
+	deliveries := &delivery.Service{DB: d.DB, Logger: d.Logger}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	userID := insertUser(t, d)
+	gameID := insert(`INSERT INTO thunderdome.poker (name) VALUES ('sprint planning') RETURNING id`)
+
+	job := func(state string, lease string) string {
+		storyID := insert(`INSERT INTO thunderdome.poker_story (poker_id, name, position)
+			VALUES ($1, 'story', (SELECT COUNT(*) FROM thunderdome.poker_story)) RETURNING id`,
+			gameID)
+		insert(`INSERT INTO thunderdome.external_link
+			(provider, base_url, external_id, external_key, url, origin, poker_story_id)
+			VALUES ('jira', 'https://acme.example.com/jira', $1::text, 'A-1', 'https://acme.example.com/A-1',
+				'imported', $1::uuid) RETURNING id`, storyID)
+
+		return insert(`INSERT INTO thunderdome.integration_job
+			(kind, poker_story_id, user_id, payload, state, attempts, lease_until)
+			VALUES ('poker_estimate', $1, $2, '{}', $3, 3, NOW() + NULLIF($4, '')::interval) RETURNING id`,
+			storyID, userID, state, lease)
+	}
+	failed := job(thunderdome.JobStateFailed, "")
+	running := job(thunderdome.JobStateRunning, "1 hour")
+	job(thunderdome.JobStateSent, "")
+	job(thunderdome.JobStateSkipped, "")
+
+	list := func() []*thunderdome.DeliveryItem {
+		items, _, err := deliveries.DeliveryList(ctx, thunderdome.DeliveryQueueIntegration, 10, 0)
+		require.NoError(t, err)
+
+		return items
+	}
+
+	t.Run("lists the unsent, failed first", func(t *testing.T) {
+		summary, err := deliveries.DeliverySummary(ctx, []string{thunderdome.DeliveryQueueIntegration})
+		require.NoError(t, err)
+		assert.Equal(t, []thunderdome.DeliveryQueueSummary{
+			{Queue: thunderdome.DeliveryQueueIntegration, Pending: 1, Failed: 1},
+		}, summary)
+
+		items := list()
+		require.Len(t, items, 2)
+		assert.Equal(t, failed, items[0].ID)
+		assert.Equal(t, "acme.example.com", items[0].Recipient)
+		assert.Equal(t, "jira", items[0].Provider)
+		assert.Equal(t, "sprint planning", items[0].Owner)
+		assert.Equal(t, "game", items[0].OwnerType)
+		assert.Equal(t, running, items[1].ID)
+		assert.Equal(t, thunderdome.DeliveryStateRunning, items[1].State)
+	})
+
+	t.Run("a running job is left alone", func(t *testing.T) {
+		assert.ErrorIs(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueIntegration, running),
+			thunderdome.ErrDeliveryRunning)
+		assert.ErrorIs(t, deliveries.DeliveryDiscard(ctx, thunderdome.DeliveryQueueIntegration, running),
+			thunderdome.ErrDeliveryRunning)
+		_, ok, err := queue.Claim(ctx, time.Hour)
+		require.NoError(t, err)
+		assert.False(t, ok)
+	})
+
+	t.Run("a retry is picked up by the sender", func(t *testing.T) {
+		require.NoError(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueIntegration, failed))
+
+		claimed, ok, err := queue.Claim(ctx, time.Hour)
+		require.NoError(t, err)
+		require.True(t, ok)
+		assert.Equal(t, failed, claimed.ID)
+		assert.Equal(t, 1, claimed.Attempts)
+	})
+
+	t.Run("an abandoned run can be discarded", func(t *testing.T) {
+		_, err := d.DB.Exec(`UPDATE thunderdome.integration_job SET lease_until = NOW() - INTERVAL '1 minute'
+			WHERE id = $1`, running)
+		require.NoError(t, err)
+
+		require.NoError(t, deliveries.DeliveryDiscard(ctx, thunderdome.DeliveryQueueIntegration, running))
+
+		require.Len(t, list(), 1)
+		var state, reason string
+		require.NoError(t, d.DB.QueryRow(`SELECT state, reason FROM thunderdome.integration_job WHERE id = $1`,
+			running).Scan(&state, &reason))
+		assert.Equal(t, thunderdome.JobStateSkipped, state)
+		assert.Equal(t, thunderdome.SendReasonDiscarded, reason)
+		assert.ErrorIs(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueIntegration, running),
+			thunderdome.ErrDeliveryNotFound)
 	})
 }
