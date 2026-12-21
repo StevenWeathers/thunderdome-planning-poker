@@ -5353,23 +5353,21 @@ Custom fields are part of the rest of a work item too:
 
 ## Admin Dashboard
 
-Instance admins see counts of what the instance holds on the Admin page, grouped by area: people, organizations and
-teams, each game type, Projects (work items, sprints, releases, custom fields, saved views, templates, form
-submissions), work items by built-in type (custom types are only counted, never named), attachments and the storage they use, wiki spaces and pages, planning (roadmaps,
-services, initiatives, objectives, working agreements, availability), feedback and incidents, integrations and
-webhooks, and a **Last 30 Days** group with new registered users, projects, work items and wiki pages.
+![Admin dashboard with what needs attention above the headline numbers](img/admin-dashboard.png)
 
-- The counts are aggregate only. They hold no work item, wiki or personal content.
-- Counts over time are recorded for each UTC day and kept indefinitely, so they don't shrink when records are deleted.
-  They are read from `GET /api/admin/stats/trends`, which takes `from`, `to` and `metrics`. Today's counts are updated
-  hourly and a last time at 23:55 UTC. A day's new count is of the records still there when they were counted, and a
-  guest who registers the day they joined counts as both. A day the app wasn't running is missing. Days before this was added only have new record counts, marked as
-  estimated because what had been deleted isn't in them. Active users are registered users, and are undercounted for
-  30 days after upgrading from a version that didn't record activity. Activity is noted at most hourly, so someone
-  only active just after midnight may be missed that day. No per user tracking is stored.
-- Groups only show for features the instance has turned on, such as `FEATURE_PROJECT`.
-- The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
-  every page load. The counts of the other groups are always live.
+The Admin page leads with **Needs attention**, each line linking to the page where it can be dealt with:
+
+- support tickets that aren't resolved
+- failed deliveries, one line for each queue (those still pending don't count)
+- email waiting to be sent while SMTP is off
+- background jobs that are late, or whose latest run failed
+- project and wiki owners at 80% or more of a storage limit
+
+A check that fails is named, and the page only says nothing needs attention when every check worked.
+
+Below are what is active now (the games, retros and storyboards with someone connected, and the people in them) and the
+numbers of registered users, organizations, teams, projects and active subscriptions, for the features that are on. The
+page is read when it opens and when you choose **Refresh**.
 
 ### Statistics
 
@@ -5379,6 +5377,8 @@ The **Statistics** page in the admin navigation holds every current count, in a 
 organizations and teams, Planning Poker, Retrospectives, Story Mapping, Projects and integrations. Users and access starts
 open, and each other section reads its numbers the first time you open it.
 
+- The counts are aggregate only. They hold no work item, wiki or personal content. Work items are counted by built-in
+  type (custom types are only counted, never named).
 - Totals are cached for a minute. The sessions and users active now are live, and a person is counted once per feature
   however many of its sessions they are in.
 - Turned off features are left out.
@@ -5392,6 +5392,13 @@ sign-ups (registered users and guests), registered users active in the past day,
 organizations, teams, projects, work items, games, retros, storyboards and wiki pages. Turned off features, and guests
 when they are not allowed, are left out.
 
+- Counts over time are recorded for each UTC day and kept indefinitely, so they don't shrink when records are deleted.
+  They are read from `GET /api/admin/stats/trends`, which takes `from`, `to` and `metrics`. Today's counts are updated
+  hourly and a last time at 23:55 UTC. A day's new count is of the records still there when they were counted, and a
+  guest who registers the day they joined counts as both. A day the app wasn't running is missing. Days before this was added only have new record counts, marked as
+  estimated because what had been deleted isn't in them. Active users are registered users, and are undercounted for
+  30 days after upgrading from a version that didn't record activity. Activity is noted at most hourly, so someone
+  only active just after midnight may be missed that day. No per user tracking is stored.
 - Dashed lines and hollow points are estimates from before recording began (see above).
 - A break in a line is a day nothing is known of. It is not zero.
 - Each chart's **Show figures** lists the same numbers in a table, and hovering a day shows its numbers.

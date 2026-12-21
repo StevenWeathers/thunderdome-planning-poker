@@ -1,171 +1,189 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 
 import Admin from './Admin.svelte';
 import { user } from '../../stores';
 
+// switched by a test, and back before the next
+const features = vi.hoisted(() => ({ off: false }));
+
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
+  const on = (value: boolean) => ({ enumerable: true, get: () => !features.off && value });
   return {
     ...config,
-    AppConfig: {
-      ...config.AppConfig,
-      FeatureHealthCheck: true,
-      OrganizationsEnabled: true,
-      FeatureRetro: true,
-      FeatureStoryboard: true,
-      FeatureProject: true,
-      FeatureProjectWebhooks: true,
-    },
+    AppConfig: Object.defineProperties(
+      { ...config.AppConfig, OrganizationsEnabled: true, SubscriptionsEnabled: false, FeatureStoryboard: false },
+      {
+        AllowGuests: on(true),
+        FeaturePoker: on(true),
+        FeatureRetro: on(true),
+        FeatureProject: on(true),
+        FeatureWiki: on(true),
+      },
+    ),
   };
 });
 
+const overview = {
+  registeredUserCount: 1234,
+  unregisteredUserCount: 56,
+  organizationCount: 7,
+  teamCount: 8,
+  projectCount: 9,
+  activeSubscriptionCount: 3,
+  openSupportTicketCount: 0,
+  active: {
+    poker: { sessions: 2, users: 5 },
+    retro: { sessions: 1, users: 1 },
+    storyboard: { sessions: 9, users: 9 },
+  },
+};
+
+const job = {
+  enabled: true,
+  disabledReason: '',
+  lastError: '',
+  lastErrorAt: null,
+  lastStartedAt: '2026-12-21T10:00:00Z',
+  lastFinishedAt: '2026-12-21T10:00:05Z',
+  late: false,
+};
+
+const quiet = {
+  overview,
+  delivery: { smtpEnabled: true, queues: [{ queue: 'invite', pending: 4, failed: 0 }] },
+  system: { smtpEnabled: true, jobRunsRead: true, jobs: [{ ...job, name: 'daily_stats' }] },
+  storage: { nearLimitCount: 0 },
+};
+
+type Source = keyof typeof quiet;
+
+const sources: Record<string, Source> = {
+  '/api/admin/stats/overview': 'overview',
+  '/api/admin/delivery': 'delivery',
+  '/api/admin/system': 'system',
+  '/api/admin/storage/limits?limit=1': 'storage',
+};
+
+function setup(data: Partial<Record<Source, unknown>> = {}, failing: Source[] = []) {
+  const state = { data: { ...quiet, ...data }, failing };
+  const xfetch = vi.fn((url: string) => {
+    const source = sources[url];
+    if (state.failing.includes(source)) return Promise.reject([new Error('nope')]);
+    const answer = state.data[source];
+    return Promise.resolve({
+      json: () => (source === 'storage' ? { data: [], meta: answer } : { data: answer }),
+    });
+  });
+  render(Admin, { xfetch, notifications: { danger: vi.fn() }, router: { route: vi.fn() } } as any);
+
+  return { xfetch, state };
+}
+
+const headline = (key: string) => page.getByTestId(`headline-${key}`);
+const link = (name: RegExp) => page.getByRole('link', { name });
+const allClear = () => page.getByText('Nothing needs attention.');
+
 describe('Admin dashboard', () => {
-  it('shows the health check, template and activity tallies', async () => {
+  beforeEach(() => {
+    features.off = false;
     user.create({ id: 'admin-id', name: 'Admin', rank: 'ADMIN' } as any);
-    const stats = {
-      unregisteredUserCount: 0,
-      registeredUserCount: 0,
-      apikeyCount: 0,
-      battleCount: 0,
-      activeBattleCount: 0,
-      activeBattleUserCount: 0,
-      planCount: 0,
-      organizationCount: 0,
-      orgSSOConfiguredCount: 7,
-      orgSSOActiveCount: 5,
-      orgSSORequiredCount: 3,
-      departmentCount: 0,
-      teamCount: 0,
-      teamCheckinsCount: 0,
-      retroCount: 0,
-      activeRetroCount: 0,
-      activeRetroUserCount: 0,
-      retroItemCount: 0,
-      retroActionCount: 0,
-      storyboardCount: 0,
-      activeStoryboardCount: 0,
-      activeStoryboardUserCount: 0,
-      storyboardGoalCount: 0,
-      storyboardColumnCount: 0,
-      storyboardStoryCount: 0,
-      storyboardPersonaCount: 0,
-      estimationScaleCount: 0,
-      publicEstimationScaleCount: 0,
-      organizationEstimationScaleCount: 0,
-      teamEstimationScaleCount: 0,
-      userSubscriptionActiveCount: 0,
-      teamSubscriptionActiveCount: 0,
-      orgSubscriptionActiveCount: 0,
-      retroTemplateCount: 0,
-      organizationRetroTemplateCount: 0,
-      teamRetroTemplateCount: 0,
-      publicRetroTemplateCount: 0,
-      colorLegendTemplateCount: 0,
-      publicColorLegendTemplateCount: 13,
-      organizationColorLegendTemplateCount: 0,
-      teamColorLegendTemplateCount: 0,
-      personaTemplateCount: 0,
-      publicPersonaTemplateCount: 0,
-      organizationPersonaTemplateCount: 0,
-      teamPersonaTemplateCount: 17,
-      retroGroupCount: 19,
-      retroTagCount: 0,
-      retroItemCommentCount: 0,
-      retroActionCommentCount: 0,
-      storyboardStoryCommentCount: 23,
-      healthCheckTemplateCount: 0,
-      publicHealthCheckTemplateCount: 0,
-      organizationHealthCheckTemplateCount: 0,
-      teamHealthCheckTemplateCount: 29,
-      projectCount: 0,
-      openSupportTicketCount: 0,
-      teamHealthChecksCount: 42,
-    };
-    const xfetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ data: stats }) });
-
-    render(Admin, { xfetch, router: { route: vi.fn() }, notifications: { danger: vi.fn() } as any });
-
-    await expect.element(page.getByText('42', { exact: true })).toBeInTheDocument();
-    const labelFor = (count: string) =>
-      page.getByText(count, { exact: true }).element().previousElementSibling?.textContent?.trim();
-    expect(labelFor('42')).toBe('Health Checks');
-    expect(labelFor('13')).toBe('Public Color Legend Templates');
-    expect(labelFor('17')).toBe('Team Persona Templates');
-    expect(labelFor('19')).toBe('Retro Item Groups');
-    expect(labelFor('23')).toBe('Storyboard Story Comments');
-    expect(labelFor('29')).toBe('Team Health Check Templates');
-    expect(labelFor('7')).toBe('Configured SSO');
-    expect(labelFor('5')).toBe('Active SSO');
-    expect(labelFor('3')).toBe('Required SSO');
   });
 
-  it('shows the project, wiki, planning and integration counts', async () => {
-    user.create({ id: 'admin-id', name: 'Admin', rank: 'ADMIN' } as any);
-    const stats = {
-      workItemCount: 311,
-      workItemCountsByType: { bug: 101, story: 202 },
-      customItemTypeCount: 21,
-      customTypeWorkItemCount: 58,
-      sprintCount: 12,
-      attachmentCount: 14,
-      attachmentStorageBytes: 5 * 1024 * 1024,
-      wikiPageCount: 77,
-      roadmapCount: 8,
-      incidentCount: 9,
-      integrationConnectionCount: 6,
-      integrationConnectionsByProvider: { linear: 4, jira_cloud: 2 },
-      projectWebhookCount: 15,
-      assignedOrganizationRoleCount: 401,
-      reportingLineCount: 402,
-      skillCount: 403,
-      memberSkillCount: 404,
-      credentialRecordCount: 405,
-      disabledMemberCount: 406,
-      reviewCycleCount: 407,
-      submittedReviewCount: 408,
-      oneOnOneMeetingCount: 409,
-      personalGoalCount: 410,
-      competencyCount: 411,
-      shoutoutCount: 412,
-      privateFeedbackCount: 413,
-      organizationWebhookCount: 414,
-      workItemLast30DaysCount: 33,
-    };
-    const xfetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ data: stats }) });
+  it('says when nothing needs attention', async () => {
+    const { xfetch } = setup();
 
-    render(Admin, { xfetch, router: { route: vi.fn() }, notifications: { danger: vi.fn() } as any });
+    await expect.element(allClear()).toBeVisible();
+    expect(xfetch.mock.calls.map(([url]) => url).sort()).toEqual(Object.keys(sources).sort());
+  });
 
-    await expect.element(page.getByText('311', { exact: true })).toBeInTheDocument();
-    const labelFor = (count: string) =>
-      page.getByText(count, { exact: true }).element().previousElementSibling?.textContent?.trim();
-    expect(labelFor('311')).toBe('Work Items');
-    expect(labelFor('101')).toBe('bug');
-    expect(labelFor('202')).toBe('story');
-    expect(labelFor('21')).toBe('Custom Types');
-    expect(labelFor('58')).toBe('Work Items with Custom Types');
-    expect(labelFor('12')).toBe('Sprints');
-    expect(labelFor('5.0 MB')).toBe('Storage Used');
-    expect(labelFor('77')).toBe('Wiki Pages');
-    expect(labelFor('8')).toBe('Roadmaps');
-    expect(labelFor('9')).toBe('Incidents');
-    expect(labelFor('4')).toBe('Linear');
-    expect(labelFor('15')).toBe('Project Webhooks');
-    expect(labelFor('33')).toBe('New Work Items');
-    expect(labelFor('401')).toBe('Assigned Roles');
-    expect(labelFor('402')).toBe('Reporting Lines');
-    expect(labelFor('403')).toBe('Skills');
-    expect(labelFor('404')).toBe('Skills on Profiles');
-    expect(labelFor('405')).toBe('Certification Records');
-    expect(labelFor('406')).toBe('Disabled Members');
-    expect(labelFor('407')).toBe('Review Cycles');
-    expect(labelFor('408')).toBe('Reviews Submitted');
-    expect(labelFor('409')).toBe('1:1 Meetings Held');
-    expect(labelFor('410')).toBe('Personal Goals');
-    expect(labelFor('411')).toBe('Competencies');
-    expect(labelFor('412')).toBe('Shoutouts');
-    expect(labelFor('413')).toBe('Private Feedback');
-    expect(labelFor('414')).toBe('Organization Webhooks');
+  it('lists what needs attention, each linking to its page', async () => {
+    setup({
+      overview: { ...overview, openSupportTicketCount: 2 },
+      delivery: {
+        smtpEnabled: false,
+        queues: [
+          { queue: 'invite', pending: 3, failed: 0 },
+          { queue: 'webhook', pending: 6, failed: 4 },
+        ],
+      },
+      system: {
+        jobRunsRead: true,
+        jobs: [
+          { ...job, name: 'daily_stats', late: true },
+          {
+            ...job,
+            name: 'invite_emails',
+            lastError: 'boom',
+            lastErrorAt: '2026-12-21T10:00:05Z',
+          },
+          // failed once, worked since
+          { ...job, name: 'file_sweep', lastError: 'old', lastErrorAt: '2026-12-20T10:00:00Z' },
+          { ...job, name: 'team_digests', enabled: false, late: true },
+        ],
+      },
+      storage: { nearLimitCount: 1 },
+    });
+
+    await expect.element(link(/2 open support tickets/)).toHaveAttribute('href', '/admin/support-tickets');
+    await expect.element(link(/Webhooks: 4 failed/)).toHaveAttribute('href', '/admin/delivery?queue=webhook');
+    await expect.element(link(/3 emails are waiting/)).toHaveAttribute('href', '/admin/delivery?queue=invite');
+    await expect.element(link(/Background job late: Daily/)).toHaveAttribute('href', '/admin/system');
+    await expect.element(link(/Background job failed: Invite/)).toBeVisible();
+    await expect.element(link(/1 project or wiki owner is near/)).toHaveAttribute('href', '/admin/storage');
+    expect(page.getByTestId('attention').getByRole('link').elements()).toHaveLength(6);
+    expect(allClear().query()).toBeNull();
+  });
+
+  it('names a check that fails rather than saying all is well', async () => {
+    setup({ system: { ...quiet.system, jobRunsRead: false } }, ['storage']);
+
+    await expect.element(page.getByText("Couldn't check storage limits.")).toBeVisible();
+    await expect.element(page.getByText("Couldn't check background jobs.")).toBeVisible();
+    await expect.element(headline('teamCount')).toBeVisible();
+    expect(allClear().query()).toBeNull();
+  });
+
+  it('leads with what is active now, by feature, leaving out features that are off', async () => {
+    setup();
+
+    const active = headline('active');
+    await expect.element(active).toHaveTextContent(/3\s*sessions/);
+    await expect.element(active).toHaveTextContent(/6 people connected/);
+    await expect.element(active).toHaveTextContent(/Planning Poker: 2 sessions, 5 people/);
+    await expect.element(active).toHaveTextContent(/Retrospectives: 1 session, 1 person/);
+    await expect.element(active).not.toHaveTextContent(/Story Mapping/);
+    await expect.element(headline('registeredUserCount')).toHaveTextContent(/1,234/);
+    await expect.element(headline('registeredUserCount')).toHaveTextContent(/56 guests/);
+    await expect.element(headline('organizationCount')).toHaveTextContent(/7/);
+    await expect.element(headline('projectCount')).toHaveTextContent(/9/);
+    expect(headline('activeSubscriptionCount').query()).toBeNull();
+  });
+
+  it('says nothing of what is turned off', async () => {
+    features.off = true;
+    setup({ storage: { nearLimitCount: 4 } });
+
+    await expect.element(allClear()).toBeVisible();
+    await expect.element(headline('registeredUserCount')).not.toHaveTextContent(/guest/);
+    expect(headline('active').query()).toBeNull();
+    expect(headline('projectCount').query()).toBeNull();
+  });
+
+  it('reads everything again when refreshed, and only then', async () => {
+    const { xfetch, state } = setup({}, ['overview']);
+
+    await expect.element(page.getByText('The headline numbers could not be read.')).toBeVisible();
+    await expect.element(page.getByText("Couldn't check support tickets.")).toBeVisible();
+    expect(xfetch).toHaveBeenCalledTimes(4);
+
+    state.failing = [];
+    await page.getByRole('button', { name: 'Refresh' }).click();
+
+    await expect.element(headline('teamCount')).toHaveTextContent(/8/);
+    await expect.element(allClear()).toBeVisible();
+    expect(xfetch).toHaveBeenCalledTimes(8);
   });
 });

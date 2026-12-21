@@ -5,6 +5,7 @@
   import { appRoutes } from '../../config';
   import { validateUserIsAdmin } from '../../validationUtils';
   import AdminPageLayout from '../../components/admin/AdminPageLayout.svelte';
+  import { backgroundJobNames } from '../../components/admin/names';
   import InstanceConfig from '../../components/admin/InstanceConfig.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import HeadCol from '../../components/table/HeadCol.svelte';
@@ -32,26 +33,7 @@
   let sendError = $state('');
   let config: ConfigSection[] = $state([]);
 
-  // a job added later shows by its own name until it is given one here
-  const jobNames = $derived<Record<string, string>>({
-    integration_jobs: $LL.systemJobIntegration(),
-    invite_emails: $LL.systemJobInviteEmails(),
-    email_retries: $LL.systemJobEmailRetries(),
-    item_emails: $LL.systemJobItemEmails(),
-    feedback_portal: $LL.systemJobFeedbackPortal(),
-    team_digests: $LL.systemJobTeamDigests(),
-    checkin_reminders: $LL.systemJobCheckinReminders(),
-    project_webhooks: $LL.systemJobProjectWebhooks(),
-    org_sso_domains: $LL.systemJobOrgSsoDomains(),
-    scim_provisioning: $LL.systemJobScim(),
-    wiki_reviews: $LL.systemJobWikiReviews(),
-    agreement_reminders: $LL.systemJobAgreementReminders(),
-    profile_reminders: $LL.systemJobProfileReminders(),
-    review_reminders: $LL.systemJobReviewReminders(),
-    item_archiving: $LL.systemJobItemArchiving(),
-    daily_stats: $LL.systemJobDailyStats(),
-    file_sweep: $LL.systemJobFileSweep(),
-  });
+  const jobNames = $derived(backgroundJobNames($LL));
 
   const offReasons = $derived<Record<string, string>>({
     smtp_disabled: $LL.systemOffSmtp(),
