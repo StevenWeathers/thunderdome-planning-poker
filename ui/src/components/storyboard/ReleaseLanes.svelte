@@ -4,6 +4,7 @@
   import { CalendarDays, Settings2, Vote } from '@lucide/svelte';
 
   import StoryCard from './StoryCard.svelte';
+  import { columnActivity } from './activities';
   import StoryForm from './StoryForm.svelte';
   import SharedStoryDetails from './SharedStoryDetails.svelte';
   import { useSharedBoard } from './sharedBoard';
@@ -283,9 +284,12 @@
           {@const story = (item as any)[SHADOW_ITEM_MARKER_PROPERTY_NAME]
             ? { ...item.story, [SHADOW_ITEM_MARKER_PROPERTY_NAME]: true }
             : item.story}
+          {@const place = [item.goal.name, columnActivity(item.goal, item.column)?.name, item.column.name]
+            .filter(name => name !== undefined)
+            .join(' › ')}
           <div class="flex flex-col gap-1" style="width: {cardWidth}" aria-label={item.story.name}>
-            <div class="truncate text-xs text-gray-600 dark:text-gray-400" title="{item.goal.name} › {item.column.name}">
-              {item.goal.name} › {item.column.name}
+            <div class="truncate text-xs text-gray-600 dark:text-gray-400" title={place}>
+              {place}
             </div>
             <StoryCard
               {story}

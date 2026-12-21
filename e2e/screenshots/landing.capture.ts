@@ -446,13 +446,14 @@ type MapStory = [name: string, color: string, points?: string];
 
 const storyMap: {
   goal: string;
-  columns: { name: string; stories: MapStory[]; personas?: string[] }[];
+  columns: { name: string; activity?: string; stories: MapStory[]; personas?: string[] }[];
 }[] = [
   {
     goal: "Release 1: A faster checkout",
     columns: [
       {
         name: "Find a product",
+        activity: "Shop",
         personas: ["Busy Parent"],
         stories: [
           ["Search with typo tolerance", "green", "5"],
@@ -462,6 +463,7 @@ const storyMap: {
       },
       {
         name: "Build the cart",
+        activity: "Shop",
         stories: [
           ["Edit quantities in the cart", "green", "2"],
           ["Save the cart across devices", "blue", "8"],
@@ -469,6 +471,7 @@ const storyMap: {
       },
       {
         name: "Pay",
+        activity: "Check out",
         personas: ["Busy Parent", "Small Business Buyer"],
         stories: [
           ["Save card for repeat purchases", "green", "5"],
@@ -479,6 +482,7 @@ const storyMap: {
       },
       {
         name: "Track the order",
+        activity: "After the order",
         stories: [
           ["Delivery estimate on the order page", "green", "3"],
           ["Text message when the order ships", "yellow", "5"],
@@ -486,6 +490,7 @@ const storyMap: {
       },
       {
         name: "Get help",
+        activity: "After the order",
         stories: [
           ["Chat with support from the order", "blue", "8"],
           ["Interview customers about support", "purple"],
@@ -493,6 +498,7 @@ const storyMap: {
       },
       {
         name: "Return an item",
+        activity: "After the order",
         personas: ["Busy Parent"],
         stories: [
           ["Start a return in two taps", "green", "5"],
@@ -506,6 +512,7 @@ const storyMap: {
     columns: [
       {
         name: "Save favourites",
+        activity: "Keep in touch",
         stories: [
           ["Wishlist with price drop alerts", "blue", "8"],
           ["Share a wishlist", "yellow", "3"],
@@ -513,6 +520,7 @@ const storyMap: {
       },
       {
         name: "Earn rewards",
+        activity: "Keep in touch",
         personas: ["Small Business Buyer"],
         stories: [
           ["Points on every order", "blue", "13"],
@@ -521,6 +529,7 @@ const storyMap: {
       },
       {
         name: "Reorder",
+        activity: "Buy again",
         stories: [["One click reorder from history", "green", "5"]],
       },
     ],
@@ -619,6 +628,18 @@ test("story mapping", async () => {
           await api(facilitator, "PUT", `${base}/stories/${story.id}/points`, { points });
         }
       }
+    }
+    const activities = new Map<string, string[]>();
+    for (const column of goal.columns) {
+      if (column.activity) {
+        activities.set(column.activity, [
+          ...(activities.get(column.activity) ?? []),
+          columnIds[column.name],
+        ]);
+      }
+    }
+    for (const [name, ids] of activities) {
+      await api(facilitator, "POST", `${base}/activities`, { name, columnIds: ids });
     }
   }
 

@@ -23,6 +23,8 @@ var ErrStoryboardTemplateTooLarge = errors.New("STORYBOARD_TEMPLATE_TOO_LARGE")
 type StoryboardTemplateColumn struct {
 	Name              string  `json:"name"`
 	DefaultStoryColor *string `json:"defaultStoryColor"`
+	// Activity is which of the goal's activities the column is in, counting from 1, zero when it is in none
+	Activity int `json:"activity,omitempty"`
 }
 
 // StoryboardTemplateGoal is a goal a template adds to a storyboard
@@ -31,6 +33,8 @@ type StoryboardTemplateGoal struct {
 	Description       string                      `json:"description,omitempty"`
 	DefaultStoryColor *string                     `json:"defaultStoryColor"`
 	Columns           []*StoryboardTemplateColumn `json:"columns"`
+	// Activities are the names of the goal's activities, which its columns refer to
+	Activities []string `json:"activities,omitempty"`
 }
 
 // StoryboardTemplateData is the structure of a storyboard a template starts new ones with, which is everything but

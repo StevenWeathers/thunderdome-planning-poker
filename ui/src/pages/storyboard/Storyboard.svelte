@@ -352,6 +352,7 @@
           });
         }
         break;
+      case 'activities_updated':
       case 'column_moved':
         storyboard.goals = JSON.parse(parsedEvent.value);
         break;
@@ -1647,6 +1648,8 @@
     column={editColumn}
     goalId={columnFormGoalId}
     colorLegend={storyboard.color_legend}
+    activities={storyboard.goals.find(goal => goal.columns.some(column => column.id === editColumn?.id))?.activities}
+    {sendSocketEvent}
   />
 {/if}
 

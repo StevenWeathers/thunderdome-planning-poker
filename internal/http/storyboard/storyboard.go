@@ -64,6 +64,11 @@ type StoryboardDataSvc interface {
 	ColumnPersonaAdd(storyboardID string, columnID string, personaID string) ([]*thunderdome.StoryboardGoal, error)
 	ColumnPersonaRemove(storyboardID string, columnID string, personaID string) ([]*thunderdome.StoryboardGoal, error)
 	MoveStoryboardColumn(storyboardID string, userID string, columnID string, goalID string, placeBeforeID string) error
+	CreateStoryboardActivity(ctx context.Context, storyboardID string, name string, columnIDs []string) (*thunderdome.StoryboardActivity, error)
+	ReviseStoryboardActivity(ctx context.Context, storyboardID string, activityID string, name string) error
+	DeleteStoryboardActivity(ctx context.Context, storyboardID string, activityID string) error
+	MoveStoryboardActivity(ctx context.Context, storyboardID string, activityID string, placeBeforeID string) error
+	SetStoryboardColumnActivity(ctx context.Context, storyboardID string, columnID string, activityID string) error
 
 	CreateStoryboardStory(storyboardID string, goalID string, columnID string, userID string, storyColor *string) (*thunderdome.StoryboardStory, error)
 	ReviseStoryName(storyboardID string, userID string, storyID string, storyName string) ([]*thunderdome.StoryboardGoal, error)
@@ -186,6 +191,11 @@ func New(
 		"delete_column":                 sb.DeleteColumn,
 		"delete_columns":                sb.DeleteColumns,
 		"move_column":                   sb.MoveColumn,
+		"add_activity":                  sb.AddActivity,
+		"revise_activity":               sb.ReviseActivity,
+		"delete_activity":               sb.DeleteActivity,
+		"move_activity":                 sb.MoveActivity,
+		"set_column_activity":           sb.SetColumnActivity,
 		"column_persona_add":            sb.ColumnPersonaAdd,
 		"column_persona_remove":         sb.ColumnPersonaRemove,
 		"add_story":                     sb.AddStory,

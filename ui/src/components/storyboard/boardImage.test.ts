@@ -83,6 +83,39 @@ describe('boardImage', () => {
   });
 });
 
+describe('activities', () => {
+  const grouped = {
+    name: 'Map',
+    goals: [
+      {
+        id: 'g1',
+        name: 'Shop',
+        activities: [{ id: 'a1', name: 'Buy <now>' }],
+        columns: [
+          { id: 'c1', name: 'Search', activity_id: 'a1', stories: [] },
+          { id: 'c2', name: 'Pay', activity_id: 'a1', stories: [] },
+          { id: 'c3', name: 'Later', stories: [] },
+        ],
+      },
+    ],
+  } as unknown as Storyboard;
+
+  it('heads the columns of the picture', () => {
+    const { svg } = boardImage(grouped);
+
+    expect(svg).toContain('Buy &lt;now&gt;');
+    expect(svg).toContain('width="452" height="28"');
+  });
+
+  it('wraps the columns of the printed page', () => {
+    const page = new DOMParser().parseFromString(boardPrintHtml(grouped, 'Done'), 'text/html');
+
+    expect(page.querySelector('.activity h4')?.textContent).toBe('Buy <now>');
+    expect(page.querySelectorAll('.activity .column')).toHaveLength(2);
+    expect(page.querySelectorAll('.column')).toHaveLength(3);
+  });
+});
+
 describe('canvasScale', () => {
   it('sharpens a small image', () => {
     expect(canvasScale(800, 600)).toBe(2);

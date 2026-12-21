@@ -39,6 +39,41 @@ describe('ColumnForm component', () => {
     expect(input?.getAttribute('id')).toBe('columnName');
   });
 
+  it('puts the column in an activity', async () => {
+    const sendSocketEvent = vi.fn();
+    render(ColumnForm, {
+      column: { ...baseColumn },
+      activities: [{ id: 'buy', name: 'Buy' }],
+      sendSocketEvent,
+    });
+
+    await userEvent.selectOptions(page.getByTestId('column-activity'), 'buy');
+    await userEvent.click(page.getByRole('button', { name: /save/i }));
+
+    expect(sendSocketEvent).toHaveBeenCalledExactlyOnceWith(
+      'set_column_activity',
+      JSON.stringify({ columnId: 'column-1', activityId: 'buy' }),
+    );
+  });
+
+  it('starts a new activity with the column, which first leaves the one it is in', async () => {
+    const sendSocketEvent = vi.fn();
+    render(ColumnForm, {
+      column: { ...baseColumn, activity_id: 'buy' },
+      activities: [{ id: 'buy', name: 'Buy' }],
+      sendSocketEvent,
+    });
+
+    await userEvent.selectOptions(page.getByTestId('column-activity'), 'new');
+    await userEvent.fill(page.getByLabelText('Activity name'), 'Pay');
+    await userEvent.click(page.getByRole('button', { name: /save/i }));
+
+    expect(sendSocketEvent.mock.calls).toEqual([
+      ['set_column_activity', JSON.stringify({ columnId: 'column-1', activityId: '' })],
+      ['add_activity', JSON.stringify({ name: 'Pay', columnIds: ['column-1'] })],
+    ]);
+  });
+
   it('should submit column updates and close the modal', async () => {
     const handleColumnRevision = vi.fn();
     const toggleColumnEdit = vi.fn();

@@ -35,6 +35,8 @@ type StoryboardTransferGoal struct {
 type StoryboardTransferColumn struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+	// Activity is the name of the activity the column is in, empty when it is in none
+	Activity string `json:"activity,omitempty"`
 }
 
 // StoryboardTransferTargetsLimit is the most storyboards offered to copy or move stories to

@@ -1,4 +1,5 @@
 import type { Storyboard } from '../../types/storyboard';
+import { activitySegments } from './activities';
 
 // the fills of the story colors, which the board gets from Tailwind classes an image can't use
 const fills: Record<string, string> = {
@@ -26,6 +27,7 @@ const MAX_LINES = 6;
 const TITLE_HEIGHT = 48;
 const GOAL_HEIGHT = 36;
 const COLUMN_HEAD_HEIGHT = 28;
+const ACTIVITY_HEIGHT = 28;
 const CARD_GAP = 8;
 const GOAL_GAP = 24;
 // browsers refuse canvases bigger than this on a side, or a few times this in area
@@ -98,6 +100,24 @@ export function boardImage(storyboard: Pick<Storyboard, 'name' | 'goals'>): Boar
       `<text x="${PADDING + 12}" y="${y + 23}" font-size="15" font-weight="700" fill="#ffffff">${escapeXml(goal.name)}</text>`,
     );
     y += GOAL_HEIGHT + CARD_GAP;
+
+    if (goal.activities?.length) {
+      let index = 0;
+      for (const { activity, columns } of activitySegments(goal)) {
+        if (activity) {
+          const x = PADDING + index * (COLUMN_WIDTH + COLUMN_GAP);
+          const span = columns.length * (COLUMN_WIDTH + COLUMN_GAP) - COLUMN_GAP;
+          // about as many characters as the heading is wide
+          const [name] = wrapText(activity.name, columns.length * CHARS_PER_LINE, 1);
+          parts.push(
+            `<rect x="${x}" y="${y}" width="${span}" height="${ACTIVITY_HEIGHT}" rx="4" fill="#e0e7ff"/>`,
+            `<text x="${x + 8}" y="${y + 19}" font-size="13" font-weight="700" fill="#312e81">${escapeXml(name)}</text>`,
+          );
+        }
+        index += columns.length;
+      }
+      y += ACTIVITY_HEIGHT + CARD_GAP;
+    }
 
     let tallest = COLUMN_HEAD_HEIGHT;
     goal.columns.forEach((column, index) => {
@@ -181,21 +201,28 @@ export function boardPrintHtml(
 ): string {
   const goals = (storyboard.goals ?? [])
     .map(goal => {
-      const columns = goal.columns
-        .map(column => {
-          const stories = column.stories
-            .map(story => {
-              const meta = [story.closed ? doneLabel : '', story.points].filter(Boolean).join(' · ');
+      const section = (column: (typeof goal.columns)[number]) => {
+        const stories = column.stories
+          .map(story => {
+            const meta = [story.closed ? doneLabel : '', story.points].filter(Boolean).join(' · ');
 
-              return (
-                `<li style="background:${fillOf(story.color)}"><span>${escapeXml(story.name || '')}</span>` +
-                (meta ? `<small>${escapeXml(meta)}</small>` : '') +
-                '</li>'
-              );
-            })
-            .join('');
+            return (
+              `<li style="background:${fillOf(story.color)}"><span>${escapeXml(story.name || '')}</span>` +
+              (meta ? `<small>${escapeXml(meta)}</small>` : '') +
+              '</li>'
+            );
+          })
+          .join('');
 
-          return `<section class="column"><h3>${escapeXml(column.name)}</h3><ul>${stories}</ul></section>`;
+        return `<section class="column"><h3>${escapeXml(column.name)}</h3><ul>${stories}</ul></section>`;
+      };
+      const columns = activitySegments(goal)
+        .map(segment => {
+          const sections = segment.columns.map(section).join('');
+
+          return segment.activity
+            ? `<div class="activity"><h4>${escapeXml(segment.activity.name)}</h4><div class="columns">${sections}</div></div>`
+            : sections;
         })
         .join('');
 
@@ -210,6 +237,8 @@ export function boardPrintHtml(
     'h1{font-size:20px;margin:0 0 12px}' +
     'h2{font-size:15px;background:#1f2937;color:#fff;padding:6px 10px;border-radius:4px;margin:0 0 8px}' +
     'h3{font-size:13px;margin:0 0 6px}' +
+    'h4{font-size:13px;margin:0 0 6px;padding:4px 8px;background:#e0e7ff;color:#312e81;border-radius:4px;' +
+    '-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}' +
     '.goal{margin-bottom:16px}' +
     '.columns{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}' +
     '.column{width:200px;break-inside:avoid-column}' +

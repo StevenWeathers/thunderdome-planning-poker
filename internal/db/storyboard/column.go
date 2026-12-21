@@ -107,6 +107,7 @@ func (d *Service) DeleteStoryboardColumn(storyboardID string, userID string, col
 		`DELETE FROM thunderdome.storyboard_column WHERE id = $1 AND storyboard_id = $2;`, columnID, storyboardID); err != nil {
 		d.Logger.Error("delete storyboard column error", zap.Error(err))
 	}
+	d.pruneActivities(context.Background(), storyboardID)
 
 	goals := d.GetStoryboardGoals(storyboardID)
 
@@ -125,6 +126,7 @@ func (d *Service) DeleteStoryboardColumns(storyboardID string, userID string, co
 		)
 		return nil, fmt.Errorf("failed to delete storyboard columns: %v", err)
 	}
+	d.pruneActivities(context.Background(), storyboardID)
 
 	goals := d.GetStoryboardGoals(storyboardID)
 
@@ -182,6 +184,10 @@ func (d *Service) MoveStoryboardColumn(storyboardID string, userID string, colum
 		return err
 	}
 	defer tx.Rollback()
+
+	if err := lockStoryboard(context.Background(), tx, storyboardID); err != nil {
+		return err
+	}
 
 	if placeBeforeID == "" {
 		if err := tx.QueryRow(
@@ -260,6 +266,11 @@ func (d *Service) MoveStoryboardColumn(storyboardID string, userID string, colum
 		columnID, storyboardID,
 	); err != nil {
 		logger.Error("move storyboard column stories error", zap.Error(err))
+		return err
+	}
+
+	if err := settleMovedColumn(context.Background(), tx, storyboardID, columnID); err != nil {
+		logger.Error("move storyboard column activity error", zap.Error(err))
 		return err
 	}
 

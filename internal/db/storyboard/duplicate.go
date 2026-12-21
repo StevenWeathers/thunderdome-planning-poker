@@ -27,6 +27,11 @@ var duplicateStatements = []string{
 		SELECT id AS old_id, gen_random_uuid() AS new_id FROM thunderdome.storyboard_label WHERE storyboard_id = $1`,
 	`CREATE TEMP TABLE dup_release ON COMMIT DROP AS
 		SELECT id AS old_id, gen_random_uuid() AS new_id FROM thunderdome.storyboard_release WHERE storyboard_id = $1`,
+	`CREATE TEMP TABLE dup_activity ON COMMIT DROP AS
+		SELECT id AS old_id, gen_random_uuid() AS new_id FROM thunderdome.storyboard_activity WHERE storyboard_id = $1`,
+	`INSERT INTO thunderdome.storyboard_activity (id, storyboard_id, name)
+		SELECT m.new_id, $2, a.name
+		FROM thunderdome.storyboard_activity a JOIN dup_activity m ON m.old_id = a.id`,
 	`INSERT INTO thunderdome.storyboard_persona (id, storyboard_id, name, role, description)
 		SELECT m.new_id, $2, p.name, p.role, p.description
 		FROM thunderdome.storyboard_persona p JOIN dup_persona m ON m.old_id = p.id`,
@@ -39,11 +44,12 @@ var duplicateStatements = []string{
 	`INSERT INTO thunderdome.storyboard_goal (id, storyboard_id, name, description, display_order, default_story_color)
 		SELECT m.new_id, $2, g.name, g.description, g.display_order, g.default_story_color
 		FROM thunderdome.storyboard_goal g JOIN dup_goal m ON m.old_id = g.id`,
-	`INSERT INTO thunderdome.storyboard_column (id, storyboard_id, goal_id, name, display_order, default_story_color)
-		SELECT m.new_id, $2, mg.new_id, c.name, c.display_order, c.default_story_color
+	`INSERT INTO thunderdome.storyboard_column (id, storyboard_id, goal_id, name, display_order, default_story_color, activity_id)
+		SELECT m.new_id, $2, mg.new_id, c.name, c.display_order, c.default_story_color, ma.new_id
 		FROM thunderdome.storyboard_column c
 		JOIN dup_column m ON m.old_id = c.id
-		JOIN dup_goal mg ON mg.old_id = c.goal_id`,
+		JOIN dup_goal mg ON mg.old_id = c.goal_id
+		LEFT JOIN dup_activity ma ON ma.old_id = c.activity_id`,
 	`INSERT INTO thunderdome.storyboard_goal_persona (goal_id, persona_id)
 		SELECT mg.new_id, mp.new_id
 		FROM thunderdome.storyboard_goal_persona gp

@@ -113529,6 +113529,290 @@ const docTemplate = `{
                 ]
             }
         },
+        "/storyboards/{storyboardId}/activities": {
+            "post": {
+                "description": "Group neighbouring columns of a goal under a new activity",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Storyboard Activity Add",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the activity to add",
+                        "name": "activity",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardActivityAddRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.StoryboardActivity"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/activities/{activityId}": {
+            "put": {
+                "description": "Rename an activity of a storyboard",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Storyboard Activity Update",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the activity ID",
+                        "name": "activityId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the activity's new name",
+                        "name": "activity",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardActivityUpdateRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "Remove an activity from a storyboard, its columns are kept",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Storyboard Activity Delete",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the activity ID",
+                        "name": "activityId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/activities/{activityId}/position": {
+            "put": {
+                "description": "Move an activity, with its columns, within its goal",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Storyboard Activity Move",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the activity ID",
+                        "name": "activityId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where to move it",
+                        "name": "position",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardActivityPositionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/storyboards/{storyboardId}/archive": {
             "get": {
                 "description": "Gets the stories that were taken off the board",
@@ -113750,6 +114034,80 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/columns/{columnId}/activity": {
+            "put": {
+                "description": "Put a column in an activity, or take it out of its activity with an empty one. The column moves as\nneeded to stay next to the other columns of its activity.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Storyboard Column Activity Update",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the column ID",
+                        "name": "columnId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the activity, empty for none",
+                        "name": "activity",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardColumnActivityRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -149233,6 +149591,48 @@ const docTemplate = `{
                 }
             }
         },
+        "http.storyboardActivityAddRequestBody": {
+            "type": "object",
+            "required": [
+                "columnIds",
+                "name"
+            ],
+            "properties": {
+                "columnIds": {
+                    "description": "ColumnIDs are neighbouring columns of one goal that are in no activity",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            }
+        },
+        "http.storyboardActivityPositionRequestBody": {
+            "type": "object",
+            "properties": {
+                "placeBefore": {
+                    "description": "PlaceBefore is the column of the activity's goal to move it in front of, empty for the end",
+                    "type": "string"
+                }
+            }
+        },
+        "http.storyboardActivityUpdateRequestBody": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            }
+        },
         "http.storyboardColorRequestBody": {
             "type": "object",
             "required": [
@@ -149247,6 +149647,15 @@ const docTemplate = `{
                 "legend": {
                     "type": "string",
                     "maxLength": 255
+                }
+            }
+        },
+        "http.storyboardColumnActivityRequestBody": {
+            "type": "object",
+            "properties": {
+                "activityId": {
+                    "description": "ActivityID is the activity to put the column in, empty to take it out of its activity",
+                    "type": "string"
                 }
             }
         },
@@ -163253,6 +163662,17 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.SharedStoryboardActivity": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.SharedStoryboardColor": {
             "type": "object",
             "properties": {
@@ -163267,6 +163687,10 @@ const docTemplate = `{
         "thunderdome.SharedStoryboardColumn": {
             "type": "object",
             "properties": {
+                "activity_id": {
+                    "description": "ActivityID is the activity the column is in, nil while it is in none",
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -163307,6 +163731,12 @@ const docTemplate = `{
         "thunderdome.SharedStoryboardGoal": {
             "type": "object",
             "properties": {
+                "activities": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedStoryboardActivity"
+                    }
+                },
                 "columns": {
                     "type": "array",
                     "items": {
@@ -164566,6 +164996,17 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.StoryboardActivity": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.StoryboardArchivedStory": {
             "type": "object",
             "properties": {
@@ -164595,6 +165036,10 @@ const docTemplate = `{
         "thunderdome.StoryboardColumn": {
             "type": "object",
             "properties": {
+                "activity_id": {
+                    "description": "ActivityID is the activity the column is in, nil while it is in none",
+                    "type": "string"
+                },
                 "default_story_color": {
                     "type": "string"
                 },
@@ -164669,6 +165114,13 @@ const docTemplate = `{
         "thunderdome.StoryboardGoal": {
             "type": "object",
             "properties": {
+                "activities": {
+                    "description": "Activities are the headings over the goal's columns, in the order of the columns",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardActivity"
+                    }
+                },
                 "columns": {
                     "type": "array",
                     "items": {
@@ -164755,6 +165207,10 @@ const docTemplate = `{
         "thunderdome.StoryboardImportRow": {
             "type": "object",
             "properties": {
+                "activity": {
+                    "description": "Activity is the activity of the column, empty when it is in none",
+                    "type": "string"
+                },
                 "assignee": {
                     "type": "string"
                 },
@@ -165103,6 +165559,10 @@ const docTemplate = `{
         "thunderdome.StoryboardTemplateColumn": {
             "type": "object",
             "properties": {
+                "activity": {
+                    "description": "Activity is which of the goal's activities the column is in, counting from 1, zero when it is in none",
+                    "type": "integer"
+                },
                 "defaultStoryColor": {
                     "type": "string"
                 },
@@ -165140,6 +165600,13 @@ const docTemplate = `{
         "thunderdome.StoryboardTemplateGoal": {
             "type": "object",
             "properties": {
+                "activities": {
+                    "description": "Activities are the names of the goal's activities, which its columns refer to",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "columns": {
                     "type": "array",
                     "items": {
@@ -165160,6 +165627,10 @@ const docTemplate = `{
         "thunderdome.StoryboardTransferColumn": {
             "type": "object",
             "properties": {
+                "activity": {
+                    "description": "Activity is the name of the activity the column is in, empty when it is in none",
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },

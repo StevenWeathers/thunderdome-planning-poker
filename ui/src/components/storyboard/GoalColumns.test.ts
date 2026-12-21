@@ -368,7 +368,7 @@ describe('GoalColumns journey and personas', () => {
     renderWith({ journey: { enabled: true, cells: [] } });
 
     await expect.element(page.getByTestId('journey-rows')).toBeVisible();
-    expect(page.getByTestId('journey-cell').elements()).toHaveLength(5);
+    expect(page.getByTestId('journey-cell').elements()).toHaveLength(4);
   });
 
   it('flags a column with no persona once the board has some', async () => {

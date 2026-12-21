@@ -4,6 +4,7 @@
   import StoryColumn from './StoryColumn.svelte';
   import type { StoryboardGoal, StoryboardColumn, StoryboardJourney } from '../../types/storyboard';
   import JourneyRows from './JourneyRows.svelte';
+  import ActivityHeadings from './ActivityHeadings.svelte';
   import type { NotificationService } from '../../types/notifications';
   import type { ColorLegend } from '../../types/storyboard';
   import ColumnHeader from './ColumnHeader.svelte';
@@ -136,6 +137,9 @@
 </script>
 
 <div class="flex flex-col gap-4">
+  {#if goal.activities?.length}
+    <ActivityHeadings {goal} {widthOf} {sendSocketEvent} />
+  {/if}
   <!-- Column Associated Personas -->
   <div class="flex gap-4 items-stretch">
     {#each goal.columns as goalColumn, _columnIndex (goalColumn.id)}

@@ -33,7 +33,7 @@ test.describe("Storyboard journey and templates", { tag: ["@storyboard"] }, () =
 
     await expect(board.page.getByTestId("column-name")).toHaveCount(5);
     await expect(board.page.getByTestId("journey-rows")).toBeVisible();
-    await expect(board.page.getByTestId("journey-cell")).toHaveCount(25);
+    await expect(board.page.getByTestId("journey-cell")).toHaveCount(20);
     // the template has a persona that none of its columns speak for yet
     await expect(board.page.getByTestId("column-no-persona")).toHaveCount(5);
   });
@@ -55,16 +55,16 @@ test.describe("Storyboard journey and templates", { tag: ["@storyboard"] }, () =
     await closeSetup(facilitator);
     await expect(guest.page.getByTestId("journey-rows")).toBeVisible();
 
-    const activity = guest.page
+    const step = guest.page
       .getByTestId("journey-cell")
-      .and(guest.page.locator('[data-row="activity"]'))
+      .and(guest.page.locator('[data-row="step"]'))
       .getByTestId("journey-text");
-    await activity.fill("Compares plans");
-    await activity.blur();
+    await step.fill("Compares plans");
+    await step.blur();
 
     await expect(
       facilitator.page
-        .locator('[data-testid="journey-cell"][data-row="activity"]')
+        .locator('[data-testid="journey-cell"][data-row="step"]')
         .getByTestId("journey-text"),
     ).toHaveValue("Compares plans");
 
@@ -72,7 +72,7 @@ test.describe("Storyboard journey and templates", { tag: ["@storyboard"] }, () =
     await guest.page.reload();
     await expect(
       guest.page
-        .locator('[data-testid="journey-cell"][data-row="activity"]')
+        .locator('[data-testid="journey-cell"][data-row="step"]')
         .getByTestId("journey-text"),
     ).toHaveValue("Compares plans");
 

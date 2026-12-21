@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { columnActivity } from './activities';
   import { requestStoryFocus } from './focusStory';
   import { announceStoryMove } from './dndAria';
   import Modal from '../global/Modal.svelte';
@@ -81,7 +82,8 @@
       </label>
       <SelectInput id="moveColumn" bind:value={targetColumnId} data-testid="move-column">
         {#each targetGoal?.columns ?? [] as column, index (column.id)}
-          <option value={column.id}>{columnName(column.name, index)}</option>
+          {@const activity = columnActivity(targetGoal, column)}
+          <option value={column.id}>{activity ? `${activity.name} › ` : ''}{columnName(column.name, index)}</option>
         {/each}
       </SelectInput>
     </div>

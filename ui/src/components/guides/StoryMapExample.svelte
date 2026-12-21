@@ -64,13 +64,13 @@
     <div class="min-w-[48rem]">
       <ProductShot
         name={picture}
-        alt="A storyboard with a column for each step of the checkout, and story cards colored green for release 1, blue for release 2 and yellow for later"
+        alt="A storyboard with activities heading a column for each step of the checkout, and story cards colored green for release 1, blue for release 2 and yellow for later"
       />
     </div>
   </div>
   <details class="mt-3">
     <summary class="cursor-pointer text-base text-indigo-600 dark:text-indigo-400">
-      Read the map as a table, with its activities
+      Read the map as a table
     </summary>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="mt-3 overflow-x-auto" tabindex="0" role="group" aria-label="Story map table">
@@ -112,8 +112,8 @@
   </details>
 
   <figcaption id="story-map-example-caption" class="mt-2 text-base text-gray-600 dark:text-gray-400">
-    A story map of an online store checkout in Thunderdome. Steps run left to right in the order a shopper meets them,
-    and the color of each card is its release.
+    A story map of an online store checkout in Thunderdome. Activities head their steps, which run left to right in the
+    order a shopper meets them, and the color of each card is its release.
     <FullSizeLink name={picture} />
   </figcaption>
 </figure>

@@ -47,6 +47,8 @@ type StoryboardImportRow struct {
 	Due      string                      `json:"due"`
 	Labels   []string                    `json:"labels"`
 	Criteria []StoryboardImportCriterion `json:"criteria"`
+	// Activity is the activity of the column, empty when it is in none
+	Activity string `json:"activity"`
 }
 
 // StoryboardImportIssue is something about a row of an import, by its position in the file

@@ -48,8 +48,15 @@ describe('parseStoryboardCsv', () => {
             { text: 'works', done: true },
             { text: 'is fast', done: false },
           ],
+          activity: '',
         },
       ],
+    });
+  });
+
+  it('reads the activity of a column', () => {
+    expect(parseStoryboardCsv('Activity,Goal,Column,Story\nBuy,G,C,S')).toEqual({
+      rows: [expect.objectContaining({ activity: 'Buy' })],
     });
   });
 

@@ -4,7 +4,6 @@ import "errors"
 
 // Rows of a storyboard's journey, from the top down
 const (
-	StoryboardJourneyRowActivity    = "activity"
 	StoryboardJourneyRowStep        = "step"
 	StoryboardJourneyRowEmotion     = "emotion"
 	StoryboardJourneyRowPainPoint   = "pain_point"
@@ -13,7 +12,6 @@ const (
 
 // StoryboardJourneyRows are the rows of a journey in the order they are shown
 var StoryboardJourneyRows = []string{
-	StoryboardJourneyRowActivity,
 	StoryboardJourneyRowStep,
 	StoryboardJourneyRowEmotion,
 	StoryboardJourneyRowPainPoint,

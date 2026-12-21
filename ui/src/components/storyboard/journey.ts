@@ -1,7 +1,7 @@
 import type { StoryboardJourney, StoryboardJourneyCell, StoryboardJourneyRow } from '../../types/storyboard';
 
 /** the rows of a journey from the top down */
-export const JOURNEY_ROWS: StoryboardJourneyRow[] = ['activity', 'step', 'emotion', 'pain_point', 'opportunity'];
+export const JOURNEY_ROWS: StoryboardJourneyRow[] = ['step', 'emotion', 'pain_point', 'opportunity'];
 
 export const JOURNEY_TEXT_MAX_LENGTH = 500;
 export const JOURNEY_EMOTIONS = [1, 2, 3, 4, 5];

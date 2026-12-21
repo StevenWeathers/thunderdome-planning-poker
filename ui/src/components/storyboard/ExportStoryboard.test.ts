@@ -96,9 +96,30 @@ describe('ExportStoryboard releases', () => {
   it('adds the release of each story to the CSV, after the columns it had', async () => {
     const lines = (await exported('text/csv')).replace('﻿', '').split('\n');
 
-    expect(lines[0]).toBe('Goal,Column,Story,Points,Closed,Color,Link,Release,Assignee,Due,Labels,Criteria');
-    expect(lines[1]).toBe('"Sign up","Start","Scheduled","3",false,"gray","","MVP, ""first""","","","",""');
-    expect(lines[2]).toBe('"Sign up","Start","Open","",false,"gray","","","","","",""');
+    expect(lines[0]).toBe('Goal,Column,Story,Points,Closed,Color,Link,Release,Assignee,Due,Labels,Criteria,Activity');
+    expect(lines[1]).toBe('"Sign up","Start","Scheduled","3",false,"gray","","MVP, ""first""","","","","",""');
+    expect(lines[2]).toBe('"Sign up","Start","Open","",false,"gray","","","","","","",""');
+  });
+
+  it('names the activity of a column in the CSV and XML', async () => {
+    const goal = storyboard.goals[0];
+    render(ExportStoryboard, {
+      storyboard: {
+        ...storyboard,
+        goals: [
+          {
+            ...goal,
+            activities: [{ id: 'a1', name: 'Join & go' }],
+            columns: goal.columns.map(column => ({ ...column, activity_id: 'a1' })),
+          },
+        ],
+      },
+    });
+    await vi.waitFor(() => expect(blobs.length).toBe(3));
+    const text = (type: string) => blobs.find(b => b.type.startsWith(type))!.text();
+
+    expect(await text('text/csv')).toContain(',"Join & go"');
+    expect(await text('application/xml')).toContain('<column id="c1" name="Start" activity="Join &amp; go">');
   });
 
   it('lists the releases in the XML and points each story at its own', async () => {

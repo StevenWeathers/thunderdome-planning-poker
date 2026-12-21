@@ -2,16 +2,18 @@ import type { StoryboardImportRow } from '../../types/storyboard';
 import { parseStoryboardCsv, type ParsedImport } from './csvImport';
 
 /** an example of each file the import reads, shown in the import dialog */
-export const csvExample = `Goal,Column,Story,Points,Closed,Color,Link,Release,Assignee,Due,Labels,Criteria
-"Onboarding","Sign up","Create an account","3",false,"blue","https://example.com/spec","MVP","Ada Lovelace","2027-03-01","backend; auth","[x] Email is checked; [ ] Password rules shown"`;
+export const csvExample = `Goal,Column,Story,Points,Closed,Color,Link,Release,Assignee,Due,Labels,Criteria,Activity
+"Onboarding","Sign up","Create an account","3",false,"blue","https://example.com/spec","MVP","Ada Lovelace","2027-03-01","backend; auth","[x] Email is checked; [ ] Password rules shown","Join"`;
 
 export const jsonExample = `{
   "goals": [
     {
       "name": "Onboarding",
+      "activities": [{ "id": "join", "name": "Join" }],
       "columns": [
         {
           "name": "Sign up",
+          "activity_id": "join",
           "stories": [
             {
               "name": "Create an account",
@@ -38,7 +40,7 @@ export const jsonExample = `{
 export const xmlExample = `<?xml version="1.0" encoding="UTF-8"?>
 <storyboard>
   <goal name="Onboarding">
-    <column name="Sign up">
+    <column name="Sign up" activity="Join">
       <story name="Create an account" points="3" closed="false" color="blue"
              release="MVP" assignee="Ada Lovelace" due="2027-03-01">
         <link>https://example.com/spec</link>
@@ -87,6 +89,7 @@ function jsonStory(
   story: Record<string, unknown>,
   goal: string,
   column: string,
+  activity: string,
   lookups: { releases: Map<string, string>; people: Map<string, string>; labels: Map<string, string> },
 ): StoryboardImportRow {
   const labelNames = list(story.labels).length
@@ -98,6 +101,7 @@ function jsonStory(
   return {
     goal,
     column,
+    activity,
     story: text(story.name ?? story.story).trim(),
     points: text(story.points).trim(),
     closed: truthy(story.closed),
@@ -145,6 +149,7 @@ export function parseStoryboardJson(source: string): ParsedImport {
       due: text(row.due ?? row.due_date).trim(),
       labels: names(row.labels),
       criteria: criteria(row.criteria),
+      activity: text(row.activity).trim(),
     }));
 
     return rows.length ? { rows } : { error: 'empty' };
@@ -160,9 +165,11 @@ export function parseStoryboardJson(source: string): ParsedImport {
   };
   const rows: StoryboardImportRow[] = [];
   for (const goal of data.goals.filter(isRecord)) {
+    const activities = idNames(goal.activities);
     for (const column of list(goal.columns).filter(isRecord)) {
+      const activity = (activities.get(text(column.activity_id)) ?? '').trim();
       for (const story of list(column.stories).filter(isRecord)) {
-        rows.push(jsonStory(story, text(goal.name).trim(), text(column.name).trim(), lookups));
+        rows.push(jsonStory(story, text(goal.name).trim(), text(column.name).trim(), activity, lookups));
       }
     }
   }
@@ -197,6 +204,7 @@ export function parseStoryboardXml(source: string): ParsedImport {
         rows.push({
           goal: (goal.getAttribute('name') ?? '').trim(),
           column: (column.getAttribute('name') ?? '').trim(),
+          activity: (column.getAttribute('activity') ?? '').trim(),
           story: attr('name'),
           points: attr('points'),
           closed: truthy(attr('closed')),

@@ -19,6 +19,7 @@ const snapshotQuery = `SELECT jsonb_build_object(
 	'personas', (SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]') FROM thunderdome.storyboard_persona r WHERE r.storyboard_id = $1),
 	'labels', (SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]') FROM thunderdome.storyboard_label r WHERE r.storyboard_id = $1),
 	'releases', (SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]') FROM thunderdome.storyboard_release r WHERE r.storyboard_id = $1),
+	'activities', (SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]') FROM thunderdome.storyboard_activity r WHERE r.storyboard_id = $1),
 	'goals', (SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]') FROM thunderdome.storyboard_goal r WHERE r.storyboard_id = $1),
 	'columns', (SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]') FROM thunderdome.storyboard_column r WHERE r.storyboard_id = $1),
 	'stories', (SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]') FROM thunderdome.storyboard_story r WHERE r.storyboard_id = $1),
@@ -75,12 +76,20 @@ var restoreStatements = []string{
 		FROM jsonb_populate_recordset(NULL::thunderdome.storyboard_goal, $2::jsonb->'goals') r
 		ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description,
 			display_order = EXCLUDED.display_order, default_story_color = EXCLUDED.default_story_color, updated_date = NOW()`,
+	// activities come before the columns that refer to them, and snapshots from before there were any have none
+	`DELETE FROM thunderdome.storyboard_activity WHERE storyboard_id = $1
+		AND id NOT IN (SELECT (e->>'id')::uuid FROM jsonb_array_elements($2::jsonb->'activities') e)`,
+	`INSERT INTO thunderdome.storyboard_activity (id, storyboard_id, name, created_date, updated_date)
+		SELECT r.id, $1, r.name, r.created_date, r.updated_date
+		FROM jsonb_populate_recordset(NULL::thunderdome.storyboard_activity, $2::jsonb->'activities') r
+		ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, updated_date = NOW()`,
 	`UPDATE thunderdome.storyboard_column SET display_order = 'z~' || id WHERE storyboard_id = $1`,
-	`INSERT INTO thunderdome.storyboard_column (id, storyboard_id, goal_id, name, display_order, default_story_color, created_date, updated_date)
-		SELECT r.id, $1, r.goal_id, r.name, r.display_order, r.default_story_color, r.created_date, r.updated_date
+	`INSERT INTO thunderdome.storyboard_column (id, storyboard_id, goal_id, name, display_order, default_story_color, activity_id, created_date, updated_date)
+		SELECT r.id, $1, r.goal_id, r.name, r.display_order, r.default_story_color, r.activity_id, r.created_date, r.updated_date
 		FROM jsonb_populate_recordset(NULL::thunderdome.storyboard_column, $2::jsonb->'columns') r
 		ON CONFLICT (id) DO UPDATE SET goal_id = EXCLUDED.goal_id, name = EXCLUDED.name,
-			display_order = EXCLUDED.display_order, default_story_color = EXCLUDED.default_story_color, updated_date = NOW()`,
+			display_order = EXCLUDED.display_order, default_story_color = EXCLUDED.default_story_color,
+			activity_id = EXCLUDED.activity_id, updated_date = NOW()`,
 	`UPDATE thunderdome.storyboard_story SET display_order = 'z~' || id WHERE storyboard_id = $1`,
 	// people and statuses that are gone since are left out rather than stopping the restore
 	`INSERT INTO thunderdome.storyboard_story (id, storyboard_id, goal_id, column_id, name, color, content, points, link,
@@ -134,6 +143,9 @@ var restoreStatements = []string{
 	`INSERT INTO thunderdome.storyboard_journey_cell (storyboard_id, column_id, row_kind, text, emotion, persona_id, updated_date)
 		SELECT $1::uuid, r.column_id, r.row_kind, r.text, r.emotion, r.persona_id, r.updated_date
 		FROM jsonb_populate_recordset(NULL::thunderdome.storyboard_journey_cell, $2::jsonb->'journeyCells') r`,
+	// a snapshot from before there were activities has them as a row of the journey
+	journeyActivitiesStatement,
+	`DELETE FROM thunderdome.storyboard_journey_cell WHERE storyboard_id = $1 AND row_kind = 'activity'`,
 }
 
 // CreateStoryboardSnapshot keeps a named copy of a storyboard, up to the most a storyboard has

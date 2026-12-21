@@ -68,10 +68,20 @@ export type StoryboardColumn = {
   personas: Array<StoryboardPersona>;
   sort_order: string;
   stories: Array<StoryboardStory>;
+  /** the activity the column is in, null while it is in none */
+  activity_id?: string | null;
+};
+
+/** a user activity, a heading over neighbouring columns of a goal */
+export type StoryboardActivity = {
+  id: string;
+  name: string;
 };
 
 export type StoryboardGoal = {
   columns: Array<StoryboardColumn>;
+  /** the headings over the columns, in their order */
+  activities?: Array<StoryboardActivity>;
   default_story_color: string | null;
   id: string;
   name: string;
@@ -239,7 +249,7 @@ export type StoryboardWorkshop = {
   counts: Record<string, number>;
 };
 
-export type StoryboardJourneyRow = 'activity' | 'step' | 'emotion' | 'pain_point' | 'opportunity';
+export type StoryboardJourneyRow = 'step' | 'emotion' | 'pain_point' | 'opportunity';
 
 /** what is written about a column in one row of the journey */
 export type StoryboardJourneyCell = {
@@ -326,6 +336,8 @@ export type StoryboardImportRow = {
   due: string;
   labels: string[];
   criteria: { text: string; done: boolean }[];
+  /** the activity of the column, empty when it is in none */
+  activity?: string;
 };
 
 /** something about a row of an import, by its place among the rows of the file */
@@ -345,7 +357,7 @@ export type StoryboardImportResult = {
 export type StoryboardTransferTarget = {
   id: string;
   name: string;
-  goals: { id: string; name: string; columns: { id: string; name: string }[] }[];
+  goals: { id: string; name: string; columns: { id: string; name: string; activity?: string }[] }[];
 };
 
 /** a storyboard as its view only link gives it: the map, and nothing about people */
