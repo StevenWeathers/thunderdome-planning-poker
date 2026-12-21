@@ -107,11 +107,11 @@ func TestRunningSprint(t *testing.T) {
 }
 
 func TestSprintName(t *testing.T) {
-	long := string(make([]byte, SprintNameMaxLength))
+	long := string(make([]byte, thunderdome.SprintNameMaxLength))
 
 	assert.Equal(t, "Sprint 1", SprintName("Sprint 1", "7", false))
 	assert.Equal(t, "Sprint 1 (7)", SprintName("Sprint 1", "7", true))
-	assert.Len(t, SprintName(long, "7", true), SprintNameMaxLength)
+	assert.Len(t, SprintName(long, "7", true), thunderdome.SprintNameMaxLength)
 }
 
 func TestScheduleSprint(t *testing.T) {

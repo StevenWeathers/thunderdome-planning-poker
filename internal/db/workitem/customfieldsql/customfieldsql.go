@@ -43,8 +43,7 @@ func Number(id int) string {
 		Value(id), Text(id))
 }
 
-// Conditions are the conditions that narrow a list to the custom field values asked for. Field IDs and
-// values only ever reach the query as parameters.
+// Conditions are the conditions that narrow a list to the custom field values asked for.
 func Conditions(fields map[string]*thunderdome.CustomField, filters map[string]string, args []any,
 ) ([]string, []any, error) {
 	if len(filters) > thunderdome.CustomFieldFilterMax {

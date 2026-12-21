@@ -52,7 +52,7 @@ func (s *Service) ensureImportStructures(ctx context.Context, tx *sql.Tx, imp th
 		return st, fmt.Errorf("get staged groups: %w", err)
 	}
 
-	existing := func(query string) (map[string]string, error) {
+	existing := func(query string) (*itemimport.Names, error) {
 		found := map[string]string{}
 		rows, err := tx.QueryContext(ctx, query, imp.ProjectID)
 		if err != nil {
@@ -67,7 +67,7 @@ func (s *Service) ensureImportStructures(ctx context.Context, tx *sql.Tx, imp th
 			found[strings.ToLower(name)] = id
 		}
 
-		return found, rows.Err()
+		return itemimport.NewNames(found), rows.Err()
 	}
 
 	// releases
@@ -77,8 +77,8 @@ func (s *Service) ensureImportStructures(ctx context.Context, tx *sql.Tx, imp th
 	}
 	for _, id := range itemimport.SortedIDs(releases) {
 		r := releases[id]
-		name := itemimport.Cut(r.Name, itemimport.SprintNameMaxLength)
-		if found, ok := have[strings.ToLower(name)]; ok {
+		name := itemimport.Cut(r.Name, thunderdome.ReleaseNameMaxLength)
+		if found, ok := have.Find(name); ok {
 			st.Releases[id] = found
 			continue
 		}
@@ -93,7 +93,7 @@ func (s *Service) ensureImportStructures(ctx context.Context, tx *sql.Tx, imp th
 			return st, fmt.Errorf("create release: %w", err)
 		}
 		st.Releases[id] = releaseID
-		have[strings.ToLower(name)] = releaseID
+		have.Made(name, releaseID)
 	}
 
 	// sprints
@@ -109,16 +109,13 @@ func (s *Service) ensureImportStructures(ctx context.Context, tx *sql.Tx, imp th
 	}
 	ids := itemimport.SortedIDs(sprints)
 	runningID := itemimport.RunningSprint(sprints, running)
-	made := map[string]bool{}
 	for _, id := range ids {
 		sp := sprints[id]
-		name := itemimport.SprintName(sp.Name, id, false)
-		taken := made[strings.ToLower(name)]
-		if found, ok := have[strings.ToLower(name)]; ok && !taken {
-			st.Sprints[id] = itemimport.Sprint{ID: found, Reused: true}
+		joinID, name := have.Sprint(sp.Name, id)
+		if joinID != "" {
+			st.Sprints[id] = itemimport.Sprint{ID: joinID, Reused: true}
 			continue
 		}
-		name = itemimport.SprintName(sp.Name, id, taken)
 		schedule := itemimport.ScheduleSprint(sp, id == runningID, time.Now())
 
 		var sprintID string
@@ -132,8 +129,7 @@ func (s *Service) ensureImportStructures(ctx context.Context, tx *sql.Tx, imp th
 			return st, fmt.Errorf("create sprint: %w", err)
 		}
 		st.Sprints[id] = itemimport.Sprint{ID: sprintID, State: schedule.State}
-		made[strings.ToLower(name)] = true
-		have[strings.ToLower(name)] = sprintID
+		have.Made(name, sprintID)
 	}
 
 	saved, err := json.Marshal(st)
@@ -148,11 +144,7 @@ func (s *Service) ensureImportStructures(ctx context.Context, tx *sql.Tx, imp th
 	return st, nil
 }
 
-// WriteImportSprintRecords records what was in the sprints an import made, as completing a sprint does, so that the
-// figures of a completed sprint and its report are there: who was in it when it started, and when it was completed
-// and whether they were done. The other tool doesn't say who was added after a sprint started, so those created
-// before it started are taken as those in it then. An issue is done in a sprint when it was resolved by the time it
-// was completed, otherwise in the last completed one it was in when nothing says when.
+// WriteImportSprintRecords records what was in the sprints an import made, as itemimport.SprintRecords has it
 func (s *Service) WriteImportSprintRecords(ctx context.Context, imp thunderdome.ProjectImport) error {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {

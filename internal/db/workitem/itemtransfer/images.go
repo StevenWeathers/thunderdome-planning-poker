@@ -9,19 +9,19 @@ import (
 type Images struct {
 	target  string
 	pattern *regexp.Regexp
-	copy    func(imageID string) (string, error)
+	copier  func(imageID string) (string, error)
 	copies  map[string]string
 }
 
-// NewImages rewrites the addresses of the source project's images. copy copies an image to the target project and
+// NewImages rewrites the addresses of the source project's images. copier copies an image to the target project and
 // gives the copy's ID, or nothing when the source has no such image, whose address is then left as it is.
-func NewImages(sourceProjectID string, targetProjectID string, copy func(imageID string) (string, error)) *Images {
+func NewImages(sourceProjectID string, targetProjectID string, copier func(imageID string) (string, error)) *Images {
 	return &Images{
 		target: targetProjectID,
 		// the address of a project's image in rich text, capturing the image's ID
 		pattern: regexp.MustCompile(`(?i)/api/projects/` + regexp.QuoteMeta(sourceProjectID) + `/images/` +
 			`([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})`),
-		copy:   copy,
+		copier: copier,
 		copies: make(map[string]string),
 	}
 }
@@ -34,7 +34,7 @@ func (c *Images) Rewrite(text string) (string, error) {
 		copied, done := c.copies[id]
 		if !done {
 			var err error
-			if copied, err = c.copy(id); err != nil {
+			if copied, err = c.copier(id); err != nil {
 				failure = err
 				return match
 			}

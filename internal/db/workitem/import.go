@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 	"strconv"
 	"time"
 
@@ -322,7 +321,7 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 }
 
 // importFields puts the values an issue had for the other tool's fields in the custom fields the mapping chose for
-// them. A value that doesn't suit its field, or a field that doesn't apply to the item's type, is left out.
+// them.
 func (s *Service) importFields(ctx context.Context, tx *sql.Tx, projectID string, itemID string, typeID string,
 	mapping thunderdome.ImportMapping, given []thunderdome.ImportField,
 ) error {
@@ -334,16 +333,7 @@ func (s *Service) importFields(ctx context.Context, tx *sql.Tx, projectID string
 		return err
 	}
 
-	values := map[string]any{}
-	for _, value := range given {
-		i := slices.IndexFunc(fields, func(f *thunderdome.CustomField) bool { return f.ID == mapping.Fields[value.Name] })
-		if i < 0 || !fields[i].AppliesTo(typeID) {
-			continue
-		}
-		if normal, ok := fields[i].ImportValue(value.Value); ok {
-			values[fields[i].ID] = normal
-		}
-	}
+	values := itemimport.FieldValues(fields, typeID, mapping, given)
 	if len(values) == 0 {
 		return nil
 	}

@@ -9,9 +9,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// SprintNameMaxLength is the longest name of a sprint or release an import makes
-const SprintNameMaxLength = 100
-
 // Sprint is what an import made, or found, of a sprint of the other tool
 type Sprint struct {
 	ID string `json:"id"`
@@ -136,9 +133,9 @@ func RunningSprint(sprints map[string]thunderdome.ImportSprint, alreadyRunning b
 // SprintName is the name a sprint is made with. taken says that another sprint of the other tool has it, as those of
 // different boards may, which the tool's ID then tells apart.
 func SprintName(name string, id string, taken bool) string {
-	name = Cut(name, SprintNameMaxLength)
+	name = Cut(name, thunderdome.SprintNameMaxLength)
 	if taken {
-		name = Cut(name, SprintNameMaxLength-len(id)-3) + " (" + id + ")"
+		name = Cut(name, thunderdome.SprintNameMaxLength-len(id)-3) + " (" + id + ")"
 	}
 
 	return name

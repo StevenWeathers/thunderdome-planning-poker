@@ -36,7 +36,9 @@ func CloneInput(source *thunderdome.Item, userID string, title string) (thunderd
 		input.AssigneeIDs = append(input.AssigneeIDs, assignee.ID)
 	}
 
-	return input, input.Normalize()
+	err := input.Normalize()
+
+	return input, err
 }
 
 // clipTitle shortens a title to the longest one kept
