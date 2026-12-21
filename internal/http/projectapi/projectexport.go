@@ -50,8 +50,9 @@ var _ io.Writer = (*exportResponse)(nil)
 //	@Summary		Export Project
 //	@Description	downloads a ZIP of everything the project holds, so that nothing is locked in: its work items, with their
 //	@Description	comments, links, history, worklogs and attachments, the pictures in descriptions, sprints, releases,
-//	@Description	labels, board, workflow, custom fields, templates, status updates and members. Records are JSON lines in
-//	@Description	data/, the files are in attachments/ and images/, and manifest.json says what is in it. Left out are secrets,
+//	@Description	labels, board, workflow, custom fields, templates, status updates, members, time logged against
+//	@Description	categories and scheduled ceremonies. Records are JSON lines in data/, the files are in attachments/ and
+//	@Description	images/, and manifest.json says what is in it. Left out are secrets,
 //	@Description	API keys, invitations and email addresses. For project admins and the admins of its owner, free, and an
 //	@Description	archived project can be exported. One export of a project runs at a time.
 //	@Tags			project
