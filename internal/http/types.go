@@ -270,7 +270,7 @@ type AdminDataSvc interface {
 // AlertDataSvc is declared beside its handlers
 type AlertDataSvc = adminapi.AlertDataSvc
 
-// DeliveryDataSvc reads and changes the queued email that hasn't been sent
+// DeliveryDataSvc reads and changes what is queued and hasn't been sent
 type DeliveryDataSvc = adminapi.DeliveryDataSvc
 
 type APIKeyDataSvc interface {

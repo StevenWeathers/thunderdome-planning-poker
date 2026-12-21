@@ -170,14 +170,14 @@ const docTemplate = `{
         },
         "/admin/delivery": {
             "get": {
-                "description": "Counts the pending and failed email of each queue, those of features turned off left out",
+                "description": "Counts the pending and failed of each queue of email, webhook deliveries and integration jobs, those of features turned off left out",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "Get Email Delivery Overview",
+                "summary": "Get Delivery Overview",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -213,20 +213,22 @@ const docTemplate = `{
         },
         "/admin/delivery/{queue}": {
             "get": {
-                "description": "Lists a queue's unsent email, the failed first. Messages, links and tokens are never included.",
+                "description": "Lists what is unsent in a queue, the failed first. Messages, payloads, links, secrets and tokens are never included, and of where it is sent only the host.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "List Queued Email",
+                "summary": "List Queued Deliveries",
                 "parameters": [
                     {
                         "enum": [
                             "invite",
                             "notification",
-                            "feedback"
+                            "feedback",
+                            "webhook",
+                            "integration"
                         ],
                         "type": "string",
                         "description": "The queue",
@@ -294,20 +296,22 @@ const docTemplate = `{
         },
         "/admin/delivery/{queue}/{id}": {
             "delete": {
-                "description": "Stops trying to send an email, without deleting the invite or notification it is about",
+                "description": "Stops trying to send something, without deleting the invite, notification or webhook it is about",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "Discard Queued Email",
+                "summary": "Discard Queued Delivery",
                 "parameters": [
                     {
                         "enum": [
                             "invite",
                             "notification",
-                            "feedback"
+                            "feedback",
+                            "webhook",
+                            "integration"
                         ],
                         "type": "string",
                         "description": "The queue",
@@ -317,7 +321,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "The queued email ID",
+                        "description": "The queued delivery ID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -338,6 +342,12 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -358,20 +368,22 @@ const docTemplate = `{
         },
         "/admin/delivery/{queue}/{id}/retry": {
             "post": {
-                "description": "Resets the attempts of an unsent email for the sender to pick it up again",
+                "description": "Resets the attempts of something unsent for the sender to pick it up again",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "Retry Queued Email",
+                "summary": "Retry Queued Delivery",
                 "parameters": [
                     {
                         "enum": [
                             "invite",
                             "notification",
-                            "feedback"
+                            "feedback",
+                            "webhook",
+                            "integration"
                         ],
                         "type": "string",
                         "description": "The queue",
@@ -381,7 +393,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "The queued email ID",
+                        "description": "The queued delivery ID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -402,6 +414,12 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -143938,11 +143956,39 @@ const docTemplate = `{
                 "lastAttemptDate": {
                     "type": "string"
                 },
-                "recipient": {
+                "nextAttemptDate": {
                     "type": "string"
                 },
+                "owner": {
+                    "description": "Owner is the name of the project that a webhook delivery or job is of, or of what else owns it",
+                    "type": "string"
+                },
+                "ownerType": {
+                    "description": "OwnerType is project, organization, department, team or game",
+                    "type": "string"
+                },
+                "provider": {
+                    "description": "Provider is the tool a job is sent to",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Reason is the code for why a job was not sent",
+                    "type": "string"
+                },
+                "recipient": {
+                    "description": "Recipient is the email address, or the host that a webhook delivery or job is sent to",
+                    "type": "string"
+                },
+                "state": {
+                    "description": "State is running or held, and empty otherwise",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Status is what a webhook endpoint last answered with",
+                    "type": "integer"
+                },
                 "type": {
-                    "description": "Type is the kind of invite, the type of notification or the status of a feedback post",
+                    "description": "Type is the kind of invite, the type of notification, the status of a feedback post, the webhook event or the\nkind of job",
                     "type": "string"
                 }
             }
@@ -143957,7 +144003,7 @@ const docTemplate = `{
                     }
                 },
                 "smtpEnabled": {
-                    "description": "SMTPEnabled is whether email is sent at all, nothing queued goes out while it is off",
+                    "description": "SMTPEnabled is whether email is sent at all, no queued email goes out while it is off",
                     "type": "boolean"
                 }
             }
