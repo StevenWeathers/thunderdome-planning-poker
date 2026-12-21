@@ -166,16 +166,16 @@
   {#snippet inThunderdome()}
     <p>
       In Thunderdome a map is a <strong>storyboard</strong>. Its goals hold columns, and its columns hold stories. Use a
-      goal for an activity (or for one whole journey), a column for each step, and releases for your slices.
+      goal for a journey, a column for each activity or step along it, and releases for your slices.
     </p>
     <ol>
       <li>
         <strong>Create a storyboard.</strong> The <em>Start from</em> list offers built-in templates, including
-        <em>Story map</em> and <em>User journey</em>. Share its link with the people you invited.
+        <em>Story map</em> (a column for each user activity) and <em>User journey</em>. Share its link with the people you invited.
       </li>
       <li>
-        <strong>Add personas.</strong> Open <em>Storyboard Settings → Personas</em>, then tag the goals or columns each
-        persona takes.
+        <strong>Add personas.</strong> Open <em>Storyboard Settings → Personas</em>, then tag the columns each persona
+        takes from the column’s menu.
       </li>
       <li>
         <strong>Build the backbone.</strong> Choose <em>Add Goal</em>, add a column for each step, and add stories below.
