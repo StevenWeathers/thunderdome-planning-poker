@@ -3,6 +3,7 @@
   import HeroSection from '../components/landing/HeroSection.svelte';
   import FeatureSection from '../components/landing/FeatureSection.svelte';
   import FinalCTA from '../components/landing/FinalCTA.svelte';
+  import { guidePath } from '../components/guides/guides';
   import { appRoutes } from '../config';
   import { user } from '../stores';
   import LL from '../i18n/i18n-svelte';
@@ -99,6 +100,12 @@
       </div>
     {/each}
   </div>
+
+  <p class="pb-16 text-center text-xl">
+    <a href={guidePath('daily-standup')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+      {$LL.dailyStandupGuideLink()}
+    </a>
+  </p>
 
   {#if !$user.id}
     <FinalCTA

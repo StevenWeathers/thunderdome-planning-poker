@@ -3960,6 +3960,22 @@ type RootTranslation = {
 	 */
 	planningPokerGuideLink: string
 	/**
+	 * N​e​w​ ​t​o​ ​t​h​e​ ​d​a​i​l​y​ ​s​t​a​n​d​u​p​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	dailyStandupGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​S​p​r​i​n​t​ ​P​l​a​n​n​i​n​g​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	sprintPlanningGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​t​h​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	sprintReviewGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​b​a​c​k​l​o​g​ ​r​e​f​i​n​e​m​e​n​t​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	backlogRefinementGuideLink: string
+	/**
 	 * A​d​d​ ​S​t​o​r​y​ ​t​o​ ​C​o​l​u​m​n
 	 */
 	storyboardAddStoryToColumn: string
@@ -33544,6 +33560,22 @@ export type TranslationFunctions = {
 	 * New to Planning Poker? Read the guide
 	 */
 	planningPokerGuideLink: () => LocalizedString
+	/**
+	 * New to the daily standup? Read the guide
+	 */
+	dailyStandupGuideLink: () => LocalizedString
+	/**
+	 * New to Sprint Planning? Read the guide
+	 */
+	sprintPlanningGuideLink: () => LocalizedString
+	/**
+	 * New to the Sprint Review? Read the guide
+	 */
+	sprintReviewGuideLink: () => LocalizedString
+	/**
+	 * New to backlog refinement? Read the guide
+	 */
+	backlogRefinementGuideLink: () => LocalizedString
 	/**
 	 * Add Story to Column
 	 */

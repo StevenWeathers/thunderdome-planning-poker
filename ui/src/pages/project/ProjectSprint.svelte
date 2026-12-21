@@ -10,6 +10,7 @@
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
   import HollowButton from '../../components/global/HollowButton.svelte';
+  import { guidePath } from '../../components/guides/guides';
   import { itemPageSize, loadItems } from '../../components/workitem/loadItems';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { categoryCount, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
@@ -198,5 +199,10 @@
         {/if}
       {/if}
     {/if}
+
+    <ul class="mt-8 space-y-1 text-center">
+      <li><a class={linkClass} href={guidePath('sprint-planning')}>{$LL.sprintPlanningGuideLink()}</a></li>
+      <li><a class={linkClass} href={guidePath('sprint-review')}>{$LL.sprintReviewGuideLink()}</a></li>
+    </ul>
   </div>
 </ProjectPageLayout>

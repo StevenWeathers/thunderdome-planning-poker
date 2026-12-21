@@ -22,6 +22,7 @@
   import { showShortcutHelp } from '../../components/work/shortcuts';
   import { Calendar, ChevronLeft, ChevronRight, Gift, Keyboard } from '@lucide/svelte';
   import Gauge from '../../components/Gauge.svelte';
+  import { guidePath } from '../../components/guides/guides';
   import LL from '../../i18n/i18n-svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import { provideViewOnly } from '../../components/global/viewOnly';
@@ -1473,6 +1474,12 @@
     <KudosModal {...kudosModalProps} />
   {/if}
   {/if}
+
+  <p class="mt-8 text-center">
+    <a href={guidePath('daily-standup')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+      {$LL.dailyStandupGuideLink()}
+    </a>
+  </p>
 </PageLayout>
 
 <style>

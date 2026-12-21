@@ -29,6 +29,34 @@ export const guides: Guide[] = [
     picture: 'planning_poker_guide_tile',
     load: () => import('../../pages/guides/PlanningPokerGuide.svelte'),
   },
+  {
+    slug: 'daily-standup',
+    title: 'Daily Standup',
+    summary: 'Coordinate towards the sprint goal in a few minutes, live or in writing, and get blockers moving.',
+    picture: 'daily_standup_guide_tile',
+    load: () => import('../../pages/guides/DailyStandupGuide.svelte'),
+  },
+  {
+    slug: 'sprint-planning',
+    title: 'Sprint Planning',
+    summary: 'Agree on a sprint goal, take on what fits the team’s capacity, and know how to start.',
+    picture: 'sprint_planning_guide_tile',
+    load: () => import('../../pages/guides/SprintPlanningGuide.svelte'),
+  },
+  {
+    slug: 'sprint-review',
+    title: 'Sprint Review',
+    summary: 'Look at the working product with stakeholders, and let what they say change the backlog.',
+    picture: 'sprint_review_guide_tile',
+    load: () => import('../../pages/guides/SprintReviewGuide.svelte'),
+  },
+  {
+    slug: 'backlog-refinement',
+    title: 'Backlog Refinement',
+    summary: 'Split stories, write acceptance criteria and get the next items small and clear enough to plan.',
+    picture: 'backlog_refinement_guide_tile',
+    load: () => import('../../pages/guides/BacklogRefinementGuide.svelte'),
+  },
 ];
 
 export const guidePath = (slug: string) => `${appRoutes.guides}/${slug}`;

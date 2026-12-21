@@ -33,7 +33,7 @@ func TestHandleSitemap(t *testing.T) {
 			config: Config{AppDomain: "example.com", SecureProtocol: true, SearchIndexing: true, FeaturePoker: true},
 			want: []string{
 				"https://example.com/", "https://example.com/for-teams", "https://example.com/daily-standup",
-				"https://example.com/guides", "https://example.com/guides/story-mapping", "https://example.com/guides/planning-poker", "https://example.com/games",
+				"https://example.com/guides", "https://example.com/guides/story-mapping", "https://example.com/guides/planning-poker", "https://example.com/guides/daily-standup", "https://example.com/guides/sprint-planning", "https://example.com/guides/sprint-review", "https://example.com/guides/backlog-refinement", "https://example.com/games",
 			},
 		},
 		{
@@ -45,7 +45,7 @@ func TestHandleSitemap(t *testing.T) {
 			},
 			want: []string{
 				"https://example.com/td/", "https://example.com/td/for-teams", "https://example.com/td/daily-standup",
-				"https://example.com/td/guides", "https://example.com/td/guides/story-mapping", "https://example.com/td/guides/planning-poker",
+				"https://example.com/td/guides", "https://example.com/td/guides/story-mapping", "https://example.com/td/guides/planning-poker", "https://example.com/td/guides/daily-standup", "https://example.com/td/guides/sprint-planning", "https://example.com/td/guides/sprint-review", "https://example.com/td/guides/backlog-refinement",
 				"https://example.com/td/games",
 				"https://example.com/td/retros", "https://example.com/td/storyboards", "https://example.com/td/projects",
 				"https://example.com/td/for-organizations", "https://example.com/td/subscriptions/pricing",

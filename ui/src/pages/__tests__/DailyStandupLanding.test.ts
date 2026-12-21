@@ -68,3 +68,13 @@ describe('Daily standup landing page', () => {
     expect(page.getByRole('link', { name: 'Start Your Daily Standup' }).query()).toBeNull();
   });
 });
+
+describe('Daily standup landing page guide', () => {
+  it('links to the Daily Standup guide', async () => {
+    render(DailyStandupLanding);
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to the daily standup? Read the guide' }))
+      .toHaveAttribute('href', '/guides/daily-standup');
+  });
+});

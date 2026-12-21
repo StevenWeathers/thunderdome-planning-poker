@@ -72,6 +72,35 @@ test.describe("Agile guides", { tag: ["@landing"] }, () => {
     }
   });
 
+  const ceremonies = [
+    ["daily-standup", "Daily Standup"],
+    ["sprint-planning", "Sprint Planning"],
+    ["sprint-review", "Sprint Review"],
+    ["backlog-refinement", "Backlog Refinement"],
+  ];
+
+  for (const [slug, title] of ceremonies) {
+    test(`include ${title}, read by visitors from the index`, async ({ page }) => {
+      await page.goto("/guides");
+
+      await page
+        .getByRole("main")
+        .getByRole("link", { name: new RegExp(`^${title}`) })
+        .click();
+
+      await expect(page).toHaveURL(new RegExp(`/guides/${slug}$`));
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    });
+  }
+
+  test("are linked from the daily standup landing page", async ({ page }) => {
+    await page.goto("/daily-standup");
+
+    await page.getByRole("link", { name: "New to the daily standup? Read the guide" }).click();
+
+    await expect(page).toHaveURL(/\/guides\/daily-standup$/);
+  });
+
   test("are served with their own metadata and listed in the sitemap", async ({ request }) => {
     const html = await (await request.get("/guides/story-mapping")).text();
     expect(html).toContain("<title>Story Mapping Guide | Thunderdome</title>");

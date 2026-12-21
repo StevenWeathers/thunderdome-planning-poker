@@ -37,3 +37,13 @@ describe('Poker Landing page', () => {
       .toHaveAttribute('href', '/guides/planning-poker');
   });
 });
+
+describe('Poker Landing page refinement guide', () => {
+  it('links to the Backlog Refinement guide', async () => {
+    render(PokerLanding);
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to backlog refinement? Read the guide' }))
+      .toHaveAttribute('href', '/guides/backlog-refinement');
+  });
+});

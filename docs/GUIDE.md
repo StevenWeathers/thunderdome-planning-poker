@@ -2019,6 +2019,8 @@ Visitors who are not signed in can read about it on the public daily standup pag
 header links to and the home page's daily standup section leads to. It describes the async daily standup, blockers, the
 parking lot and the guided stand-up, in every language the app has. In the app the action stays **Check In**.
 
+New to the practice? The Daily Standup guide at `/guides/daily-standup` explains it, live or async.
+
 ##### Check In
 
 Provide your daily standup report. What did you do yesterday? What are you doing today? Any blockers? Anything to
@@ -3520,6 +3522,9 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   the `feature.project_image_uploads` setting.
 
 ### Sprints and the Backlog
+
+New to the practices? The guides at `/guides/sprint-planning`, `/guides/sprint-review` and `/guides/backlog-refinement`
+explain them.
 
 A project's **Backlog** page plans its work into sprints. Everyone who can open the project can create, edit, start and
 complete sprints. Deleting one is limited to project admins.

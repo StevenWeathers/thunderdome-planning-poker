@@ -5,6 +5,7 @@
   import FeatureSection from '../../components/landing/FeatureSection.svelte';
   import BenefitsSection from '../../components/landing/BenefitsSection.svelte';
   import FinalCTA from '../../components/landing/FinalCTA.svelte';
+  import { guidePath } from '../../components/guides/guides';
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
@@ -166,6 +167,12 @@
     ],
   };
 
+  const guideLinks = $derived([
+    { slug: 'sprint-planning', label: $LL.sprintPlanningGuideLink() },
+    { slug: 'sprint-review', label: $LL.sprintReviewGuideLink() },
+    { slug: 'backlog-refinement', label: $LL.backlogRefinementGuideLink() },
+  ]);
+
   const finalCtaData = {
     title: 'Ready to Track Work Where You Plan It?',
     description:
@@ -191,6 +198,16 @@
   </div>
 
   <BenefitsSection {...benefitsData} />
+
+  <ul class="mt-12 space-y-2 text-center text-xl">
+    {#each guideLinks as guide (guide.slug)}
+      <li>
+        <a href={guidePath(guide.slug)} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+          {guide.label}
+        </a>
+      </li>
+    {/each}
+  </ul>
 </div>
 
 <FinalCTA {...finalCtaData} />

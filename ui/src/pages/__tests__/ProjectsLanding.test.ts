@@ -64,3 +64,15 @@ describe('Projects Landing page', () => {
       .toHaveAttribute('href', '/register');
   });
 });
+
+describe('Projects landing page guides', () => {
+  it.each([
+    ['New to Sprint Planning? Read the guide', 'sprint-planning'],
+    ['New to the Sprint Review? Read the guide', 'sprint-review'],
+    ['New to backlog refinement? Read the guide', 'backlog-refinement'],
+  ])('links to "%s"', async (name, slug) => {
+    render(ProjectsLanding);
+
+    await expect.element(page.getByRole('link', { name })).toHaveAttribute('href', `/guides/${slug}`);
+  });
+});

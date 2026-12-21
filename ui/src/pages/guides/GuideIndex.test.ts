@@ -42,6 +42,19 @@ describe('Guides index', () => {
       .toHaveAttribute('href', '/guides/planning-poker');
   });
 
+  it.each([
+    ['Daily Standup', 'daily-standup'],
+    ['Sprint Planning', 'sprint-planning'],
+    ['Sprint Review', 'sprint-review'],
+    ['Backlog Refinement', 'backlog-refinement'],
+  ])('lists the %s guide', async (title, slug) => {
+    render(GuideIndex);
+
+    await expect
+      .element(page.getByRole('link', { name: new RegExp(`^${title}`) }))
+      .toHaveAttribute('href', `/guides/${slug}`);
+  });
+
   it('reads as English, left to right, whatever language the app is in', async () => {
     render(GuideIndex);
 
