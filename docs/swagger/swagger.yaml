@@ -1,4 +1,47 @@
 definitions:
+  DeliveryItem:
+    properties:
+      attempts:
+        type: integer
+      createdDate:
+        type: string
+      error:
+        type: string
+      failed:
+        description: Failed is whether the attempts are used up, so that it won't
+          be sent unless it is retried
+        type: boolean
+      id:
+        type: string
+      lastAttemptDate:
+        type: string
+      recipient:
+        type: string
+      type:
+        description: Type is the kind of invite, the type of notification or the status
+          of a feedback post
+        type: string
+    type: object
+  DeliveryOverview:
+    properties:
+      queues:
+        items:
+          $ref: '#/definitions/DeliveryQueueSummary'
+        type: array
+      smtpEnabled:
+        description: SMTPEnabled is whether email is sent at all, nothing queued goes
+          out while it is off
+        type: boolean
+    type: object
+  DeliveryQueueSummary:
+    properties:
+      failed:
+        type: integer
+      pending:
+        type: integer
+      queue:
+        type: string
+    type: object
   http.actionAddAssigneeRequestBody:
     properties:
       user_id:
@@ -17315,6 +17358,169 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get API Keys
+      tags:
+      - admin
+  /admin/delivery:
+    get:
+      description: Counts the pending and failed email of each queue, those of features
+        turned off left out
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/DeliveryOverview'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Email Delivery Overview
+      tags:
+      - admin
+  /admin/delivery/{queue}:
+    get:
+      description: Lists a queue's unsent email, the failed first. Messages, links
+        and tokens are never included.
+      parameters:
+      - description: The queue
+        enum:
+        - invite
+        - notification
+        - feedback
+        in: path
+        name: queue
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/DeliveryItem'
+                  type: array
+                meta:
+                  $ref: '#/definitions/http.pagination'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Queued Email
+      tags:
+      - admin
+  /admin/delivery/{queue}/{id}:
+    delete:
+      description: Stops trying to send an email, without deleting the invite or notification
+        it is about
+      parameters:
+      - description: The queue
+        enum:
+        - invite
+        - notification
+        - feedback
+        in: path
+        name: queue
+        required: true
+        type: string
+      - description: The queued email ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Discard Queued Email
+      tags:
+      - admin
+  /admin/delivery/{queue}/{id}/retry:
+    post:
+      description: Resets the attempts of an unsent email for the sender to pick it
+        up again
+      parameters:
+      - description: The queue
+        enum:
+        - invite
+        - notification
+        - feedback
+        in: path
+        name: queue
+        required: true
+        type: string
+      - description: The queued email ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Retry Queued Email
       tags:
       - admin
   /admin/estimation-scales:

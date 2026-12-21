@@ -29,6 +29,7 @@ type AccountServices struct {
 	NotificationDataSvc NotificationDataSvc
 	PublicLinkDataSvc   PublicLinkDataSvc
 	InviteCodeDataSvc   InviteCodeDataSvc
+	DeliveryDataSvc     DeliveryDataSvc
 }
 
 // TeamServices keep organizations, departments and teams, and what belongs to them

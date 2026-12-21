@@ -123,6 +123,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Automation](#automation)
   - [Custom Fields](#custom-fields)
 - [Admin Dashboard](#admin-dashboard)
+  - [Email delivery](#email-delivery)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -5359,6 +5360,31 @@ other view of private content.
 - A wiki page reached only through a link to a page above it isn't listed. Lock the listed page to stop the whole link,
   or lock the page alone with the API (`PUT /api/admin/public-links/wiki_page/{pageId}/lock`), its ID being the last part
   of its public address.
+
+### Email delivery
+
+Some email is queued and tried again when it fails. **Admin → Delivery** shows what hasn't been sent, so that instance
+admins can see what is stuck without querying the database. It is free, and has a tab for each queue:
+
+- **Invites**: invites queued to have their link emailed again, which the upgrade that moved invite links to codes did
+  for the invites pending then.
+- **Notification emails**: work item and other notifications people chose to get by email, shown when
+  `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
+- **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals
+  are on.
+
+Each tab counts what is pending and what failed, and lists the failed first with the recipient, type, attempts, last
+attempt, error and when it was queued. An email has failed once its attempts are used up: 5, or for invites
+`CONFIG_INVITE_RESEND_MAX_ATTEMPTS`. Email addresses, links and secrets are removed from error text, and messages are
+never shown.
+
+- **Retry** starts the attempts over, and the email is sent the next time the sender runs. One tried moments ago first
+  waits out its retry delay, which gives a send already under way time to finish.
+- **Discard** stops trying to send it, after you confirm. The invite or notification itself is kept. One being sent at
+  that moment may still arrive, so an email on its last attempt can show as failed while it is still going out.
+
+Nothing is sent while SMTP is off, which the page says. Email sent immediately, such as password resets and new
+invites, isn't queued and isn't listed.
 
 ### Storage
 

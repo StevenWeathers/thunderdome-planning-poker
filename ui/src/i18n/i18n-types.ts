@@ -28828,6 +28828,119 @@ type RootTranslation = {
 	 * C​o​n​t​a​c​t​ ​S​u​p​p​o​r​t
 	 */
 	notificationContactSupport: string
+	/**
+	 * D​e​l​i​v​e​r​y
+	 */
+	deliveryPageTitle: string
+	/**
+	 * I​n​v​i​t​e​s
+	 */
+	deliveryQueueInvite: string
+	/**
+	 * N​o​t​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​s
+	 */
+	deliveryQueueNotification: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​u​p​d​a​t​e​s
+	 */
+	deliveryQueueFeedback: string
+	/**
+	 * {​f​a​i​l​e​d​}​ ​f​a​i​l​e​d​,​ ​{​p​e​n​d​i​n​g​}​ ​p​e​n​d​i​n​g
+	 * @param {number} failed
+	 * @param {number} pending
+	 */
+	deliveryCounts: RequiredParams<'failed' | 'pending'>
+	/**
+	 * E​m​a​i​l​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f​ ​(​S​M​T​P​)​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​q​u​e​u​e​d​ ​i​s​ ​b​e​i​n​g​ ​s​e​n​t​.
+	 */
+	deliverySmtpOff: string
+	/**
+	 * N​o​t​h​i​n​g​ ​i​s​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t​.
+	 */
+	deliveryEmpty: string
+	/**
+	 * L​o​a​d​i​n​g​.​.​.
+	 */
+	deliveryLoading: string
+	/**
+	 * R​e​c​i​p​i​e​n​t
+	 */
+	deliveryRecipient: string
+	/**
+	 * T​y​p​e
+	 */
+	deliveryType: string
+	/**
+	 * A​t​t​e​m​p​t​s
+	 */
+	deliveryAttempts: string
+	/**
+	 * L​a​s​t​ ​a​t​t​e​m​p​t
+	 */
+	deliveryLastAttempt: string
+	/**
+	 * E​r​r​o​r
+	 */
+	deliveryError: string
+	/**
+	 * C​r​e​a​t​e​d
+	 */
+	deliveryCreated: string
+	/**
+	 * F​a​i​l​e​d
+	 */
+	deliveryStatusFailed: string
+	/**
+	 * P​e​n​d​i​n​g
+	 */
+	deliveryStatusPending: string
+	/**
+	 * R​e​t​r​y
+	 */
+	deliveryRetry: string
+	/**
+	 * R​e​t​r​y​ ​e​m​a​i​l​ ​t​o​ ​{​r​e​c​i​p​i​e​n​t​}
+	 * @param {string} recipient
+	 */
+	deliveryRetryFor: RequiredParams<'recipient'>
+	/**
+	 * D​i​s​c​a​r​d
+	 */
+	deliveryDiscard: string
+	/**
+	 * D​i​s​c​a​r​d​ ​e​m​a​i​l​ ​t​o​ ​{​r​e​c​i​p​i​e​n​t​}
+	 * @param {string} recipient
+	 */
+	deliveryDiscardFor: RequiredParams<'recipient'>
+	/**
+	 * S​t​o​p​ ​t​r​y​i​n​g​ ​t​o​ ​s​e​n​d​ ​t​h​e​ ​e​m​a​i​l​ ​t​o​ ​{​r​e​c​i​p​i​e​n​t​}​?
+	 * @param {string} recipient
+	 */
+	deliveryDiscardConfirm: RequiredParams<'recipient'>
+	/**
+	 * T​h​e​ ​e​m​a​i​l​ ​w​i​l​l​ ​b​e​ ​t​r​i​e​d​ ​a​g​a​i​n​.
+	 */
+	deliveryRetrySuccess: string
+	/**
+	 * T​h​e​ ​e​m​a​i​l​ ​w​a​s​ ​d​i​s​c​a​r​d​e​d​.
+	 */
+	deliveryDiscardSuccess: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​r​e​t​r​y​ ​t​h​e​ ​e​m​a​i​l​.
+	 */
+	deliveryRetryError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​d​i​s​c​a​r​d​ ​t​h​e​ ​e​m​a​i​l​.
+	 */
+	deliveryDiscardError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​q​u​e​u​e​d​ ​e​m​a​i​l​.
+	 */
+	deliveryGetError: string
+	/**
+	 * T​h​i​s​ ​e​m​a​i​l​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t​.
+	 */
+	deliveryGone: string
 }
 
 export type TranslationFunctions = {
@@ -56681,6 +56794,114 @@ export type TranslationFunctions = {
 	 * Contact Support
 	 */
 	notificationContactSupport: () => LocalizedString
+	/**
+	 * Delivery
+	 */
+	deliveryPageTitle: () => LocalizedString
+	/**
+	 * Invites
+	 */
+	deliveryQueueInvite: () => LocalizedString
+	/**
+	 * Notification emails
+	 */
+	deliveryQueueNotification: () => LocalizedString
+	/**
+	 * Feedback updates
+	 */
+	deliveryQueueFeedback: () => LocalizedString
+	/**
+	 * {failed} failed, {pending} pending
+	 */
+	deliveryCounts: (arg: { failed: number, pending: number }) => LocalizedString
+	/**
+	 * Email is turned off (SMTP), so nothing queued is being sent.
+	 */
+	deliverySmtpOff: () => LocalizedString
+	/**
+	 * Nothing is waiting to be sent.
+	 */
+	deliveryEmpty: () => LocalizedString
+	/**
+	 * Loading...
+	 */
+	deliveryLoading: () => LocalizedString
+	/**
+	 * Recipient
+	 */
+	deliveryRecipient: () => LocalizedString
+	/**
+	 * Type
+	 */
+	deliveryType: () => LocalizedString
+	/**
+	 * Attempts
+	 */
+	deliveryAttempts: () => LocalizedString
+	/**
+	 * Last attempt
+	 */
+	deliveryLastAttempt: () => LocalizedString
+	/**
+	 * Error
+	 */
+	deliveryError: () => LocalizedString
+	/**
+	 * Created
+	 */
+	deliveryCreated: () => LocalizedString
+	/**
+	 * Failed
+	 */
+	deliveryStatusFailed: () => LocalizedString
+	/**
+	 * Pending
+	 */
+	deliveryStatusPending: () => LocalizedString
+	/**
+	 * Retry
+	 */
+	deliveryRetry: () => LocalizedString
+	/**
+	 * Retry email to {recipient}
+	 */
+	deliveryRetryFor: (arg: { recipient: string }) => LocalizedString
+	/**
+	 * Discard
+	 */
+	deliveryDiscard: () => LocalizedString
+	/**
+	 * Discard email to {recipient}
+	 */
+	deliveryDiscardFor: (arg: { recipient: string }) => LocalizedString
+	/**
+	 * Stop trying to send the email to {recipient}?
+	 */
+	deliveryDiscardConfirm: (arg: { recipient: string }) => LocalizedString
+	/**
+	 * The email will be tried again.
+	 */
+	deliveryRetrySuccess: () => LocalizedString
+	/**
+	 * The email was discarded.
+	 */
+	deliveryDiscardSuccess: () => LocalizedString
+	/**
+	 * Could not retry the email.
+	 */
+	deliveryRetryError: () => LocalizedString
+	/**
+	 * Could not discard the email.
+	 */
+	deliveryDiscardError: () => LocalizedString
+	/**
+	 * Could not load the queued email.
+	 */
+	deliveryGetError: () => LocalizedString
+	/**
+	 * This email is no longer waiting to be sent.
+	 */
+	deliveryGone: () => LocalizedString
 }
 
 export type Formatters = {}

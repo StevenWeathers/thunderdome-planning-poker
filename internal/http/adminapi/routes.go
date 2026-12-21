@@ -32,6 +32,11 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("GET "+prefix+"/api/admin/public-links", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleListPublicLinks())))
 	router.Handle("PUT "+prefix+"/api/admin/public-links/{linkType}/{linkId}/lock", s.Guard.UserOnly(s.Guard.AdminOnly(s.handlePublicLinkLock())))
 	router.Handle("DELETE "+prefix+"/api/admin/public-links/{linkType}/{linkId}/lock", s.Guard.UserOnly(s.Guard.AdminOnly(s.handlePublicLinkUnlock())))
+	// queued email
+	router.Handle("GET "+prefix+"/api/admin/delivery", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryOverview())))
+	router.Handle("GET "+prefix+"/api/admin/delivery/{queue}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryList())))
+	router.Handle("POST "+prefix+"/api/admin/delivery/{queue}/{id}/retry", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryRetry())))
+	router.Handle("DELETE "+prefix+"/api/admin/delivery/{queue}/{id}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryDiscard())))
 	// alert
 	router.Handle("GET "+prefix+"/api/alerts", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetAlerts())))
 	router.Handle("POST "+prefix+"/api/alerts", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAlertCreate())))

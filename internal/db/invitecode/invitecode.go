@@ -96,7 +96,8 @@ func (s *Service) InviteSendClaim(
 		WHERE (q.kind, q.invite_id) IN (
 			SELECT kind, invite_id FROM thunderdome.invite_send
 			WHERE sent_date IS NULL AND attempts < $1 AND kind = ANY($2)
-				AND (last_attempt_date IS NULL OR last_attempt_date < NOW() - attempts * $3::interval)
+				-- one retried by an admin waits as after a first try, as that send may still be under way
+				AND (last_attempt_date IS NULL OR last_attempt_date < NOW() - GREATEST(attempts, 1) * $3::interval)
 			ORDER BY created_date LIMIT $4
 			FOR UPDATE SKIP LOCKED
 		)

@@ -90,8 +90,9 @@ func (s *Service) ClaimFeedbackEmails(ctx context.Context, maxAttempts int, retr
 			SET attempts = n.attempts + 1, last_attempt_at = NOW()
 			WHERE n.id IN (
 				SELECT id FROM thunderdome.feedback_notification
-				WHERE sent_at IS NULL AND attempts < $1
-					AND (last_attempt_at IS NULL OR last_attempt_at < NOW() - attempts * $2::interval)
+				WHERE sent_at IS NULL AND discarded_at IS NULL AND attempts < $1
+					-- one retried by an admin waits as after a first try, as that send may still be under way
+					AND (last_attempt_at IS NULL OR last_attempt_at < NOW() - GREATEST(attempts, 1) * $2::interval)
 				ORDER BY created_at LIMIT $3
 				FOR UPDATE SKIP LOCKED
 			)

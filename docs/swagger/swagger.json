@@ -160,6 +160,258 @@
                 ]
             }
         },
+        "/admin/delivery": {
+            "get": {
+                "description": "Counts the pending and failed email of each queue, those of features turned off left out",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Email Delivery Overview",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/DeliveryOverview"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/delivery/{queue}": {
+            "get": {
+                "description": "Lists a queue's unsent email, the failed first. Messages, links and tokens are never included.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "List Queued Email",
+                "parameters": [
+                    {
+                        "enum": [
+                            "invite",
+                            "notification",
+                            "feedback"
+                        ],
+                        "type": "string",
+                        "description": "The queue",
+                        "name": "queue",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from, should be multiplied by limit or 0",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/DeliveryItem"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/http.pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/delivery/{queue}/{id}": {
+            "delete": {
+                "description": "Stops trying to send an email, without deleting the invite or notification it is about",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Discard Queued Email",
+                "parameters": [
+                    {
+                        "enum": [
+                            "invite",
+                            "notification",
+                            "feedback"
+                        ],
+                        "type": "string",
+                        "description": "The queue",
+                        "name": "queue",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "The queued email ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/delivery/{queue}/{id}/retry": {
+            "post": {
+                "description": "Resets the attempts of an unsent email for the sender to pick it up again",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Retry Queued Email",
+                "parameters": [
+                    {
+                        "enum": [
+                            "invite",
+                            "notification",
+                            "feedback"
+                        ],
+                        "type": "string",
+                        "description": "The queue",
+                        "name": "queue",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "The queued email ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/estimation-scales": {
             "get": {
                 "description": "get list of estimation scales",
@@ -143372,6 +143624,66 @@
         }
     },
     "definitions": {
+        "DeliveryItem": {
+            "type": "object",
+            "properties": {
+                "attempts": {
+                    "type": "integer"
+                },
+                "createdDate": {
+                    "type": "string"
+                },
+                "error": {
+                    "type": "string"
+                },
+                "failed": {
+                    "description": "Failed is whether the attempts are used up, so that it won't be sent unless it is retried",
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastAttemptDate": {
+                    "type": "string"
+                },
+                "recipient": {
+                    "type": "string"
+                },
+                "type": {
+                    "description": "Type is the kind of invite, the type of notification or the status of a feedback post",
+                    "type": "string"
+                }
+            }
+        },
+        "DeliveryOverview": {
+            "type": "object",
+            "properties": {
+                "queues": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DeliveryQueueSummary"
+                    }
+                },
+                "smtpEnabled": {
+                    "description": "SMTPEnabled is whether email is sent at all, nothing queued goes out while it is off",
+                    "type": "boolean"
+                }
+            }
+        },
+        "DeliveryQueueSummary": {
+            "type": "object",
+            "properties": {
+                "failed": {
+                    "type": "integer"
+                },
+                "pending": {
+                    "type": "integer"
+                },
+                "queue": {
+                    "type": "string"
+                }
+            }
+        },
         "http.actionAddAssigneeRequestBody": {
             "type": "object",
             "required": [

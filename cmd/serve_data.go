@@ -25,6 +25,7 @@ import (
 	linearProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/linear"
 	notionProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/notion"
 	trelloProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/trello"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 
@@ -35,6 +36,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/auth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/catalog"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/delivery"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/entitylogo"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/feedback"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
@@ -179,6 +181,11 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	roadmapDataSvc := &roadmap.Service{DB: d.DB, Logger: logger}
 	catalogDataSvc := &catalog.Service{DB: d.DB, Logger: logger}
 	objectiveDataSvc := &objective.Service{DB: d.DB, Logger: logger}
+	inviteMaxAttempts, _, _ := c.InviteResendLimits()
+	deliveryDataSvc := &delivery.Service{
+		DB: d.DB, Logger: logger, InviteMaxAttempts: inviteMaxAttempts,
+		InviteKinds: thunderdome.InviteKinds(c.Config.OrganizationsEnabled, c.Feature.Project),
+	}
 	feedbackDataSvc := &feedback.Service{
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: bluemonday.StrictPolicy(), NotifyByEmail: c.Smtp.Enabled,
 	}
@@ -225,6 +232,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 			NotificationDataSvc: notificationDataSvc,
 			PublicLinkDataSvc:   &publiclink.Service{DB: d.DB},
 			InviteCodeDataSvc:   inviteCodeDataSvc,
+			DeliveryDataSvc:     deliveryDataSvc,
 		},
 		TeamServices: http.TeamServices{
 			SCIM:                       scimReconciler,

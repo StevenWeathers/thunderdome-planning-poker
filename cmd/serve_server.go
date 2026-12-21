@@ -57,6 +57,7 @@ func httpConfig(c config.Config, embedUseOS bool, signIn signInSettings, files f
 		OrgSSOAllowedPrefixes:        orgSSOAllowedPrefixes,
 		OrgSSOUnavailable:            c.OrgSSOUnavailableReasons(),
 		SMTPEnabled:                  c.Smtp.Enabled,
+		ItemEmailNotifications:       c.Config.ItemEmailNotifications,
 		TrustedProxies:               trustedProxies,
 		FeaturePoker:                 c.Feature.Poker,
 		FeatureRetro:                 c.Feature.Retro,
