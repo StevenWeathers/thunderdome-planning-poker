@@ -12,6 +12,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/agreementreminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/checkinreminder"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/dailystats"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
@@ -124,6 +125,9 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 
 	// archives the work of projects that asked for it once it has been done for a while
 	go (&itemautomation.Runner{Store: data.workItems, Logger: logger}).Run(context.Background())
+
+	// records the counts of each day, so usage can be seen over time
+	go (&dailystats.Runner{Store: data.admin, Logger: logger}).Run(context.Background())
 
 	// removes the files of images that are gone, from where files are kept outside the database
 	if len(files.blobs.Backends()) > 0 {

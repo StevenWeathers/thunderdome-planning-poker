@@ -7,6 +7,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 
 	// admin
 	router.Handle("GET "+prefix+"/api/admin/stats", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAppStats())))
+	router.Handle("GET "+prefix+"/api/admin/stats/trends", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAppStatsTrends())))
 	router.Handle("GET "+prefix+"/api/admin/admin-users", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleListAdminUsers())))
 	router.Handle("GET "+prefix+"/api/admin/users", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetRegisteredUsers())))
 	router.Handle("POST "+prefix+"/api/admin/users", s.Guard.UserOnly(s.Guard.AdminOnly(s.HandleUserCreate())))

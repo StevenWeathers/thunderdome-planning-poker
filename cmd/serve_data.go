@@ -82,6 +82,7 @@ type dataServices struct {
 
 	// the services background jobs need more of than the server does
 	integration   *integration.Service
+	admin         *admin.Service
 	orgSSO        *orgSSOData.Service
 	scim          *orgscim.Service
 	invites       *invitecode.Service
@@ -211,6 +212,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	}
 
 	return &dataServices{
+		admin: adminService,
 		AccountServices: http.AccountServices{
 			UserDataSvc:         userService,
 			ApiKeyDataSvc:       apkService,

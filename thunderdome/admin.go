@@ -110,3 +110,28 @@ type ApplicationStats struct {
 	// IntegrationConnectionsByProvider is keyed by provider, e.g. "jira_cloud", "linear"
 	IntegrationConnectionsByProvider map[string]int `json:"integrationConnectionsByProvider"`
 }
+
+// DailyStat is one metric as recorded for one UTC day. It holds a count only, never anything about a person.
+type DailyStat struct {
+	Day    string `json:"day"`
+	Metric string `json:"metric"`
+	Value  int64  `json:"value"`
+	// Estimated is set on days filled in afterwards from what still existed, so deleted records are not counted
+	Estimated bool `json:"estimated"`
+}
+
+// DailyStatMetrics are the metrics recorded each day. The total and new counts of each kind of record are named by
+// the kind with _total and _new, and the active users are registered users active within that many days.
+var DailyStatMetrics = []string{
+	"users_registered_total", "users_registered_new",
+	"users_guest_total", "users_guest_new",
+	"organizations_total", "organizations_new",
+	"teams_total", "teams_new",
+	"projects_total", "projects_new",
+	"games_total", "games_new",
+	"retros_total", "retros_new",
+	"storyboards_total", "storyboards_new",
+	"work_items_total", "work_items_new",
+	"wiki_pages_total", "wiki_pages_new",
+	"active_users_1d", "active_users_7d", "active_users_30d",
+}

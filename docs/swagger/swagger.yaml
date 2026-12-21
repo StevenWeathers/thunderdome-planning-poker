@@ -5973,6 +5973,19 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.DailyStat:
+    properties:
+      day:
+        type: string
+      estimated:
+        description: Estimated is set on days filled in afterwards from what still
+          existed, so deleted records are not counted
+        type: boolean
+      metric:
+        type: string
+      value:
+        type: integer
+    type: object
   thunderdome.DefinitionCriterion:
     properties:
       id:
@@ -18490,6 +18503,55 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Application Stats
+      tags:
+      - admin
+  /admin/stats/trends:
+    get:
+      description: |-
+        Get the counts recorded for each UTC day, oldest first. Counts of the current day are so far.
+        Days that weren't recorded are missing. Estimated days were filled in from the records that still
+        existed, only have _new metrics, and have no row where nothing was made.
+      parameters:
+      - description: first day, YYYY-MM-DD, 29 days before the last day by default
+        in: query
+        name: from
+        type: string
+      - description: last day, YYYY-MM-DD, today (UTC) by default
+        in: query
+        name: to
+        type: string
+      - description: 'comma separated metrics, all by default: the _total and _new
+          counts of users_registered, users_guest, organizations, teams, projects,
+          games, retros, storyboards, work_items and wiki_pages, and active_users_1d,
+          active_users_7d and active_users_30d'
+        in: query
+        name: metrics
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DailyStat'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Application Stats Trends
       tags:
       - admin
   /admin/storyboard-templates:
