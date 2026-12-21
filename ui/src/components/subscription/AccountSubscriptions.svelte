@@ -13,6 +13,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { Subscription } from '../../types/subscription';
 
   interface Props {
     xfetch: ApiClient;
@@ -26,14 +27,6 @@
   }
 
   let { xfetch, notifications, userId, teamId, organizationId, isDepartment = false }: Props = $props();
-
-  interface Subscription {
-    id: string;
-    organization_id: string;
-    type: string;
-    active: boolean;
-    expires: string;
-  }
 
   let subscriptions = $state<Subscription[]>();
 

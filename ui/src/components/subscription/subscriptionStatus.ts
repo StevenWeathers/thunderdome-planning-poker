@@ -5,6 +5,7 @@ export const subscriptionTypes = ['user', 'team', 'organization'] as const;
 export type SubscriptionStatus = (typeof subscriptionStatuses)[number];
 export type SubscriptionType = (typeof subscriptionTypes)[number];
 
+// SubscriptionExpiringDays in thunderdome/subscription.go, also named in the labels
 const expiringMs = 30 * 24 * 60 * 60 * 1000;
 
 export function subscriptionStatus(
