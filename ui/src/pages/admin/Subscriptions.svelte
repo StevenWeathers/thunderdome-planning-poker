@@ -16,6 +16,14 @@
   import TableFooter from '../../components/table/TableFooter.svelte';
   import CrudActions from '../../components/table/CrudActions.svelte';
   import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
+  import SelectInput from '../../components/forms/SelectInput.svelte';
+  import {
+    readSubscriptionFilters,
+    subscriptionStatuses,
+    subscriptionTypes,
+    writeSubscriptionFilters,
+  } from '../../components/subscription/subscriptionStatus';
+  import { statusLabel, typeLabel } from '../../components/subscription/subscriptionLabels';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -47,6 +55,7 @@
   let subscriptionCount = $state(0);
   let subscriptions = $state<Subscription[]>([]);
   let subscriptionsPage = $state(1);
+  let filters = $state(readSubscriptionFilters());
 
   let showSubCreate = $state(false);
   let showSubUpdate = $state(false);
@@ -95,7 +104,10 @@
 
   function getSubscriptions() {
     const subscriptionsOffset = (subscriptionsPage - 1) * subscriptionsPageLimit;
-    xfetch(`/api/subscriptions?limit=${subscriptionsPageLimit}&offset=${subscriptionsOffset}`)
+    const query = new URLSearchParams({ limit: `${subscriptionsPageLimit}`, offset: `${subscriptionsOffset}` });
+    if (filters.status) query.set('status', filters.status);
+    if (filters.type) query.set('type', filters.type);
+    xfetch(`/api/subscriptions?${query}`)
       .then(res => res.json())
       .then(function (result) {
         subscriptions = result.data;
@@ -117,6 +129,12 @@
         toggleSubDelete(null)();
         notifications.danger('Error deleting subscription');
       });
+  }
+
+  function applyFilters() {
+    subscriptionsPage = 1;
+    writeSubscriptionFilters(filters);
+    getSubscriptions();
   }
 
   const changePage = (evt: CustomEvent) => {
@@ -150,6 +168,26 @@
       createButtonHandler={toggleSubCreate}
       createBtnTestId="subscription-create"
     />
+    <div class="flex flex-wrap gap-4 px-4 py-3">
+      <label class="text-sm font-bold text-gray-700 dark:text-gray-400">
+        <span class="block mb-1">{$LL.subscriptionStatus()}</span>
+        <SelectInput bind:value={filters.status} onchange={applyFilters}>
+          <option value="">{$LL.subscriptionStatusAll()}</option>
+          {#each subscriptionStatuses as status}
+            <option value={status}>{statusLabel($LL, status)}</option>
+          {/each}
+        </SelectInput>
+      </label>
+      <label class="text-sm font-bold text-gray-700 dark:text-gray-400">
+        <span class="block mb-1">{$LL.type()}</span>
+        <SelectInput bind:value={filters.type} onchange={applyFilters}>
+          <option value="">{$LL.subscriptionTypeAll()}</option>
+          {#each subscriptionTypes as type}
+            <option value={type}>{typeLabel($LL, type)}</option>
+          {/each}
+        </SelectInput>
+      </label>
+    </div>
     <Table>
       {#snippet header()}
         <tr>

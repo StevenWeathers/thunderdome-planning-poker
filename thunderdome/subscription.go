@@ -18,3 +18,32 @@ type Subscription struct {
 	UpdatedDate    time.Time `json:"updated_date"`
 	User           User      `json:"user"`
 }
+
+// The statuses and types subscriptions can be listed by.
+const (
+	// SubscriptionStatusActive is turned on and not yet expired, including those expiring soon
+	SubscriptionStatusActive = "active"
+	// SubscriptionStatusExpiring is active and expires within SubscriptionExpiringDays
+	SubscriptionStatusExpiring = "expiring"
+	// SubscriptionStatusExpired is turned on but past its expiry
+	SubscriptionStatusExpired = "expired"
+	// SubscriptionStatusInactive is turned off, whatever its expiry
+	SubscriptionStatusInactive = "inactive"
+
+	SubscriptionExpiringDays = 30
+
+	SubscriptionTypeUser         = "user"
+	SubscriptionTypeTeam         = "team"
+	SubscriptionTypeOrganization = "organization"
+)
+
+// SubscriptionFilter narrows a list of subscriptions, empty fields match everything.
+type SubscriptionFilter struct {
+	Status string
+	Type   string
+	// UserID matches the user who bought the subscription
+	UserID string
+	// TeamID matches the team's own subscriptions and those of the organization that covers it
+	TeamID         string
+	OrganizationID string
+}

@@ -12,6 +12,7 @@
   import HollowButton from '../../../components/global/HollowButton.svelte';
   import { Check, ChevronRight, MessageSquareMore } from '@lucide/svelte';
   import AdminPageLayout from '../../../components/admin/AdminPageLayout.svelte';
+  import AccountSubscriptions from '../../../components/subscription/AccountSubscriptions.svelte';
   import Table from '../../../components/table/Table.svelte';
   import DeleteConfirmation from '../../../components/global/DeleteConfirmation.svelte';
   import TableNav from '../../../components/table/TableNav.svelte';
@@ -272,6 +273,8 @@
       </div>
     {/if}
   </div>
+
+  <AccountSubscriptions {xfetch} {notifications} {teamId} />
 
   <div class="mb-6 lg:mb-8">
     <TableContainer>

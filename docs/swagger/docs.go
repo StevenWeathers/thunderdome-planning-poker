@@ -115673,6 +115673,47 @@ const docTemplate = `{
                         "description": "Starting point to return rows from, should be multiplied by limit or 0",
                         "name": "offset",
                         "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "active",
+                            "expiring",
+                            "expired",
+                            "inactive"
+                        ],
+                        "type": "string",
+                        "description": "active (including expiring), expiring (within 30 days), expired or inactive",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "user",
+                            "team",
+                            "organization"
+                        ],
+                        "type": "string",
+                        "description": "Subscription type",
+                        "name": "type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only those bought by the user",
+                        "name": "userId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only those of the team or of the organization covering it",
+                        "name": "teamId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only those of the organization",
+                        "name": "organizationId",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -115695,6 +115736,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {

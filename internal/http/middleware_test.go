@@ -1804,7 +1804,7 @@ func (m *MockSubscriptionDataService) UpdateSubscription(ctx context.Context, id
 	panic("implement me")
 }
 
-func (m *MockSubscriptionDataService) GetSubscriptions(ctx context.Context, Limit int, Offset int) ([]thunderdome.Subscription, int, error) {
+func (m *MockSubscriptionDataService) GetSubscriptions(ctx context.Context, filter thunderdome.SubscriptionFilter, Limit int, Offset int) ([]thunderdome.Subscription, int, error) {
 	//TODO implement me
 	panic("implement me")
 }

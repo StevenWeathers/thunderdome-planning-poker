@@ -103,7 +103,7 @@ type SubscriptionDataSvc interface {
 	GetActiveSubscriptionsByUserID(ctx context.Context, userID string) ([]thunderdome.Subscription, error)
 	CreateSubscription(ctx context.Context, subscription thunderdome.Subscription) (thunderdome.Subscription, error)
 	UpdateSubscription(ctx context.Context, subscriptionID string, subscription thunderdome.Subscription) (thunderdome.Subscription, error)
-	GetSubscriptions(ctx context.Context, limit int, offset int) ([]thunderdome.Subscription, int, error)
+	GetSubscriptions(ctx context.Context, filter thunderdome.SubscriptionFilter, limit int, offset int) ([]thunderdome.Subscription, int, error)
 	DeleteSubscription(ctx context.Context, subscriptionID string) error
 }
 

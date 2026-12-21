@@ -7087,6 +7087,58 @@ type RootTranslation = {
 	 */
 	activeSubscriptions: string
 	/**
+	 * S​t​a​t​u​s
+	 */
+	subscriptionStatus: string
+	/**
+	 * A​l​l​ ​s​t​a​t​u​s​e​s
+	 */
+	subscriptionStatusAll: string
+	/**
+	 * A​c​t​i​v​e
+	 */
+	subscriptionStatusActive: string
+	/**
+	 * E​x​p​i​r​e​s​ ​w​i​t​h​i​n​ ​3​0​ ​d​a​y​s
+	 */
+	subscriptionStatusExpiring: string
+	/**
+	 * E​x​p​i​r​e​d
+	 */
+	subscriptionStatusExpired: string
+	/**
+	 * I​n​a​c​t​i​v​e
+	 */
+	subscriptionStatusInactive: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	subscriptionTypeAll: string
+	/**
+	 * U​s​e​r
+	 */
+	subscriptionTypeUser: string
+	/**
+	 * E​x​p​i​r​e​s
+	 */
+	subscriptionExpires: string
+	/**
+	 * N​o​ ​s​u​b​s​c​r​i​p​t​i​o​n
+	 */
+	subscriptionNone: string
+	/**
+	 * C​o​v​e​r​e​d​ ​b​y​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​'​s​ ​s​u​b​s​c​r​i​p​t​i​o​n
+	 */
+	subscriptionCoveredByOrganization: string
+	/**
+	 * V​i​e​w​ ​s​u​b​s​c​r​i​p​t​i​o​n
+	 */
+	subscriptionView: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​s​u​b​s​c​r​i​p​t​i​o​n​s
+	 */
+	subscriptionsGetError: string
+	/**
 	 * R​e​t​r​o​s​p​e​c​t​i​v​e​ ​T​e​m​p​l​a​t​e​s
 	 */
 	retroTemplates: string
@@ -35693,6 +35745,58 @@ export type TranslationFunctions = {
 	 * Active Subscriptions
 	 */
 	activeSubscriptions: () => LocalizedString
+	/**
+	 * Status
+	 */
+	subscriptionStatus: () => LocalizedString
+	/**
+	 * All statuses
+	 */
+	subscriptionStatusAll: () => LocalizedString
+	/**
+	 * Active
+	 */
+	subscriptionStatusActive: () => LocalizedString
+	/**
+	 * Expires within 30 days
+	 */
+	subscriptionStatusExpiring: () => LocalizedString
+	/**
+	 * Expired
+	 */
+	subscriptionStatusExpired: () => LocalizedString
+	/**
+	 * Inactive
+	 */
+	subscriptionStatusInactive: () => LocalizedString
+	/**
+	 * All types
+	 */
+	subscriptionTypeAll: () => LocalizedString
+	/**
+	 * User
+	 */
+	subscriptionTypeUser: () => LocalizedString
+	/**
+	 * Expires
+	 */
+	subscriptionExpires: () => LocalizedString
+	/**
+	 * No subscription
+	 */
+	subscriptionNone: () => LocalizedString
+	/**
+	 * Covered by the organization's subscription
+	 */
+	subscriptionCoveredByOrganization: () => LocalizedString
+	/**
+	 * View subscription
+	 */
+	subscriptionView: () => LocalizedString
+	/**
+	 * Error getting subscriptions
+	 */
+	subscriptionsGetError: () => LocalizedString
 	/**
 	 * Retrospective Templates
 	 */
