@@ -17615,6 +17615,7 @@ paths:
       - description: The queue
         enum:
         - invite
+        - email
         - notification
         - feedback
         - webhook
@@ -17669,6 +17670,7 @@ paths:
       - description: The queue
         enum:
         - invite
+        - email
         - notification
         - feedback
         - webhook
@@ -17718,6 +17720,7 @@ paths:
       - description: The queue
         enum:
         - invite
+        - email
         - notification
         - feedback
         - webhook

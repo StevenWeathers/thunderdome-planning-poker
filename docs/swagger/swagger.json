@@ -217,6 +217,7 @@
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",
@@ -300,6 +301,7 @@
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",
@@ -372,6 +374,7 @@
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",

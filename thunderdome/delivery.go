@@ -11,6 +11,7 @@ const (
 	DeliveryQueueInvite       = "invite"
 	DeliveryQueueNotification = "notification"
 	DeliveryQueueFeedback     = "feedback"
+	DeliveryQueueEmail        = "email"
 	DeliveryQueueWebhook      = "webhook"
 	DeliveryQueueIntegration  = "integration"
 )

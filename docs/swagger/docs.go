@@ -225,6 +225,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",
@@ -308,6 +309,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",
@@ -380,6 +382,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",

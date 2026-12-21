@@ -5415,6 +5415,9 @@ stuck without querying the database. It is free, and has a tab for each queue:
 
 - **Invites**: invites whose email failed to send, and those the upgrade that moved invite links to codes queued to
   have their link emailed again.
+- **Security and account**: notices about two-factor authentication, passkeys, password and email changes, and the
+  confirmation that an account was deleted, when they failed to send. A sent one is removed, and any still unsent
+  after 30 days is removed too.
 - **Notification emails**: work item and other notifications people chose to get by email, shown when
   `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
 - **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals
@@ -5440,8 +5443,8 @@ delivery log as failed, and a discarded estimate can be sent again from its game
 - **Discard** stops trying to send it, after you confirm. The invite or notification itself is kept. One being sent at
   that moment may still arrive, so an email on its last attempt can show as failed while it is still going out.
 
-No email is sent while SMTP is off, which the page says. Email sent immediately, such as password resets and new
-invites, isn't queued and isn't listed.
+No email is sent or queued while SMTP is off, which the page says. Email sent immediately and not listed above, such
+as password reset links and magic links, isn't queued: it carries a link that expires, and can be asked for again.
 
 ### Storage
 

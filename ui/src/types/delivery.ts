@@ -1,4 +1,4 @@
-export type DeliveryQueue = 'invite' | 'notification' | 'feedback' | 'webhook' | 'integration';
+export type DeliveryQueue = 'invite' | 'email' | 'notification' | 'feedback' | 'webhook' | 'integration';
 
 export interface DeliveryQueueSummary {
   queue: DeliveryQueue;

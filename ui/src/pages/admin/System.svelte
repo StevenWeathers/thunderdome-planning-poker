@@ -34,6 +34,7 @@
   const jobNames = $derived<Record<string, string>>({
     integration_jobs: $LL.systemJobIntegration(),
     invite_emails: $LL.systemJobInviteEmails(),
+    email_retries: $LL.systemJobEmailRetries(),
     item_emails: $LL.systemJobItemEmails(),
     feedback_portal: $LL.systemJobFeedbackPortal(),
     team_digests: $LL.systemJobTeamDigests(),

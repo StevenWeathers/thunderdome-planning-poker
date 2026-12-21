@@ -29081,6 +29081,10 @@ type RootTranslation = {
 	 */
 	deliveryQueueInvite: string
 	/**
+	 * S​e​c​u​r​i​t​y​ ​a​n​d​ ​a​c​c​o​u​n​t
+	 */
+	deliveryQueueEmail: string
+	/**
 	 * N​o​t​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​s
 	 */
 	deliveryQueueNotification: string
@@ -29397,6 +29401,10 @@ type RootTranslation = {
 	 * I​n​v​i​t​e​ ​e​m​a​i​l​s
 	 */
 	systemJobInviteEmails: string
+	/**
+	 * E​m​a​i​l​ ​r​e​t​r​i​e​s
+	 */
+	systemJobEmailRetries: string
 	/**
 	 * N​o​t​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​s
 	 */
@@ -57608,6 +57616,10 @@ export type TranslationFunctions = {
 	 */
 	deliveryQueueInvite: () => LocalizedString
 	/**
+	 * Security and account
+	 */
+	deliveryQueueEmail: () => LocalizedString
+	/**
 	 * Notification emails
 	 */
 	deliveryQueueNotification: () => LocalizedString
@@ -57911,6 +57923,10 @@ export type TranslationFunctions = {
 	 * Invite emails
 	 */
 	systemJobInviteEmails: () => LocalizedString
+	/**
+	 * Email retries
+	 */
+	systemJobEmailRetries: () => LocalizedString
 	/**
 	 * Notification emails
 	 */
