@@ -19,6 +19,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/disable", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleUserDisable())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/enable", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleUserEnable())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/password", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminUpdateUserPassword())))
+	router.Handle("GET "+prefix+"/api/admin/users/{userId}/memberships", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminUserMemberships())))
+	router.Handle("GET "+prefix+"/api/admin/users/{userId}/support-tickets", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminUserSupportTickets())))
 	router.Handle("GET "+prefix+"/api/admin/organizations", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetOrganizations())))
 	router.Handle("GET "+prefix+"/api/admin/teams", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetTeams())))
 	router.Handle("GET "+prefix+"/api/admin/apikeys", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetAPIKeys())))
@@ -29,6 +31,10 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("PUT "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleUpdateSupportTicket())))
 	router.Handle("DELETE "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeleteSupportTicket())))
 	router.Handle("POST "+prefix+"/api/admin/support-tickets/{ticketId}/replies", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleSupportTicketReply())))
+	// What is public, and locking it
+	router.Handle("GET "+prefix+"/api/admin/public-links", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleListPublicLinks())))
+	router.Handle("PUT "+prefix+"/api/admin/public-links/{linkType}/{linkId}/lock", s.Guard.UserOnly(s.Guard.AdminOnly(s.handlePublicLinkLock())))
+	router.Handle("DELETE "+prefix+"/api/admin/public-links/{linkType}/{linkId}/lock", s.Guard.UserOnly(s.Guard.AdminOnly(s.handlePublicLinkUnlock())))
 	// queued email
 	router.Handle("GET "+prefix+"/api/admin/delivery", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryOverview())))
 	router.Handle("GET "+prefix+"/api/admin/delivery/{queue}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryList())))

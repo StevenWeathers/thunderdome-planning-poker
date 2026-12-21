@@ -14,6 +14,8 @@ type WikiShare struct {
 	Token string `json:"token"`
 	// Subpages is whether the link covers the pages below the page too
 	Subpages bool `json:"subpages"`
+	// Lock is set while an admin has locked public sharing of the page
+	Lock *ShareLock `json:"-"`
 }
 
 // ErrWikiSharedAdminOnly is returned when someone who isn't an admin adds a page under one whose public link covers

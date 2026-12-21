@@ -517,6 +517,9 @@
   router.on(appRoutes.admin, () => {
     showPage(() => import('./pages/admin/Admin.svelte'), {}, 'admin');
   });
+  router.on(appRoutes.adminTrends, () => {
+    showPage(() => import('./pages/admin/Trends.svelte'), {}, 'admin-trends');
+  });
   router.on(appRoutes.adminDelivery, () => {
     showPage(() => import('./pages/admin/Delivery.svelte'), {}, 'delivery');
   });
@@ -525,6 +528,9 @@
   });
   router.on(appRoutes.adminSupportTickets, () => {
     showPage(() => import('./pages/admin/support/ListTickets.svelte'), {}, 'support-tickets');
+  });
+  router.on(appRoutes.adminPublicLinks, () => {
+    showPage(() => import('./pages/admin/PublicLinks.svelte'), {}, 'admin-public-links');
   });
   router.on(`${appRoutes.adminSupportTickets}/:ticketId`, params => {
     showPage(() => import('./pages/admin/support/TicketDetails.svelte'), params, 'support-tickets');

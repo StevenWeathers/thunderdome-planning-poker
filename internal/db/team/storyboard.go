@@ -25,7 +25,7 @@ func (d *Service) TeamStoryboardList(ctx context.Context, teamID string, limit i
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT s.id, s.name, s.share_token IS NOT NULL
+		`SELECT s.id, s.name, s.share_token IS NOT NULL AND s.share_locked_at IS NULL
         FROM thunderdome.storyboard s
         WHERE s.team_id = $1
         ORDER BY s.created_date DESC

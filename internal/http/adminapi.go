@@ -16,6 +16,8 @@ func (s *Service) adminConfig() *adminapi.Config {
 
 		ItemEmailNotifications:       s.Config.ItemEmailNotifications,
 		FeatureProjectFeedbackPortal: s.Config.FeatureProjectFeedbackPortal,
+		FeatureProjectWebhooks:       s.Config.FeatureProjectWebhooks,
+		FeaturePoker:                 s.Config.FeaturePoker,
 	}
 }
 
@@ -26,6 +28,7 @@ func (s *Service) adminAPI() *adminapi.Service {
 		Logger:              s.Logger,
 		AuthDataSvc:         s.AuthDataSvc,
 		NotificationDataSvc: s.NotificationDataSvc,
+		PublicLinkDataSvc:   s.PublicLinkDataSvc,
 		DeliveryDataSvc:     s.DeliveryDataSvc,
 		DisconnectUser:      s.disconnectUser,
 		AdminDataSvc:        s.AdminDataSvc,

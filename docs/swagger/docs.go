@@ -170,14 +170,14 @@ const docTemplate = `{
         },
         "/admin/delivery": {
             "get": {
-                "description": "Counts the pending and failed email of each queue, those of features turned off left out",
+                "description": "Counts the pending and failed of each queue of email, webhook deliveries and integration jobs, those of features turned off left out",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "Get Email Delivery Overview",
+                "summary": "Get Delivery Overview",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -213,21 +213,23 @@ const docTemplate = `{
         },
         "/admin/delivery/{queue}": {
             "get": {
-                "description": "Lists a queue's unsent email, the failed first. Messages, links and tokens are never included.",
+                "description": "Lists what is unsent in a queue, the failed first. Messages, payloads, links, secrets and tokens are never included, and of where it is sent only the host.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "List Queued Email",
+                "summary": "List Queued Deliveries",
                 "parameters": [
                     {
                         "enum": [
                             "invite",
                             "email",
                             "notification",
-                            "feedback"
+                            "feedback",
+                            "webhook",
+                            "integration"
                         ],
                         "type": "string",
                         "description": "The queue",
@@ -295,21 +297,23 @@ const docTemplate = `{
         },
         "/admin/delivery/{queue}/{id}": {
             "delete": {
-                "description": "Stops trying to send an email, without deleting the invite or notification it is about",
+                "description": "Stops trying to send something, without deleting the invite, notification or webhook it is about",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "Discard Queued Email",
+                "summary": "Discard Queued Delivery",
                 "parameters": [
                     {
                         "enum": [
                             "invite",
                             "email",
                             "notification",
-                            "feedback"
+                            "feedback",
+                            "webhook",
+                            "integration"
                         ],
                         "type": "string",
                         "description": "The queue",
@@ -319,7 +323,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "The queued email ID",
+                        "description": "The queued delivery ID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -340,6 +344,12 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -360,21 +370,23 @@ const docTemplate = `{
         },
         "/admin/delivery/{queue}/{id}/retry": {
             "post": {
-                "description": "Resets the attempts of an unsent email for the sender to pick it up again",
+                "description": "Resets the attempts of something unsent for the sender to pick it up again",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "admin"
                 ],
-                "summary": "Retry Queued Email",
+                "summary": "Retry Queued Delivery",
                 "parameters": [
                     {
                         "enum": [
                             "invite",
                             "email",
                             "notification",
-                            "feedback"
+                            "feedback",
+                            "webhook",
+                            "integration"
                         ],
                         "type": "string",
                         "description": "The queue",
@@ -384,7 +396,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "The queued email ID",
+                        "description": "The queued delivery ID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -405,6 +417,12 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -1762,6 +1780,233 @@ const docTemplate = `{
                         "type": "string",
                         "description": "the project ID to delete",
                         "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/public-links": {
+            "get": {
+                "description": "lists the wiki pages, storyboards and roadmaps that have a public link or whose sharing is locked,\nthe locked first. The public page of one with a token is the app's /shared/wiki/{token},\n/shared/storyboards/{token} or /shared/roadmaps/{token}.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "List Public Links",
+                "parameters": [
+                    {
+                        "enum": [
+                            "wiki_page",
+                            "storyboard",
+                            "roadmap"
+                        ],
+                        "type": "string",
+                        "description": "the kind of content",
+                        "name": "type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only what is locked, or only what isn't",
+                        "name": "locked",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "part of the name",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.PublicLink"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/public-links/{linkType}/{linkId}/lock": {
+            "put": {
+                "description": "locks public sharing of a wiki page, storyboard or roadmap. It isn't served by a public link and none\ncan be made until it is unlocked. Those who manage it are told the reason, in the app and by email.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Lock Public Link",
+                "parameters": [
+                    {
+                        "enum": [
+                            "wiki_page",
+                            "storyboard",
+                            "roadmap"
+                        ],
+                        "type": "string",
+                        "description": "the kind of content",
+                        "name": "linkType",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the wiki page, storyboard or roadmap ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "why it is locked",
+                        "name": "lock",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.publicLinkLockRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "lifts the lock on public sharing. A link the content still has works again; one that was removed isn't\nrestored.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Unlock Public Link",
+                "parameters": [
+                    {
+                        "enum": [
+                            "wiki_page",
+                            "storyboard",
+                            "roadmap"
+                        ],
+                        "type": "string",
+                        "description": "the kind of content",
+                        "name": "linkType",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the wiki page, storyboard or roadmap ID",
+                        "name": "linkId",
                         "in": "path",
                         "required": true
                     }
@@ -3719,6 +3964,70 @@ const docTemplate = `{
                 ]
             }
         },
+        "/admin/users/{userId}/memberships": {
+            "get": {
+                "description": "Lists the organizations, departments, teams and projects a user belongs to, including disabled memberships",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get User Memberships",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.AdminUserMemberships"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/users/{userId}/oauth-apps": {
             "get": {
                 "description": "Get the apps a user connected to MCP with OAuth. Needs feature.mcp_oauth.",
@@ -4041,6 +4350,88 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/users/{userId}/support-tickets": {
+            "get": {
+                "description": "Lists a user's support tickets, newest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get User Support Tickets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from, should be multiplied by limit or 0",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.AdminUserSupportTicket"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/web.Pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -17770,7 +18161,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -17808,6 +18199,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -24418,7 +24815,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -24456,6 +24853,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -39028,7 +39431,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with\nPUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.",
                 "consumes": [
                     "application/json"
                 ],
@@ -52610,7 +53013,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -52648,6 +53051,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -62468,7 +62877,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -62506,6 +62915,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -77380,7 +77795,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with\nPUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.",
                 "consumes": [
                     "application/json"
                 ],
@@ -97899,7 +98314,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -97937,6 +98352,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -106436,7 +106857,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with\nPUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.",
                 "consumes": [
                     "application/json"
                 ],
@@ -114050,7 +114471,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a storyboard a view only link that anyone who has it can read, without signing in. A new link\nreplaces the old one. For registered facilitators, who on a team storyboard are also members or admins\nof the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.",
+                "description": "gives a storyboard a view only link that anyone who has it can read, without signing in. A new link\nreplaces the old one. For registered facilitators, who on a team storyboard are also members or admins\nof the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.\nRefused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -115833,7 +116254,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Creates a subscription",
+                "description": "Creates a subscription. Guests can't own one, their user_id is refused",
                 "produces": [
                     "application/json"
                 ],
@@ -115869,6 +116290,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -115937,7 +116364,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "Updates a Subscription",
+                "description": "Updates a Subscription. The owner doesn't change, and a user_id other than the owner's is refused when it is a guest or unknown",
                 "produces": [
                     "application/json"
                 ],
@@ -115980,6 +116407,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -126721,7 +127154,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.",
+                "description": "gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
                 "produces": [
                     "application/json"
                 ],
@@ -126759,6 +127192,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -134190,7 +134629,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with\nPUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.",
                 "consumes": [
                     "application/json"
                 ],
@@ -143678,11 +144117,39 @@ const docTemplate = `{
                 "lastAttemptDate": {
                     "type": "string"
                 },
-                "recipient": {
+                "nextAttemptDate": {
                     "type": "string"
                 },
+                "owner": {
+                    "description": "Owner is the name of the project that a webhook delivery or job is of, or of what else owns it",
+                    "type": "string"
+                },
+                "ownerType": {
+                    "description": "OwnerType is project, organization, department, team or game",
+                    "type": "string"
+                },
+                "provider": {
+                    "description": "Provider is the tool a job is sent to",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Reason is the code for why a job was not sent",
+                    "type": "string"
+                },
+                "recipient": {
+                    "description": "Recipient is the email address, or the host that a webhook delivery or job is sent to",
+                    "type": "string"
+                },
+                "state": {
+                    "description": "State is running or held, and empty otherwise",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Status is what a webhook endpoint last answered with",
+                    "type": "integer"
+                },
                 "type": {
-                    "description": "Type is the kind of invite, the type of notification or the status of a feedback post",
+                    "description": "Type is the kind of invite, the type of notification, the status of a feedback post, the webhook event or the\nkind of job",
                     "type": "string"
                 }
             }
@@ -143697,7 +144164,7 @@ const docTemplate = `{
                     }
                 },
                 "smtpEnabled": {
-                    "description": "SMTPEnabled is whether email is sent at all, nothing queued goes out while it is off",
+                    "description": "SMTPEnabled is whether email is sent at all, no queued email goes out while it is off",
                     "type": "boolean"
                 }
             }
@@ -147503,6 +147970,18 @@ const docTemplate = `{
                 }
             }
         },
+        "http.publicLinkLockRequestBody": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            }
+        },
         "http.publishRetroPageBody": {
             "type": "object",
             "required": [
@@ -148041,6 +148520,14 @@ const docTemplate = `{
         "http.roadmapShareResponse": {
             "type": "object",
             "properties": {
+                "lockReason": {
+                    "description": "LockReason is why it was locked",
+                    "type": "string"
+                },
+                "locked": {
+                    "description": "Locked is set while an admin has locked public sharing, when a link isn't served and none can be made",
+                    "type": "boolean"
+                },
                 "token": {
                     "description": "Token is empty when the roadmap isn't shared. The link is the app's /shared/roadmaps/{token} page.",
                     "type": "string"
@@ -148586,6 +149073,14 @@ const docTemplate = `{
             "properties": {
                 "canCreate": {
                     "description": "CanCreate is whether the user may create a link, or replace the one there is",
+                    "type": "boolean"
+                },
+                "lockReason": {
+                    "description": "LockReason is why it was locked",
+                    "type": "string"
+                },
+                "locked": {
+                    "description": "Locked is set while an admin has locked public sharing, when a link isn't served and none can be made",
                     "type": "boolean"
                 },
                 "needsSubscription": {
@@ -149868,6 +150363,14 @@ const docTemplate = `{
         "http.wikiShareResponse": {
             "type": "object",
             "properties": {
+                "lockReason": {
+                    "description": "LockReason is why it was locked",
+                    "type": "string"
+                },
+                "locked": {
+                    "description": "Locked is set while an admin has locked public sharing, when a link isn't served and none can be made",
+                    "type": "boolean"
+                },
                 "subpages": {
                     "description": "Subpages is whether the link covers the pages below the page too",
                     "type": "boolean"
@@ -150406,6 +150909,92 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "updatedDate": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.AdminUserMembership": {
+            "type": "object",
+            "properties": {
+                "departmentId": {
+                    "type": "string"
+                },
+                "departmentName": {
+                    "type": "string"
+                },
+                "disabled": {
+                    "description": "Disabled is whether the membership grants nothing, whether disabled itself or by a disable higher up",
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationId": {
+                    "description": "The parents are empty where there is none",
+                    "type": "string"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "type": "string"
+                },
+                "teamName": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.AdminUserMemberships": {
+            "type": "object",
+            "properties": {
+                "departments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.AdminUserMembership"
+                    }
+                },
+                "organizations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.AdminUserMembership"
+                    }
+                },
+                "projects": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.AdminUserMembership"
+                    }
+                },
+                "teams": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.AdminUserMembership"
+                    }
+                }
+            }
+        },
+        "thunderdome.AdminUserSupportTicket": {
+            "type": "object",
+            "properties": {
+                "assignedTo": {
+                    "type": "string"
+                },
+                "assignedToName": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "resolvedAt": {
                     "type": "string"
                 }
             }
@@ -159561,6 +160150,47 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.PublicLink": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "lock": {
+                    "description": "Lock is nil while sharing isn't locked",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ShareLock"
+                        }
+                    ]
+                },
+                "lockedByName": {
+                    "description": "LockedByName is the admin who locked it, empty when they are gone",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "ownerName": {
+                    "type": "string"
+                },
+                "ownerType": {
+                    "description": "OwnerType and OwnerName are of the organization, department, team or user it belongs to",
+                    "type": "string"
+                },
+                "subpages": {
+                    "description": "Subpages is whether a wiki page's link covers the pages below it",
+                    "type": "boolean"
+                },
+                "token": {
+                    "description": "Token is of the public link, empty when there is none",
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.PublishedPage": {
             "type": "object",
             "properties": {
@@ -162058,6 +162688,17 @@ const docTemplate = `{
                 "techDebt": {
                     "description": "TechDebt flags the new work item as tech debt",
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.ShareLock": {
+            "type": "object",
+            "properties": {
+                "lockedAt": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
                 }
             }
         },
@@ -165270,6 +165911,10 @@ const docTemplate = `{
                     "description": "MemberDisabled is set in a list of assignees while they are disabled where the record belongs",
                     "type": "boolean"
                 },
+                "mfaEnabled": {
+                    "description": "MFAEnabled is whether signing in takes a second factor, nil where the lookup doesn't read it",
+                    "type": "boolean"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -167349,6 +167994,20 @@ const docTemplate = `{
                             "$ref": "#/definitions/thunderdome.WorkloadCell"
                         }
                     ]
+                }
+            }
+        },
+        "web.Pagination": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "offset": {
+                    "type": "integer"
                 }
             }
         },

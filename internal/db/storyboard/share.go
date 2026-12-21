@@ -12,20 +12,25 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// GetStoryboardShare gets the token of a storyboard's share link, empty when it isn't shared
-func (d *Service) GetStoryboardShare(ctx context.Context, storyboardID string) (string, error) {
+// GetStoryboardShare gets the token of a storyboard's share link, empty when it isn't shared, and the admin's lock
+// on sharing it, nil when there is none
+func (d *Service) GetStoryboardShare(ctx context.Context, storyboardID string,
+) (string, *thunderdome.ShareLock, error) {
 	var token sql.NullString
+	var lockedAt sql.NullTime
+	var lockReason string
 	err := d.DB.QueryRowContext(ctx,
-		`SELECT share_token FROM thunderdome.storyboard WHERE id = $1`, storyboardID,
-	).Scan(&token)
+		`SELECT share_token, share_locked_at, share_lock_reason FROM thunderdome.storyboard WHERE id = $1`,
+		storyboardID,
+	).Scan(&token, &lockedAt, &lockReason)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", thunderdome.ErrStoryboardNotFound
+		return "", nil, thunderdome.ErrStoryboardNotFound
 	}
 	if err != nil {
-		return "", fmt.Errorf("get storyboard share error: %w", err)
+		return "", nil, fmt.Errorf("get storyboard share error: %w", err)
 	}
 
-	return token.String, nil
+	return token.String, thunderdome.NewShareLock(lockedAt.Time, lockReason), nil
 }
 
 // CreateStoryboardShare gives a storyboard a new share link, which replaces any it had
@@ -41,11 +46,15 @@ func (d *Service) CreateStoryboardShare(ctx context.Context, storyboardID string
 	err := d.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.storyboard s SET share_token = $2
 		FROM (SELECT id, share_token FROM thunderdome.storyboard WHERE id = $1 FOR UPDATE) old
-		WHERE s.id = old.id
+		WHERE s.id = old.id AND s.share_locked_at IS NULL
 		RETURNING old.share_token IS NOT NULL`,
 		storyboardID, token,
 	).Scan(&replaced)
 	if errors.Is(err, sql.ErrNoRows) {
+		if _, lock, lockErr := d.GetStoryboardShare(ctx, storyboardID); lockErr == nil && lock != nil {
+			return "", false, thunderdome.ErrPublicLinkLocked
+		}
+
 		return "", false, thunderdome.ErrStoryboardNotFound
 	}
 	if err != nil {
@@ -79,7 +88,8 @@ func (d *Service) GetSharedStoryboard(ctx context.Context, token string) (*thund
 	var colorLegend string
 	board := &thunderdome.Storyboard{}
 	err := d.DB.QueryRowContext(ctx,
-		`SELECT id, name, color_legend FROM thunderdome.storyboard WHERE share_token = $1`, token,
+		`SELECT id, name, color_legend FROM thunderdome.storyboard WHERE share_token = $1 AND share_locked_at IS NULL`,
+		token,
 	).Scan(&board.ID, &board.Name, &colorLegend)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrStoryboardNotFound

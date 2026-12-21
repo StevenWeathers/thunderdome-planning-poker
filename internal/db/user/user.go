@@ -92,7 +92,8 @@ func (d *Service) GetUserByID(ctx context.Context, userID string) (*thunderdome.
 		`SELECT id, name, COALESCE(email, ''), type, avatar, verified,
 			notifications_enabled, COALESCE(country, ''), COALESCE(locale, ''), COALESCE(company, ''),
 			COALESCE(job_title, ''), created_date, updated_date, last_active, disabled, COALESCE(theme, 'auto'), COALESCE(picture, ''),
-			single_key_shortcuts_disabled
+			single_key_shortcuts_disabled,
+			EXISTS (SELECT 1 FROM thunderdome.auth_credential c WHERE c.user_id = users.id AND c.mfa_enabled)
 			FROM thunderdome.users WHERE id = $1`,
 		userID,
 	).Scan(
@@ -114,6 +115,7 @@ func (d *Service) GetUserByID(ctx context.Context, userID string) (*thunderdome.
 		&user.Theme,
 		&user.Picture,
 		&user.SingleKeyShortcutsDisabled,
+		&user.MFAEnabled,
 	)
 	if err != nil {
 		d.Logger.Ctx(ctx).Error("get_user query error", zap.Error(err),
@@ -585,9 +587,11 @@ func (d *Service) EnableUser(ctx context.Context, userID string) error {
 }
 
 // CleanGuests deletes guest users older than {DaysOld} days
+// Those who own a subscription from before guests were refused are kept, deleting them would delete it too.
 func (d *Service) CleanGuests(ctx context.Context, daysOld int) error {
 	if _, err := d.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.users WHERE last_active < (NOW() - $1 * interval '1 day') AND type = 'GUEST';`,
+		`DELETE FROM thunderdome.users u WHERE u.last_active < (NOW() - $1 * interval '1 day') AND u.type = 'GUEST'
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.subscription s WHERE s.user_id = u.id);`,
 		daysOld,
 	); err != nil {
 		return fmt.Errorf("error attempting to delete guest users older than %d days: %v", daysOld, err)

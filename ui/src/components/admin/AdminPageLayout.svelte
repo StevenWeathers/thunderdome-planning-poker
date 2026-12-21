@@ -3,6 +3,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import {
+    ChartLine,
     ChartNoAxesColumn,
     Bell,
     Building,
@@ -23,6 +24,7 @@
     HeartPulse,
     HardDrive,
     KeyRound,
+    Link,
     Send,
   } from '@lucide/svelte';
 
@@ -56,6 +58,14 @@
             enabled: true,
           },
           {
+            name: 'Trends',
+            section: 'overview',
+            icon: ChartLine,
+            label: $LL.adminPageTrends(),
+            path: appRoutes.adminTrends,
+            enabled: true,
+          },
+          {
             name: 'Support Tickets',
             section: 'overview',
             icon: InboxIcon,
@@ -77,6 +87,14 @@
             icon: Bell,
             label: $LL.adminPageAlerts(),
             path: appRoutes.adminAlerts,
+            enabled: true,
+          },
+          {
+            name: 'Public Links',
+            section: 'overview',
+            icon: Link,
+            label: $LL.publicLinks(),
+            path: appRoutes.adminPublicLinks,
             enabled: true,
           },
           {

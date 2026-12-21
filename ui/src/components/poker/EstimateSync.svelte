@@ -134,6 +134,8 @@
         return $LL.estimateReasonRefused({ message: estimate.detail });
       case 'disabled':
         return $LL.estimateReasonDisabled();
+      case 'discarded':
+        return $LL.estimateReasonDiscarded();
       case 'address_not_allowed':
         return $LL.connectionErrorAddressNotAllowed();
       default:

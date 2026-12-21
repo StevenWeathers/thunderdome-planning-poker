@@ -1,4 +1,4 @@
-// Package adminapi holds the REST handlers of app administration: admins, alerts, maintenance, queued email and
+// Package adminapi holds the REST handlers of app administration: admins, alerts, maintenance, queued deliveries and
 // subscriptions.
 package adminapi
 
@@ -26,6 +26,10 @@ type Config struct {
 	// ItemEmailNotifications and FeatureProjectFeedbackPortal turn on the queues of their email
 	ItemEmailNotifications       bool
 	FeatureProjectFeedbackPortal bool
+	// FeatureProjectWebhooks turns on the queue of webhook deliveries, FeaturePoker that of integration jobs, which
+	// are all about Planning Poker stories
+	FeatureProjectWebhooks bool
+	FeaturePoker           bool
 }
 
 // Service serves the handlers
@@ -48,6 +52,7 @@ type Service struct {
 	StoryboardDataSvc   StoryboardDataSvc
 	SubscriptionDataSvc SubscriptionDataSvc
 	NotificationDataSvc NotificationDataSvc
+	PublicLinkDataSvc   PublicLinkDataSvc
 	DeliveryDataSvc     DeliveryDataSvc
 
 	// DisconnectUser ends a user's live connections

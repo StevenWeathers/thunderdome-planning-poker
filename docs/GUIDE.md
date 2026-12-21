@@ -123,7 +123,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Automation](#automation)
   - [Custom Fields](#custom-fields)
 - [Admin Dashboard](#admin-dashboard)
-  - [Email delivery](#email-delivery)
+  - [Delivery](#delivery)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -5349,6 +5349,42 @@ webhooks, and a **Last 30 Days** group with new registered users, projects, work
 - The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
   every page load. The counts of the other groups are always live.
 
+### Trends
+
+The **Trends** page in the admin navigation charts the counts recorded each day over the last 30, 90 or 365 days:
+sign-ups (registered users and guests), registered users active in the past day, 7 days and 30 days, and the new
+organizations, teams, projects, work items, games, retros, storyboards and wiki pages. Turned off features, and guests
+when they are not allowed, are left out.
+
+- Dashed lines and hollow points are estimates from before recording began (see above).
+- A break in a line is a day nothing is known of. It is not zero.
+- Each chart's **Show figures** lists the same numbers in a table, and hovering a day shows its numbers.
+- Until at least two days in the range have counts, the page says there is not enough data yet.
+- It is free, and only for instance admins.
+
+### Public links
+
+Instance admins find **Public links** in the admin menu: every wiki page, storyboard and roadmap that has a public link
+or whose sharing is locked, with the organization, department, team or user that owns it. Filter by type and by whether
+it is locked, and search by name. Opening its public link shows what anyone with the link sees. The page gives admins no
+other view of private content.
+
+**Lock** stops public sharing of an item without deleting it, and asks for a reason.
+
+- While locked, no public link shows it, its images included, and no new link can be made. A locked wiki page, and the
+  pages below it, are also left out of a public link to a page above it that covers subpages.
+- Those who manage it see the lock and the reason where they share it, and are told in the app, and by email when the
+  instance sends it and their address is verified: the admins of a wiki's or roadmap's owner (and for a Project, its
+  own admins too), or a storyboard's owner, facilitators and team admins. They can contest it with a
+  [support ticket](#support-tickets).
+- The lock stays when the link is removed, and when the item is moved, including a wiki page sent to another wiki with
+  **Send to**. A copy is a new item, and needs its own lock.
+- **Unlock** allows sharing again. A link that was never removed works again; one that was removed stays gone until the
+  owner shares the item again.
+- A wiki page reached only through a link to a page above it isn't listed. Lock the listed page to stop the whole link,
+  or lock the page alone with the API (`PUT /api/admin/public-links/wiki_page/{pageId}/lock`), its ID being the last part
+  of its public address.
+
 ### Finding users, organizations and teams
 
 The Users, Organizations and Teams admin pages can each be searched (at least 3 characters, ignoring case): users by
@@ -5359,10 +5395,11 @@ bookmarked or shared.
   deletes anyone. Activity is only accurate from when the server was upgraded to record it.
 - Teams lists those outside any organization until **Include organization and department teams** is checked.
 
-### Email delivery
+### Delivery
 
-Some email is queued and tried again when it fails. **Admin → Delivery** shows what hasn't been sent, so that instance
-admins can see what is stuck without querying the database. It is free, and has a tab for each queue:
+Some email, the deliveries of [outbound webhooks](#outbound-webhooks) and what is sent to other tools are queued and
+tried again when they fail. **Admin → Delivery** shows what hasn't been sent, so that instance admins can see what is
+stuck without querying the database. It is free, and has a tab for each queue:
 
 - **Invites**: invites whose email failed to send, and those the upgrade that moved invite links to codes queued to
   have their link emailed again.
@@ -5373,19 +5410,29 @@ admins can see what is stuck without querying the database. It is free, and has 
   `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
 - **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals
   are on.
+- **Webhooks**: deliveries to the webhooks of projects, wikis and organizations, shown when
+  `feature.project_outbound_webhooks` is on.
+- **Integrations**: estimates to send to the tools that Planning Poker stories came from, and story images to copy from
+  them, shown when Planning Poker is on. Project imports aren't listed.
 
 Each tab counts what is pending and what failed, and lists the failed first with the recipient, type, attempts, last
 attempt, error and when it was queued. An email has failed once its attempts are used up: 5, or for invites
 `CONFIG_INVITE_RESEND_MAX_ATTEMPTS`. Email addresses, links and secrets are removed from error text, and messages are
 never shown.
 
+Webhooks and Integrations show the project (or what else it belongs to), the host or tool it is sent to, the event or
+kind, and the next attempt. Full addresses, payloads and what an endpoint answered with are never shown, only its HTTP
+status. A delivery **On hold** is for a webhook that is turned off or an archived project, and waits for that to change.
+A job that is **Running** can't be retried or discarded until it ends. A discarded delivery stays in its webhook's
+delivery log as failed, and a discarded estimate can be sent again from its game.
+
 - **Retry** starts the attempts over, and the email is sent the next time the sender runs. One tried moments ago first
   waits out its retry delay, which gives a send already under way time to finish.
 - **Discard** stops trying to send it, after you confirm. The invite or notification itself is kept. One being sent at
   that moment may still arrive, so an email on its last attempt can show as failed while it is still going out.
 
-Nothing is sent or queued while SMTP is off, which the page says. Email sent immediately and not listed above, such as
-password reset links and magic links, isn't queued: it carries a link that expires, and can be asked for again.
+No email is sent or queued while SMTP is off, which the page says. Email sent immediately and not listed above, such
+as password reset links and magic links, isn't queued: it carries a link that expires, and can be asked for again.
 
 ### Storage
 

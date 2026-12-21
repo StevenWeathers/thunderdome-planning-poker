@@ -8,7 +8,7 @@ import (
 
 // StoryboardDataSvc is what storyboards need of it
 type StoryboardDataSvc interface {
-	GetStoryboardShare(ctx context.Context, storyboardID string) (string, error)
+	GetStoryboardShare(ctx context.Context, storyboardID string) (string, *thunderdome.ShareLock, error)
 	CreateStoryboardShare(ctx context.Context, storyboardID string) (token string, replaced bool, err error)
 	DeleteStoryboardShare(ctx context.Context, storyboardID string) (bool, error)
 	GetSharedStoryboard(ctx context.Context, token string) (*thunderdome.SharedStoryboard, error)

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
+	"strings"
 	"unicode/utf8"
 
 	"go.uber.org/zap"
@@ -15,7 +16,7 @@ import (
 )
 
 type deliveryOverview struct {
-	// SMTPEnabled is whether email is sent at all, nothing queued goes out while it is off
+	// SMTPEnabled is whether email is sent at all, no queued email goes out while it is off
 	SMTPEnabled bool                               `json:"smtpEnabled"`
 	Queues      []thunderdome.DeliveryQueueSummary `json:"queues"`
 } //	@name	DeliveryOverview
@@ -48,6 +49,20 @@ func trimDeliveryError(reason string) string {
 	return reason
 }
 
+// the answer of a webhook endpoint follows its status, and may repeat the payload or address it was sent
+var webhookAnswer = regexp.MustCompile(`(?s)^(HTTP \d{3}):.*`)
+
+// trimDeliveryItem removes from an item's error what isn't to be shown
+func trimDeliveryItem(queue string, item *thunderdome.DeliveryItem) {
+	if queue == thunderdome.DeliveryQueueWebhook {
+		item.Error = webhookAnswer.ReplaceAllString(item.Error, "$1")
+	}
+	if item.URL != "" {
+		item.Error = strings.ReplaceAll(item.Error, item.URL, "[link]")
+	}
+	item.Error = trimDeliveryError(item.Error)
+}
+
 // deliveryQueues are the queues of the features that are turned on
 func (s *Service) deliveryQueues() []string {
 	queues := []string{thunderdome.DeliveryQueueInvite, thunderdome.DeliveryQueueEmail}
@@ -57,14 +72,20 @@ func (s *Service) deliveryQueues() []string {
 	if s.Config.FeatureProjectFeedbackPortal {
 		queues = append(queues, thunderdome.DeliveryQueueFeedback)
 	}
+	if s.Config.FeatureProjectWebhooks {
+		queues = append(queues, thunderdome.DeliveryQueueWebhook)
+	}
+	if s.Config.FeaturePoker {
+		queues = append(queues, thunderdome.DeliveryQueueIntegration)
+	}
 
 	return queues
 }
 
-// handleDeliveryOverview counts the queued email that hasn't been sent
+// handleDeliveryOverview counts what is queued and hasn't been sent
 //
-//	@Summary		Get Email Delivery Overview
-//	@Description	Counts the pending and failed email of each queue, those of features turned off left out
+//	@Summary		Get Delivery Overview
+//	@Description	Counts the pending and failed of each queue of email, webhook deliveries and integration jobs, those of features turned off left out
 //	@Tags			admin
 //	@Produce		json
 //	@Success		200	object	http.standardJsonResponse{data=DeliveryOverview}
@@ -86,13 +107,13 @@ func (s *Service) handleDeliveryOverview() http.HandlerFunc {
 	}
 }
 
-// handleDeliveryList lists the queued email of one queue that hasn't been sent
+// handleDeliveryList lists what is in one queue and hasn't been sent
 //
-//	@Summary		List Queued Email
-//	@Description	Lists a queue's unsent email, the failed first. Messages, links and tokens are never included.
+//	@Summary		List Queued Deliveries
+//	@Description	Lists what is unsent in a queue, the failed first. Messages, payloads, links, secrets and tokens are never included, and of where it is sent only the host.
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback)
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback, webhook, integration)
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Success		200		object	http.standardJsonResponse{data=[]DeliveryItem,meta=http.pagination}
@@ -117,24 +138,25 @@ func (s *Service) handleDeliveryList() http.HandlerFunc {
 			return
 		}
 		for _, item := range items {
-			item.Error = trimDeliveryError(item.Error)
+			trimDeliveryItem(queue, item)
 		}
 
 		web.Success(w, http.StatusOK, items, &web.Pagination{Count: count, Offset: offset, Limit: limit})
 	}
 }
 
-// handleDeliveryRetry has a queued email tried again
+// handleDeliveryRetry has something queued tried again
 //
-//	@Summary		Retry Queued Email
-//	@Description	Resets the attempts of an unsent email for the sender to pick it up again
+//	@Summary		Retry Queued Delivery
+//	@Description	Resets the attempts of something unsent for the sender to pick it up again
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback)
-//	@Param			id		path	string	true	"The queued email ID"
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback, webhook, integration)
+//	@Param			id		path	string	true	"The queued delivery ID"
 //	@Success		200		object	http.standardJsonResponse{}
 //	@Failure		400		object	http.standardJsonResponse{}
 //	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
 //	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/delivery/{queue}/{id}/retry [post]
@@ -144,17 +166,18 @@ func (s *Service) handleDeliveryRetry() http.HandlerFunc {
 	}
 }
 
-// handleDeliveryDiscard stops trying to send a queued email
+// handleDeliveryDiscard stops trying to send something queued
 //
-//	@Summary		Discard Queued Email
-//	@Description	Stops trying to send an email, without deleting the invite or notification it is about
+//	@Summary		Discard Queued Delivery
+//	@Description	Stops trying to send something, without deleting the invite, notification or webhook it is about
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback)
-//	@Param			id		path	string	true	"The queued email ID"
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback, webhook, integration)
+//	@Param			id		path	string	true	"The queued delivery ID"
 //	@Success		200		object	http.standardJsonResponse{}
 //	@Failure		400		object	http.standardJsonResponse{}
 //	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
 //	@Failure		500		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/delivery/{queue}/{id} [delete]
@@ -183,6 +206,8 @@ func (s *Service) changeDelivery(
 	switch {
 	case errors.Is(err, thunderdome.ErrDeliveryNotFound):
 		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
+	case errors.Is(err, thunderdome.ErrDeliveryRunning):
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 	case err != nil:
 		s.Logger.Ctx(ctx).Error(action+" error", zap.Error(err), zap.String("queue", queue), zap.String("id", id))
 		web.Failure(w, http.StatusInternalServerError, err)

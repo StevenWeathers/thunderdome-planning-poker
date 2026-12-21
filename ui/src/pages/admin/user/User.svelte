@@ -3,6 +3,8 @@
   import UpdatePasswordForm from '../../../components/user/UpdatePasswordForm.svelte';
   import UserAvatar from '../../../components/user/UserAvatar.svelte';
   import AdminPasskeys from '../../../components/user/AdminPasskeys.svelte';
+  import UserMemberships from '../../../components/admin/UserMemberships.svelte';
+  import UserSupportTickets from '../../../components/admin/UserSupportTickets.svelte';
   import ConnectedApps from '../../../components/user/ConnectedApps.svelte';
   import CountryFlag from '../../../components/user/CountryFlag.svelte';
   import Modal from '../../../components/global/Modal.svelte';
@@ -76,6 +78,8 @@
     createdDate: '',
     updatedDate: '',
     lastActive: '',
+    disabled: false,
+    mfaEnabled: false,
   });
 
   function toggleUpdatePassword() {
@@ -221,6 +225,31 @@
         {/if}
         <SolidButton onClick={toggleUpdatePassword}>{$LL.updatePassword()}</SolidButton>
       </TableNav>
+      {#if userDetails.id}
+        <ul class="flex flex-wrap gap-2 px-4 pb-4 text-sm font-medium" data-testid="admin-user-facts">
+          {#if userDetails.disabled}
+            <li class="rounded-full px-3 py-1 bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200">
+              {$LL.memberDisabled()}
+            </li>
+          {/if}
+          {#if userDetails.verified}
+            <li
+              class="rounded-full px-3 py-1 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200"
+            >
+              {$LL.verified()}
+            </li>
+          {:else if userDetails.rank !== 'GUEST'}
+            <li class="rounded-full px-3 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+              {$LL.adminUserNotVerified()}
+            </li>
+          {/if}
+          {#if userDetails.mfaEnabled}
+            <li class="rounded-full px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200">
+              {$LL.adminUserMfaOn()}
+            </li>
+          {/if}
+        </ul>
+      {/if}
       <Table>
         {#snippet header()}
           <tr>
@@ -295,6 +324,9 @@
       <p class="px-4 py-2 text-sm text-gray-600 dark:text-gray-400">{$LL.lastActiveNote()}</p>
     </TableContainer>
   </div>
+
+  <UserMemberships {userId} {xfetch} {notifications} />
+  <UserSupportTickets {userId} {xfetch} {notifications} />
 
   <AccountSubscriptions {xfetch} {notifications} {userId} />
 

@@ -70,8 +70,9 @@ func TestHandleDeliveryOverview(t *testing.T) {
 		queues []string
 	}{
 		{name: "only invites", queues: []string{"invite", "email"}},
-		{name: "all on", config: Config{SMTPEnabled: true, ItemEmailNotifications: true, FeatureProjectFeedbackPortal: true},
-			queues: []string{"invite", "email", "notification", "feedback"}},
+		{name: "all on", config: Config{SMTPEnabled: true, ItemEmailNotifications: true, FeatureProjectFeedbackPortal: true,
+			FeatureProjectWebhooks: true, FeaturePoker: true},
+			queues: []string{"invite", "email", "notification", "feedback", "webhook", "integration"}},
 	}
 
 	for _, tt := range tests {
@@ -144,6 +145,46 @@ func TestHandleDeliveryListTrimsErrors(t *testing.T) {
 	}
 }
 
+// no payload, secret or full address is part of a response
+func TestHandleDeliveryListHidesDestinations(t *testing.T) {
+	const address = "https://hooks.example.com/services/T0/path-secret?key=query-secret"
+	tests := []struct {
+		name  string
+		queue string
+		error string
+		want  string
+	}{
+		{name: "endpoint answer", queue: "webhook", want: "HTTP 404",
+			error: "HTTP 404: Cannot POST /services/T0/path-secret {\"event\":\"item.created\"}"},
+		{name: "address in an error", queue: "webhook", want: `bad request: parse "[link]": no`,
+			error: `bad request: parse "` + address + `": no`},
+		{name: "tool refusal", queue: "integration", want: "see [link]", error: "see " + address},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := &deliveryStub{items: []*thunderdome.DeliveryItem{
+				{Recipient: "hooks.example.com", Error: tt.error, URL: address},
+			}}
+			rec := httptest.NewRecorder()
+			config := Config{FeatureProjectWebhooks: true, FeaturePoker: true}
+
+			deliveryService(data, config).handleDeliveryList()(rec, deliveryRequest(http.MethodGet, tt.queue, ""))
+
+			assert.Equal(t, http.StatusOK, rec.Code)
+			for _, secret := range []string{"path-secret", "query-secret", "/services", "item.created", "payload"} {
+				assert.NotContains(t, rec.Body.String(), secret)
+			}
+			var response struct {
+				Data []thunderdome.DeliveryItem `json:"data"`
+			}
+			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &response))
+			require.Len(t, response.Data, 1)
+			assert.Equal(t, tt.want, response.Data[0].Error)
+		})
+	}
+}
+
 func TestHandleDeliveryChanges(t *testing.T) {
 	const id = "7d444840-9dc0-11d1-b245-5ffdce74fad2"
 	handlers := map[string]func(*Service) http.HandlerFunc{
@@ -161,6 +202,7 @@ func TestHandleDeliveryChanges(t *testing.T) {
 		{name: "bad id", queue: "invite", id: "1", code: http.StatusBadRequest},
 		{name: "unknown queue", queue: "password", id: id, code: http.StatusNotFound},
 		{name: "queue turned off", queue: "feedback", id: id, code: http.StatusNotFound},
+		{name: "running", queue: "invite", id: id, err: thunderdome.ErrDeliveryRunning, code: http.StatusConflict},
 		{name: "gone", queue: "invite", id: id, err: thunderdome.ErrDeliveryNotFound, code: http.StatusNotFound},
 		{name: "failure", queue: "invite", id: id, err: errors.New("nope"), code: http.StatusInternalServerError},
 	}

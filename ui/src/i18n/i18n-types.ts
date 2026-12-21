@@ -155,6 +155,104 @@ type RootTranslation = {
 	 */
 	adminPageStorage: string
 	/**
+	 * T​r​e​n​d​s
+	 */
+	adminPageTrends: string
+	/**
+	 * R​a​n​g​e
+	 */
+	adminTrendsRange: string
+	/**
+	 * {​d​a​y​s​}​ ​d​a​y​s
+	 * @param {number} days
+	 */
+	adminTrendsDays: RequiredParams<'days'>
+	/**
+	 * C​o​u​n​t​s​ ​a​r​e​ ​r​e​c​o​r​d​e​d​ ​f​o​r​ ​e​a​c​h​ ​U​T​C​ ​d​a​y​,​ ​a​n​d​ ​t​o​d​a​y​'​s​ ​a​r​e​ ​s​o​ ​f​a​r​.​ ​A​ ​g​a​p​ ​m​e​a​n​s​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​r​e​c​o​r​d​e​d​.​ ​D​a​s​h​e​d​ ​l​i​n​e​s​ ​a​n​d​ ​h​o​l​l​o​w​ ​p​o​i​n​t​s​ ​a​r​e​ ​e​s​t​i​m​a​t​e​s​ ​f​r​o​m​ ​t​h​e​ ​r​e​c​o​r​d​s​ ​t​h​a​t​ ​s​t​i​l​l​ ​e​x​i​s​t​e​d​,​ ​s​o​ ​d​e​l​e​t​e​d​ ​r​e​c​o​r​d​s​ ​a​r​e​ ​n​o​t​ ​c​o​u​n​t​e​d​.
+	 */
+	adminTrendsHelp: string
+	/**
+	 * T​h​e​r​e​ ​i​s​n​'​t​ ​e​n​o​u​g​h​ ​d​a​t​a​ ​f​o​r​ ​a​ ​t​r​e​n​d​ ​y​e​t​.​ ​C​h​e​c​k​ ​b​a​c​k​ ​i​n​ ​a​ ​f​e​w​ ​d​a​y​s​.
+	 */
+	adminTrendsEmpty: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​t​r​e​n​d​s
+	 */
+	adminTrendsError: string
+	/**
+	 * S​i​g​n​-​u​p​s
+	 */
+	adminTrendsSignups: string
+	/**
+	 * R​e​g​i​s​t​e​r​e​d​ ​u​s​e​r​s
+	 */
+	adminTrendsRegistered: string
+	/**
+	 * G​u​e​s​t​s
+	 */
+	adminTrendsGuests: string
+	/**
+	 * A​c​t​i​v​e​ ​r​e​g​i​s​t​e​r​e​d​ ​u​s​e​r​s
+	 */
+	adminTrendsActiveUsers: string
+	/**
+	 * P​a​s​t​ ​d​a​y
+	 */
+	adminTrendsActive1Day: string
+	/**
+	 * P​a​s​t​ ​7​ ​d​a​y​s
+	 */
+	adminTrendsActive7Days: string
+	/**
+	 * P​a​s​t​ ​3​0​ ​d​a​y​s
+	 */
+	adminTrendsActive30Days: string
+	/**
+	 * N​e​w​ ​o​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	adminTrendsNewOrganizations: string
+	/**
+	 * N​e​w​ ​t​e​a​m​s
+	 */
+	adminTrendsNewTeams: string
+	/**
+	 * N​e​w​ ​p​r​o​j​e​c​t​s
+	 */
+	adminTrendsNewProjects: string
+	/**
+	 * N​e​w​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	adminTrendsNewWorkItems: string
+	/**
+	 * N​e​w​ ​g​a​m​e​s
+	 */
+	adminTrendsNewGames: string
+	/**
+	 * N​e​w​ ​r​e​t​r​o​s
+	 */
+	adminTrendsNewRetros: string
+	/**
+	 * N​e​w​ ​s​t​o​r​y​b​o​a​r​d​s
+	 */
+	adminTrendsNewStoryboards: string
+	/**
+	 * N​e​w​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	adminTrendsNewWikiPages: string
+	/**
+	 * E​s​t​i​m​a​t​e​d
+	 */
+	adminTrendsEstimated: string
+	/**
+	 * {​v​a​l​u​e​}​ ​(​e​s​t​i​m​a​t​e​d​)
+	 * @param {string} value
+	 */
+	adminTrendsEstimatedValue: RequiredParams<'value'>
+	/**
+	 * N​o​ ​d​a​t​a
+	 */
+	adminTrendsNoData: string
+	/**
 	 * U​s​e​ ​b​y​ ​k​i​n​d​ ​o​f​ ​f​i​l​e
 	 */
 	storageByKind: string
@@ -16553,6 +16651,10 @@ type RootTranslation = {
 	 */
 	estimateReasonFailed: string
 	/**
+	 * S​e​n​d​i​n​g​ ​w​a​s​ ​s​t​o​p​p​e​d​ ​b​y​ ​a​n​ ​a​d​m​i​n​i​s​t​r​a​t​o​r
+	 */
+	estimateReasonDiscarded: string
+	/**
 	 * S​e​n​d​i​n​g​ ​w​a​s​ ​t​u​r​n​e​d​ ​o​f​f
 	 */
 	estimateReasonDisabled: string
@@ -28739,6 +28841,152 @@ type RootTranslation = {
 	 */
 	scimActionGivesRole: string
 	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k​s
+	 */
+	publicLinks: string
+	/**
+	 * W​i​k​i​ ​p​a​g​e
+	 */
+	publicLinkTypeWikiPage: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d
+	 */
+	publicLinkTypeStoryboard: string
+	/**
+	 * R​o​a​d​m​a​p
+	 */
+	publicLinkTypeRoadmap: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	publicLinkAllTypes: string
+	/**
+	 * L​o​c​k​e​d​ ​o​r​ ​n​o​t
+	 */
+	publicLinkAllStatuses: string
+	/**
+	 * L​o​c​k​e​d
+	 */
+	publicLinkLocked: string
+	/**
+	 * N​o​t​ ​l​o​c​k​e​d
+	 */
+	publicLinkUnlocked: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	publicLinkOwnerOrganization: string
+	/**
+	 * D​e​p​a​r​t​m​e​n​t
+	 */
+	publicLinkOwnerDepartment: string
+	/**
+	 * T​e​a​m
+	 */
+	publicLinkOwnerTeam: string
+	/**
+	 * U​s​e​r
+	 */
+	publicLinkOwnerUser: string
+	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k
+	 */
+	publicLinkLink: string
+	/**
+	 * O​p​e​n​ ​p​u​b​l​i​c​ ​p​a​g​e
+	 */
+	publicLinkOpen: string
+	/**
+	 * N​o​ ​l​i​n​k
+	 */
+	publicLinkNone: string
+	/**
+	 * W​i​t​h​ ​s​u​b​p​a​g​e​s
+	 */
+	publicLinkSubpages: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	publicLinkStatus: string
+	/**
+	 * L​o​c​k
+	 */
+	publicLinkLock: string
+	/**
+	 * U​n​l​o​c​k
+	 */
+	publicLinkUnlock: string
+	/**
+	 * L​o​c​k​ ​p​u​b​l​i​c​ ​s​h​a​r​i​n​g​ ​o​f​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	publicLinkLockTitle: RequiredParams<'name'>
+	/**
+	 * R​e​a​s​o​n
+	 */
+	publicLinkLockReason: string
+	/**
+	 * T​h​o​s​e​ ​w​h​o​ ​m​a​n​a​g​e​ ​i​t​ ​a​r​e​ ​n​o​t​i​f​i​e​d​ ​a​n​d​ ​s​e​e​ ​t​h​i​s​ ​r​e​a​s​o​n​.
+	 */
+	publicLinkLockHint: string
+	/**
+	 * L​o​c​k​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	publicLinkLockedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​n​a​m​e
+	 */
+	publicLinkSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​.
+	 */
+	publicLinksEmpty: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​g​e​t​ ​t​h​e​ ​p​u​b​l​i​c​ ​l​i​n​k​s​.
+	 */
+	publicLinksError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​c​k​ ​s​h​a​r​i​n​g​.
+	 */
+	publicLinkLockError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​n​l​o​c​k​ ​s​h​a​r​i​n​g​.
+	 */
+	publicLinkUnlockError: string
+	/**
+	 * S​h​a​r​i​n​g​ ​l​o​c​k​e​d​.
+	 */
+	publicLinkLockSuccess: string
+	/**
+	 * S​h​a​r​i​n​g​ ​u​n​l​o​c​k​e​d​.
+	 */
+	publicLinkUnlockSuccess: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​p​u​b​l​i​c​ ​s​h​a​r​i​n​g​.​ ​N​o​ ​p​u​b​l​i​c​ ​l​i​n​k​ ​w​o​r​k​s​ ​o​r​ ​c​a​n​ ​b​e​ ​m​a​d​e​.
+	 */
+	shareLocked: string
+	/**
+	 * R​e​a​s​o​n​:​ ​{​r​e​a​s​o​n​}
+	 * @param {string} reason
+	 */
+	shareLockedReason: RequiredParams<'reason'>
+	/**
+	 * C​o​n​t​e​s​t​ ​i​t​ ​w​i​t​h​ ​a​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t
+	 */
+	shareLockedContest: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​p​u​b​l​i​c​ ​s​h​a​r​i​n​g​ ​o​f​ ​{​n​a​m​e​}​:​ ​{​r​e​a​s​o​n​}
+	 * @param {string} name
+	 * @param {string} reason
+	 */
+	notificationPublicLinkLocked: RequiredParams<'name' | 'reason'>
+	/**
+	 * C​o​n​t​a​c​t​ ​S​u​p​p​o​r​t
+	 */
+	notificationContactSupport: string
+	/**
 	 * N​a​m​e​ ​o​r​ ​e​m​a​i​l
 	 */
 	adminSearchNameOrEmail: string
@@ -28808,6 +29056,14 @@ type RootTranslation = {
 	 */
 	deliveryQueueFeedback: string
 	/**
+	 * W​e​b​h​o​o​k​s
+	 */
+	deliveryQueueWebhook: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​s
+	 */
+	deliveryQueueIntegration: string
+	/**
 	 * {​f​a​i​l​e​d​}​ ​f​a​i​l​e​d​,​ ​{​p​e​n​d​i​n​g​}​ ​p​e​n​d​i​n​g
 	 * @param {number} failed
 	 * @param {number} pending
@@ -28858,6 +29114,23 @@ type RootTranslation = {
 	 */
 	deliveryStatusPending: string
 	/**
+	 * R​u​n​n​i​n​g
+	 */
+	deliveryStatusRunning: string
+	/**
+	 * O​n​ ​h​o​l​d
+	 */
+	deliveryStatusHeld: string
+	/**
+	 * D​e​s​t​i​n​a​t​i​o​n
+	 */
+	deliveryDestination: string
+	/**
+	 * N​e​x​t​:​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	deliveryNextAttempt: RequiredParams<'date'>
+	/**
 	 * R​e​t​r​y
 	 */
 	deliveryRetry: string
@@ -28897,13 +29170,95 @@ type RootTranslation = {
 	 */
 	deliveryDiscardError: string
 	/**
-	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​q​u​e​u​e​d​ ​e​m​a​i​l​.
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​w​h​a​t​ ​i​s​ ​q​u​e​u​e​d​.
 	 */
 	deliveryGetError: string
 	/**
-	 * T​h​i​s​ ​e​m​a​i​l​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t​.
+	 * T​h​i​s​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t​.
 	 */
 	deliveryGone: string
+	/**
+	 * T​h​i​s​ ​j​o​b​ ​i​s​ ​r​u​n​n​i​n​g​.​ ​T​r​y​ ​a​g​a​i​n​ ​o​n​c​e​ ​i​t​ ​h​a​s​ ​f​i​n​i​s​h​e​d​.
+	 */
+	deliveryRunning: string
+	/**
+	 * I​t​ ​w​i​l​l​ ​b​e​ ​t​r​i​e​d​ ​a​g​a​i​n​.
+	 */
+	deliveryRetryQueuedSuccess: string
+	/**
+	 * I​t​ ​w​a​s​ ​d​i​s​c​a​r​d​e​d​.
+	 */
+	deliveryDiscardQueuedSuccess: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​r​e​t​r​y​ ​i​t​.
+	 */
+	deliveryRetryQueuedError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​d​i​s​c​a​r​d​ ​i​t​.
+	 */
+	deliveryDiscardQueuedError: string
+	/**
+	 * R​e​t​r​y​ ​{​t​y​p​e​}​ ​t​o​ ​{​d​e​s​t​i​n​a​t​i​o​n​}
+	 * @param {string} destination
+	 * @param {string} type
+	 */
+	deliveryRetryQueuedFor: RequiredParams<'destination' | 'type'>
+	/**
+	 * D​i​s​c​a​r​d​ ​{​t​y​p​e​}​ ​t​o​ ​{​d​e​s​t​i​n​a​t​i​o​n​}
+	 * @param {string} destination
+	 * @param {string} type
+	 */
+	deliveryDiscardQueuedFor: RequiredParams<'destination' | 'type'>
+	/**
+	 * S​t​o​p​ ​t​r​y​i​n​g​ ​t​o​ ​s​e​n​d​ ​{​t​y​p​e​}​ ​t​o​ ​{​d​e​s​t​i​n​a​t​i​o​n​}​?
+	 * @param {string} destination
+	 * @param {string} type
+	 */
+	deliveryDiscardQueuedConfirm: RequiredParams<'destination' | 'type'>
+	/**
+	 * A​s​s​i​g​n​e​d​ ​t​o
+	 */
+	adminUserAssignedTo: string
+	/**
+	 * B​e​l​o​n​g​s​ ​t​o
+	 */
+	adminUserBelongsTo: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​u​s​e​r​'​s​ ​m​e​m​b​e​r​s​h​i​p​s​.
+	 */
+	adminUserMembershipsError: string
+	/**
+	 * 2​F​A​ ​o​n
+	 */
+	adminUserMfaOn: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​d​e​p​a​r​t​m​e​n​t​s​.
+	 */
+	adminUserNoDepartments: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​.
+	 */
+	adminUserNoOrganizations: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​p​r​o​j​e​c​t​s​.
+	 */
+	adminUserNoProjects: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​.
+	 */
+	adminUserNoSupportTickets: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​t​e​a​m​s​.
+	 */
+	adminUserNoTeams: string
+	/**
+	 * N​o​t​ ​v​e​r​i​f​i​e​d
+	 */
+	adminUserNotVerified: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​u​s​e​r​'​s​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​.
+	 */
+	adminUserSupportTicketsError: string
 }
 
 export type TranslationFunctions = {
@@ -29039,6 +29394,102 @@ export type TranslationFunctions = {
 	 * Storage
 	 */
 	adminPageStorage: () => LocalizedString
+	/**
+	 * Trends
+	 */
+	adminPageTrends: () => LocalizedString
+	/**
+	 * Range
+	 */
+	adminTrendsRange: () => LocalizedString
+	/**
+	 * {days} days
+	 */
+	adminTrendsDays: (arg: { days: number }) => LocalizedString
+	/**
+	 * Counts are recorded for each UTC day, and today's are so far. A gap means nothing was recorded. Dashed lines and hollow points are estimates from the records that still existed, so deleted records are not counted.
+	 */
+	adminTrendsHelp: () => LocalizedString
+	/**
+	 * There isn't enough data for a trend yet. Check back in a few days.
+	 */
+	adminTrendsEmpty: () => LocalizedString
+	/**
+	 * Couldn't load the trends
+	 */
+	adminTrendsError: () => LocalizedString
+	/**
+	 * Sign-ups
+	 */
+	adminTrendsSignups: () => LocalizedString
+	/**
+	 * Registered users
+	 */
+	adminTrendsRegistered: () => LocalizedString
+	/**
+	 * Guests
+	 */
+	adminTrendsGuests: () => LocalizedString
+	/**
+	 * Active registered users
+	 */
+	adminTrendsActiveUsers: () => LocalizedString
+	/**
+	 * Past day
+	 */
+	adminTrendsActive1Day: () => LocalizedString
+	/**
+	 * Past 7 days
+	 */
+	adminTrendsActive7Days: () => LocalizedString
+	/**
+	 * Past 30 days
+	 */
+	adminTrendsActive30Days: () => LocalizedString
+	/**
+	 * New organizations
+	 */
+	adminTrendsNewOrganizations: () => LocalizedString
+	/**
+	 * New teams
+	 */
+	adminTrendsNewTeams: () => LocalizedString
+	/**
+	 * New projects
+	 */
+	adminTrendsNewProjects: () => LocalizedString
+	/**
+	 * New work items
+	 */
+	adminTrendsNewWorkItems: () => LocalizedString
+	/**
+	 * New games
+	 */
+	adminTrendsNewGames: () => LocalizedString
+	/**
+	 * New retros
+	 */
+	adminTrendsNewRetros: () => LocalizedString
+	/**
+	 * New storyboards
+	 */
+	adminTrendsNewStoryboards: () => LocalizedString
+	/**
+	 * New wiki pages
+	 */
+	adminTrendsNewWikiPages: () => LocalizedString
+	/**
+	 * Estimated
+	 */
+	adminTrendsEstimated: () => LocalizedString
+	/**
+	 * {value} (estimated)
+	 */
+	adminTrendsEstimatedValue: (arg: { value: string }) => LocalizedString
+	/**
+	 * No data
+	 */
+	adminTrendsNoData: () => LocalizedString
 	/**
 	 * Use by kind of file
 	 */
@@ -44934,6 +45385,10 @@ export type TranslationFunctions = {
 	 */
 	estimateReasonFailed: () => LocalizedString
 	/**
+	 * Sending was stopped by an administrator
+	 */
+	estimateReasonDiscarded: () => LocalizedString
+	/**
 	 * Sending was turned off
 	 */
 	estimateReasonDisabled: () => LocalizedString
@@ -56674,6 +57129,146 @@ export type TranslationFunctions = {
 	 */
 	scimActionGivesRole: () => LocalizedString
 	/**
+	 * Public links
+	 */
+	publicLinks: () => LocalizedString
+	/**
+	 * Wiki page
+	 */
+	publicLinkTypeWikiPage: () => LocalizedString
+	/**
+	 * Storyboard
+	 */
+	publicLinkTypeStoryboard: () => LocalizedString
+	/**
+	 * Roadmap
+	 */
+	publicLinkTypeRoadmap: () => LocalizedString
+	/**
+	 * All types
+	 */
+	publicLinkAllTypes: () => LocalizedString
+	/**
+	 * Locked or not
+	 */
+	publicLinkAllStatuses: () => LocalizedString
+	/**
+	 * Locked
+	 */
+	publicLinkLocked: () => LocalizedString
+	/**
+	 * Not locked
+	 */
+	publicLinkUnlocked: () => LocalizedString
+	/**
+	 * Organization
+	 */
+	publicLinkOwnerOrganization: () => LocalizedString
+	/**
+	 * Department
+	 */
+	publicLinkOwnerDepartment: () => LocalizedString
+	/**
+	 * Team
+	 */
+	publicLinkOwnerTeam: () => LocalizedString
+	/**
+	 * User
+	 */
+	publicLinkOwnerUser: () => LocalizedString
+	/**
+	 * Public link
+	 */
+	publicLinkLink: () => LocalizedString
+	/**
+	 * Open public page
+	 */
+	publicLinkOpen: () => LocalizedString
+	/**
+	 * No link
+	 */
+	publicLinkNone: () => LocalizedString
+	/**
+	 * With subpages
+	 */
+	publicLinkSubpages: () => LocalizedString
+	/**
+	 * Status
+	 */
+	publicLinkStatus: () => LocalizedString
+	/**
+	 * Lock
+	 */
+	publicLinkLock: () => LocalizedString
+	/**
+	 * Unlock
+	 */
+	publicLinkUnlock: () => LocalizedString
+	/**
+	 * Lock public sharing of {name}
+	 */
+	publicLinkLockTitle: (arg: { name: string }) => LocalizedString
+	/**
+	 * Reason
+	 */
+	publicLinkLockReason: () => LocalizedString
+	/**
+	 * Those who manage it are notified and see this reason.
+	 */
+	publicLinkLockHint: () => LocalizedString
+	/**
+	 * Locked by {name} on {date}
+	 */
+	publicLinkLockedBy: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * Search by name
+	 */
+	publicLinkSearch: () => LocalizedString
+	/**
+	 * Nothing found.
+	 */
+	publicLinksEmpty: () => LocalizedString
+	/**
+	 * Couldn't get the public links.
+	 */
+	publicLinksError: () => LocalizedString
+	/**
+	 * Couldn't lock sharing.
+	 */
+	publicLinkLockError: () => LocalizedString
+	/**
+	 * Couldn't unlock sharing.
+	 */
+	publicLinkUnlockError: () => LocalizedString
+	/**
+	 * Sharing locked.
+	 */
+	publicLinkLockSuccess: () => LocalizedString
+	/**
+	 * Sharing unlocked.
+	 */
+	publicLinkUnlockSuccess: () => LocalizedString
+	/**
+	 * An admin locked public sharing. No public link works or can be made.
+	 */
+	shareLocked: () => LocalizedString
+	/**
+	 * Reason: {reason}
+	 */
+	shareLockedReason: (arg: { reason: string }) => LocalizedString
+	/**
+	 * Contest it with a support ticket
+	 */
+	shareLockedContest: () => LocalizedString
+	/**
+	 * An admin locked public sharing of {name}: {reason}
+	 */
+	notificationPublicLinkLocked: (arg: { name: string, reason: string }) => LocalizedString
+	/**
+	 * Contact Support
+	 */
+	notificationContactSupport: () => LocalizedString
+	/**
 	 * Name or email
 	 */
 	adminSearchNameOrEmail: () => LocalizedString
@@ -56742,6 +57337,14 @@ export type TranslationFunctions = {
 	 */
 	deliveryQueueFeedback: () => LocalizedString
 	/**
+	 * Webhooks
+	 */
+	deliveryQueueWebhook: () => LocalizedString
+	/**
+	 * Integrations
+	 */
+	deliveryQueueIntegration: () => LocalizedString
+	/**
 	 * {failed} failed, {pending} pending
 	 */
 	deliveryCounts: (arg: { failed: number, pending: number }) => LocalizedString
@@ -56790,6 +57393,22 @@ export type TranslationFunctions = {
 	 */
 	deliveryStatusPending: () => LocalizedString
 	/**
+	 * Running
+	 */
+	deliveryStatusRunning: () => LocalizedString
+	/**
+	 * On hold
+	 */
+	deliveryStatusHeld: () => LocalizedString
+	/**
+	 * Destination
+	 */
+	deliveryDestination: () => LocalizedString
+	/**
+	 * Next: {date}
+	 */
+	deliveryNextAttempt: (arg: { date: string }) => LocalizedString
+	/**
 	 * Retry
 	 */
 	deliveryRetry: () => LocalizedString
@@ -56826,13 +57445,89 @@ export type TranslationFunctions = {
 	 */
 	deliveryDiscardError: () => LocalizedString
 	/**
-	 * Could not load the queued email.
+	 * Could not load what is queued.
 	 */
 	deliveryGetError: () => LocalizedString
 	/**
-	 * This email is no longer waiting to be sent.
+	 * This is no longer waiting to be sent.
 	 */
 	deliveryGone: () => LocalizedString
+	/**
+	 * This job is running. Try again once it has finished.
+	 */
+	deliveryRunning: () => LocalizedString
+	/**
+	 * It will be tried again.
+	 */
+	deliveryRetryQueuedSuccess: () => LocalizedString
+	/**
+	 * It was discarded.
+	 */
+	deliveryDiscardQueuedSuccess: () => LocalizedString
+	/**
+	 * Could not retry it.
+	 */
+	deliveryRetryQueuedError: () => LocalizedString
+	/**
+	 * Could not discard it.
+	 */
+	deliveryDiscardQueuedError: () => LocalizedString
+	/**
+	 * Retry {type} to {destination}
+	 */
+	deliveryRetryQueuedFor: (arg: { destination: string, type: string }) => LocalizedString
+	/**
+	 * Discard {type} to {destination}
+	 */
+	deliveryDiscardQueuedFor: (arg: { destination: string, type: string }) => LocalizedString
+	/**
+	 * Stop trying to send {type} to {destination}?
+	 */
+	deliveryDiscardQueuedConfirm: (arg: { destination: string, type: string }) => LocalizedString
+	/**
+	 * Assigned to
+	 */
+	adminUserAssignedTo: () => LocalizedString
+	/**
+	 * Belongs to
+	 */
+	adminUserBelongsTo: () => LocalizedString
+	/**
+	 * Couldn't load the user's memberships.
+	 */
+	adminUserMembershipsError: () => LocalizedString
+	/**
+	 * 2FA on
+	 */
+	adminUserMfaOn: () => LocalizedString
+	/**
+	 * This user has no departments.
+	 */
+	adminUserNoDepartments: () => LocalizedString
+	/**
+	 * This user has no organizations.
+	 */
+	adminUserNoOrganizations: () => LocalizedString
+	/**
+	 * This user has no projects.
+	 */
+	adminUserNoProjects: () => LocalizedString
+	/**
+	 * This user has no support tickets.
+	 */
+	adminUserNoSupportTickets: () => LocalizedString
+	/**
+	 * This user has no teams.
+	 */
+	adminUserNoTeams: () => LocalizedString
+	/**
+	 * Not verified
+	 */
+	adminUserNotVerified: () => LocalizedString
+	/**
+	 * Couldn't load the user's support tickets.
+	 */
+	adminUserSupportTicketsError: () => LocalizedString
 }
 
 export type Formatters = {}

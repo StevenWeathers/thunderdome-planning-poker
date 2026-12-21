@@ -12,6 +12,7 @@ import (
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/privatefeedback"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/publiclink"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	asanaProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/asana"
 	azureDevOpsProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/azuredevops"
@@ -233,6 +234,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 			SubscriptionDataSvc: subscriptionDataSvc,
 			SubscriptionSvc:     subscriptionService,
 			NotificationDataSvc: notificationDataSvc,
+			PublicLinkDataSvc:   &publiclink.Service{DB: d.DB},
 			InviteCodeDataSvc:   inviteCodeDataSvc,
 			DeliveryDataSvc:     deliveryDataSvc,
 		},

@@ -22,6 +22,7 @@ import (
 )
 
 type roadmapStub struct {
+	lock *thunderdome.ShareLock
 	RoadmapDataSvc
 	err       error
 	scope     thunderdome.RoadmapScope
@@ -403,9 +404,10 @@ func (s *roadmapStub) SetRoadmapWatch(_ context.Context, _ thunderdome.RoadmapSc
 	return s.err
 }
 
-func (s *roadmapStub) GetRoadmapShare(_ context.Context, scope thunderdome.RoadmapScope, _ string) (string, error) {
+func (s *roadmapStub) GetRoadmapShare(_ context.Context, scope thunderdome.RoadmapScope, _ string,
+) (string, *thunderdome.ShareLock, error) {
 	s.scope = scope
-	return "token", s.err
+	return "token", s.lock, s.err
 }
 
 func (s *roadmapStub) CreateRoadmapShare(_ context.Context, scope thunderdome.RoadmapScope, _ string) (string, error) {
@@ -430,6 +432,7 @@ func TestRoadmapShare(t *testing.T) {
 		name    string
 		handler func(*Service) http.HandlerFunc
 		err     error
+		lock    *thunderdome.ShareLock
 		status  int
 		body    string
 	}{
@@ -441,11 +444,15 @@ func TestRoadmapShare(t *testing.T) {
 			status: http.StatusOK},
 		{name: "missing roadmap", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapShareCreate("projectId") },
 			err: thunderdome.ErrRoadmapNotFound, status: http.StatusNotFound},
+		{name: "shows an admin's lock", handler: func(s *Service) http.HandlerFunc { return s.handleGetRoadmapShare("projectId") },
+			lock: &thunderdome.ShareLock{Reason: "leak"}, status: http.StatusOK, body: `"locked":true,"lockReason":"leak"`},
+		{name: "refuses to share while locked", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapShareCreate("projectId") },
+			err: thunderdome.ErrPublicLinkLocked, status: http.StatusForbidden, body: "PUBLIC_LINK_LOCKED"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			stub := &roadmapStub{err: tt.err}
+			stub := &roadmapStub{err: tt.err, lock: tt.lock}
 			s := &Service{Guard: &access.Guard{}, Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
 			req := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/", nil)
 			req.SetPathValue("projectId", scopeProjectID)
