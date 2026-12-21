@@ -39,7 +39,7 @@ describe('PublicLinks', () => {
     await expect.element(page.getByText('Handbook')).toBeVisible();
     await expect.element(page.getByText('Platform')).toBeVisible();
     await expect
-      .element(page.getByRole('link', { name: 'Open public page' }))
+      .element(page.getByRole('link', { name: `${window.location.origin}/shared/wiki/secret` }))
       .toHaveAttribute('href', '/shared/wiki/secret');
 
     await page.getByTestId('public-link-lock').click();
@@ -62,7 +62,7 @@ describe('PublicLinks', () => {
 
     await expect.element(page.getByText('abuse')).toBeVisible();
     await expect.element(page.getByText(/Locked by Sam on/)).toBeVisible();
-    expect(page.getByRole('link', { name: 'Open public page' }).query()).toBeNull();
+    expect(page.getByRole('link', { name: /shared\/wiki/ }).query()).toBeNull();
 
     await page.getByTestId('public-link-unlock').click();
 

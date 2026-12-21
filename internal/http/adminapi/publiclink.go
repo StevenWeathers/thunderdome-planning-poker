@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 
 	"go.uber.org/zap"
 
@@ -133,7 +132,7 @@ func (s *Service) handlePublicLinkLock() http.HandlerFunc {
 			return
 		}
 		body.Reason = strings.TrimSpace(strings.ToValidUTF8(body.Reason, ""))
-		if body.Reason == "" || utf8.RuneCountInString(body.Reason) > thunderdome.ShareLockReasonMaxLength {
+		if err := validate.Struct(body); err != nil {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_REASON"))
 			return
 		}

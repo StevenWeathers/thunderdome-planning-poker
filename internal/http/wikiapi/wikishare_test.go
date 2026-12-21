@@ -182,6 +182,11 @@ func (s *wikiShareLockedStub) CreatePageShare(context.Context, string, string, b
 	return "", thunderdome.ErrPublicLinkLocked
 }
 
+// the data service finds nothing by the link of what is locked
+func (s *wikiShareLockedStub) GetSharedPage(context.Context, string, string) (*thunderdome.SharedWikiPage, error) {
+	return nil, thunderdome.ErrWikiPageNotFound
+}
+
 func TestWikiShareLocked(t *testing.T) {
 	s := wikiService(&wikiStub{})
 	s.WikiDataSvc = &wikiShareLockedStub{}
@@ -194,4 +199,14 @@ func TestWikiShareLocked(t *testing.T) {
 	rec = serveProject(s.handleGetWikiShare("projectId"), http.MethodGet, "", "ADMIN", "ADMIN", path)
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Contains(t, rec.Body.String(), `"locked":true,"lockReason":"abuse"`)
+
+	for name, handler := range map[string]http.HandlerFunc{
+		"page": s.handleGetSharedWikiPage(), "file": s.handleGetSharedWikiFile(),
+	} {
+		for _, pageID := range []string{"", testPageID} {
+			rec = serveProject(handler, http.MethodGet, "", "", "",
+				map[string]string{"token": "token", "pageId": pageID, "fileId": testImageID})
+			assert.Equal(t, http.StatusNotFound, rec.Code, name)
+		}
+	}
 }

@@ -187,9 +187,10 @@
                     href="{publicPages[link.type]}/{link.token}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+                    title={$LL.publicLinkOpen()}
+                    class="block max-w-xs break-all whitespace-normal text-sm text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
                   >
-                    {$LL.publicLinkOpen()}
+                    {window.location.origin}{publicPages[link.type]}/{link.token}
                   </a>
                   {#if link.subpages}
                     <span class="block text-sm text-gray-500 dark:text-gray-400">{$LL.publicLinkSubpages()}</span>

@@ -933,11 +933,12 @@
   let mightShare = $derived(
     publicLinks && $user.rank !== 'GUEST' && (isFacilitator || moderatesComments || $user.rank === 'ADMIN'),
   );
-  let shareAccess = $state<{ canCreate: boolean; needsSubscription?: boolean } | null>(null);
+  let shareAccess = $state<{ canCreate: boolean; needsSubscription?: boolean; locked?: boolean } | null>(null);
   let canShare = $derived(
     mightShare &&
       !!shareAccess &&
-      (shareAccess.canCreate || !!shareAccess.needsSubscription || !!storyboard.hasPublicLink),
+      // the dialog is where those who manage the link see why an admin locked it
+      (shareAccess.canCreate || !!shareAccess.needsSubscription || !!shareAccess.locked || !!storyboard.hasPublicLink),
   );
 
   $effect(() => {

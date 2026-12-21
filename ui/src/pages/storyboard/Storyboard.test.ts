@@ -221,6 +221,15 @@ describe('Storyboard view only link', () => {
     await expect.element(page.getByTestId('storyboard-share-open')).toBeVisible();
   });
 
+  it('is offered while an admin has locked sharing, to say why', async () => {
+    const data = { token: '', canCreate: false, locked: true, lockReason: 'spam' };
+    show(() => Promise.resolve({ json: () => Promise.resolve({ data }) }));
+
+    await page.getByTestId('storyboard-settings').click();
+
+    await expect.element(page.getByTestId('storyboard-share-open')).toBeVisible();
+  });
+
   it('is not offered to a facilitator the server refuses', async () => {
     const xfetch = show(() => Promise.reject([new Error('no'), { status: 403 }]));
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/storyboards/storyboard-1/share'));

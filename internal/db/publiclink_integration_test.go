@@ -224,6 +224,19 @@ func TestPublicLinkLock(t *testing.T) {
 		assert.ElementsMatch(t, []string{teamAdmin}, told(thunderdome.PublicLinkWikiPage, home))
 		assert.ElementsMatch(t, []string{member, facilitator}, told(thunderdome.PublicLinkStoryboard, boardID))
 
+		orgAdmin := user("orgadmin")
+		exec(`INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+			f.org, orgAdmin)
+		orgTeam := insert(`INSERT INTO thunderdome.team (name, organization_id) VALUES ('org team', $1) RETURNING id`, f.org)
+		teamBoard := insert(`INSERT INTO thunderdome.storyboard (owner_id, team_id, name)
+			VALUES ($1, $2, 'Team map') RETURNING id`, member, orgTeam)
+		assert.ElementsMatch(t, []string{orgAdmin}, told(thunderdome.PublicLinkStoryboard, teamBoard),
+			"nobody on the team can manage it, so those above are told")
+		exec(`INSERT INTO thunderdome.storyboard_facilitator (storyboard_id, user_id) VALUES ($1, $2)`, teamBoard, orgAdmin)
+		exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, orgTeam, member)
+		assert.ElementsMatch(t, []string{member, orgAdmin}, told(thunderdome.PublicLinkStoryboard, teamBoard),
+			"a facilitator who administers the team without being on it")
+
 		got := listed(teamAdmin)
 		require.Len(t, got, 1)
 		assert.Equal(t, thunderdome.NotificationTypePublicLinkLocked, got[0].Type)

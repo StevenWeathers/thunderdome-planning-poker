@@ -8,9 +8,10 @@ import (
 )
 
 // publicLinkManagers selects the users who manage the public sharing of what has the ID given by an SQL expression,
-// while it is locked: the admins of a wiki page's or roadmap's owner, or when it has none, of the organization and
-// department above it; and of a storyboard, its owner, facilitators and team admins. A project's are its own admins
-// and those of the organization, department or team that owns it.
+// while it is locked: the admins of a wiki page's or roadmap's owner, or for a storyboard, its team admins with the
+// owner and facilitators, who on a team board must be on the team or administer it. When there are none, the admins of
+// the organization and department above are. A project's are its own admins and those of the organization, department
+// or team that owns it.
 func publicLinkManagers(id string) string {
 	return `WITH owned AS (
 			SELECT c.project_id, COALESCE(c.team_id, pj.team_id) AS team_id,
@@ -23,6 +24,9 @@ func publicLinkManagers(id string) string {
 				UNION ALL
 				SELECT rm.project_id, rm.team_id, rm.department_id, rm.organization_id
 				FROM thunderdome.roadmap rm WHERE rm.id = ` + id + ` AND rm.share_locked_at IS NOT NULL
+				UNION ALL
+				SELECT NULL, sb.team_id, NULL, NULL
+				FROM thunderdome.storyboard sb WHERE sb.id = ` + id + ` AND sb.share_locked_at IS NOT NULL
 			) c
 			LEFT JOIN thunderdome.project pj ON pj.id = c.project_id
 		), direct AS (
@@ -47,17 +51,20 @@ func publicLinkManagers(id string) string {
 			SELECT id, owner_id, team_id FROM thunderdome.storyboard
 			WHERE id = ` + id + ` AND share_locked_at IS NOT NULL
 		)
-		SELECT user_id FROM direct
-		UNION SELECT user_id FROM above WHERE NOT EXISTS (SELECT 1 FROM direct)
-		UNION SELECT m.user_id FROM (
+		, keeper AS (
+			SELECT m.user_id FROM (
 				SELECT id AS storyboard_id, owner_id AS user_id FROM board
 				UNION SELECT f.storyboard_id, f.user_id FROM thunderdome.storyboard_facilitator f
 					JOIN board ON board.id = f.storyboard_id
 			) m JOIN board ON board.id = m.storyboard_id
-			WHERE board.team_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu
+			WHERE board.team_id IS NULL OR m.user_id IN (SELECT user_id FROM above) OR EXISTS (
+				SELECT 1 FROM thunderdome.active_team_user tu
 				WHERE tu.team_id = board.team_id AND tu.user_id = m.user_id)
-		UNION SELECT tu.user_id FROM board JOIN thunderdome.active_team_user tu
-			ON tu.team_id = board.team_id AND tu.role = 'ADMIN'`
+		)
+		SELECT user_id FROM direct
+		UNION SELECT user_id FROM keeper
+		UNION SELECT user_id FROM above
+			WHERE NOT EXISTS (SELECT 1 FROM direct) AND NOT EXISTS (SELECT 1 FROM keeper)`
 }
 
 // NotifyPublicLinkLocked tells those who manage something that an admin locked public sharing of it, except the admin.
