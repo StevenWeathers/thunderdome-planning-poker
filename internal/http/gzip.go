@@ -33,8 +33,11 @@ func gzipAssets(files http.FileSystem, next http.Handler) http.Handler {
 			return
 		}
 
+		// cleaned from the root, so the path can't lead out of the files
+		name := path.Clean("/" + r.URL.Path)
+
 		// next answers missing files and directories
-		file, err := files.Open(r.URL.Path)
+		file, err := files.Open(name)
 		if err != nil {
 			next.ServeHTTP(w, r)
 			return
@@ -57,7 +60,7 @@ func gzipAssets(files http.FileSystem, next http.Handler) http.Handler {
 		}
 
 		var entry *gzipFile
-		if cached, ok := cache.Load(r.URL.Path); ok {
+		if cached, ok := cache.Load(name); ok {
 			entry = cached.(*gzipFile)
 		}
 		// files read from disk during development may change
@@ -72,7 +75,7 @@ func gzipAssets(files http.FileSystem, next http.Handler) http.Handler {
 			if int64(len(data)) < info.Size() {
 				entry.data = data
 			}
-			cache.Store(r.URL.Path, entry)
+			cache.Store(name, entry)
 		}
 
 		if entry.data == nil {
