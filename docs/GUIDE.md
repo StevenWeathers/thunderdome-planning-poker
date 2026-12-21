@@ -5002,6 +5002,8 @@ The project's **Timesheet** page, in the project's menu, adds up the work logged
 - Each member who logged work has a table of the tickets they worked on, with a column for each day, a total for each
   ticket and day, and their total. Work counts on the day it started, in your own time zone.
 - Choose a **Member** to see only their time. The list has everyone who logged work in the period.
+- The days and the member are kept in the page's address, so copying it shares that view. Whoever opens the link needs
+  access to the project and to be signed in already.
 - Everyone who can open the project can read its timesheet, including the time of the other members.
 - **Export CSV** saves what is shown, a line for each member, ticket and day and one for each time entry, with the time
   in hours, for spreadsheets and payroll.
@@ -5360,6 +5362,23 @@ never shown.
 
 Nothing is sent while SMTP is off, which the page says. Email sent immediately, such as password resets and new
 invites, isn't queued and isn't listed.
+
+### Storage
+
+![Admin storage page](img/admin-storage.png)
+
+The **Storage** page shows where the space taken by uploaded files goes, wherever the instance keeps their bytes. It
+reads the recorded size of each file, never file names or contents.
+
+- **Use by kind of file:** work item images, wiki images, wiki files, work item attachments, story attachments,
+  imported game images, logos and avatars.
+- **Largest owners:** organizations (with their departments, teams and projects), teams outside any organization, and
+  users (their avatar and the files of their games and storyboards that have no team and are linked to no project), each
+  broken down by kind and sortable by any column.
+- **Use of limits:** images of each project (its work items and wiki together) and of each organization, department and
+  team wiki against 100 MB, or 200 MB with a subscription (200 MB for all where the instance has no subscriptions), and
+  attachments of each project against `CONFIG_PROJECT_ATTACHMENTS_MAX_MB`. Those at 80% or more are flagged. The same
+  setting also caps each storyboard and other wiki, which aren't listed here.
 
 ## Languages
 

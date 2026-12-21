@@ -19,7 +19,10 @@ type Config struct {
 	CleanupRetrosDaysOld      int
 	CleanupStoryboardsDaysOld int
 	CleanupGuestsDaysOld      int
-	SMTPEnabled               bool
+	SubscriptionsEnabled      bool
+	// ProjectAttachmentsMaxBytes is the most a project's attachments may take up together
+	ProjectAttachmentsMaxBytes int64
+	SMTPEnabled                bool
 	// ItemEmailNotifications and FeatureProjectFeedbackPortal turn on the queues of their email
 	ItemEmailNotifications       bool
 	FeatureProjectFeedbackPortal bool

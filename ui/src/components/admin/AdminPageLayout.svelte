@@ -21,6 +21,7 @@
     Package,
     InboxIcon,
     HeartPulse,
+    HardDrive,
     KeyRound,
     Send,
   } from '@lucide/svelte';
@@ -76,6 +77,14 @@
             icon: Bell,
             label: $LL.adminPageAlerts(),
             path: appRoutes.adminAlerts,
+            enabled: true,
+          },
+          {
+            name: 'Storage',
+            section: 'overview',
+            icon: HardDrive,
+            label: $LL.adminPageStorage(),
+            path: appRoutes.adminStorage,
             enabled: true,
           },
           {
