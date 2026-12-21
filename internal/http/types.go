@@ -185,6 +185,8 @@ type Config struct {
 	AvatarService string
 	// ID of default template to select for Retro creation
 	RetroDefaultTemplateID string
+	// GzipAssets compresses the text files of the UI for clients that accept it
+	GzipAssets bool
 	// Whether to use the OS filesystem or embedded
 	EmbedUseOS                bool
 	CleanupBattlesDaysOld     int

@@ -46,6 +46,8 @@ type Http struct {
 	TrustedProxies []string `mapstructure:"trusted_proxies"`
 	// SearchIndexing lets search engines index the public pages, listed by sitemap.xml
 	SearchIndexing bool `mapstructure:"search_indexing"`
+	// GzipAssets compresses the text files of the UI, for instances without a proxy or CDN that does
+	GzipAssets bool `mapstructure:"gzip_assets"`
 }
 
 // Admin is the application admin configuration

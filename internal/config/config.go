@@ -39,6 +39,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("http.websocket_subdomain", "")
 	viper.SetDefault("http.trusted_proxies", defaultHTTPTrustedProxies)
 	viper.SetDefault("http.search_indexing", true)
+	viper.SetDefault("http.gzip_assets", false)
 
 	viper.SetDefault("otel.enabled", false)
 	viper.SetDefault("otel.service_name", "thunderdome")
