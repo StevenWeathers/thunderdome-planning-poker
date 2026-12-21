@@ -134,13 +134,15 @@ func (s *Service) GetSubscriptionBySubscriptionID(ctx context.Context, subscript
 }
 
 // CreateSubscription creates a new subscription in the database.
+// Guests can't own one, so for a guest or unknown user it returns ErrSubscriptionUserNotRegistered.
 func (s *Service) CreateSubscription(ctx context.Context, subscription thunderdome.Subscription) (thunderdome.Subscription, error) {
 	sub := thunderdome.Subscription{}
 
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.subscription
 				(user_id, team_id, organization_id, customer_id, subscription_id, type, expires)
-				VALUES ($1, NULLIF($2::text,'')::uuid, NULLIF($3::text,'')::uuid, $4, $5, $6, $7)
+				SELECT u.id, NULLIF($2::text,'')::uuid, NULLIF($3::text,'')::uuid, $4, $5, $6, $7
+				FROM thunderdome.users u WHERE u.id = $1 AND u.type <> 'GUEST'
 				RETURNING id, user_id, COALESCE(team_id::text, ''), COALESCE(organization_id::text, ''), customer_id, subscription_id, active, type, expires, created_date, updated_date;`,
 		subscription.UserID, subscription.TeamID, subscription.OrganizationID,
 		subscription.CustomerID, subscription.SubscriptionID, subscription.Type, subscription.Expires,
@@ -149,6 +151,9 @@ func (s *Service) CreateSubscription(ctx context.Context, subscription thunderdo
 		&sub.CustomerID, &sub.SubscriptionID, &sub.Active, &sub.Type, &sub.Expires,
 		&sub.CreatedDate, &sub.UpdatedDate,
 	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return sub, thunderdome.ErrSubscriptionUserNotRegistered
+	}
 	if err != nil {
 		return sub, fmt.Errorf("error encountered creating subscription: %v", err)
 	}
@@ -156,7 +161,9 @@ func (s *Service) CreateSubscription(ctx context.Context, subscription thunderdo
 	return sub, nil
 }
 
-// UpdateSubscription updates an existing subscription in the database.
+// UpdateSubscription updates an existing subscription in the database, the owner doesn't change.
+// A UserID that isn't the owner's returns ErrSubscriptionUserNotRegistered if it is a guest or unknown. The owner's
+// passes, so that what a guest owned before that was refused can still be updated.
 func (s *Service) UpdateSubscription(ctx context.Context, subscriptionID string, subscription thunderdome.Subscription) (thunderdome.Subscription, error) {
 	sub := thunderdome.Subscription{}
 
@@ -164,15 +171,23 @@ func (s *Service) UpdateSubscription(ctx context.Context, subscriptionID string,
 		`UPDATE thunderdome.subscription SET customer_id = $2, subscription_id = $3, active = $4,
  				type = $5, expires = $6, team_id = NULLIF($7::text,'')::uuid, organization_id = NULLIF($8::text,'')::uuid,
  				updated_date = NOW()
- 				WHERE id = $1
+ 				WHERE id = $1 AND ($9::text = '' OR user_id = NULLIF($9::text, '')::uuid OR EXISTS (
+					SELECT 1 FROM thunderdome.users u WHERE u.id = NULLIF($9::text, '')::uuid AND u.type <> 'GUEST'))
 				RETURNING id, user_id, COALESCE(team_id::text, ''), COALESCE(organization_id::text, ''), customer_id, subscription_id, active, type, expires, created_date, updated_date;`,
 		subscriptionID, subscription.CustomerID, subscription.SubscriptionID, subscription.Active,
 		subscription.Type, subscription.Expires, subscription.TeamID, subscription.OrganizationID,
+		subscription.UserID,
 	).Scan(
 		&sub.ID, &sub.UserID, &sub.TeamID, &sub.OrganizationID,
 		&sub.CustomerID, &sub.SubscriptionID, &sub.Active, &sub.Type, &sub.Expires,
 		&sub.CreatedDate, &sub.UpdatedDate,
 	)
+	if errors.Is(err, sql.ErrNoRows) {
+		// either there is no such subscription or the owner was refused
+		if _, getErr := s.GetSubscriptionByID(ctx, subscriptionID); getErr == nil {
+			return sub, thunderdome.ErrSubscriptionUserNotRegistered
+		}
+	}
 	if err != nil {
 		return sub, fmt.Errorf("error encountered updating subscription: %v", err)
 	}

@@ -40,6 +40,8 @@ const (
 	SendReasonFailed            = "failed"
 	SendReasonDisabled          = "disabled"
 	SendReasonAddressNotAllowed = "address_not_allowed"
+	// SendReasonDiscarded is an app admin having stopped it from being sent
+	SendReasonDiscarded = "discarded"
 )
 
 var (

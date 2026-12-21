@@ -16553,6 +16553,10 @@ type RootTranslation = {
 	 */
 	estimateReasonFailed: string
 	/**
+	 * S​e​n​d​i​n​g​ ​w​a​s​ ​s​t​o​p​p​e​d​ ​b​y​ ​a​n​ ​a​d​m​i​n​i​s​t​r​a​t​o​r
+	 */
+	estimateReasonDiscarded: string
+	/**
 	 * S​e​n​d​i​n​g​ ​w​a​s​ ​t​u​r​n​e​d​ ​o​f​f
 	 */
 	estimateReasonDisabled: string
@@ -28950,6 +28954,14 @@ type RootTranslation = {
 	 */
 	deliveryQueueFeedback: string
 	/**
+	 * W​e​b​h​o​o​k​s
+	 */
+	deliveryQueueWebhook: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​s
+	 */
+	deliveryQueueIntegration: string
+	/**
 	 * {​f​a​i​l​e​d​}​ ​f​a​i​l​e​d​,​ ​{​p​e​n​d​i​n​g​}​ ​p​e​n​d​i​n​g
 	 * @param {number} failed
 	 * @param {number} pending
@@ -29000,6 +29012,23 @@ type RootTranslation = {
 	 */
 	deliveryStatusPending: string
 	/**
+	 * R​u​n​n​i​n​g
+	 */
+	deliveryStatusRunning: string
+	/**
+	 * O​n​ ​h​o​l​d
+	 */
+	deliveryStatusHeld: string
+	/**
+	 * D​e​s​t​i​n​a​t​i​o​n
+	 */
+	deliveryDestination: string
+	/**
+	 * N​e​x​t​:​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	deliveryNextAttempt: RequiredParams<'date'>
+	/**
 	 * R​e​t​r​y
 	 */
 	deliveryRetry: string
@@ -29039,13 +29068,51 @@ type RootTranslation = {
 	 */
 	deliveryDiscardError: string
 	/**
-	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​q​u​e​u​e​d​ ​e​m​a​i​l​.
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​w​h​a​t​ ​i​s​ ​q​u​e​u​e​d​.
 	 */
 	deliveryGetError: string
 	/**
-	 * T​h​i​s​ ​e​m​a​i​l​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t​.
+	 * T​h​i​s​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t​.
 	 */
 	deliveryGone: string
+	/**
+	 * T​h​i​s​ ​j​o​b​ ​i​s​ ​r​u​n​n​i​n​g​.​ ​T​r​y​ ​a​g​a​i​n​ ​o​n​c​e​ ​i​t​ ​h​a​s​ ​f​i​n​i​s​h​e​d​.
+	 */
+	deliveryRunning: string
+	/**
+	 * I​t​ ​w​i​l​l​ ​b​e​ ​t​r​i​e​d​ ​a​g​a​i​n​.
+	 */
+	deliveryRetryQueuedSuccess: string
+	/**
+	 * I​t​ ​w​a​s​ ​d​i​s​c​a​r​d​e​d​.
+	 */
+	deliveryDiscardQueuedSuccess: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​r​e​t​r​y​ ​i​t​.
+	 */
+	deliveryRetryQueuedError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​d​i​s​c​a​r​d​ ​i​t​.
+	 */
+	deliveryDiscardQueuedError: string
+	/**
+	 * R​e​t​r​y​ ​{​t​y​p​e​}​ ​t​o​ ​{​d​e​s​t​i​n​a​t​i​o​n​}
+	 * @param {string} destination
+	 * @param {string} type
+	 */
+	deliveryRetryQueuedFor: RequiredParams<'destination' | 'type'>
+	/**
+	 * D​i​s​c​a​r​d​ ​{​t​y​p​e​}​ ​t​o​ ​{​d​e​s​t​i​n​a​t​i​o​n​}
+	 * @param {string} destination
+	 * @param {string} type
+	 */
+	deliveryDiscardQueuedFor: RequiredParams<'destination' | 'type'>
+	/**
+	 * S​t​o​p​ ​t​r​y​i​n​g​ ​t​o​ ​s​e​n​d​ ​{​t​y​p​e​}​ ​t​o​ ​{​d​e​s​t​i​n​a​t​i​o​n​}​?
+	 * @param {string} destination
+	 * @param {string} type
+	 */
+	deliveryDiscardQueuedConfirm: RequiredParams<'destination' | 'type'>
 	/**
 	 * A​s​s​i​g​n​e​d​ ​t​o
 	 */
@@ -45120,6 +45187,10 @@ export type TranslationFunctions = {
 	 */
 	estimateReasonFailed: () => LocalizedString
 	/**
+	 * Sending was stopped by an administrator
+	 */
+	estimateReasonDiscarded: () => LocalizedString
+	/**
 	 * Sending was turned off
 	 */
 	estimateReasonDisabled: () => LocalizedString
@@ -57064,6 +57135,14 @@ export type TranslationFunctions = {
 	 */
 	deliveryQueueFeedback: () => LocalizedString
 	/**
+	 * Webhooks
+	 */
+	deliveryQueueWebhook: () => LocalizedString
+	/**
+	 * Integrations
+	 */
+	deliveryQueueIntegration: () => LocalizedString
+	/**
 	 * {failed} failed, {pending} pending
 	 */
 	deliveryCounts: (arg: { failed: number, pending: number }) => LocalizedString
@@ -57112,6 +57191,22 @@ export type TranslationFunctions = {
 	 */
 	deliveryStatusPending: () => LocalizedString
 	/**
+	 * Running
+	 */
+	deliveryStatusRunning: () => LocalizedString
+	/**
+	 * On hold
+	 */
+	deliveryStatusHeld: () => LocalizedString
+	/**
+	 * Destination
+	 */
+	deliveryDestination: () => LocalizedString
+	/**
+	 * Next: {date}
+	 */
+	deliveryNextAttempt: (arg: { date: string }) => LocalizedString
+	/**
 	 * Retry
 	 */
 	deliveryRetry: () => LocalizedString
@@ -57148,13 +57243,45 @@ export type TranslationFunctions = {
 	 */
 	deliveryDiscardError: () => LocalizedString
 	/**
-	 * Could not load the queued email.
+	 * Could not load what is queued.
 	 */
 	deliveryGetError: () => LocalizedString
 	/**
-	 * This email is no longer waiting to be sent.
+	 * This is no longer waiting to be sent.
 	 */
 	deliveryGone: () => LocalizedString
+	/**
+	 * This job is running. Try again once it has finished.
+	 */
+	deliveryRunning: () => LocalizedString
+	/**
+	 * It will be tried again.
+	 */
+	deliveryRetryQueuedSuccess: () => LocalizedString
+	/**
+	 * It was discarded.
+	 */
+	deliveryDiscardQueuedSuccess: () => LocalizedString
+	/**
+	 * Could not retry it.
+	 */
+	deliveryRetryQueuedError: () => LocalizedString
+	/**
+	 * Could not discard it.
+	 */
+	deliveryDiscardQueuedError: () => LocalizedString
+	/**
+	 * Retry {type} to {destination}
+	 */
+	deliveryRetryQueuedFor: (arg: { destination: string, type: string }) => LocalizedString
+	/**
+	 * Discard {type} to {destination}
+	 */
+	deliveryDiscardQueuedFor: (arg: { destination: string, type: string }) => LocalizedString
+	/**
+	 * Stop trying to send {type} to {destination}?
+	 */
+	deliveryDiscardQueuedConfirm: (arg: { destination: string, type: string }) => LocalizedString
 	/**
 	 * Assigned to
 	 */

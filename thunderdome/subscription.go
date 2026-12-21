@@ -1,6 +1,7 @@
 package thunderdome
 
 import (
+	"errors"
 	"time"
 )
 
@@ -47,3 +48,6 @@ type SubscriptionFilter struct {
 	TeamID         string
 	OrganizationID string
 }
+
+// ErrSubscriptionUserNotRegistered is for a subscription owner who is a guest or does not exist
+var ErrSubscriptionUserNotRegistered = errors.New("SUBSCRIPTION_USER_NOT_REGISTERED")
