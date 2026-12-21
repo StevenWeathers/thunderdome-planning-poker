@@ -1,5 +1,5 @@
-// Package adminapi holds the REST handlers of app administration: admins, alerts, maintenance, queued deliveries and
-// subscriptions.
+// Package adminapi holds the REST handlers of app administration: admins, alerts, maintenance, queued deliveries,
+// subscriptions and the system status.
 package adminapi
 
 import (
@@ -30,6 +30,10 @@ type Config struct {
 	// are all about Planning Poker stories
 	FeatureProjectWebhooks bool
 	FeaturePoker           bool
+	// Version, WebsocketBus and StorageBackend are told on the System page
+	Version        string
+	WebsocketBus   string
+	StorageBackend string
 }
 
 // Service serves the handlers
@@ -54,6 +58,8 @@ type Service struct {
 	NotificationDataSvc NotificationDataSvc
 	PublicLinkDataSvc   PublicLinkDataSvc
 	DeliveryDataSvc     DeliveryDataSvc
+	Database            DatabaseSvc
+	Jobs                JobStatusSvc
 
 	// DisconnectUser ends a user's live connections
 	DisconnectUser func(userID string)

@@ -3,6 +3,8 @@ package checkinreminder
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -11,8 +13,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// interval is how often the times are looked at, which is how late a reminder can be
-const interval = 5 * time.Minute
+// Interval is how often the times are looked at, which is how late a reminder can be
+const Interval = 5 * time.Minute
 
 // Store is where the times and members are kept
 type Store interface {
@@ -36,23 +38,9 @@ type Runner struct {
 	Now func() time.Time
 }
 
-// Run sends what is due, now and then, until the context ends
-func (r *Runner) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		r.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
-
-// RunOnce reminds the members of the teams that are due. A failure is logged and doesn't stop the others.
-func (r *Runner) RunOnce(ctx context.Context) {
+// RunOnce reminds the members of the teams that are due, returning what went wrong. A failure is logged and doesn't
+// stop the others.
+func (r *Runner) RunOnce(ctx context.Context) error {
 	now := time.Now()
 	if r.Now != nil {
 		now = r.Now()
@@ -61,29 +49,34 @@ func (r *Runner) RunOnce(ctx context.Context) {
 	teams, err := r.Store.CheckinReminderClaimDue(ctx, now)
 	if err != nil {
 		r.Logger.Ctx(ctx).Error("checkin reminder claim error", zap.Error(err))
-		return
+		return fmt.Errorf("claim check-in reminders: %w", err)
 	}
 
+	var errs []error
 	for _, team := range teams {
-		r.remind(ctx, team)
+		errs = append(errs, r.remind(ctx, team))
 	}
+
+	return errors.Join(errs...)
 }
 
-func (r *Runner) remind(ctx context.Context, team *thunderdome.CheckinReminderTeam) {
+func (r *Runner) remind(ctx context.Context, team *thunderdome.CheckinReminderTeam) error {
 	recipients, err := r.Store.CheckinReminderRecipients(ctx, team.ID, team.Date)
 	if err != nil {
 		r.Logger.Ctx(ctx).Error("checkin reminder recipients error", zap.Error(err), zap.String("team_id", team.ID))
-		return
+		return fmt.Errorf("list check-in reminder recipients: %w", err)
 	}
 	userIDs := make([]string, 0, len(recipients))
 	for _, recipient := range recipients {
 		userIDs = append(userIDs, recipient.UserID)
 	}
+	var errs []error
 	if err := r.Store.CheckinReminderNotify(ctx, team.ID, userIDs); err != nil {
 		r.Logger.Ctx(ctx).Error("checkin reminder notify error", zap.Error(err), zap.String("team_id", team.ID))
+		errs = append(errs, fmt.Errorf("notify of check-in: %w", err))
 	}
 	if r.Email == nil {
-		return
+		return errors.Join(errs...)
 	}
 	for _, recipient := range recipients {
 		if recipient.Email == "" {
@@ -92,6 +85,9 @@ func (r *Runner) remind(ctx context.Context, team *thunderdome.CheckinReminderTe
 		if err := r.Email.SendCheckinReminder(team.ID, team.Name, recipient.Name, recipient.Email); err != nil {
 			r.Logger.Ctx(ctx).Error("checkin reminder send error", zap.Error(err), zap.String("team_id", team.ID),
 				zap.String("user_id", recipient.UserID))
+			errs = append(errs, fmt.Errorf("send check-in reminder: %w", err))
 		}
 	}
+
+	return errors.Join(errs...)
 }

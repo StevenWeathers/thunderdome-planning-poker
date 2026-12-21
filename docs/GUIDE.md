@@ -5460,6 +5460,26 @@ reads the recorded size of each file, never file names or contents.
   attachments of each project against `CONFIG_PROJECT_ATTACHMENTS_MAX_MB`. Those at 80% or more are flagged. The same
   setting also caps each storyboard and other wiki, which aren't listed here.
 
+### System
+
+![Admin system page](img/admin-system.png)
+
+The **System** page shows whether the instance is healthy without reading server logs or the database.
+
+- **This instance:** the app version, whether the database answers and its migration version, the WebSocket bus driver,
+  where new files are stored, and whether email (SMTP) is on.
+- **Send test email:** sends an email to your own address only, at most 5 times in 10 minutes. If it fails, what the mail
+  server answered is shown.
+- **Background jobs:** each job with whether it is on (and if not, why), when it last started and finished, and its last
+  error. The last error stays until another replaces it, so check its time. A job is marked **Late** when it hasn't
+  started for three of its intervals, and at least 5 minutes, which also covers a run that is stuck.
+
+If the runs can't be read, the page says so rather than showing every job as never run.
+
+With several instances, a job's times and error are the latest from any of them, while the details above and whether a
+job is on are those of the instance that answered. Error text is shortened, and secrets, addresses and email addresses
+are removed from it. The same information is at `GET /api/admin/system`.
+
 ### Subscriptions
 
 ![Admin team page showing a team covered by its organization](img/admin-team-subscription.png)

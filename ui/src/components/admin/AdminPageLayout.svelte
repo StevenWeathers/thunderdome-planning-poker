@@ -3,6 +3,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import {
+    Activity,
     ChartLine,
     ChartNoAxesColumn,
     Bell,
@@ -103,6 +104,14 @@
             icon: HardDrive,
             label: $LL.adminPageStorage(),
             path: appRoutes.adminStorage,
+            enabled: true,
+          },
+          {
+            name: 'System',
+            section: 'overview',
+            icon: Activity,
+            label: $LL.systemPageTitle(),
+            path: appRoutes.adminSystem,
             enabled: true,
           },
           {

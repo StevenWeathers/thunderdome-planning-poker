@@ -20,22 +20,14 @@ func (s *storeStub) RecordDailyStats(context.Context) error {
 	return s.err
 }
 
-func TestRun(t *testing.T) {
-	tests := []struct {
-		name string
-		err  error
-	}{
-		{"records at once", nil},
-		{"carries on past a failure", assert.AnError},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			ctx, cancel := context.WithCancel(context.Background())
-			cancel()
-			store := &storeStub{err: tt.err}
+func TestRunOnce(t *testing.T) {
+	for name, err := range map[string]error{"records the day": nil, "says what went wrong": assert.AnError} {
+		t.Run(name, func(t *testing.T) {
+			store := &storeStub{err: err}
 
-			(&Runner{Store: store, Logger: otelzap.New(zap.NewNop())}).Run(ctx)
+			got := (&Runner{Store: store, Logger: otelzap.New(zap.NewNop())}).RunOnce(context.Background())
 
+			assert.ErrorIs(t, got, err)
 			assert.Equal(t, 1, store.runs)
 		})
 	}
@@ -57,7 +49,7 @@ func TestUntilNext(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.want, untilNext(tt.now))
+			assert.Equal(t, tt.want, UntilNext(tt.now))
 		})
 	}
 }

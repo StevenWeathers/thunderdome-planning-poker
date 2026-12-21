@@ -3,11 +3,15 @@ package cmd
 import (
 	_ "embed"
 	"net/netip"
+	"strings"
 
 	"github.com/gorilla/securecookie"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/jobs"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/wsbus"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/cookie"
 
@@ -23,6 +27,15 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/email"
 	"go.uber.org/zap"
 )
+
+// websocketBus is the driver websocket rooms are shared with
+func websocketBus(c config.Config) string {
+	if driver := strings.ToLower(strings.TrimSpace(c.Ws.Bus.Driver)); driver != "" {
+		return driver
+	}
+
+	return wsbus.DriverMemory
+}
 
 // httpConfig is the configuration of the server
 func httpConfig(c config.Config, embedUseOS bool, signIn signInSettings, files fileSettings, wikiEmbeds *embed.Policy,
@@ -57,6 +70,8 @@ func httpConfig(c config.Config, embedUseOS bool, signIn signInSettings, files f
 		OrgSSOAllowedPrefixes:        orgSSOAllowedPrefixes,
 		OrgSSOUnavailable:            c.OrgSSOUnavailableReasons(),
 		SMTPEnabled:                  c.Smtp.Enabled,
+		WebsocketBus:                 websocketBus(c),
+		StorageBackend:               files.blobs.Active(),
 		ItemEmailNotifications:       c.Config.ItemEmailNotifications,
 		TrustedProxies:               trustedProxies,
 		FeaturePoker:                 c.Feature.Poker,
@@ -240,7 +255,7 @@ func parseAllowances(c config.Config, logger *otelzap.Logger) (*embed.Policy, []
 // newServer builds the app's HTTP server
 func newServer(c config.Config, version string, embedUseOS bool, signIn signInSettings, files fileSettings,
 	wikiEmbeds *embed.Policy, orgSSOAllowedPrefixes []netip.Prefix, wsCluster *wshub.Cluster, wikiLiveStore wikilive.Store,
-	data *dataServices, emailSvc *email.Service, logger *otelzap.Logger,
+	data *dataServices, emailSvc *email.Service, d *db.Service, scheduler *jobs.Scheduler, logger *otelzap.Logger,
 ) *http.Service {
 	trustedProxies, proxiesErr := c.TrustedProxyPrefixes()
 	if proxiesErr != nil {
@@ -262,6 +277,8 @@ func newServer(c config.Config, version string, embedUseOS bool, signIn signInSe
 		PasskeyLoginSealer: passkeyLoginSealer,
 		Config:             httpConfig(c, embedUseOS, signIn, files, wikiEmbeds, orgSSOAllowedPrefixes, trustedProxies),
 		Email:              emailSvc,
+		Database:           d,
+		Jobs:               scheduler,
 		Cookie:             newCookie(c),
 		Logger:             logger,
 		AccountServices:    data.AccountServices,

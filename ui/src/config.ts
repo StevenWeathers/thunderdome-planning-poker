@@ -69,6 +69,7 @@ const appRoutes = {
   adminSupportTickets: `${adminPrefix}/support-tickets`,
   adminPublicLinks: `${adminPrefix}/public-links`,
   adminDelivery: `${adminPrefix}/delivery`,
+  adminSystem: `${adminPrefix}/system`,
   adminPokerGames: `${adminPrefix}/games`,
   adminRetros: `${adminPrefix}/retros`,
   adminStoryboards: `${adminPrefix}/storyboards`,

@@ -7,6 +7,7 @@ import (
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/config"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/jobs"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/logging"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -119,8 +120,10 @@ func serve(embedUseOS bool) {
 	wikiEmbeds, orgSSOAllowedPrefixes := parseAllowances(c, logger)
 	emailSvc := newEmail(c, logger)
 	data := newDataServices(c, d, signIn, files, emailSvc, logger)
-	h := newServer(c, version, embedUseOS, signIn, files, wikiEmbeds, orgSSOAllowedPrefixes, wsCluster, wikiLiveStore, data, emailSvc, logger)
-	startBackgroundJobs(c, d, files, data, h, emailSvc, logger)
+	scheduler := jobs.New(data.admin, logger, secretsOf(c)...)
+	h := newServer(c, version, embedUseOS, signIn, files, wikiEmbeds, orgSSOAllowedPrefixes, wsCluster, wikiLiveStore, data, emailSvc,
+		d, scheduler, logger)
+	startBackgroundJobs(c, d, files, data, h, emailSvc, scheduler, logger)
 
 	err := h.ListenAndServe()
 	if err != nil {

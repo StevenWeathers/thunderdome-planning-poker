@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"errors"
+	"fmt"
 	"net"
 	"strings"
 	"time"
@@ -66,38 +67,26 @@ type Runner struct {
 	Forget func(orgID string)
 }
 
-// runInterval is how often due checks are looked for, they come due every OrgSSODomainRecheckInterval
-const runInterval = time.Hour
-
-// Run checks what is due, now and then, until the context ends
-func (r *Runner) Run(ctx context.Context) {
-	ticker := time.NewTicker(runInterval)
-	defer ticker.Stop()
-
-	for {
-		r.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
+// RunInterval is how often due checks are looked for, they come due every OrgSSODomainRecheckInterval
+const RunInterval = time.Hour
 
 // RunOnce checks the domains that are due and the subscriptions of organizations with SSO. One that fails doesn't
 // keep the others from being checked.
-func (r *Runner) RunOnce(ctx context.Context) {
+func (r *Runner) RunOnce(ctx context.Context) error {
 	logger := r.Logger.Ctx(ctx)
+	var errs []error
 
 	if r.SubscriptionsEnabled {
 		orgs, err := r.Store.UnsubscribedOrganizations(ctx)
 		if err != nil {
 			logger.Error("org sso unsubscribed list error", zap.Error(err))
+			errs = append(errs, fmt.Errorf("list unsubscribed organizations: %w", err))
 		}
 		for _, orgID := range orgs {
 			revoked, err := r.Store.ReleaseUnsubscribed(ctx, orgID)
 			if err != nil {
 				logger.Error("org sso release unsubscribed error", zap.Error(err), zap.String("organization_id", orgID))
+				errs = append(errs, fmt.Errorf("turn off lapsed sso: %w", err))
 				continue
 			}
 			logger.Info("org sso turned off for lapsed subscription", zap.String("organization_id", orgID))
@@ -113,22 +102,24 @@ func (r *Runner) RunOnce(ctx context.Context) {
 	checks, err := r.Store.DomainsDueForCheck(ctx, time.Now().Add(-thunderdome.OrgSSODomainRecheckInterval))
 	if err != nil {
 		logger.Error("org sso domains due error", zap.Error(err))
-		return
+		return errors.Join(append(errs, fmt.Errorf("list domains due: %w", err))...)
 	}
 	for _, check := range checks {
 		if ctx.Err() != nil {
-			return
+			return errors.Join(errs...)
 		}
 		ok, err := DomainHasRecord(ctx, r.Resolver, check.Domain, check.Token)
 		if err != nil {
 			// DNS couldn't be asked, which says nothing about the record, so it is tried again next time
 			logger.Warn("org sso domain check lookup error", zap.Error(err), zap.String("domain", check.Domain),
 				zap.String("organization_id", check.OrganizationID))
+			errs = append(errs, fmt.Errorf("look up domain record: %w", err))
 			continue
 		}
 		if err := r.Store.RecordDomainCheck(ctx, check, ok); err != nil {
 			logger.Error("org sso domain check record error", zap.Error(err), zap.String("domain", check.Domain),
 				zap.String("organization_id", check.OrganizationID))
+			errs = append(errs, fmt.Errorf("record domain check: %w", err))
 			continue
 		}
 		if !ok {
@@ -136,4 +127,6 @@ func (r *Runner) RunOnce(ctx context.Context) {
 				zap.String("organization_id", check.OrganizationID))
 		}
 	}
+
+	return errors.Join(errs...)
 }

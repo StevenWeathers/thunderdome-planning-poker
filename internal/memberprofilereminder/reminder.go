@@ -4,14 +4,16 @@ package memberprofilereminder
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 )
 
-// interval is how often profiles are looked at, reminders are days apart at least so there is no hurry
-const interval = 6 * time.Hour
+// Interval is how often profiles are looked at, reminders are days apart at least so there is no hurry
+const Interval = 6 * time.Hour
 
 // Store is where the profiles are kept
 type Store interface {
@@ -27,26 +29,21 @@ type Runner struct {
 	Logger *otelzap.Logger
 }
 
-// Run does what is due, now and then, until the context ends
-func (r *Runner) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		if told, err := r.Store.MemberProfileNotifyReviews(ctx); err != nil {
-			r.Logger.Ctx(ctx).Error("member profile review notify error", zap.Error(err))
-		} else if told > 0 {
-			r.Logger.Ctx(ctx).Info("members reminded to review their profile", zap.Int("members", told))
-		}
-		if told, err := r.Store.MemberCredentialNotifyExpiring(ctx); err != nil {
-			r.Logger.Ctx(ctx).Error("member credential expiry notify error", zap.Error(err))
-		} else if told > 0 {
-			r.Logger.Ctx(ctx).Info("certification expiry reminders sent", zap.Int("reminders", told))
-		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
+// RunOnce sends what is due. A failure is logged and returned, and what wasn't sent is left to the next run.
+func (r *Runner) RunOnce(ctx context.Context) error {
+	var errs []error
+	if told, err := r.Store.MemberProfileNotifyReviews(ctx); err != nil {
+		r.Logger.Ctx(ctx).Error("member profile review notify error", zap.Error(err))
+		errs = append(errs, fmt.Errorf("remind of profile reviews: %w", err))
+	} else if told > 0 {
+		r.Logger.Ctx(ctx).Info("members reminded to review their profile", zap.Int("members", told))
 	}
+	if told, err := r.Store.MemberCredentialNotifyExpiring(ctx); err != nil {
+		r.Logger.Ctx(ctx).Error("member credential expiry notify error", zap.Error(err))
+		errs = append(errs, fmt.Errorf("remind of expiring certifications: %w", err))
+	} else if told > 0 {
+		r.Logger.Ctx(ctx).Info("certification expiry reminders sent", zap.Int("reminders", told))
+	}
+
+	return errors.Join(errs...)
 }
