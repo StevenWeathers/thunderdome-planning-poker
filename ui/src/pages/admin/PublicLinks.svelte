@@ -33,6 +33,7 @@
     wiki_page: appRoutes.sharedWikiPage,
     storyboard: appRoutes.sharedStoryboard,
     roadmap: appRoutes.sharedRoadmap,
+    feedback_portal: appRoutes.feedbackPortal,
   };
 
   let links = $state<PublicLink[]>([]);
@@ -52,6 +53,7 @@
       wiki_page: $LL.publicLinkTypeWikiPage(),
       storyboard: $LL.publicLinkTypeStoryboard(),
       roadmap: $LL.publicLinkTypeRoadmap(),
+      feedback_portal: $LL.publicLinkTypeFeedbackPortal(),
     })[value];
 
   const ownerLabel = (value: PublicLink['ownerType']) =>
@@ -149,6 +151,7 @@
         <option value="wiki_page">{$LL.publicLinkTypeWikiPage()}</option>
         <option value="storyboard">{$LL.publicLinkTypeStoryboard()}</option>
         <option value="roadmap">{$LL.publicLinkTypeRoadmap()}</option>
+        <option value="feedback_portal">{$LL.publicLinkTypeFeedbackPortal()}</option>
       </SelectInput>
       <SelectInput bind:value={locked} onchange={filter} aria-label={$LL.publicLinkStatus()} data-testid="public-link-locked">
         <option value="">{$LL.publicLinkAllStatuses()}</option>
@@ -175,6 +178,18 @@
             <TableRow itemIndex={i}>
               <RowCol>
                 <span class="break-words">{link.name}</span>
+                {#if link.portal}
+                  <span class="block max-w-xs whitespace-normal break-words text-sm" dir="auto">{link.portal.title}</span>
+                  <span class="flex flex-wrap gap-x-3 text-sm text-gray-500 dark:text-gray-400">
+                    {#if link.portal.requireLogin}
+                      <span>{$LL.publicLinkRequiresLogin()}</span>
+                    {/if}
+                    {#if link.portal.moderated}
+                      <span>{$LL.publicLinkModerated()}</span>
+                    {/if}
+                    <span>{$LL.publicLinkPosts({ count: link.portal.posts })}</span>
+                  </span>
+                {/if}
               </RowCol>
               <RowCol>{typeLabel(link.type)}</RowCol>
               <RowCol>

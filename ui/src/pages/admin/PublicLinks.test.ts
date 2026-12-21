@@ -83,3 +83,25 @@ describe('PublicLinks', () => {
     );
   });
 });
+
+describe('PublicLinks feedback portals', () => {
+  it('shows what a feedback portal is set up to do and links its public page', async () => {
+    show([
+      link({
+        type: 'feedback_portal',
+        name: 'Website',
+        token: 'acme',
+        subpages: false,
+        portal: { title: 'Ideas', requireLogin: true, moderated: true, posts: 7 },
+      }),
+    ]);
+
+    await expect.element(page.getByText('Ideas')).toBeVisible();
+    await expect.element(page.getByText('Sign-in required')).toBeVisible();
+    await expect.element(page.getByText('Moderated')).toBeVisible();
+    await expect.element(page.getByText('Posts: 7')).toBeVisible();
+    await expect
+      .element(page.getByRole('link', { name: `${window.location.origin}/feedback/acme` }))
+      .toHaveAttribute('href', '/feedback/acme');
+  });
+});

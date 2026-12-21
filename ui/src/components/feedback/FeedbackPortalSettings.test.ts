@@ -72,3 +72,30 @@ describe('FeedbackPortalSettings require sign in', () => {
     );
   });
 });
+
+describe('FeedbackPortalSettings locked by an admin', () => {
+  const lock = { reason: 'spam links', lockedAt: '2026-12-21T00:00:00Z' };
+  const show = (extra: object, xfetch = vi.fn()) =>
+    render(FeedbackPortalSettings, {
+      xfetch: xfetch as any,
+      notifications: notifications(),
+      projectPrefix: '/api/projects/p1',
+      portal: settings({ lock, ...extra }),
+      onChange: vi.fn(),
+    });
+
+  it('says why and offers no public link', async () => {
+    show({ enabled: false });
+
+    await expect.element(page.getByTestId('share-locked')).toHaveTextContent('spam links');
+    await expect.element(page.getByLabelText('Turn on the public feedback portal')).toBeDisabled();
+    expect(page.getByTestId('feedback-link').query()).toBeNull();
+  });
+
+  it('lets a portal that is on be turned off', async () => {
+    show({ enabled: true });
+
+    await expect.element(page.getByLabelText('Turn on the public feedback portal')).toBeEnabled();
+    expect(page.getByTestId('feedback-link').query()).toBeNull();
+  });
+});

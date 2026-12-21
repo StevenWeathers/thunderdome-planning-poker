@@ -4,9 +4,11 @@
 
   interface Props {
     reason: string;
+    /** what the lock stops, when that isn't a public link */
+    title?: string;
   }
 
-  let { reason }: Props = $props();
+  let { reason, title }: Props = $props();
 </script>
 
 <div
@@ -14,7 +16,7 @@
   role="alert"
   data-testid="share-locked"
 >
-  <p class="font-bold">{$LL.shareLocked()}</p>
+  <p class="font-bold">{title ?? $LL.shareLocked()}</p>
   <p class="break-words">{$LL.shareLockedReason({ reason })}</p>
   <a class="underline" href={appRoutes.support}>{$LL.shareLockedContest()}</a>
 </div>

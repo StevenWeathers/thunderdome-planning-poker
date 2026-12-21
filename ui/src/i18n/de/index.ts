@@ -7508,6 +7508,12 @@ const de: Translation = {
     'Ein Administrator hat das öffentliche Teilen gesperrt. Kein öffentlicher Link funktioniert oder kann erstellt werden.',
   shareLockedReason: 'Grund: {reason:string}',
   shareLockedContest: 'Per Support-Ticket widersprechen',
+  publicLinkTypeFeedbackPortal: 'Feedback-Portal',
+  publicLinkRequiresLogin: 'Anmeldung erforderlich',
+  publicLinkModerated: 'Moderiert',
+  publicLinkPosts: 'Beiträge: {count:number}',
+  feedbackPortalLocked:
+    'Ein Administrator hat dieses Portal gesperrt. Die Öffentlichkeit kann es weder sehen noch dort posten oder abstimmen, und es kann nicht eingeschaltet werden.',
   notificationPublicLinkLocked:
     'Ein Administrator hat das öffentliche Teilen von {name:string} gesperrt: {reason:string}',
   notificationContactSupport: 'Support kontaktieren',

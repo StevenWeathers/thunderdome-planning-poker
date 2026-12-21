@@ -6752,6 +6752,10 @@ definitions:
         type: string
       enabled:
         type: boolean
+      lock:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ShareLock'
+        description: Lock is an admin's lock on the portal, nil while it isn't locked
       moderate:
         description: Moderate holds new posts until a moderator approves them
         type: boolean
@@ -11568,14 +11572,32 @@ definitions:
         description: OwnerType and OwnerName are of the organization, department,
           team or user it belongs to
         type: string
+      portal:
+        allOf:
+        - $ref: '#/definitions/thunderdome.PublicLinkPortal'
+        description: Portal is what else is told of a feedback portal, nil for the
+          other kinds
       subpages:
         description: Subpages is whether a wiki page's link covers the pages below
           it
         type: boolean
       token:
-        description: Token is of the public link, empty when there is none
+        description: Token is of the public link, or the address of a feedback portal,
+          empty when there is none
         type: string
       type:
+        type: string
+    type: object
+  thunderdome.PublicLinkPortal:
+    properties:
+      moderated:
+        type: boolean
+      posts:
+        description: Posts is how many posts it has, merged ones left out
+        type: integer
+      requireLogin:
+        type: boolean
+      title:
         type: string
     type: object
   thunderdome.PublishedPage:
@@ -18606,15 +18628,17 @@ paths:
   /admin/public-links:
     get:
       description: |-
-        lists the wiki pages, storyboards and roadmaps that have a public link or whose sharing is locked,
-        the locked first. The public page of one with a token is the app's /shared/wiki/{token},
-        /shared/storyboards/{token} or /shared/roadmaps/{token}.
+        lists the wiki pages, storyboards and roadmaps that have a public link and the feedback portals that
+        are on, and those of each whose sharing is locked, the locked first. The public page of one with a token is
+        the app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token} or, for a feedback
+        portal, whose token is its address, /feedback/{token}.
       parameters:
       - description: the kind of content
         enum:
         - wiki_page
         - storyboard
         - roadmap
+        - feedback_portal
         in: query
         name: type
         type: string
@@ -18672,11 +18696,13 @@ paths:
         - wiki_page
         - storyboard
         - roadmap
+        - feedback_portal
         in: path
         name: linkType
         required: true
         type: string
-      - description: the wiki page, storyboard or roadmap ID
+      - description: the wiki page, storyboard or roadmap ID, or the project ID of
+          a feedback portal
         in: path
         name: linkId
         required: true
@@ -18709,19 +18735,22 @@ paths:
       consumes:
       - application/json
       description: |-
-        locks public sharing of a wiki page, storyboard or roadmap. It isn't served by a public link and none
-        can be made until it is unlocked. Those who manage it are told the reason, in the app and by email.
+        locks public sharing of a wiki page, storyboard, roadmap or feedback portal. It isn't served to the
+        public, and no link can be made or the portal turned on, until it is unlocked. Those who manage it are told
+        the reason, in the app and by email.
       parameters:
       - description: the kind of content
         enum:
         - wiki_page
         - storyboard
         - roadmap
+        - feedback_portal
         in: path
         name: linkType
         required: true
         type: string
-      - description: the wiki page, storyboard or roadmap ID
+      - description: the wiki page, storyboard or roadmap ID, or the project ID of
+          a feedback portal
         in: path
         name: linkId
         required: true

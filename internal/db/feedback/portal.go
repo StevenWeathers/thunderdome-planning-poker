@@ -73,14 +73,19 @@ func isUniqueViolation(err error) bool {
 // GetFeedbackPortal gets how a project's portal is set up. A project that never set one up has it off.
 func (s *Service) GetFeedbackPortal(ctx context.Context, projectID string) (*thunderdome.FeedbackPortal, error) {
 	portal := &thunderdome.FeedbackPortal{ProjectID: projectID, Moderate: true}
+	var lockedAt sql.NullTime
+	var lockReason string
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT enabled, slug, title, description, moderate, require_login FROM thunderdome.feedback_portal
-		WHERE project_id = $1`,
+		`SELECT enabled, slug, title, description, moderate, require_login, share_locked_at, share_lock_reason
+		FROM thunderdome.feedback_portal WHERE project_id = $1`,
 		projectID,
-	).Scan(&portal.Enabled, &portal.Slug, &portal.Title, &portal.Description, &portal.Moderate, &portal.RequireLogin)
+	).Scan(&portal.Enabled, &portal.Slug, &portal.Title, &portal.Description, &portal.Moderate, &portal.RequireLogin,
+		&lockedAt, &lockReason)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("get feedback portal error: %w", err)
 	}
+
+	portal.Lock = thunderdome.NewShareLock(lockedAt.Time, lockReason)
 
 	categories, err := s.listCategories(ctx, projectID)
 	if err != nil {
@@ -157,7 +162,8 @@ func (s *Service) listCategories(ctx context.Context, projectID string) ([]*thun
 	return categories, nil
 }
 
-// SaveFeedbackPortal sets up a project's portal. It is given an address when it has none and none is asked for.
+// SaveFeedbackPortal sets up a project's portal. It is given an address when it has none and none is asked for. One
+// an admin locked can't be turned on, though the rest of it can change.
 func (s *Service) SaveFeedbackPortal(ctx context.Context, projectID string, input thunderdome.FeedbackPortalInput,
 ) (*thunderdome.FeedbackPortal, error) {
 	slug := input.Slug
@@ -178,14 +184,22 @@ func (s *Service) SaveFeedbackPortal(ctx context.Context, projectID string, inpu
 				return nil, err
 			}
 		}
-		_, err := s.DB.ExecContext(ctx,
+		result, err := s.DB.ExecContext(ctx,
 			`INSERT INTO thunderdome.feedback_portal (project_id, enabled, slug, title, description, moderate, require_login)
 			VALUES ($1, $2, $3, $4, $5, $6, $7)
 			ON CONFLICT (project_id) DO UPDATE SET enabled = EXCLUDED.enabled, slug = EXCLUDED.slug,
 				title = EXCLUDED.title, description = EXCLUDED.description, moderate = EXCLUDED.moderate, require_login = EXCLUDED.require_login,
-				updated_at = NOW()`,
+				updated_at = NOW()
+			WHERE feedback_portal.share_locked_at IS NULL OR feedback_portal.enabled OR NOT EXCLUDED.enabled`,
 			projectID, input.Enabled, candidate, input.Title, input.Description, input.Moderate, input.RequireLogin)
 		if err == nil {
+			count, err := result.RowsAffected()
+			if err != nil {
+				return nil, fmt.Errorf("save feedback portal error: %w", err)
+			}
+			if count == 0 {
+				return nil, thunderdome.ErrPublicLinkLocked
+			}
 			break
 		}
 		if !isUniqueViolation(err) {

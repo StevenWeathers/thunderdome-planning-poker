@@ -9,11 +9,14 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// FeedbackPortalProject finds the project whose portal is at an address, when the portal is on
+// servedPortal is the condition of a portal the public is served: one that is on and that no admin locked
+const servedPortal = `enabled AND share_locked_at IS NULL`
+
+// FeedbackPortalProject finds the project whose portal is at an address, when the portal is served
 func (s *Service) FeedbackPortalProject(ctx context.Context, slug string) (string, error) {
 	var projectID string
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT project_id FROM thunderdome.feedback_portal WHERE LOWER(slug) = LOWER($1) AND enabled`, slug,
+		`SELECT project_id FROM thunderdome.feedback_portal WHERE LOWER(slug) = LOWER($1) AND `+servedPortal, slug,
 	).Scan(&projectID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", thunderdome.ErrFeedbackPortalNotFound
@@ -32,7 +35,7 @@ func (s *Service) GetPublicFeedbackPortal(ctx context.Context, projectID string,
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT f.slug, p.name, f.title, f.description, f.moderate, f.require_login
 		FROM thunderdome.feedback_portal f JOIN thunderdome.project p ON p.id = f.project_id
-		WHERE f.project_id = $1 AND f.enabled`, projectID,
+		WHERE f.project_id = $1 AND `+servedPortal, projectID,
 	).Scan(&portal.Slug, &portal.ProjectName, &portal.Title, &portal.Description, &portal.Moderated,
 		&portal.RequireLogin)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -173,7 +176,7 @@ func (s *Service) CreateFeedbackPost(ctx context.Context, projectID string, inpu
 
 	var moderate bool
 	err = tx.QueryRowContext(ctx,
-		`SELECT moderate FROM thunderdome.feedback_portal WHERE project_id = $1 AND enabled`, projectID,
+		`SELECT moderate FROM thunderdome.feedback_portal WHERE project_id = $1 AND `+servedPortal, projectID,
 	).Scan(&moderate)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrFeedbackPortalNotFound
@@ -364,7 +367,7 @@ func (s *Service) UnsubscribeFeedback(ctx context.Context, token string) error {
 func (s *Service) FeedbackPortalRequiresLogin(ctx context.Context, projectID string) (bool, error) {
 	var required bool
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT require_login FROM thunderdome.feedback_portal WHERE project_id = $1 AND enabled`, projectID,
+		`SELECT require_login FROM thunderdome.feedback_portal WHERE project_id = $1 AND `+servedPortal, projectID,
 	).Scan(&required)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, thunderdome.ErrFeedbackPortalNotFound

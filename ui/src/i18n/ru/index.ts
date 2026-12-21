@@ -7407,6 +7407,12 @@ const ru: Translation = {
   shareLocked: 'Администратор заблокировал публичный доступ. Публичные ссылки не работают и не создаются.',
   shareLockedReason: 'Причина: {reason:string}',
   shareLockedContest: 'Оспорить через обращение в поддержку',
+  publicLinkTypeFeedbackPortal: 'Портал отзывов',
+  publicLinkRequiresLogin: 'Требуется вход',
+  publicLinkModerated: 'С модерацией',
+  publicLinkPosts: 'Публикации: {count:number}',
+  feedbackPortalLocked:
+    'Администратор заблокировал этот портал. Посетители не могут его видеть, публиковать и голосовать, и его нельзя включить.',
   notificationPublicLinkLocked: 'Администратор заблокировал публичный доступ к «{name:string}»: {reason:string}',
   notificationContactSupport: 'Связаться с поддержкой',
   adminSearchNameOrEmail: 'Имя или эл. почта',

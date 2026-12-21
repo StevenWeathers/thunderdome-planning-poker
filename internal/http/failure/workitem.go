@@ -199,6 +199,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrIncidentLimitReached, http.StatusConflict, web.ECONFLICT},
 	{thunderdome.ErrIncidentPostmortemInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrFeedbackPortalNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrPublicLinkLocked, http.StatusForbidden, web.EUNAUTHORIZED},
 	{thunderdome.ErrFeedbackPortalInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrFeedbackSlugTaken, http.StatusConflict, web.ECONFLICT},
 	{thunderdome.ErrFeedbackPostNotFound, http.StatusNotFound, web.ENOTFOUND},

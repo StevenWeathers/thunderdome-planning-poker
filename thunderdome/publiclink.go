@@ -10,6 +10,8 @@ const (
 	PublicLinkWikiPage   = "wiki_page"
 	PublicLinkStoryboard = "storyboard"
 	PublicLinkRoadmap    = "roadmap"
+	// PublicLinkFeedbackPortal is a project's feedback portal, known by the ID of the project
+	PublicLinkFeedbackPortal = "feedback_portal"
 )
 
 // The kinds of owner of content with a public link
@@ -43,7 +45,7 @@ type PublicLink struct {
 	// OwnerType and OwnerName are of the organization, department, team or user it belongs to
 	OwnerType string `json:"ownerType"`
 	OwnerName string `json:"ownerName"`
-	// Token is of the public link, empty when there is none
+	// Token is of the public link, or the address of a feedback portal, empty when there is none
 	Token string `json:"token"`
 	// Subpages is whether a wiki page's link covers the pages below it
 	Subpages bool `json:"subpages"`
@@ -51,6 +53,17 @@ type PublicLink struct {
 	Lock *ShareLock `json:"lock"`
 	// LockedByName is the admin who locked it, empty when they are gone
 	LockedByName string `json:"lockedByName"`
+	// Portal is what else is told of a feedback portal, nil for the other kinds
+	Portal *PublicLinkPortal `json:"portal,omitempty"`
+}
+
+// PublicLinkPortal is what an admin sees of a feedback portal, which is named after its project
+type PublicLinkPortal struct {
+	Title        string `json:"title"`
+	RequireLogin bool   `json:"requireLogin"`
+	Moderated    bool   `json:"moderated"`
+	// Posts is how many posts it has, merged ones left out
+	Posts int `json:"posts"`
 }
 
 // PublicLinkFilter narrows a list of public links, with no field leaving none out

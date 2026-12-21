@@ -7504,6 +7504,12 @@ const fr: Translation = {
     'Un administrateur a verrouillé le partage public. Aucun lien public ne fonctionne ni ne peut être créé.',
   shareLockedReason: 'Motif : {reason:string}',
   shareLockedContest: 'Contester avec un ticket d’assistance',
+  publicLinkTypeFeedbackPortal: 'Portail de retours',
+  publicLinkRequiresLogin: 'Connexion requise',
+  publicLinkModerated: 'Modéré',
+  publicLinkPosts: 'Publications : {count:number}',
+  feedbackPortalLocked:
+    'Un administrateur a verrouillé ce portail. Le public ne peut ni le voir, ni publier, ni voter, et il ne peut pas être activé.',
   notificationPublicLinkLocked: 'Un administrateur a verrouillé le partage public de {name:string} : {reason:string}',
   notificationContactSupport: 'Contacter l’assistance',
   adminSearchNameOrEmail: 'Nom ou e-mail',
