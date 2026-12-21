@@ -94,7 +94,7 @@ func (s *Service) InviteSendQueue(ctx context.Context, kind string, inviteID str
 		VALUES ($1, $2, $3, NOW())
 		ON CONFLICT (kind, invite_id) DO UPDATE SET attempts = 0, last_error = EXCLUDED.last_error,
 			last_attempt_date = NOW(), sent_date = NULL, created_date = NOW()`,
-		kind, inviteID, sendError(reason),
+		kind, inviteID, truncateReason(reason),
 	); err != nil {
 		return fmt.Errorf("invite send queue query error: %w", err)
 	}
@@ -102,8 +102,8 @@ func (s *Service) InviteSendQueue(ctx context.Context, kind string, inviteID str
 	return nil
 }
 
-// sendError cuts why sending failed to what is kept of it, as text the database takes whatever the mail server said
-func sendError(reason string) string {
+// truncateReason cuts why sending failed to what is kept of it, as text the database takes whatever the mail server said
+func truncateReason(reason string) string {
 	if len(reason) > 500 {
 		reason = reason[:500]
 	}
@@ -167,7 +167,7 @@ func (s *Service) InviteSendSent(ctx context.Context, kind string, inviteID stri
 func (s *Service) InviteSendFailed(ctx context.Context, kind string, inviteID string, reason string) error {
 	if _, err := s.DB.ExecContext(ctx,
 		`UPDATE thunderdome.invite_send SET last_error = $3 WHERE kind = $1 AND invite_id = $2`,
-		kind, inviteID, sendError(reason),
+		kind, inviteID, truncateReason(reason),
 	); err != nil {
 		return fmt.Errorf("invite send mark failed query error: %w", err)
 	}

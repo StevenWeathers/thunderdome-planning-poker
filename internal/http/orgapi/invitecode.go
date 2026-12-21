@@ -137,7 +137,7 @@ func (s *Service) resendFailure(w http.ResponseWriter, r *http.Request, name str
 //
 //	@Summary		Resend Team Invite
 //	@Description	give an invite to the team, expired or not, another 30 days and email it again, with a new link that
-//	@Description	replaces the last one. An email that fails to send is queued to be tried again.
+//	@Description	replaces the last one
 //	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			team
 //	@Produce		json
