@@ -21,11 +21,14 @@
 
   let { xfetch, router, notifications }: Props = $props();
 
-  const { OrganizationsEnabled, FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, FeatureWiki } =
+  const { AllowGuests, OrganizationsEnabled, FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, FeatureWiki } =
     AppConfig;
   const ranges = [30, 90, 365];
   // fewer days than this with anything known of them make no trend
   const fewestDays = 2;
+  // read from this much before the range too: days from before recording began only have rows for what was made, so
+  // it takes an earlier one to tell that quiet days at the start of the range are estimated zeros
+  const lookback = 90;
 
   let range = $state(30);
   /** what was last read, for the days it was asked for */
@@ -39,7 +42,7 @@
         title: $LL.adminTrendsSignups(),
         series: [
           { metric: 'users_registered_new', label: $LL.adminTrendsRegistered() },
-          { metric: 'users_guest_new', label: $LL.adminTrendsGuests() },
+          ...(AllowGuests ? [{ metric: 'users_guest_new', label: $LL.adminTrendsGuests() }] : []),
         ],
       },
       {
@@ -67,14 +70,21 @@
   );
 
   let points = $derived(loaded && trendSeries(loaded.days, loaded.stats));
-  let tooLittle = $derived(!!loaded && new Set(loaded.stats.map(s => s.day)).size < fewestDays);
+  let tooLittle = $derived.by(() => {
+    if (!loaded || !points) return false;
+    const series = charts.flatMap(chart => chart.series.map(s => points!(s.metric)));
+
+    return loaded.days.filter((_, day) => series.some(s => s[day])).length < fewestDays;
+  });
 
   function getTrends() {
     // only the answer to the latest request is shown, as they can arrive out of order
     const asked = ++request;
-    const days = daysThrough(new Date(), range);
+    const now = new Date();
+    const days = daysThrough(now, range);
+    const from = daysThrough(now, range + lookback)[0];
     const metrics = charts.flatMap(chart => chart.series.map(s => s.metric));
-    xfetch(`/api/admin/stats/trends?from=${days[0]}&to=${days[days.length - 1]}&metrics=${metrics.join(',')}`)
+    xfetch(`/api/admin/stats/trends?from=${from}&to=${days[days.length - 1]}&metrics=${metrics.join(',')}`)
       .then(res => res.json())
       .then(result => {
         if (asked !== request) return;

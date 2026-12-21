@@ -4,6 +4,7 @@ import { page } from 'vitest/browser';
 
 import Trends from './Trends.svelte';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 import { daysThrough } from '../../components/admin/trends/series';
 
 vi.mock('../../config', async importOriginal => {
@@ -12,6 +13,7 @@ vi.mock('../../config', async importOriginal => {
     ...config,
     AppConfig: {
       ...config.AppConfig,
+      AllowGuests: true,
       OrganizationsEnabled: true,
       FeaturePoker: true,
       FeatureRetro: false,
@@ -22,7 +24,7 @@ vi.mock('../../config', async importOriginal => {
   };
 });
 
-const [twoDaysAgo, yesterday, today] = daysThrough(new Date(), 3);
+const [twoDaysAgo, , today] = daysThrough(new Date(), 3);
 const stat = (day: string, metric: string, value: number, estimated = false) => ({ day, metric, value, estimated });
 
 const recorded = [
@@ -58,7 +60,8 @@ describe('Admin trends page', () => {
     const { xfetch } = setup();
     await expect.poll(() => xfetch.mock.calls.length).toBe(1);
 
-    expect(lastQuery(xfetch).get('from')).toBe(daysThrough(new Date(), 30)[0]);
+    // from earlier than shown, to tell quiet days before recording began from days nothing is known of
+    expect(lastQuery(xfetch).get('from')).toBe(daysThrough(new Date(), 120)[0]);
     expect(lastQuery(xfetch).get('to')).toBe(today);
     expect(lastQuery(xfetch).get('metrics')!.split(',')).toEqual([
       'users_registered_new',
@@ -74,7 +77,7 @@ describe('Admin trends page', () => {
 
     await page.getByRole('button', { name: '365 days' }).click();
 
-    await expect.poll(() => lastQuery(xfetch).get('from')).toBe(daysThrough(new Date(), 365)[0]);
+    await expect.poll(() => lastQuery(xfetch).get('from')).toBe(daysThrough(new Date(), 455)[0]);
     await expect.element(page.getByRole('button', { name: '365 days' })).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -104,7 +107,24 @@ describe('Admin trends page', () => {
     expect(rows[1].slice(1)).toEqual(['0 (estimated)', '0 (estimated)']);
     expect(rows[2].slice(1)).toEqual(['7 (estimated)', '0 (estimated)']);
     expect(rows[3].slice(1)).toEqual(['No data', 'No data']);
-    expect(yesterday).toBeDefined();
+  });
+
+  it('estimates quiet days at the start of a range from the history before it', async () => {
+    const before = daysThrough(new Date(), 40)[0];
+    setup([stat(before, 'users_registered_new', 3, true), ...recorded.slice(1)]);
+    await expect.element(page.getByTestId('trend-signups')).toBeInTheDocument();
+
+    const rows = page.getByTestId('trend-signups').element().querySelectorAll('tbody tr');
+    expect(rows).toHaveLength(30);
+    expect(rows[29].textContent).toContain('0 (estimated)');
+    expect(rows[29].textContent).not.toContain('No data');
+  });
+
+  it('does not count days before the range towards a trend', async () => {
+    const before = daysThrough(new Date(), 40)[0];
+    setup([stat(before, 'users_registered_new', 3), stat(today, 'users_registered_new', 1)]);
+
+    await expect.element(page.getByTestId('trends-empty')).toBeInTheDocument();
   });
 
   it('draws estimates apart from what was recorded', async () => {
@@ -114,6 +134,16 @@ describe('Admin trends page', () => {
     const chart = page.getByTestId('trend-signups').element();
     expect(chart.querySelectorAll('polyline[stroke-dasharray]').length).toBeGreaterThan(0);
     expect(chart.querySelectorAll('[data-estimated="true"]').length).toBeGreaterThan(0);
+  });
+
+  it('leaves guests out when they are not allowed', async () => {
+    AppConfig.AllowGuests = false;
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('trend-signups')).toBeInTheDocument();
+
+    expect(lastQuery(xfetch).get('metrics')).not.toContain('users_guest_new');
+    expect(page.getByTestId('trend-signups').element().textContent).not.toContain('Guests');
+    AppConfig.AllowGuests = true;
   });
 
   it('says when there is too little to show a trend', async () => {

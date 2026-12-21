@@ -5349,8 +5349,8 @@ webhooks, and a **Last 30 Days** group with new registered users, projects, work
 
 The **Trends** page in the admin navigation charts the counts recorded each day over the last 30, 90 or 365 days:
 sign-ups (registered users and guests), registered users active in the past day, 7 days and 30 days, and the new
-organizations, teams, projects, work items, games, retros, storyboards and wiki pages. Turned off features are left
-out.
+organizations, teams, projects, work items, games, retros, storyboards and wiki pages. Turned off features, and guests
+when they are not allowed, are left out.
 
 - Dashed lines and hollow points are estimates from before recording began (see above).
 - A break in a line is a day nothing is known of. It is not zero.

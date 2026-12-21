@@ -1,7 +1,6 @@
 <script lang="ts">
   import { scaleLinear } from 'd3-scale';
   import LL, { locale } from '../../../i18n/i18n-svelte';
-  import { shortDate } from '../../report/figures';
   import { lineRuns } from './series';
 
   import type { TrendPoint } from '../../../types/admin-trends';
@@ -51,6 +50,14 @@
   const hasEstimates = $derived(series.some(s => s.points.some(p => p?.estimated)));
 
   const number = (value: number) => value.toLocaleString($locale);
+  // a range this long reaches the same dates a year apart
+  const axisDate = (day: string) =>
+    new Date(day).toLocaleDateString($locale, {
+      year: days.length > 90 ? 'numeric' : undefined,
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    });
   const fullDate = (day: string) =>
     new Date(day).toLocaleDateString($locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
   const figure = (point: TrendPoint) => {
@@ -68,49 +75,49 @@
 
   <!-- time runs left to right in either reading direction -->
   <div dir="ltr">
-  <svg viewBox="0 0 {width} {height}" class="w-full" role="img" aria-label={title}>
-    {#each ticks as tick (tick)}
-      <line x1={margin.left} x2={width - margin.right} y1={y(tick)} y2={y(tick)} class="stroke-gray-200 dark:stroke-gray-700" />
-      <text x={margin.left - 6} y={y(tick) + 4} text-anchor="end" class="fill-gray-500 text-xs dark:fill-gray-400">
-        {number(tick)}
-      </text>
-    {/each}
-    {#each labelled as index, position (position)}
-      <text x={x(index)} y={height - 8} text-anchor={position === 0 ? 'start' : position === 2 ? 'end' : 'middle'} class="fill-gray-500 text-xs dark:fill-gray-400">
-        {shortDate(days[index])}
-      </text>
-    {/each}
-    {#each series as { label, points }, s (label)}
-      {#each lineRuns(points) as run (run.indexes[0])}
-        <polyline
-          points={run.indexes.map(i => `${x(i)},${y(points[i]!.value)}`).join(' ')}
-          fill="none"
-          stroke-width="2"
-          stroke-dasharray={run.estimated ? '4 3' : undefined}
-          class={colors[s].line}
-        />
+    <svg viewBox="0 0 {width} {height}" class="w-full" role="img" aria-label={title}>
+      {#each ticks as tick (tick)}
+        <line x1={margin.left} x2={width - margin.right} y1={y(tick)} y2={y(tick)} class="stroke-gray-200 dark:stroke-gray-700" />
+        <text x={margin.left - 6} y={y(tick) + 4} text-anchor="end" class="fill-gray-500 text-xs dark:fill-gray-400">
+          {number(tick)}
+        </text>
       {/each}
-      {#each points as point, index (index)}
-        {#if point && (days.length <= dottedDays || isAlone(points, index))}
-          <!-- an estimate is hollow, so that color alone doesn't tell it apart -->
-          <circle
-            cx={x(index)}
-            cy={y(point.value)}
-            r="3"
-            stroke-width="1.5"
-            class={point.estimated ? `fill-white dark:fill-gray-800 ${colors[s].line}` : colors[s].fill}
-            data-estimated={point.estimated}
+      {#each labelled as index, position (position)}
+        <text x={x(index)} y={height - 8} text-anchor={position === 0 ? 'start' : position === 2 ? 'end' : 'middle'} class="fill-gray-500 text-xs dark:fill-gray-400">
+          {axisDate(days[index])}
+        </text>
+      {/each}
+      {#each series as { label, points }, s (label)}
+        {#each lineRuns(points) as run (run.indexes[0])}
+          <polyline
+            points={run.indexes.map(i => `${x(i)},${y(points[i]!.value)}`).join(' ')}
+            fill="none"
+            stroke-width="2"
+            stroke-dasharray={run.estimated ? '4 3' : undefined}
+            class={colors[s].line}
           />
-        {/if}
+        {/each}
+        {#each points as point, index (index)}
+          {#if point && (days.length <= dottedDays || isAlone(points, index))}
+            <!-- an estimate is hollow, so that color alone doesn't tell it apart -->
+            <circle
+              cx={x(index)}
+              cy={y(point.value)}
+              r="3"
+              stroke-width="1.5"
+              class={point.estimated ? `fill-white dark:fill-gray-800 ${colors[s].line}` : colors[s].fill}
+              data-estimated={point.estimated}
+            />
+          {/if}
+        {/each}
       {/each}
-    {/each}
-    <!-- a column for each day, so that its figures can be read without aiming at a line -->
-    {#each days as day, index (day)}
-      <rect x={x(index) - columnWidth / 2} y={margin.top} width={columnWidth} height={height - margin.top - margin.bottom} class="fill-transparent hover:fill-gray-500/10">
-        <title>{[fullDate(day), ...series.map(s => `${s.label}: ${figure(s.points[index])}`)].join('\n')}</title>
-      </rect>
-    {/each}
-  </svg>
+      <!-- a column for each day, so that its figures can be read without aiming at a line -->
+      {#each days as day, index (day)}
+        <rect x={x(index) - columnWidth / 2} y={margin.top} width={columnWidth} height={height - margin.top - margin.bottom} class="fill-transparent hover:fill-gray-500/10">
+          <title>{[fullDate(day), ...series.map(s => `${s.label}: ${figure(s.points[index])}`)].join('\n')}</title>
+        </rect>
+      {/each}
+    </svg>
   </div>
 
   {#if series.length > 1 || hasEstimates}
