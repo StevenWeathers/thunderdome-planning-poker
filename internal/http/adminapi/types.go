@@ -2,6 +2,7 @@ package adminapi
 
 import (
 	"context"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -9,6 +10,7 @@ import (
 // AdminDataSvc is what these handlers need of it
 type AdminDataSvc interface {
 	GetAppStats(ctx context.Context) (*thunderdome.ApplicationStats, error)
+	ListDailyStats(ctx context.Context, from, to time.Time, metrics []string) ([]*thunderdome.DailyStat, error)
 	ListSupportTickets(ctx context.Context, limit, offset int) ([]*thunderdome.SupportTicket, int, error)
 	GetSupportTicketByID(ctx context.Context, ticketID string) (*thunderdome.SupportTicket, error)
 	UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) (bool, error)

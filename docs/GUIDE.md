@@ -5334,6 +5334,13 @@ services, initiatives, objectives, working agreements, availability), feedback a
 webhooks, and a **Last 30 Days** group with new registered users, projects, work items and wiki pages.
 
 - The counts are aggregate only. They hold no work item, wiki or personal content.
+- Counts over time are recorded for each UTC day and kept indefinitely, so they don't shrink when records are deleted.
+  They are read from `GET /api/admin/stats/trends`, which takes `from`, `to` and `metrics`. Today's counts are updated
+  hourly and a last time at 23:55 UTC. A day's new count is of the records still there when they were counted, and a
+  guest who registers the day they joined counts as both. A day the app wasn't running is missing. Days before this was added only have new record counts, marked as
+  estimated because what had been deleted isn't in them. Active users are registered users, and are undercounted for
+  30 days after upgrading from a version that didn't record activity. Activity is noted at most hourly, so someone
+  only active just after midnight may be missed that day. No per user tracking is stored.
 - Groups only show for features the instance has turned on, such as `FEATURE_PROJECT`.
 - The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
   every page load. The counts of the other groups are always live.
