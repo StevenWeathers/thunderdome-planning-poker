@@ -6,7 +6,6 @@ changelog:
       - duplicate
     authors:
       - octocat
-      - dependabot
       - github-actions
   categories:
     - title: Breaking Changes 🛠
