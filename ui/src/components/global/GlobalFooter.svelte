@@ -19,6 +19,8 @@
   const { AppVersion, RepoURL, PathPrefix, SubscriptionsEnabled } = AppConfig;
   const footerLinkClasses =
     'no-underline text-indigo-600 dark:text-indigo-400 hover:text-yellow-thunder dark:hover:text-yellow-thunder transition-all duration-300 font-medium';
+  const headingClasses =
+    'font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4 text-center lg:text-start';
   const navLinkClasses =
     'text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-300 relative after:absolute after:w-0 after:h-0.5 after:bg-indigo-600 after:dark:bg-indigo-400 after:start-0 after:-bottom-1 hover:after:w-full after:transition-all after:duration-300';
 </script>
@@ -75,7 +77,7 @@
         <div class="flex flex-col sm:flex-row sm:justify-center gap-8 lg:gap-16 lg:flex-shrink-0">
           <div>
             <h3
-              class="font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4 text-center lg:text-start"
+              class={headingClasses}
             >
               Quick Links
             </h3>
@@ -122,7 +124,7 @@
           <div>
             <h3
               id="footer-learn"
-              class="font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4 text-center lg:text-start"
+              class={headingClasses}
             >
               {$LL.learn()}
             </h3>

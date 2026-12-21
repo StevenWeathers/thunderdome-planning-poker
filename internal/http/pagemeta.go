@@ -72,7 +72,7 @@ var publicPages = map[string]publicPage{
 	// a guide category is added here, and to the sitemap, with its first guide
 	"/guides/agile-ceremonies": {
 		title:       "Agile Ceremonies Guides | Thunderdome",
-		description: "Guides to Planning Poker, Story Mapping, Retrospectives, the Daily Standup, Sprint Planning, Sprint Review and Backlog Refinement.",
+		description: "Guides to the agile ceremonies: the events and practices a team repeats to plan, build, review and improve its work.",
 		enabled:     always,
 	},
 	"/guides/story-mapping": {

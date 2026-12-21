@@ -14,7 +14,7 @@
 
   const category = $derived(categories.find(c => c.slug === slug)!);
 
-  // going from one category to another keeps this page, so it goes back to the top on each
+  // going from one category to another keeps this page, so reading the slug here goes back to the top on each
   $effect(() => {
     if (slug) window.scrollTo(0, 0);
   });

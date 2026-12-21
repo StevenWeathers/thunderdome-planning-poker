@@ -26,6 +26,20 @@ test.describe("Guides", { tag: ["@landing"] }, () => {
     await expect(page).toHaveURL(/\/guides\/agile-ceremonies$/);
   });
 
+  test("serve every category the footer lists with its own metadata", async ({ page, request }) => {
+    await page.goto("/");
+    const links = page.getByRole("navigation", { name: "Learn" }).getByRole("link");
+    await expect(links.first()).toBeVisible();
+
+    for (const link of await links.all()) {
+      const path = (await link.getAttribute("href"))!;
+      const html = await (await request.get(path)).text();
+
+      expect(html).toContain(`<title>${await link.innerText()} Guides | Thunderdome</title>`);
+      expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]*${path}"`));
+    }
+  });
+
   test("keep their title when a section is opened from the table of contents", async ({ page }) => {
     await page.goto("/guides/story-mapping");
     await expect(page).toHaveTitle("Story Mapping Guide | Thunderdome");

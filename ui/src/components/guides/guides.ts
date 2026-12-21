@@ -1,5 +1,6 @@
 // The guides there are, and their categories, which the index, category pages, footer and related guides list. Their
-// text is English only, so it stays out of the translation files, apart from the category names in the footer. Each guide's content is loaded with its page, never with the index.
+// text is English only, so it stays out of the translation files, apart from the category names in the footer. Each
+// guide's content is loaded with its page, never with the index.
 import { appRoutes } from '../../config';
 import type { ModuleLoader } from '../../pageLoader';
 
