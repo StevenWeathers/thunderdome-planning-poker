@@ -44,7 +44,7 @@
   let apikeys = $state<ApiKey[]>([]);
   let apikeysPage = $state(1);
 
-  function getAppStats() {
+  function getApiKeyCount() {
     xfetch('/api/admin/stats/users')
       .then(res => res.json())
       .then(function (result) {
@@ -75,7 +75,7 @@
         .then(res => res.json())
         .then(function () {
           notifications.success($LL.apiKeyDeleteSuccess());
-          getAppStats();
+          getApiKeyCount();
           getApiKeys();
         })
         .catch(function () {
@@ -120,7 +120,7 @@
       return;
     }
 
-    getAppStats();
+    getApiKeyCount();
     getApiKeys();
   });
 </script>

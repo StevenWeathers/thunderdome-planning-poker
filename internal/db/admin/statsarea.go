@@ -49,7 +49,6 @@ var areaCounts = map[string][]statCount{
 		{"unregisteredUserCount", `SELECT COUNT(*) FROM thunderdome.users WHERE email IS NULL`},
 		{"registeredUserCount", `SELECT COUNT(*) FROM thunderdome.users WHERE email IS NOT NULL`},
 		{"registeredUserLast30DaysCount", `SELECT COUNT(*) FROM thunderdome.users WHERE email IS NOT NULL AND created_date > NOW() - INTERVAL '30 days'`},
-		{"apikeyCount", `SELECT COUNT(*) FROM thunderdome.api_key`},
 		{"userSubscriptionActiveCount", `SELECT COUNT(*) FROM thunderdome.subscription WHERE expires > CURRENT_TIMESTAMP AND active IS TRUE AND team_id IS NULL AND organization_id IS NULL`},
 	},
 	thunderdome.AdminStatsAreaOrganizations: {
@@ -159,6 +158,12 @@ var areaCounts = map[string][]statCount{
 	},
 }
 
+// liveCounts are the counts of an area that are never cached: the API Keys page pages by its count, which has to
+// follow a delete
+var liveCounts = map[string][]statCount{
+	thunderdome.AdminStatsAreaUsers: {{"apikeyCount", "SELECT COUNT(*) FROM thunderdome.api_key"}},
+}
+
 // areaBreakdowns are the counts of an area that are split by a key
 var areaBreakdowns = map[string]map[string]string{
 	thunderdome.AdminStatsAreaProjects: {
@@ -187,7 +192,8 @@ var activeFeatures = map[string]activeFeature{
 	},
 }
 
-// StatsArea gets the statistics of one area. Its totals are cached, what is active now is not.
+// StatsArea gets the statistics of one area. Its totals are cached, what is active now and the
+// live counts are not.
 func (d *Service) StatsArea(ctx context.Context, name string) (*thunderdome.AdminStatsArea, error) {
 	if _, ok := areaCounts[name]; !ok {
 		return nil, thunderdome.ErrAdminStatsAreaNotFound
@@ -202,6 +208,13 @@ func (d *Service) StatsArea(ctx context.Context, name string) (*thunderdome.Admi
 	}
 
 	area := &thunderdome.AdminStatsArea{Counts: maps.Clone(totals.Counts), Breakdowns: totals.Breakdowns}
+	for _, stat := range liveCounts[name] {
+		var value int64
+		if err := d.DB.QueryRowContext(ctx, stat.query).Scan(&value); err != nil {
+			return nil, fmt.Errorf("get %s: %w", stat.key, err)
+		}
+		area.Counts[stat.key] = value
+	}
 	if feature, ok := activeFeatures[name]; ok {
 		active, err := d.activeSessions(ctx, feature)
 		if err != nil {

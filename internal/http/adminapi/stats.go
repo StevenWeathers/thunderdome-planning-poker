@@ -40,7 +40,7 @@ func (s *Service) handleStatsOverview() http.HandlerFunc {
 //
 //	@Summary		Get Area Stats
 //	@Description	get the counts of one area of the application, keyed by name. No names or content are returned.
-//	@Description	Totals are cached for a minute, the sessions and users active now are not.
+//	@Description	Totals are cached for a minute, the sessions and users active now and the API key count are not.
 //	@Tags			admin
 //	@Produce		json
 //	@Param			area	path	string	true	"The area"	Enums(users, organizations, poker, retros, storyboards, projects, integrations)
