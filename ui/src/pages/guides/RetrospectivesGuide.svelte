@@ -220,8 +220,8 @@
     </p>
     <ol>
       <li>
-        <strong>Create a retro.</strong> Pick a template: the formats above are all built in, and you can see a
-        template's columns before you choose it. Run it for a team to carry action items from one retro to the next.
+        <strong>Create a retro.</strong> Pick a template: the formats above are all built in, and picking a
+        template shows its columns. Run the retro for a team to carry action items from one retro to the next.
       </li>
       <li>
         <strong>Choose the settings.</strong> Feedback is anonymous unless you turn that off. A facilitator can change it
@@ -261,7 +261,7 @@
     </p>
     <p>
       Retros, the built-in templates, action items and the team reports are free. Your team's or organization's own
-      templates{planNote} and default retro settings{planNote}, creating Jira issues from action items{paidNote} and
+      templates{planNote}, feedback tags{planNote} and default retro settings{planNote}, creating Jira issues from action items{paidNote} and
       publishing a retro to Confluence or a GitLab wiki{paidNote} are extras.
     </p>
   {/snippet}
@@ -279,7 +279,7 @@
   </p>
   <RetrospectiveExample />
   <p>
-    At the next retro the action is the first thing on screen. Reviews now start the same day, so it is marked done, and
-    the team keeps the habit.
+    Because this is the team's retro, the action is listed again when the next one opens. Reviews now start the same day,
+    so it is marked done, and the team keeps the habit.
   </p>
 {/snippet}
