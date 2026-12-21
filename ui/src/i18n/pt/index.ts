@@ -1443,6 +1443,8 @@ const pt: Translation = {
   storyboardReleaseNamePlaceholder: 'ex.: MVP',
   storyboardReleaseDescriptionPlaceholder: 'O que esta versão deve alcançar?',
   storyboardReleaseUnscheduled: 'Não planejadas',
+  storyboardSwimlanes: 'Raias por release',
+  storyboardSwimlaneAddStory: 'Adicionar uma história a {column} em {release}',
   storyboardReleaseDelete: 'Excluir versão',
   storyboardReleaseDeleteConfirm:
     'Tem certeza de que deseja excluir esta versão? Suas histórias voltam para Não planejadas.',

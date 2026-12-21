@@ -5679,6 +5679,16 @@ type RootTranslation = {
 	 */
 	storyboardReleaseUnscheduled: string
 	/**
+	 * R​e​l​e​a​s​e​ ​s​w​i​m​l​a​n​e​s
+	 */
+	storyboardSwimlanes: string
+	/**
+	 * A​d​d​ ​a​ ​s​t​o​r​y​ ​t​o​ ​{​c​o​l​u​m​n​}​ ​i​n​ ​{​r​e​l​e​a​s​e​}
+	 * @param {string} column
+	 * @param {string} release
+	 */
+	storyboardSwimlaneAddStory: RequiredParams<'column' | 'release'>
+	/**
 	 * D​e​l​e​t​e​ ​r​e​l​e​a​s​e
 	 */
 	storyboardReleaseDelete: string
@@ -35196,6 +35206,14 @@ export type TranslationFunctions = {
 	 * Unscheduled
 	 */
 	storyboardReleaseUnscheduled: () => LocalizedString
+	/**
+	 * Release swimlanes
+	 */
+	storyboardSwimlanes: () => LocalizedString
+	/**
+	 * Add a story to {column} in {release}
+	 */
+	storyboardSwimlaneAddStory: (arg: { column: string, release: string }) => LocalizedString
 	/**
 	 * Delete release
 	 */

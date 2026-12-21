@@ -181,17 +181,8 @@ func (d *Service) MoveStoryboardRelease(ctx context.Context, storyboardID string
 
 // AssignStoryRelease schedules a story into a release of its storyboard, an empty releaseID unschedules it
 func (d *Service) AssignStoryRelease(ctx context.Context, storyboardID string, userID string, storyID string, releaseID string) ([]*thunderdome.StoryboardGoal, error) {
-	if releaseID != "" {
-		var found bool
-		if err := d.DB.QueryRowContext(ctx,
-			`SELECT EXISTS (SELECT 1 FROM thunderdome.storyboard_release WHERE id = $1 AND storyboard_id = $2);`,
-			releaseID, storyboardID,
-		).Scan(&found); err != nil {
-			return nil, fmt.Errorf("get storyboard release error: %w", err)
-		}
-		if !found {
-			return nil, thunderdome.ErrStoryboardReleaseNotFound
-		}
+	if err := d.checkRelease(ctx, storyboardID, releaseID); err != nil {
+		return nil, err
 	}
 
 	if _, err := d.DB.ExecContext(ctx,
@@ -203,6 +194,25 @@ func (d *Service) AssignStoryRelease(ctx context.Context, storyboardID string, u
 	}
 
 	return d.GetStoryboardGoals(storyboardID), nil
+}
+
+// checkRelease fails when a story is to be scheduled into a release that isn't the storyboard's
+func (d *Service) checkRelease(ctx context.Context, storyboardID string, releaseID string) error {
+	if releaseID == "" {
+		return nil
+	}
+	var found bool
+	if err := d.DB.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.storyboard_release WHERE id = $1 AND storyboard_id = $2);`,
+		releaseID, storyboardID,
+	).Scan(&found); err != nil {
+		return fmt.Errorf("get storyboard release error: %w", err)
+	}
+	if !found {
+		return thunderdome.ErrStoryboardReleaseNotFound
+	}
+
+	return nil
 }
 
 // requireRelease fails when a release write errored or matched no release of the storyboard

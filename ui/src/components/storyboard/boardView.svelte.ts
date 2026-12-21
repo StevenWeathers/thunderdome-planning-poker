@@ -1,5 +1,7 @@
 import { getContext, setContext } from 'svelte';
 
+import { releaseRows } from './releases';
+import type { ReleaseRow } from './releases';
 import { emptyFilter, filterQuery, matchesFilter, parseFilterQuery, isFiltering } from './filters';
 import type { StoryFilter } from './filters';
 import type { StoryboardColumn, StoryboardGoal, StoryboardRelease, StoryboardStory } from '../../types/storyboard';
@@ -13,6 +15,7 @@ const storageKey = (storyboardId: string) => `thunderdome.storyboard.view.${stor
 type SavedView = {
   scale: number;
   compact: boolean;
+  swimlanes: boolean;
   collapsedGoals: string[];
   collapsedColumns: string[];
 };
@@ -21,14 +24,16 @@ const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
 /**
- * How a person looks at a storyboard: the zoom, collapsed goals and columns and the density of the cards stay on
- * their device, the filter and search are in the URL so they can be shared, and a selection is for the moment.
+ * How a person looks at a storyboard: the zoom, collapsed goals and columns, the density of the cards and the
+ * release swimlanes stay on their device, the filter and search are in the URL so they can be shared, and a selection is for the moment.
  */
 export class BoardView {
   filter: StoryFilter = $state(emptyFilter());
   search = $state('');
   scale = $state(1);
   compact = $state(false);
+  /** the Goals view splits its columns into a row for each release */
+  swimlanes = $state(false);
   collapsedGoals: string[] = $state([]);
   collapsedColumns: string[] = $state([]);
   selecting = $state(false);
@@ -43,7 +48,8 @@ export class BoardView {
   hovered: string | null = $state(null);
 
   private storyboardId: string;
-  private releases: () => StoryboardRelease[];
+  /** the releases of the storyboard being viewed */
+  readonly releases: () => StoryboardRelease[];
 
   constructor(storyboardId = '', releases: () => StoryboardRelease[] = () => []) {
     this.storyboardId = storyboardId;
@@ -71,6 +77,7 @@ export class BoardView {
         this.scale = Math.min(Math.max(saved.scale, ZOOM_MIN), ZOOM_MAX);
       }
       this.compact = saved.compact === true;
+      this.swimlanes = saved.swimlanes === true;
       this.collapsedGoals = strings(saved.collapsedGoals);
       this.collapsedColumns = strings(saved.collapsedColumns);
     } catch {
@@ -85,6 +92,7 @@ export class BoardView {
     const saved: SavedView = {
       scale: this.scale,
       compact: this.compact,
+      swimlanes: this.swimlanes,
       collapsedGoals: $state.snapshot(this.collapsedGoals),
       collapsedColumns: $state.snapshot(this.collapsedColumns),
     };
@@ -141,6 +149,17 @@ export class BoardView {
   toggleCompact() {
     this.compact = !this.compact;
     this.save();
+  }
+
+  toggleSwimlanes() {
+    this.swimlanes = !this.swimlanes;
+    this.save();
+  }
+
+  /** the release rows of the Goals view, none while it isn't split or there is no release to split it by */
+  get swimlaneRows(): ReleaseRow[] {
+    const releases = this.releases();
+    return this.swimlanes && releases.length > 0 ? releaseRows(releases) : [];
   }
 
   isGoalCollapsed(goalId: string) {

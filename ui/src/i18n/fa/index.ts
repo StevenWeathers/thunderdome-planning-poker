@@ -1428,6 +1428,8 @@ const fa: Translation = {
   storyboardReleaseNamePlaceholder: 'مثلاً MVP',
   storyboardReleaseDescriptionPlaceholder: 'این انتشار باید چه چیزی را محقق کند؟',
   storyboardReleaseUnscheduled: 'برنامه‌ریزی‌نشده',
+  storyboardSwimlanes: 'ردیف‌های انتشار',
+  storyboardSwimlaneAddStory: 'افزودن داستان به {column} در {release}',
   storyboardReleaseDelete: 'حذف انتشار',
   storyboardReleaseDeleteConfirm:
     'آیا مطمئنید که می‌خواهید این انتشار را حذف کنید؟ داستان‌های آن به برنامه‌ریزی‌نشده برمی‌گردند.',

@@ -1456,6 +1456,8 @@ const fr: Translation = {
   storyboardReleaseNamePlaceholder: 'p. ex. MVP',
   storyboardReleaseDescriptionPlaceholder: 'Que doit accomplir cette version ?',
   storyboardReleaseUnscheduled: 'Non planifiées',
+  storyboardSwimlanes: 'Couloirs par version',
+  storyboardSwimlaneAddStory: 'Ajouter une histoire à {column} dans {release}',
   storyboardReleaseDelete: 'Supprimer la version',
   storyboardReleaseDeleteConfirm:
     'Voulez-vous vraiment supprimer cette version ? Ses histoires retournent dans Non planifiées.',

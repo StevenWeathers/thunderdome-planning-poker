@@ -239,3 +239,86 @@ describe('Storyboard view only link', () => {
     expect(page.getByTestId('storyboard-share-open').query()).toBeNull();
   });
 });
+
+describe('Storyboard release swimlanes', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    socket.send.mockClear();
+    user.create({ id: 'facilitator', name: 'facilitator', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  const releases = [{ id: 'r1', name: 'MVP', description: '', targetDate: '', sortOrder: 'a0' }];
+  const story = (releaseId: string | null) => ({
+    id: 'story-1',
+    name: 'Cart',
+    color: 'gray',
+    points: '',
+    link: '',
+    comments: [],
+    closed: false,
+    sort_order: 'a0',
+    content: '',
+    status: 'todo',
+    notes: [],
+    release_id: releaseId,
+  });
+  const withStory = (releaseId: string | null) =>
+    goals({ ...column('column-1', 'To Do'), stories: [story(releaseId)] as never[] });
+
+  const open = async () => {
+    setup();
+    receive('releases_updated', releases);
+    receive('story_moved', withStory('r1'));
+    await page.getByTestId('swimlanes-toggle').click();
+  };
+
+  it('offers the swimlanes once the storyboard has releases', async () => {
+    setup();
+    await expect.element(page.getByTestId('view-goals')).toBeVisible();
+    expect(page.getByTestId('swimlanes-toggle').query()).toBeNull();
+
+    receive('releases_updated', releases);
+
+    await expect.element(page.getByTestId('swimlanes-toggle')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('adds a story in the row of the focused cell with n', async () => {
+    await open();
+    (page.getByTestId('column-story').element() as HTMLElement).focus();
+
+    await userEvent.keyboard('n');
+
+    expect(sentEvents()).toContainEqual({
+      type: 'add_story',
+      value: JSON.stringify({ goalId: 'goal-1', columnId: 'column-1', releaseId: 'r1' }),
+    });
+  });
+
+  it('puts a story back in its release when the move is undone', async () => {
+    await open();
+    const moved = story('r1');
+    page
+      .getByTestId('column-dropzone')
+      .nth(1)
+      .element()
+      .dispatchEvent(
+        new CustomEvent('finalize', {
+          detail: { items: [moved], info: { id: 'story-1', trigger: 'droppedIntoZone', source: 'pointer' } },
+        }),
+      );
+    receive('story_moved', withStory(null));
+
+    await page.getByTestId('undo').click();
+
+    expect(sentEvents().at(-1)).toEqual({
+      type: 'move_story',
+      value: JSON.stringify({
+        storyId: 'story-1',
+        goalId: 'goal-1',
+        columnId: 'column-1',
+        placeBefore: '',
+        releaseId: 'r1',
+      }),
+    });
+  });
+});

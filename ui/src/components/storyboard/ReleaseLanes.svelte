@@ -14,7 +14,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
-  import { formatReleaseDate, goalStories, UNSCHEDULED } from './releases';
+  import { formatReleaseDate, goalStories, releaseLaneOf, releaseRows, UNSCHEDULED } from './releases';
   import { useBoardView } from './boardView.svelte';
   import { matchesFilter } from './filters';
   import type {
@@ -64,19 +64,14 @@
   const cardWidth = $derived(`${10 * scale}rem`);
 
   function buildLanes(): Record<string, LaneItem[]> {
-    const lanes: Record<string, LaneItem[]> = { [UNSCHEDULED]: [] };
-    for (const release of releases) {
-      lanes[release.id] = [];
-    }
+    const lanes: Record<string, LaneItem[]> = Object.fromEntries(releaseRows(releases).map(row => [row.key, []]));
     for (const goal of goals) {
       for (const column of goal.columns) {
         for (const story of column.stories) {
           if (view.filtering && !matchesFilter(story, goal, column, view.filter, releases)) {
             continue;
           }
-          // a story of a release that isn't known is shown as unscheduled
-          const lane = story.release_id && lanes[story.release_id] ? story.release_id : UNSCHEDULED;
-          lanes[lane].push({ id: story.id, story, goal, column });
+          lanes[releaseLaneOf(story, releases)].push({ id: story.id, story, goal, column });
         }
       }
     }
@@ -92,10 +87,7 @@
     laneItems = buildLanes();
   });
 
-  const lanes = $derived([
-    ...releases.map(release => ({ key: release.id, release })),
-    { key: UNSCHEDULED, release: null as StoryboardRelease | null },
-  ]);
+  const lanes = $derived(releaseRows(releases));
 
   const workshop = useWorkshop();
 

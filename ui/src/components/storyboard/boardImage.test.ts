@@ -120,3 +120,57 @@ describe('boardPrintHtml', () => {
     expect(boardPrintHtml(board, 'Done', 'rtl')).toContain('<html dir="rtl">');
   });
 });
+
+describe('release swimlanes in exports', () => {
+  const released = {
+    name: 'Map',
+    releases: [{ id: 'r1', name: 'MVP <1>', description: '', targetDate: '', sortOrder: 'a0' }],
+    goals: [
+      {
+        id: 'g1',
+        name: 'Pay',
+        columns: [
+          { id: 'c1', name: 'Cart', stories: [story('Later thing'), story('First thing', { release_id: 'r1' })] },
+          { id: 'c2', name: 'Card', stories: [story('Also later')] },
+        ],
+      },
+    ],
+  } as unknown as Storyboard;
+  const swimlanes = { unscheduled: 'Unscheduled' };
+  const yOf = (svg: string, text: string) => Number(new RegExp(`y="(\\d+)"[^>]*>${text}<`).exec(svg)?.[1]);
+
+  it('draws a row for each release across the columns, headed by its name', () => {
+    const { svg } = boardImage(released, swimlanes);
+
+    expect(yOf(svg, 'MVP &lt;1&gt;')).toBeLessThan(yOf(svg, 'First thing'));
+    expect(yOf(svg, 'First thing')).toBeLessThan(yOf(svg, 'Unscheduled'));
+    expect(yOf(svg, 'Unscheduled')).toBeLessThan(yOf(svg, 'Later thing'));
+    // the stories of the two columns in a row line up, whatever is above them in their column
+    expect(yOf(svg, 'Later thing')).toBe(yOf(svg, 'Also later'));
+  });
+
+  it('prints a table with a row for each release, leaving an empty cell empty', () => {
+    const html = boardPrintHtml(released, 'Done', 'ltr', swimlanes);
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    const rows = [...document.querySelectorAll('tbody tr')].map(row => [...row.children].map(cell => cell.textContent));
+
+    expect([...document.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual(['Cart', 'Card']);
+    expect(rows).toEqual([['MVP <1>'], ['First thing', ''], ['Unscheduled'], ['Later thing', 'Also later']]);
+  });
+
+  it('prints a wide goal as tables of a few columns, so they can be read', () => {
+    const columns = Array.from({ length: 8 }, (_, i) => ({ id: `c${i}`, name: `Column ${i}`, stories: [] }));
+    const wide = { ...released, goals: [{ id: 'g1', name: 'Pay', columns }] } as unknown as Storyboard;
+    const html = boardPrintHtml(wide, 'Done', 'ltr', swimlanes);
+    const document = new DOMParser().parseFromString(html, 'text/html');
+
+    expect([...document.querySelectorAll('table')].map(table => table.querySelectorAll('thead th').length)).toEqual([
+      6, 2,
+    ]);
+  });
+
+  it('keeps the columns whole without the swimlanes', () => {
+    expect(boardImage(released).svg).not.toContain('MVP');
+    expect(boardPrintHtml(released, 'Done')).not.toContain('<table');
+  });
+});
