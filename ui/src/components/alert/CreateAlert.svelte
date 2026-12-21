@@ -6,7 +6,8 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import { onMount, untrack } from 'svelte';
-  import { scheduleTime, timeZone } from './alertSchedule';
+  import { scheduleTime } from './alertSchedule';
+  import { getTimezoneName } from '../../dateUtils';
   import { toLocalInput } from '../workitem/incident';
 
   interface Props {
@@ -151,7 +152,7 @@
       {#if endBeforeStart}
         <p class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{$LL.alertEndBeforeStart()}</p>
       {/if}
-      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.alertTimeZone({ zone: timeZone() })}</p>
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.alertTimeZone({ zone: getTimezoneName() })}</p>
     </div>
 
     <div class="mb-4">

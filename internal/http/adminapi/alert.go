@@ -110,13 +110,14 @@ func (b alertRequestBody) alert(id string) thunderdome.Alert {
 	}
 }
 
-// writeFailureStatus says whether an alert couldn't be saved because of what was asked or of what went wrong
-func writeFailureStatus(err error) (int, error) {
+// saveFailure answers that an alert couldn't be saved, saying whether what was asked is why
+func saveFailure(w http.ResponseWriter, err error) {
 	if errors.Is(err, thunderdome.ErrAlertEndNotAfterStart) {
-		return http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error())
+		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+		return
 	}
 
-	return http.StatusInternalServerError, err
+	web.Failure(w, http.StatusInternalServerError, err)
 }
 
 // handleGetAlerts gets a list of alerts
@@ -195,8 +196,7 @@ func (s *Service) handleAlertCreate() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleAlertCreate error", zap.Error(err),
 				zap.String("alert_name", alert.Name), zap.String("alert_type", alert.Type),
 				zap.String("session_user_id", sessionUserID))
-			status, failure := writeFailureStatus(err)
-			web.Failure(w, status, failure)
+			saveFailure(w, err)
 			return
 		}
 
@@ -251,8 +251,7 @@ func (s *Service) handleAlertUpdate() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleAlertUpdate error", zap.Error(err), zap.String("alert_id", alertID),
 				zap.String("session_user_id", sessionUserID))
-			status, failure := writeFailureStatus(err)
-			web.Failure(w, status, failure)
+			saveFailure(w, err)
 			return
 		}
 

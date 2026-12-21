@@ -16,7 +16,8 @@
   import TableFooter from '../../components/table/TableFooter.svelte';
   import CrudActions from '../../components/table/CrudActions.svelte';
   import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
-  import { alertStatus, timeZone, type AlertStatus } from '../../components/alert/alertSchedule';
+  import { alertStatus, type AlertStatus } from '../../components/alert/alertSchedule';
+  import { formatTimestamp, getTimezoneName } from '../../dateUtils';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -73,7 +74,7 @@
     off: () => $LL.alertStatusOff(),
   };
 
-  const formatTime = (time: string | null) => (time ? new Date(time).toLocaleString() : '—');
+  const formatTime = (time: string | null) => (time ? formatTimestamp(time) : '—');
 
   function toggleCreateAlert() {
     showAlertCreate = !showAlertCreate;
@@ -175,7 +176,7 @@
       createButtonHandler={toggleCreateAlert}
       createBtnTestId="alert-create"
     />
-    <p class="px-4 pb-2 text-sm text-gray-600 dark:text-gray-400">{$LL.alertTimeZone({ zone: timeZone() })}</p>
+    <p class="px-4 pb-2 text-sm text-gray-600 dark:text-gray-400">{$LL.alertTimeZone({ zone: getTimezoneName() })}</p>
     <Table>
       {#snippet header()}
         <tr>

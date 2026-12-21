@@ -20,5 +20,3 @@ export function alertStatus({ active, startsAt, endsAt }: Scheduled, now: number
 export function scheduleTime(input: string, saved: string | null): string | null {
   return saved && input === toLocalInput(saved) ? saved : fromLocalInput(input) || null;
 }
-
-export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
