@@ -2734,6 +2734,14 @@ definitions:
       url:
         type: string
     type: object
+  http.publicLinkLockRequestBody:
+    properties:
+      reason:
+        maxLength: 500
+        type: string
+    required:
+    - reason
+    type: object
   http.publishRetroPageBody:
     properties:
       actionItemsLabel:
@@ -3119,6 +3127,13 @@ definitions:
     type: object
   http.roadmapShareResponse:
     properties:
+      lockReason:
+        description: LockReason is why it was locked
+        type: string
+      locked:
+        description: Locked is set while an admin has locked public sharing, when
+          a link isn't served and none can be made
+        type: boolean
       token:
         description: Token is empty when the roadmap isn't shared. The link is the
           app's /shared/roadmaps/{token} page.
@@ -3513,6 +3528,13 @@ definitions:
       canCreate:
         description: CanCreate is whether the user may create a link, or replace the
           one there is
+        type: boolean
+      lockReason:
+        description: LockReason is why it was locked
+        type: string
+      locked:
+        description: Locked is set while an admin has locked public sharing, when
+          a link isn't served and none can be made
         type: boolean
       needsSubscription:
         description: NeedsSubscription is set when the user could create a link if
@@ -4426,6 +4448,13 @@ definitions:
     type: object
   http.wikiShareResponse:
     properties:
+      lockReason:
+        description: LockReason is why it was locked
+        type: string
+      locked:
+        description: Locked is set while an admin has locked public sharing, when
+          a link isn't served and none can be made
+        type: boolean
       subpages:
         description: Subpages is whether the link covers the pages below the page
           too
@@ -11296,6 +11325,36 @@ definitions:
       url:
         type: string
     type: object
+  thunderdome.PublicLink:
+    properties:
+      id:
+        type: string
+      lock:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ShareLock'
+        description: Lock is nil while sharing isn't locked
+      lockedByName:
+        description: LockedByName is the admin who locked it, empty when they are
+          gone
+        type: string
+      name:
+        type: string
+      ownerName:
+        type: string
+      ownerType:
+        description: OwnerType and OwnerName are of the organization, department,
+          team or user it belongs to
+        type: string
+      subpages:
+        description: Subpages is whether a wiki page's link covers the pages below
+          it
+        type: boolean
+      token:
+        description: Token is of the public link, empty when there is none
+        type: string
+      type:
+        type: string
+    type: object
   thunderdome.PublishedPage:
     properties:
       id:
@@ -13062,6 +13121,13 @@ definitions:
       techDebt:
         description: TechDebt flags the new work item as tech debt
         type: boolean
+    type: object
+  thunderdome.ShareLock:
+    properties:
+      lockedAt:
+        type: string
+      reason:
+        type: string
     type: object
   thunderdome.SharedRoadmap:
     properties:
@@ -18039,6 +18105,159 @@ paths:
       summary: Update Project
       tags:
       - project
+      - admin
+  /admin/public-links:
+    get:
+      description: |-
+        lists the wiki pages, storyboards and roadmaps that have a public link or whose sharing is locked,
+        the locked first. The public page of one with a token is the app's /shared/wiki/{token},
+        /shared/storyboards/{token} or /shared/roadmaps/{token}.
+      parameters:
+      - description: the kind of content
+        enum:
+        - wiki_page
+        - storyboard
+        - roadmap
+        in: query
+        name: type
+        type: string
+      - description: only what is locked, or only what isn't
+        in: query
+        name: locked
+        type: boolean
+      - description: part of the name
+        in: query
+        name: search
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.PublicLink'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Public Links
+      tags:
+      - admin
+  /admin/public-links/{linkType}/{linkId}/lock:
+    delete:
+      description: |-
+        lifts the lock on public sharing. A link the content still has works again; one that was removed isn't
+        restored.
+      parameters:
+      - description: the kind of content
+        enum:
+        - wiki_page
+        - storyboard
+        - roadmap
+        in: path
+        name: linkType
+        required: true
+        type: string
+      - description: the wiki page, storyboard or roadmap ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlock Public Link
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      description: |-
+        locks public sharing of a wiki page, storyboard or roadmap. It isn't served by a public link and none
+        can be made until it is unlocked. Those who manage it are told the reason, in the app and by email.
+      parameters:
+      - description: the kind of content
+        enum:
+        - wiki_page
+        - storyboard
+        - roadmap
+        in: path
+        name: linkType
+        required: true
+        type: string
+      - description: the wiki page, storyboard or roadmap ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      - description: why it is locked
+        in: body
+        name: lock
+        required: true
+        schema:
+          $ref: '#/definitions/http.publicLinkLockRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Lock Public Link
+      tags:
       - admin
   /admin/retro-settings/{id}:
     delete:
@@ -27927,7 +28146,8 @@ paths:
     post:
       description: gives a roadmap a share link that anyone who has it can read, without
         signing in, as keys, titles, dates and status only. A new link replaces the
-        old one. For admins.
+        old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked
+        public sharing of it.
       parameters:
       - description: the roadmap ID
         in: path
@@ -27948,6 +28168,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -32136,7 +32360,8 @@ paths:
     post:
       description: gives a roadmap a share link that anyone who has it can read, without
         signing in, as keys, titles, dates and status only. A new link replaces the
-        old one. For admins.
+        old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked
+        public sharing of it.
       parameters:
       - description: the roadmap ID
         in: path
@@ -32157,6 +32382,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -41673,7 +41902,8 @@ paths:
         gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
         now saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they
         are read, so ones added later are included and ones moved out or deleted are not. A new link replaces the
-        old one. Admins of the owner only, and it must be subscribed when subscriptions are on.
+        old one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.
       parameters:
       - description: the organization ID, for an organization's or department's wiki
         in: path
@@ -50299,7 +50529,8 @@ paths:
     post:
       description: gives a roadmap a share link that anyone who has it can read, without
         signing in, as keys, titles, dates and status only. A new link replaces the
-        old one. For admins.
+        old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked
+        public sharing of it.
       parameters:
       - description: the roadmap ID
         in: path
@@ -50320,6 +50551,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -56531,7 +56766,8 @@ paths:
     post:
       description: gives a roadmap a share link that anyone who has it can read, without
         signing in, as keys, titles, dates and status only. A new link replaces the
-        old one. For admins.
+        old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked
+        public sharing of it.
       parameters:
       - description: the roadmap ID
         in: path
@@ -56552,6 +56788,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -66243,7 +66483,8 @@ paths:
         gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
         now saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they
         are read, so ones added later are included and ones moved out or deleted are not. A new link replaces the
-        old one. Admins of the owner only, and it must be subscribed when subscriptions are on.
+        old one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.
       parameters:
       - description: the organization ID, for an organization's or department's wiki
         in: path
@@ -79435,7 +79676,8 @@ paths:
     post:
       description: gives a roadmap a share link that anyone who has it can read, without
         signing in, as keys, titles, dates and status only. A new link replaces the
-        old one. For admins.
+        old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked
+        public sharing of it.
       parameters:
       - description: the roadmap ID
         in: path
@@ -79456,6 +79698,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -84966,7 +85212,8 @@ paths:
         gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
         now saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they
         are read, so ones added later are included and ones moved out or deleted are not. A new link replaces the
-        old one. Admins of the owner only, and it must be subscribed when subscriptions are on.
+        old one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.
       parameters:
       - description: the project ID, for a project's wiki
         in: path
@@ -89860,6 +90107,7 @@ paths:
         gives a storyboard a view only link that anyone who has it can read, without signing in. A new link
         replaces the old one. For registered facilitators, who on a team storyboard are also members or admins
         of the team. When subscriptions are on, the user, the storyboard's owner or its team must be subscribed.
+        Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
       parameters:
       - description: Storyboard ID
         in: path
@@ -97802,7 +98050,8 @@ paths:
     post:
       description: gives a roadmap a share link that anyone who has it can read, without
         signing in, as keys, titles, dates and status only. A new link replaces the
-        old one. For admins.
+        old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked
+        public sharing of it.
       parameters:
       - description: the roadmap ID
         in: path
@@ -97823,6 +98072,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -102638,7 +102891,8 @@ paths:
         gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
         now saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they
         are read, so ones added later are included and ones moved out or deleted are not. A new link replaces the
-        old one. Admins of the owner only, and it must be subscribed when subscriptions are on.
+        old one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.
       parameters:
       - description: the team ID, for a team's wiki
         in: path

@@ -171,3 +171,27 @@ func TestSharedWikiTree(t *testing.T) {
 func (s *wikiShareTreeStub) WikiID(context.Context, thunderdome.WikiScope) (string, error) {
 	return "wiki", nil
 }
+
+type wikiShareLockedStub struct{ wikiShareTreeStub }
+
+func (s *wikiShareLockedStub) GetPageShare(context.Context, string, string) (*thunderdome.WikiShare, error) {
+	return &thunderdome.WikiShare{Token: "token", Lock: &thunderdome.ShareLock{Reason: "abuse"}}, nil
+}
+
+func (s *wikiShareLockedStub) CreatePageShare(context.Context, string, string, bool) (string, error) {
+	return "", thunderdome.ErrPublicLinkLocked
+}
+
+func TestWikiShareLocked(t *testing.T) {
+	s := wikiService(&wikiStub{})
+	s.WikiDataSvc = &wikiShareLockedStub{}
+	path := map[string]string{"projectId": testProjectID, "pageId": testPageID}
+
+	rec := serveProject(s.handleWikiShareCreate("projectId"), http.MethodPost, "", "ADMIN", "ADMIN", path)
+	assert.Equal(t, http.StatusForbidden, rec.Code)
+	assert.Contains(t, rec.Body.String(), "PUBLIC_LINK_LOCKED")
+
+	rec = serveProject(s.handleGetWikiShare("projectId"), http.MethodGet, "", "ADMIN", "ADMIN", path)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"locked":true,"lockReason":"abuse"`)
+}

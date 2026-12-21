@@ -67,6 +67,7 @@ const appRoutes = {
   team: `${PathPrefix}/team`,
   admin: adminPrefix,
   adminSupportTickets: `${adminPrefix}/support-tickets`,
+  adminPublicLinks: `${adminPrefix}/public-links`,
   adminPokerGames: `${adminPrefix}/games`,
   adminRetros: `${adminPrefix}/retros`,
   adminStoryboards: `${adminPrefix}/storyboards`,

@@ -316,4 +316,11 @@ export const notificationTypes: Record<string, NotificationType> = {
   SUPPORT_TICKET_REPLY: supportTicket((LL, name) => LL.notificationSupportTicketReply({ name })),
   SUPPORT_TICKET_ANSWERED: ownSupportTicket(LL => LL.notificationSupportTicketAnswered()),
   SUPPORT_TICKET_RESOLVED: ownSupportTicket(LL => LL.notificationSupportTicketResolved()),
+  // opens support, where it is contested
+  PUBLIC_LINK_LOCKED: {
+    message: (LL, name, data) => LL.notificationPublicLinkLocked({ name, reason: data.reason ?? '' }),
+    namesSubject: true,
+    href: () => appRoutes.support,
+    action: LL => LL.notificationContactSupport(),
+  },
 };

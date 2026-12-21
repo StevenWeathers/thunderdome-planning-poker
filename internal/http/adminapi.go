@@ -20,6 +20,7 @@ func (s *Service) adminAPI() *adminapi.Service {
 		Logger:              s.Logger,
 		AuthDataSvc:         s.AuthDataSvc,
 		NotificationDataSvc: s.NotificationDataSvc,
+		PublicLinkDataSvc:   s.PublicLinkDataSvc,
 		DisconnectUser:      s.disconnectUser,
 		AdminDataSvc:        s.AdminDataSvc,
 		UserDataSvc:         s.UserDataSvc,

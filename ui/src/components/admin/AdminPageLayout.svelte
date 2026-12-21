@@ -22,6 +22,7 @@
     InboxIcon,
     HeartPulse,
     KeyRound,
+    Link,
   } from '@lucide/svelte';
 
   interface Props {
@@ -67,6 +68,14 @@
             icon: Bell,
             label: $LL.adminPageAlerts(),
             path: appRoutes.adminAlerts,
+            enabled: true,
+          },
+          {
+            name: 'Public Links',
+            section: 'overview',
+            icon: Link,
+            label: $LL.publicLinks(),
+            path: appRoutes.adminPublicLinks,
             enabled: true,
           },
           {

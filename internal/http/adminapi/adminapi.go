@@ -40,6 +40,7 @@ type Service struct {
 	StoryboardDataSvc   StoryboardDataSvc
 	SubscriptionDataSvc SubscriptionDataSvc
 	NotificationDataSvc NotificationDataSvc
+	PublicLinkDataSvc   PublicLinkDataSvc
 
 	// DisconnectUser ends a user's live connections
 	DisconnectUser func(userID string)

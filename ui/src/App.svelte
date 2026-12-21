@@ -520,6 +520,9 @@
   router.on(appRoutes.adminSupportTickets, () => {
     showPage(() => import('./pages/admin/support/ListTickets.svelte'), {}, 'support-tickets');
   });
+  router.on(appRoutes.adminPublicLinks, () => {
+    showPage(() => import('./pages/admin/PublicLinks.svelte'), {}, 'admin-public-links');
+  });
   router.on(`${appRoutes.adminSupportTickets}/:ticketId`, params => {
     showPage(() => import('./pages/admin/support/TicketDetails.svelte'), params, 'support-tickets');
   });

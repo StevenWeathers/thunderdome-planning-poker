@@ -558,6 +558,17 @@ func (s *Service) copyPages(ctx context.Context, tx *sql.Tx, t thunderdome.WikiT
 				return "", fmt.Errorf("copy wiki page error: %w", err)
 			}
 		}
+		// a move takes an admin's lock on sharing along, while a copy is a new page that needs its own
+		if t.Move {
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.wiki_page n SET share_locked_at = o.share_locked_at,
+					share_locked_by = o.share_locked_by, share_lock_reason = o.share_lock_reason
+				FROM thunderdome.wiki_page o WHERE n.id = $1 AND o.wiki_id = $2 AND o.id = $3`,
+				id, t.SourceWikiID, page.id,
+			); err != nil {
+				return "", fmt.Errorf("move wiki page share lock error: %w", err)
+			}
+		}
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.wiki_page_version (page_id, version, title, body_html, created_by, format, markdown)
 			VALUES ($1, 1, $2, $3, NULLIF($4, '')::uuid, $5, $6)`,
