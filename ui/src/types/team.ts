@@ -12,6 +12,9 @@ export type Team = {
   updatedDate: string;
   organization_id?: string;
   department_id?: string;
+  /** named only in the administrator's list of every team */
+  organizationName?: string;
+  departmentName?: string;
 };
 
 export type TeamUser = {

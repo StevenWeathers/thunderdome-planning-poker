@@ -7400,6 +7400,19 @@ const de: Translation = {
   scimReasonMemberUnmatched: 'Bereits Mitglied, aber nicht in einer bestätigten Domain; bleibt unverändert',
   scimActionLeadRole: 'Als {role:string}, sieht freigegebene Reviews: {access:string}',
   scimActionGivesRole: 'Diese Rolle wird vergeben',
+  adminSearchNameOrEmail: 'Name oder E-Mail',
+  adminFilterDisabledUsers: 'Nur deaktivierte',
+  adminFilterUnverifiedUsers: 'Nur nicht verifizierte',
+  adminFilterInactive: 'Inaktiv seit',
+  adminFilterInactiveAny: 'Beliebige Aktivität',
+  adminFilterInactiveDays: '{days:number} Tagen oder länger',
+  adminFilterInactiveNote:
+    'Die Aktivität ist erst seit dem Upgrade dieses Servers, das sie erfasst, genau. Wer davor zuletzt aktiv war, kann als inaktiv erscheinen.',
+  adminTeamsAllScopes: 'Teams von Organisationen und Abteilungen einbeziehen',
+  adminNoUsersFound: 'Keine Benutzer gefunden',
+  adminNoOrganizationsFound: 'Keine Organisationen gefunden',
+  adminNoTeamsFound: 'Keine Teams gefunden',
+  adminClearSearch: 'Suche und Filter zurücksetzen',
 };
 
 export default de;

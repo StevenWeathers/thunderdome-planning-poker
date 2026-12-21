@@ -7300,6 +7300,19 @@ const ru: Translation = {
   scimReasonMemberUnmatched: 'Уже участник, но не из подтверждённого домена; не изменяется',
   scimActionLeadRole: 'В роли {role:string} видит опубликованные оценки: {access:string}',
   scimActionGivesRole: 'Эта роль будет назначена',
+  adminSearchNameOrEmail: 'Имя или эл. почта',
+  adminFilterDisabledUsers: 'Только отключённые',
+  adminFilterUnverifiedUsers: 'Только неподтверждённые',
+  adminFilterInactive: 'Неактивны',
+  adminFilterInactiveAny: 'Любая активность',
+  adminFilterInactiveDays: '{days:number} дней или дольше',
+  adminFilterInactiveNote:
+    'Активность учитывается точно только с момента обновления этого сервера, поэтому те, кто был активен в последний раз до этого, могут отображаться как неактивные.',
+  adminTeamsAllScopes: 'Включать команды организаций и отделов',
+  adminNoUsersFound: 'Пользователи не найдены',
+  adminNoOrganizationsFound: 'Организации не найдены',
+  adminNoTeamsFound: 'Команды не найдены',
+  adminClearSearch: 'Сбросить поиск и фильтры',
 };
 
 export default ru;

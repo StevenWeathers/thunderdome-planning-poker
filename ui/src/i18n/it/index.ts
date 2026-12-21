@@ -7356,6 +7356,19 @@ const it: Translation = {
   scimReasonMemberUnmatched: 'Già membro, ma non in un dominio verificato; lasciato invariato',
   scimActionLeadRole: 'Come {role:string}, vede le valutazioni pubblicate: {access:string}',
   scimActionGivesRole: 'Gli viene assegnato questo ruolo',
+  adminSearchNameOrEmail: 'Nome o e-mail',
+  adminFilterDisabledUsers: 'Solo disabilitati',
+  adminFilterUnverifiedUsers: 'Solo non verificati',
+  adminFilterInactive: 'Inattivi da',
+  adminFilterInactiveAny: 'Qualsiasi attività',
+  adminFilterInactiveDays: '{days:number} giorni o più',
+  adminFilterInactiveNote:
+    'L’attività è accurata solo da quando questo server è stato aggiornato per registrarla, quindi chi è stato attivo l’ultima volta prima può risultare inattivo.',
+  adminTeamsAllScopes: 'Includi i team di organizzazioni e reparti',
+  adminNoUsersFound: 'Nessun utente trovato',
+  adminNoOrganizationsFound: 'Nessuna organizzazione trovata',
+  adminNoTeamsFound: 'Nessun team trovato',
+  adminClearSearch: 'Cancella ricerca e filtri',
 };
 
 export default it;

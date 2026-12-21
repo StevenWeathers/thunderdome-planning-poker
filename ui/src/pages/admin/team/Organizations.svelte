@@ -12,6 +12,8 @@
   import TableNav from '../../../components/table/TableNav.svelte';
   import TableContainer from '../../../components/table/TableContainer.svelte';
   import TableFooter from '../../../components/table/TableFooter.svelte';
+  import AdminListEmpty from '../../../components/admin/AdminListEmpty.svelte';
+  import { listAddress, pageFromAddress } from '../../../components/admin/listAddress';
 
   import type { NotificationService } from '../../../types/notifications';
   import type { ApiClient } from '../../../types/apiclient';
@@ -27,44 +29,70 @@
 
   const organizationsPageLimit = 100;
 
-  let appStats = $state({
-    unregisteredUserCount: 0,
-    registeredUserCount: 0,
-    battleCount: 0,
-    planCount: 0,
-    organizationCount: 0,
-    departmentCount: 0,
-    teamCount: 0,
-  });
+  let organizationCount = $state(0);
   let organizations = $state<Organization[]>([]);
   let organizationsPage = $state(1);
+  let search = $state('');
+  let loaded = $state(false);
+  let latestRequest = 0;
+  let address: ReturnType<typeof listAddress> | undefined;
 
-  function getAppStats() {
-    xfetch('/api/admin/stats')
-      .then(res => res.json())
-      .then(function (result) {
-        appStats = result.data;
-      })
-      .catch(function () {
-        notifications.danger($LL.applicationStatsError());
-      });
+  function readAddress(params: URLSearchParams) {
+    search = params.get('search') ?? '';
+    organizationsPage = pageFromAddress(params);
   }
 
   function getOrganizations() {
-    const organizationsOffset = (organizationsPage - 1) * organizationsPageLimit;
-    xfetch(`/api/admin/organizations?limit=${organizationsPageLimit}&offset=${organizationsOffset}`)
+    const request = ++latestRequest;
+    const params = new URLSearchParams({
+      limit: String(organizationsPageLimit),
+      offset: String((organizationsPage - 1) * organizationsPageLimit),
+    });
+    if (search) params.set('search', search);
+
+    xfetch(`/api/admin/organizations?${params}`)
       .then(res => res.json())
       .then(function (result) {
+        if (request !== latestRequest) return;
+
+        const lastPage = Math.ceil(result.meta.count / organizationsPageLimit);
+        if (result.data.length === 0 && lastPage > 0 && organizationsPage > lastPage) {
+          showPage(lastPage);
+          return;
+        }
+
         organizations = result.data;
+        organizationCount = result.meta.count;
+        loaded = true;
       })
       .catch(function () {
         notifications.danger($LL.getOrganizationsError());
       });
   }
 
-  const changePage = (evt: CustomEvent) => {
-    organizationsPage = evt.detail;
+  function showPage(page: number) {
+    organizationsPage = page;
+    address?.write({ search }, page);
     getOrganizations();
+  }
+
+  function onSearchSubmit(term: string) {
+    const wanted = term.trim();
+    if (wanted !== '' && wanted.length < 3) {
+      notifications.danger($LL.searchLengthError());
+      return;
+    }
+    search = wanted;
+    showPage(1);
+  }
+
+  function clearSearch() {
+    search = '';
+    showPage(1);
+  }
+
+  const changePage = (evt: CustomEvent) => {
+    showPage(evt.detail);
   };
 
   onMount(() => {
@@ -77,8 +105,14 @@
       return;
     }
 
-    getAppStats();
+    address = listAddress(params => {
+      readAddress(params);
+      getOrganizations();
+    });
+    readAddress(new URLSearchParams(window.location.search));
     getOrganizations();
+
+    return () => address?.stop();
   });
 </script>
 
@@ -91,7 +125,14 @@
 
 <AdminPageLayout activePage="organizations">
   <TableContainer>
-    <TableNav title={$LL.organizations()} createBtnEnabled={false} />
+    <TableNav
+      title={$LL.organizations()}
+      createBtnEnabled={false}
+      searchEnabled={true}
+      searchPlaceholder={$LL.name()}
+      searchValue={search}
+      searchHandler={onSearchSubmit}
+    />
     <Table>
       {#snippet header()}
         <tr>
@@ -127,11 +168,15 @@
         </tbody>
       {/snippet}
     </Table>
-    <TableFooter
-      bind:current={organizationsPage}
-      num_items={appStats.organizationCount}
-      per_page={organizationsPageLimit}
-      on:navigate={changePage}
-    />
+    {#if loaded && organizations.length === 0}
+      <AdminListEmpty message={$LL.adminNoOrganizationsFound()} filtered={search !== ''} onClear={clearSearch} />
+    {:else}
+      <TableFooter
+        bind:current={organizationsPage}
+        num_items={organizationCount}
+        per_page={organizationsPageLimit}
+        on:navigate={changePage}
+      />
+    {/if}
   </TableContainer>
 </AdminPageLayout>

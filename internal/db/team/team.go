@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -306,53 +307,62 @@ func (d *Service) TeamDelete(ctx context.Context, teamID string) error {
 	return nil
 }
 
-// TeamList gets a list of teams
-func (d *Service) TeamList(ctx context.Context, limit int, offset int) ([]*thunderdome.Team, int) {
-	var teams = make([]*thunderdome.Team, 0)
-	var count = 0
+// TeamList gets a page of teams and how many there are in all. Only teams outside of organizations and departments
+// are listed unless allScopes is set, and search keeps the teams with it in their name.
+func (d *Service) TeamList(ctx context.Context, search string, allScopes bool, limit int, offset int) ([]*thunderdome.AdminTeam, int, error) {
+	var teams = make([]*thunderdome.AdminTeam, 0)
+	var count int
+	const filter = `
+		FROM thunderdome.team t
+		LEFT JOIN thunderdome.organization_department d ON d.id = t.department_id
+		LEFT JOIN thunderdome.organization o ON o.id = COALESCE(t.organization_id, d.organization_id)
+		WHERE ($1::boolean OR (t.department_id IS NULL AND t.organization_id IS NULL))
+			AND ($2::text = '' OR t.name ILIKE '%' || $2 || '%' ESCAPE '\')`
+	args := []any{allScopes, db.EscapeLike(search)}
 
-	err := d.DB.QueryRowContext(ctx, `SELECT count(t.id)
-    FROM thunderdome.team t
-    WHERE t.department_id IS NULL AND t.organization_id IS NULL;`).Scan(&count)
-	if err != nil {
-		d.Logger.Ctx(ctx).Error("Unable to get TeamList", zap.Error(err))
-		return teams, count
+	if err := d.DB.QueryRowContext(ctx, `SELECT COUNT(*)`+filter, args...).Scan(&count); err != nil {
+		return nil, 0, fmt.Errorf("team list count query error: %w", err)
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT t.id, t.name, t.color, t.logo_version, t.created_date, t.updated_date
-        FROM thunderdome.team t
-        WHERE t.department_id IS NULL AND t.organization_id IS NULL
-        ORDER BY t.created_date
-		LIMIT $1
-		OFFSET $2;`,
-		limit,
-		offset,
+		`SELECT t.id, t.name, t.color, t.logo_version, t.created_date, t.updated_date,
+			COALESCE(o.id::text, ''), COALESCE(d.id::text, ''), COALESCE(o.name, ''), COALESCE(d.name, '')`+
+			filter+`
+		ORDER BY t.created_date, t.id
+		LIMIT $3
+		OFFSET $4;`,
+		append(args, limit, offset)...,
 	)
-
-	if err == nil {
-		defer rows.Close()
-		for rows.Next() {
-			var team thunderdome.Team
-
-			if err := rows.Scan(
-				&team.ID,
-				&team.Name,
-				&team.Color,
-				&team.LogoVersion,
-				&team.CreatedDate,
-				&team.UpdatedDate,
-			); err != nil {
-				d.Logger.Ctx(ctx).Error("team_list scan error", zap.Error(err))
-			} else {
-				teams = append(teams, &team)
-			}
-		}
-	} else {
-		d.Logger.Ctx(ctx).Error("team_list query error", zap.Error(err))
+	if err != nil {
+		return nil, count, fmt.Errorf("team list query error: %w", err)
 	}
 
-	return teams, count
+	defer rows.Close()
+	for rows.Next() {
+		var team thunderdome.AdminTeam
+
+		if err := rows.Scan(
+			&team.ID,
+			&team.Name,
+			&team.Color,
+			&team.LogoVersion,
+			&team.CreatedDate,
+			&team.UpdatedDate,
+			&team.OrganizationID,
+			&team.DepartmentID,
+			&team.OrganizationName,
+			&team.DepartmentName,
+		); err != nil {
+			d.Logger.Ctx(ctx).Error("team_list scan error", zap.Error(err))
+		} else {
+			teams = append(teams, &team)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, count, fmt.Errorf("team list rows error: %w", err)
+	}
+
+	return teams, count, nil
 }
 
 // TeamIsSubscribed checks if a team is subscribed

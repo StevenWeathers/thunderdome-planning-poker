@@ -70,7 +70,7 @@ func TestEntityColors(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "indigo", got.Color)
 		assert.Equal(t, "indigo", orgs.OrganizationListByUser(ctx, userID, 20, 0)[0].Color)
-		assert.Equal(t, "indigo", orgs.OrganizationList(ctx, 20, 0)[0].Color)
+		assert.Equal(t, "indigo", listedOrgs(t, orgs)[0].Color)
 
 		kept, err := orgs.OrganizationUpdate(ctx, org.ID, "Acme Inc", "")
 		require.NoError(t, err)
@@ -150,4 +150,13 @@ func TestEntityColors(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "orange", viewContext.Team.Color)
 	})
+}
+
+func listedOrgs(t *testing.T, orgs *team.OrganizationService) []*thunderdome.Organization {
+	t.Helper()
+
+	listed, _, err := orgs.OrganizationList(context.Background(), "", 20, 0)
+	require.NoError(t, err)
+
+	return listed
 }

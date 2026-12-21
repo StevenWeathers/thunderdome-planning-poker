@@ -172,7 +172,7 @@ func (m *MockTeamDataSvc) TeamRemoveStoryboard(ctx context.Context, TeamID strin
 	panic("implement me")
 }
 
-func (m *MockTeamDataSvc) TeamList(ctx context.Context, Limit int, Offset int) ([]*thunderdome.Team, int) {
+func (m *MockTeamDataSvc) TeamList(ctx context.Context, Search string, AllScopes bool, Limit int, Offset int) ([]*thunderdome.AdminTeam, int, error) {
 	//TODO implement me
 	panic("implement me")
 }
@@ -728,7 +728,7 @@ func (m *MockOrganizationDataService) OrganizationDelete(ctx context.Context, Or
 	panic("implement me")
 }
 
-func (m *MockOrganizationDataService) OrganizationList(ctx context.Context, Limit int, Offset int) []*thunderdome.Organization {
+func (m *MockOrganizationDataService) OrganizationList(ctx context.Context, Search string, Limit int, Offset int) ([]*thunderdome.Organization, int, error) {
 	//TODO implement me
 	panic("implement me")
 }
@@ -2159,7 +2159,7 @@ func (m *MockUserDataService) GetUserByEmail(ctx context.Context, UserEmail stri
 	panic("implement me")
 }
 
-func (m *MockUserDataService) GetRegisteredUsers(ctx context.Context, Limit int, Offset int) ([]*thunderdome.User, int, error) {
+func (m *MockUserDataService) GetRegisteredUsers(ctx context.Context, Filter thunderdome.AdminUserFilter, Limit int, Offset int) ([]*thunderdome.User, int, error) {
 	//TODO implement me
 	panic("implement me")
 }

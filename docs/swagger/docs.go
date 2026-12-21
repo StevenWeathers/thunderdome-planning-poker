@@ -677,7 +677,7 @@ const docTemplate = `{
         },
         "/admin/organizations": {
             "get": {
-                "description": "Get a list of organizations",
+                "description": "Get a list of organizations, optionally searched by name",
                 "produces": [
                     "application/json"
                 ],
@@ -686,6 +686,12 @@ const docTemplate = `{
                 ],
                 "summary": "Get Organizations",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Part of the name, at least 3 characters",
+                        "name": "search",
+                        "in": "query"
+                    },
                     {
                         "type": "integer",
                         "description": "Max number of results to return",
@@ -719,6 +725,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -2764,7 +2776,7 @@ const docTemplate = `{
         },
         "/admin/teams": {
             "get": {
-                "description": "Get a list of teams",
+                "description": "Get a list of teams that are outside of organizations and departments, or with scope=all every team\nalong with the names of its organization and department",
                 "produces": [
                     "application/json"
                 ],
@@ -2773,6 +2785,21 @@ const docTemplate = `{
                 ],
                 "summary": "Get Teams",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Part of the team name, at least 3 characters",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "all"
+                        ],
+                        "type": "string",
+                        "description": "all to include organization and department teams",
+                        "name": "scope",
+                        "in": "query"
+                    },
                     {
                         "type": "integer",
                         "description": "Max number of results to return",
@@ -2800,12 +2827,18 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/thunderdome.Team"
+                                                "$ref": "#/definitions/thunderdome.AdminTeam"
                                             }
                                         }
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -2888,7 +2921,7 @@ const docTemplate = `{
         },
         "/admin/users": {
             "get": {
-                "description": "Get list of registered users",
+                "description": "Get list of registered users, optionally searched and filtered",
                 "produces": [
                     "application/json"
                 ],
@@ -2897,6 +2930,36 @@ const docTemplate = `{
                 ],
                 "summary": "Get Registered Users",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Part of a name or email, at least 3 characters",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Only disabled users when true, only enabled ones when false",
+                        "name": "disabled",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Only unverified users when true, only verified ones when false",
+                        "name": "unverified",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            30,
+                            90,
+                            180,
+                            365
+                        ],
+                        "type": "integer",
+                        "description": "Only users not active in this many days",
+                        "name": "inactive",
+                        "in": "query"
+                    },
                     {
                         "type": "integer",
                         "description": "Max number of results to return",
@@ -2930,6 +2993,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -149549,6 +149618,50 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.AdminTeam": {
+            "type": "object",
+            "properties": {
+                "checkinTimezone": {
+                    "description": "CheckinTimezone is the IANA time zone check-ins default to, empty when the team hasn't chosen one",
+                    "type": "string"
+                },
+                "color": {
+                    "description": "Color is the color of the tile shown beside the name, one of the label colors",
+                    "type": "string"
+                },
+                "createdDate": {
+                    "type": "string"
+                },
+                "departmentName": {
+                    "type": "string"
+                },
+                "department_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "organization_id": {
+                    "type": "string"
+                },
+                "subscribed": {
+                    "type": "boolean"
+                },
+                "updatedDate": {
                     "type": "string"
                 }
             }
