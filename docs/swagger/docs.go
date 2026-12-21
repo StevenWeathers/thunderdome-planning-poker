@@ -2958,7 +2958,7 @@ const docTemplate = `{
         },
         "/admin/stats/{area}": {
             "get": {
-                "description": "get the counts of one area of the application, keyed by name. No names or content are returned.\nTotals are cached for a minute, the sessions and users active now are not.",
+                "description": "get the counts of one area of the application, keyed by name. No names or content are returned.\nTotals are cached for a minute, the sessions and users active now and the API key count are not.",
                 "produces": [
                     "application/json"
                 ],
