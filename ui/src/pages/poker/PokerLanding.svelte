@@ -5,6 +5,7 @@
   import FeatureSection from '../../components/landing/FeatureSection.svelte';
   import BenefitsSection from '../../components/landing/BenefitsSection.svelte';
   import FinalCTA from '../../components/landing/FinalCTA.svelte';
+  import { guidePath } from '../../components/guides/guides';
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
@@ -156,6 +157,12 @@
   </div>
 
   <BenefitsSection {...benefitsData} />
+
+  <p class="mt-12 text-center text-xl">
+    <a href={guidePath('planning-poker')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+      {$LL.planningPokerGuideLink()}
+    </a>
+  </p>
 </div>
 
 <FinalCTA {...finalCtaData} />

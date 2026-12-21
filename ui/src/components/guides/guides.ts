@@ -21,6 +21,14 @@ export const guides: Guide[] = [
     picture: 'story_mapping_guide_tile',
     load: () => import('../../pages/guides/StoryMappingGuide.svelte'),
   },
+  {
+    slug: 'planning-poker',
+    title: 'Planning Poker',
+    summary:
+      'Estimate together: everyone votes in private, reveals at once, and the differences show what needs talking about.',
+    picture: 'planning_poker_guide_tile',
+    load: () => import('../../pages/guides/PlanningPokerGuide.svelte'),
+  },
 ];
 
 export const guidePath = (slug: string) => `${appRoutes.guides}/${slug}`;

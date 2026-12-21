@@ -447,6 +447,8 @@ In Thunderdome, an agile Planning Poker session is known as a Game.
 
 You can create a game to determine the size of a story, or join one in progress.
 
+New to the practice? The Planning Poker guide at `/guides/planning-poker` explains it, with a worked example.
+
 ### Create a Game
 
 ![Create Game](img/create-game.png)

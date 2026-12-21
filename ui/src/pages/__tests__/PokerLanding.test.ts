@@ -28,4 +28,12 @@ describe('Poker Landing page', () => {
 
     await expect.element(page.getByText(/complexity levels \(Team and Organization plans\)/)).toBeInTheDocument();
   });
+
+  it('links to the Planning Poker guide', async () => {
+    render(PokerLanding);
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to Planning Poker? Read the guide' }))
+      .toHaveAttribute('href', '/guides/planning-poker');
+  });
 });

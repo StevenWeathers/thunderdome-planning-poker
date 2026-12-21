@@ -6,6 +6,7 @@
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
+  import { guidePath } from '../../components/guides/guides';
   import Pagination from '../../components/global/Pagination.svelte';
   import BoxList from '../../components/BoxList.svelte';
 
@@ -108,6 +109,11 @@
   </div>
 
   <div class="w-full text-gray-600 dark:text-gray-300">
-    <p class="py-8 md:text-lg italic">{$LL.pokerDescription()}</p>
+    <p class="pt-8 pb-4 md:text-lg italic">{$LL.pokerDescription()}</p>
+    <p class="pb-8">
+      <a href={guidePath('planning-poker')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+        {$LL.planningPokerGuideLink()}
+      </a>
+    </p>
   </div>
 </PageLayout>

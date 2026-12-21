@@ -1010,6 +1010,7 @@ const ru: Translation = {
   storyboardAddGoal: 'Add Goal',
   agileGuides: 'Руководства по Agile',
   storyMappingGuideLink: 'Впервые составляете карту историй? Прочтите руководство',
+  planningPokerGuideLink: 'Впервые в Planning Poker? Прочитайте руководство',
   storyboardAddStoryToColumn: 'Add Story to Column',
   storyboardAddSuccess: 'Storyboard added successfully.',
   storyboardColumns: 'Storyboard Columns',

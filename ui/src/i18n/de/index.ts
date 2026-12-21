@@ -1025,6 +1025,7 @@ const de: Translation = {
   storyboardAddGoal: 'Ziel hinzufügen',
   agileGuides: 'Agile Leitfäden',
   storyMappingGuideLink: 'Neu beim Story Mapping? Zum Leitfaden',
+  planningPokerGuideLink: 'Neu beim Planning Poker? Lies den Leitfaden',
   storyboardAddStoryToColumn: 'Story zur Spalte hinzufügen',
   storyboardAddSuccess: 'Storyboard erfolgreich hinzugefügt.',
   storyboardColumns: 'Storyboard-Spalten',
