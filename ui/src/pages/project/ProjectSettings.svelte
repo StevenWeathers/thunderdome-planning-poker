@@ -46,9 +46,9 @@
   // shows the stored values again after a save, the server normalizes the key
   let formVersion = $state(0);
   let showDelete = $state(false);
-  type Group = 'general' | 'boards' | 'work-items' | 'integrations' | 'data';
+  type Group = 'general' | 'boards' | 'work-items' | 'time' | 'integrations' | 'data';
 
-  // the board and backlog settings are only for a project that has one of them
+  // the board, backlog and time settings are only for a project that has those features
   const groups = $derived.by(() => {
     const all: { id: Group; label: string; enabled: boolean }[] = [
       { id: 'general', label: $LL.projectSettingsGeneral(), enabled: true },
@@ -58,6 +58,7 @@
         enabled: featureEnabled(meta.disabledFeatures, 'board') || featureEnabled(meta.disabledFeatures, 'backlog'),
       },
       { id: 'work-items', label: $LL.workItems(), enabled: true },
+      { id: 'time', label: $LL.projectTime(), enabled: featureEnabled(meta.disabledFeatures, 'timeTracking') },
       { id: 'integrations', label: $LL.projectSettingsIntegrations(), enabled: true },
       { id: 'data', label: $LL.projectSettingsData(), enabled: true },
     ];
@@ -272,13 +273,13 @@
 
         <ProjectLabels {xfetch} {notifications} {projectId} />
 
-        <ProjectTimeCategories {xfetch} {notifications} {projectId} />
-
-        <ProjectCeremonies {xfetch} {notifications} {projectId} />
-
         <ItemTemplateSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
 
         <SaveProjectTemplate {xfetch} {notifications} {projectId} {ownerPrefix} paid={meta.paid !== false} />
+      {:else if group === 'time'}
+        <ProjectTimeCategories {xfetch} {notifications} {projectId} />
+
+        <ProjectCeremonies {xfetch} {notifications} {projectId} />
       {:else if group === 'integrations'}
         <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
         <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />

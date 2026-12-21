@@ -74,6 +74,20 @@ describe('ProjectSettings', () => {
     expect(page.getByTestId('project-settings-form').query()).toBeNull();
   });
 
+  it('keeps time categories and ceremonies on the Time tab, not with work items', async () => {
+    setup(true);
+
+    await openGroup('work-items');
+    await expect.element(page.getByTestId('project-work-item-settings')).toBeVisible();
+    expect(page.getByTestId('project-time-categories').query()).toBeNull();
+    expect(page.getByTestId('project-ceremonies').query()).toBeNull();
+
+    await openGroup('time');
+    await expect.element(page.getByTestId('project-time-categories')).toBeInTheDocument();
+    await expect.element(page.getByTestId('project-ceremonies')).toBeInTheDocument();
+    expect(window.location.search).toContain('settings=time');
+  });
+
   it('archives the project through its owner once confirmed', async () => {
     const { xfetch } = setup(true);
 

@@ -3528,7 +3528,7 @@ sprint's capacity is fixed.
   attends on the sprint's working days, leaving out days a ceremony is called off, paused ceremonies and weekends. Each
   person's own hours are in `ceremonyHours` of the capacity API.
   By default that time is only shown. A project admin can turn on **Take ceremony time from sprint capacity** in the
-  project settings, under **Ceremonies**, to take it from what each person gives: their hours are cut by the ceremony
+  project settings, under **Ceremonies** on the **Time** tab, to take it from what each person gives: their hours are cut by the ceremony
   hours over the hours they work on the project (their available days, times 8 hours, times their allocation), and their
   points by the same share. It uses the scheduled time, never the time logged, and the forecast is not changed by it,
   as that only looks at finished work.
@@ -4980,15 +4980,15 @@ tracking** feature, which is on by default, and is free.
 - The page lists the entries of a period, this week to begin with, for only you or all members. Everyone who can open
   the project sees everyone's time on the [Timesheet](#timesheet). An archived project's time can be read, not changed.
 - A new project has the categories **Standup**, **Planning**, **Refinement**, **Review**, **Retrospective**, **Meeting**
-  and **Other**. Admins add, rename, recolor, reorder and archive categories under **Time categories** in the project's
-  settings, up to 50. A category in use is archived rather than deleted, and keeps its time but takes no more.
+  and **Other**. Admins add, rename, recolor, reorder and archive categories under **Time categories** on the **Time** tab of the
+  project's settings, up to 50. A category in use is archived rather than deleted, and keeps its time but takes no more.
 - Through the API: `GET`, `POST`, `PUT` and `DELETE` on `/api/projects/{projectId}/time-entries` (`from`, `to`,
   `userId` and `categoryId` limit the list) and on `/api/projects/{projectId}/time-categories`.
 
 #### Ceremonies
 
-Admins schedule the meetings a project holds again and again, under **Ceremonies** in the project's settings
-(**Work items**). A ceremony has a **title**, a **category**, a **duration**, a **start time**, a **time zone**, the
+Admins schedule the meetings a project holds again and again, under **Ceremonies** on the **Time** tab of the
+project's settings. A ceremony has a **title**, a **category**, a **duration**, a **start time**, a **time zone**, the
 **weekdays** it is held on, whether it **repeats** every week or every 2, 3, 4, 6 or 8 weeks counted from the Monday of its
 first day, its **first** and optional **last day**, and **who is asked**: everyone in the project, or chosen people.
 "Standup every weekday at 9am Eastern" and "retro every other Thursday at 3pm Eastern" are each one ceremony. The time
