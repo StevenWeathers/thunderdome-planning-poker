@@ -87,18 +87,13 @@ func warnOrgSSOUnavailable(c config.Config, logger *otelzap.Logger) {
 
 func serve(embedUseOS bool) {
 	version := RootCmd.Version
-	zlog, _ := zap.NewProduction(
-		zap.Fields(
-			zap.String("version", version),
-		),
-		zap.WrapCore(logging.DemoteCanceled),
-	)
+	zlog, level := newLogger(version, zap.WrapCore(logging.DemoteCanceled))
 	defer func() {
 		_ = zlog.Sync()
 	}()
 	logger := otelzap.New(zlog)
 
-	c := config.InitConfig(logger)
+	c := loadConfig(logger, level)
 	// fail before anything is started or migrated
 	if err := c.CheckStartup(); err != nil {
 		logger.Fatal("invalid configuration", zap.Error(err))

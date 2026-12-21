@@ -38,11 +38,13 @@ const (
 	countsDisabled    = "the admin dashboard totals disabled people, naming nobody"
 	keepsRestriction  = "a feature turned off where someone is disabled stays off for them"
 	provisionsMembers = "provisioning covers every member the identity provider names, disabled ones included"
+	supportsUser      = "app admins helping a user see all they belong to, disabled memberships included"
 )
 
 // keyed by the file, from the root of the repository, and the function or declaration reading the tables
 var allowedDirectReads = map[string]directReads{
 	"internal/db/admin/featurestats.go:addFeatureStats":                      {3, countsDisabled},
+	"internal/db/admin/user.go:ListUserMemberships":                          {4, supportsUser},
 	"internal/db/team/memberdisable.go:organizationMembers":                  {1, managesMember},
 	"internal/db/team/memberdisable.go:departmentMembers":                    {1, managesMember},
 	"internal/db/team/memberdisable.go:teamMembers":                          {1, managesMember},

@@ -6,9 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
-	"go.uber.org/zap"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/config"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 )
 
@@ -51,17 +49,13 @@ func runMigrate(cmd *cobra.Command, args []string) {
 
 func runMigrateUp(cmd *cobra.Command, args []string) {
 	version := RootCmd.Version
-	zlog, _ := zap.NewProduction(
-		zap.Fields(
-			zap.String("version", version),
-		),
-	)
+	zlog, level := newLogger(version)
 	defer func() {
 		_ = zlog.Sync()
 	}()
 	logger := otelzap.New(zlog)
 
-	c := config.InitConfig(logger)
+	c := loadConfig(logger, level)
 
 	d := db.New(c.Admin.Email, &db.Config{
 		Host:                   c.Db.Host,
@@ -87,17 +81,13 @@ func runMigrateUp(cmd *cobra.Command, args []string) {
 
 func runMigrateDown(cmd *cobra.Command, args []string) {
 	version := RootCmd.Version
-	zlog, _ := zap.NewProduction(
-		zap.Fields(
-			zap.String("version", version),
-		),
-	)
+	zlog, level := newLogger(version)
 	defer func() {
 		_ = zlog.Sync()
 	}()
 	logger := otelzap.New(zlog)
 
-	c := config.InitConfig(logger)
+	c := loadConfig(logger, level)
 
 	d := db.New(c.Admin.Email, &db.Config{
 		Host:                   c.Db.Host,
@@ -123,17 +113,13 @@ func runMigrateDown(cmd *cobra.Command, args []string) {
 
 func runMigrateStatus(cmd *cobra.Command, args []string) {
 	version := RootCmd.Version
-	zlog, _ := zap.NewProduction(
-		zap.Fields(
-			zap.String("version", version),
-		),
-	)
+	zlog, level := newLogger(version)
 	defer func() {
 		_ = zlog.Sync()
 	}()
 	logger := otelzap.New(zlog)
 
-	c := config.InitConfig(logger)
+	c := loadConfig(logger, level)
 
 	d := db.New(c.Admin.Email, &db.Config{
 		Host:                   c.Db.Host,

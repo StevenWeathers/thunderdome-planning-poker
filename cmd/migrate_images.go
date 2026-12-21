@@ -12,7 +12,6 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/config"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 )
@@ -50,19 +49,19 @@ func init() {
 }
 
 func runMigrateImages(cmd *cobra.Command, _ []string) {
-	zlog, _ := zap.NewProduction(zap.Fields(zap.String("version", RootCmd.Version)))
+	zlog, level := newLogger(RootCmd.Version)
 	defer func() { _ = zlog.Sync() }()
 	logger := otelzap.New(zlog)
 
-	if err := moveImages(cmd, logger); err != nil {
+	if err := moveImages(cmd, logger, level); err != nil {
 		cmd.PrintErrln("error:", err)
 		_ = zlog.Sync()
 		os.Exit(1)
 	}
 }
 
-func moveImages(cmd *cobra.Command, logger *otelzap.Logger) error {
-	c := config.InitConfig(logger)
+func moveImages(cmd *cobra.Command, logger *otelzap.Logger, level zap.AtomicLevel) error {
+	c := loadConfig(logger, level)
 	if err := c.CheckStartup(); err != nil {
 		return fmt.Errorf("invalid configuration: %w", err)
 	}

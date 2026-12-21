@@ -30,6 +30,7 @@ located in one of:
   - [Passkey Login](#passkey-login)
   - [Organization SSO](#organization-sso)
 - [HTTP Configuration](#http-configuration)
+- [Logging](#logging)
 - [Open Telemetry Tracing](#open-telemetry-tracing)
 - [File storage](#file-storage)
   - [Moving images](#moving-images)
@@ -513,6 +514,16 @@ link and a plain title, and its path is never repeated in the page. Where `searc
 with `noindex, nofollow`.
 
 `/robots.txt` and `/sitemap.xml` are served below `http.path_prefix`. Crawlers only read `robots.txt` at the root of a domain, so on a shared domain also reference `https://<domain><prefix>/sitemap.xml` from the root `robots.txt`, or submit it to search engines directly.
+
+## Logging
+
+Thunderdome writes its log as JSON to standard error.
+
+| Option      | Environment Variable | Description                                                        | Default Value |
+|-------------|----------------------|--------------------------------------------------------------------|---------------|
+| `log.level` | LOG_LEVEL            | The least severe level written: `debug`, `info`, `warn` or `error` | info          |
+
+Requests canceled because the client went away are logged at `debug`.
 
 ## Open Telemetry Tracing
 

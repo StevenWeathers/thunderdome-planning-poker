@@ -4917,6 +4917,64 @@ definitions:
       updatedDate:
         type: string
     type: object
+  thunderdome.AdminUserMembership:
+    properties:
+      departmentId:
+        type: string
+      departmentName:
+        type: string
+      disabled:
+        description: Disabled is whether the membership grants nothing, whether disabled
+          itself or by a disable higher up
+        type: boolean
+      id:
+        type: string
+      name:
+        type: string
+      organizationId:
+        description: The parents are empty where there is none
+        type: string
+      organizationName:
+        type: string
+      role:
+        type: string
+      teamId:
+        type: string
+      teamName:
+        type: string
+    type: object
+  thunderdome.AdminUserMemberships:
+    properties:
+      departments:
+        items:
+          $ref: '#/definitions/thunderdome.AdminUserMembership'
+        type: array
+      organizations:
+        items:
+          $ref: '#/definitions/thunderdome.AdminUserMembership'
+        type: array
+      projects:
+        items:
+          $ref: '#/definitions/thunderdome.AdminUserMembership'
+        type: array
+      teams:
+        items:
+          $ref: '#/definitions/thunderdome.AdminUserMembership'
+        type: array
+    type: object
+  thunderdome.AdminUserSupportTicket:
+    properties:
+      assignedTo:
+        type: string
+      assignedToName:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      resolvedAt:
+        type: string
+    type: object
   thunderdome.AgreementChange:
     properties:
       before:
@@ -15561,6 +15619,10 @@ definitions:
         description: MemberDisabled is set in a list of assignees while they are disabled
           where the record belongs
         type: boolean
+      mfaEnabled:
+        description: MFAEnabled is whether signing in takes a second factor, nil where
+          the lookup doesn't read it
+        type: boolean
       name:
         type: string
       notificationsEnabled:
@@ -17074,6 +17136,15 @@ definitions:
         allOf:
         - $ref: '#/definitions/thunderdome.WorkloadCell'
         description: Unscheduled is the work with no dates, which belongs to no period
+    type: object
+  web.Pagination:
+    properties:
+      count:
+        type: integer
+      limit:
+        type: integer
+      offset:
+        type: integer
     type: object
   wikiimport.NotionPage:
     properties:
@@ -19926,6 +19997,45 @@ paths:
       summary: Enable User
       tags:
       - admin
+  /admin/users/{userId}/memberships:
+    get:
+      description: Lists the organizations, departments, teams and projects a user
+        belongs to, including disabled memberships
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.AdminUserMemberships'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Memberships
+      tags:
+      - admin
   /admin/users/{userId}/oauth-apps:
     get:
       description: Get the apps a user connected to MCP with OAuth. Needs feature.mcp_oauth.
@@ -20141,6 +20251,57 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Promotes User
+      tags:
+      - admin
+  /admin/users/{userId}/support-tickets:
+    get:
+      description: Lists a user's support tickets, newest first
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.AdminUserSupportTicket'
+                  type: array
+                meta:
+                  $ref: '#/definitions/web.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Support Tickets
       tags:
       - admin
   /admin/users/{userId}/verify:

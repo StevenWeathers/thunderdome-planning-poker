@@ -92,7 +92,8 @@ func (d *Service) GetUserByID(ctx context.Context, userID string) (*thunderdome.
 		`SELECT id, name, COALESCE(email, ''), type, avatar, verified,
 			notifications_enabled, COALESCE(country, ''), COALESCE(locale, ''), COALESCE(company, ''),
 			COALESCE(job_title, ''), created_date, updated_date, last_active, disabled, COALESCE(theme, 'auto'), COALESCE(picture, ''),
-			single_key_shortcuts_disabled
+			single_key_shortcuts_disabled,
+			EXISTS (SELECT 1 FROM thunderdome.auth_credential c WHERE c.user_id = users.id AND c.mfa_enabled)
 			FROM thunderdome.users WHERE id = $1`,
 		userID,
 	).Scan(
@@ -114,6 +115,7 @@ func (d *Service) GetUserByID(ctx context.Context, userID string) (*thunderdome.
 		&user.Theme,
 		&user.Picture,
 		&user.SingleKeyShortcutsDisabled,
+		&user.MFAEnabled,
 	)
 	if err != nil {
 		d.Logger.Ctx(ctx).Error("get_user query error", zap.Error(err),
