@@ -48,15 +48,21 @@ export type TimesheetTicket = {
   total: number;
 };
 
-/** one member's time on a time category, which is time that is not on a work item */
-export type TimesheetCategory = {
-  categoryId: string;
+/** one time entry of a member, which is time that is not on a work item */
+export type TimesheetEntry = {
+  entryId: string;
+  /** the name of the entry's category */
   name: string;
   color: string;
-  /** minutes by day */
-  minutes: Record<string, number>;
-  total: number;
+  /** on one line, empty when there is none */
+  description: string;
+  date: string;
+  minutes: number;
 };
+
+/** an entry as the timesheet names it, its category followed by what it was */
+export const entryTitle = (entry: Pick<TimesheetEntry, 'name' | 'description'>) =>
+  entry.description ? `${entry.name} - ${entry.description}` : entry.name;
 
 /** one member's work, the tickets they worked on, the time that was not on a ticket and what each day came to */
 export type TimesheetSection = {
@@ -64,7 +70,7 @@ export type TimesheetSection = {
   memberId: string;
   name: string;
   tickets: TimesheetTicket[];
-  categories: TimesheetCategory[];
+  entries: TimesheetEntry[];
   dayTotals: Record<string, number>;
   total: number;
 };
@@ -77,7 +83,7 @@ export function buildSections(timesheet: Timesheet): TimesheetSection[] {
       memberId: member.id,
       name: member.name,
       tickets: [],
-      categories: [],
+      entries: [],
       dayTotals: {},
       total: 0,
     });
@@ -86,7 +92,7 @@ export function buildSections(timesheet: Timesheet): TimesheetSection[] {
   const sectionOf = (userId: string) => {
     let section = sections.get(userId);
     if (!section) {
-      section = { memberId: userId, name: '', tickets: [], categories: [], dayTotals: {}, total: 0 };
+      section = { memberId: userId, name: '', tickets: [], entries: [], dayTotals: {}, total: 0 };
       sections.set(userId, section);
     }
 
@@ -110,32 +116,24 @@ export function buildSections(timesheet: Timesheet): TimesheetSection[] {
     section.total += row.minutes;
   }
 
-  const categories = new Map<string, TimesheetCategory>();
   for (const row of timesheet.categoryRows ?? []) {
     const section = sectionOf(row.userId);
 
-    const key = `${row.userId}/${row.categoryId}`;
-    let category = categories.get(key);
-    if (!category) {
-      category = {
-        categoryId: row.categoryId,
-        name: row.categoryName,
-        color: row.categoryColor,
-        minutes: {},
-        total: 0,
-      };
-      categories.set(key, category);
-      section.categories.push(category);
-    }
-    category.minutes[row.date] = (category.minutes[row.date] ?? 0) + row.minutes;
-    category.total += row.minutes;
+    section.entries.push({
+      entryId: row.entryId,
+      name: row.categoryName,
+      color: row.categoryColor,
+      description: row.description.replace(/\s+/g, ' ').trim(),
+      date: row.date,
+      minutes: row.minutes,
+    });
     section.dayTotals[row.date] = (section.dayTotals[row.date] ?? 0) + row.minutes;
     section.total += row.minutes;
   }
 
   // those who logged nothing in the rows shown have nothing to lay out, as when one member is looked at
   return [...sections.values()]
-    .filter(section => section.tickets.length || section.categories.length)
+    .filter(section => section.tickets.length || section.entries.length)
     .map(section => ({ ...section, tickets: section.tickets.sort((a, b) => compareKeys(a.itemKey, b.itemKey)) }));
 }
 
@@ -150,8 +148,8 @@ export const csvCell = (value: string) => {
 };
 
 /**
- * one line for each member, ticket or time category and day, with the time in hours, which is what spreadsheets and
- * payroll add up. Time on a category has no ticket, and its name is the title.
+ * one line for each member, ticket and day, and one for each time entry, with the time in hours, which is what
+ * spreadsheets and payroll add up. An entry has no ticket, and its category and description are the title.
  */
 export function timesheetCsv(
   sections: TimesheetSection[],
@@ -186,14 +184,12 @@ export function timesheetCsv(
         );
       }
     }
-    for (const category of section.categories) {
-      for (const date of Object.keys(category.minutes).sort()) {
-        lines.push(
-          [section.name, labels.typeCategory, '', category.name, date, (category.minutes[date] / 60).toFixed(2)]
-            .map(csvCell)
-            .join(','),
-        );
-      }
+    for (const entry of section.entries) {
+      lines.push(
+        [section.name, labels.typeCategory, '', entryTitle(entry), entry.date, (entry.minutes / 60).toFixed(2)]
+          .map(csvCell)
+          .join(','),
+      );
     }
   }
 

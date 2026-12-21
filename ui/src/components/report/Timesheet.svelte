@@ -69,26 +69,29 @@
               <td class="{cellClass} font-semibold" data-testid="timesheet-ticket-total">{formatDuration(ticket.total)}</td>
             </tr>
           {/each}
-          {#if section.categories.length}
+          {#if section.entries.length}
             <tr class="bg-gray-50 dark:bg-gray-900/40">
               <th scope="colgroup" colspan={days.length + 2} class="px-3 py-2 text-start font-semibold">
                 {$LL.timesheetNonItem()}
               </th>
             </tr>
-            {#each section.categories as category (category.categoryId)}
+            {#each section.entries as entry (entry.entryId)}
               <tr data-testid="timesheet-category">
-                <th scope="row" class="max-w-xs px-3 py-2 text-start font-normal">
+                <th scope="row" class="max-w-xs px-3 py-2 text-start font-normal break-words">
                   <span
-                    class="rounded-full px-2 py-0.5 text-sm font-medium {labelColorClasses[category.color] ??
+                    class="rounded-full px-2 py-0.5 text-sm font-medium {labelColorClasses[entry.color] ??
                       labelColorClasses.gray}"
-                    dir="auto">{category.name}</span
+                    dir="auto">{entry.name}</span
                   >
+                  {#if entry.description}
+                    - <span dir="auto">{entry.description}</span>
+                  {/if}
                 </th>
                 {#each days as day (day)}
-                  <td class={cellClass} data-day={day}>{time(category.minutes[day])}</td>
+                  <td class={cellClass} data-day={day}>{time(day === entry.date ? entry.minutes : 0)}</td>
                 {/each}
                 <td class="{cellClass} font-semibold" data-testid="timesheet-category-total">
-                  {formatDuration(category.total)}
+                  {formatDuration(entry.minutes)}
                 </td>
               </tr>
             {/each}

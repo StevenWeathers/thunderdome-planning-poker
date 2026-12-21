@@ -162614,6 +162614,12 @@ const docTemplate = `{
                     "description": "Date is YYYY-MM-DD in the viewer's time zone, the day the time started",
                     "type": "string"
                 },
+                "description": {
+                    "type": "string"
+                },
+                "entryId": {
+                    "type": "string"
+                },
                 "minutes": {
                     "type": "integer"
                 },

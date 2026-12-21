@@ -4957,14 +4957,15 @@ The project's **Timesheet** page, in the project's menu, adds up the work logged
   ticket and day, and their total. Work counts on the day it started, in your own time zone.
 - Choose a **Member** to see only their time. The list has everyone who logged work in the period.
 - Everyone who can open the project can read its timesheet, including the time of the other members.
-- **Export CSV** saves what is shown, a line for each member, ticket and day with the time in hours, for spreadsheets
-  and payroll.
+- **Export CSV** saves what is shown, a line for each member, ticket and day and one for each time entry, with the time
+  in hours, for spreadsheets and payroll.
 - Through the API, `GET /api/projects/{projectId}/timesheet` takes `from` and `to` days (`YYYY-MM-DD`, up to 366 days
   apart), the viewer's `offset` from UTC in minutes and a `userId` to limit it to one member. Time logged on archived
   items still counts, and moving an item to another project takes its time along.
-- Time that isn't on a work item (see below) is laid out in its own **Time not on a work item** table, a row for each
-  category and a column for each day, under each member's tickets, and adds to their total. **Export CSV** has a
-  **Type** column that says `Work item` or `Time category`, with the category in the title column.
+- [Time that isn't on a work item](#time-that-isnt-on-a-work-item) is listed under **Time not on a work item**, below
+  each member's tickets, and adds to their total. Each time entry is a line of its own, named by its category and
+  description, such as "Meeting - Kickoff with design", or by its category alone when it has none. **Export CSV** has a
+  **Type** column that says `Work item` or `Time category`, with that name in the title column.
 
 #### Time that isn't on a work item
 

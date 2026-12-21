@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -241,26 +242,34 @@ func TestTimesheetCategoryTime(t *testing.T) {
 		thunderdome.ItemWorklogInput{TimeSpentMinutes: 60, StartedAt: at("2026-12-01T09:00:00Z")})
 	require.NoError(t, err)
 	logTime(sam, standup, 15, "2026-12-01T14:00:00Z")
-	logTime(sam, standup, 15, "2026-12-01T15:00:00Z")
+	_, err = items.CreateTimeEntry(ctx, created.ID, sam, thunderdome.TimeEntryInput{
+		CategoryID: standup.ID, Minutes: 15, StartedAt: at("2026-12-01T15:00:00Z"), Description: "Follow-up",
+	})
+	require.NoError(t, err)
 	logTime(alex, standup, 15, "2026-12-01T14:00:00Z")
 	logTime(alex, retro, 45, "2026-12-03T23:30:00Z")
 	// outside the week
 	logTime(sam, retro, 500, "2026-12-07T00:00:00Z")
 
-	t.Run("time on categories is added up by member, category and day beside the work items", func(t *testing.T) {
+	t.Run("each time entry is a row of its own beside the work items", func(t *testing.T) {
 		timesheet, err := items.ListTimesheet(ctx, created.ID, day("2026-11-30"), day("2026-12-06"), 0, "")
 		require.NoError(t, err)
 
-		got := map[string]int{}
+		got := make([]string, 0)
+		ids := map[string]bool{}
 		for _, row := range timesheet.CategoryRows {
 			assert.NotEmpty(t, row.CategoryColor)
-			got[row.CategoryName+" "+row.Date+" "+row.UserID] += row.Minutes
+			ids[row.EntryID] = true
+			got = append(got, fmt.Sprintf("%s %s %s %d %q", row.CategoryName, row.Date, row.UserID, row.Minutes,
+				row.Description))
 		}
-		assert.Equal(t, map[string]int{
-			"Standup 2026-12-01 " + sam:        30,
-			"Standup 2026-12-01 " + alex:       15,
-			"Retrospective 2026-12-03 " + alex: 45,
+		assert.ElementsMatch(t, []string{
+			"Standup 2026-12-01 " + sam + ` 15 ""`,
+			"Standup 2026-12-01 " + sam + ` 15 "Follow-up"`,
+			"Standup 2026-12-01 " + alex + ` 15 ""`,
+			"Retrospective 2026-12-03 " + alex + ` 45 ""`,
 		}, got)
+		assert.Len(t, ids, 4)
 		assert.Len(t, timesheet.Rows, 1, "the work item is still there")
 	})
 
