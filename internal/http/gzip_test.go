@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -38,6 +39,7 @@ func TestStaticRoutesGzip(t *testing.T) {
 		path           string
 		acceptEncoding string
 		rangeHeader    string
+		ifMatch        string
 		status         int
 		compressed     bool
 		vary           bool
@@ -65,6 +67,7 @@ func TestStaticRoutesGzip(t *testing.T) {
 		{name: "too small to gain", path: "/content/tiny.json", acceptEncoding: "gzip", vary: true},
 		{name: "range request", path: "/assets/index-abc123.js", acceptEncoding: "gzip", rangeHeader: "bytes=0-9", status: http.StatusPartialContent, vary: true, cacheControl: immutable},
 		{name: "missing file", path: "/assets/index-old456.js", acceptEncoding: "gzip", status: http.StatusNotFound},
+		{name: "failed precondition", path: "/assets/index-abc123.js", acceptEncoding: "gzip", ifMatch: `"other"`, status: http.StatusPreconditionFailed, vary: true, cacheControl: immutable},
 		{name: "directory listing", path: "/assets/", acceptEncoding: "gzip"},
 	}
 
@@ -85,6 +88,9 @@ func TestStaticRoutesGzip(t *testing.T) {
 				req := httptest.NewRequest(tt.method, tt.path, nil)
 				if tt.acceptEncoding != "" {
 					req.Header.Set("Accept-Encoding", tt.acceptEncoding)
+				}
+				if tt.ifMatch != "" {
+					req.Header.Set("If-Match", tt.ifMatch)
 				}
 				if tt.rangeHeader != "" {
 					req.Header.Set("Range", tt.rangeHeader)
@@ -108,10 +114,14 @@ func TestStaticRoutesGzip(t *testing.T) {
 					continue
 				}
 				assert.Equal(t, "gzip", rr.Header().Get("Content-Encoding"))
+				length, err := strconv.Atoi(rr.Header().Get("Content-Length"))
+				require.NoError(t, err)
 				if tt.method == http.MethodHead {
+					assert.Positive(t, length)
 					assert.Zero(t, rr.Body.Len())
 					continue
 				}
+				assert.Equal(t, rr.Body.Len(), length)
 				assert.Less(t, rr.Body.Len(), len(script))
 				reader, err := gzip.NewReader(bytes.NewReader(rr.Body.Bytes()))
 				require.NoError(t, err)

@@ -49,38 +49,41 @@ func gzipAssets(files http.FileSystem, next http.Handler) http.Handler {
 		// shared caches have to keep the responses apart, the uncompressed one included
 		w.Header().Set("Vary", "Accept-Encoding")
 
-		// ranges are of the file as it is
-		if r.Header.Get("Range") != "" || !acceptsGzip(r.Header.Values("Accept-Encoding")) {
+		// ranges are of the file as it is, and failed preconditions are errors, which stay uncompressed
+		if r.Header.Get("Range") != "" || r.Header.Get("If-Match") != "" || r.Header.Get("If-Unmodified-Since") != "" ||
+			!acceptsGzip(r.Header.Values("Accept-Encoding")) {
 			next.ServeHTTP(w, r)
 			return
 		}
 
-		var compressed *gzipFile
+		var entry *gzipFile
 		if cached, ok := cache.Load(r.URL.Path); ok {
-			compressed = cached.(*gzipFile)
+			entry = cached.(*gzipFile)
 		}
 		// files read from disk during development may change
-		if compressed == nil || !compressed.modTime.Equal(info.ModTime()) || compressed.size != info.Size() {
+		if entry == nil || !entry.modTime.Equal(info.ModTime()) || entry.size != info.Size() {
 			data, err := compress(file)
 			if err != nil {
 				// next reads the file anew and reports what is wrong with it
 				next.ServeHTTP(w, r)
 				return
 			}
-			compressed = &gzipFile{modTime: info.ModTime(), size: info.Size()}
+			entry = &gzipFile{modTime: info.ModTime(), size: info.Size()}
 			if int64(len(data)) < info.Size() {
-				compressed.data = data
+				entry.data = data
 			}
-			cache.Store(r.URL.Path, compressed)
+			cache.Store(r.URL.Path, entry)
 		}
 
-		if compressed.data == nil {
+		if entry.data == nil {
 			next.ServeHTTP(w, r)
 			return
 		}
 
 		w.Header().Set("Content-Encoding", "gzip")
-		http.ServeContent(w, r, info.Name(), info.ModTime(), bytes.NewReader(compressed.data))
+		// ServeContent leaves the length of encoded content to us, and drops it from a 304
+		w.Header().Set("Content-Length", strconv.Itoa(len(entry.data)))
+		http.ServeContent(w, r, info.Name(), info.ModTime(), bytes.NewReader(entry.data))
 	})
 }
 
