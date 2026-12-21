@@ -9,7 +9,7 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
-// DemoteCanceled logs errors caused by a canceled context at info level without a stack trace,
+// DemoteCanceled logs errors caused by a canceled context at debug level without a stack trace,
 // because they mean the client went away before the request finished, not that something failed.
 func DemoteCanceled(core zapcore.Core) zapcore.Core {
 	return canceledCore{core}
@@ -33,7 +33,7 @@ func (c canceledCore) Check(ent zapcore.Entry, ce *zapcore.CheckedEntry) *zapcor
 
 func (c canceledCore) Write(ent zapcore.Entry, fields []zapcore.Field) error {
 	if ent.Level == zapcore.ErrorLevel && isCanceled(fields) {
-		ent.Level = zapcore.InfoLevel
+		ent.Level = zapcore.DebugLevel
 		ent.Stack = ""
 		if !c.Enabled(ent.Level) {
 			return nil

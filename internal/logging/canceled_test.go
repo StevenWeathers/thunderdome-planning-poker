@@ -19,16 +19,16 @@ func TestDemoteCanceled(t *testing.T) {
 		err   error
 		level zapcore.Level
 	}{
-		{"canceled", context.Canceled, zapcore.InfoLevel},
-		{"wrapped", fmt.Errorf("get error: %w", context.Canceled), zapcore.InfoLevel},
-		{"formatted", fmt.Errorf("get error: %v", context.Canceled), zapcore.InfoLevel},
+		{"canceled", context.Canceled, zapcore.DebugLevel},
+		{"wrapped", fmt.Errorf("get error: %w", context.Canceled), zapcore.DebugLevel},
+		{"formatted", fmt.Errorf("get error: %v", context.Canceled), zapcore.DebugLevel},
 		{"deadline", context.DeadlineExceeded, zapcore.ErrorLevel},
 		{"other", errors.New("connection refused"), zapcore.ErrorLevel},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			core, logs := observer.New(zapcore.InfoLevel)
+			core, logs := observer.New(zapcore.DebugLevel)
 			logger := zap.New(DemoteCanceled(core), zap.AddStacktrace(zapcore.ErrorLevel)).
 				With(zap.String("version", "test"))
 
@@ -42,8 +42,8 @@ func TestDemoteCanceled(t *testing.T) {
 		})
 	}
 
-	t.Run("dropped when info is off", func(t *testing.T) {
-		core, logs := observer.New(zapcore.ErrorLevel)
+	t.Run("dropped when debug is off", func(t *testing.T) {
+		core, logs := observer.New(zapcore.InfoLevel)
 
 		zap.New(DemoteCanceled(core)).Error("failed", zap.Error(context.Canceled))
 

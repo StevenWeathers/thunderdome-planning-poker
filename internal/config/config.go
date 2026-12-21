@@ -41,6 +41,8 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("http.search_indexing", true)
 	viper.SetDefault("http.gzip_assets", false)
 
+	viper.SetDefault("log.level", "info")
+
 	viper.SetDefault("otel.enabled", false)
 	viper.SetDefault("otel.service_name", "thunderdome")
 	viper.SetDefault("otel.collector_url", "localhost:4317")
