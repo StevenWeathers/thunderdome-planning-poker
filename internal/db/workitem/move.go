@@ -5,25 +5,14 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"regexp"
-	"slices"
-	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/fracdex"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/itemtransfer"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// movingItem is an item going to another project, with what it uses there
-type movingItem struct {
-	id, rank, key                string
-	parentID                     string
-	depth                        int
-	typeID, statusID, priorityID string
-}
-
 // movingItems reads an item and the sub-items under it, archived ones included, the item first
-func movingItems(ctx context.Context, q querier, projectID string, itemID string) ([]*movingItem, error) {
+func movingItems(ctx context.Context, q querier, projectID string, itemID string) ([]*itemtransfer.Item, error) {
 	rows, err := q.QueryContext(ctx,
 		`WITH RECURSIVE tree AS (
 			SELECT i.id, 0 AS depth FROM thunderdome.project_item i WHERE i.project_id = $1 AND i.id = $2
@@ -42,11 +31,11 @@ func movingItems(ctx context.Context, q querier, projectID string, itemID string
 	}
 	defer rows.Close()
 
-	items := make([]*movingItem, 0)
+	items := make([]*itemtransfer.Item, 0)
 	for rows.Next() {
-		m := &movingItem{}
-		if err := rows.Scan(&m.id, &m.rank, &m.key, &m.parentID, &m.depth, &m.typeID, &m.statusID,
-			&m.priorityID); err != nil {
+		m := &itemtransfer.Item{}
+		if err := rows.Scan(&m.ID, &m.Rank, &m.Key, &m.ParentID, &m.Depth, &m.TypeID, &m.StatusID,
+			&m.PriorityID); err != nil {
 			return nil, fmt.Errorf("scan moving item error: %w", err)
 		}
 		items = append(items, m)
@@ -59,55 +48,6 @@ func movingItems(ctx context.Context, q querier, projectID string, itemID string
 	}
 
 	return items, nil
-}
-
-// usedLookups lists the entries of a kind the items use, with how many do
-func usedLookups(entries []*thunderdome.ItemLookup, items []*movingItem, kind thunderdome.ItemLookupKind,
-	target []*thunderdome.ItemLookup,
-) []*thunderdome.ItemMoveLookup {
-	counts := make(map[string]int)
-	order := make([]string, 0)
-	for _, m := range items {
-		id := m.typeID
-		switch kind {
-		case thunderdome.ItemLookupStatus:
-			id = m.statusID
-		case thunderdome.ItemLookupPriority:
-			id = m.priorityID
-		}
-		if id == "" {
-			continue
-		}
-		if counts[id] == 0 {
-			order = append(order, id)
-		}
-		counts[id]++
-	}
-
-	used := make([]*thunderdome.ItemMoveLookup, 0, len(order))
-	for _, id := range order {
-		entry := findEntry(entries, id)
-		if entry == nil {
-			continue
-		}
-		used = append(used, &thunderdome.ItemMoveLookup{
-			ItemLookup: *entry, Count: counts[id], SuggestedID: suggestedMatch(entry, target),
-		})
-	}
-
-	return used
-}
-
-// suggestedMatch finds the entry of the target offered under the same key, as the item would be kept
-func suggestedMatch(entry *thunderdome.ItemLookup, target []*thunderdome.ItemLookup) string {
-	index := slices.IndexFunc(target, func(e *thunderdome.ItemLookup) bool {
-		return !e.Hidden && e.Key == entry.Key && e.HierarchyLevel == entry.HierarchyLevel
-	})
-	if index < 0 {
-		return ""
-	}
-
-	return target[index].ID
 }
 
 // PreviewItemMove shows what moving an item and its sub-items to another project takes along, and what the target
@@ -130,114 +70,40 @@ func (s *Service) PreviewItemMove(ctx context.Context, projectID string, itemID 
 		return nil, err
 	}
 
-	return &thunderdome.ItemMovePreview{
-		Count:      len(items),
-		Types:      usedLookups(source.Types, items, thunderdome.ItemLookupType, target.Types),
-		Statuses:   usedLookups(source.Statuses, items, thunderdome.ItemLookupStatus, target.Statuses),
-		Priorities: usedLookups(source.Priorities, items, thunderdome.ItemLookupPriority, target.Priorities),
-		Target:     *target,
-	}, nil
+	return itemtransfer.Preview(items, source, target), nil
 }
 
-// choose decides which entry of the target an entry of the source becomes. Without a choice that is the one under the
-// same key, and a priority may become none. Entries are made in the target only when created allows.
-func choose(ctx context.Context, tx *sql.Tx, c chain, kind thunderdome.ItemLookupKind, source *thunderdome.ItemLookup,
-	choices map[string]thunderdome.ItemMoveChoice, target []*thunderdome.ItemLookup, allowCreate bool,
+// makeEntry adds a type, status or priority a move copies to the target's owner
+func makeEntry(ctx context.Context, tx *sql.Tx, c chain, kind thunderdome.ItemLookupKind,
+	entry *thunderdome.ItemLookup,
 ) (string, error) {
-	choice, chosen := choices[source.ID]
-	if !chosen {
-		if match := suggestedMatch(source, target); match != "" {
-			return match, nil
-		}
-		if kind == thunderdome.ItemLookupPriority {
-			return "", nil
-		}
-
-		return "", thunderdome.ErrItemMoveMappingRequired
+	t, err := table(kind)
+	if err != nil {
+		return "", err
 	}
-
-	if choice.Create {
-		// a type is only made at the standard level
-		if !allowCreate || (kind == thunderdome.ItemLookupType && source.HierarchyLevel != thunderdome.ItemLevelStandard) {
-			return "", thunderdome.ErrItemMoveInvalid
-		}
-		t, err := table(kind)
-		if err != nil {
-			return "", err
-		}
-		entry := &thunderdome.ItemLookup{
-			Name: source.Name, Description: source.Description, Color: source.Color, SortOrder: source.SortOrder,
-			Category: source.Category, NotDelivered: source.NotDelivered,
-		}
-		if err := thunderdome.NormalizeItemLookup(entry); err != nil {
-			return "", err
-		}
-		if err := insertLookup(ctx, tx, c, kind, t, entry); err != nil {
-			return "", err
-		}
-
-		return entry.ID, nil
-	}
-
-	if choice.ID == "" {
-		if kind == thunderdome.ItemLookupPriority {
-			return "", nil
-		}
-
-		return "", thunderdome.ErrItemMoveInvalid
-	}
-	entry := findEntry(target, choice.ID)
-	if entry == nil || entry.Hidden {
-		return "", thunderdome.ErrItemMoveInvalid
+	if err := insertLookup(ctx, tx, c, kind, t, entry); err != nil {
+		return "", err
 	}
 
 	return entry.ID, nil
 }
 
-// imagePath matches the address of a project's image in rich text, capturing the image's ID
-func imagePath(projectID string) *regexp.Regexp {
-	return regexp.MustCompile(`(?i)/api/projects/` + regexp.QuoteMeta(projectID) + `/images/` +
-		`([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})`)
-}
+// copyImage copies an image of a project to another, giving nothing when the source has no such image
+func copyImage(ctx context.Context, tx *sql.Tx, source string, target string, imageID string) (string, error) {
+	var copied string
+	err := tx.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.project_image (project_id, created_by, content_type, size, data, storage,
+			storage_key, created_at)
+		SELECT $1, created_by, content_type, size, data, storage, storage_key, created_at
+		FROM thunderdome.project_image WHERE project_id = $2 AND id = $3
+		RETURNING id`,
+		target, source, imageID,
+	).Scan(&copied)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("copy project image error: %w", err)
+	}
 
-// imageCopier makes copies of a project's images in another, once for each image
-type imageCopier struct {
-	tx             *sql.Tx
-	source, target string
-	pattern        *regexp.Regexp
-	copies         map[string]string
-}
-
-// rewrite points the images in rich text to copies in the target project. Images stay where they are for the items
-// that don't move.
-func (c *imageCopier) rewrite(ctx context.Context, text string) (string, error) {
-	var failure error
-	rewritten := c.pattern.ReplaceAllStringFunc(text, func(match string) string {
-		id := strings.ToLower(c.pattern.FindStringSubmatch(match)[1])
-		copied, done := c.copies[id]
-		if !done {
-			err := c.tx.QueryRowContext(ctx,
-				`INSERT INTO thunderdome.project_image (project_id, created_by, content_type, size, data, storage,
-					storage_key, created_at)
-				SELECT $1, created_by, content_type, size, data, storage, storage_key, created_at
-				FROM thunderdome.project_image WHERE project_id = $2 AND id = $3
-				RETURNING id`,
-				c.target, c.source, id,
-			).Scan(&copied)
-			if err != nil && !errors.Is(err, sql.ErrNoRows) {
-				failure = fmt.Errorf("copy project image error: %w", err)
-				return match
-			}
-			c.copies[id] = copied
-		}
-		if copied == "" {
-			return match
-		}
-
-		return "/api/projects/" + c.target + "/images/" + copied
-	})
-
-	return rewritten, failure
+	return copied, nil
 }
 
 // MoveItemToProject moves an item and its sub-items to another project. They take the next keys of the target, which
@@ -259,7 +125,7 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		}
 		ids := make([]string, len(items))
 		for i, m := range items {
-			ids[i] = m.id
+			ids[i] = m.ID
 		}
 
 		if _, err := tx.ExecContext(ctx,
@@ -283,23 +149,23 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		c = c.withoutProject()
 
 		// what each entry in use becomes
-		becomes := make(map[thunderdome.ItemLookupKind]map[string]string)
-		for kind, set := range map[thunderdome.ItemLookupKind]struct {
-			from, to []*thunderdome.ItemLookup
-			choices  map[string]thunderdome.ItemMoveChoice
-		}{
-			thunderdome.ItemLookupType:     {source.Types, target.Types, mapping.Types},
-			thunderdome.ItemLookupStatus:   {source.Statuses, target.Statuses, mapping.Statuses},
-			thunderdome.ItemLookupPriority: {source.Priorities, target.Priorities, mapping.Priorities},
-		} {
-			becomes[kind] = make(map[string]string)
-			for _, used := range usedLookups(set.from, items, kind, set.to) {
-				id, err := choose(ctx, tx, c, kind, &used.ItemLookup, set.choices, set.to, allowCreate)
-				if err != nil {
+		choices, err := itemtransfer.Plan(items, source, target, mapping, allowCreate)
+		if err != nil {
+			return err
+		}
+		becomes := map[thunderdome.ItemLookupKind]map[string]string{
+			thunderdome.ItemLookupType:     {},
+			thunderdome.ItemLookupStatus:   {},
+			thunderdome.ItemLookupPriority: {},
+		}
+		for _, choice := range choices {
+			id := choice.TargetID
+			if choice.Create != nil {
+				if id, err = makeEntry(ctx, tx, c, choice.Kind, choice.Create); err != nil {
 					return err
 				}
-				becomes[kind][used.ID] = id
 			}
+			becomes[choice.Kind][choice.SourceID] = id
 		}
 		// made entries are offered too, they are only known now
 		target, err = s.projectLookups(ctx, tx, targetProjectID)
@@ -307,25 +173,14 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			return err
 		}
 
-		// sub-items keep sitting one level under their parent
-		levels := make(map[string]int, len(items))
-		for _, m := range items {
-			entry := findEntry(target.Types, becomes[thunderdome.ItemLookupType][m.typeID])
-			if entry == nil {
-				return thunderdome.ErrItemMoveInvalid
-			}
-			levels[m.id] = entry.HierarchyLevel
-		}
-		for _, m := range items[1:] {
-			if levels[m.id] != levels[m.parentID]+1 {
-				return thunderdome.ErrItemMoveInvalid
-			}
+		if err := itemtransfer.CheckLevels(items, target.Types, becomes[thunderdome.ItemLookupType]); err != nil {
+			return err
 		}
 
 		// the first of the moving items has no parent in the target
 		stored := make(map[string]itemState, len(items))
 		for _, m := range items {
-			if stored[m.id], err = readItemState(ctx, tx, m.id); err != nil {
+			if stored[m.ID], err = readItemState(ctx, tx, m.ID); err != nil {
 				return err
 			}
 		}
@@ -348,15 +203,9 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			return fmt.Errorf("get last item rank error: %w", err)
 		}
 
-		// they keep the order they had among themselves
-		byRank := slices.Clone(items)
-		slices.SortFunc(byRank, func(a *movingItem, b *movingItem) int { return strings.Compare(a.rank, b.rank) })
-		ranks := make(map[string]string, len(items))
-		for _, m := range byRank {
-			if lastRank, err = fracdex.KeyBetween(lastRank, ""); err != nil {
-				return fmt.Errorf("rank moved item error: %w", err)
-			}
-			ranks[m.id] = lastRank
+		ranks, err := itemtransfer.Ranks(items, lastRank)
+		if err != nil {
+			return err
 		}
 
 		var sourceName, targetName string
@@ -367,28 +216,27 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			return fmt.Errorf("get project names error: %w", err)
 		}
 
-		images := &imageCopier{
-			tx: tx, source: projectID, target: targetProjectID, pattern: imagePath(projectID),
-			copies: make(map[string]string),
-		}
+		images := itemtransfer.NewImages(projectID, targetProjectID, func(imageID string) (string, error) {
+			return copyImage(ctx, tx, projectID, targetProjectID, imageID)
+		})
 		newKeys := make(map[string]string, len(items))
 		for index, m := range items {
-			if newKeys[m.id], err = itemKey(ctx, tx, becomes[thunderdome.ItemLookupType][m.typeID], targetKey,
+			if newKeys[m.ID], err = itemKey(ctx, tx, becomes[thunderdome.ItemLookupType][m.TypeID], targetKey,
 				first+index); err != nil {
 				return err
 			}
 
 			var description string
 			if err := tx.QueryRowContext(ctx,
-				`SELECT description FROM thunderdome.project_item WHERE id = $1`, m.id,
+				`SELECT description FROM thunderdome.project_item WHERE id = $1`, m.ID,
 			).Scan(&description); err != nil {
 				return fmt.Errorf("get moving item description error: %w", err)
 			}
-			if description, err = images.rewrite(ctx, description); err != nil {
+			if description, err = images.Rewrite(description); err != nil {
 				return err
 			}
 
-			labels, err := labelsOf(ctx, tx, m.id)
+			labels, err := labelsOf(ctx, tx, m.ID)
 			if err != nil {
 				return err
 			}
@@ -396,14 +244,14 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 				return err
 			}
 
-			parent := m.parentID
+			parent := m.ParentID
 			if index == 0 {
 				parent = ""
 			}
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO thunderdome.project_item_former_key (project_id, item_key, item_id) VALUES ($1, $2, $3)
 				ON CONFLICT (project_id, item_key) DO UPDATE SET item_id = EXCLUDED.item_id, moved_at = CURRENT_TIMESTAMP`,
-				projectID, m.key, m.id,
+				projectID, m.Key, m.ID,
 			); err != nil {
 				return fmt.Errorf("keep former item key error: %w", err)
 			}
@@ -413,15 +261,15 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 					release_id = NULL, sprint_id = NULL, labels = $9::text[], description = $10,
 					updated_at = CURRENT_TIMESTAMP
 				WHERE id = $1`,
-				m.id, targetProjectID, newKeys[m.id], ranks[m.id], parent, becomes[thunderdome.ItemLookupType][m.typeID],
-				becomes[thunderdome.ItemLookupStatus][m.statusID], becomes[thunderdome.ItemLookupPriority][m.priorityID],
+				m.ID, targetProjectID, newKeys[m.ID], ranks[m.ID], parent, becomes[thunderdome.ItemLookupType][m.TypeID],
+				becomes[thunderdome.ItemLookupStatus][m.StatusID], becomes[thunderdome.ItemLookupPriority][m.PriorityID],
 				labels, description,
 			); err != nil {
 				return fmt.Errorf("move item error: %w", err)
 			}
 		}
 
-		if err := moveComments(ctx, tx, ids, images); err != nil {
+		if err := moveComments(ctx, tx, ids, projectID, images); err != nil {
 			return err
 		}
 		for _, table := range []string{"project_item_attachment", "project_item_web_link", "project_item_worklog",
@@ -459,12 +307,12 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		}
 
 		for _, m := range items {
-			if err := recordChanges(ctx, tx, m.id, userID, stored[m.id]); err != nil {
+			if err := recordChanges(ctx, tx, m.ID, userID, stored[m.ID]); err != nil {
 				return err
 			}
-			if err := addHistory(ctx, tx, m.id, userID, thunderdome.ItemHistoryProject,
-				[]thunderdome.ItemHistoryValue{{ID: projectID, Name: sourceName, Key: m.key}},
-				[]thunderdome.ItemHistoryValue{{ID: targetProjectID, Name: targetName, Key: newKeys[m.id]}},
+			if err := addHistory(ctx, tx, m.ID, userID, thunderdome.ItemHistoryProject,
+				[]thunderdome.ItemHistoryValue{{ID: projectID, Name: sourceName, Key: m.Key}},
+				[]thunderdome.ItemHistoryValue{{ID: targetProjectID, Name: targetName, Key: newKeys[m.ID]}},
 			); err != nil {
 				return err
 			}
@@ -510,11 +358,13 @@ func labelsOf(ctx context.Context, tx *sql.Tx, itemID string) ([]string, error) 
 }
 
 // moveComments points the images in the items' comments to the target project
-func moveComments(ctx context.Context, tx *sql.Tx, itemIDs []string, images *imageCopier) error {
+func moveComments(ctx context.Context, tx *sql.Tx, itemIDs []string, sourceProjectID string,
+	images *itemtransfer.Images,
+) error {
 	rows, err := tx.QueryContext(ctx,
 		`SELECT id, content FROM thunderdome.project_item_comment
 		WHERE item_id = ANY($1::text[]::uuid[]) AND strpos(content, $2) > 0`,
-		itemIDs, "/api/projects/"+images.source+"/images/",
+		itemIDs, "/api/projects/"+sourceProjectID+"/images/",
 	)
 	if err != nil {
 		return fmt.Errorf("list moving comments error: %w", err)
@@ -535,7 +385,7 @@ func moveComments(ctx context.Context, tx *sql.Tx, itemIDs []string, images *ima
 	}
 
 	for _, c := range comments {
-		content, err := images.rewrite(ctx, c.content)
+		content, err := images.Rewrite(c.content)
 		if err != nil {
 			return err
 		}

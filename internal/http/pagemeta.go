@@ -74,6 +74,11 @@ var publicPages = map[string]publicPage{
 		description: "Learn user story mapping: the backbone, personas and journeys, running a mapping workshop, slicing releases and a worked example.",
 		enabled:     always,
 	},
+	"/guides/planning-poker": {
+		title:       "Planning Poker Guide | Thunderdome",
+		description: "Learn Planning Poker: story points, estimation scales, private voting and reveal, discussing outliers, async voting and pitfalls to avoid.",
+		enabled:     always,
+	},
 	"/for-teams": {
 		title:       "Team Goals, Services and Ways of Working | Thunderdome",
 		description: "Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.",

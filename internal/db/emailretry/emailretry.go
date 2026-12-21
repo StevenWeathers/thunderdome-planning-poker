@@ -40,22 +40,23 @@ func (s *Service) EmailRetryQueue(ctx context.Context, q thunderdome.QueuedEmail
 
 // EmailRetryClaim takes up to limit queued emails that are due a try, waiting retryDelay per try made between them and
 // giving up after maxAttempts, counting it as an attempt so that one that crashes the sender can't be tried forever.
-// Instances running together don't take the same ones.
+// Those of the types in off are left. The ones tried least are taken first, so that a backlog doesn't hold up what has
+// just been queued. Instances running together don't take the same ones.
 func (s *Service) EmailRetryClaim(
-	ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int,
+	ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int, off []string,
 ) ([]thunderdome.QueuedEmail, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`UPDATE thunderdome.email_retry SET attempts = attempts + 1, last_attempt_date = NOW()
 		WHERE id IN (
 			SELECT id FROM thunderdome.email_retry
-			WHERE attempts < $1
+			WHERE attempts < $1 AND NOT type = ANY(COALESCE($4::text[], '{}'))
 				-- one retried by an admin waits as after a first try, as that send may still be under way
 				AND (last_attempt_date IS NULL OR last_attempt_date < NOW() - GREATEST(attempts, 1) * $2::interval)
-			ORDER BY created_date LIMIT $3
+			ORDER BY attempts, created_date LIMIT $3
 			FOR UPDATE SKIP LOCKED
 		)
 		RETURNING id, type, recipient, data`,
-		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
+		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit, off,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("email retry claim query error: %w", err)
@@ -81,6 +82,17 @@ func (s *Service) EmailRetryClaim(
 	return claimed, nil
 }
 
+// EmailRetrySupersede drops the queued emails about a subscription
+func (s *Service) EmailRetrySupersede(ctx context.Context, subscriptionID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.email_retry WHERE data->>'subscriptionId' = $1`, subscriptionID,
+	); err != nil {
+		return fmt.Errorf("email retry supersede query error: %w", err)
+	}
+
+	return nil
+}
+
 // EmailRetryPurge lets go of the emails kept longer than they may be, as they hold people's addresses
 func (s *Service) EmailRetryPurge(ctx context.Context) error {
 	if _, err := s.DB.ExecContext(ctx,
@@ -93,10 +105,10 @@ func (s *Service) EmailRetryPurge(ctx context.Context) error {
 	return nil
 }
 
-// EmailRetrySent drops a queued email that was sent
-func (s *Service) EmailRetrySent(ctx context.Context, id string) error {
+// EmailRetryRemove drops a queued email that was sent or is no longer wanted
+func (s *Service) EmailRetryRemove(ctx context.Context, id string) error {
 	if _, err := s.DB.ExecContext(ctx, `DELETE FROM thunderdome.email_retry WHERE id = $1`, id); err != nil {
-		return fmt.Errorf("email retry sent query error: %w", err)
+		return fmt.Errorf("email retry remove query error: %w", err)
 	}
 
 	return nil

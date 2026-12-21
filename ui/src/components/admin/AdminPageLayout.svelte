@@ -7,6 +7,7 @@
     ChartLine,
     ChartNoAxesColumn,
     Bell,
+    BrushCleaning,
     Building,
     CreditCard,
     Dices,
@@ -112,6 +113,14 @@
             icon: Activity,
             label: $LL.systemPageTitle(),
             path: appRoutes.adminSystem,
+            enabled: true,
+          },
+          {
+            name: 'Maintenance',
+            section: 'overview',
+            icon: BrushCleaning,
+            label: $LL.maintenance(),
+            path: appRoutes.adminMaintenance,
             enabled: true,
           },
           {

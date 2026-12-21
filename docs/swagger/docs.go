@@ -7760,7 +7760,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/CleanupResult"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -7779,7 +7791,7 @@ const docTemplate = `{
         },
         "/maintenance/clean-guests": {
             "delete": {
-                "description": "Deletes guest users older than {config.cleanup_guests_days_old} based on last activity date",
+                "description": "Deletes guest users older than {config.cleanup_guests_days_old} based on last activity date, and what they own",
                 "produces": [
                     "application/json"
                 ],
@@ -7791,7 +7803,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/CleanupResult"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -7822,7 +7846,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/CleanupResult"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -7853,7 +7889,62 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/CleanupResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/maintenance/preview": {
+            "get": {
+                "description": "Counts the guests, Planning Poker games, retros and storyboards each cleanup would delete now,\nwith the configured age and cutoff. Those of features turned off are left out.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "maintenance"
+                ],
+                "summary": "Preview Cleanups",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/CleanupPreviews"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -144324,6 +144415,31 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "CleanupPreviews": {
+            "type": "object",
+            "properties": {
+                "games": {
+                    "$ref": "#/definitions/thunderdome.CleanupPreview"
+                },
+                "guests": {
+                    "$ref": "#/definitions/thunderdome.CleanupPreview"
+                },
+                "retros": {
+                    "$ref": "#/definitions/thunderdome.CleanupPreview"
+                },
+                "storyboards": {
+                    "$ref": "#/definitions/thunderdome.CleanupPreview"
+                }
+            }
+        },
+        "CleanupResult": {
+            "type": "object",
+            "properties": {
+                "deleted": {
+                    "type": "integer"
+                }
+            }
+        },
         "DeliveryItem": {
             "type": "object",
             "properties": {
@@ -152258,6 +152374,22 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "thunderdome.CleanupPreview": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "cutoff": {
+                    "description": "Cutoff is the time records last active before are deleted",
+                    "type": "string"
+                },
+                "daysOld": {
+                    "description": "DaysOld is the configured age past which records are deleted",
+                    "type": "integer"
                 }
             }
         },

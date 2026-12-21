@@ -33,6 +33,9 @@ type Config struct {
 	// are all about Planning Poker stories
 	FeatureProjectWebhooks bool
 	FeaturePoker           bool
+	// FeatureRetro and FeatureStoryboard, with FeaturePoker, say which cleanups there are
+	FeatureRetro      bool
+	FeatureStoryboard bool
 	// Version, WebsocketBus and StorageBackend are told on the System page
 	Version        string
 	WebsocketBus   string

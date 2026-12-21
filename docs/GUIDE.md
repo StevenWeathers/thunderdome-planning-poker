@@ -124,6 +124,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Custom Fields](#custom-fields)
 - [Admin Dashboard](#admin-dashboard)
   - [Delivery](#delivery)
+  - [Maintenance](#maintenance)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -446,6 +447,8 @@ Descriptions, comments and other long text share one editor.
 In Thunderdome, an agile Planning Poker session is known as a Game.
 
 You can create a game to determine the size of a story, or join one in progress.
+
+New to the practice? The Planning Poker guide at `/guides/planning-poker` explains it, with a worked example.
 
 ### Create a Game
 
@@ -5380,6 +5383,23 @@ when they are not allowed, are left out.
 - Until at least two days in the range have counts, the page says there is not enough data yet.
 - It is free, and only for instance admins.
 
+### Maintenance
+
+![Maintenance page showing what each cleanup would delete](img/admin-maintenance.png)
+
+The **Maintenance** page in the admin navigation removes what hasn't been used in a long time. Each row shows what it
+removes, the configured age with the date it reaches back to, how many records would be deleted now, and a **Delete**
+button. You are asked to confirm, and then told how many were deleted. **Deleted records can't be recovered.**
+
+- **Guest users** not active for `config.cleanup_guests_days_old` days. Everything they own, such as games, retros and
+  storyboards, is deleted with them. Guests who own a subscription are kept.
+- **Planning Poker games** not active for `config.cleanup_battles_days_old` days.
+- **Retrospectives** not updated for `config.cleanup_retros_days_old` days.
+- **Storyboards** not updated for `config.cleanup_storyboards_days_old` days.
+
+Turned off features are left out. Nothing is cleaned up on a schedule. The same counts are at
+`GET /api/maintenance/preview`, and the ages are described in the [configuration guide](CONFIGURATION.md).
+
 ### Public links
 
 Instance admins find **Public links** in the admin menu: every wiki page, storyboard and roadmap that has a public link,
@@ -5441,9 +5461,8 @@ stuck without querying the database. It is free, and has a tab for each queue:
 
 - **Invites**: invites whose email failed to send, and those the upgrade that moved invite links to codes queued to
   have their link emailed again.
-- **Security and account**: notices about two-factor authentication, passkeys, password and email changes, and the
-  confirmation that an account was deleted, when they failed to send. A sent one is removed, and any still unsent
-  after 30 days is removed too.
+- **Other emails**: the emails below, when they failed to send. A sent one is removed, and any still unsent after 30
+  days is removed too.
 - **Notification emails**: work item and other notifications people chose to get by email, shown when
   `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
 - **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals
@@ -5457,6 +5476,22 @@ Each tab counts what is pending and what failed, and lists the failed first with
 attempt, error and when it was queued. An email has failed once its attempts are used up: 5, or for invites
 `CONFIG_INVITE_RESEND_MAX_ATTEMPTS`. Email addresses, links and secrets are removed from error text, and messages are
 never shown.
+
+**Other emails** are written again when they are retried, so they say what is true then. They are removed without
+being sent once they are no longer wanted:
+
+| Email | Stops being retried when |
+|---|---|
+| Invite to a health check | it closes or its deadline passes, or the person leaves the team |
+| Check-in reminder | the day ends in the team's time zone, or the person checks in or is no longer reminded |
+| Team digest | the next digest is due, or the person is no longer sent it |
+| Retrospective overview | the retro is deleted or reopened, or the person turns these emails off or loses access |
+| Added to a project | the person is removed from the project |
+| Support ticket replies and resolutions, and new tickets and replies to admins | the ticket is deleted, or for admins they are no longer one |
+| Subscription active or deactivated | the subscription has changed again |
+| Two-factor authentication removed or locked, passkey added or possibly copied, password or email changed, account deleted | the attempts are used up |
+
+Emails of features that are turned off are neither listed nor retried.
 
 Webhooks and Integrations show the project (or what else it belongs to), the host or tool it is sent to, the event or
 kind, and the next attempt. Full addresses, payloads and what an endpoint answered with are never shown, only its HTTP

@@ -1,10 +1,9 @@
 <script lang="ts">
+  import FullSizeLink from './FullSizeLink.svelte';
   import ProductShot from '../landing/ProductShot.svelte';
-  import { previewSources } from '../landing/previews';
 
   // the map below on a storyboard, taken by e2e/screenshots
   const picture = 'story_mapping_guide';
-  const sources = previewSources(picture);
   const activities = [
     { name: 'Find a product', steps: ['Search', 'View a product'] },
     { name: 'Fill the cart', steps: ['Add an item', 'Review the cart'] },
@@ -115,9 +114,6 @@
   <figcaption id="story-map-example-caption" class="mt-2 text-base text-gray-600 dark:text-gray-400">
     A story map of an online store checkout in Thunderdome. Steps run left to right in the order a shopper meets them,
     and each row across them is a release.
-    <a href={sources.light} target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline dark:hidden"
-      >View full size</a
-    >
-    <a href={sources.dark} target="_blank" class="hidden dark:inline text-indigo-400 hover:underline">View full size</a>
+    <FullSizeLink name={picture} />
   </figcaption>
 </figure>

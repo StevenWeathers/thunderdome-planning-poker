@@ -1,6 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { setupDB } from "../fixtures/db/setup";
-import { Person, api, capture, seedPeople, signIn, tidy } from "./demo";
+import {
+  Person,
+  PersonKey,
+  api,
+  capture,
+  people,
+  seedPeople,
+  sendEvents,
+  signIn,
+  tidy,
+} from "./demo";
 
 // the worked example of the Story Mapping guide, with a story, or none, for each release of each step
 const activities = [
@@ -48,6 +58,7 @@ const releases = [
 
 let pool;
 let facilitator: Person;
+const crew = {} as Record<PersonKey, Person>;
 
 test.beforeAll(async ({ browser }, testInfo) => {
   pool = setupDB({
@@ -58,7 +69,10 @@ test.beforeAll(async ({ browser }, testInfo) => {
     host: process.env.DB_HOST || "localhost",
   });
   const { seeded } = await seedPeople(pool);
-  facilitator = await signIn(browser, testInfo.project.use.baseURL!, seeded.avery, "avery");
+  for (const { key } of people) {
+    crew[key] = await signIn(browser, testInfo.project.use.baseURL!, seeded[key], key);
+  }
+  facilitator = crew.avery;
 });
 
 test.afterAll(async () => {
@@ -118,4 +132,57 @@ test("story mapping guide", async () => {
   await capture(page, "story_mapping_guide_tile", {
     clip: { x: 0, y: top + 8, width: 720, height: 405 },
   });
+});
+
+// the worked example of the Planning Poker guide: the first round, where the team is far apart
+const firstRound: [PersonKey, string, string?][] = [
+  ["avery", "5"],
+  ["jordan", "5"],
+  ["sam", "13", "The provider's way of storing cards is new to us"],
+  ["taylor", "3", "The form exists, only one call is missing"],
+  ["morgan", "5"],
+  ["riley", "8"],
+];
+
+test("planning poker guide", async () => {
+  const game = await api(facilitator, "POST", `/api/users/${facilitator.id}/battles`, {
+    name: "Saved cards refinement",
+    pointValuesAllowed: ["1", "2", "3", "5", "8", "13", "21", "?"],
+    pointAverageRounding: "ceil",
+    autoFinishVoting: false,
+    plans: [{ name: "Remember a returning customer's card", type: "Story" }],
+  });
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/game/${game.id}`);
+  }
+  const page = facilitator.page;
+  await page.getByTestId("plan-activate").first().click();
+
+  for (const [key, value, reason] of firstRound) {
+    const player = crew[key].page;
+    await player.getByRole("radio", { name: value, exact: true }).first().click();
+    if (reason) {
+      const input = player.getByTestId("vote-reason-input");
+      await input.fill(reason);
+      await input.press("Enter");
+    }
+  }
+  await page.waitForTimeout(1000);
+
+  // the tile shows the cards being voted on
+  await tidy(page);
+  const cards = (await page.getByRole("radio", { name: "1", exact: true }).first().boundingBox())!;
+  await capture(page, "planning_poker_guide_tile", {
+    clip: { x: 0, y: Math.max(cards.y - 128, 0), width: 720, height: 405 },
+  });
+
+  await page.getByTestId("voting-finish").click();
+  await page.waitForTimeout(1000);
+  // the address of the throwaway instance is of no use in the picture
+  await page.evaluate(() => {
+    for (const input of document.querySelectorAll("input")) {
+      if (input.value.includes("/game/")) input.value = "https://thunderdome.dev/game/...";
+    }
+  });
+  await capture(page, "planning_poker_guide", { height: 1044 });
 });

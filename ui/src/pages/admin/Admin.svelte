@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
 
   import AdminPageLayout from '../../components/admin/AdminPageLayout.svelte';
-  import HollowButton from '../../components/global/HollowButton.svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { AppConfig, appRoutes } from '../../config';
@@ -55,10 +54,6 @@
   let { xfetch, router, notifications }: Props = $props();
 
   const {
-    CleanupGuestsDaysOld,
-    CleanupBattlesDaysOld,
-    CleanupRetrosDaysOld,
-    CleanupStoryboardsDaysOld,
     ExternalAPIEnabled,
     FeaturePoker,
     FeatureRetro,
@@ -212,46 +207,6 @@
       })
       .finally(() => {
         isLoading = false;
-      });
-  }
-
-  function cleanBattles() {
-    xfetch('/api/maintenance/clean-battles', { method: 'DELETE' })
-      .then(function () {
-        getAppStats();
-      })
-      .catch(function () {
-        notifications.danger($LL.oldBattleCleanError());
-      });
-  }
-
-  function cleanRetros() {
-    xfetch('/api/maintenance/clean-retros', { method: 'DELETE' })
-      .then(function () {
-        getAppStats();
-      })
-      .catch(function () {
-        notifications.danger($LL.oldRetrosCleanError());
-      });
-  }
-
-  function cleanStoryboards() {
-    xfetch('/api/maintenance/clean-storyboards', { method: 'DELETE' })
-      .then(function () {
-        getAppStats();
-      })
-      .catch(function () {
-        notifications.danger($LL.oldStoryboardsCleanError());
-      });
-  }
-
-  function cleanGuests() {
-    xfetch('/api/maintenance/clean-guests', { method: 'DELETE' })
-      .then(function () {
-        getAppStats();
-      })
-      .catch(function () {
-        notifications.danger($LL.oldGuestsCleanError());
       });
   }
 
@@ -996,100 +951,5 @@
       {/each}
     </div>
 
-    <!-- Maintenance Section -->
-    <div
-      class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-lg p-6 border border-gray-200 dark:border-gray-600"
-    >
-      <div class="text-center mb-6">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white font-rajdhani uppercase tracking-wide mb-1">
-          {$LL.maintenance()}
-        </h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400">Cleanup operations to maintain system performance</p>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
-        <!-- Clean Guests -->
-        <div
-          class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-all duration-300 group"
-        >
-          <div class="text-center">
-            <div
-              class="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300"
-            >
-              <Ghost class="w-6 h-6 text-white" />
-            </div>
-            <h3 class="font-bold text-gray-700 dark:text-gray-300 mb-2 text-xs uppercase tracking-wide">
-              {$LL.cleanGuests({ daysOld: CleanupGuestsDaysOld })}
-            </h3>
-            <HollowButton onClick={cleanGuests} color="red" class="w-full text-xs py-1">
-              {$LL.execute()}
-            </HollowButton>
-          </div>
-        </div>
-
-        <!-- Clean Battles -->
-        {#if FeaturePoker}
-          <div
-            class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-all duration-300 group"
-          >
-            <div class="text-center">
-              <div
-                class="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300"
-              >
-                <Vote class="w-6 h-6 text-white" />
-              </div>
-              <h3 class="font-bold text-gray-700 dark:text-gray-300 mb-2 text-xs uppercase tracking-wide">
-                {$LL.cleanBattles({ daysOld: CleanupBattlesDaysOld })}
-              </h3>
-              <HollowButton onClick={cleanBattles} color="red" class="w-full text-xs py-1">
-                {$LL.execute()}
-              </HollowButton>
-            </div>
-          </div>
-        {/if}
-
-        <!-- Clean Retros -->
-        {#if FeatureRetro}
-          <div
-            class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-all duration-300 group"
-          >
-            <div class="text-center">
-              <div
-                class="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300"
-              >
-                <RefreshCcw class="w-6 h-6 text-white" />
-              </div>
-              <h3 class="font-bold text-gray-700 dark:text-gray-300 mb-2 text-xs uppercase tracking-wide">
-                {$LL.adminCleanOldRetros({ daysOld: CleanupRetrosDaysOld })}
-              </h3>
-              <HollowButton onClick={cleanRetros} color="red" class="w-full text-xs py-1">
-                {$LL.execute()}
-              </HollowButton>
-            </div>
-          </div>
-        {/if}
-
-        <!-- Clean Storyboards -->
-        {#if FeatureStoryboard}
-          <div
-            class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-all duration-300 group"
-          >
-            <div class="text-center">
-              <div
-                class="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300"
-              >
-                <LayoutDashboard class="w-6 h-6 text-white" />
-              </div>
-              <h3 class="font-bold text-gray-700 dark:text-gray-300 mb-2 text-xs uppercase tracking-wide">
-                {$LL.adminCleanOldStoryboards({ daysOld: CleanupStoryboardsDaysOld })}
-              </h3>
-              <HollowButton onClick={cleanStoryboards} color="red" class="w-full text-xs py-1">
-                {$LL.execute()}
-              </HollowButton>
-            </div>
-          </div>
-        {/if}
-      </div>
-    </div>
   {/if}
 </AdminPageLayout>

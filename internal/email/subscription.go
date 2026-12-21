@@ -8,7 +8,7 @@ import (
 )
 
 // SendUserSubscriptionActive sends an email to the user that their subscription is now active
-func (s *Service) SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string) error {
+func (s *Service) SendUserSubscriptionActive(userName string, userEmail string, subscriptionType string, _ string) error {
 	emailBody, err := s.generateBody(
 		hermes.Body{
 			Name: userName,
@@ -49,7 +49,7 @@ func (s *Service) SendUserSubscriptionActive(userName string, userEmail string, 
 }
 
 // SendUserSubscriptionDeactivated sends an email to the user that their subscription is now deactivated
-func (s *Service) SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string) error {
+func (s *Service) SendUserSubscriptionDeactivated(userName string, userEmail string, subscriptionType string, _ string) error {
 	emailBody, err := s.generateBody(
 		hermes.Body{
 			Name: userName,

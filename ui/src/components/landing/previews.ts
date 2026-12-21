@@ -7,6 +7,8 @@ export const previewStamp = '20261220';
 // Previews that were captured again on their own, by name, so that only they get a new date in their file names.
 // Add a name here after retaking one scene, and fold them into previewStamp the next time the whole set is taken.
 export const previewStamps: Record<string, string> = {
+  planning_poker_guide: '20261221',
+  planning_poker_guide_tile: '20261221',
   story_mapping_guide: '20261222',
   story_mapping_guide_tile: '20261222',
   storyboard: '20261222',

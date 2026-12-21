@@ -11,6 +11,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/customfieldsql"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/fracdex"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -325,7 +326,7 @@ func itemOrder(filter thunderdome.ItemFilter, fields map[string]*thunderdome.Cus
 			return "", nil, thunderdome.ErrCustomFieldInvalid
 		}
 		var term string
-		term, args = customFieldOrderTerm(field, args)
+		term, args = customfieldsql.OrderTerm(field, args)
 		groupTerms = []string{term}
 	}
 	for _, expression := range groupTerms {
@@ -344,7 +345,7 @@ func itemOrder(filter thunderdome.ItemFilter, fields map[string]*thunderdome.Cus
 				return "", nil, thunderdome.ErrCustomFieldInvalid
 			}
 			var term string
-			term, args = customFieldOrderTerm(field, args)
+			term, args = customfieldsql.OrderTerm(field, args)
 			sortTerms = []string{term}
 		}
 		for _, expression := range sortTerms {
@@ -482,14 +483,14 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		}
 	}
 	var fields map[string]*thunderdome.CustomField
-	if needsCustomFields(filter) {
+	if customfieldsql.Needed(filter) {
 		// only the fields a project has, which is none once its subscription has ended
 		projectFields, err := s.projectCustomFields(ctx, s.DB, projectID)
 		if err != nil {
 			return nil, 0, err
 		}
-		fields = s.customFieldsByRef(projectFields)
-		extra, withFields, err := customFieldConditions(fields, filter.CustomFields, args)
+		fields = customfieldsql.ByRef(projectFields)
+		extra, withFields, err := customfieldsql.Conditions(fields, filter.CustomFields, args)
 		if err != nil {
 			return nil, 0, err
 		}

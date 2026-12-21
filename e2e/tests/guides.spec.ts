@@ -55,6 +55,23 @@ test.describe("Agile guides", { tag: ["@landing"] }, () => {
     await expect(registeredPage.page).toHaveURL(/\/guides\/story-mapping$/);
   });
 
+  test("include Planning Poker, linked from its landing page and the games of a signed in user", async ({
+    page,
+    registeredPage,
+  }) => {
+    const link = "New to Planning Poker? Read the guide";
+
+    for (const visitor of [page, registeredPage.page]) {
+      await visitor.goto("/games");
+      await visitor.getByRole("link", { name: link }).click();
+
+      await expect(visitor).toHaveURL(/\/guides\/planning-poker$/);
+      await expect(
+        visitor.getByRole("heading", { level: 1, name: "Planning Poker" }),
+      ).toBeVisible();
+    }
+  });
+
   test("are served with their own metadata and listed in the sitemap", async ({ request }) => {
     const html = await (await request.get("/guides/story-mapping")).text();
     expect(html).toContain("<title>Story Mapping Guide | Thunderdome</title>");
