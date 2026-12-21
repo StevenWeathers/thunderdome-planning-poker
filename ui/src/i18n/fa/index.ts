@@ -7347,6 +7347,7 @@ const fa: Translation = {
   publicLinkPosts: 'پست‌ها: {count:number}',
   feedbackPortalLocked:
     'یک مدیر این درگاه را قفل کرده است. عموم نمی‌توانند آن را ببینند، پست بگذارند یا رأی دهند و نمی‌توان آن را روشن کرد.',
+  notificationFeedbackPortalLocked: 'یک مدیر درگاه بازخورد {name:string} را قفل کرده است: {reason:string}',
   notificationPublicLinkLocked: 'یک مدیر اشتراک‌گذاری عمومی {name:string} را قفل کرد: {reason:string}',
   notificationContactSupport: 'تماس با پشتیبانی',
   adminSearchNameOrEmail: 'نام یا ایمیل',

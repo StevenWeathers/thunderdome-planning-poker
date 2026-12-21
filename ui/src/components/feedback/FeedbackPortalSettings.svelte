@@ -72,7 +72,11 @@
         if (await isShareLocked(error)) {
           enabled = false;
           notifications.danger($LL.feedbackPortalLocked());
-          return;
+          // for the notice with its reason
+          return xfetch(`${projectPrefix}/feedback/portal`)
+            .then(res => res.json())
+            .then(result => onChange(result.data))
+            .catch(() => {});
         }
         notifications.danger(
           error?.[1]?.status === 409 ? $LL.feedbackSlugTaken() : errorText(error, $LL.feedbackPortalSaveError()),

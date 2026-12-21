@@ -7372,6 +7372,7 @@ const en: BaseTranslation = {
   publicLinkPosts: 'Posts: {count:number}',
   feedbackPortalLocked:
     "An admin locked this portal. The public can't see it, post or vote, and it can't be turned on.",
+  notificationFeedbackPortalLocked: 'An admin locked the feedback portal of {name:string}: {reason:string}',
   notificationPublicLinkLocked: 'An admin locked public sharing of {name:string}: {reason:string}',
   notificationContactSupport: 'Contact Support',
   adminSearchNameOrEmail: 'Name or email',

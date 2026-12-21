@@ -72291,7 +72291,8 @@ paths:
       description: |-
         turns the project's public feedback portal on or off and sets its address, text and whether new posts
         wait for approval. It is off until turned on, and the project must be subscribed when subscriptions are
-        on. Project admins only.
+        on. A portal an admin locked can't be turned on, which is refused with 403 PUBLIC_LINK_LOCKED. Project
+        admins only.
       parameters:
       - description: the project ID
         in: path

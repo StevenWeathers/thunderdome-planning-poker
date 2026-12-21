@@ -7510,6 +7510,8 @@ const fr: Translation = {
   publicLinkPosts: 'Publications : {count:number}',
   feedbackPortalLocked:
     'Un administrateur a verrouillé ce portail. Le public ne peut ni le voir, ni publier, ni voter, et il ne peut pas être activé.',
+  notificationFeedbackPortalLocked:
+    'Un administrateur a verrouillé le portail de retours de {name:string} : {reason:string}',
   notificationPublicLinkLocked: 'Un administrateur a verrouillé le partage public de {name:string} : {reason:string}',
   notificationContactSupport: 'Contacter l’assistance',
   adminSearchNameOrEmail: 'Nom ou e-mail',

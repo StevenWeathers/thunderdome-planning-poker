@@ -7413,6 +7413,7 @@ const ru: Translation = {
   publicLinkPosts: 'Публикации: {count:number}',
   feedbackPortalLocked:
     'Администратор заблокировал этот портал. Посетители не могут его видеть, публиковать и голосовать, и его нельзя включить.',
+  notificationFeedbackPortalLocked: 'Администратор заблокировал портал отзывов проекта {name:string}: {reason:string}',
   notificationPublicLinkLocked: 'Администратор заблокировал публичный доступ к «{name:string}»: {reason:string}',
   notificationContactSupport: 'Связаться с поддержкой',
   adminSearchNameOrEmail: 'Имя или эл. почта',

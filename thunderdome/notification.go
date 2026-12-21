@@ -95,7 +95,7 @@ const (
 	// NotificationTypePrivateFeedbackShared is about feedback shared with who its recipient reports to
 	NotificationTypePrivateFeedbackShared = "PRIVATE_FEEDBACK_SHARED"
 	// NotificationTypePublicLinkLocked tells those who manage a wiki page, storyboard or roadmap, whose ID is the
-	// reference, that an admin locked public sharing of it
+	// reference, or the feedback portal of a project, that an admin locked public sharing of it
 	NotificationTypePublicLinkLocked = "PUBLIC_LINK_LOCKED"
 )
 

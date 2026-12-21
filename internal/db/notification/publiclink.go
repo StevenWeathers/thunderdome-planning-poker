@@ -10,8 +10,8 @@ import (
 // publicLinkManagers selects the users who manage the public sharing of what has the ID given by an SQL expression,
 // while it is locked: the admins of a wiki page's or roadmap's owner, or for a storyboard, its team admins with the
 // owner and facilitators, who on a team board must be on the team or administer it. When there are none, the admins of
-// the organization and department above are. A project's, and its feedback portal's, are its own admins and those of the organization, department
-// or team that owns it.
+// the organization and department above are. A project's, and its feedback portal's, are its own admins and those of
+// the organization, department or team that owns it.
 func publicLinkManagers(id string) string {
 	return `WITH owned AS (
 			SELECT c.project_id, COALESCE(c.team_id, pj.team_id) AS team_id,

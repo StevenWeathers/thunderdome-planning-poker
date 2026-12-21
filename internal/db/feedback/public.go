@@ -319,17 +319,24 @@ func (s *Service) RemoveFeedbackVote(ctx context.Context, projectID string, post
 	return s.getPublicPost(ctx, projectID, postID, voterKey)
 }
 
-// lockOpenPost holds a post that is shown and takes votes
+// lockOpenPost holds a post that is shown and takes votes, on a portal no admin locked
 func lockOpenPost(ctx context.Context, tx *sql.Tx, projectID string, postID string) error {
 	var state string
+	// the portal may have been locked since the request found it
+	var locked bool
 	err := tx.QueryRowContext(ctx,
-		`SELECT state FROM thunderdome.feedback_post WHERE project_id = $1 AND id = $2 FOR UPDATE`, projectID, postID,
-	).Scan(&state)
+		`SELECT state, EXISTS (SELECT 1 FROM thunderdome.feedback_portal
+			WHERE project_id = $1 AND share_locked_at IS NOT NULL)
+		FROM thunderdome.feedback_post WHERE project_id = $1 AND id = $2 FOR UPDATE`, projectID, postID,
+	).Scan(&state, &locked)
 	if errors.Is(err, sql.ErrNoRows) {
 		return thunderdome.ErrFeedbackPostNotFound
 	}
 	if err != nil {
 		return fmt.Errorf("lock feedback post error: %w", err)
+	}
+	if locked {
+		return thunderdome.ErrFeedbackPortalNotFound
 	}
 	switch state {
 	case thunderdome.FeedbackStateOpen:

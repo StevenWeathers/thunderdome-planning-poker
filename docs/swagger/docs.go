@@ -85567,7 +85567,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "turns the project's public feedback portal on or off and sets its address, text and whether new posts\nwait for approval. It is off until turned on, and the project must be subscribed when subscriptions are\non. Project admins only.",
+                "description": "turns the project's public feedback portal on or off and sets its address, text and whether new posts\nwait for approval. It is off until turned on, and the project must be subscribed when subscriptions are\non. A portal an admin locked can't be turned on, which is refused with 403 PUBLIC_LINK_LOCKED. Project\nadmins only.",
                 "consumes": [
                     "application/json"
                 ],

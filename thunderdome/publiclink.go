@@ -25,7 +25,8 @@ const (
 // ShareLockReasonMaxLength is the most characters of an admin's reason for locking public sharing
 const ShareLockReasonMaxLength = 500
 
-// ErrPublicLinkLocked is returned for making a public link of content an admin locked sharing of
+// ErrPublicLinkLocked is returned for making a public link of content an admin locked sharing of, or turning on a
+// feedback portal they locked
 var ErrPublicLinkLocked = errors.New("PUBLIC_LINK_LOCKED")
 
 // ErrPublicLinkNotFound is returned when there is no such content to lock or unlock

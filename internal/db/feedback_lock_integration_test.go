@@ -94,6 +94,11 @@ func TestFeedbackPortalLock(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrFeedbackPortalNotFound)
 		_, err = portals.CreateFeedbackPost(ctx, project, thunderdome.FeedbackPostInput{Title: "More"}, voter)
 		assert.ErrorIs(t, err, thunderdome.ErrFeedbackPortalNotFound)
+		// a vote that was under way when it was locked
+		_, err = portals.VoteFeedbackPost(ctx, project, postID, thunderdome.FeedbackVoter{Key: "a:someone2"})
+		assert.ErrorIs(t, err, thunderdome.ErrFeedbackPortalNotFound)
+		_, err = portals.RemoveFeedbackVote(ctx, project, postID, voter.Key)
+		assert.ErrorIs(t, err, thunderdome.ErrFeedbackPortalNotFound)
 	})
 
 	t.Run("no status emails go to followers", func(t *testing.T) {

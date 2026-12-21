@@ -99,3 +99,26 @@ describe('FeedbackPortalSettings locked by an admin', () => {
     expect(page.getByTestId('feedback-link').query()).toBeNull();
   });
 });
+
+describe('FeedbackPortalSettings locked while open', () => {
+  it('gets the lock and its reason when saving is refused', async () => {
+    const locked = settings({ enabled: false, lock: { reason: 'spam', lockedAt: '2026-12-21T00:00:00Z' } });
+    const xfetch = vi.fn((_url: string, options?: { method?: string }) =>
+      options?.method === 'PUT'
+        ? Promise.reject([new Error(), new Response(JSON.stringify({ error: 'PUBLIC_LINK_LOCKED' }), { status: 403 })])
+        : Promise.resolve(new Response(JSON.stringify({ data: locked }))),
+    );
+    const onChange = vi.fn();
+    render(FeedbackPortalSettings, {
+      xfetch: xfetch as any,
+      notifications: notifications(),
+      projectPrefix: '/api/projects/p1',
+      portal: settings({ enabled: false }),
+      onChange,
+    });
+
+    await userEvent.click(page.getByTestId('feedback-save'));
+
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledWith(locked));
+  });
+});

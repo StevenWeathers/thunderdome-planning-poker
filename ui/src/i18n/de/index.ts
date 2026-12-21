@@ -7514,6 +7514,8 @@ const de: Translation = {
   publicLinkPosts: 'Beiträge: {count:number}',
   feedbackPortalLocked:
     'Ein Administrator hat dieses Portal gesperrt. Die Öffentlichkeit kann es weder sehen noch dort posten oder abstimmen, und es kann nicht eingeschaltet werden.',
+  notificationFeedbackPortalLocked:
+    'Ein Administrator hat das Feedback-Portal von {name:string} gesperrt: {reason:string}',
   notificationPublicLinkLocked:
     'Ein Administrator hat das öffentliche Teilen von {name:string} gesperrt: {reason:string}',
   notificationContactSupport: 'Support kontaktieren',

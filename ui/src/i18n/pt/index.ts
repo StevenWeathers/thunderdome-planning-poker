@@ -7430,11 +7430,12 @@ const pt: Translation = {
   shareLockedReason: 'Motivo: {reason:string}',
   shareLockedContest: 'Contestar com um chamado de suporte',
   publicLinkTypeFeedbackPortal: 'Portal de feedback',
-  publicLinkRequiresLogin: 'Exige início de sessão',
+  publicLinkRequiresLogin: 'Requer login',
   publicLinkModerated: 'Moderado',
   publicLinkPosts: 'Publicações: {count:number}',
   feedbackPortalLocked:
-    'Um administrador bloqueou este portal. O público não o pode ver, publicar nem votar, e não pode ser ativado.',
+    'Um administrador bloqueou este portal. O público não pode vê-lo, publicar nem votar, e não pode ser ativado.',
+  notificationFeedbackPortalLocked: 'Um administrador bloqueou o portal de feedback de {name:string}: {reason:string}',
   notificationPublicLinkLocked:
     'Um administrador bloqueou o compartilhamento público de {name:string}: {reason:string}',
   notificationContactSupport: 'Contatar o suporte',

@@ -165,7 +165,8 @@ func (s *Service) handleGetFeedbackPortalSettings() http.HandlerFunc {
 //	@Summary		Save Project Feedback Portal
 //	@Description	turns the project's public feedback portal on or off and sets its address, text and whether new posts
 //	@Description	wait for approval. It is off until turned on, and the project must be subscribed when subscriptions are
-//	@Description	on. Project admins only.
+//	@Description	on. A portal an admin locked can't be turned on, which is refused with 403 PUBLIC_LINK_LOCKED. Project
+//	@Description	admins only.
 //	@Tags			feedback
 //	@Accept			json
 //	@Produce		json
