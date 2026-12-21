@@ -37,7 +37,7 @@ func (s *Service) handleAdminMFARemove() http.HandlerFunc {
 			return
 		}
 		if userID == sessionUserID {
-			web.Failure(w, http.StatusForbidden, web.Errorf(web.EINVALID, "CANNOT_REMOVE_OWN_MFA"))
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "CANNOT_REMOVE_OWN_MFA"))
 			return
 		}
 
@@ -60,22 +60,23 @@ func (s *Service) handleAdminMFARemove() http.HandlerFunc {
 			return
 		}
 
-		err = s.AuthDataSvc.MFARemove(ctx, userID)
-		if err == nil {
-			err = s.AuthDataSvc.DeleteUserSessionsExcept(ctx, userID, "")
+		// sessions end first, so a failure never leaves MFA off with them alive, where a retry would be refused
+		if err = s.AuthDataSvc.DeleteUserSessionsExcept(ctx, userID, ""); err == nil {
+			s.DisconnectUser(userID)
+			err = s.AuthDataSvc.MFARemove(ctx, userID)
 		}
 		if err != nil {
 			logFailure(err)
 			web.Failure(w, http.StatusInternalServerError, err)
 			return
 		}
-		s.DisconnectUser(userID)
 
 		s.Logger.Ctx(ctx).Info("admin removed user MFA",
 			zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
 
 		if emailErr := s.Email.SendAdminMFARemoved(user.Name, user.Email, time.Now()); emailErr != nil {
-			logFailure(emailErr)
+			s.Logger.Ctx(ctx).Error("handleAdminMFARemove error sending email", zap.Error(emailErr),
+				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
 		}
 
 		web.Success(w, http.StatusOK, nil, nil)

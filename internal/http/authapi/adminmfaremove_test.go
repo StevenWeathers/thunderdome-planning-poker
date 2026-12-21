@@ -68,7 +68,7 @@ func TestHandleAdminMFARemove(t *testing.T) {
 
 	const adminID = "0f2b4b8e-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 	const userID = "3b8e2a52-3a53-4d7e-bf5c-0f6c5f0e9a11"
-	done := []string{"remove " + userID, "end sessions " + userID + " except "}
+	done := []string{"end sessions " + userID + " except ", "remove " + userID}
 
 	tests := []struct {
 		name       string
@@ -94,10 +94,11 @@ func TestHandleAdminMFARemove(t *testing.T) {
 		{name: "MFA not on", userID: userID, mfaOff: true, wantStatus: http.StatusBadRequest},
 		{name: "user lookup error", userID: userID, userErr: errors.New("db down"),
 			wantStatus: http.StatusInternalServerError},
-		{name: "remove error keeps sessions", userID: userID, removeErr: errors.New("db down"),
+		// sessions end first, so a failure never leaves MFA off with them alive, and can be retried
+		{name: "remove error", userID: userID, removeErr: errors.New("db down"),
+			wantStatus: http.StatusInternalServerError, wantCalls: done[:1], wantKicked: []string{userID}},
+		{name: "session error leaves MFA on", userID: userID, sessionErr: errors.New("db down"),
 			wantStatus: http.StatusInternalServerError},
-		{name: "session error", userID: userID, sessionErr: errors.New("db down"),
-			wantStatus: http.StatusInternalServerError, wantCalls: done[:1]},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
