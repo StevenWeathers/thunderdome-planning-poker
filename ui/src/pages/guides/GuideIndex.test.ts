@@ -34,6 +34,14 @@ describe('Guides index', () => {
     expect(tile.firstElementChild).toBe(pictures[0]);
   });
 
+  it('lists the Planning Poker guide', async () => {
+    render(GuideIndex);
+
+    await expect
+      .element(page.getByRole('link', { name: /^Planning Poker/ }))
+      .toHaveAttribute('href', '/guides/planning-poker');
+  });
+
   it('reads as English, left to right, whatever language the app is in', async () => {
     render(GuideIndex);
 

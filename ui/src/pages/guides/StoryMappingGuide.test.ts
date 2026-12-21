@@ -37,7 +37,7 @@ describe('Story Mapping guide', () => {
     const { container } = render(StoryMappingGuide);
 
     await expect.element(page.getByRole('navigation', { name: 'On this page' })).toBeInTheDocument();
-    const headings = [...container.querySelectorAll('h2[id]')];
+    const headings = [...container.querySelectorAll('h2[id]:not(#related-guides)')];
     expect(headings.map(h => h.textContent?.trim())).toEqual(outline);
 
     const links = [...container.querySelectorAll('nav a')];
@@ -60,6 +60,14 @@ describe('Story Mapping guide', () => {
     expect(figure.querySelector('img')!.getAttribute('src')).toMatch(/story_mapping_guide_\d+_light\.png$/);
     expect(figure.querySelector('img')!.getAttribute('alt')).toContain('storyboard');
     expect(figure.querySelector('details table')!.textContent).toContain('Pay with a digital wallet');
+  });
+
+  it('lists the other guides as related', async () => {
+    render(StoryMappingGuide);
+
+    await expect
+      .element(page.getByRole('link', { name: 'Planning Poker', exact: true }))
+      .toHaveAttribute('href', '/guides/planning-poker');
   });
 
   it('closes with a call to action into Story Mapping', async () => {

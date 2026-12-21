@@ -1018,6 +1018,7 @@ const fr: Translation = {
   storyboardAddGoal: 'Ajouter un objectif',
   agileGuides: 'Guides agiles',
   storyMappingGuideLink: 'Vous découvrez le Story Mapping ? Lisez le guide',
+  planningPokerGuideLink: 'Vous découvrez le Planning Poker ? Lisez le guide',
   storyboardAddStoryToColumn: 'Ajouter une story à la colonne',
   storyboardAddSuccess: 'Storyboard ajouté avec succès.',
   storyboardColumns: 'Colonnes du storyboard',
