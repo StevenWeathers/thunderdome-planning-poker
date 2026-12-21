@@ -155,6 +155,104 @@ type RootTranslation = {
 	 */
 	adminPageStorage: string
 	/**
+	 * T​r​e​n​d​s
+	 */
+	adminPageTrends: string
+	/**
+	 * R​a​n​g​e
+	 */
+	adminTrendsRange: string
+	/**
+	 * {​d​a​y​s​}​ ​d​a​y​s
+	 * @param {number} days
+	 */
+	adminTrendsDays: RequiredParams<'days'>
+	/**
+	 * C​o​u​n​t​s​ ​a​r​e​ ​r​e​c​o​r​d​e​d​ ​f​o​r​ ​e​a​c​h​ ​U​T​C​ ​d​a​y​,​ ​a​n​d​ ​t​o​d​a​y​'​s​ ​a​r​e​ ​s​o​ ​f​a​r​.​ ​A​ ​g​a​p​ ​m​e​a​n​s​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​r​e​c​o​r​d​e​d​.​ ​D​a​s​h​e​d​ ​l​i​n​e​s​ ​a​n​d​ ​h​o​l​l​o​w​ ​p​o​i​n​t​s​ ​a​r​e​ ​e​s​t​i​m​a​t​e​s​ ​f​r​o​m​ ​t​h​e​ ​r​e​c​o​r​d​s​ ​t​h​a​t​ ​s​t​i​l​l​ ​e​x​i​s​t​e​d​,​ ​s​o​ ​d​e​l​e​t​e​d​ ​r​e​c​o​r​d​s​ ​a​r​e​ ​n​o​t​ ​c​o​u​n​t​e​d​.
+	 */
+	adminTrendsHelp: string
+	/**
+	 * T​h​e​r​e​ ​i​s​n​'​t​ ​e​n​o​u​g​h​ ​d​a​t​a​ ​f​o​r​ ​a​ ​t​r​e​n​d​ ​y​e​t​.​ ​C​h​e​c​k​ ​b​a​c​k​ ​i​n​ ​a​ ​f​e​w​ ​d​a​y​s​.
+	 */
+	adminTrendsEmpty: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​t​r​e​n​d​s
+	 */
+	adminTrendsError: string
+	/**
+	 * S​i​g​n​-​u​p​s
+	 */
+	adminTrendsSignups: string
+	/**
+	 * R​e​g​i​s​t​e​r​e​d​ ​u​s​e​r​s
+	 */
+	adminTrendsRegistered: string
+	/**
+	 * G​u​e​s​t​s
+	 */
+	adminTrendsGuests: string
+	/**
+	 * A​c​t​i​v​e​ ​r​e​g​i​s​t​e​r​e​d​ ​u​s​e​r​s
+	 */
+	adminTrendsActiveUsers: string
+	/**
+	 * P​a​s​t​ ​d​a​y
+	 */
+	adminTrendsActive1Day: string
+	/**
+	 * P​a​s​t​ ​7​ ​d​a​y​s
+	 */
+	adminTrendsActive7Days: string
+	/**
+	 * P​a​s​t​ ​3​0​ ​d​a​y​s
+	 */
+	adminTrendsActive30Days: string
+	/**
+	 * N​e​w​ ​o​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	adminTrendsNewOrganizations: string
+	/**
+	 * N​e​w​ ​t​e​a​m​s
+	 */
+	adminTrendsNewTeams: string
+	/**
+	 * N​e​w​ ​p​r​o​j​e​c​t​s
+	 */
+	adminTrendsNewProjects: string
+	/**
+	 * N​e​w​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	adminTrendsNewWorkItems: string
+	/**
+	 * N​e​w​ ​g​a​m​e​s
+	 */
+	adminTrendsNewGames: string
+	/**
+	 * N​e​w​ ​r​e​t​r​o​s
+	 */
+	adminTrendsNewRetros: string
+	/**
+	 * N​e​w​ ​s​t​o​r​y​b​o​a​r​d​s
+	 */
+	adminTrendsNewStoryboards: string
+	/**
+	 * N​e​w​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	adminTrendsNewWikiPages: string
+	/**
+	 * E​s​t​i​m​a​t​e​d
+	 */
+	adminTrendsEstimated: string
+	/**
+	 * {​v​a​l​u​e​}​ ​(​e​s​t​i​m​a​t​e​d​)
+	 * @param {string} value
+	 */
+	adminTrendsEstimatedValue: RequiredParams<'value'>
+	/**
+	 * N​o​ ​d​a​t​a
+	 */
+	adminTrendsNoData: string
+	/**
 	 * U​s​e​ ​b​y​ ​k​i​n​d​ ​o​f​ ​f​i​l​e
 	 */
 	storageByKind: string
@@ -29150,6 +29248,50 @@ type RootTranslation = {
 	 * @param {string} type
 	 */
 	deliveryDiscardQueuedConfirm: RequiredParams<'destination' | 'type'>
+	/**
+	 * A​s​s​i​g​n​e​d​ ​t​o
+	 */
+	adminUserAssignedTo: string
+	/**
+	 * B​e​l​o​n​g​s​ ​t​o
+	 */
+	adminUserBelongsTo: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​u​s​e​r​'​s​ ​m​e​m​b​e​r​s​h​i​p​s​.
+	 */
+	adminUserMembershipsError: string
+	/**
+	 * 2​F​A​ ​o​n
+	 */
+	adminUserMfaOn: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​d​e​p​a​r​t​m​e​n​t​s​.
+	 */
+	adminUserNoDepartments: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​.
+	 */
+	adminUserNoOrganizations: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​p​r​o​j​e​c​t​s​.
+	 */
+	adminUserNoProjects: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​.
+	 */
+	adminUserNoSupportTickets: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​t​e​a​m​s​.
+	 */
+	adminUserNoTeams: string
+	/**
+	 * N​o​t​ ​v​e​r​i​f​i​e​d
+	 */
+	adminUserNotVerified: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​u​s​e​r​'​s​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​.
+	 */
+	adminUserSupportTicketsError: string
 }
 
 export type TranslationFunctions = {
@@ -29285,6 +29427,102 @@ export type TranslationFunctions = {
 	 * Storage
 	 */
 	adminPageStorage: () => LocalizedString
+	/**
+	 * Trends
+	 */
+	adminPageTrends: () => LocalizedString
+	/**
+	 * Range
+	 */
+	adminTrendsRange: () => LocalizedString
+	/**
+	 * {days} days
+	 */
+	adminTrendsDays: (arg: { days: number }) => LocalizedString
+	/**
+	 * Counts are recorded for each UTC day, and today's are so far. A gap means nothing was recorded. Dashed lines and hollow points are estimates from the records that still existed, so deleted records are not counted.
+	 */
+	adminTrendsHelp: () => LocalizedString
+	/**
+	 * There isn't enough data for a trend yet. Check back in a few days.
+	 */
+	adminTrendsEmpty: () => LocalizedString
+	/**
+	 * Couldn't load the trends
+	 */
+	adminTrendsError: () => LocalizedString
+	/**
+	 * Sign-ups
+	 */
+	adminTrendsSignups: () => LocalizedString
+	/**
+	 * Registered users
+	 */
+	adminTrendsRegistered: () => LocalizedString
+	/**
+	 * Guests
+	 */
+	adminTrendsGuests: () => LocalizedString
+	/**
+	 * Active registered users
+	 */
+	adminTrendsActiveUsers: () => LocalizedString
+	/**
+	 * Past day
+	 */
+	adminTrendsActive1Day: () => LocalizedString
+	/**
+	 * Past 7 days
+	 */
+	adminTrendsActive7Days: () => LocalizedString
+	/**
+	 * Past 30 days
+	 */
+	adminTrendsActive30Days: () => LocalizedString
+	/**
+	 * New organizations
+	 */
+	adminTrendsNewOrganizations: () => LocalizedString
+	/**
+	 * New teams
+	 */
+	adminTrendsNewTeams: () => LocalizedString
+	/**
+	 * New projects
+	 */
+	adminTrendsNewProjects: () => LocalizedString
+	/**
+	 * New work items
+	 */
+	adminTrendsNewWorkItems: () => LocalizedString
+	/**
+	 * New games
+	 */
+	adminTrendsNewGames: () => LocalizedString
+	/**
+	 * New retros
+	 */
+	adminTrendsNewRetros: () => LocalizedString
+	/**
+	 * New storyboards
+	 */
+	adminTrendsNewStoryboards: () => LocalizedString
+	/**
+	 * New wiki pages
+	 */
+	adminTrendsNewWikiPages: () => LocalizedString
+	/**
+	 * Estimated
+	 */
+	adminTrendsEstimated: () => LocalizedString
+	/**
+	 * {value} (estimated)
+	 */
+	adminTrendsEstimatedValue: (arg: { value: string }) => LocalizedString
+	/**
+	 * No data
+	 */
+	adminTrendsNoData: () => LocalizedString
 	/**
 	 * Use by kind of file
 	 */
@@ -57311,6 +57549,50 @@ export type TranslationFunctions = {
 	 * Stop trying to send {type} to {destination}?
 	 */
 	deliveryDiscardQueuedConfirm: (arg: { destination: string, type: string }) => LocalizedString
+	/**
+	 * Assigned to
+	 */
+	adminUserAssignedTo: () => LocalizedString
+	/**
+	 * Belongs to
+	 */
+	adminUserBelongsTo: () => LocalizedString
+	/**
+	 * Couldn't load the user's memberships.
+	 */
+	adminUserMembershipsError: () => LocalizedString
+	/**
+	 * 2FA on
+	 */
+	adminUserMfaOn: () => LocalizedString
+	/**
+	 * This user has no departments.
+	 */
+	adminUserNoDepartments: () => LocalizedString
+	/**
+	 * This user has no organizations.
+	 */
+	adminUserNoOrganizations: () => LocalizedString
+	/**
+	 * This user has no projects.
+	 */
+	adminUserNoProjects: () => LocalizedString
+	/**
+	 * This user has no support tickets.
+	 */
+	adminUserNoSupportTickets: () => LocalizedString
+	/**
+	 * This user has no teams.
+	 */
+	adminUserNoTeams: () => LocalizedString
+	/**
+	 * Not verified
+	 */
+	adminUserNotVerified: () => LocalizedString
+	/**
+	 * Couldn't load the user's support tickets.
+	 */
+	adminUserSupportTicketsError: () => LocalizedString
 }
 
 export type Formatters = {}

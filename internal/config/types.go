@@ -20,6 +20,8 @@ type Config struct {
 	Storage storage.Config
 	// Ws is the websocket bus, which lets several instances share rooms
 	Ws Ws
+	// Log is what the application writes to its log
+	Log Log
 }
 
 // Http is the application HTTP server configuration
@@ -53,6 +55,12 @@ type Http struct {
 // Admin is the application admin configuration
 type Admin struct {
 	Email string
+}
+
+// Log is the application logging configuration
+type Log struct {
+	// Level is the least severe level written: debug, info, warn or error
+	Level string
 }
 
 // Otel is the application OpenTelemetry configuration
