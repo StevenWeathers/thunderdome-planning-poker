@@ -6,6 +6,7 @@
   const featureEnabled: boolean = !!AppConfig.FeaturePoker;
   // self-hosted instances without subscriptions include everything
   const paidNote = AppConfig.SubscriptionsEnabled ? ' (paid plans)' : '';
+  const planNote = AppConfig.SubscriptionsEnabled ? ' (Team and Organization plans)' : '';
 </script>
 
 <GuideLayout
@@ -163,7 +164,9 @@
         secret, from facilitators too.
       </li>
       <li>
-        <strong>Add stories</strong> by hand, from a CSV or Jira XML file, or from another game or a storyboard.
+        <strong>Add stories</strong> by hand, from a CSV or Jira XML file, or from another game or a storyboard{AppConfig.FeatureProject
+          ? ', or from the work items of a project'
+          : ''}.
       </li>
       <li><strong>Invite the team</strong> with the game's link. Anyone only watching can become a spectator.</li>
       <li>
@@ -172,7 +175,7 @@
         <em>Finish Voting</em>. A vote timer is optional.
       </li>
       <li>
-        <strong>Discuss.</strong> The results show the spread, consensus, agreement and average. When agreement is under
+        <strong>Discuss.</strong> The results show the spread, consensus, agreement and the average, or the median for scales that aren't numbers. When agreement is under
         60%, they also name the lowest and highest votes so those people can explain first. Choose
         <em>Restart Voting</em> for another round, or mark a story as needing more information.
       </li>
@@ -187,7 +190,7 @@
     </p>
     <p>
       Games, live and asynchronous voting and the built-in scales are free. Your team's or organization's own estimation
-      scales{paidNote} and default game settings{paidNote}, importing from Jira, GitHub, GitLab, Linear or
+      scales{planNote} and default game settings{planNote}, importing from Jira, GitHub, GitLab, Linear or
       Forgejo{paidNote} and sending points back to the tools that accept them{paidNote} are extras.
     </p>
   {/snippet}
@@ -200,7 +203,7 @@
   </p>
   <PlanningPokerExample />
   <p>
-    The average works out to 6.5, which Thunderdome rounds up to 7, a value that isn't even on the scale. Instead of
+    The average works out to 6.5, which rounds up to 7, a value that isn't even on the scale. Instead of
     taking it, the facilitator asks the two ends to explain. Sam chose 13 because the payment provider's way of storing
     cards is new to the team. Taylor chose 3 because the form already exists and only one call is missing.
   </p>

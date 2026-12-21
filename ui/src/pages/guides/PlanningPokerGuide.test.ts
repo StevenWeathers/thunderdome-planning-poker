@@ -39,7 +39,9 @@ describe('Planning Poker guide', () => {
     const article = page.getByRole('article');
     await expect.element(article).toHaveAttribute('lang', 'en');
     await expect.element(article).toHaveAttribute('dir', 'ltr');
-    expect([...container.querySelectorAll('h2[id]')].map(h => h.textContent?.trim())).toEqual(outline);
+    expect([...container.querySelectorAll('h2[id]:not(#related-guides)')].map(h => h.textContent?.trim())).toEqual(
+      outline,
+    );
   });
 
   it('shows the votes of the worked example as revealed in a game', async () => {
@@ -47,6 +49,14 @@ describe('Planning Poker guide', () => {
 
     await expect.element(page.getByRole('figure', { name: /revealed votes/i })).toBeInTheDocument();
     expect(container.querySelector('figure img')!.getAttribute('src')).toMatch(/planning_poker_guide_\d+_light\.png$/);
+  });
+
+  it('lists the other guides as related', async () => {
+    render(PlanningPokerGuide);
+
+    await expect
+      .element(page.getByRole('link', { name: 'Story Mapping', exact: true }))
+      .toHaveAttribute('href', '/guides/story-mapping');
   });
 
   it('closes with a call to action into Planning Poker', async () => {

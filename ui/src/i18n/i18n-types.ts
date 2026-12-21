@@ -3970,13 +3970,13 @@ type RootTranslation = {
 	 */
 	storyMappingGuideLink: string
 	/**
-	 * A​d​d​ ​S​t​o​r​y​ ​t​o​ ​C​o​l​u​m​n
-	 */
-	storyboardAddStoryToColumn: string
-	/**
 	 * N​e​w​ ​t​o​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
 	 */
 	planningPokerGuideLink: string
+	/**
+	 * A​d​d​ ​S​t​o​r​y​ ​t​o​ ​C​o​l​u​m​n
+	 */
+	storyboardAddStoryToColumn: string
 	/**
 	 * S​t​o​r​y​b​o​a​r​d​ ​a​d​d​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y​.
 	 */
@@ -33453,13 +33453,13 @@ export type TranslationFunctions = {
 	 */
 	storyMappingGuideLink: () => LocalizedString
 	/**
-	 * Add Story to Column
-	 */
-	storyboardAddStoryToColumn: () => LocalizedString
-	/**
 	 * New to Planning Poker? Read the guide
 	 */
 	planningPokerGuideLink: () => LocalizedString
+	/**
+	 * Add Story to Column
+	 */
+	storyboardAddStoryToColumn: () => LocalizedString
 	/**
 	 * Storyboard added successfully.
 	 */
