@@ -5354,8 +5354,9 @@ attempt, error and when it was queued. An email has failed once its attempts are
 never shown.
 
 - **Retry** starts the attempts over, and the email is sent the next time the sender runs. One tried moments ago first
-  waits out its retry delay, so that it isn't sent twice.
-- **Discard** stops trying to send it, after you confirm. The invite or notification itself is kept.
+  waits out its retry delay, which gives a send already under way time to finish.
+- **Discard** stops trying to send it, after you confirm. The invite or notification itself is kept. One being sent at
+  that moment may still arrive, so an email on its last attempt can show as failed while it is still going out.
 
 Nothing is sent while SMTP is off, which the page says. Email sent immediately, such as password resets and new
 invites, isn't queued and isn't listed.

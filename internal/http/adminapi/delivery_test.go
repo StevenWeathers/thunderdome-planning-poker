@@ -110,6 +110,8 @@ func TestHandleDeliveryListTrimsErrors(t *testing.T) {
 			without: []string{"0123456789abcdef"}},
 		{name: "credentials", error: "auth failed password=hunter2 token: abc123",
 			without: []string{"hunter2", "abc123"}},
+		{name: "quoted and worded credentials", error: `rejected {"password":"hunter2"}, api key is abc123`,
+			without: []string{"hunter2", "abc123"}},
 		{name: "long", error: strings.Repeat("no. ", 200), without: []string{strings.Repeat("no. ", 100)}},
 	}
 

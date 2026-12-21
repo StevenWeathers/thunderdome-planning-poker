@@ -159,7 +159,7 @@ func (s *Service) DeliveryList(
 }
 
 // DeliveryRetry starts over the attempts at an unsent email. The sender waits from the last attempt as it would after
-// one, so that a send under way isn't repeated.
+// one, which gives a send already under way time to finish.
 func (s *Service) DeliveryRetry(ctx context.Context, queueName string, id string) error {
 	q, err := s.queue(queueName)
 	if err != nil {

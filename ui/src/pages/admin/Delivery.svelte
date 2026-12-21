@@ -253,7 +253,10 @@
         </tbody>
       {/snippet}
     </Table>
-    <TableFooter bind:current={itemsPage} num_items={itemCount} per_page={pageLimit} on:navigate={changePage} />
+    <!-- the footer keeps its old page buttons when the count drops to none, so it is left out then -->
+    {#if itemCount > 0}
+      <TableFooter bind:current={itemsPage} num_items={itemCount} per_page={pageLimit} on:navigate={changePage} />
+    {/if}
   </TableContainer>
 
   {#if discarding}

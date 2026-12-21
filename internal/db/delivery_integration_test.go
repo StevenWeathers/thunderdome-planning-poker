@@ -200,6 +200,36 @@ func TestNotificationDelivery(t *testing.T) {
 		assert.Contains(t, ids, failed)
 	})
 
+	claimItems := func() []string {
+		claimed, err := queue.ItemEmailClaim(ctx, thunderdome.ItemEmailMaxAttempts, time.Hour, 10)
+		require.NoError(t, err)
+		ids := make([]string, 0, len(claimed))
+		for _, c := range claimed {
+			ids = append(ids, c.ID)
+		}
+
+		return ids
+	}
+
+	t.Run("a retry while the sender holds it does not send it twice", func(t *testing.T) {
+		_, err := d.DB.Exec(`UPDATE thunderdome.notification SET email_attempts = $2, email_last_attempt_date = NOW()
+			WHERE id = $1`, failed, thunderdome.ItemEmailMaxAttempts)
+		require.NoError(t, err)
+
+		require.NoError(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueNotification, failed))
+		assert.NotContains(t, claimItems(), failed)
+	})
+
+	t.Run("what the sender finds nothing to send for is let go rather than failed", func(t *testing.T) {
+		gone := notify("gone@example.com", thunderdome.ItemEmailMaxAttempts-1, "1 hour", "")
+		_, err := d.DB.Exec(`UPDATE thunderdome.notification SET reference_id = gen_random_uuid(),
+			email_last_error = '' WHERE id = $1`, gone)
+		require.NoError(t, err)
+
+		assert.NotContains(t, claimItems(), gone)
+		assert.NotContains(t, deliveryRecipients(t, list()), "gone@example.com")
+	})
+
 	t.Run("discarding keeps the notification", func(t *testing.T) {
 		require.NoError(t, deliveries.DeliveryDiscard(ctx, thunderdome.DeliveryQueueNotification, failed))
 
@@ -270,6 +300,15 @@ func TestFeedbackDelivery(t *testing.T) {
 		claim() // the pending one
 		require.NoError(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueFeedback, failed))
 		assert.Equal(t, []string{failed}, claim())
+	})
+
+	t.Run("a retry while the sender holds it does not send it twice", func(t *testing.T) {
+		_, err := d.DB.Exec(`UPDATE thunderdome.feedback_notification SET attempts = $2, last_attempt_at = NOW()
+			WHERE id = $1`, failed, thunderdome.FeedbackEmailMaxAttempts)
+		require.NoError(t, err)
+
+		require.NoError(t, deliveries.DeliveryRetry(ctx, thunderdome.DeliveryQueueFeedback, failed))
+		assert.Empty(t, claim())
 	})
 
 	t.Run("a discarded email is kept and no longer sent", func(t *testing.T) {
