@@ -201,9 +201,9 @@ describe('ProjectTimesheet', () => {
     expect(clicked).toHaveBeenCalled();
     const text = await blob!.text();
     const lines = text.trimEnd().split('\r\n');
-    expect(lines[0]).toBe('Member,Ticket,Title,Date,Hours');
-    expect(lines).toContain(`Sam,APP-9,Title APP-9,${monday},0.50`);
-    expect(lines).toContain(`Alex,APP-3,Title APP-3,${tuesday},1.00`);
+    expect(lines[0]).toBe('Member,Type,Ticket,Title,Date,Hours');
+    expect(lines).toContain(`Sam,Work item,APP-9,Title APP-9,${monday},0.50`);
+    expect(lines).toContain(`Alex,Work item,APP-3,Title APP-3,${tuesday},1.00`);
     expect(lines).toHaveLength(1 + 4);
   });
 

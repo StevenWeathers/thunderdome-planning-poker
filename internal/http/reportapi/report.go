@@ -173,8 +173,8 @@ func (s *Service) handleGetProjectCardAges() http.HandlerFunc {
 // handleGetProjectTimesheet gets the work logged in a project over a period
 //
 //	@Summary		Get Project Timesheet
-//	@Description	get the time logged on work items in a period of up to 366 days, by member, work item and day, with
-//	@Description	everyone who logged any. Work counts on the day it started. The rows can be limited to one member.
+//	@Description	get the time logged in a period of up to 366 days, by member, work item or time category and day, with
+//	@Description	everyone who logged any. Time counts on the day it started. The rows can be limited to one member.
 //	@Tags			report
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"

@@ -12,12 +12,12 @@ const TimesheetMaxDays = 366
 // begin or that cover too many days
 var ErrTimesheetInvalid = errors.New("TIMESHEET_INVALID")
 
-// TimesheetMember is someone who logged work in the period
+// TimesheetMember is someone who logged time in the period
 type TimesheetMember struct {
 	// ID is empty for work whose author's account is gone
 	ID   string `json:"id"`
 	Name string `json:"name"`
-	// TotalMinutes is all the work they logged in the period, whoever else the timesheet is limited to
+	// TotalMinutes is all the time they logged in the period, on work items or not, whoever else the timesheet is limited to
 	TotalMinutes int `json:"totalMinutes"`
 }
 
@@ -32,7 +32,18 @@ type TimesheetRow struct {
 	Minutes int    `json:"minutes"`
 }
 
-// Timesheet is the work logged in a project over a period, by member, work item and day
+// TimesheetCategoryRow is the time one member logged on one time category that day, which is time not on a work item
+type TimesheetCategoryRow struct {
+	UserID        string `json:"userId"`
+	CategoryID    string `json:"categoryId"`
+	CategoryName  string `json:"categoryName"`
+	CategoryColor string `json:"categoryColor"`
+	// Date is YYYY-MM-DD in the viewer's time zone, the day the time started
+	Date    string `json:"date"`
+	Minutes int    `json:"minutes"`
+}
+
+// Timesheet is the time logged in a project over a period, by member, work item or category and day
 type Timesheet struct {
 	// From and To are the first and last day, YYYY-MM-DD
 	From string `json:"from"`
@@ -40,6 +51,8 @@ type Timesheet struct {
 	// Members is everyone who logged work in the period, so that one can be picked even when the rows are of another
 	Members []*TimesheetMember `json:"members"`
 	Rows    []*TimesheetRow    `json:"rows"`
+	// CategoryRows is the time that is not on a work item, such as a standup
+	CategoryRows []*TimesheetCategoryRow `json:"categoryRows"`
 }
 
 // NewTimesheetRange reads the first and last day of a timesheet, YYYY-MM-DD, which may be the same day

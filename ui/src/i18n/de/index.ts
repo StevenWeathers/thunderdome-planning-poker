@@ -3781,6 +3781,10 @@ const de: Translation = {
   timesheetRangeInvalid:
     'Wähle einen ersten Tag, der nicht nach dem letzten liegt, höchstens {max:number} Tage auseinander.',
   timesheetCaption: 'Von {name:string} erfasste Zeit',
+  timesheetType: 'Art',
+  timesheetTypeItem: 'Arbeitselement',
+  timesheetTypeCategory: 'Zeitkategorie',
+  timesheetNonItem: 'Zeit ohne Arbeitselement',
   projectTime: 'Zeit',
   projectTimeLog: 'Zeit erfassen',
   projectTimeEdit: 'Zeit bearbeiten',

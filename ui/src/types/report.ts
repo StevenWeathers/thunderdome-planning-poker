@@ -65,12 +65,25 @@ export type TimesheetRow = {
   minutes: number;
 };
 
+/** the time one member logged on one time category, which is time not on a work item, on the day it started */
+export type TimesheetCategoryRow = {
+  userId: string;
+  categoryId: string;
+  categoryName: string;
+  categoryColor: string;
+  /** YYYY-MM-DD in the viewer's time zone */
+  date: string;
+  minutes: number;
+};
+
 export type Timesheet = {
   /** the first and last day, YYYY-MM-DD */
   from: string;
   to: string;
   members: TimesheetMember[];
   rows: TimesheetRow[];
+  /** time that is not on a work item, such as a standup */
+  categoryRows?: TimesheetCategoryRow[];
 };
 
 /** how many work items were in each status category at the end of a day */

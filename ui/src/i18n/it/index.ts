@@ -3763,6 +3763,10 @@ const it: Translation = {
   timesheetRangeInvalid:
     "Scegli un primo giorno non successivo all'ultimo, a non più di {max:number} giorni di distanza.",
   timesheetCaption: 'Tempo registrato da {name:string}',
+  timesheetType: 'Tipo',
+  timesheetTypeItem: 'Elemento di lavoro',
+  timesheetTypeCategory: 'Categoria di tempo',
+  timesheetNonItem: 'Tempo senza elemento di lavoro',
   projectTime: 'Tempo',
   projectTimeLog: 'Registra tempo',
   projectTimeEdit: 'Modifica tempo',
