@@ -353,3 +353,17 @@ describe('ProjectBacklog drag affordance', () => {
     await expect.poll(() => row.style.cursor).toBe(draggable ? 'grab' : '');
   });
 });
+
+describe('ProjectBacklog guide', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('links to the Backlog Refinement guide', async () => {
+    setup();
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to backlog refinement? Read the guide' }))
+      .toHaveAttribute('href', '/guides/backlog-refinement');
+  });
+});

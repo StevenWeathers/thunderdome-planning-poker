@@ -18,8 +18,11 @@ type sitemapDocument struct {
 // signing in are left out, and so are those of features that are turned off.
 func (s *Service) publicPagePaths() []string {
 	// guides stay readable when their feature is off
-	paths := []string{"/", "/for-teams", "/daily-standup", "/guides", "/guides/story-mapping", "/guides/planning-poker",
-		"/guides/retrospectives"}
+	paths := []string{
+		"/", "/for-teams", "/daily-standup", "/guides", "/guides/story-mapping", "/guides/planning-poker",
+		"/guides/retrospectives", "/guides/daily-standup", "/guides/sprint-planning", "/guides/sprint-review",
+		"/guides/backlog-refinement",
+	}
 	if s.Config.FeaturePoker {
 		paths = append(paths, "/games")
 	}

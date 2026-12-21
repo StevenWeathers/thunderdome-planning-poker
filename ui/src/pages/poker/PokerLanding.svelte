@@ -163,6 +163,11 @@
       {$LL.planningPokerGuideLink()}
     </a>
   </p>
+  <p class="mt-2 text-center text-xl">
+    <a href={guidePath('backlog-refinement')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+      {$LL.backlogRefinementGuideLink()}
+    </a>
+  </p>
 </div>
 
 <FinalCTA {...finalCtaData} />

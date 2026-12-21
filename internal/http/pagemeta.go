@@ -84,6 +84,26 @@ var publicPages = map[string]publicPage{
 		description: "Learn agile retrospectives: the stages, common formats, psychological safety, facilitation, action items with owners and pitfalls.",
 		enabled:     always,
 	},
+	"/guides/daily-standup": {
+		title:       "Daily Standup Guide | Thunderdome",
+		description: "Learn the daily standup: the three questions or walking the board, live or async across time zones, blockers, parking lots and pitfalls.",
+		enabled:     always,
+	},
+	"/guides/sprint-planning": {
+		title:       "Sprint Planning Guide | Thunderdome",
+		description: "Learn Sprint Planning: the sprint goal, capacity and velocity, Definition of Ready, how Kanban teams differ and pitfalls to avoid.",
+		enabled:     always,
+	},
+	"/guides/sprint-review": {
+		title:       "Sprint Review Guide | Thunderdome",
+		description: "Learn the Sprint Review: inspecting the increment with stakeholders, an agenda, gathering feedback and how it differs from a retrospective.",
+		enabled:     always,
+	},
+	"/guides/backlog-refinement": {
+		title:       "Backlog Refinement Guide | Thunderdome",
+		description: "Learn Backlog Refinement: splitting stories, acceptance criteria, INVEST, Definition of Ready, cadence, attendees and pitfalls.",
+		enabled:     always,
+	},
 	"/for-teams": {
 		title:       "Team Goals, Services and Ways of Working | Thunderdome",
 		description: "Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.",

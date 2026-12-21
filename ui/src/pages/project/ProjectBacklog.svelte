@@ -6,6 +6,7 @@
   import SolidButton from '../../components/global/SolidButton.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
+  import { guidePath } from '../../components/guides/guides';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
   import PlanList from '../../components/sprint/PlanList.svelte';
@@ -675,5 +676,11 @@
         confirmBtnText={$LL.delete()}
       />
     {/if}
+
+    <p class="mt-8 text-center">
+      <a href={guidePath('backlog-refinement')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+        {$LL.backlogRefinementGuideLink()}
+      </a>
+    </p>
   </div>
 </ProjectPageLayout>

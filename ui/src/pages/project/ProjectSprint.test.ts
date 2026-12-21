@@ -112,3 +112,20 @@ describe('ProjectSprint', () => {
     await expect.element(page.getByText('Sprint not found.')).toBeVisible();
   });
 });
+
+describe('ProjectSprint guides', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('links to the Sprint Planning and Sprint Review guides', async () => {
+    setup('active');
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to Sprint Planning? Read the guide' }))
+      .toHaveAttribute('href', '/guides/sprint-planning');
+    await expect
+      .element(page.getByRole('link', { name: 'New to the Sprint Review? Read the guide' }))
+      .toHaveAttribute('href', '/guides/sprint-review');
+  });
+});

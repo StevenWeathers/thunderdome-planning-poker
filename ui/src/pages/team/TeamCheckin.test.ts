@@ -225,3 +225,17 @@ describe('TeamCheckin page people who are out', () => {
     await expect.element(page.getByText('0 / 0').first()).toBeVisible();
   });
 });
+
+describe('TeamCheckin page guide', () => {
+  beforeEach(() => {
+    user.create({ id: 'user-1', name: 'Thor', rank: 'REGISTERED' } as any);
+  });
+
+  it('links to the Daily Standup guide', async () => {
+    renderPage('MEMBER');
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to the daily standup? Read the guide' }))
+      .toHaveAttribute('href', '/guides/daily-standup');
+  });
+});
