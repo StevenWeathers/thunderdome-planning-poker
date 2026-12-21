@@ -31,5 +31,10 @@ func (d *Service) CleanStoryboards(ctx context.Context, daysOld int) (int64, err
 		return 0, fmt.Errorf("clean storyboards query error: %w", err)
 	}
 
-	return res.RowsAffected()
+	deleted, err := res.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf("clean storyboards rows affected error: %w", err)
+	}
+
+	return deleted, nil
 }

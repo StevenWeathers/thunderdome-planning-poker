@@ -49,7 +49,10 @@ func (s cleanupUsers) PreviewCleanGuests(_ context.Context, daysOld int) (*thund
 
 func (s cleanupUsers) CleanGuests(context.Context, int) (int64, error) { return s.delete("guests", 1) }
 
-type cleanupGames struct{ *cleanupStub }
+type cleanupGames struct {
+	PokerDataSvc
+	*cleanupStub
+}
 
 func (s cleanupGames) PreviewPurgeOldGames(_ context.Context, daysOld int) (*thunderdome.CleanupPreview, error) {
 	return s.preview(daysOld, 2)
@@ -57,7 +60,10 @@ func (s cleanupGames) PreviewPurgeOldGames(_ context.Context, daysOld int) (*thu
 
 func (s cleanupGames) PurgeOldGames(context.Context, int) (int64, error) { return s.delete("games", 2) }
 
-type cleanupRetros struct{ *cleanupStub }
+type cleanupRetros struct {
+	RetroDataSvc
+	*cleanupStub
+}
 
 func (s cleanupRetros) PreviewCleanRetros(_ context.Context, daysOld int) (*thunderdome.CleanupPreview, error) {
 	return s.preview(daysOld, 3)
@@ -65,7 +71,10 @@ func (s cleanupRetros) PreviewCleanRetros(_ context.Context, daysOld int) (*thun
 
 func (s cleanupRetros) CleanRetros(context.Context, int) (int64, error) { return s.delete("retros", 3) }
 
-type cleanupStoryboards struct{ *cleanupStub }
+type cleanupStoryboards struct {
+	StoryboardDataSvc
+	*cleanupStub
+}
 
 func (s cleanupStoryboards) PreviewCleanStoryboards(_ context.Context, daysOld int) (*thunderdome.CleanupPreview, error) {
 	return s.preview(daysOld, 4)
@@ -81,8 +90,8 @@ func cleanupService(data *cleanupStub, config Config) *Service {
 
 	return &Service{
 		Logger: otelzap.New(zap.NewNop()), Config: &config,
-		UserDataSvc: cleanupUsers{cleanupStub: data}, PokerDataSvc: cleanupGames{data},
-		RetroDataSvc: cleanupRetros{data}, StoryboardDataSvc: cleanupStoryboards{data},
+		UserDataSvc: cleanupUsers{cleanupStub: data}, PokerDataSvc: cleanupGames{cleanupStub: data},
+		RetroDataSvc: cleanupRetros{cleanupStub: data}, StoryboardDataSvc: cleanupStoryboards{cleanupStub: data},
 	}
 }
 

@@ -9,8 +9,8 @@ import (
 	"go.uber.org/zap"
 )
 
-// cleanupPreview is what each cleanup would delete, those of features turned off left out
-type cleanupPreview struct {
+// cleanupPreviews is what each cleanup would delete, those of features turned off left out
+type cleanupPreviews struct {
 	Guests      *thunderdome.CleanupPreview `json:"guests"`
 	Games       *thunderdome.CleanupPreview `json:"games,omitempty"`
 	Retros      *thunderdome.CleanupPreview `json:"retros,omitempty"`
@@ -36,7 +36,7 @@ type cleanupResult struct {
 func (s *Service) handleCleanupPreview() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		var previews cleanupPreview
+		var previews cleanupPreviews
 
 		cleanups := []struct {
 			enabled bool

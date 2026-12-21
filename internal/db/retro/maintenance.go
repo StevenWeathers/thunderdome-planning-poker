@@ -31,5 +31,10 @@ func (d *Service) CleanRetros(ctx context.Context, daysOld int) (int64, error) {
 		return 0, fmt.Errorf("clean retros query error: %w", err)
 	}
 
-	return res.RowsAffected()
+	deleted, err := res.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf("clean retros rows affected error: %w", err)
+	}
+
+	return deleted, nil
 }
