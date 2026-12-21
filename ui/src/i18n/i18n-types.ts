@@ -151,6 +151,104 @@ type RootTranslation = {
 	 */
 	adminPageSubscriptions: string
 	/**
+	 * S​t​o​r​a​g​e
+	 */
+	adminPageStorage: string
+	/**
+	 * U​s​e​ ​b​y​ ​k​i​n​d​ ​o​f​ ​f​i​l​e
+	 */
+	storageByKind: string
+	/**
+	 * K​i​n​d​ ​o​f​ ​f​i​l​e
+	 */
+	storageKind: string
+	/**
+	 * S​i​z​e
+	 */
+	storageSize: string
+	/**
+	 * T​o​t​a​l
+	 */
+	storageTotal: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​i​m​a​g​e​s
+	 */
+	storageKindProjectImage: string
+	/**
+	 * W​i​k​i​ ​i​m​a​g​e​s
+	 */
+	storageKindWikiImage: string
+	/**
+	 * W​i​k​i​ ​f​i​l​e​s
+	 */
+	storageKindWikiFile: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​a​t​t​a​c​h​m​e​n​t​s
+	 */
+	storageKindItemAttachment: string
+	/**
+	 * S​t​o​r​y​ ​a​t​t​a​c​h​m​e​n​t​s
+	 */
+	storageKindStoryAttachment: string
+	/**
+	 * I​m​p​o​r​t​e​d​ ​g​a​m​e​ ​i​m​a​g​e​s
+	 */
+	storageKindPokerImage: string
+	/**
+	 * L​o​g​o​s
+	 */
+	storageKindEntityLogo: string
+	/**
+	 * A​v​a​t​a​r​s
+	 */
+	storageKindUserAvatar: string
+	/**
+	 * L​a​r​g​e​s​t​ ​o​w​n​e​r​s
+	 */
+	storageLargestOwners: string
+	/**
+	 * S​o​r​t​ ​b​y​ ​{​c​o​l​u​m​n​}
+	 * @param {string} column
+	 */
+	storageSortBy: RequiredParams<'column'>
+	/**
+	 * N​o​ ​f​i​l​e​s​ ​a​r​e​ ​k​e​p​t​ ​y​e​t
+	 */
+	storageEmpty: string
+	/**
+	 * U​s​e​ ​o​f​ ​l​i​m​i​t​s
+	 */
+	storageLimitUse: string
+	/**
+	 * T​h​o​s​e​ ​a​t​ ​{​p​e​r​c​e​n​t​}​%​ ​o​r​ ​m​o​r​e​ ​o​f​ ​a​ ​l​i​m​i​t​ ​a​r​e​ ​f​l​a​g​g​e​d​.
+	 * @param {number} percent
+	 */
+	storageLimitUseHelp: RequiredParams<'percent'>
+	/**
+	 * I​m​a​g​e​s
+	 */
+	storageLimitImages: string
+	/**
+	 * A​t​t​a​c​h​m​e​n​t​s
+	 */
+	storageLimitAttachments: string
+	/**
+	 * U​s​e​d
+	 */
+	storageUsed: string
+	/**
+	 * L​i​m​i​t
+	 */
+	storageLimit: string
+	/**
+	 * N​e​a​r​ ​l​i​m​i​t
+	 */
+	storageNearLimit: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​s​t​o​r​a​g​e​ ​u​s​e
+	 */
+	storageError: string
+	/**
 	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​i​s​ ​s​u​b​s​c​r​i​p​t​i​o​n​?
 	 */
 	deleteSubscriptionConfirmation: string
@@ -28711,6 +28809,102 @@ export type TranslationFunctions = {
 	 * Subscriptions
 	 */
 	adminPageSubscriptions: () => LocalizedString
+	/**
+	 * Storage
+	 */
+	adminPageStorage: () => LocalizedString
+	/**
+	 * Use by kind of file
+	 */
+	storageByKind: () => LocalizedString
+	/**
+	 * Kind of file
+	 */
+	storageKind: () => LocalizedString
+	/**
+	 * Size
+	 */
+	storageSize: () => LocalizedString
+	/**
+	 * Total
+	 */
+	storageTotal: () => LocalizedString
+	/**
+	 * Work item images
+	 */
+	storageKindProjectImage: () => LocalizedString
+	/**
+	 * Wiki images
+	 */
+	storageKindWikiImage: () => LocalizedString
+	/**
+	 * Wiki files
+	 */
+	storageKindWikiFile: () => LocalizedString
+	/**
+	 * Work item attachments
+	 */
+	storageKindItemAttachment: () => LocalizedString
+	/**
+	 * Story attachments
+	 */
+	storageKindStoryAttachment: () => LocalizedString
+	/**
+	 * Imported game images
+	 */
+	storageKindPokerImage: () => LocalizedString
+	/**
+	 * Logos
+	 */
+	storageKindEntityLogo: () => LocalizedString
+	/**
+	 * Avatars
+	 */
+	storageKindUserAvatar: () => LocalizedString
+	/**
+	 * Largest owners
+	 */
+	storageLargestOwners: () => LocalizedString
+	/**
+	 * Sort by {column}
+	 */
+	storageSortBy: (arg: { column: string }) => LocalizedString
+	/**
+	 * No files are kept yet
+	 */
+	storageEmpty: () => LocalizedString
+	/**
+	 * Use of limits
+	 */
+	storageLimitUse: () => LocalizedString
+	/**
+	 * Those at {percent}% or more of a limit are flagged.
+	 */
+	storageLimitUseHelp: (arg: { percent: number }) => LocalizedString
+	/**
+	 * Images
+	 */
+	storageLimitImages: () => LocalizedString
+	/**
+	 * Attachments
+	 */
+	storageLimitAttachments: () => LocalizedString
+	/**
+	 * Used
+	 */
+	storageUsed: () => LocalizedString
+	/**
+	 * Limit
+	 */
+	storageLimit: () => LocalizedString
+	/**
+	 * Near limit
+	 */
+	storageNearLimit: () => LocalizedString
+	/**
+	 * Error getting storage use
+	 */
+	storageError: () => LocalizedString
 	/**
 	 * Are you sure you want to delete this subscription?
 	 */
