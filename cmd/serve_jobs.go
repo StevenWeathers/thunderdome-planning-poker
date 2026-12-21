@@ -56,14 +56,17 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 		go inviteSender.Run(context.Background())
 	}
 
-	// sends again the security and account emails that failed to send
-	if c.Smtp.Enabled {
-		emailRetrySender := &emailretry.Sender{
-			Queue: data.emailRetries, Email: emailSvc, Logger: logger,
-			MaxAttempts: thunderdome.EmailRetryMaxAttempts, RetryDelay: 5 * time.Minute, BatchSize: 20,
-		}
-		go emailRetrySender.Run(context.Background())
+	// sends again the security and account emails that failed to send. It runs without SMTP too, so that the
+	// addresses queued aren't kept past their time. A batch is small enough to be sent, however slow the mail server,
+	// before the retry delay lets another instance take it.
+	emailRetrySender := &emailretry.Sender{
+		Queue: data.emailRetries, Logger: logger,
+		MaxAttempts: thunderdome.EmailRetryMaxAttempts, RetryDelay: 5 * time.Minute, BatchSize: 10,
 	}
+	if c.Smtp.Enabled {
+		emailRetrySender.Email = emailSvc
+	}
+	go emailRetrySender.Run(context.Background())
 
 	// emails the work item notifications that people chose to get, and keeps trying those that fail
 	if c.Smtp.Enabled && c.Config.ItemEmailNotifications {

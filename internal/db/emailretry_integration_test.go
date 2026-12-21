@@ -67,7 +67,7 @@ func TestEmailRetryQueue(t *testing.T) {
 		_, err := d.DB.Exec(`UPDATE thunderdome.email_retry SET created_date = NOW() - INTERVAL '31 days'`)
 		require.NoError(t, err)
 
-		assert.Empty(t, claim())
+		require.NoError(t, queue.EmailRetryPurge(ctx))
 		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.email_retry`).Scan(&rows))
 		assert.Zero(t, rows)
 	})

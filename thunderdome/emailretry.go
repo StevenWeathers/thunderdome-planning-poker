@@ -17,6 +17,9 @@ const (
 // EmailRetryMaxAttempts is how many times sending a queued email is tried before it is given up on
 const EmailRetryMaxAttempts = 5
 
+// EmailRetryKeep is how long an email that has not been sent is kept
+const EmailRetryKeep = 30 * 24 * time.Hour
+
 // QueuedEmail is an email to be sent again
 type QueuedEmail struct {
 	ID        string

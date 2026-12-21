@@ -40,17 +40,10 @@ func (s *Service) EmailRetryQueue(ctx context.Context, q thunderdome.QueuedEmail
 
 // EmailRetryClaim takes up to limit queued emails that are due a try, waiting retryDelay per try made between them and
 // giving up after maxAttempts, counting it as an attempt so that one that crashes the sender can't be tried forever.
-// Instances running together don't take the same ones. Those queued over a month ago are let go, as they hold
-// people's addresses.
+// Instances running together don't take the same ones.
 func (s *Service) EmailRetryClaim(
 	ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int,
 ) ([]thunderdome.QueuedEmail, error) {
-	if _, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.email_retry WHERE created_date < NOW() - INTERVAL '30 days'`,
-	); err != nil {
-		return nil, fmt.Errorf("email retry purge query error: %w", err)
-	}
-
 	rows, err := s.DB.QueryContext(ctx,
 		`UPDATE thunderdome.email_retry SET attempts = attempts + 1, last_attempt_date = NOW()
 		WHERE id IN (
@@ -86,6 +79,18 @@ func (s *Service) EmailRetryClaim(
 	}
 
 	return claimed, nil
+}
+
+// EmailRetryPurge lets go of the emails kept longer than they may be, as they hold people's addresses
+func (s *Service) EmailRetryPurge(ctx context.Context) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.email_retry WHERE created_date < NOW() - $1::interval`,
+		fmt.Sprintf("%d seconds", int(thunderdome.EmailRetryKeep.Seconds())),
+	); err != nil {
+		return fmt.Errorf("email retry purge query error: %w", err)
+	}
+
+	return nil
 }
 
 // EmailRetrySent drops a queued email that was sent

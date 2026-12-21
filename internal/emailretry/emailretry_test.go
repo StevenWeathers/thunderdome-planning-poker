@@ -67,6 +67,7 @@ type fakeQueue struct {
 	claimed []any
 	sent    []string
 	failed  []string
+	purged  int
 	err     error
 }
 
@@ -81,6 +82,11 @@ func (q *fakeQueue) EmailRetryClaim(
 ) ([]thunderdome.QueuedEmail, error) {
 	q.claimed = []any{maxAttempts, retryDelay, limit}
 	return q.claim, nil
+}
+
+func (q *fakeQueue) EmailRetryPurge(_ context.Context) error {
+	q.purged++
+	return nil
 }
 
 func (q *fakeQueue) EmailRetrySent(_ context.Context, id string) error {
@@ -172,4 +178,13 @@ func TestSender(t *testing.T) {
 	assert.Equal(t, []any{5, time.Minute, 20}, queue.claimed)
 	assert.Empty(t, queue.sent)
 	assert.Equal(t, []string{"1:refused", "2:unknown email type FROM_A_NEWER_VERSION"}, queue.failed)
+}
+
+func TestSenderWithoutEmail(t *testing.T) {
+	queue := &fakeQueue{claim: []thunderdome.QueuedEmail{{ID: "1", Type: thunderdome.EmailTypePasswordReset}}}
+
+	(&Sender{Queue: queue, Logger: otelzap.New(zap.NewNop())}).RunOnce(context.Background())
+
+	assert.Equal(t, 1, queue.purged, "addresses aren't kept past their time while email is off")
+	assert.Nil(t, queue.claimed, "what is queued waits")
 }

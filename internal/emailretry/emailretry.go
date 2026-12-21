@@ -38,6 +38,7 @@ type Queue interface {
 	EmailRetryClaim(
 		ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int,
 	) ([]thunderdome.QueuedEmail, error)
+	EmailRetryPurge(ctx context.Context) error
 	EmailRetrySent(ctx context.Context, id string) error
 	EmailRetryFailed(ctx context.Context, id string, reason string) error
 }
@@ -147,7 +148,8 @@ func (m *Mailer) SendDeleteConfirmation(userName string, userEmail string) error
 	return m.sendOrQueue(thunderdome.EmailTypeDeleteConfirmation, userEmail, thunderdome.EmailData{Name: userName})
 }
 
-// Sender sends the queued emails. It is only run where Email is set up to send, as the queue is kept until then.
+// Sender sends the queued emails, and lets go of those kept too long. Email is nil where mail isn't set up to be sent,
+// for what is queued to wait, while what is kept too long is still let go.
 type Sender struct {
 	Queue  Queue
 	Email  Email
@@ -176,6 +178,13 @@ func (s *Sender) Run(ctx context.Context) {
 
 // RunOnce sends a batch of what is queued
 func (s *Sender) RunOnce(ctx context.Context) {
+	if err := s.Queue.EmailRetryPurge(ctx); err != nil {
+		s.Logger.Ctx(ctx).Error("email retry purge error", zap.Error(err))
+	}
+	if s.Email == nil {
+		return
+	}
+
 	queued, err := s.Queue.EmailRetryClaim(ctx, s.MaxAttempts, s.RetryDelay, s.BatchSize)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("email retry claim error", zap.Error(err))
