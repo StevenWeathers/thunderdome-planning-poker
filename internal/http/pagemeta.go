@@ -65,8 +65,14 @@ var publicPages = map[string]publicPage{
 		enabled:     always,
 	},
 	"/guides": {
-		title:       "Agile Guides | Thunderdome",
-		description: "Plain guides to agile practices: what each one is, when to use it, how to run it step by step, and the pitfalls to avoid.",
+		title:       "Guides | Thunderdome",
+		description: "Plain guides to how teams work: what each practice is, when to use it, how to run it step by step, and the pitfalls to avoid.",
+		enabled:     always,
+	},
+	// a guide category is added here, and to the sitemap, with its first guide
+	"/guides/agile-ceremonies": {
+		title:       "Agile Ceremonies Guides | Thunderdome",
+		description: "Guides to Planning Poker, Story Mapping, Retrospectives, the Daily Standup, Sprint Planning, Sprint Review and Backlog Refinement.",
 		enabled:     always,
 	},
 	"/guides/story-mapping": {

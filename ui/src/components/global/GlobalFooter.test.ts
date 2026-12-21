@@ -24,10 +24,15 @@ describe('GlobalFooter', () => {
       .toBeInTheDocument();
   });
 
-  it('links to the agile guides', async () => {
+  it('lists under Learn each guide category that has a guide', async () => {
     render(GlobalFooter);
 
-    await expect.element(page.getByRole('link', { name: 'Agile Guides' })).toHaveAttribute('href', '/guides');
+    const learn = page.getByRole('navigation', { name: 'Learn' });
+    await expect
+      .element(learn.getByRole('link', { name: 'Agile Ceremonies' }))
+      .toHaveAttribute('href', '/guides/agile-ceremonies');
+    expect(learn.getByRole('link').elements()).toHaveLength(1);
+    expect(page.getByRole('link', { name: 'Agile Guides' }).query()).toBeNull();
   });
 
   it('links to the self-hosting page only where there are subscriptions', async () => {

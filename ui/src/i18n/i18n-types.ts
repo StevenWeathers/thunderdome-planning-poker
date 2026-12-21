@@ -3948,9 +3948,25 @@ type RootTranslation = {
 	 */
 	storyboardAddGoal: string
 	/**
-	 * A​g​i​l​e​ ​G​u​i​d​e​s
+	 * L​e​a​r​n
 	 */
-	agileGuides: string
+	learn: string
+	/**
+	 * A​g​i​l​e​ ​C​e​r​e​m​o​n​i​e​s
+	 */
+	guidesAgileCeremonies: string
+	/**
+	 * W​a​y​s​ ​o​f​ ​W​o​r​k​i​n​g
+	 */
+	guidesWaysOfWorking: string
+	/**
+	 * P​r​o​j​e​c​t​ ​M​a​n​a​g​e​m​e​n​t
+	 */
+	guidesProjectManagement: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​a​n​d​ ​G​r​o​w​t​h
+	 */
+	guidesFeedbackAndGrowth: string
 	/**
 	 * N​e​w​ ​t​o​ ​S​t​o​r​y​ ​M​a​p​p​i​n​g​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
 	 */
@@ -34122,9 +34138,25 @@ export type TranslationFunctions = {
 	 */
 	storyboardAddGoal: () => LocalizedString
 	/**
-	 * Agile Guides
+	 * Learn
 	 */
-	agileGuides: () => LocalizedString
+	learn: () => LocalizedString
+	/**
+	 * Agile Ceremonies
+	 */
+	guidesAgileCeremonies: () => LocalizedString
+	/**
+	 * Ways of Working
+	 */
+	guidesWaysOfWorking: () => LocalizedString
+	/**
+	 * Project Management
+	 */
+	guidesProjectManagement: () => LocalizedString
+	/**
+	 * Feedback and Growth
+	 */
+	guidesFeedbackAndGrowth: () => LocalizedString
 	/**
 	 * New to Story Mapping? Read the guide
 	 */

@@ -83,7 +83,7 @@
 <PageLayout>
   <article lang="en" dir="ltr" class="mx-auto max-w-6xl">
     <header class="mb-8 max-w-3xl">
-      <a href={appRoutes.guides} class={linkClasses}>Agile Guides</a>
+      <a href={appRoutes.guides} class={linkClasses}>Guides</a>
       <h1 class="mt-2 text-4xl md:text-5xl font-semibold font-rajdhani uppercase text-gray-900 dark:text-white">
         {title}
       </h1>

@@ -32,7 +32,7 @@
   import { createPageLoader, reloadOnce } from './pageLoader';
   import { installLeaveGuard } from './leaveGuard';
   import { takePendingAuthorization } from './components/auth/pendingAuthorization';
-  import { guidePath, guides } from './components/guides/guides';
+  import { guidePath, guides, listedCategories } from './components/guides/guides';
   import { reloadForNewVersion, startVersionCheck } from './versionCheck';
 
   const {
@@ -161,6 +161,11 @@
   router.on(appRoutes.guides, () => {
     showPage(() => import('./pages/guides/GuideIndex.svelte'), {}, 'guides');
   });
+  for (const { slug } of listedCategories) {
+    router.on(guidePath(slug), () => {
+      showPage(() => import('./pages/guides/GuideCategory.svelte'), { slug }, 'guides');
+    });
+  }
   for (const guide of guides) {
     router.on(guidePath(guide.slug), () => {
       showPage(guide.load, {}, 'guides');

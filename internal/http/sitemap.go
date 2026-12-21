@@ -19,9 +19,9 @@ type sitemapDocument struct {
 func (s *Service) publicPagePaths() []string {
 	// guides stay readable when their feature is off
 	paths := []string{
-		"/", "/for-teams", "/daily-standup", "/guides", "/guides/story-mapping", "/guides/planning-poker",
-		"/guides/retrospectives", "/guides/daily-standup", "/guides/sprint-planning", "/guides/sprint-review",
-		"/guides/backlog-refinement",
+		"/", "/for-teams", "/daily-standup", "/guides", "/guides/agile-ceremonies",
+		"/guides/story-mapping", "/guides/planning-poker", "/guides/retrospectives", "/guides/daily-standup",
+		"/guides/sprint-planning", "/guides/sprint-review", "/guides/backlog-refinement",
 	}
 	if s.Config.FeaturePoker {
 		paths = append(paths, "/games")
