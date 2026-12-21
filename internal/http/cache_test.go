@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 
@@ -42,10 +43,11 @@ func TestImmutableCache(t *testing.T) {
 
 type alertsStub struct {
 	AlertDataSvc
+	active []*thunderdome.Alert
 }
 
-func (alertsStub) GetActiveAlerts(context.Context) []any {
-	return []any{}
+func (s alertsStub) GetActiveAlerts(context.Context) ([]*thunderdome.Alert, error) {
+	return s.active, nil
 }
 
 func TestHandleIndexCacheControl(t *testing.T) {
@@ -57,6 +59,21 @@ func TestHandleIndexCacheControl(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 	assert.Equal(t, "no-cache", rr.Header().Get("Cache-Control"))
+}
+
+func TestHandleIndexServesOnlyLiveAlerts(t *testing.T) {
+	later := time.Now().Add(time.Hour)
+	s := &Service{Config: &Config{}, AccountServices: AccountServices{AlertDataSvc: alertsStub{active: []*thunderdome.Alert{
+		{ID: "live", Active: true},
+		{ID: "scheduled", Active: true, StartsAt: &later},
+	}}}}
+	handler := s.handleIndex(fstest.MapFS{"index.html": {Data: []byte(`{{range .UIConfig.ActiveAlerts}}[{{.ID}}]{{end}}`)}},
+		thunderdome.UIConfig{})
+	rr := httptest.NewRecorder()
+
+	handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	assert.Equal(t, "[live]", rr.Body.String())
 }
 
 func TestHandleIndexNamesTheInstanceInSharedLinks(t *testing.T) {

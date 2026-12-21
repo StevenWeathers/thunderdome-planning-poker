@@ -8,6 +8,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -23,8 +24,8 @@ import (
 )
 
 const (
-	// interval is how often what is waiting is looked at
-	interval = 10 * time.Second
+	// Interval is how often what is waiting is looked at
+	Interval = 10 * time.Second
 	// pruneInterval is how often old deliveries are removed
 	pruneInterval = time.Hour
 	// workers is how many deliveries are sent at once
@@ -72,50 +73,40 @@ func Sign(secret string, timestamp string, body []byte) string {
 	return "sha256=" + hex.EncodeToString(mac.Sum(nil))
 }
 
-// Run sends what is queued, now and then, until the context ends
-func (s *Sender) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		s.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
-
-// RunOnce sends a batch of what is queued
-func (s *Sender) RunOnce(ctx context.Context) {
+// RunOnce sends a batch of what is queued, returning what went wrong with the queue. A delivery that the other end
+// turns down is recorded with the delivery, and isn't the job's failure.
+func (s *Sender) RunOnce(ctx context.Context) error {
+	var errs []error
 	if time.Since(s.lastPrune) >= pruneInterval {
 		s.lastPrune = time.Now()
 		if err := s.Queue.WebhookDeliveryPrune(ctx, s.Keep); err != nil {
 			s.Logger.Ctx(ctx).Error("project webhook sender prune error", zap.Error(err))
+			errs = append(errs, fmt.Errorf("prune webhook deliveries: %w", err))
 		}
 	}
 
 	if s.Collect != nil {
 		if err := s.Collect(ctx); err != nil {
 			s.Logger.Ctx(ctx).Error("project webhook sender collect error", zap.Error(err))
+			errs = append(errs, fmt.Errorf("collect webhook deliveries: %w", err))
 		}
 	}
 
 	queued, err := s.Queue.WebhookDeliveryClaim(ctx, s.RetryDelay, s.BatchSize)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("project webhook sender claim error", zap.Error(err))
-		return
+		return errors.Join(append(errs, fmt.Errorf("claim webhook deliveries: %w", err))...)
 	}
 
 	jobs := make(chan thunderdome.QueuedWebhookDelivery)
+	failures := make(chan error, len(queued))
 	var wg sync.WaitGroup
 	for range min(workers, len(queued)) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for q := range jobs {
-				s.deliver(ctx, q)
+				failures <- s.deliver(ctx, q)
 			}
 		}()
 	}
@@ -124,24 +115,30 @@ func (s *Sender) RunOnce(ctx context.Context) {
 	}
 	close(jobs)
 	wg.Wait()
+	close(failures)
+	for err := range failures {
+		errs = append(errs, err)
+	}
+
+	return errors.Join(errs...)
 }
 
-func (s *Sender) deliver(ctx context.Context, q thunderdome.QueuedWebhookDelivery) {
+// deliver sends one delivery and records how it went, returning an error when that couldn't be recorded
+func (s *Sender) deliver(ctx context.Context, q thunderdome.QueuedWebhookDelivery) error {
 	status, err := s.send(ctx, q)
 	if err == nil {
-		if err := s.Queue.WebhookDeliverySent(ctx, q.ID, status); err != nil {
-			s.Logger.Ctx(ctx).Error("project webhook sender queue error", zap.Error(err),
-				zap.String("delivery_id", q.ID))
-		}
-
-		return
+		err = s.Queue.WebhookDeliverySent(ctx, q.ID, status)
+	} else {
+		result := thunderdome.WebhookResult{Status: status, Error: err.Error(), Final: q.Attempts >= s.MaxAttempts}
+		err = s.Queue.WebhookDeliveryFailed(ctx, q.ID, result)
 	}
-
-	result := thunderdome.WebhookResult{Status: status, Error: err.Error(), Final: q.Attempts >= s.MaxAttempts}
-	if err := s.Queue.WebhookDeliveryFailed(ctx, q.ID, result); err != nil {
+	if err != nil {
 		s.Logger.Ctx(ctx).Error("project webhook sender queue error", zap.Error(err),
 			zap.String("delivery_id", q.ID))
+		return fmt.Errorf("update webhook delivery queue: %w", err)
 	}
+
+	return nil
 }
 
 // send makes the request, it returns what the endpoint answered with and an error unless that was a success

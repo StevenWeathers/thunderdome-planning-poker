@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -14,8 +15,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// interval is how often the queue is looked at
-const interval = time.Minute
+// Interval is how often the queue is looked at
+const Interval = time.Minute
 
 // Queue is where the invites to send are kept
 type Queue interface {
@@ -78,29 +79,15 @@ type Sender struct {
 	BatchSize   int
 }
 
-// Run sends what is queued, now and then, until the context ends
-func (s *Sender) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		s.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
-
-// RunOnce sends a batch of what is queued
-func (s *Sender) RunOnce(ctx context.Context) {
+// RunOnce sends a batch of what is queued, returning what went wrong
+func (s *Sender) RunOnce(ctx context.Context) error {
 	queued, err := s.Queue.InviteSendClaim(ctx, thunderdome.InviteKinds(s.OrganizationsEnabled, s.ProjectsEnabled), s.MaxAttempts, s.RetryDelay, s.BatchSize)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("invite sender claim error", zap.Error(err))
-		return
+		return fmt.Errorf("claim invites: %w", err)
 	}
 
+	var errs []error
 	for _, q := range queued {
 		err := s.send(ctx, q)
 		switch {
@@ -113,13 +100,17 @@ func (s *Sender) RunOnce(ctx context.Context) {
 		default:
 			s.Logger.Ctx(ctx).Error("invite sender send error", zap.Error(err),
 				zap.String("kind", q.Kind), zap.String("invite_id", q.InviteID))
+			errs = append(errs, fmt.Errorf("send invite: %w", err))
 			err = s.Queue.InviteSendFailed(ctx, q.Kind, q.InviteID, err.Error())
 		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("invite sender queue error", zap.Error(err),
 				zap.String("kind", q.Kind), zap.String("invite_id", q.InviteID))
+			errs = append(errs, fmt.Errorf("update invite queue: %w", err))
 		}
 	}
+
+	return errors.Join(errs...)
 }
 
 // send emails the invite a new code

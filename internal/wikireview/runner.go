@@ -3,14 +3,16 @@ package wikireview
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 )
 
-// interval is how often the pages are looked at, which is enough for a day
-const interval = time.Hour
+// Interval is how often the pages are looked at, which is enough for a day
+const Interval = time.Hour
 
 // Store is where the pages and their review days are kept
 type Store interface {
@@ -27,42 +29,31 @@ type Runner struct {
 	Logger *otelzap.Logger
 }
 
-// Run does what is due, now and then, until the context ends
-func (r *Runner) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		r.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
-
-// RunOnce tells those whose pages are due, or whose verifications are ending. A failure is logged, and what wasn't
-// done is left to the next run.
-func (r *Runner) RunOnce(ctx context.Context) {
-	r.notifyVerifications(ctx)
+// RunOnce tells those whose pages are due, or whose verifications are ending. A failure is logged and returned, and
+// what wasn't done is left to the next run.
+func (r *Runner) RunOnce(ctx context.Context) error {
+	verificationsErr := r.notifyVerifications(ctx)
 	told, err := r.Store.NotifyDueReviews(ctx)
 	if err != nil {
 		r.Logger.Ctx(ctx).Error("wiki review notify error", zap.Error(err))
-		return
+		return errors.Join(verificationsErr, fmt.Errorf("tell of reviews due: %w", err))
 	}
 	if told > 0 {
 		r.Logger.Ctx(ctx).Info("wiki page owners told of reviews due", zap.Int("pages", told))
 	}
+
+	return verificationsErr
 }
 
-func (r *Runner) notifyVerifications(ctx context.Context) {
+func (r *Runner) notifyVerifications(ctx context.Context) error {
 	told, err := r.Store.NotifyVerifications(ctx)
 	if err != nil {
 		r.Logger.Ctx(ctx).Error("wiki verification notify error", zap.Error(err))
-		return
+		return fmt.Errorf("tell of verifications ending: %w", err)
 	}
 	if told > 0 {
 		r.Logger.Ctx(ctx).Info("wiki page owners told of verifications ending", zap.Int("pages", told))
 	}
+
+	return nil
 }

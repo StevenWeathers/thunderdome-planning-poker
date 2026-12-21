@@ -60,7 +60,7 @@ type (
 
 type routeAlertStub struct{ AlertDataSvc }
 
-func (routeAlertStub) GetActiveAlerts(context.Context) []any { return nil }
+func (routeAlertStub) GetActiveAlerts(context.Context) ([]*thunderdome.Alert, error) { return nil, nil }
 
 // routeTeamStub makes the session user a plain member of a department team
 type routeTeamStub struct{ TeamDataSvc }

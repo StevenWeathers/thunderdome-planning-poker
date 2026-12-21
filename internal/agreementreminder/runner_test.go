@@ -40,11 +40,3 @@ func TestRunOnce(t *testing.T) {
 		})
 	}
 }
-
-func TestRunStopsWithTheContext(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	s := &store{}
-	(&Runner{Store: s, Logger: otelzap.New(zap.NewNop())}).Run(ctx)
-	assert.Equal(t, 1, s.members, "it runs once before it sees the context has ended")
-}

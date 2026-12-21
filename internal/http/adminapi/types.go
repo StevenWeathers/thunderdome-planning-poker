@@ -24,6 +24,17 @@ type AdminDataSvc interface {
 	StorageLimitUse(ctx context.Context, limits thunderdome.StorageLimits, limit int, offset int) ([]*thunderdome.StorageLimitUse, int, error)
 }
 
+// DatabaseSvc is how the database is doing
+type DatabaseSvc interface {
+	Ping(ctx context.Context) error
+	MigrateVersion(ctx context.Context) (int64, error)
+}
+
+// JobStatusSvc is how the background jobs are doing
+type JobStatusSvc interface {
+	Status(ctx context.Context) ([]*thunderdome.JobStatus, error)
+}
+
 // UserDataSvc is what these handlers need of it
 type UserDataSvc interface {
 	GetRegisteredUsers(ctx context.Context, filter thunderdome.AdminUserFilter, limit int, offset int) ([]*thunderdome.User, int, error)
@@ -34,10 +45,12 @@ type UserDataSvc interface {
 	DisableUser(ctx context.Context, userID string) error
 	EnableUser(ctx context.Context, userID string) error
 	CleanGuests(ctx context.Context, daysOld int) error
+	GetUserByID(ctx context.Context, userID string) (*thunderdome.User, error)
 }
 
 // EmailSvc is what these handlers need of it
 type EmailSvc interface {
+	SendTest(userName string, userEmail string) error
 	SendWelcome(userName string, userEmail string, verifyID string) error
 	SendPasswordUpdate(userName string, userEmail string) error
 	SendSupportTicketUpdate(userEmail string, ticketID string, resolved bool) error
@@ -77,10 +90,10 @@ type DeliveryDataSvc interface {
 
 // AlertDataSvc is what these handlers need of it
 type AlertDataSvc interface {
-	GetActiveAlerts(ctx context.Context) []any
+	GetActiveAlerts(ctx context.Context) ([]*thunderdome.Alert, error)
 	AlertsList(ctx context.Context, limit int, offset int) ([]*thunderdome.Alert, int, error)
-	AlertsCreate(ctx context.Context, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error
-	AlertsUpdate(ctx context.Context, alertID string, name string, alertType string, content string, active bool, allowDismiss bool, registeredOnly bool) error
+	AlertsCreate(ctx context.Context, alert thunderdome.Alert) error
+	AlertsUpdate(ctx context.Context, alert thunderdome.Alert) error
 	AlertDelete(ctx context.Context, alertID string) error
 }
 

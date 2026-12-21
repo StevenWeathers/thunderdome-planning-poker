@@ -399,6 +399,43 @@ type RootTranslation = {
 	 */
 	alertTypePlaceholder: string
 	/**
+	 * T​h​e​ ​e​n​d​ ​m​u​s​t​ ​b​e​ ​a​f​t​e​r​ ​t​h​e​ ​s​t​a​r​t​.
+	 */
+	alertEndBeforeStart: string
+	/**
+	 * E​n​d​s
+	 */
+	alertEndsAt: string
+	/**
+	 * S​t​a​r​t​s
+	 */
+	alertStartsAt: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	alertStatus: string
+	/**
+	 * E​n​d​e​d
+	 */
+	alertStatusEnded: string
+	/**
+	 * L​i​v​e
+	 */
+	alertStatusLive: string
+	/**
+	 * O​f​f
+	 */
+	alertStatusOff: string
+	/**
+	 * S​c​h​e​d​u​l​e​d
+	 */
+	alertStatusScheduled: string
+	/**
+	 * T​i​m​e​s​ ​a​r​e​ ​i​n​ ​y​o​u​r​ ​t​i​m​e​ ​z​o​n​e​:​ ​{​z​o​n​e​}
+	 * @param {string} zone
+	 */
+	alertTimeZone: RequiredParams<'zone'>
+	/**
 	 * A​l​l​ ​v​o​t​e​s​ ​i​n
 	 */
 	allVotesIn: string
@@ -29216,6 +29253,219 @@ type RootTranslation = {
 	 */
 	deliveryDiscardQueuedConfirm: RequiredParams<'destination' | 'type'>
 	/**
+	 * S​y​s​t​e​m
+	 */
+	systemPageTitle: string
+	/**
+	 * L​o​a​d​i​n​g​.​.​.
+	 */
+	systemLoading: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​g​e​t​ ​t​h​e​ ​s​y​s​t​e​m​ ​s​t​a​t​u​s​.
+	 */
+	systemGetError: string
+	/**
+	 * A​p​p​ ​v​e​r​s​i​o​n
+	 */
+	systemVersion: string
+	/**
+	 * D​a​t​a​b​a​s​e
+	 */
+	systemDatabase: string
+	/**
+	 * R​e​a​c​h​a​b​l​e
+	 */
+	systemReachable: string
+	/**
+	 * U​n​r​e​a​c​h​a​b​l​e
+	 */
+	systemUnreachable: string
+	/**
+	 * D​a​t​a​b​a​s​e​ ​m​i​g​r​a​t​i​o​n​ ​v​e​r​s​i​o​n
+	 */
+	systemMigrationVersion: string
+	/**
+	 * U​n​k​n​o​w​n
+	 */
+	systemUnknown: string
+	/**
+	 * W​e​b​S​o​c​k​e​t​ ​b​u​s
+	 */
+	systemWebsocketBus: string
+	/**
+	 * F​i​l​e​ ​s​t​o​r​a​g​e
+	 */
+	systemStorage: string
+	/**
+	 * E​m​a​i​l​ ​(​S​M​T​P​)
+	 */
+	systemSmtp: string
+	/**
+	 * O​n
+	 */
+	systemOn: string
+	/**
+	 * O​f​f
+	 */
+	systemOff: string
+	/**
+	 * S​e​n​d​ ​t​e​s​t​ ​e​m​a​i​l
+	 */
+	systemSendTestEmail: string
+	/**
+	 * S​e​n​t​ ​o​n​l​y​ ​t​o​ ​y​o​u​r​ ​o​w​n​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​.
+	 */
+	systemTestEmailHelp: string
+	/**
+	 * T​e​s​t​ ​e​m​a​i​l​ ​s​e​n​t​ ​t​o​ ​{​e​m​a​i​l​}​.
+	 * @param {string} email
+	 */
+	systemTestEmailSent: RequiredParams<'email'>
+	/**
+	 * T​h​e​ ​t​e​s​t​ ​e​m​a​i​l​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​e​n​t​.
+	 */
+	systemTestEmailError: string
+	/**
+	 * T​o​o​ ​m​a​n​y​ ​t​e​s​t​ ​e​m​a​i​l​s​,​ ​t​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
+	 */
+	systemTestEmailRateLimited: string
+	/**
+	 * B​a​c​k​g​r​o​u​n​d​ ​j​o​b​s
+	 */
+	systemJobs: string
+	/**
+	 * J​o​b
+	 */
+	systemJob: string
+	/**
+	 * S​t​a​t​e
+	 */
+	systemState: string
+	/**
+	 * L​a​s​t​ ​s​t​a​r​t​e​d
+	 */
+	systemLastStarted: string
+	/**
+	 * L​a​s​t​ ​f​i​n​i​s​h​e​d
+	 */
+	systemLastFinished: string
+	/**
+	 * L​a​s​t​ ​e​r​r​o​r
+	 */
+	systemLastError: string
+	/**
+	 * N​e​v​e​r
+	 */
+	systemNever: string
+	/**
+	 * L​a​t​e
+	 */
+	systemLate: string
+	/**
+	 * E​m​a​i​l​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f​ ​(​S​M​T​P​)
+	 */
+	systemOffSmtp: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​e​m​a​i​l​ ​n​o​t​i​f​i​c​a​t​i​o​n​s​ ​a​r​e​ ​t​u​r​n​e​d​ ​o​f​f
+	 */
+	systemOffItemEmail: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​s​ ​a​r​e​ ​t​u​r​n​e​d​ ​o​f​f
+	 */
+	systemOffFeedbackPortal: string
+	/**
+	 * P​r​o​j​e​c​t​ ​w​e​b​h​o​o​k​s​ ​a​r​e​ ​t​u​r​n​e​d​ ​o​f​f
+	 */
+	systemOffProjectWebhooks: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​i​s​ ​o​f​f​,​ ​o​r​ ​l​a​c​k​s​ ​n​o​r​m​a​l​ ​s​i​g​n​ ​i​n​,​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​o​r​ ​y​o​u​r​ ​o​w​n​ ​e​n​c​r​y​p​t​i​o​n​ ​k​e​y
+	 */
+	systemOffOrgSso: string
+	/**
+	 * S​C​I​M​ ​n​e​e​d​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​a​n​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​t​o​ ​b​e​ ​o​n
+	 */
+	systemOffScim: string
+	/**
+	 * W​i​k​i​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f
+	 */
+	systemOffWiki: string
+	/**
+	 * F​i​l​e​s​ ​a​r​e​ ​k​e​p​t​ ​i​n​ ​t​h​e​ ​d​a​t​a​b​a​s​e​ ​o​n​l​y
+	 */
+	systemOffExternalStorage: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​ ​j​o​b​s
+	 */
+	systemJobIntegration: string
+	/**
+	 * I​n​v​i​t​e​ ​e​m​a​i​l​s
+	 */
+	systemJobInviteEmails: string
+	/**
+	 * E​m​a​i​l​ ​r​e​t​r​i​e​s
+	 */
+	systemJobEmailRetries: string
+	/**
+	 * N​o​t​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​s
+	 */
+	systemJobItemEmails: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​u​p​d​a​t​e​s
+	 */
+	systemJobFeedbackPortal: string
+	/**
+	 * T​e​a​m​ ​d​i​g​e​s​t​s
+	 */
+	systemJobTeamDigests: string
+	/**
+	 * C​h​e​c​k​-​i​n​ ​r​e​m​i​n​d​e​r​s
+	 */
+	systemJobCheckinReminders: string
+	/**
+	 * P​r​o​j​e​c​t​ ​w​e​b​h​o​o​k​s
+	 */
+	systemJobProjectWebhooks: string
+	/**
+	 * S​S​O​ ​d​o​m​a​i​n​ ​c​h​e​c​k​s
+	 */
+	systemJobOrgSsoDomains: string
+	/**
+	 * S​C​I​M​ ​p​r​o​v​i​s​i​o​n​i​n​g
+	 */
+	systemJobScim: string
+	/**
+	 * W​i​k​i​ ​r​e​v​i​e​w​ ​r​e​m​i​n​d​e​r​s
+	 */
+	systemJobWikiReviews: string
+	/**
+	 * W​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​ ​r​e​m​i​n​d​e​r​s
+	 */
+	systemJobAgreementReminders: string
+	/**
+	 * P​r​o​f​i​l​e​ ​r​e​m​i​n​d​e​r​s
+	 */
+	systemJobProfileReminders: string
+	/**
+	 * R​e​v​i​e​w​ ​r​e​m​i​n​d​e​r​s
+	 */
+	systemJobReviewReminders: string
+	/**
+	 * A​r​c​h​i​v​i​n​g​ ​d​o​n​e​ ​w​o​r​k
+	 */
+	systemJobItemArchiving: string
+	/**
+	 * D​a​i​l​y​ ​s​t​a​t​i​s​t​i​c​s
+	 */
+	systemJobDailyStats: string
+	/**
+	 * R​e​m​o​v​i​n​g​ ​u​n​u​s​e​d​ ​f​i​l​e​s
+	 */
+	systemJobFileSweep: string
+	/**
+	 * W​h​e​n​ ​t​h​e​ ​j​o​b​s​ ​l​a​s​t​ ​r​a​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​e​r​v​e​r​ ​l​o​g​s​.
+	 */
+	systemJobRunsUnread: string
+	/**
 	 * A​s​s​i​g​n​e​d​ ​t​o
 	 */
 	adminUserAssignedTo: string
@@ -29231,6 +29481,11 @@ type RootTranslation = {
 	 * 2​F​A​ ​o​n
 	 */
 	adminUserMfaOn: string
+	/**
+	 * R​e​m​o​v​e​ ​2​F​A​ ​f​o​r​ ​{​n​a​m​e​}​?​ ​T​h​e​i​r​ ​s​e​s​s​i​o​n​s​ ​w​i​l​l​ ​e​n​d​.​ ​V​e​r​i​f​y​ ​w​h​o​ ​i​s​ ​a​s​k​i​n​g​ ​b​e​f​o​r​e​ ​y​o​u​ ​c​o​n​t​i​n​u​e​.
+	 * @param {string} name
+	 */
+	adminMfaRemoveText: RequiredParams<'name'>
 	/**
 	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​d​e​p​a​r​t​m​e​n​t​s​.
 	 */
@@ -29634,6 +29889,42 @@ export type TranslationFunctions = {
 	 * Select an alert type
 	 */
 	alertTypePlaceholder: () => LocalizedString
+	/**
+	 * The end must be after the start.
+	 */
+	alertEndBeforeStart: () => LocalizedString
+	/**
+	 * Ends
+	 */
+	alertEndsAt: () => LocalizedString
+	/**
+	 * Starts
+	 */
+	alertStartsAt: () => LocalizedString
+	/**
+	 * Status
+	 */
+	alertStatus: () => LocalizedString
+	/**
+	 * Ended
+	 */
+	alertStatusEnded: () => LocalizedString
+	/**
+	 * Live
+	 */
+	alertStatusLive: () => LocalizedString
+	/**
+	 * Off
+	 */
+	alertStatusOff: () => LocalizedString
+	/**
+	 * Scheduled
+	 */
+	alertStatusScheduled: () => LocalizedString
+	/**
+	 * Times are in your time zone: {zone}
+	 */
+	alertTimeZone: (arg: { zone: string }) => LocalizedString
 	/**
 	 * All votes in
 	 */
@@ -57485,6 +57776,218 @@ export type TranslationFunctions = {
 	 */
 	deliveryDiscardQueuedConfirm: (arg: { destination: string, type: string }) => LocalizedString
 	/**
+	 * System
+	 */
+	systemPageTitle: () => LocalizedString
+	/**
+	 * Loading...
+	 */
+	systemLoading: () => LocalizedString
+	/**
+	 * Could not get the system status.
+	 */
+	systemGetError: () => LocalizedString
+	/**
+	 * App version
+	 */
+	systemVersion: () => LocalizedString
+	/**
+	 * Database
+	 */
+	systemDatabase: () => LocalizedString
+	/**
+	 * Reachable
+	 */
+	systemReachable: () => LocalizedString
+	/**
+	 * Unreachable
+	 */
+	systemUnreachable: () => LocalizedString
+	/**
+	 * Database migration version
+	 */
+	systemMigrationVersion: () => LocalizedString
+	/**
+	 * Unknown
+	 */
+	systemUnknown: () => LocalizedString
+	/**
+	 * WebSocket bus
+	 */
+	systemWebsocketBus: () => LocalizedString
+	/**
+	 * File storage
+	 */
+	systemStorage: () => LocalizedString
+	/**
+	 * Email (SMTP)
+	 */
+	systemSmtp: () => LocalizedString
+	/**
+	 * On
+	 */
+	systemOn: () => LocalizedString
+	/**
+	 * Off
+	 */
+	systemOff: () => LocalizedString
+	/**
+	 * Send test email
+	 */
+	systemSendTestEmail: () => LocalizedString
+	/**
+	 * Sent only to your own email address.
+	 */
+	systemTestEmailHelp: () => LocalizedString
+	/**
+	 * Test email sent to {email}.
+	 */
+	systemTestEmailSent: (arg: { email: string }) => LocalizedString
+	/**
+	 * The test email could not be sent.
+	 */
+	systemTestEmailError: () => LocalizedString
+	/**
+	 * Too many test emails, try again in a few minutes.
+	 */
+	systemTestEmailRateLimited: () => LocalizedString
+	/**
+	 * Background jobs
+	 */
+	systemJobs: () => LocalizedString
+	/**
+	 * Job
+	 */
+	systemJob: () => LocalizedString
+	/**
+	 * State
+	 */
+	systemState: () => LocalizedString
+	/**
+	 * Last started
+	 */
+	systemLastStarted: () => LocalizedString
+	/**
+	 * Last finished
+	 */
+	systemLastFinished: () => LocalizedString
+	/**
+	 * Last error
+	 */
+	systemLastError: () => LocalizedString
+	/**
+	 * Never
+	 */
+	systemNever: () => LocalizedString
+	/**
+	 * Late
+	 */
+	systemLate: () => LocalizedString
+	/**
+	 * Email is turned off (SMTP)
+	 */
+	systemOffSmtp: () => LocalizedString
+	/**
+	 * Work item email notifications are turned off
+	 */
+	systemOffItemEmail: () => LocalizedString
+	/**
+	 * Feedback portals are turned off
+	 */
+	systemOffFeedbackPortal: () => LocalizedString
+	/**
+	 * Project webhooks are turned off
+	 */
+	systemOffProjectWebhooks: () => LocalizedString
+	/**
+	 * Organization SSO is off, or lacks normal sign in, organizations or your own encryption key
+	 */
+	systemOffOrgSso: () => LocalizedString
+	/**
+	 * SCIM needs organization SSO and organizations to be on
+	 */
+	systemOffScim: () => LocalizedString
+	/**
+	 * Wiki is turned off
+	 */
+	systemOffWiki: () => LocalizedString
+	/**
+	 * Files are kept in the database only
+	 */
+	systemOffExternalStorage: () => LocalizedString
+	/**
+	 * Integration jobs
+	 */
+	systemJobIntegration: () => LocalizedString
+	/**
+	 * Invite emails
+	 */
+	systemJobInviteEmails: () => LocalizedString
+	/**
+	 * Email retries
+	 */
+	systemJobEmailRetries: () => LocalizedString
+	/**
+	 * Notification emails
+	 */
+	systemJobItemEmails: () => LocalizedString
+	/**
+	 * Feedback portal updates
+	 */
+	systemJobFeedbackPortal: () => LocalizedString
+	/**
+	 * Team digests
+	 */
+	systemJobTeamDigests: () => LocalizedString
+	/**
+	 * Check-in reminders
+	 */
+	systemJobCheckinReminders: () => LocalizedString
+	/**
+	 * Project webhooks
+	 */
+	systemJobProjectWebhooks: () => LocalizedString
+	/**
+	 * SSO domain checks
+	 */
+	systemJobOrgSsoDomains: () => LocalizedString
+	/**
+	 * SCIM provisioning
+	 */
+	systemJobScim: () => LocalizedString
+	/**
+	 * Wiki review reminders
+	 */
+	systemJobWikiReviews: () => LocalizedString
+	/**
+	 * Working agreement reminders
+	 */
+	systemJobAgreementReminders: () => LocalizedString
+	/**
+	 * Profile reminders
+	 */
+	systemJobProfileReminders: () => LocalizedString
+	/**
+	 * Review reminders
+	 */
+	systemJobReviewReminders: () => LocalizedString
+	/**
+	 * Archiving done work
+	 */
+	systemJobItemArchiving: () => LocalizedString
+	/**
+	 * Daily statistics
+	 */
+	systemJobDailyStats: () => LocalizedString
+	/**
+	 * Removing unused files
+	 */
+	systemJobFileSweep: () => LocalizedString
+	/**
+	 * When the jobs last ran could not be read. Check the server logs.
+	 */
+	systemJobRunsUnread: () => LocalizedString
+	/**
 	 * Assigned to
 	 */
 	adminUserAssignedTo: () => LocalizedString
@@ -57500,6 +58003,10 @@ export type TranslationFunctions = {
 	 * 2FA on
 	 */
 	adminUserMfaOn: () => LocalizedString
+	/**
+	 * Remove 2FA for {name}? Their sessions will end. Verify who is asking before you continue.
+	 */
+	adminMfaRemoveText: (arg: { name: string }) => LocalizedString
 	/**
 	 * This user has no departments.
 	 */

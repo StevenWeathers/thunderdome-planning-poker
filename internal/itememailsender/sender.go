@@ -4,6 +4,8 @@ package itememailsender
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -12,8 +14,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// interval is how often what is waiting is looked at
-const interval = 30 * time.Second
+// Interval is how often what is waiting is looked at
+const Interval = 30 * time.Second
 
 // Queue is where the notifications to email are kept
 type Queue interface {
@@ -41,43 +43,34 @@ type Sender struct {
 	BatchSize   int
 }
 
-// Run sends what is queued, now and then, until the context ends
-func (s *Sender) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		s.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
-
-// RunOnce sends a batch of what is queued
-func (s *Sender) RunOnce(ctx context.Context) {
+// RunOnce sends a batch of what is queued, returning what went wrong
+func (s *Sender) RunOnce(ctx context.Context) error {
 	queued, err := s.Queue.ItemEmailClaim(ctx, s.MaxAttempts, s.RetryDelay, s.BatchSize)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("item email sender claim error", zap.Error(err))
-		return
+		return fmt.Errorf("claim notification emails: %w", err)
 	}
 
+	var errs []error
 	for _, q := range queued {
 		if err := s.Email.SendItemNotification(q); err != nil {
 			s.Logger.Ctx(ctx).Error("item email sender send error", zap.Error(err),
 				zap.String("notification_id", q.ID))
+			errs = append(errs, fmt.Errorf("send notification email: %w", err))
 			err = s.Queue.ItemEmailFailed(ctx, q.ID, err.Error())
 			if err != nil {
 				s.Logger.Ctx(ctx).Error("item email sender queue error", zap.Error(err),
 					zap.String("notification_id", q.ID))
+				errs = append(errs, fmt.Errorf("update notification email queue: %w", err))
 			}
 			continue
 		}
 		if err := s.Queue.ItemEmailSent(ctx, q.ID); err != nil {
 			s.Logger.Ctx(ctx).Error("item email sender queue error", zap.Error(err),
 				zap.String("notification_id", q.ID))
+			errs = append(errs, fmt.Errorf("update notification email queue: %w", err))
 		}
 	}
+
+	return errors.Join(errs...)
 }

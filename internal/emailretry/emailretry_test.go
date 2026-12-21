@@ -152,7 +152,7 @@ func TestMailer(t *testing.T) {
 			retried := &fakeEmail{}
 			queue.claim = []thunderdome.QueuedEmail{queue.queued[0]}
 			queue.claim[0].ID = "id"
-			(&Sender{Queue: queue, Email: retried, Logger: logger}).RunOnce(context.Background())
+			require.NoError(t, (&Sender{Queue: queue, Email: retried, Logger: logger}).RunOnce(context.Background()))
 			assert.Equal(t, working.sent, retried.sent)
 			assert.Equal(t, []string{"id"}, queue.sent)
 		})
@@ -173,7 +173,9 @@ func TestSender(t *testing.T) {
 	s := &Sender{Queue: queue, Email: &fakeEmail{err: errors.New("refused")}, Logger: otelzap.New(zap.NewNop()),
 		MaxAttempts: 5, RetryDelay: time.Minute, BatchSize: 20}
 
-	s.RunOnce(context.Background())
+	err := s.RunOnce(context.Background())
+
+	assert.ErrorContains(t, err, "refused", "the run is recorded as failed")
 
 	assert.Equal(t, []any{5, time.Minute, 20}, queue.claimed)
 	assert.Empty(t, queue.sent)
@@ -183,7 +185,7 @@ func TestSender(t *testing.T) {
 func TestSenderWithoutEmail(t *testing.T) {
 	queue := &fakeQueue{claim: []thunderdome.QueuedEmail{{ID: "1", Type: thunderdome.EmailTypePasswordReset}}}
 
-	(&Sender{Queue: queue, Logger: otelzap.New(zap.NewNop())}).RunOnce(context.Background())
+	require.NoError(t, (&Sender{Queue: queue, Logger: otelzap.New(zap.NewNop())}).RunOnce(context.Background()))
 
 	assert.Equal(t, 1, queue.purged, "addresses aren't kept past their time while email is off")
 	assert.Nil(t, queue.claimed, "what is queued waits")

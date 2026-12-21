@@ -3545,6 +3545,116 @@ const docTemplate = `{
                 ]
             }
         },
+        "/admin/system": {
+            "get": {
+                "description": "get the version, database, websocket bus, file storage and SMTP of this instance, and the latest run\nof each background job from whichever instance ran it last",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get System Status",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SystemStatus"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/system/test-email": {
+            "post": {
+                "description": "send a test email to the signed in admin's own address. A failure answers with what the mail server\nsaid.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Send Test Email",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/adminapi.testEmailResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/teams": {
             "get": {
                 "description": "Get a list of teams that are outside of organizations and departments, or with scope=all every team\nalong with the names of its organization and department",
@@ -4004,6 +4114,64 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/users/{userId}/mfa": {
+            "delete": {
+                "description": "Removes a user's two-factor authentication and ends all their sessions, for when they've lost their\nauthenticator. Their password and passkeys are kept, and they are emailed. Admins can't remove their\nown, which needs their password and a passcode.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Remove User MFA",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -4603,6 +4771,12 @@ const docTemplate = `{
                             ]
                         }
                     },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -4665,6 +4839,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -144183,6 +144363,15 @@ const docTemplate = `{
                 }
             }
         },
+        "adminapi.testEmailResponse": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "description": "Email is the address the test email was sent to",
+                    "type": "string"
+                }
+            }
+        },
         "http.actionAddAssigneeRequestBody": {
             "type": "object",
             "required": [
@@ -144289,11 +144478,18 @@ const docTemplate = `{
                 "content": {
                     "type": "string"
                 },
+                "endsAt": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },
                 "registeredOnly": {
                     "type": "boolean"
+                },
+                "startsAt": {
+                    "description": "optional RFC 3339 times from and until which the alert is shown, the end after the start",
+                    "type": "string"
                 },
                 "type": {
                     "type": "string",
@@ -151126,6 +151322,9 @@ const docTemplate = `{
                 "createdDate": {
                     "type": "string"
                 },
+                "endsAt": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -151134,6 +151333,10 @@ const docTemplate = `{
                 },
                 "registeredOnly": {
                     "type": "boolean"
+                },
+                "startsAt": {
+                    "description": "when the alert starts and stops being shown, either left out for no limit",
+                    "type": "string"
                 },
                 "type": {
                     "type": "string"
@@ -156840,6 +157043,38 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.JobStatus": {
+            "type": "object",
+            "properties": {
+                "disabledReason": {
+                    "description": "DisabledReason is why it isn't run, one of the JobOff codes",
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "lastError": {
+                    "description": "LastError is the latest error of any run, which may be older than the latest run",
+                    "type": "string"
+                },
+                "lastErrorAt": {
+                    "type": "string"
+                },
+                "lastFinishedAt": {
+                    "type": "string"
+                },
+                "lastStartedAt": {
+                    "type": "string"
+                },
+                "late": {
+                    "description": "Late is set when it hasn't run within a few of its intervals",
+                    "type": "boolean"
+                },
+                "name": {
                     "type": "string"
                 }
             }
@@ -164921,6 +165156,42 @@ const docTemplate = `{
                 "isResolution": {
                     "description": "IsResolution is whether it was given as the resolution of the ticket",
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.SystemStatus": {
+            "type": "object",
+            "properties": {
+                "databaseReachable": {
+                    "type": "boolean"
+                },
+                "jobRunsRead": {
+                    "description": "JobRunsRead is false when the jobs' runs couldn't be read, leaving their times unknown",
+                    "type": "boolean"
+                },
+                "jobs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.JobStatus"
+                    }
+                },
+                "migrationVersion": {
+                    "description": "MigrationVersion is 0 when it couldn't be read",
+                    "type": "integer"
+                },
+                "smtpEnabled": {
+                    "type": "boolean"
+                },
+                "storageBackend": {
+                    "description": "StorageBackend is where new files are kept: database, filesystem or s3",
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                },
+                "websocketBus": {
+                    "description": "WebsocketBus is the driver websocket rooms are shared with: memory, postgres, nats or redis",
+                    "type": "string"
                 }
             }
         },

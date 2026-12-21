@@ -260,3 +260,60 @@ describe('Admin user page support view', () => {
     expect(page.getByText('This user has no teams.').query()).toBeNull();
   });
 });
+
+describe('Admin user page MFA removal', () => {
+  beforeEach(() => user.create({ id: 'admin-id', name: 'Admin', rank: 'ADMIN' } as any));
+  afterEach(() => user.delete());
+
+  const mfaApi = (remove: () => Promise<Response> = () => Promise.resolve(new Response('{}'))) => {
+    const base = apiFor(details({ mfaEnabled: true }));
+    return vi.fn((endpoint: string) => (endpoint === '/api/admin/users/u2/mfa' ? remove() : base(endpoint)));
+  };
+  const open = () => userEvent.click(page.getByTestId('admin-remove-mfa'));
+  const confirm = () => userEvent.click(page.getByTestId('confirm-confirm'));
+
+  it('removes it after a warning about sessions and checking who is asking', async () => {
+    const xfetch = mfaApi();
+    const notes = notifications();
+    renderUser(xfetch, notes);
+
+    await open();
+    await expect.element(page.getByText(/Verify who is asking/)).toHaveTextContent('sessions will end');
+    expect(xfetch).not.toHaveBeenCalledWith('/api/admin/users/u2/mfa', { method: 'DELETE' });
+    await confirm();
+
+    await vi.waitFor(() => expect(notes.success).toHaveBeenCalledWith('2FA/MFA successfully removed'));
+    expect(xfetch).toHaveBeenCalledWith('/api/admin/users/u2/mfa', { method: 'DELETE' });
+    expect(page.getByTestId('admin-remove-mfa').query()).toBeNull();
+    expect(page.getByTestId('admin-user-facts').getByText('2FA on').query()).toBeNull();
+  });
+
+  it('says so when it could not be removed, and keeps the button', async () => {
+    const notes = notifications();
+    renderUser(
+      mfaApi(() => Promise.reject([new Error('boom'), new Response('{}', { status: 500 })])),
+      notes,
+    );
+
+    await open();
+    await confirm();
+
+    await vi.waitFor(() => expect(notes.danger).toHaveBeenCalledWith('Failed to remove 2FA/MFA'));
+    await expect.element(page.getByTestId('admin-remove-mfa')).toBeInTheDocument();
+  });
+
+  it('has no button when MFA is off', async () => {
+    renderUser(apiFor(details({ mfaEnabled: false })));
+
+    await expect.element(page.getByText('loki@example.com')).toBeInTheDocument();
+    expect(page.getByTestId('admin-remove-mfa').query()).toBeNull();
+  });
+
+  it("has no button on the admin's own account", async () => {
+    user.create({ id: 'u2', name: 'Loki', rank: 'ADMIN' } as any);
+    renderUser(apiFor(details({ mfaEnabled: true })));
+
+    await expect.element(page.getByText('loki@example.com')).toBeInTheDocument();
+    expect(page.getByTestId('admin-remove-mfa').query()).toBeNull();
+  });
+});

@@ -8,6 +8,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/config"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/emailretry"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/jobs"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/logging"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -120,10 +121,12 @@ func serve(embedUseOS bool) {
 	wikiEmbeds, orgSSOAllowedPrefixes := parseAllowances(c, logger)
 	emailSvc := newEmail(c, logger)
 	data := newDataServices(c, d, signIn, files, emailSvc, logger)
+	scheduler := jobs.New(data.admin, logger, secretsOf(c)...)
 	// what the server sends is queued to be tried again when it can't be sent
 	mailer := &emailretry.Mailer{Service: emailSvc, Email: emailSvc, Queue: data.emailRetries, Logger: logger}
-	h := newServer(c, version, embedUseOS, signIn, files, wikiEmbeds, orgSSOAllowedPrefixes, wsCluster, wikiLiveStore, data, mailer, logger)
-	startBackgroundJobs(c, d, files, data, h, emailSvc, logger)
+	h := newServer(c, version, embedUseOS, signIn, files, wikiEmbeds, orgSSOAllowedPrefixes, wsCluster, wikiLiveStore, data, mailer,
+		d, scheduler, logger)
+	startBackgroundJobs(c, d, files, data, h, emailSvc, scheduler, logger)
 
 	err := h.ListenAndServe()
 	if err != nil {

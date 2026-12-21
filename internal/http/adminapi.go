@@ -18,6 +18,10 @@ func (s *Service) adminConfig() *adminapi.Config {
 		FeatureProjectFeedbackPortal: s.Config.FeatureProjectFeedbackPortal,
 		FeatureProjectWebhooks:       s.Config.FeatureProjectWebhooks,
 		FeaturePoker:                 s.Config.FeaturePoker,
+
+		Version:        s.UIConfig.AppConfig.AppVersion,
+		WebsocketBus:   s.Config.WebsocketBus,
+		StorageBackend: s.Config.StorageBackend,
 	}
 }
 
@@ -30,6 +34,8 @@ func (s *Service) adminAPI() *adminapi.Service {
 		NotificationDataSvc: s.NotificationDataSvc,
 		PublicLinkDataSvc:   s.PublicLinkDataSvc,
 		DeliveryDataSvc:     s.DeliveryDataSvc,
+		Database:            s.Database,
+		Jobs:                s.Jobs,
 		DisconnectUser:      s.disconnectUser,
 		AdminDataSvc:        s.AdminDataSvc,
 		UserDataSvc:         s.UserDataSvc,

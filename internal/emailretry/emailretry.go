@@ -4,6 +4,7 @@ package emailretry
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -14,8 +15,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// interval is how often the queue is looked at
-const interval = time.Minute
+// Interval is how often the queue is looked at
+const Interval = time.Minute
 
 // queueTimeout is the most that queueing a failed email holds up the request that sent it
 const queueTimeout = 10 * time.Second
@@ -161,46 +162,38 @@ type Sender struct {
 	BatchSize   int
 }
 
-// Run sends what is queued, now and then, until the context ends
-func (s *Sender) Run(ctx context.Context) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	for {
-		s.RunOnce(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
+// RunOnce sends a batch of what is queued, returning what went wrong
+func (s *Sender) RunOnce(ctx context.Context) error {
+	var errs []error
+	failed := func(action string, err error, fields ...zap.Field) {
+		s.Logger.Ctx(ctx).Error("email retry "+action+" error", append(fields, zap.Error(err))...)
+		errs = append(errs, fmt.Errorf("%s queued email: %w", action, err))
 	}
-}
 
-// RunOnce sends a batch of what is queued
-func (s *Sender) RunOnce(ctx context.Context) {
 	if err := s.Queue.EmailRetryPurge(ctx); err != nil {
-		s.Logger.Ctx(ctx).Error("email retry purge error", zap.Error(err))
+		failed("purge", err)
 	}
 	if s.Email == nil {
-		return
+		return errors.Join(errs...)
 	}
 
 	queued, err := s.Queue.EmailRetryClaim(ctx, s.MaxAttempts, s.RetryDelay, s.BatchSize)
 	if err != nil {
-		s.Logger.Ctx(ctx).Error("email retry claim error", zap.Error(err))
-		return
+		failed("claim", err)
+		return errors.Join(errs...)
 	}
 
 	for _, q := range queued {
+		fields := []zap.Field{zap.String("type", q.Type), zap.String("id", q.ID)}
 		if err := send(s.Email, q); err != nil {
-			s.Logger.Ctx(ctx).Error("email retry send error", zap.Error(err), zap.String("type", q.Type),
-				zap.String("id", q.ID))
-			err = s.Queue.EmailRetryFailed(ctx, q.ID, err.Error())
-			if err != nil {
-				s.Logger.Ctx(ctx).Error("email retry queue error", zap.Error(err), zap.String("id", q.ID))
+			failed("send", err, fields...)
+			if err := s.Queue.EmailRetryFailed(ctx, q.ID, err.Error()); err != nil {
+				failed("update", err, fields...)
 			}
 		} else if err := s.Queue.EmailRetrySent(ctx, q.ID); err != nil {
-			s.Logger.Ctx(ctx).Error("email retry queue error", zap.Error(err), zap.String("id", q.ID))
+			failed("update", err, fields...)
 		}
 	}
+
+	return errors.Join(errs...)
 }

@@ -523,6 +523,9 @@
   router.on(appRoutes.adminDelivery, () => {
     showPage(() => import('./pages/admin/Delivery.svelte'), {}, 'delivery');
   });
+  router.on(appRoutes.adminSystem, () => {
+    showPage(() => import('./pages/admin/System.svelte'), {}, 'system');
+  });
   router.on(appRoutes.adminStorage, () => {
     showPage(() => import('./pages/admin/Storage.svelte'), {}, 'admin-storage');
   });

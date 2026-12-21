@@ -5395,6 +5395,18 @@ bookmarked or shared.
   deletes anyone. Activity is only accurate from when the server was upgraded to record it.
 - Teams lists those outside any organization until **Include organization and department teams** is checked.
 
+### Lost authenticator
+
+A user who has lost their authenticator can ask an instance admin to remove their 2FA. **Verify who is asking first**, as
+removing it takes away a protection of their account. On the user's admin page choose **Remove 2FA/MFA**, which shows
+only when they have it on, and confirm.
+
+- All of their sessions end. Their password and passkeys are kept.
+- They are emailed that an admin removed it, with advice to set it up again and to contact support if they weren't
+  expecting it.
+- Admins can't remove their own this way. They turn it off on their Security tab with their password and a code.
+- Through the API this is `DELETE /api/admin/users/{userId}/mfa`.
+
 ### Delivery
 
 Some email, the deliveries of [outbound webhooks](#outbound-webhooks) and what is sent to other tools are queued and
@@ -5450,6 +5462,26 @@ reads the recorded size of each file, never file names or contents.
   team wiki against 100 MB, or 200 MB with a subscription (200 MB for all where the instance has no subscriptions), and
   attachments of each project against `CONFIG_PROJECT_ATTACHMENTS_MAX_MB`. Those at 80% or more are flagged. The same
   setting also caps each storyboard and other wiki, which aren't listed here.
+
+### System
+
+![Admin system page](img/admin-system.png)
+
+The **System** page shows whether the instance is healthy without reading server logs or the database.
+
+- **This instance:** the app version, whether the database answers and its migration version, the WebSocket bus driver,
+  where new files are stored, and whether email (SMTP) is on.
+- **Send test email:** sends an email to your own address only, at most 5 times in 10 minutes. If it fails, what the mail
+  server answered is shown.
+- **Background jobs:** each job with whether it is on (and if not, why), when it last started and finished, and its last
+  error. The last error stays until another replaces it, so check its time. A job is marked **Late** when it hasn't
+  started for three of its intervals, and at least 5 minutes, which also covers a run that is stuck.
+
+If the runs can't be read, the page says so rather than showing every job as never run.
+
+With several instances, a job's times and error are the latest from any of them, while the details above and whether a
+job is on are those of the instance that answered. Error text is shortened, and secrets, addresses and email addresses
+are removed from it. The same information is at `GET /api/admin/system`.
 
 ### Subscriptions
 

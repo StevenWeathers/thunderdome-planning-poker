@@ -120,6 +120,9 @@ type Config struct {
 	OrgSSOAllowedPrefixes []netip.Prefix
 	// OrgSSOUnavailable is why organizations can't set up SSO, for the instance admin, empty when they can
 	OrgSSOUnavailable []string
+	// WebsocketBus is the driver websocket rooms are shared with, and StorageBackend where new files are kept
+	WebsocketBus   string
+	StorageBackend string
 	// Whether email is sent, which confirming an email an identity provider didn't verify needs
 	SMTPEnabled bool
 	// ItemEmailNotifications emails work item notifications to the people who haven't turned them off
@@ -237,6 +240,9 @@ type Service struct {
 	Handler            http.Handler
 	Email              EmailService
 	Logger             *otelzap.Logger
+	// Database and Jobs are how this instance is doing, told to admins
+	Database           adminapi.DatabaseSvc
+	Jobs               adminapi.JobStatusSvc
 	mcpOAuthHTTPClient *http.Client
 
 	// the data services, grouped by what they keep

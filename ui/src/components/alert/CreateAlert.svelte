@@ -5,7 +5,10 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
+  import { scheduleTime } from './alertSchedule';
+  import { getTimezoneName } from '../../dateUtils';
+  import { toLocalInput } from '../workitem/incident';
 
   interface Props {
     toggleCreate?: any;
@@ -19,6 +22,8 @@
     active?: boolean;
     registeredOnly?: boolean;
     allowDismiss?: boolean;
+    startsAt?: string | null;
+    endsAt?: string | null;
   }
 
   let {
@@ -33,9 +38,18 @@
     active = $bindable(true),
     registeredOnly = $bindable(false),
     allowDismiss = $bindable(true),
+    startsAt = null,
+    endsAt = null,
   }: Props = $props();
 
   const alertTypes = ['ERROR', 'INFO', 'NEW', 'SUCCESS', 'WARNING'];
+
+  let startsInput = $state(untrack(() => toLocalInput(startsAt)));
+  let endsInput = $state(untrack(() => toLocalInput(endsAt)));
+
+  let starts = $derived(scheduleTime(startsInput, startsAt));
+  let ends = $derived(scheduleTime(endsInput, endsAt));
+  let endBeforeStart = $derived(!!starts && !!ends && new Date(ends) <= new Date(starts));
 
   function toggleClose() {
     if (alertId != '') {
@@ -55,6 +69,8 @@
       active,
       registeredOnly,
       allowDismiss,
+      startsAt: starts,
+      endsAt: ends,
     };
 
     if (alertId !== '') {
@@ -64,7 +80,7 @@
     }
   }
 
-  let createDisabled = $derived(alertName === '' || alertType === '' || content === '');
+  let createDisabled = $derived(alertName === '' || alertType === '' || content === '' || endBeforeStart);
 
   let focusInput: any;
   onMount(() => {
@@ -113,6 +129,30 @@
         name="alertContent"
         required
       />
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-gray-700 font-bold mb-2 dark:text-gray-400" for="alertStartsAt">
+        {$LL.alertStartsAt()}
+      </label>
+      <TextInput bind:value={startsInput} type="datetime-local" id="alertStartsAt" name="alertStartsAt" />
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-gray-700 font-bold mb-2 dark:text-gray-400" for="alertEndsAt">
+        {$LL.alertEndsAt()}
+      </label>
+      <TextInput
+        bind:value={endsInput}
+        type="datetime-local"
+        id="alertEndsAt"
+        name="alertEndsAt"
+        aria-invalid={endBeforeStart}
+      />
+      {#if endBeforeStart}
+        <p class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{$LL.alertEndBeforeStart()}</p>
+      {/if}
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.alertTimeZone({ zone: getTimezoneName() })}</p>
     </div>
 
     <div class="mb-4">

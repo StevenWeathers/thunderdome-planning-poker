@@ -66,6 +66,12 @@ definitions:
       queue:
         type: string
     type: object
+  adminapi.testEmailResponse:
+    properties:
+      email:
+        description: Email is the address the test email was sent to
+        type: string
+    type: object
   http.actionAddAssigneeRequestBody:
     properties:
       user_id:
@@ -135,10 +141,16 @@ definitions:
         type: boolean
       content:
         type: string
+      endsAt:
+        type: string
       name:
         type: string
       registeredOnly:
         type: boolean
+      startsAt:
+        description: optional RFC 3339 times from and until which the alert is shown,
+          the end after the start
+        type: string
       type:
         enum:
         - ERROR
@@ -5052,12 +5064,18 @@ definitions:
         type: string
       createdDate:
         type: string
+      endsAt:
+        type: string
       id:
         type: string
       name:
         type: string
       registeredOnly:
         type: boolean
+      startsAt:
+        description: when the alert starts and stops being shown, either left out
+          for no limit
+        type: string
       type:
         type: string
       updatedDate:
@@ -9156,6 +9174,29 @@ definitions:
       updated_date:
         type: string
       user_id:
+        type: string
+    type: object
+  thunderdome.JobStatus:
+    properties:
+      disabledReason:
+        description: DisabledReason is why it isn't run, one of the JobOff codes
+        type: string
+      enabled:
+        type: boolean
+      lastError:
+        description: LastError is the latest error of any run, which may be older
+          than the latest run
+        type: string
+      lastErrorAt:
+        type: string
+      lastFinishedAt:
+        type: string
+      lastStartedAt:
+        type: string
+      late:
+        description: Late is set when it hasn't run within a few of its intervals
+        type: boolean
+      name:
         type: string
     type: object
   thunderdome.LinkedItem:
@@ -14867,6 +14908,34 @@ definitions:
           ticket
         type: boolean
     type: object
+  thunderdome.SystemStatus:
+    properties:
+      databaseReachable:
+        type: boolean
+      jobRunsRead:
+        description: JobRunsRead is false when the jobs' runs couldn't be read, leaving
+          their times unknown
+        type: boolean
+      jobs:
+        items:
+          $ref: '#/definitions/thunderdome.JobStatus'
+        type: array
+      migrationVersion:
+        description: MigrationVersion is 0 when it couldn't be read
+        type: integer
+      smtpEnabled:
+        type: boolean
+      storageBackend:
+        description: 'StorageBackend is where new files are kept: database, filesystem
+          or s3'
+        type: string
+      version:
+        type: string
+      websocketBus:
+        description: 'WebsocketBus is the driver websocket rooms are shared with:
+          memory, postgres, nats or redis'
+        type: string
+    type: object
   thunderdome.Team:
     properties:
       checkinTimezone:
@@ -19612,6 +19681,74 @@ paths:
       summary: Admin Reply to Support Ticket
       tags:
       - admin
+  /admin/system:
+    get:
+      description: |-
+        get the version, database, websocket bus, file storage and SMTP of this instance, and the latest run
+        of each background job from whichever instance ran it last
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SystemStatus'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get System Status
+      tags:
+      - admin
+  /admin/system/test-email:
+    post:
+      description: |-
+        send a test email to the signed in admin's own address. A failure answers with what the mail server
+        said.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/adminapi.testEmailResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Send Test Email
+      tags:
+      - admin
   /admin/teams:
     get:
       description: |-
@@ -19912,6 +20049,46 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get User Memberships
+      tags:
+      - admin
+  /admin/users/{userId}/mfa:
+    delete:
+      description: |-
+        Removes a user's two-factor authentication and ends all their sessions, for when they've lost their
+        authenticator. Their password and passkeys are kept, and they are emailed. Admins can't remove their
+        own, which needs their password and a passcode.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove User MFA
       tags:
       - admin
   /admin/users/{userId}/oauth-apps:
@@ -20276,6 +20453,10 @@ paths:
                     $ref: '#/definitions/thunderdome.Alert'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -20345,6 +20526,10 @@ paths:
                     $ref: '#/definitions/thunderdome.Alert'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
