@@ -29014,6 +29014,33 @@ type RootTranslation = {
 	 */
 	shareLockedContest: string
 	/**
+	 * F​e​e​d​b​a​c​k​ ​p​o​r​t​a​l
+	 */
+	publicLinkTypeFeedbackPortal: string
+	/**
+	 * S​i​g​n​-​i​n​ ​r​e​q​u​i​r​e​d
+	 */
+	publicLinkRequiresLogin: string
+	/**
+	 * M​o​d​e​r​a​t​e​d
+	 */
+	publicLinkModerated: string
+	/**
+	 * P​o​s​t​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	publicLinkPosts: RequiredParams<'count'>
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​t​h​i​s​ ​p​o​r​t​a​l​.​ ​T​h​e​ ​p​u​b​l​i​c​ ​c​a​n​'​t​ ​s​e​e​ ​i​t​,​ ​p​o​s​t​ ​o​r​ ​v​o​t​e​,​ ​a​n​d​ ​i​t​ ​c​a​n​'​t​ ​b​e​ ​t​u​r​n​e​d​ ​o​n​.
+	 */
+	feedbackPortalLocked: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​o​f​ ​{​n​a​m​e​}​:​ ​{​r​e​a​s​o​n​}
+	 * @param {string} name
+	 * @param {string} reason
+	 */
+	notificationFeedbackPortalLocked: RequiredParams<'name' | 'reason'>
+	/**
 	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​p​u​b​l​i​c​ ​s​h​a​r​i​n​g​ ​o​f​ ​{​n​a​m​e​}​:​ ​{​r​e​a​s​o​n​}
 	 * @param {string} name
 	 * @param {string} reason
@@ -57595,6 +57622,30 @@ export type TranslationFunctions = {
 	 * Contest it with a support ticket
 	 */
 	shareLockedContest: () => LocalizedString
+	/**
+	 * Feedback portal
+	 */
+	publicLinkTypeFeedbackPortal: () => LocalizedString
+	/**
+	 * Sign-in required
+	 */
+	publicLinkRequiresLogin: () => LocalizedString
+	/**
+	 * Moderated
+	 */
+	publicLinkModerated: () => LocalizedString
+	/**
+	 * Posts: {count}
+	 */
+	publicLinkPosts: (arg: { count: number }) => LocalizedString
+	/**
+	 * An admin locked this portal. The public can't see it, post or vote, and it can't be turned on.
+	 */
+	feedbackPortalLocked: () => LocalizedString
+	/**
+	 * An admin locked the feedback portal of {name}: {reason}
+	 */
+	notificationFeedbackPortalLocked: (arg: { name: string, reason: string }) => LocalizedString
 	/**
 	 * An admin locked public sharing of {name}: {reason}
 	 */

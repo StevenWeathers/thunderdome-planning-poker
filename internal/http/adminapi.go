@@ -13,6 +13,7 @@ func (s *Service) adminConfig() *adminapi.Config {
 		SubscriptionsEnabled:       s.Config.SubscriptionsEnabled,
 		ProjectAttachmentsMaxBytes: s.Config.ProjectAttachmentsMaxBytes,
 		SMTPEnabled:                s.Config.SMTPEnabled,
+		FeedbackRequireLogin:       s.Config.FeedbackRequireLogin,
 
 		ItemEmailNotifications:       s.Config.ItemEmailNotifications,
 		FeatureProjectFeedbackPortal: s.Config.FeatureProjectFeedbackPortal,

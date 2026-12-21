@@ -7464,6 +7464,14 @@ const it: Translation = {
     'Un amministratore ha bloccato la condivisione pubblica. Nessun link pubblico funziona o può essere creato.',
   shareLockedReason: 'Motivo: {reason:string}',
   shareLockedContest: 'Contesta con un ticket di supporto',
+  publicLinkTypeFeedbackPortal: 'Portale di feedback',
+  publicLinkRequiresLogin: 'Accesso richiesto',
+  publicLinkModerated: 'Moderato',
+  publicLinkPosts: 'Post: {count:number}',
+  feedbackPortalLocked:
+    'Un amministratore ha bloccato questo portale. Il pubblico non può vederlo, pubblicare o votare, e non può essere attivato.',
+  notificationFeedbackPortalLocked:
+    'Un amministratore ha bloccato il portale di feedback di {name:string}: {reason:string}',
   notificationPublicLinkLocked:
     'Un amministratore ha bloccato la condivisione pubblica di {name:string}: {reason:string}',
   notificationContactSupport: 'Contatta il supporto',

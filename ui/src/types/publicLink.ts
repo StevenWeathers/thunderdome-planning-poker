@@ -1,8 +1,16 @@
-export type PublicLinkType = 'wiki_page' | 'storyboard' | 'roadmap';
+export type PublicLinkType = 'wiki_page' | 'storyboard' | 'roadmap' | 'feedback_portal';
 
 export type ShareLock = {
   reason: string;
   lockedAt: string;
+};
+
+/** what is told of a feedback portal, which is named after its project */
+export type PublicLinkPortal = {
+  title: string;
+  requireLogin: boolean;
+  moderated: boolean;
+  posts: number;
 };
 
 export type PublicLink = {
@@ -15,4 +23,5 @@ export type PublicLink = {
   subpages: boolean;
   lock: ShareLock | null;
   lockedByName: string;
+  portal?: PublicLinkPortal;
 };

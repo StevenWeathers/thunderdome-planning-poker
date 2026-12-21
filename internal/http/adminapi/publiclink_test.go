@@ -28,13 +28,14 @@ type publicLinkStub struct {
 	locked       []string
 	unlocked     []string
 	limit, count int
+	items        []*thunderdome.PublicLink
 }
 
 func (s *publicLinkStub) ListPublicLinks(_ context.Context, filter thunderdome.PublicLinkFilter, limit int, _ int,
 ) ([]*thunderdome.PublicLink, int, error) {
 	s.filter, s.limit, s.listed = filter, limit, true
 
-	return []*thunderdome.PublicLink{}, s.count, s.err
+	return s.items, s.count, s.err
 }
 
 func (s *publicLinkStub) LockPublicLink(_ context.Context, linkType string, id string, adminID string,
@@ -90,7 +91,7 @@ func TestHandleListPublicLinks(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			data := &publicLinkStub{}
-			s := &Service{Logger: otelzap.New(zap.NewNop()), PublicLinkDataSvc: data}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), PublicLinkDataSvc: data}
 			rec := httptest.NewRecorder()
 
 			s.handleListPublicLinks()(rec, publicLinkRequest(http.MethodGet, tt.target, "", "", ""))
@@ -156,4 +157,36 @@ func TestHandlePublicLinkUnlock(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, []string{"storyboard", publicLinkID}, data.unlocked)
+}
+
+func TestFeedbackPortalPublicLinks(t *testing.T) {
+	validate = validator.New()
+
+	t.Run("can be filtered and locked", func(t *testing.T) {
+		data, told := &publicLinkStub{}, &publicLinkNotifyStub{}
+		s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), PublicLinkDataSvc: data,
+			NotificationDataSvc: told}
+
+		rec := httptest.NewRecorder()
+		s.handleListPublicLinks()(rec, publicLinkRequest(http.MethodGet, "/?type=feedback_portal", "", "", ""))
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Equal(t, thunderdome.PublicLinkFeedbackPortal, data.filter.Type)
+
+		rec = httptest.NewRecorder()
+		s.handlePublicLinkLock()(rec,
+			publicLinkRequest(http.MethodPut, "/", `{"reason":"spam"}`, "feedback_portal", publicLinkID))
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Equal(t, []string{"feedback_portal", publicLinkID, ownerUserID}, told.told)
+	})
+
+	t.Run("need sign in when the instance says so", func(t *testing.T) {
+		data := &publicLinkStub{items: []*thunderdome.PublicLink{{Portal: &thunderdome.PublicLinkPortal{}}, {}}}
+		s := &Service{Config: &Config{FeedbackRequireLogin: true}, Logger: otelzap.New(zap.NewNop()),
+			PublicLinkDataSvc: data}
+		rec := httptest.NewRecorder()
+
+		s.handleListPublicLinks()(rec, publicLinkRequest(http.MethodGet, "/", "", "", ""))
+
+		assert.Contains(t, rec.Body.String(), `"requireLogin":true`)
+	})
 }

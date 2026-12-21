@@ -7456,6 +7456,14 @@ const es: Translation = {
   shareLocked: 'Un administrador bloqueó el uso compartido público. Ningún enlace público funciona ni se puede crear.',
   shareLockedReason: 'Motivo: {reason:string}',
   shareLockedContest: 'Impugnarlo con un ticket de soporte',
+  publicLinkTypeFeedbackPortal: 'Portal de comentarios',
+  publicLinkRequiresLogin: 'Requiere iniciar sesión',
+  publicLinkModerated: 'Moderado',
+  publicLinkPosts: 'Publicaciones: {count:number}',
+  feedbackPortalLocked:
+    'Un administrador ha bloqueado este portal. El público no puede verlo, publicar ni votar, y no se puede activar.',
+  notificationFeedbackPortalLocked:
+    'Un administrador ha bloqueado el portal de comentarios de {name:string}: {reason:string}',
   notificationPublicLinkLocked: 'Un administrador bloqueó el uso compartido público de {name:string}: {reason:string}',
   notificationContactSupport: 'Contactar con soporte',
   adminSearchNameOrEmail: 'Nombre o correo electrónico',

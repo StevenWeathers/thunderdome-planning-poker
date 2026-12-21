@@ -318,7 +318,10 @@ export const notificationTypes: Record<string, NotificationType> = {
   SUPPORT_TICKET_RESOLVED: ownSupportTicket(LL => LL.notificationSupportTicketResolved()),
   // opens support, where it is contested
   PUBLIC_LINK_LOCKED: {
-    message: (LL, name, data) => LL.notificationPublicLinkLocked({ name, reason: data.reason ?? '' }),
+    message: (LL, name, data) =>
+      data.itemType === 'feedback_portal'
+        ? LL.notificationFeedbackPortalLocked({ name, reason: data.reason ?? '' })
+        : LL.notificationPublicLinkLocked({ name, reason: data.reason ?? '' }),
     namesSubject: true,
     href: () => appRoutes.support,
     action: LL => LL.notificationContactSupport(),

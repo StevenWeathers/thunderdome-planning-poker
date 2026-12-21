@@ -7341,6 +7341,13 @@ const fa: Translation = {
   shareLocked: 'یک مدیر اشتراک‌گذاری عمومی را قفل کرده است. هیچ پیوند عمومی کار نمی‌کند و نمی‌توان ساخت.',
   shareLockedReason: 'دلیل: {reason:string}',
   shareLockedContest: 'اعتراض با تیکت پشتیبانی',
+  publicLinkTypeFeedbackPortal: 'درگاه بازخورد',
+  publicLinkRequiresLogin: 'نیاز به ورود',
+  publicLinkModerated: 'دارای نظارت',
+  publicLinkPosts: 'پست‌ها: {count:number}',
+  feedbackPortalLocked:
+    'یک مدیر این درگاه را قفل کرده است. عموم نمی‌توانند آن را ببینند، پست بگذارند یا رأی دهند و نمی‌توان آن را روشن کرد.',
+  notificationFeedbackPortalLocked: 'یک مدیر درگاه بازخورد {name:string} را قفل کرده است: {reason:string}',
   notificationPublicLinkLocked: 'یک مدیر اشتراک‌گذاری عمومی {name:string} را قفل کرد: {reason:string}',
   notificationContactSupport: 'تماس با پشتیبانی',
   adminSearchNameOrEmail: 'نام یا ایمیل',

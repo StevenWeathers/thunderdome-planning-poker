@@ -7366,6 +7366,13 @@ const en: BaseTranslation = {
   shareLocked: 'An admin locked public sharing. No public link works or can be made.',
   shareLockedReason: 'Reason: {reason:string}',
   shareLockedContest: 'Contest it with a support ticket',
+  publicLinkTypeFeedbackPortal: 'Feedback portal',
+  publicLinkRequiresLogin: 'Sign-in required',
+  publicLinkModerated: 'Moderated',
+  publicLinkPosts: 'Posts: {count:number}',
+  feedbackPortalLocked:
+    "An admin locked this portal. The public can't see it, post or vote, and it can't be turned on.",
+  notificationFeedbackPortalLocked: 'An admin locked the feedback portal of {name:string}: {reason:string}',
   notificationPublicLinkLocked: 'An admin locked public sharing of {name:string}: {reason:string}',
   notificationContactSupport: 'Contact Support',
   adminSearchNameOrEmail: 'Name or email',

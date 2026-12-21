@@ -24,6 +24,8 @@ type Config struct {
 	// ProjectAttachmentsMaxBytes is the most a project's attachments may take up together
 	ProjectAttachmentsMaxBytes int64
 	SMTPEnabled                bool
+	// FeedbackRequireLogin makes every feedback portal need an account to post and vote
+	FeedbackRequireLogin bool
 	// ItemEmailNotifications and FeatureProjectFeedbackPortal turn on the queues of their email
 	ItemEmailNotifications       bool
 	FeatureProjectFeedbackPortal bool
