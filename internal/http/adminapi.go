@@ -19,6 +19,8 @@ func (s *Service) adminConfig() *adminapi.Config {
 		FeatureProjectFeedbackPortal: s.Config.FeatureProjectFeedbackPortal,
 		FeatureProjectWebhooks:       s.Config.FeatureProjectWebhooks,
 		FeaturePoker:                 s.Config.FeaturePoker,
+		FeatureRetro:                 s.Config.FeatureRetro,
+		FeatureStoryboard:            s.Config.FeatureStoryboard,
 
 		Version:        s.UIConfig.AppConfig.AppVersion,
 		WebsocketBus:   s.Config.WebsocketBus,

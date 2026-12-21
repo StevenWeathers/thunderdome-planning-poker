@@ -113,16 +113,6 @@ type RootTranslation = {
 	 */
 	admin: string
 	/**
-	 * C​l​e​a​n​ ​R​e​t​r​o​s​ ​o​l​d​e​r​ ​t​h​a​n​ ​{​d​a​y​s​O​l​d​}​ ​d​a​y​s
-	 * @param {unknown} daysOld
-	 */
-	adminCleanOldRetros: RequiredParams<'daysOld'>
-	/**
-	 * C​l​e​a​n​ ​S​t​o​r​y​b​o​a​r​d​s​ ​o​l​d​e​r​ ​t​h​a​n​ ​{​d​a​y​s​O​l​d​}​ ​d​a​y​s
-	 * @param {unknown} daysOld
-	 */
-	adminCleanOldStoryboards: RequiredParams<'daysOld'>
-	/**
 	 * A​d​m​i​n
 	 */
 	adminPageAdmin: string
@@ -921,10 +911,6 @@ type RootTranslation = {
 	 * E​n​t​e​r​ ​y​o​u​r​ ​e​m​a​i​l
 	 */
 	enterYourEmail: string
-	/**
-	 * E​x​e​c​u​t​e
-	 */
-	execute: string
 	/**
 	 * E​x​p​o​r​t
 	 */
@@ -5128,15 +5114,119 @@ type RootTranslation = {
 	 */
 	maintenance: string
 	/**
-	 * C​l​e​a​n​ ​G​u​e​s​t​s​ ​o​l​d​e​r​ ​t​h​a​n​ ​{​d​a​y​s​O​l​d​}​ ​d​a​y​s
-	 * @param {unknown} daysOld
+	 * D​e​l​e​t​e​ ​w​h​a​t​ ​h​a​s​n​'​t​ ​b​e​e​n​ ​u​s​e​d​ ​i​n​ ​a​ ​l​o​n​g​ ​t​i​m​e​.​ ​D​e​l​e​t​e​d​ ​r​e​c​o​r​d​s​ ​c​a​n​'​t​ ​b​e​ ​r​e​c​o​v​e​r​e​d​.
 	 */
-	cleanGuests: RequiredParams<'daysOld'>
+	maintenanceHelp: string
 	/**
-	 * C​l​e​a​n​ ​G​a​m​e​s​ ​o​l​d​e​r​ ​t​h​a​n​ ​{​d​a​y​s​O​l​d​}​ ​d​a​y​s
-	 * @param {unknown} daysOld
+	 * R​e​m​o​v​e​s
 	 */
-	cleanBattles: RequiredParams<'daysOld'>
+	maintenanceRemoves: string
+	/**
+	 * A​g​e
+	 */
+	maintenanceAge: string
+	/**
+	 * T​o​ ​d​e​l​e​t​e
+	 */
+	maintenanceCount: string
+	/**
+	 * C​o​u​n​t​i​n​g​…
+	 */
+	maintenanceCounting: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​c​o​u​n​t​ ​w​h​a​t​ ​w​o​u​l​d​ ​b​e​ ​d​e​l​e​t​e​d​.
+	 */
+	maintenancePreviewFailed: string
+	/**
+	 * E​r​r​o​r​ ​c​o​u​n​t​i​n​g​ ​w​h​a​t​ ​w​o​u​l​d​ ​b​e​ ​d​e​l​e​t​e​d
+	 */
+	maintenancePreviewError: string
+	/**
+	 * N​o​t​ ​a​c​t​i​v​e​ ​f​o​r​ ​{​d​a​y​s​}​ ​{​{​d​a​y​|​d​a​y​s​}​}
+	 * @param {number} days
+	 */
+	maintenanceNotActiveFor: RequiredParams<'days'>
+	/**
+	 * L​a​s​t​ ​a​c​t​i​v​e​ ​b​e​f​o​r​e​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	maintenanceActiveBefore: RequiredParams<'date'>
+	/**
+	 * G​u​e​s​t​ ​u​s​e​r​s
+	 */
+	maintenanceGuests: string
+	/**
+	 * E​v​e​r​y​t​h​i​n​g​ ​t​h​e​y​ ​o​w​n​,​ ​s​u​c​h​ ​a​s​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​,​ ​i​s​ ​d​e​l​e​t​e​d​ ​w​i​t​h​ ​t​h​e​m​.​ ​G​u​e​s​t​s​ ​w​i​t​h​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	maintenanceGuestsHelp: string
+	/**
+	 * P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s
+	 */
+	maintenanceGames: string
+	/**
+	 * R​e​t​r​o​s​p​e​c​t​i​v​e​s
+	 */
+	maintenanceRetros: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d​s
+	 */
+	maintenanceStoryboards: string
+	/**
+	 * D​e​l​e​t​e​ ​o​l​d​ ​g​u​e​s​t​ ​u​s​e​r​s
+	 */
+	maintenanceDeleteGuests: string
+	/**
+	 * D​e​l​e​t​e​ ​o​l​d​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s
+	 */
+	maintenanceDeleteGames: string
+	/**
+	 * D​e​l​e​t​e​ ​o​l​d​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s
+	 */
+	maintenanceDeleteRetros: string
+	/**
+	 * D​e​l​e​t​e​ ​o​l​d​ ​s​t​o​r​y​b​o​a​r​d​s
+	 */
+	maintenanceDeleteStoryboards: string
+	/**
+	 * D​e​l​e​t​e​ ​{​c​o​u​n​t​}​ ​g​u​e​s​t​ ​{​{​u​s​e​r​|​u​s​e​r​s​}​}​,​ ​a​l​o​n​g​ ​w​i​t​h​ ​e​v​e​r​y​t​h​i​n​g​ ​t​h​e​y​ ​o​w​n​?
+	 * @param {number} count
+	 */
+	maintenanceConfirmGuests: RequiredParams<'count'>
+	/**
+	 * D​e​l​e​t​e​ ​{​c​o​u​n​t​}​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​{​{​g​a​m​e​|​g​a​m​e​s​}​}​?
+	 * @param {number} count
+	 */
+	maintenanceConfirmGames: RequiredParams<'count'>
+	/**
+	 * D​e​l​e​t​e​ ​{​c​o​u​n​t​}​ ​{​{​r​e​t​r​o​|​r​e​t​r​o​s​}​}​?
+	 * @param {number} count
+	 */
+	maintenanceConfirmRetros: RequiredParams<'count'>
+	/**
+	 * D​e​l​e​t​e​ ​{​c​o​u​n​t​}​ ​{​{​s​t​o​r​y​b​o​a​r​d​|​s​t​o​r​y​b​o​a​r​d​s​}​}​?
+	 * @param {number} count
+	 */
+	maintenanceConfirmStoryboards: RequiredParams<'count'>
+	/**
+	 * D​e​l​e​t​e​d​ ​{​c​o​u​n​t​}​ ​g​u​e​s​t​ ​{​{​u​s​e​r​|​u​s​e​r​s​}​}
+	 * @param {number} count
+	 */
+	maintenanceDeletedGuests: RequiredParams<'count'>
+	/**
+	 * D​e​l​e​t​e​d​ ​{​c​o​u​n​t​}​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​{​{​g​a​m​e​|​g​a​m​e​s​}​}
+	 * @param {number} count
+	 */
+	maintenanceDeletedGames: RequiredParams<'count'>
+	/**
+	 * D​e​l​e​t​e​d​ ​{​c​o​u​n​t​}​ ​{​{​r​e​t​r​o​|​r​e​t​r​o​s​}​}
+	 * @param {number} count
+	 */
+	maintenanceDeletedRetros: RequiredParams<'count'>
+	/**
+	 * D​e​l​e​t​e​d​ ​{​c​o​u​n​t​}​ ​{​{​s​t​o​r​y​b​o​a​r​d​|​s​t​o​r​y​b​o​a​r​d​s​}​}
+	 * @param {number} count
+	 */
+	maintenanceDeletedStoryboards: RequiredParams<'count'>
 	/**
 	 * C​h​o​o​s​e​ ​y​o​u​r​ ​p​r​e​f​e​r​r​e​d​ ​l​o​c​a​l​e​ ​(​o​p​t​i​o​n​a​l​)
 	 */
@@ -29681,14 +29771,6 @@ export type TranslationFunctions = {
 	 */
 	admin: () => LocalizedString
 	/**
-	 * Clean Retros older than {daysOld} days
-	 */
-	adminCleanOldRetros: (arg: { daysOld: unknown }) => LocalizedString
-	/**
-	 * Clean Storyboards older than {daysOld} days
-	 */
-	adminCleanOldStoryboards: (arg: { daysOld: unknown }) => LocalizedString
-	/**
 	 * Admin
 	 */
 	adminPageAdmin: () => LocalizedString
@@ -30480,10 +30562,6 @@ export type TranslationFunctions = {
 	 * Enter your email
 	 */
 	enterYourEmail: () => LocalizedString
-	/**
-	 * Execute
-	 */
-	execute: () => LocalizedString
 	/**
 	 * Export
 	 */
@@ -34559,13 +34637,109 @@ export type TranslationFunctions = {
 	 */
 	maintenance: () => LocalizedString
 	/**
-	 * Clean Guests older than {daysOld} days
+	 * Delete what hasn't been used in a long time. Deleted records can't be recovered.
 	 */
-	cleanGuests: (arg: { daysOld: unknown }) => LocalizedString
+	maintenanceHelp: () => LocalizedString
 	/**
-	 * Clean Games older than {daysOld} days
+	 * Removes
 	 */
-	cleanBattles: (arg: { daysOld: unknown }) => LocalizedString
+	maintenanceRemoves: () => LocalizedString
+	/**
+	 * Age
+	 */
+	maintenanceAge: () => LocalizedString
+	/**
+	 * To delete
+	 */
+	maintenanceCount: () => LocalizedString
+	/**
+	 * Counting…
+	 */
+	maintenanceCounting: () => LocalizedString
+	/**
+	 * Could not count what would be deleted.
+	 */
+	maintenancePreviewFailed: () => LocalizedString
+	/**
+	 * Error counting what would be deleted
+	 */
+	maintenancePreviewError: () => LocalizedString
+	/**
+	 * Not active for {days} {{day|days}}
+	 */
+	maintenanceNotActiveFor: (arg: { days: number }) => LocalizedString
+	/**
+	 * Last active before {date}
+	 */
+	maintenanceActiveBefore: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Guest users
+	 */
+	maintenanceGuests: () => LocalizedString
+	/**
+	 * Everything they own, such as games, retros and storyboards, is deleted with them. Guests with a subscription are kept.
+	 */
+	maintenanceGuestsHelp: () => LocalizedString
+	/**
+	 * Planning Poker games
+	 */
+	maintenanceGames: () => LocalizedString
+	/**
+	 * Retrospectives
+	 */
+	maintenanceRetros: () => LocalizedString
+	/**
+	 * Storyboards
+	 */
+	maintenanceStoryboards: () => LocalizedString
+	/**
+	 * Delete old guest users
+	 */
+	maintenanceDeleteGuests: () => LocalizedString
+	/**
+	 * Delete old Planning Poker games
+	 */
+	maintenanceDeleteGames: () => LocalizedString
+	/**
+	 * Delete old retrospectives
+	 */
+	maintenanceDeleteRetros: () => LocalizedString
+	/**
+	 * Delete old storyboards
+	 */
+	maintenanceDeleteStoryboards: () => LocalizedString
+	/**
+	 * Delete {count} guest {{user|users}}, along with everything they own?
+	 */
+	maintenanceConfirmGuests: (arg: { count: number }) => LocalizedString
+	/**
+	 * Delete {count} Planning Poker {{game|games}}?
+	 */
+	maintenanceConfirmGames: (arg: { count: number }) => LocalizedString
+	/**
+	 * Delete {count} {{retro|retros}}?
+	 */
+	maintenanceConfirmRetros: (arg: { count: number }) => LocalizedString
+	/**
+	 * Delete {count} {{storyboard|storyboards}}?
+	 */
+	maintenanceConfirmStoryboards: (arg: { count: number }) => LocalizedString
+	/**
+	 * Deleted {count} guest {{user|users}}
+	 */
+	maintenanceDeletedGuests: (arg: { count: number }) => LocalizedString
+	/**
+	 * Deleted {count} Planning Poker {{game|games}}
+	 */
+	maintenanceDeletedGames: (arg: { count: number }) => LocalizedString
+	/**
+	 * Deleted {count} {{retro|retros}}
+	 */
+	maintenanceDeletedRetros: (arg: { count: number }) => LocalizedString
+	/**
+	 * Deleted {count} {{storyboard|storyboards}}
+	 */
+	maintenanceDeletedStoryboards: (arg: { count: number }) => LocalizedString
 	/**
 	 * Choose your preferred locale (optional)
 	 */

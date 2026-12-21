@@ -527,6 +527,9 @@
   router.on(appRoutes.adminSystem, () => {
     showPage(() => import('./pages/admin/System.svelte'), {}, 'system');
   });
+  router.on(appRoutes.adminMaintenance, () => {
+    showPage(() => import('./pages/admin/Maintenance.svelte'), {}, 'maintenance');
+  });
   router.on(appRoutes.adminStorage, () => {
     showPage(() => import('./pages/admin/Storage.svelte'), {}, 'admin-storage');
   });
