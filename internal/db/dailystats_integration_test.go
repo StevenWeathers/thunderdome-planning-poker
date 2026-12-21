@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"sync"
 	"testing"
 	"time"
 
@@ -103,6 +104,23 @@ func TestRecordDailyStats(t *testing.T) {
 	require.Len(t, again[utcDay(0)], len(thunderdome.DailyStatMetrics), "no row is made twice")
 	assert.Equal(t, int64(0), again[utcDay(0)]["games_total"].Value)
 	assert.Equal(t, int64(1), again[utcDay(0)]["games_new"].Value, "deleting doesn't undo what was made that day")
+}
+
+func TestRecordDailyStatsByInstancesAtOnce(t *testing.T) {
+	d := testDB(t)
+	seedDailyStatRecords(t, d)
+
+	var instances sync.WaitGroup
+	for range 8 {
+		instances.Go(func() {
+			assert.NoError(t, (&admin.Service{DB: d.DB, Logger: d.Logger}).RecordDailyStats(context.Background()))
+		})
+	}
+	instances.Wait()
+
+	today := statsByDay(t, &admin.Service{DB: d.DB, Logger: d.Logger})[utcDay(0)]
+	require.Len(t, today, len(thunderdome.DailyStatMetrics))
+	assert.Equal(t, int64(1), today["teams_new"].Value, "counted once however many record it")
 }
 
 func TestRecordDailyStatsFinishesYesterdaysNewCounts(t *testing.T) {
