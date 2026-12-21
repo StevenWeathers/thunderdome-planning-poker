@@ -4,12 +4,14 @@ import "github.com/StevenWeathers/thunderdome-planning-poker/internal/http/admin
 
 func (s *Service) adminConfig() *adminapi.Config {
 	return &adminapi.Config{
-		MagicLinkRequired:         s.Config.MagicLinkRequired,
-		OrganizationsEnabled:      s.Config.OrganizationsEnabled,
-		CleanupBattlesDaysOld:     s.Config.CleanupBattlesDaysOld,
-		CleanupRetrosDaysOld:      s.Config.CleanupRetrosDaysOld,
-		CleanupStoryboardsDaysOld: s.Config.CleanupStoryboardsDaysOld,
-		CleanupGuestsDaysOld:      s.Config.CleanupGuestsDaysOld,
+		MagicLinkRequired:          s.Config.MagicLinkRequired,
+		OrganizationsEnabled:       s.Config.OrganizationsEnabled,
+		CleanupBattlesDaysOld:      s.Config.CleanupBattlesDaysOld,
+		CleanupRetrosDaysOld:       s.Config.CleanupRetrosDaysOld,
+		CleanupStoryboardsDaysOld:  s.Config.CleanupStoryboardsDaysOld,
+		CleanupGuestsDaysOld:       s.Config.CleanupGuestsDaysOld,
+		SubscriptionsEnabled:       s.Config.SubscriptionsEnabled,
+		ProjectAttachmentsMaxBytes: s.Config.ProjectAttachmentsMaxBytes,
 	}
 }
 

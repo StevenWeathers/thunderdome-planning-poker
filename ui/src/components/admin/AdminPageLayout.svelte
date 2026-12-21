@@ -21,6 +21,7 @@
     Package,
     InboxIcon,
     HeartPulse,
+    HardDrive,
     KeyRound,
     Link,
   } from '@lucide/svelte';
@@ -76,6 +77,14 @@
             icon: Link,
             label: $LL.publicLinks(),
             path: appRoutes.adminPublicLinks,
+            enabled: true,
+          },
+          {
+            name: 'Storage',
+            section: 'overview',
+            icon: HardDrive,
+            label: $LL.adminPageStorage(),
+            path: appRoutes.adminStorage,
             enabled: true,
           },
           {

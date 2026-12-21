@@ -13844,6 +13844,53 @@ definitions:
           type: string
         type: array
     type: object
+  thunderdome.StorageLimitUse:
+    properties:
+      id:
+        type: string
+      limitBytes:
+        type: integer
+      measure:
+        type: string
+      name:
+        type: string
+      nearLimit:
+        type: boolean
+      organizationId:
+        description: OrganizationID is that of a department, to link to it
+        type: string
+      percent:
+        type: integer
+      type:
+        description: Type is project, organization, department or team
+        type: string
+      usedBytes:
+        type: integer
+    type: object
+  thunderdome.StorageOwner:
+    properties:
+      byKind:
+        additionalProperties:
+          format: int64
+          type: integer
+        type: object
+      id:
+        type: string
+      name:
+        type: string
+      totalBytes:
+        type: integer
+    type: object
+  thunderdome.StorageTotals:
+    properties:
+      byKind:
+        additionalProperties:
+          format: int64
+          type: integer
+        type: object
+      totalBytes:
+        type: integer
+    type: object
   thunderdome.Story:
     properties:
       acceptanceCriteria:
@@ -18709,6 +18756,133 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Application Stats
+      tags:
+      - admin
+  /admin/storage:
+    get:
+      description: get the bytes each kind of file takes up across the instance, from
+        the recorded sizes
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.StorageTotals'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storage Totals
+      tags:
+      - admin
+  /admin/storage/limits:
+    get:
+      description: |-
+        get how much of the image and attachment limits the instance enforces each project and wiki owner has
+        used, the fullest first. Those at 80% and above are flagged.
+      parameters:
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.StorageLimitUse'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storage Limit Use
+      tags:
+      - admin
+  /admin/storage/owners:
+    get:
+      description: |-
+        get what organizations (with their departments, teams and projects), teams outside of any
+        organization or users keep, broken down by kind of file. No file names or contents are returned.
+      parameters:
+      - default: organization
+        description: Who to list
+        enum:
+        - organization
+        - team
+        - user
+        in: query
+        name: type
+        type: string
+      - default: total
+        description: total, name or a kind
+        in: query
+        name: sort
+        type: string
+      - default: desc
+        description: Sort order
+        enum:
+        - asc
+        - desc
+        in: query
+        name: order
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.StorageOwner'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storage Owners
       tags:
       - admin
   /admin/storyboard-templates:
