@@ -222,4 +222,8 @@ func (s *Service) RegisterProjectRoutes(router *http.ServeMux, prefix string, wr
 	router.Handle("POST "+prefix+"/api/projects/{projectId}/time-entries", wrap.User(s.handleTimeEntryCreate()))
 	router.Handle("PUT "+prefix+"/api/projects/{projectId}/time-entries/{entryId}", wrap.User(s.handleTimeEntryUpdate()))
 	router.Handle("DELETE "+prefix+"/api/projects/{projectId}/time-entries/{entryId}", wrap.User(s.handleTimeEntryDelete()))
+	router.Handle("GET "+prefix+"/api/projects/{projectId}/ceremonies", wrap.User(s.handleGetCeremonies()))
+	router.Handle("POST "+prefix+"/api/projects/{projectId}/ceremonies", wrap.Admin(s.handleCeremonyCreate()))
+	router.Handle("PUT "+prefix+"/api/projects/{projectId}/ceremonies/{ceremonyId}", wrap.Admin(s.handleCeremonyUpdate()))
+	router.Handle("DELETE "+prefix+"/api/projects/{projectId}/ceremonies/{ceremonyId}", wrap.Admin(s.handleCeremonyDelete()))
 }
