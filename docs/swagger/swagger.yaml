@@ -17384,6 +17384,7 @@ paths:
       - description: The queue
         enum:
         - invite
+        - email
         - notification
         - feedback
         in: path
@@ -17436,6 +17437,7 @@ paths:
       - description: The queue
         enum:
         - invite
+        - email
         - notification
         - feedback
         in: path
@@ -17479,6 +17481,7 @@ paths:
       - description: The queue
         enum:
         - invite
+        - email
         - notification
         - feedback
         in: path

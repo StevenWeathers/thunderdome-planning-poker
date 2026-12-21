@@ -7313,6 +7313,7 @@ const en: BaseTranslation = {
   adminClearSearch: 'Clear search and filters',
   deliveryPageTitle: 'Delivery',
   deliveryQueueInvite: 'Invites',
+  deliveryQueueEmail: 'Security and account',
   deliveryQueueNotification: 'Notification emails',
   deliveryQueueFeedback: 'Feedback updates',
   deliveryCounts: '{failed:number} failed, {pending:number} pending',

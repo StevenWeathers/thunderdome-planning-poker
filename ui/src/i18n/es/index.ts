@@ -7403,6 +7403,7 @@ const es: Translation = {
   adminClearSearch: 'Borrar búsqueda y filtros',
   deliveryPageTitle: 'Entrega',
   deliveryQueueInvite: 'Invitaciones',
+  deliveryQueueEmail: 'Seguridad y cuenta',
   deliveryQueueNotification: 'Correos de notificación',
   deliveryQueueFeedback: 'Novedades de comentarios',
   deliveryCounts: '{failed:number} fallidos, {pending:number} pendientes',

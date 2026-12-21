@@ -225,6 +225,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback"
                         ],
@@ -306,6 +307,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback"
                         ],
@@ -370,6 +372,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback"
                         ],

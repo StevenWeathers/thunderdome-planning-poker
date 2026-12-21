@@ -10,6 +10,7 @@ const (
 	DeliveryQueueInvite       = "invite"
 	DeliveryQueueNotification = "notification"
 	DeliveryQueueFeedback     = "feedback"
+	DeliveryQueueEmail        = "email"
 )
 
 // How many times sending a queued email is tried before it is given up on. Invites have a setting instead.

@@ -84,6 +84,16 @@ func (s *Service) queue(name string) (queue, error) {
 			discard: `UPDATE thunderdome.feedback_notification SET discarded_at = NOW()
 				WHERE id = $1 AND sent_at IS NULL AND discarded_at IS NULL`,
 		}, nil
+	case thunderdome.DeliveryQueueEmail:
+		return queue{
+			maxAttempts: thunderdome.EmailRetryMaxAttempts,
+			// sent ones are dropped, so all that is left waits to be sent
+			unsent: `SELECT id, recipient, type, attempts, last_attempt_date AS last_attempt, last_error AS error,
+					created_date, TRUE AS sendable
+				FROM thunderdome.email_retry`,
+			retry:   `UPDATE thunderdome.email_retry SET attempts = 0 WHERE id = $1`,
+			discard: `DELETE FROM thunderdome.email_retry WHERE id = $1`,
+		}, nil
 	}
 
 	return queue{}, thunderdome.ErrDeliveryNotFound

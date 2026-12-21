@@ -240,7 +240,7 @@ func parseAllowances(c config.Config, logger *otelzap.Logger) (*embed.Policy, []
 // newServer builds the app's HTTP server
 func newServer(c config.Config, version string, embedUseOS bool, signIn signInSettings, files fileSettings,
 	wikiEmbeds *embed.Policy, orgSSOAllowedPrefixes []netip.Prefix, wsCluster *wshub.Cluster, wikiLiveStore wikilive.Store,
-	data *dataServices, emailSvc *email.Service, logger *otelzap.Logger,
+	data *dataServices, emailSvc http.EmailService, logger *otelzap.Logger,
 ) *http.Service {
 	trustedProxies, proxiesErr := c.TrustedProxyPrefixes()
 	if proxiesErr != nil {

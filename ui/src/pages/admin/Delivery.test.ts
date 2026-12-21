@@ -53,6 +53,14 @@ describe('Admin delivery page', () => {
     await expect.element(page.getByText('bob@example.com')).toBeVisible();
   });
 
+  it('has a tab for security and account emails', async () => {
+    const { xfetch } = setup({ queues: ['invite', 'email'] });
+
+    await page.getByRole('tab', { name: /Security and account/ }).click();
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/admin/delivery/email?limit=25&offset=0'));
+  });
+
   it('says when email is turned off', async () => {
     setup({ smtpEnabled: false });
 

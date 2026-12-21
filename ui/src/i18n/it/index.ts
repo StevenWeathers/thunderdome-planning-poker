@@ -7410,6 +7410,7 @@ const it: Translation = {
   adminClearSearch: 'Cancella ricerca e filtri',
   deliveryPageTitle: 'Consegna',
   deliveryQueueInvite: 'Inviti',
+  deliveryQueueEmail: 'Sicurezza e account',
   deliveryQueueNotification: 'Email di notifica',
   deliveryQueueFeedback: 'Aggiornamenti sui feedback',
   deliveryCounts: '{failed:number} non riuscite, {pending:number} in attesa',

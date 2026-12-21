@@ -14,6 +14,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/checkinreminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/dailystats"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/emailretry"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
@@ -53,6 +54,15 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 			MaxAttempts: inviteResendAttempts, RetryDelay: inviteResendDelay, BatchSize: inviteResendBatch,
 		}
 		go inviteSender.Run(context.Background())
+	}
+
+	// sends again the security and account emails that failed to send
+	if c.Smtp.Enabled {
+		emailRetrySender := &emailretry.Sender{
+			Queue: data.emailRetries, Email: emailSvc, Logger: logger,
+			MaxAttempts: thunderdome.EmailRetryMaxAttempts, RetryDelay: 5 * time.Minute, BatchSize: 20,
+		}
+		go emailRetrySender.Run(context.Background())
 	}
 
 	// emails the work item notifications that people chose to get, and keeps trying those that fail

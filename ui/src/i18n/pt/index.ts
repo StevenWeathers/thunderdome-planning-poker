@@ -7375,6 +7375,7 @@ const pt: Translation = {
   adminClearSearch: 'Limpar busca e filtros',
   deliveryPageTitle: 'Entrega',
   deliveryQueueInvite: 'Convites',
+  deliveryQueueEmail: 'Segurança e conta',
   deliveryQueueNotification: 'E-mails de notificação',
   deliveryQueueFeedback: 'Atualizações de feedback',
   deliveryCounts: '{failed:number} com falha, {pending:number} pendentes',

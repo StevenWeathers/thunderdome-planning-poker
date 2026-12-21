@@ -7288,6 +7288,7 @@ const fa: Translation = {
   adminClearSearch: 'پاک کردن جستجو و فیلترها',
   deliveryPageTitle: 'تحویل',
   deliveryQueueInvite: 'دعوت‌نامه‌ها',
+  deliveryQueueEmail: 'امنیت و حساب کاربری',
   deliveryQueueNotification: 'ایمیل‌های اعلان',
   deliveryQueueFeedback: 'به‌روزرسانی‌های بازخورد',
   deliveryCounts: '{failed:number} ناموفق، {pending:number} در انتظار',

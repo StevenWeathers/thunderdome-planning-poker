@@ -1,4 +1,4 @@
-export type DeliveryQueue = 'invite' | 'notification' | 'feedback';
+export type DeliveryQueue = 'invite' | 'email' | 'notification' | 'feedback';
 
 export interface DeliveryQueueSummary {
   queue: DeliveryQueue;

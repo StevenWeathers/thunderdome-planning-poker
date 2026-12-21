@@ -7450,6 +7450,7 @@ const fr: Translation = {
   adminClearSearch: 'Effacer la recherche et les filtres',
   deliveryPageTitle: 'Distribution',
   deliveryQueueInvite: 'Invitations',
+  deliveryQueueEmail: 'Sécurité et compte',
   deliveryQueueNotification: 'E-mails de notification',
   deliveryQueueFeedback: 'Suivi des retours',
   deliveryCounts: '{failed:number} en échec, {pending:number} en attente',

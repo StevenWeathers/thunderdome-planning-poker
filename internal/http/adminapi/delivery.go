@@ -50,7 +50,7 @@ func trimDeliveryError(reason string) string {
 
 // deliveryQueues are the queues of the features that are turned on
 func (s *Service) deliveryQueues() []string {
-	queues := []string{thunderdome.DeliveryQueueInvite}
+	queues := []string{thunderdome.DeliveryQueueInvite, thunderdome.DeliveryQueueEmail}
 	if s.Config.ItemEmailNotifications {
 		queues = append(queues, thunderdome.DeliveryQueueNotification)
 	}
@@ -92,7 +92,7 @@ func (s *Service) handleDeliveryOverview() http.HandlerFunc {
 //	@Description	Lists a queue's unsent email, the failed first. Messages, links and tokens are never included.
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, notification, feedback)
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback)
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Success		200		object	http.standardJsonResponse{data=[]DeliveryItem,meta=http.pagination}
@@ -130,7 +130,7 @@ func (s *Service) handleDeliveryList() http.HandlerFunc {
 //	@Description	Resets the attempts of an unsent email for the sender to pick it up again
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, notification, feedback)
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback)
 //	@Param			id		path	string	true	"The queued email ID"
 //	@Success		200		object	http.standardJsonResponse{}
 //	@Failure		400		object	http.standardJsonResponse{}
@@ -150,7 +150,7 @@ func (s *Service) handleDeliveryRetry() http.HandlerFunc {
 //	@Description	Stops trying to send an email, without deleting the invite or notification it is about
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, notification, feedback)
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback)
 //	@Param			id		path	string	true	"The queued email ID"
 //	@Success		200		object	http.standardJsonResponse{}
 //	@Failure		400		object	http.standardJsonResponse{}

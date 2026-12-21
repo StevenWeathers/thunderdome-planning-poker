@@ -217,6 +217,7 @@
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback"
                         ],
@@ -298,6 +299,7 @@
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback"
                         ],
@@ -362,6 +364,7 @@
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback"
                         ],

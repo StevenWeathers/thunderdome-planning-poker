@@ -28796,6 +28796,10 @@ type RootTranslation = {
 	 */
 	deliveryQueueInvite: string
 	/**
+	 * S​e​c​u​r​i​t​y​ ​a​n​d​ ​a​c​c​o​u​n​t
+	 */
+	deliveryQueueEmail: string
+	/**
 	 * N​o​t​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​s
 	 */
 	deliveryQueueNotification: string
@@ -56725,6 +56729,10 @@ export type TranslationFunctions = {
 	 * Invites
 	 */
 	deliveryQueueInvite: () => LocalizedString
+	/**
+	 * Security and account
+	 */
+	deliveryQueueEmail: () => LocalizedString
 	/**
 	 * Notification emails
 	 */

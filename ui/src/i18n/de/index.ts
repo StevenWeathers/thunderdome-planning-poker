@@ -7454,6 +7454,7 @@ const de: Translation = {
   adminClearSearch: 'Suche und Filter zurücksetzen',
   deliveryPageTitle: 'Zustellung',
   deliveryQueueInvite: 'Einladungen',
+  deliveryQueueEmail: 'Sicherheit und Konto',
   deliveryQueueNotification: 'Benachrichtigungs-E-Mails',
   deliveryQueueFeedback: 'Feedback-Aktualisierungen',
   deliveryCounts: '{failed:number} fehlgeschlagen, {pending:number} ausstehend',

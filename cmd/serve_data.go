@@ -36,6 +36,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/catalog"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/delivery"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/emailretry"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/entitylogo"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/feedback"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
@@ -88,6 +89,7 @@ type dataServices struct {
 	orgSSO        *orgSSOData.Service
 	scim          *orgscim.Service
 	invites       *invitecode.Service
+	emailRetries  *emailretry.Service
 	teams         *team.Service
 	checkins      *team.CheckinService
 	organizations *team.OrganizationService
@@ -290,6 +292,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 		orgSSO:        orgSSODataSvc,
 		scim:          scimStore,
 		invites:       inviteCodeDataSvc,
+		emailRetries:  &emailretry.Service{DB: d.DB, Logger: logger},
 		teams:         teamService,
 		checkins:      checkinService,
 		organizations: organizationService,
