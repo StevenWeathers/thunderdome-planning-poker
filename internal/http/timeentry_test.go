@@ -1,0 +1,264 @@
+package http
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type timeProjectStub struct {
+	routeProjectStub
+	role string
+}
+
+func (s timeProjectStub) IsUserProjectMember(context.Context, string, string) (bool, string, error) {
+	return s.member, s.role, nil
+}
+
+type timeEntryStub struct {
+	WorkItemDataSvc
+	err      error
+	category thunderdome.TimeCategoryInput
+	archived bool
+	entry    thunderdome.TimeEntryInput
+	filter   thunderdome.TimeEntryFilter
+	touched  string
+	isAdmin  bool
+}
+
+func (s *timeEntryStub) ListTimeCategories(_ context.Context, _ string, archived bool) ([]*thunderdome.TimeCategory, error) {
+	s.archived = archived
+	return []*thunderdome.TimeCategory{{ID: "c1", Name: "Standup"}}, s.err
+}
+
+func (s *timeEntryStub) CreateTimeCategory(_ context.Context, _ string, input thunderdome.TimeCategoryInput) (*thunderdome.TimeCategory, error) {
+	s.category = input
+	return &thunderdome.TimeCategory{ID: "c1", Name: input.Name}, s.err
+}
+
+func (s *timeEntryStub) UpdateTimeCategory(_ context.Context, _ string, id string, input thunderdome.TimeCategoryInput) (*thunderdome.TimeCategory, error) {
+	s.category, s.touched = input, id
+	return &thunderdome.TimeCategory{ID: id, Name: input.Name}, s.err
+}
+
+func (s *timeEntryStub) DeleteTimeCategory(_ context.Context, _ string, id string) error {
+	s.touched = id
+	return s.err
+}
+
+func (s *timeEntryStub) ListTimeEntries(_ context.Context, _ string, filter thunderdome.TimeEntryFilter) ([]*thunderdome.TimeEntry, error) {
+	s.filter = filter
+	return []*thunderdome.TimeEntry{{ID: "e1", Minutes: 15}}, s.err
+}
+
+func (s *timeEntryStub) CreateTimeEntry(_ context.Context, _ string, _ string, input thunderdome.TimeEntryInput) (*thunderdome.TimeEntry, error) {
+	s.entry = input
+	return &thunderdome.TimeEntry{ID: "e1", Minutes: input.Minutes}, s.err
+}
+
+func (s *timeEntryStub) UpdateTimeEntry(_ context.Context, _ string, id string, _ string, input thunderdome.TimeEntryInput) (*thunderdome.TimeEntry, error) {
+	s.entry, s.touched = input, id
+	return &thunderdome.TimeEntry{ID: id, Minutes: input.Minutes}, s.err
+}
+
+func (s *timeEntryStub) DeleteTimeEntry(_ context.Context, _ string, id string, _ string, isAdmin bool) error {
+	s.touched, s.isAdmin = id, isAdmin
+	return s.err
+}
+
+func timeEntryHandler(member bool, role string, stub *timeEntryStub) http.Handler {
+	return New(Service{
+		Config: &Config{FeatureProject: true},
+		Logger: otelzap.New(zap.NewNop()),
+		Cookie: routeCookieStub{},
+		AccountServices: AccountServices{
+			AuthDataSvc:  routeAuthStub{},
+			AlertDataSvc: routeAlertStub{},
+		},
+		SessionServices: SessionServices{
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+		},
+		ProjectServices: ProjectServices{
+			ProjectDataSvc:  timeProjectStub{routeProjectStub: routeProjectStub{member: member}, role: role},
+			WorkItemDataSvc: stub,
+		},
+	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+}
+
+func TestProjectTimeCategoryRoutes(t *testing.T) {
+	base := "/api/projects/" + scopeProjectID + "/time-categories"
+	one := base + "/" + scopeItemID
+
+	tests := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		member bool
+		role   string
+		err    error
+		status int
+	}{
+		{"a member lists", http.MethodGet, base, "", true, "MEMBER", nil, http.StatusOK},
+		{"an outsider can't list", http.MethodGet, base, "", false, "", nil, http.StatusForbidden},
+		{"an admin adds", http.MethodPost, base, `{"name":" Support ","color":"red"}`, true, "ADMIN", nil, http.StatusOK},
+		{"a member can't add", http.MethodPost, base, `{"name":"Support"}`, true, "MEMBER", nil, http.StatusForbidden},
+		{"no name", http.MethodPost, base, `{"name":" "}`, true, "ADMIN", nil, http.StatusBadRequest},
+		{"not a color", http.MethodPost, base, `{"name":"a","color":"chartreuse"}`, true, "ADMIN", nil, http.StatusBadRequest},
+		{"not json", http.MethodPost, base, `name`, true, "ADMIN", nil, http.StatusBadRequest},
+		{"a name taken", http.MethodPost, base, `{"name":"Standup"}`, true, "ADMIN", thunderdome.ErrTimeCategoryDuplicate, http.StatusConflict},
+		{"too many", http.MethodPost, base, `{"name":"a"}`, true, "ADMIN", thunderdome.ErrTimeCategoryLimitReached, http.StatusConflict},
+		{"an admin archives", http.MethodPut, one, `{"name":"Standup","archived":true}`, true, "ADMIN", nil, http.StatusOK},
+		{"a member can't change", http.MethodPut, one, `{"name":"Standup"}`, true, "MEMBER", nil, http.StatusForbidden},
+		{"no such category", http.MethodPut, one, `{"name":"Standup"}`, true, "ADMIN", thunderdome.ErrTimeCategoryNotFound, http.StatusNotFound},
+		{"an admin deletes", http.MethodDelete, one, "", true, "ADMIN", nil, http.StatusOK},
+		{"a member can't delete", http.MethodDelete, one, "", true, "MEMBER", nil, http.StatusForbidden},
+		{"one with time is kept", http.MethodDelete, one, "", true, "ADMIN", thunderdome.ErrTimeCategoryInUse, http.StatusConflict},
+		{"not an ID", http.MethodDelete, base + "/nope", "", true, "ADMIN", nil, http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &timeEntryStub{err: tt.err}
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+
+			timeEntryHandler(tt.member, tt.role, stub).ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+		})
+	}
+
+	t.Run("the name is trimmed and the color defaults", func(t *testing.T) {
+		stub := &timeEntryStub{}
+		req := httptest.NewRequest(http.MethodPost, base, strings.NewReader(`{"name":"  Support rota "}`))
+		rec := httptest.NewRecorder()
+
+		timeEntryHandler(true, "ADMIN", stub).ServeHTTP(rec, req)
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Equal(t, thunderdome.TimeCategoryInput{Name: "Support rota", Color: "gray"}, stub.category)
+	})
+
+	t.Run("archived categories are listed on request", func(t *testing.T) {
+		stub := &timeEntryStub{}
+		req := httptest.NewRequest(http.MethodGet, base+"?archived=true", nil)
+		rec := httptest.NewRecorder()
+
+		timeEntryHandler(true, "MEMBER", stub).ServeHTTP(rec, req)
+
+		require.Equal(t, http.StatusOK, rec.Code)
+		assert.True(t, stub.archived)
+	})
+}
+
+func TestProjectTimeEntryRoutes(t *testing.T) {
+	base := "/api/projects/" + scopeProjectID + "/time-entries"
+	one := base + "/" + scopeItemID
+	valid := `{"categoryId":"` + scopeLookupID + `","minutes":15,"startedAt":" 2026-12-01T09:30:00Z ","description":" daily "}`
+	want := thunderdome.TimeEntryInput{
+		CategoryID: scopeLookupID, Minutes: 15, StartedAt: worklogMoment("2026-12-01T09:30:00Z"), Description: "daily",
+	}
+
+	tests := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		member bool
+		err    error
+		status int
+		entry  thunderdome.TimeEntryInput
+	}{
+		{"a member lists", http.MethodGet, base, "", true, nil, http.StatusOK, thunderdome.TimeEntryInput{}},
+		{"an outsider can't list", http.MethodGet, base, "", false, nil, http.StatusForbidden, thunderdome.TimeEntryInput{}},
+		{"a member logs time", http.MethodPost, base, valid, true, nil, http.StatusOK, want},
+		{"an outsider can't log", http.MethodPost, base, valid, false, nil, http.StatusForbidden, thunderdome.TimeEntryInput{}},
+		{"no category", http.MethodPost, base, `{"minutes":15}`, true, nil, http.StatusBadRequest, thunderdome.TimeEntryInput{}},
+		{"a category that is not an ID", http.MethodPost, base, `{"categoryId":"x","minutes":15}`, true, nil, http.StatusBadRequest, thunderdome.TimeEntryInput{}},
+		{"a sprint that is not an ID", http.MethodPost, base, `{"categoryId":"` + scopeLookupID + `","sprintId":"x","minutes":15}`, true, nil, http.StatusBadRequest, thunderdome.TimeEntryInput{}},
+		{"no time", http.MethodPost, base, `{"categoryId":"` + scopeLookupID + `"}`, true, nil, http.StatusBadRequest, thunderdome.TimeEntryInput{}},
+		{"over a day", http.MethodPost, base, `{"categoryId":"` + scopeLookupID + `","minutes":1441}`, true, nil, http.StatusBadRequest, thunderdome.TimeEntryInput{}},
+		{"a category archived", http.MethodPost, base, valid, true, thunderdome.ErrTimeCategoryArchived, http.StatusConflict, want},
+		{"a member changes an entry", http.MethodPut, one, valid, true, nil, http.StatusOK, want},
+		{"someone else's entry", http.MethodPut, one, valid, true, thunderdome.ErrTimeEntryForbidden, http.StatusForbidden, want},
+		{"a member removes", http.MethodDelete, one, "", true, nil, http.StatusOK, thunderdome.TimeEntryInput{}},
+		{"an outsider can't remove", http.MethodDelete, one, "", false, nil, http.StatusForbidden, thunderdome.TimeEntryInput{}},
+		{"gone", http.MethodDelete, one, "", true, thunderdome.ErrTimeEntryNotFound, http.StatusNotFound, thunderdome.TimeEntryInput{}},
+		{"not an ID", http.MethodDelete, base + "/nope", "", true, nil, http.StatusBadRequest, thunderdome.TimeEntryInput{}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &timeEntryStub{err: tt.err}
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+
+			timeEntryHandler(tt.member, "MEMBER", stub).ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.entry, stub.entry)
+		})
+	}
+
+	t.Run("a project admin deletes as an admin", func(t *testing.T) {
+		stub := &timeEntryStub{}
+		rec := httptest.NewRecorder()
+
+		timeEntryHandler(true, "ADMIN", stub).ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, one, nil))
+
+		require.Equal(t, http.StatusOK, rec.Code)
+		assert.True(t, stub.isAdmin)
+		assert.Equal(t, scopeItemID, stub.touched)
+	})
+
+	t.Run("without a start the time began now", func(t *testing.T) {
+		stub := &timeEntryStub{}
+		rec := httptest.NewRecorder()
+		body := `{"categoryId":"` + scopeLookupID + `","minutes":10}`
+
+		timeEntryHandler(true, "MEMBER", stub).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, base, strings.NewReader(body)))
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.WithinDuration(t, time.Now(), stub.entry.StartedAt, time.Minute)
+	})
+
+	t.Run("the list can be limited", func(t *testing.T) {
+		stub := &timeEntryStub{}
+		rec := httptest.NewRecorder()
+		query := "?from=2026-12-01&to=2026-12-07&offset=-300&userId=" + testUserID + "&categoryId=" + scopeLookupID
+
+		timeEntryHandler(true, "MEMBER", stub).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, base+query, nil))
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Equal(t, thunderdome.TimeEntryFilter{
+			UserID: testUserID, CategoryID: scopeLookupID, OffsetMinutes: -300,
+			From: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), To: time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC),
+		}, stub.filter)
+	})
+
+	for _, query := range []string{"?from=2026-12-01", "?from=2026-12-07&to=2026-12-01", "?userId=x", "?categoryId=x", "?offset=9999", "?offset=x"} {
+		t.Run("a list with "+query+" is refused", func(t *testing.T) {
+			rec := httptest.NewRecorder()
+
+			timeEntryHandler(true, "MEMBER", &timeEntryStub{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, base+query, nil))
+
+			assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+		})
+	}
+}

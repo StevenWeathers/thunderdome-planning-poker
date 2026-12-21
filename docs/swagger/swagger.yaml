@@ -3781,6 +3781,41 @@ definitions:
     required:
     - role
     type: object
+  http.timeCategoryRequestBody:
+    properties:
+      archived:
+        description: Archived categories keep their time but take no more
+        type: boolean
+      color:
+        description: Color is one of the label colors, gray when left out
+        type: string
+      name:
+        description: Name is what the category is called, unique in the project ignoring
+          case
+        type: string
+      sortOrder:
+        description: SortOrder places the category in the list, last when left out
+        type: integer
+    type: object
+  http.timeEntryRequestBody:
+    properties:
+      categoryId:
+        description: CategoryID is what the time was spent on
+        type: string
+      description:
+        description: Description says what it was, plain text
+        type: string
+      minutes:
+        description: Minutes is the time spent, from 1 minute to a day
+        type: integer
+      sprintId:
+        description: SprintID is the sprint the time belongs to, left out when it
+          has none
+        type: string
+      startedAt:
+        description: StartedAt is when the time began, RFC 3339, now when left out
+        type: string
+    type: object
   http.updateOwnPasswordRequestBody:
     properties:
       currentPassword:
@@ -14452,6 +14487,53 @@ definitions:
       id:
         type: string
       name:
+        type: string
+    type: object
+  thunderdome.TimeCategory:
+    properties:
+      archived:
+        description: Archived categories keep their time but take no more
+        type: boolean
+      color:
+        type: string
+      entryCount:
+        description: EntryCount is how many entries are logged against it
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      sortOrder:
+        type: integer
+    type: object
+  thunderdome.TimeEntry:
+    properties:
+      author:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: Author is nil when their account is gone
+      categoryColor:
+        type: string
+      categoryId:
+        type: string
+      categoryName:
+        type: string
+      createdAt:
+        type: string
+      description:
+        description: Description is plain text, empty when it says nothing
+        type: string
+      id:
+        type: string
+      minutes:
+        type: integer
+      projectId:
+        type: string
+      sprintId:
+        description: SprintID is the sprint the time belongs to, nil when it has none
+        type: string
+      startedAt:
+        description: StartedAt is when the time began
         type: string
     type: object
   thunderdome.TimeOff:
@@ -79406,6 +79488,402 @@ paths:
       summary: Get Project Tech Debt Report
       tags:
       - report
+  /projects/{projectId}/time-categories:
+    get:
+      description: get the categories time that isn't on a work item is logged against,
+        in order
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: include the archived categories
+        in: query
+        name: archived
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TimeCategory'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Time Categories
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: adds a category to log time that isn't on a work item against.
+        A project has at most 50.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/http.timeCategoryRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TimeCategory'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Time Category
+      tags:
+      - workItem
+  /projects/{projectId}/time-categories/{categoryId}:
+    delete:
+      description: removes a time category nothing was logged against, the others
+        are archived instead
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category ID
+        in: path
+        name: categoryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Time Category
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: renames, recolors, reorders, archives or restores a time category
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category ID
+        in: path
+        name: categoryId
+        required: true
+        type: string
+      - description: the category
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/http.timeCategoryRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TimeCategory'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Time Category
+      tags:
+      - workItem
+  /projects/{projectId}/time-entries:
+    get:
+      description: |-
+        get the time logged on a project that isn't on a work item, the latest first and at most 500. Days
+        are in the viewer's time zone and count when the time began.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the first day, YYYY-MM-DD, with to
+        in: query
+        name: from
+        type: string
+      - description: the last day, YYYY-MM-DD, up to 366 days after from
+        in: query
+        name: to
+        type: string
+      - description: minutes the viewer's days are ahead of UTC
+        in: query
+        name: offset
+        type: integer
+      - description: only the time of this member
+        in: query
+        name: userId
+        type: string
+      - description: only the time of this category
+        in: query
+        name: categoryId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TimeEntry'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Time Entries
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: logs time spent on a project that isn't on a work item, such as
+        a standup, against a category
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the time
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.timeEntryRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TimeEntry'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Time Entry
+      tags:
+      - workItem
+  /projects/{projectId}/time-entries/{entryId}:
+    delete:
+      description: removes logged time, only for its author and project admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the time entry ID
+        in: path
+        name: entryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Time Entry
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: changes logged time, only its author may
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the time entry ID
+        in: path
+        name: entryId
+        required: true
+        type: string
+      - description: the time
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.timeEntryRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TimeEntry'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Time Entry
+      tags:
+      - workItem
   /projects/{projectId}/timesheet:
     get:
       description: |-
