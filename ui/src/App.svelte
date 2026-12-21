@@ -153,6 +153,11 @@
   router.on(appRoutes.openSource, () => {
     showPage(() => import('./pages/support/OpenSource.svelte'), {}, 'open-source');
   });
+  if (AppConfig.SubscriptionsEnabled) {
+    router.on(appRoutes.selfHosting, () => {
+      showPage(() => import('./pages/SelfHostingLanding.svelte'), {}, 'self-hosting');
+    });
+  }
   router.on(appRoutes.guides, () => {
     showPage(() => import('./pages/guides/GuideIndex.svelte'), {}, 'guides');
   });

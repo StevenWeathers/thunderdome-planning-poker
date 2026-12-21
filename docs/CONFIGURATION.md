@@ -77,7 +77,7 @@ settings when `auth.method` is set to `header`, `ldap`, or `oidc`.
 
 ### Database configuration
 
-Thunderdome uses a Postgres (13 is the minimum required version) database to store all data, the following
+Thunderdome uses a Postgres (15 is the minimum required version) database to store all data, the following
 configuration options exist:
 
 | Option                 | Environment Variable | Description                                                                  | Default Value |
@@ -507,7 +507,7 @@ further left were written by the client and are ignored.
 
 The server gives each public page its own title, description, canonical link and Open Graph tags: the home page, the
 Planning Poker, retrospectives, story mapping and projects pages, the daily standup, teams and organizations pages,
-pricing (where subscriptions are on) and open source pages. Pages of features that are turned off aren't listed. The
+pricing and self-hosting (where subscriptions are on) and open source pages. Pages of features that are turned off aren't listed. The
 canonical and preview addresses are built from `http.domain`, `http.secure_protocol` and `http.path_prefix`, so set
 them to the address people use.
 

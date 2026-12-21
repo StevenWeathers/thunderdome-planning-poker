@@ -2,11 +2,11 @@
   import PageLayout from '../../components/PageLayout.svelte';
   import HeroSection from '../../components/landing/HeroSection.svelte';
   import FinalCTA from '../../components/landing/FinalCTA.svelte';
-  import { AppConfig } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import { onMount } from 'svelte';
 
-  const { PathPrefix, RepoURL } = AppConfig;
+  const { PathPrefix, RepoURL, SubscriptionsEnabled } = AppConfig;
   let htmlContent = $state('');
 
   onMount(() => {
@@ -36,6 +36,17 @@
 
   <PageLayout>
     {@html htmlContent}
+
+    {#if SubscriptionsEnabled}
+      <p class="my-8 text-center">
+        <a
+          href={appRoutes.selfHosting}
+          class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-full transition duration-300 shadow-lg"
+        >
+          {$LL.selfHostingExplore()}
+        </a>
+      </p>
+    {/if}
   </PageLayout>
 
   <FinalCTA
