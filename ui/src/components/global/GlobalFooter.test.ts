@@ -14,6 +14,12 @@ describe('GlobalFooter', () => {
       .toBeInTheDocument();
   });
 
+  it('links to the agile guides', async () => {
+    render(GlobalFooter);
+
+    await expect.element(page.getByRole('link', { name: 'Agile Guides' })).toHaveAttribute('href', '/guides');
+  });
+
   it('offers language and theme to visitors without a session', async () => {
     user.delete();
     render(GlobalFooter);

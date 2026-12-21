@@ -7,6 +7,7 @@
   import LL from '../../i18n/i18n-svelte';
   import CreateStoryboard from '../../components/storyboard/CreateStoryboard.svelte';
   import BoxList from '../../components/BoxList.svelte';
+  import { guidePath } from '../../components/guides/guides';
   import Pagination from '../../components/global/Pagination.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -103,6 +104,11 @@
   </div>
 
   <div class="w-full text-gray-600 dark:text-gray-300">
-    <p class="py-8 md:text-lg italic">{$LL.storyboardDescription()}</p>
+    <p class="pt-8 pb-4 md:text-lg italic">{$LL.storyboardDescription()}</p>
+    <p class="pb-8">
+      <a href={guidePath('story-mapping')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+        {$LL.storyMappingGuideLink()}
+      </a>
+    </p>
   </div>
 </PageLayout>

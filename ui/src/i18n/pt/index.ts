@@ -1011,6 +1011,8 @@ const pt: Translation = {
   storyboardAddColumn: 'Adidionar Coluna',
   storyboardAddError: 'Erro ao tentar adicionar storyboard.',
   storyboardAddGoal: 'Adicionar objetivo',
+  agileGuides: 'Guias ágeis',
+  storyMappingGuideLink: 'Novo no Story Mapping? Leia o guia',
   storyboardAddStoryToColumn: 'Adicionar história à coluna',
   storyboardAddSuccess: 'Storyboard adicionado com sucesso.',
   storyboardColumns: 'Colunas do Storyboard',

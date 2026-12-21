@@ -1,0 +1,68 @@
+import { test } from "@fixtures/user-sessions";
+import { expect } from "@playwright/test";
+
+test.describe("Agile guides", { tag: ["@landing"] }, () => {
+  test("are reached from the footer and read by visitors", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("contentinfo").getByRole("link", { name: "Agile Guides" }).click();
+    await expect(page).toHaveURL(/\/guides$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Agile Guides" })).toBeVisible();
+
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: /Story Mapping/ })
+      .click();
+    await expect(page).toHaveURL(/\/guides\/story-mapping$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Story Mapping" })).toBeVisible();
+  });
+
+  test("keep their title when a section is opened from the table of contents", async ({ page }) => {
+    await page.goto("/guides/story-mapping");
+    await expect(page).toHaveTitle("Story Mapping Guide | Thunderdome");
+
+    await page
+      .getByRole("navigation", { name: "On this page" })
+      .getByRole("link", { name: "Common pitfalls" })
+      .click();
+
+    await expect(page).toHaveURL(/#pitfalls$/);
+    await expect(page.getByRole("heading", { name: "Common pitfalls" })).toBeInViewport();
+    await expect(page).toHaveTitle("Story Mapping Guide | Thunderdome");
+  });
+
+  test("open at the section a link names", async ({ page }) => {
+    await page.goto("/guides/story-mapping#pitfalls");
+
+    await expect(page.getByRole("heading", { name: "Common pitfalls" })).toBeInViewport();
+  });
+
+  test("are linked from the Story Mapping landing page", async ({ page }) => {
+    await page.goto("/storyboards");
+
+    await page.getByRole("link", { name: "New to Story Mapping? Read the guide" }).click();
+
+    await expect(page).toHaveURL(/\/guides\/story-mapping$/);
+  });
+
+  test("are linked from the storyboards of a signed in user", async ({ registeredPage }) => {
+    await registeredPage.page.goto("/storyboards");
+
+    await registeredPage.page
+      .getByRole("link", { name: "New to Story Mapping? Read the guide" })
+      .click();
+
+    await expect(registeredPage.page).toHaveURL(/\/guides\/story-mapping$/);
+  });
+
+  test("are served with their own metadata and listed in the sitemap", async ({ request }) => {
+    const html = await (await request.get("/guides/story-mapping")).text();
+    expect(html).toContain("<title>Story Mapping Guide | Thunderdome</title>");
+    expect(html).toContain('content="index, follow"');
+    expect(html).toMatch(/<link rel="canonical" href="[^"]*\/guides\/story-mapping"/);
+
+    const sitemap = await request.get("/sitemap.xml");
+    // an instance that keeps search engines out has no sitemap
+    if (sitemap.ok()) expect(await sitemap.text()).toContain("/guides/story-mapping</loc>");
+  });
+});

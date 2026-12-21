@@ -963,6 +963,9 @@ Group or earlier asks for confirmation first, since moving on from Group to Vote
 
 ## Story Mapping
 
+New to the practice? The Story Mapping guide at `/guides/story-mapping` explains it, with a worked example. All agile
+guides are listed at `/guides`, linked from the footer, and need no account.
+
 Stories are units of work that need to be sized.
 
 ### Goals

@@ -1008,6 +1008,8 @@ const ru: Translation = {
   storyboardAddColumn: 'Add Column',
   storyboardAddError: 'Error attempting to add storyboard.',
   storyboardAddGoal: 'Add Goal',
+  agileGuides: 'Руководства по Agile',
+  storyMappingGuideLink: 'Впервые составляете карту историй? Прочтите руководство',
   storyboardAddStoryToColumn: 'Add Story to Column',
   storyboardAddSuccess: 'Storyboard added successfully.',
   storyboardColumns: 'Storyboard Columns',
