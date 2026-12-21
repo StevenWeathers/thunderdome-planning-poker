@@ -64,6 +64,9 @@ func (s *Service) registerPeopleRoutes(router *http.ServeMux, prefix string, sig
 	s.reviews().RegisterRoutes(router, prefix)
 	s.strategy().RegisterGoalRoutes(router, prefix)
 	orgs.RegisterRoutes(router, prefix)
+	if s.SCIMDataSvc != nil && s.Config.OrganizationsEnabled {
+		s.scimAPI().RegisterRoutes(router, prefix)
+	}
 	if s.Config.SubscriptionsEnabled {
 		admins.RegisterUserSubscriptionRoutes(router, prefix)
 	}

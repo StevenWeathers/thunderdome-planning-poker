@@ -16,7 +16,7 @@
   import { countBelow } from './reportsBelow';
   import { apiErrorCode } from '../workitem/itemLookups';
   import LL, { locale } from '../../i18n/i18n-svelte';
-  import { PathPrefix } from '../../config';
+  import { AppConfig, PathPrefix } from '../../config';
   import { user } from '../../stores';
 
   import type { NotificationService } from '../../types/notifications';
@@ -27,6 +27,7 @@
     OrganizationStructureLogEntry,
     OrganizationUserRole,
   } from '../../types/team';
+  import type { ScimSyncedFields } from '../../types/scim';
 
   interface Props {
     xfetch: ApiClient;
@@ -51,6 +52,8 @@
   let limited = $state(false);
   let importing = $state(false);
   let suggesting = $state(false);
+  // the primary lead the organization's identity provider keeps of each member it manages
+  let managedLeads = $state<Record<string, string>>({});
 
   const toolClasses =
     'inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:border-indigo-500 dark:border-gray-600 dark:text-gray-300';
@@ -104,6 +107,15 @@
     // the setting and the log belong to the organization's page
     if (departmentId) return;
 
+    if (canManage && AppConfig.OrgSSOEnabled) {
+      get('/scim/synced-fields')
+        .then((fields: ScimSyncedFields[]) => {
+          managedLeads = Object.fromEntries(fields.filter(f => f.leadId).map(f => [f.userId, f.leadId]));
+        })
+        // the server refuses the change all the same
+        .catch(() => {});
+    }
+
     get('/structure')
       .then(settings => (limited = !!settings?.treeAdminsOnly))
       .catch(() => notifications.danger($LL.orgReportingGetError()));
@@ -119,8 +131,16 @@
     xfetch(path, { method })
       .then(load)
       .catch(async error => {
-        const outside = (await apiErrorCode(error)) === 'ORGANIZATION_PRIMARY_OUTSIDE_DEPARTMENT';
-        notifications.danger(outside ? $LL.orgReportingPrimaryOutside() : $LL.orgReportingSaveError());
+        const code = await apiErrorCode(error);
+        const managed = code === 'SCIM_MANAGED_FIELD';
+        const outside = code === 'ORGANIZATION_PRIMARY_OUTSIDE_DEPARTMENT';
+        notifications.danger(
+          managed
+            ? $LL.scimManagedField()
+            : outside
+              ? $LL.orgReportingPrimaryOutside()
+              : $LL.orgReportingSaveError(),
+        );
       });
   }
 
@@ -149,7 +169,7 @@
       <span class="rounded-full bg-indigo-100 px-2 text-xs text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
         {$LL.orgReportingPrimary()}
       </span>
-    {:else if canManage && link.roleKind === 'reporting'}
+    {:else if canManage && link.roleKind === 'reporting' && !managedLeads[link.userId]}
       <button
         type="button"
         class="text-xs text-blue-600 hover:underline dark:text-blue-400"
@@ -171,7 +191,11 @@
         {link.reviewHistory ? $LL.orgReportingHistoryStop() : $LL.orgReportingHistoryAllow()}
       </button>
     {/if}
-    {#if canManage}
+    {#if canManage && link.isPrimary && managedLeads[link.userId] === link.leadId}
+      <span class="text-xs text-gray-500 dark:text-gray-400" title={$LL.scimManagedField()} data-testid="scim-managed">
+        SCIM<span class="sr-only">: {$LL.scimManagedField()}</span>
+      </span>
+    {:else if canManage}
       <button
         type="button"
         class="text-gray-400 hover:text-red-500"

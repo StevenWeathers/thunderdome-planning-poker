@@ -527,6 +527,12 @@ func (s *Service) handleOrganizationUpdateUser() http.HandlerFunc {
 			return
 		}
 
+		if u.Title != nil && !s.scimAllows(w, r, func(g SCIMGuard) error {
+			return g.RefuseTitleChange(ctx, orgID, userID, *u.Title)
+		}) {
+			return
+		}
+
 		_, err := s.OrganizationDataSvc.OrganizationUpdateUser(ctx, orgID, userID, u.Role, u.Title, u.Notes)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error(

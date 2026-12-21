@@ -18,6 +18,8 @@
     inheritedTitle?: string;
     /** whether the member has a title and notes besides their role */
     showDetails?: boolean;
+    /** whether the organization's identity provider keeps the title, which makes it read only */
+    titleManaged?: boolean;
   }
 
   let {
@@ -31,6 +33,7 @@
     titleOptions = [],
     inheritedTitle = '',
     showDetails = true,
+    titleManaged = false,
   }: Props = $props();
 
   const roles = ['ADMIN', 'MEMBER', 'VIEWER'];
@@ -79,7 +82,7 @@
         <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="userTitleChoice">
           {$LL.userTitleLabel()}
         </label>
-        <SelectInput bind:value={titleChoice} id="userTitleChoice" name="userTitleChoice">
+        <SelectInput bind:value={titleChoice} id="userTitleChoice" name="userTitleChoice" disabled={titleManaged}>
           <option value="">
             {inheritedTitle ? $LL.userTitleInherited({ title: inheritedTitle }) : $LL.userTitleNone()}
           </option>
@@ -101,12 +104,17 @@
           id="userTitle"
           name="userTitle"
           maxlength={128}
+          disabled={titleManaged}
           autocomplete="off"
           placeholder={inheritedTitle
             ? $LL.userTitleInherited({ title: inheritedTitle })
             : $LL.userTitlePlaceholder()}
         />
       </div>
+    {/if}
+
+    {#if showDetails && titleManaged}
+      <p class="mb-4 text-sm text-gray-500 dark:text-gray-400" data-testid="title-managed">{$LL.scimManagedField()}</p>
     {/if}
 
     {#if showDetails}

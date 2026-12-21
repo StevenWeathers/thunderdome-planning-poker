@@ -1,6 +1,13 @@
 package http
 
-import "github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
+import (
+	"context"
+	"errors"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+	"go.uber.org/zap"
+)
 
 func (s *Service) orgConfig() *orgapi.Config {
 	return &orgapi.Config{
@@ -14,7 +21,7 @@ func (s *Service) orgConfig() *orgapi.Config {
 }
 
 func (s *Service) orgAPI() *orgapi.Service {
-	return &orgapi.Service{
+	orgs := &orgapi.Service{
 		Guard:                       s.guard(),
 		Config:                      s.orgConfig(),
 		Logger:                      s.Logger,
@@ -40,4 +47,15 @@ func (s *Service) orgAPI() *orgapi.Service {
 		RetroDataSvc:                s.RetroDataSvc,
 		UserTitleDataSvc:            s.UserTitleDataSvc,
 	}
+	if s.SCIMDataSvc != nil {
+		orgs.SCIMGuard = s.SCIMDataSvc
+		orgs.SCIMReconcile = func(ctx context.Context, orgID string) {
+			// there is nothing to put back where provisioning is off
+			if err := s.SCIM.Reconcile(ctx, orgID); err != nil && !errors.Is(err, thunderdome.ErrSCIMNotOn) {
+				s.Logger.Ctx(ctx).Error("scim reconcile error", zap.Error(err), zap.String("organization_id", orgID))
+			}
+		}
+	}
+
+	return orgs
 }

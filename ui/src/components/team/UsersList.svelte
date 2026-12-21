@@ -20,9 +20,11 @@
   import { BadgeCheck, UserCheck, UserX } from '@lucide/svelte';
   import { user as sessionUser } from '../../stores';
   import { apiErrorCode } from '../workitem/itemLookups';
+  import { AppConfig } from '../../config';
 
   import type { AddUserRequest, InviteUserRequest, OrganizationUserRole, UserTitle } from '../../types/team';
   import type { NotificationService } from '../../types/notifications';
+  import type { ScimSyncedFields } from '../../types/scim';
   import type { ApiClient } from '../../types/apiclient';
 
   interface Props {
@@ -61,6 +63,10 @@
   let rolesUser = $state<any>(null);
 
   let disableUser = $state<{ id: string; name: string } | null>(null);
+  // the members whose title the organization's identity provider keeps
+  let managedTitles = $state<string[]>([]);
+  // and those it keeps in this department, who can't be removed from it
+  let managedHere = $state<string[]>([]);
   // projects have no members of their own to disable
   const canDisable = $derived(pageType !== 'project');
 
@@ -79,6 +85,21 @@
   }
 
   onMount(() => {
+    const scimPage = pageType === 'organization' || pageType === 'department';
+    if (scimPage && orgId && isAdmin && AppConfig.OrgSSOEnabled) {
+      xfetch(`/api/organizations/${orgId}/scim/synced-fields`)
+        .then(res => res.json())
+        .then(function (result) {
+          const fields: ScimSyncedFields[] = result.data;
+          if (pageType === 'organization') {
+            managedTitles = fields.filter(f => f.title).map(f => f.userId);
+          } else {
+            managedHere = fields.filter(f => f.departmentId === deptId).map(f => f.userId);
+          }
+        })
+        // the server refuses the change all the same
+        .catch(() => {});
+    }
     if (pageType === 'organization') {
       loadOrgStructure(teamPrefix, xfetch).then(enabled => {
         if (enabled) {
@@ -148,8 +169,10 @@
         notifications.success($LL.userUpdateSuccess());
         getUsers();
       })
-      .catch(function () {
-        notifications.danger($LL.userUpdateError());
+      .catch(async function (error) {
+        notifications.danger(
+          (await apiErrorCode(error)).includes('SCIM_MANAGED_FIELD') ? $LL.scimManagedField() : $LL.userUpdateError(),
+        );
       });
   }
 
@@ -160,8 +183,10 @@
         notifications.success($LL.userRemoveSuccess());
         getUsers();
       })
-      .catch(function () {
-        notifications.danger($LL.userRemoveError());
+      .catch(async function (error) {
+        notifications.danger(
+          (await apiErrorCode(error)).includes('SCIM_MANAGED_FIELD') ? $LL.scimManagedField() : $LL.userRemoveError(),
+        );
       });
   }
 
@@ -345,7 +370,13 @@
                   <CrudActions
                     editBtnClickHandler={() => openUpdateUser(user)}
                     deleteBtnClickHandler={toggleRemoveUser(user.id)}
+                    deleteBtnEnabled={!managedHere.includes(user.id)}
                   >
+                    {#if managedHere.includes(user.id)}
+                      <span class="text-xs text-gray-500 dark:text-gray-400" title={$LL.scimManagedField()} data-testid="scim-managed">
+                        SCIM<span class="sr-only">: {$LL.scimManagedField()}</span>
+                      </span>
+                    {/if}
                     {#if canDisable && user.disabledHere}
                       <button
                         type="button"
@@ -408,6 +439,7 @@
 
   {#if showUpdateUser}
     <UpdateUser
+      titleManaged={managedTitles.includes(updateUser.id)}
       toggleUpdate={toggleUpdateUser({})}
       handleUpdate={handleUserUpdate}
       userId={updateUser.id}

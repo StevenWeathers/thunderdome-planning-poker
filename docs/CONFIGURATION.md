@@ -371,7 +371,8 @@ auth:
 
 With `auth.method` set to `normal`, organization admins can sign their members in through their own OpenID Connect
 identity provider, such as Okta, Microsoft Entra ID, Google Workspace or Keycloak. Each organization sets up its own
-provider from its settings page. SAML, SCIM and mapping identity provider claims to roles aren't supported.
+provider from its settings page, and can have it provision members with
+[SCIM](GUIDE.md#scim-provisioning). SAML and mapping identity provider claims to roles aren't supported.
 
 It's on by default, but only works when all of these hold:
 

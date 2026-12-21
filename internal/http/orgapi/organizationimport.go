@@ -2,6 +2,7 @@ package orgapi
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -71,6 +72,11 @@ func (s *Service) handleOrganizationReportingImport() http.HandlerFunc {
 		if err != nil {
 			s.organizationReportingFailure(w, r, "handleOrganizationReportingImport", err)
 			return
+		}
+
+		// what the organization's identity provider keeps is put back over the file's
+		if result.Applied && s.SCIMReconcile != nil {
+			s.SCIMReconcile(context.WithoutCancel(r.Context()), ids[0])
 		}
 
 		web.Success(w, http.StatusOK, result, nil)

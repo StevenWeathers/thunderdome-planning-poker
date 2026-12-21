@@ -14,6 +14,7 @@
   import LogoUpload from '../../components/global/LogoUpload.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import OrgSSOSettings from '../../components/organization/OrgSSOSettings.svelte';
+  import OrgSCIMSettings from '../../components/organization/OrgSCIMSettings.svelte';
   import OrgStructureSettings from '../../components/organization/OrgStructureSettings.svelte';
   import OrgCompanyValues from '../../components/organization/OrgCompanyValues.svelte';
   import OrgProfileSettings from '../../components/organization/OrgProfileSettings.svelte';
@@ -178,6 +179,7 @@
   {#if isAdmin && AppConfig.OrgSSOEnabled && organization.id}
     {#if orgSSOAvailable}
       <OrgSSOSettings {xfetch} {notifications} {organizationId} />
+      <OrgSCIMSettings {xfetch} {notifications} {organizationId} />
     {:else}
       <p class="mt-8 text-sm text-gray-600 dark:text-gray-400" data-testid="org-sso-subscription">
         {$LL.orgSSOSubscriptionRequired()}

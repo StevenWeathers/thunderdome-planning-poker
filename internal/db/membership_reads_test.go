@@ -29,14 +29,15 @@ type directReads struct {
 }
 
 const (
-	listsMembers     = "lists or counts every member for those who manage them, disabled ones included"
-	tellsChanges     = "compares every member with an earlier look, so being disabled or enabled is seen"
-	managesMember    = "the member being changed, by themselves or an admin, may be disabled; routes decide who may ask"
-	movesMembers     = "imports and exports cover every member, disabled ones included"
-	showsHistory     = "a department admin sees what changed about their people, including who was disabled"
-	showsMember      = "the profile being looked at, not who may look"
-	countsDisabled   = "the admin dashboard totals disabled people, naming nobody"
-	keepsRestriction = "a feature turned off where someone is disabled stays off for them"
+	listsMembers      = "lists or counts every member for those who manage them, disabled ones included"
+	tellsChanges      = "compares every member with an earlier look, so being disabled or enabled is seen"
+	managesMember     = "the member being changed, by themselves or an admin, may be disabled; routes decide who may ask"
+	movesMembers      = "imports and exports cover every member, disabled ones included"
+	showsHistory      = "a department admin sees what changed about their people, including who was disabled"
+	showsMember       = "the profile being looked at, not who may look"
+	countsDisabled    = "the admin dashboard totals disabled people, naming nobody"
+	keepsRestriction  = "a feature turned off where someone is disabled stays off for them"
+	provisionsMembers = "provisioning covers every member the identity provider names, disabled ones included"
 )
 
 // keyed by the file, from the root of the repository, and the function or declaration reading the tables
@@ -52,6 +53,9 @@ var allowedDirectReads = map[string]directReads{
 	"internal/db/workitem/projectexport.go:exportQueries":                    {2, movesMembers},
 	"internal/db/project/user.go:GetProjectUsers":                            {2, listsMembers},
 	"internal/db/project/team.go:GetProjectAvailableUsers":                   {1, listsMembers},
+	"internal/db/orgscim/store.go:Directory":                                 {2, provisionsMembers},
+	"internal/db/orgscim/store.go:Link":                                      {1, provisionsMembers},
+	"internal/db/orgscim/store.go:SetDepartment":                             {2, provisionsMembers},
 	"internal/db/member_feature.go:MemberHasFeature":                         {2, keepsRestriction},
 	"internal/db/review_audience.go:ReviewWriterCurrent":                     {1, keepsRestriction},
 	"internal/db/reviewcycle/reviewcycle.go:candidates":                      {1, keepsRestriction},

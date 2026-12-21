@@ -196,6 +196,11 @@ func (s *Service) handleOrganizationReportingAdd() http.HandlerFunc {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
+		if request.Primary && !s.scimAllows(w, r, func(g SCIMGuard) error {
+			return g.RefusePrimaryLead(r.Context(), ids[0], request.UserIDs, request.LeadID)
+		}) {
+			return
+		}
 		err := s.OrganizationRoleDataSvc.OrganizationReportingAdd(r.Context(), requestActorID(r), ids[0],
 			request.UserIDs, request.LeadID, request.RoleID, request.Primary, departmentScope(r)...)
 		if err != nil {
@@ -226,6 +231,9 @@ func (s *Service) handleOrganizationReportingPrimary() http.HandlerFunc {
 		if !ok {
 			return
 		}
+		if !s.scimAllows(w, r, func(g SCIMGuard) error { return g.RefuseLinkPrimary(r.Context(), ids[0], ids[1]) }) {
+			return
+		}
 		if err := s.OrganizationRoleDataSvc.OrganizationReportingSetPrimary(r.Context(), requestActorID(r), ids[0], ids[1], departmentScope(r)...); err != nil {
 			s.organizationReportingFailure(w, r, "handleOrganizationReportingPrimary", err)
 			return
@@ -252,6 +260,9 @@ func (s *Service) handleOrganizationReportingEnd() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := web.PathIDs(w, r, "orgId", "linkId")
 		if !ok {
+			return
+		}
+		if !s.scimAllows(w, r, func(g SCIMGuard) error { return g.RefuseLinkEnd(r.Context(), ids[0], ids[1]) }) {
 			return
 		}
 		if err := s.OrganizationRoleDataSvc.OrganizationReportingEnd(r.Context(), requestActorID(r), ids[0], ids[1], departmentScope(r)...); err != nil {

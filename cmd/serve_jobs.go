@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/scim"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/agreementreminder"
@@ -103,6 +104,11 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 			Disconnect:           h.DisconnectUsers, Forget: h.OrgSSOProviders.Forget,
 		}
 		go ssoRunner.Run(context.Background())
+	}
+
+	// brings organizations with SCIM up to date with what waits on nothing their identity provider sends
+	if data.scim != nil {
+		go (&scim.Runner{Reconciler: h.SCIM, Organizations: data.scim.Organizations}).Run(context.Background())
 	}
 
 	// tells the owners of wiki pages that a page is due for review
