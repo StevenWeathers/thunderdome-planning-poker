@@ -10,8 +10,9 @@ import (
 )
 
 // storageFiles sums the recorded size of every file, wherever its bytes are kept, by kind and by what holds it: an
-// organization, department or team, or for a game or storyboard of no team, a user. Only sizes are read, never names or
-// contents. A table that holds file bytes belongs here as well as in internal/storage/move.go.
+// organization, department or team, or a user. A game or storyboard of no team is held by the owner of the first project
+// it was linked to, and by its creator when it has none. Only sizes are read, never names or contents. A table that
+// holds file bytes belongs here as well as in internal/storage/move.go, with its kind in thunderdome.StorageKinds.
 const storageFiles = `
 	files (kind, organization_id, department_id, team_id, user_id, bytes) AS (
 		SELECT '` + thunderdome.StorageProjectImage + `', p.organization_id, p.department_id, p.team_id, NULL::uuid, SUM(f.size)
@@ -29,13 +30,27 @@ const storageFiles = `
 			FROM thunderdome.project_item_attachment f JOIN thunderdome.project p ON p.id = f.project_id
 			GROUP BY p.id
 		UNION ALL
-		SELECT '` + thunderdome.StorageStoryAttachment + `', NULL, NULL, b.team_id, b.owner_id, SUM(f.size)
-			FROM thunderdome.storyboard_story_attachment f JOIN thunderdome.storyboard b ON b.id = f.storyboard_id
-			GROUP BY b.id
+		SELECT '` + thunderdome.StorageStoryAttachment + `', p.organization_id, p.department_id, COALESCE(g.team_id, p.team_id),
+				g.owner_id, SUM(f.size)
+			FROM thunderdome.storyboard_story_attachment f JOIN thunderdome.storyboard g ON g.id = f.storyboard_id
+			LEFT JOIN LATERAL (
+				SELECT p.organization_id, p.department_id, p.team_id
+				FROM thunderdome.project_storyboard l JOIN thunderdome.project p ON p.id = l.project_id
+				WHERE g.team_id IS NULL AND l.storyboard_id = g.id
+				ORDER BY l.created_at, p.id LIMIT 1
+			) p ON TRUE
+			GROUP BY g.id, p.organization_id, p.department_id, p.team_id
 		UNION ALL
-		SELECT '` + thunderdome.StoragePokerImage + `', NULL, NULL, g.team_id, g.owner_id, SUM(f.size)
+		SELECT '` + thunderdome.StoragePokerImage + `', p.organization_id, p.department_id, COALESCE(g.team_id, p.team_id),
+				g.owner_id, SUM(f.size)
 			FROM thunderdome.poker_imported_image f JOIN thunderdome.poker g ON g.id = f.poker_id
-			GROUP BY g.id
+			LEFT JOIN LATERAL (
+				SELECT p.organization_id, p.department_id, p.team_id
+				FROM thunderdome.project_poker l JOIN thunderdome.project p ON p.id = l.project_id
+				WHERE g.team_id IS NULL AND l.poker_id = g.id
+				ORDER BY l.created_at, p.id LIMIT 1
+			) p ON TRUE
+			GROUP BY g.id, p.organization_id, p.department_id, p.team_id
 		UNION ALL
 		SELECT '` + thunderdome.StorageEntityLogo + `', COALESCE(f.organization_id, p.organization_id),
 				COALESCE(f.department_id, p.department_id), COALESCE(f.team_id, p.team_id), NULL, f.size

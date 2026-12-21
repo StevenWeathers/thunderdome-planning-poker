@@ -37,7 +37,7 @@
 
   const { OrganizationsEnabled } = AppConfig;
   const pageLimit = 25;
-  // the most of a limit that can be used before it is flagged, as the server does
+  // what the server flags, from this much of a limit up: see thunderdome.StorageNearLimitPercent
   const nearLimitPercent = 80;
   const linkClass = 'text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600';
 

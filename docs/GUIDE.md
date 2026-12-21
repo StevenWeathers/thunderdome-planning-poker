@@ -5337,14 +5337,16 @@ webhooks, and a **Last 30 Days** group with new registered users, projects, work
 
 ### Storage
 
+![Admin storage page](img/admin-storage.png)
+
 The **Storage** page shows where the space taken by uploaded files goes, wherever the instance keeps their bytes. It
 reads the recorded size of each file, never file names or contents.
 
 - **Use by kind of file:** work item images, wiki images, wiki files, work item attachments, story attachments,
   imported game images, logos and avatars.
 - **Largest owners:** organizations (with their departments, teams and projects), teams outside any organization, and
-  users (their avatar and the files of their games and storyboards that belong to no team), each broken down by kind and
-  sortable by any column.
+  users (their avatar and the files of their games and storyboards that have no team and are linked to no project), each
+  broken down by kind and sortable by any column.
 - **Use of limits:** images of each project (its work items and wiki together) and of each organization, department and
   team wiki against 100 MB, or 200 MB with a subscription (200 MB for all where the instance has no subscriptions), and
   attachments of each project against `CONFIG_PROJECT_ATTACHMENTS_MAX_MB`. Those at 80% or more are flagged. The same

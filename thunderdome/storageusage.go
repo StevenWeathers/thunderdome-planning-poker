@@ -19,7 +19,8 @@ var StorageKinds = []string{
 }
 
 // Who storage is attributed to. An organization has the files of its departments, teams and projects, a team is one
-// outside of any organization, and a user has their avatar and what is in games and storyboards of no team.
+// outside of any organization, and a user has their avatar and what is in their games and storyboards that have no team
+// and are linked to no project.
 const (
 	StorageOwnerOrganization = "organization"
 	StorageOwnerTeam         = "team"

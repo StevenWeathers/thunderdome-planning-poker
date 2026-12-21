@@ -76,7 +76,7 @@ func (f storageFixture) avatar(userID string, size int) {
 }
 
 // pokerImage adds a game of the team, or of the user alone when teamID is empty, with an image
-func (f storageFixture) pokerImage(teamID string, userID string, size int) {
+func (f storageFixture) pokerImage(teamID string, userID string, size int) string {
 	pokerID := f.id(`INSERT INTO thunderdome.poker (name, owner_id, team_id)
 		VALUES ('g', $1, NULLIF($2, '')::uuid) RETURNING id`, userID, teamID)
 	storyID := f.id(`INSERT INTO thunderdome.poker_story (poker_id, name, position) VALUES ($1, 's', 0) RETURNING id`,
@@ -84,9 +84,11 @@ func (f storageFixture) pokerImage(teamID string, userID string, size int) {
 	f.exec(`INSERT INTO thunderdome.poker_imported_image
 		(poker_id, story_id, source_url, content_type, size, storage, storage_key)
 		VALUES ($1, $2, 'u', 'image/png', $3, 's3', gen_random_uuid()::text)`, pokerID, storyID, size)
+
+	return pokerID
 }
 
-func (f storageFixture) storyAttachment(teamID string, userID string, size int) {
+func (f storageFixture) storyAttachment(teamID string, userID string, size int) string {
 	boardID := f.id(`INSERT INTO thunderdome.storyboard (name, owner_id, team_id)
 		VALUES ('b', $1, NULLIF($2, '')::uuid) RETURNING id`, userID, teamID)
 	goalID := f.id(`INSERT INTO thunderdome.storyboard_goal (storyboard_id, name, display_order)
@@ -98,6 +100,8 @@ func (f storageFixture) storyAttachment(teamID string, userID string, size int) 
 	f.exec(`INSERT INTO thunderdome.storyboard_story_attachment
 		(storyboard_id, story_id, name, content_type, size, storage, storage_key)
 		VALUES ($1, $2, 'secret.txt', 'text/plain', $3, 's3', gen_random_uuid()::text)`, boardID, storyID, size)
+
+	return boardID
 }
 
 func ownerBytes(owners []*thunderdome.StorageOwner) map[string]map[string]int64 {
@@ -160,6 +164,15 @@ func TestAdminStorageAttribution(t *testing.T) {
 	f.logo("team_id", deptTeamID, 4096)
 	f.logo("project_id", deptProject, 8192)
 
+	// a game and storyboard with no team belong to the owner of the project they are linked to, counted once however
+	// many they are linked to
+	game := f.pokerImage("", userID, 16384)
+	board := f.storyAttachment("", userID, 32768)
+	for _, projectID := range []string{orgProject, deptProject} {
+		f.exec(`INSERT INTO thunderdome.project_poker (project_id, poker_id) VALUES ($1, $2)`, projectID, game)
+		f.exec(`INSERT INTO thunderdome.project_storyboard (project_id, storyboard_id) VALUES ($1, $2)`, projectID, board)
+	}
+
 	// a team outside any organization
 	f.projectImage(teamProject, 3)
 	f.wikiFile(f.wiki("team_id", teamID), "file", 5)
@@ -178,10 +191,10 @@ func TestAdminStorageAttribution(t *testing.T) {
 	assert.Equal(t, 1, count)
 	require.Len(t, orgs, 1)
 	assert.Equal(t, orgID, orgs[0].ID)
-	assert.Equal(t, int64(16383), orgs[0].TotalBytes)
+	assert.Equal(t, int64(65535), orgs[0].TotalBytes)
 	assert.Equal(t, map[string]map[string]int64{"org": {
-		"project_image": 7, "wiki_image": 56, "wiki_file": 64, "item_attachment": 128, "story_attachment": 256,
-		"poker_image": 512, "entity_logo": 15360,
+		"project_image": 7, "wiki_image": 56, "wiki_file": 64, "item_attachment": 128, "story_attachment": 33024,
+		"poker_image": 16896, "entity_logo": 15360,
 	}}, ownerBytes(orgs))
 
 	teams, count, err := svc.StorageOwners(ctx, thunderdome.StorageOwnerTeam, thunderdome.StorageSortTotal, true, 10, 0)
@@ -200,7 +213,7 @@ func TestAdminStorageAttribution(t *testing.T) {
 
 	totals, err := svc.StorageTotals(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, int64(16383+39+59), totals.TotalBytes)
+	assert.Equal(t, int64(65535+39+59), totals.TotalBytes)
 	assert.Equal(t, int64(10), totals.ByKind["project_image"])
 	assert.Equal(t, int64(17), totals.ByKind["user_avatar"])
 }
