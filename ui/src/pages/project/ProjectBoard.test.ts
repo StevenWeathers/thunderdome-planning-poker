@@ -204,6 +204,14 @@ describe('ProjectBoard', () => {
     expect(page.getByTestId('bulk-edit').query()).toBeNull();
   });
 
+  it('links to the Kanban guide', async () => {
+    setup();
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to Kanban? Read the guide' }))
+      .toHaveAttribute('href', '/guides/kanban');
+  });
+
   it('marks a column at or over its limit without stopping anything', async () => {
     const rows = [item('1', 'ready'), item('2', 'ready'), item('3', 'ready')];
     setup({ rows, limits: { todo: 3, done: 1 } });

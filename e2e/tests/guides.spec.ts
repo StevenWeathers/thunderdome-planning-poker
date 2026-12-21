@@ -112,14 +112,17 @@ test.describe("Guides", { tag: ["@landing"] }, () => {
     }
   });
 
-  const ceremonies = [
+  const fromTheIndex = [
     ["daily-standup", "Daily Standup"],
     ["sprint-planning", "Sprint Planning"],
     ["sprint-review", "Sprint Review"],
     ["backlog-refinement", "Backlog Refinement"],
+    ["scrum", "Scrum"],
+    ["kanban", "Kanban"],
+    ["choosing-a-way-of-working", "Choosing a Way of Working"],
   ];
 
-  for (const [slug, title] of ceremonies) {
+  for (const [slug, title] of fromTheIndex) {
     test(`include ${title}, read by visitors from the index`, async ({ page }) => {
       await page.goto("/guides");
 

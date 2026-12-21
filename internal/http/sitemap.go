@@ -22,6 +22,7 @@ func (s *Service) publicPagePaths() []string {
 		"/", "/for-teams", "/daily-standup", "/guides", "/guides/agile-ceremonies",
 		"/guides/story-mapping", "/guides/planning-poker", "/guides/retrospectives", "/guides/daily-standup",
 		"/guides/sprint-planning", "/guides/sprint-review", "/guides/backlog-refinement",
+		"/guides/ways-of-working", "/guides/scrum", "/guides/kanban", "/guides/choosing-a-way-of-working",
 	}
 	if s.Config.FeaturePoker {
 		paths = append(paths, "/games")
