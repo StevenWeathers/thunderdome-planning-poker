@@ -105,7 +105,7 @@ test.describe("Project time that isn't on a work item", { tag: ["@project"] }, (
     const { sam, projectId } = await seedProject(testDatabase, run);
 
     await signIn(page, sam);
-    await page.goto(`/projects/${projectId}/settings?settings=work-items`);
+    await page.goto(`/projects/${projectId}/settings?settings=time`);
     const ceremonies = page.getByTestId("project-ceremonies");
     await ceremonies.getByTestId("project-ceremony-add").click();
     await page.getByLabel("Title").fill("Daily standup");
