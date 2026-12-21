@@ -34,6 +34,7 @@ const premiumItem = (text: string) => page.getByRole('listitem').filter({ hasTex
 
 describe('Pricing page', () => {
   afterEach(() => {
+    delete flags.SubscriptionsEnabled;
     subscription.Individual.Enabled = true;
     subscription.Team.Enabled = true;
     subscription.Organization.Enabled = true;
@@ -197,6 +198,24 @@ describe('Pricing page', () => {
     await expect.element(page.getByRole('separator', { name: 'Want digital sovereignty?' })).toBeInTheDocument();
     await expect.element(page.getByRole('heading', { name: 'Sovereign, Open Source Thunderdome' })).toBeInTheDocument();
     await expect.element(page.getByText('Every premium feature included, free')).toBeInTheDocument();
+  });
+
+  it('leads from the self-hosting section to the self-hosting page, where the installation guide now is', async () => {
+    flags.SubscriptionsEnabled = true;
+    render(Pricing);
+
+    await expect
+      .element(page.getByRole('link', { name: 'Explore self-hosting' }))
+      .toHaveAttribute('href', appRoutes.selfHosting);
+    await expect.element(page.getByRole('link', { name: /Installation Guide/ })).not.toBeInTheDocument();
+  });
+
+  it('keeps the installation guide where there is no self-hosting page', async () => {
+    flags.SubscriptionsEnabled = false;
+    render(Pricing);
+
+    await expect.element(page.getByRole('link', { name: /Installation Guide/ })).toBeInTheDocument();
+    await expect.element(page.getByRole('link', { name: 'Explore self-hosting' })).not.toBeInTheDocument();
   });
 
   it('links the self-hosting section to the open source page', async () => {

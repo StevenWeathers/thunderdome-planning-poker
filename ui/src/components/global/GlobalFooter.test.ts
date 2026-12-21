@@ -1,11 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import GlobalFooter from './GlobalFooter.svelte';
 import { user } from '../../stores';
 import type { SessionUser } from '../../types/user';
 
+const flags = vi.hoisted(() => ({}) as Record<string, boolean>);
+
+vi.mock('../../config', async importOriginal => {
+  const config = await importOriginal<typeof import('../../config')>();
+
+  return { ...config, AppConfig: new Proxy({ ...config.AppConfig }, { get: (t, k) => flags[k as string] ?? t[k] }) };
+});
+
 describe('GlobalFooter', () => {
+  afterEach(() => delete flags.SubscriptionsEnabled);
+
   it('attributes the Planning Poker trademark', async () => {
     render(GlobalFooter);
 
@@ -18,6 +28,19 @@ describe('GlobalFooter', () => {
     render(GlobalFooter);
 
     await expect.element(page.getByRole('link', { name: 'Agile Guides' })).toHaveAttribute('href', '/guides');
+  });
+
+  it('links to the self-hosting page only where there are subscriptions', async () => {
+    flags.SubscriptionsEnabled = true;
+    const subscribed = render(GlobalFooter);
+
+    await expect.element(page.getByRole('link', { name: 'Self-Hosting' })).toHaveAttribute('href', '/self-hosting');
+    subscribed.unmount();
+
+    flags.SubscriptionsEnabled = false;
+    render(GlobalFooter);
+
+    await expect.element(page.getByRole('link', { name: 'Self-Hosting' })).not.toBeInTheDocument();
   });
 
   it('offers language and theme to visitors without a session', async () => {

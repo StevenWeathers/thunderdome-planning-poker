@@ -77,7 +77,7 @@ settings when `auth.method` is set to `header`, `ldap`, or `oidc`.
 
 ### Database configuration
 
-Thunderdome uses a Postgres (13 is the minimum required version) database to store all data, the following
+Thunderdome uses a Postgres (15 is the minimum required version) database to store all data, the following
 configuration options exist:
 
 | Option                 | Environment Variable | Description                                                                  | Default Value |
@@ -377,7 +377,7 @@ identity provider, such as Okta, Microsoft Entra ID, Google Workspace or Keycloa
 provider from its settings page, and can have it provision members with
 [SCIM](GUIDE.md#scim-provisioning). SAML and mapping identity provider claims to roles aren't supported.
 
-It's on by default, but only works when all of these hold:
+It's off by default. Turn on `auth.org_sso.enabled`, and it works when all of these hold:
 
 - `auth.method` is `normal`
 - `config.organizations_enabled` is `true`
@@ -507,7 +507,7 @@ further left were written by the client and are ignored.
 
 The server gives each public page its own title, description, canonical link and Open Graph tags: the home page, the
 Planning Poker, retrospectives, story mapping and projects pages, the daily standup, teams and organizations pages,
-pricing (where subscriptions are on) and open source pages. Pages of features that are turned off aren't listed. The
+pricing and self-hosting (where subscriptions are on) and open source pages. Pages of features that are turned off aren't listed. The
 canonical and preview addresses are built from `http.domain`, `http.secure_protocol` and `http.path_prefix`, so set
 them to the address people use.
 

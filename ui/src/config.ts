@@ -101,6 +101,7 @@ const appRoutes = {
   support: `${PathPrefix}/support`,
   supportTickets: `${PathPrefix}/support/tickets`,
   openSource: `${PathPrefix}/open-source`,
+  selfHosting: `${PathPrefix}/self-hosting`,
   guides: `${PathPrefix}/guides`,
   invite: `${PathPrefix}/invite`,
   sharedRoadmap: `${PathPrefix}/shared/roadmaps`,

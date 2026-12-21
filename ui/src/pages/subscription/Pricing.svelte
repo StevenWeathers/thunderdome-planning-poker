@@ -37,8 +37,15 @@
   import GithubIcon from '../../components/icons/Github.svelte';
   import LL from '../../i18n/i18n-svelte';
 
+  // the main and the other buttons of the self-hosting section
+  const primaryLinkClasses =
+    'bg-white text-indigo-600 hover:bg-indigo-50 font-bold py-3 px-6 rounded-full transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1';
+  const outlineLinkClasses =
+    'border-2 border-white text-white hover:bg-white hover:text-indigo-600 font-bold py-3 px-6 rounded-full transition duration-300';
+
   const {
     RepoURL,
+    SubscriptionsEnabled,
     FeatureHealthCheck,
     FeatureProject,
     FeatureProjectWebhooks,
@@ -729,17 +736,26 @@
               </ul>
             </div>
             <div class="flex flex-wrap gap-4">
+              {#if SubscriptionsEnabled}
+                <a
+                  href={appRoutes.selfHosting}
+                  class={primaryLinkClasses}
+                  >{$LL.selfHostingExplore()}</a
+                >
+              {/if}
               <a
                 href={appRoutes.openSource}
-                class="bg-white text-indigo-600 hover:bg-indigo-50 font-bold py-3 px-6 rounded-full transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                class={SubscriptionsEnabled ? outlineLinkClasses : primaryLinkClasses}
                 >{$LL.pricingSovereignWhyOpenSource()}</a
               >
-              <a
-                href="{RepoURL}/blob/main/docs/INSTALLATION.md"
-                target="_blank"
-                class="border-2 border-white text-white hover:bg-white hover:text-indigo-600 font-bold py-3 px-6 rounded-full transition duration-300"
-                >📚 {$LL.pricingSovereignInstallGuide()}</a
-              >
+              {#if !SubscriptionsEnabled}
+                <a
+                  href="{RepoURL}/blob/main/docs/INSTALLATION.md"
+                  target="_blank"
+                  class={outlineLinkClasses}
+                  >📚 {$LL.pricingSovereignInstallGuide()}</a
+                >
+              {/if}
               <a
                 href={RepoURL}
                 target="_blank"

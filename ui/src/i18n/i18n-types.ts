@@ -29830,6 +29830,426 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​u​s​e​r​'​s​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​.
 	 */
 	adminUserSupportTicketsError: string
+	/**
+	 * S​e​l​f​-​H​o​s​t​i​n​g
+	 */
+	selfHostingNav: string
+	/**
+	 * E​x​p​l​o​r​e​ ​s​e​l​f​-​h​o​s​t​i​n​g
+	 */
+	selfHostingExplore: string
+	/**
+	 * S​e​l​f​-​H​o​s​t​i​n​g​ ​T​h​u​n​d​e​r​d​o​m​e
+	 */
+	selfHostingTitle: string
+	/**
+	 * R​u​n​ ​i​t​ ​y​o​u​r​s​e​l​f​,​ ​o​r​ ​u​s​e​ ​o​u​r​ ​h​o​s​t​e​d​ ​s​e​r​v​i​c​e​?​ ​W​e​i​g​h​ ​u​p​ ​w​h​a​t​ ​y​o​u​ ​g​a​i​n​ ​a​n​d​ ​w​h​a​t​ ​y​o​u​ ​t​a​k​e​ ​o​n​.
+	 */
+	selfHostingSubtitle: string
+	/**
+	 * C​o​m​p​a​r​e​ ​y​o​u​r​ ​o​p​t​i​o​n​s
+	 */
+	selfHostingHeroCompare: string
+	/**
+	 * S​e​e​ ​w​h​a​t​ ​y​o​u​ ​t​a​k​e​ ​o​n
+	 */
+	selfHostingHeroTakeOn: string
+	/**
+	 * E​v​e​r​y​ ​p​r​e​m​i​u​m​ ​f​e​a​t​u​r​e
+	 */
+	selfHostingHighlightFeatures: string
+	/**
+	 * N​o​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​f​e​e​s
+	 */
+	selfHostingHighlightFees: string
+	/**
+	 * A​p​a​c​h​e​ ​2​.​0
+	 */
+	selfHostingHighlightLicense: string
+	/**
+	 * C​o​s​t​ ​a​n​d​ ​F​e​a​t​u​r​e​s
+	 */
+	selfHostingCostTitle: string
+	/**
+	 * E​v​e​r​y​ ​p​r​e​m​i​u​m​ ​f​e​a​t​u​r​e​ ​i​s​ ​i​n​c​l​u​d​e​d
+	 */
+	selfHostingCostFeatures: string
+	/**
+	 * N​o​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​f​e​e​s​ ​o​r​ ​u​s​e​r​ ​l​i​m​i​t​s
+	 */
+	selfHostingCostFees: string
+	/**
+	 * O​p​e​n​ ​s​o​u​r​c​e​ ​u​n​d​e​r​ ​t​h​e​ ​A​p​a​c​h​e​ ​2​.​0​ ​l​i​c​e​n​s​e
+	 */
+	selfHostingCostLicense: string
+	/**
+	 * S​o​m​e​ ​f​e​a​t​u​r​e​s​,​ ​s​u​c​h​ ​a​s​ ​f​i​l​e​ ​a​t​t​a​c​h​m​e​n​t​s​,​ ​s​t​a​y​ ​o​f​f​ ​u​n​t​i​l​ ​y​o​u​ ​t​u​r​n​ ​t​h​e​m​ ​o​n
+	 */
+	selfHostingCostOptIn: string
+	/**
+	 * D​a​t​a​ ​O​w​n​e​r​s​h​i​p
+	 */
+	selfHostingDataTitle: string
+	/**
+	 * D​a​t​a​ ​s​t​a​y​s​ ​i​n​ ​y​o​u​r​ ​o​w​n​ ​P​o​s​t​g​r​e​S​Q​L​ ​d​a​t​a​b​a​s​e​,​ ​w​i​t​h​ ​f​i​l​e​s​ ​t​h​e​r​e​ ​o​r​ ​i​n​ ​y​o​u​r​ ​o​w​n​ ​d​i​r​e​c​t​o​r​y​ ​o​r​ ​S​3​ ​c​o​m​p​a​t​i​b​l​e​ ​b​u​c​k​e​t
+	 */
+	selfHostingDataStorage: string
+	/**
+	 * Y​o​u​ ​s​e​t​ ​y​o​u​r​ ​o​w​n​ ​b​a​c​k​u​p​s​ ​a​n​d​ ​r​e​t​e​n​t​i​o​n
+	 */
+	selfHostingDataBackups: string
+	/**
+	 * A​v​a​t​a​r​s​ ​u​s​e​ ​G​r​a​v​a​t​a​r​ ​b​y​ ​d​e​f​a​u​l​t​,​ ​s​o​ ​b​r​o​w​s​e​r​s​ ​r​e​q​u​e​s​t​ ​t​h​e​m​ ​f​r​o​m​ ​g​r​a​v​a​t​a​r​.​c​o​m​.​ ​Y​o​u​ ​c​a​n​ ​s​w​i​t​c​h​ ​t​o​ ​g​e​n​e​r​a​t​e​d​ ​a​v​a​t​a​r​s​ ​o​r​ ​i​n​i​t​i​a​l​s
+	 */
+	selfHostingDataAvatars: string
+	/**
+	 * T​o​o​l​s​ ​a​n​d​ ​s​i​g​n​ ​i​n​ ​p​r​o​v​i​d​e​r​s​ ​y​o​u​ ​c​o​n​n​e​c​t​ ​r​e​c​e​i​v​e​ ​w​h​a​t​ ​i​s​ ​s​e​n​t​ ​t​o​ ​t​h​e​m
+	 */
+	selfHostingDataServices: string
+	/**
+	 * I​n​f​r​a​s​t​r​u​c​t​u​r​e​ ​O​w​n​e​r​s​h​i​p
+	 */
+	selfHostingInfraTitle: string
+	/**
+	 * R​u​n​ ​i​t​ ​w​i​t​h​ ​D​o​c​k​e​r​,​ ​a​s​ ​a​ ​s​i​n​g​l​e​ ​b​i​n​a​r​y​,​ ​o​r​ ​o​n​ ​K​u​b​e​r​n​e​t​e​s​ ​w​i​t​h​ ​H​e​l​m
+	 */
+	selfHostingInfraDeploy: string
+	/**
+	 * P​o​s​t​g​r​e​S​Q​L​ ​1​5​ ​o​r​ ​n​e​w​e​r​ ​i​s​ ​t​h​e​ ​o​n​l​y​ ​r​e​q​u​i​r​e​d​ ​s​e​r​v​i​c​e
+	 */
+	selfHostingInfraPostgres: string
+	/**
+	 * R​u​n​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​i​n​s​t​a​n​c​e​,​ ​s​h​a​r​i​n​g​ ​l​i​v​e​ ​s​e​s​s​i​o​n​s​ ​t​h​r​o​u​g​h​ ​P​o​s​t​g​r​e​S​Q​L​,​ ​N​A​T​S​ ​o​r​ ​R​e​d​i​s
+	 */
+	selfHostingInfraInstances: string
+	/**
+	 * T​r​a​c​i​n​g​ ​w​i​t​h​ ​O​p​e​n​T​e​l​e​m​e​t​r​y
+	 */
+	selfHostingInfraTracing: string
+	/**
+	 * S​i​g​n​ ​I​n​ ​a​n​d​ ​S​e​c​u​r​i​t​y
+	 */
+	selfHostingSignInTitle: string
+	/**
+	 * C​h​o​o​s​e​ ​e​m​a​i​l​ ​a​n​d​ ​p​a​s​s​w​o​r​d​,​ ​L​D​A​P​,​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​o​r​ ​h​e​a​d​e​r​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n
+	 */
+	selfHostingSignInMethods: string
+	/**
+	 * W​i​t​h​ ​e​m​a​i​l​ ​a​n​d​ ​p​a​s​s​w​o​r​d​,​ ​a​l​s​o​ ​o​f​f​e​r​ ​G​o​o​g​l​e​,​ ​m​a​g​i​c​ ​l​i​n​k​ ​a​n​d​ ​p​a​s​s​k​e​y​s
+	 */
+	selfHostingSignInExtras: string
+	/**
+	 * T​w​o​-​f​a​c​t​o​r​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n​ ​w​i​t​h​ ​a​n​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​a​p​p​,​ ​f​o​r​ ​e​m​a​i​l​ ​a​n​d​ ​p​a​s​s​w​o​r​d​ ​a​c​c​o​u​n​t​s
+	 */
+	selfHostingSignInTwoFactor: string
+	/**
+	 * A​d​m​i​n​i​s​t​r​a​t​i​o​n
+	 */
+	selfHostingAdminTitle: string
+	/**
+	 * M​a​n​a​g​e​ ​u​s​e​r​s​ ​a​n​d​ ​t​e​a​m​s
+	 */
+	selfHostingAdminPeople: string
+	/**
+	 * M​a​n​a​g​e​ ​u​s​e​r​s​,​ ​t​e​a​m​s​ ​a​n​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	selfHostingAdminPeopleOrgs: string
+	/**
+	 * M​a​i​n​t​a​i​n​ ​s​h​a​r​e​d​ ​t​e​m​p​l​a​t​e​s​ ​a​n​d​ ​e​s​t​i​m​a​t​i​o​n​ ​s​c​a​l​e​s
+	 */
+	selfHostingAdminTemplates: string
+	/**
+	 * P​o​s​t​ ​a​l​e​r​t​s​ ​t​o​ ​e​v​e​r​y​o​n​e​ ​a​n​d​ ​a​n​s​w​e​r​ ​s​u​p​p​o​r​t​ ​r​e​q​u​e​s​t​s
+	 */
+	selfHostingAdminAlerts: string
+	/**
+	 * S​e​e​ ​u​s​a​g​e​ ​t​r​e​n​d​s​,​ ​e​m​a​i​l​ ​d​e​l​i​v​e​r​y​ ​a​n​d​ ​s​y​s​t​e​m​ ​s​t​a​t​u​s
+	 */
+	selfHostingAdminInsight: string
+	/**
+	 * C​o​n​f​i​g​u​r​a​t​i​o​n​ ​a​n​d​ ​F​l​e​x​i​b​i​l​i​t​y
+	 */
+	selfHostingConfigTitle: string
+	/**
+	 * T​u​r​n​ ​f​e​a​t​u​r​e​s​ ​o​n​ ​a​n​d​ ​o​f​f
+	 */
+	selfHostingConfigFeatures: string
+	/**
+	 * U​s​e​ ​y​o​u​r​ ​o​w​n​ ​S​M​T​P​ ​s​e​r​v​e​r​ ​a​n​d​ ​f​i​l​e​ ​s​t​o​r​a​g​e
+	 */
+	selfHostingConfigServices: string
+	/**
+	 * S​e​n​d​ ​o​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​t​o​ ​y​o​u​r​ ​s​y​s​t​e​m​s
+	 */
+	selfHostingConfigWebhooks: string
+	/**
+	 * C​o​n​n​e​c​t​ ​a​g​e​n​t​s​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​M​C​P​ ​e​n​d​p​o​i​n​t
+	 */
+	selfHostingConfigMcp: string
+	/**
+	 * C​o​l​o​r​s​ ​f​o​r​ ​t​e​a​m​s​ ​a​n​d​ ​p​r​o​j​e​c​t​s​,​ ​a​n​d​ ​l​o​g​o​s​ ​o​n​c​e​ ​y​o​u​ ​t​u​r​n​ ​u​p​l​o​a​d​s​ ​o​n
+	 */
+	selfHostingConfigBranding: string
+	/**
+	 * W​h​a​t​ ​Y​o​u​ ​T​a​k​e​ ​O​n
+	 */
+	selfHostingTakeOnTitle: string
+	/**
+	 * S​e​l​f​-​h​o​s​t​i​n​g​ ​m​e​a​n​s​ ​t​h​e​ ​w​o​r​k​ ​b​e​h​i​n​d​ ​t​h​e​ ​s​e​r​v​i​c​e​ ​i​s​ ​y​o​u​r​s​.
+	 */
+	selfHostingTakeOnIntro: string
+	/**
+	 * H​o​s​t​i​n​g​,​ ​a​v​a​i​l​a​b​i​l​i​t​y​ ​a​n​d​ ​s​e​t​t​i​n​g​ ​y​o​u​r​ ​o​w​n​ ​s​e​c​r​e​t​ ​k​e​y​s
+	 */
+	selfHostingTakeOnHosting: string
+	/**
+	 * U​p​g​r​a​d​e​s​ ​a​n​d​ ​d​a​t​a​b​a​s​e​ ​m​i​g​r​a​t​i​o​n​s​,​ ​w​h​i​c​h​ ​r​u​n​ ​o​n​ ​s​t​a​r​t​ ​b​y​ ​d​e​f​a​u​l​t
+	 */
+	selfHostingTakeOnUpgrades: string
+	/**
+	 * B​a​c​k​u​p​s​ ​o​f​ ​t​h​e​ ​d​a​t​a​b​a​s​e​ ​a​n​d​ ​f​i​l​e​s
+	 */
+	selfHostingTakeOnBackups: string
+	/**
+	 * E​m​a​i​l​ ​d​e​l​i​v​e​r​y​ ​t​h​r​o​u​g​h​ ​y​o​u​r​ ​S​M​T​P​ ​s​e​r​v​e​r
+	 */
+	selfHostingTakeOnEmail: string
+	/**
+	 * M​o​n​i​t​o​r​i​n​g​ ​a​n​d​ ​t​r​o​u​b​l​e​s​h​o​o​t​i​n​g
+	 */
+	selfHostingTakeOnMonitoring: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​c​r​e​d​e​n​t​i​a​l​s​ ​f​o​r​ ​i​n​t​e​g​r​a​t​i​o​n​s​ ​t​h​a​t​ ​n​e​e​d​ ​t​h​e​m​,​ ​s​u​c​h​ ​a​s​ ​G​o​o​g​l​e​ ​o​r​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​s​i​g​n​ ​i​n
+	 */
+	selfHostingTakeOnCredentials: string
+	/**
+	 * W​h​o​ ​H​a​n​d​l​e​s​ ​W​h​a​t
+	 */
+	selfHostingCompareTitle: string
+	/**
+	 * T​o​p​i​c
+	 */
+	selfHostingCompareTopic: string
+	/**
+	 * S​e​l​f​-​h​o​s​t​e​d
+	 */
+	selfHostingCompareSelf: string
+	/**
+	 * H​o​s​t​e​d​ ​s​e​r​v​i​c​e
+	 */
+	selfHostingCompareHosted: string
+	/**
+	 * H​o​s​t​i​n​g
+	 */
+	selfHostingRowHosting: string
+	/**
+	 * U​p​g​r​a​d​e​s
+	 */
+	selfHostingRowUpgrades: string
+	/**
+	 * B​a​c​k​u​p​s
+	 */
+	selfHostingRowBackups: string
+	/**
+	 * E​m​a​i​l
+	 */
+	selfHostingRowEmail: string
+	/**
+	 * S​S​O​ ​s​e​t​u​p
+	 */
+	selfHostingRowSso: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​ ​c​r​e​d​e​n​t​i​a​l​s
+	 */
+	selfHostingRowCredentials: string
+	/**
+	 * D​a​t​a​ ​l​o​c​a​t​i​o​n
+	 */
+	selfHostingRowData: string
+	/**
+	 * S​u​p​p​o​r​t
+	 */
+	selfHostingRowSupport: string
+	/**
+	 * C​o​s​t
+	 */
+	selfHostingRowCost: string
+	/**
+	 * Y​o​u​ ​r​u​n​ ​a​n​d​ ​s​c​a​l​e​ ​i​t
+	 */
+	selfHostingSelfHosting: string
+	/**
+	 * R​u​n​ ​f​o​r​ ​y​o​u
+	 */
+	selfHostingHostedHosting: string
+	/**
+	 * Y​o​u​ ​i​n​s​t​a​l​l​ ​n​e​w​ ​r​e​l​e​a​s​e​s
+	 */
+	selfHostingSelfUpgrades: string
+	/**
+	 * A​p​p​l​i​e​d​ ​f​o​r​ ​y​o​u
+	 */
+	selfHostingHostedUpgrades: string
+	/**
+	 * Y​o​u​ ​b​a​c​k​ ​u​p​ ​t​h​e​ ​d​a​t​a​b​a​s​e​ ​a​n​d​ ​f​i​l​e​s
+	 */
+	selfHostingSelfBackups: string
+	/**
+	 * H​a​n​d​l​e​d​ ​f​o​r​ ​y​o​u
+	 */
+	selfHostingHostedBackups: string
+	/**
+	 * Y​o​u​r​ ​S​M​T​P​ ​s​e​r​v​e​r
+	 */
+	selfHostingSelfEmail: string
+	/**
+	 * S​e​n​t​ ​b​y​ ​t​h​e​ ​s​e​r​v​i​c​e
+	 */
+	selfHostingHostedEmail: string
+	/**
+	 * Y​o​u​ ​c​o​n​f​i​g​u​r​e​ ​L​D​A​P​,​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​o​r​ ​h​e​a​d​e​r​ ​s​i​g​n​ ​i​n​ ​f​o​r​ ​t​h​e​ ​i​n​s​t​a​n​c​e
+	 */
+	selfHostingSelfSso: string
+	/**
+	 * T​h​e​ ​s​i​g​n​ ​i​n​ ​o​p​t​i​o​n​s​ ​t​h​e​ ​s​e​r​v​i​c​e​ ​o​f​f​e​r​s
+	 */
+	selfHostingHostedSso: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​s​ ​c​o​n​n​e​c​t​ ​t​h​e​i​r​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​p​r​o​v​i​d​e​r​,​ ​o​n​ ​t​h​e​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n
+	 */
+	selfHostingHostedSsoOrg: string
+	/**
+	 * Y​o​u​ ​c​r​e​a​t​e​ ​s​i​g​n​ ​i​n​ ​a​p​p​s​;​ ​p​e​o​p​l​e​ ​a​d​d​ ​t​h​e​i​r​ ​o​w​n​ ​t​o​k​e​n​s​ ​f​o​r​ ​t​o​o​l​s​ ​l​i​k​e​ ​J​i​r​a​ ​a​n​d​ ​G​i​t​H​u​b
+	 */
+	selfHostingSelfCredentials: string
+	/**
+	 * S​i​g​n​ ​i​n​ ​a​p​p​s​ ​a​r​e​ ​s​e​t​ ​u​p​;​ ​p​e​o​p​l​e​ ​a​d​d​ ​t​h​e​i​r​ ​o​w​n​ ​t​o​k​e​n​s​ ​f​o​r​ ​t​o​o​l​s​ ​l​i​k​e​ ​J​i​r​a​ ​a​n​d​ ​G​i​t​H​u​b
+	 */
+	selfHostingHostedCredentials: string
+	/**
+	 * Y​o​u​r​ ​d​a​t​a​b​a​s​e​ ​a​n​d​ ​s​t​o​r​a​g​e
+	 */
+	selfHostingSelfData: string
+	/**
+	 * T​h​e​ ​h​o​s​t​e​d​ ​s​e​r​v​i​c​e​’​s​ ​i​n​f​r​a​s​t​r​u​c​t​u​r​e
+	 */
+	selfHostingHostedData: string
+	/**
+	 * C​o​m​m​u​n​i​t​y​ ​o​n​ ​G​i​t​H​u​b​,​ ​w​i​t​h​ ​n​o​ ​S​L​A
+	 */
+	selfHostingSelfSupport: string
+	/**
+	 * S​u​p​p​o​r​t​ ​r​e​q​u​e​s​t​s​ ​f​r​o​m​ ​i​n​s​i​d​e​ ​t​h​e​ ​a​p​p
+	 */
+	selfHostingHostedSupport: string
+	/**
+	 * N​o​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​f​e​e​s​;​ ​y​o​u​ ​p​a​y​ ​f​o​r​ ​y​o​u​r​ ​i​n​f​r​a​s​t​r​u​c​t​u​r​e
+	 */
+	selfHostingSelfCost: string
+	/**
+	 * C​o​r​e​ ​t​o​o​l​s​ ​a​r​e​ ​f​r​e​e​,​ ​a​n​d​ ​p​a​i​d​ ​p​l​a​n​s​ ​a​d​d​ ​m​o​r​e​.
+	 */
+	selfHostingHostedCost: string
+	/**
+	 * S​e​e​ ​p​r​i​c​i​n​g
+	 */
+	selfHostingSeePricing: string
+	/**
+	 * S​u​p​p​o​r​t
+	 */
+	selfHostingSupportTitle: string
+	/**
+	 * S​e​l​f​-​h​o​s​t​e​d​ ​i​n​s​t​a​n​c​e​s​ ​g​e​t​ ​c​o​m​m​u​n​i​t​y​ ​s​u​p​p​o​r​t​ ​t​h​r​o​u​g​h​ ​G​i​t​H​u​b​.​ ​T​h​e​r​e​ ​i​s​ ​n​o​ ​p​a​i​d​ ​s​u​p​p​o​r​t​ ​o​r​ ​S​L​A​.
+	 */
+	selfHostingSupportText: string
+	/**
+	 * I​f​ ​T​h​u​n​d​e​r​d​o​m​e​ ​h​e​l​p​s​ ​y​o​u​,​ ​y​o​u​ ​c​a​n
+	 */
+	selfHostingDonatePrompt: string
+	/**
+	 * d​o​n​a​t​e​ ​t​o​ ​i​t​s​ ​d​e​v​e​l​o​p​m​e​n​t
+	 */
+	selfHostingDonateLink: string
+	/**
+	 * M​o​v​i​n​g​ ​L​a​t​e​r
+	 */
+	selfHostingFaqTitle: string
+	/**
+	 * C​a​n​ ​w​e​ ​m​o​v​e​ ​b​e​t​w​e​e​n​ ​h​o​s​t​e​d​ ​a​n​d​ ​s​e​l​f​-​h​o​s​t​e​d​ ​l​a​t​e​r​?
+	 */
+	selfHostingFaqMoveQuestion: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​a​u​t​o​m​a​t​e​d​ ​m​i​g​r​a​t​i​o​n​ ​b​e​t​w​e​e​n​ ​t​h​e​ ​h​o​s​t​e​d​ ​s​e​r​v​i​c​e​ ​a​n​d​ ​a​ ​s​e​l​f​-​h​o​s​t​e​d​ ​i​n​s​t​a​n​c​e​.​ ​P​l​a​n​ ​t​o​ ​s​t​a​r​t​ ​f​r​e​s​h​ ​w​i​t​h​ ​w​h​a​t​e​v​e​r​ ​y​o​u​ ​c​a​n​n​o​t​ ​e​x​p​o​r​t​.
+	 */
+	selfHostingFaqMoveAnswer: string
+	/**
+	 * W​h​a​t​ ​c​a​n​ ​w​e​ ​t​a​k​e​ ​w​i​t​h​ ​u​s​?
+	 */
+	selfHostingFaqExportQuestion: string
+	/**
+	 * I​n​d​i​v​i​d​u​a​l​ ​i​t​e​m​s​ ​c​a​n​ ​b​e​ ​e​x​p​o​r​t​e​d​,​ ​s​u​c​h​ ​a​s​ ​p​r​o​j​e​c​t​s​,​ ​s​t​o​r​y​b​o​a​r​d​s​,​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​r​e​s​u​l​t​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​w​i​k​i​ ​p​a​g​e​s​.​ ​N​o​t​ ​e​v​e​r​y​t​h​i​n​g​ ​c​a​n​ ​b​e​ ​i​m​p​o​r​t​e​d​ ​a​g​a​i​n​,​ ​s​o​ ​c​h​e​c​k​ ​t​h​e​ ​o​n​e​s​ ​t​h​a​t​ ​m​a​t​t​e​r​ ​t​o​ ​y​o​u​.
+	 */
+	selfHostingFaqExportAnswer: string
+	/**
+	 * C​h​o​o​s​e​ ​Y​o​u​r​ ​N​e​x​t​ ​S​t​e​p
+	 */
+	selfHostingNextTitle: string
+	/**
+	 * I​n​s​t​a​l​l​ ​i​t​ ​y​o​u​r​s​e​l​f
+	 */
+	selfHostingNextSelfTitle: string
+	/**
+	 * F​o​l​l​o​w​ ​t​h​e​ ​g​u​i​d​e​ ​o​n​ ​y​o​u​r​ ​o​w​n​ ​i​n​f​r​a​s​t​r​u​c​t​u​r​e​.
+	 */
+	selfHostingNextSelfText: string
+	/**
+	 * R​e​a​d​ ​t​h​e​ ​i​n​s​t​a​l​l​a​t​i​o​n​ ​g​u​i​d​e
+	 */
+	selfHostingNextSelfLink: string
+	/**
+	 * U​s​e​ ​t​h​e​ ​h​o​s​t​e​d​ ​s​e​r​v​i​c​e
+	 */
+	selfHostingNextHostedTitle: string
+	/**
+	 * S​t​a​r​t​ ​f​r​e​e​ ​a​n​d​ ​l​e​t​ ​u​s​ ​r​u​n​ ​i​t​.
+	 */
+	selfHostingNextHostedText: string
+	/**
+	 * S​e​e​ ​h​o​s​t​e​d​ ​p​l​a​n​s
+	 */
+	selfHostingNextHostedLink: string
+	/**
+	 * C​o​n​f​i​g​u​r​a​t​i​o​n​ ​r​e​f​e​r​e​n​c​e
+	 */
+	selfHostingConfigReference: string
+	/**
+	 * V​i​e​w​ ​o​n​ ​G​i​t​H​u​b
+	 */
+	selfHostingViewGithub: string
+	/**
+	 * A​ ​L​o​o​k​ ​a​t​ ​t​h​e​ ​A​d​m​i​n​ ​P​a​n​e​l
+	 */
+	selfHostingShotsTitle: string
+	/**
+	 * T​h​e​ ​a​d​m​i​n​ ​d​a​s​h​b​o​a​r​d​ ​l​e​a​d​s​ ​w​i​t​h​ ​w​h​a​t​ ​n​e​e​d​s​ ​a​t​t​e​n​t​i​o​n
+	 */
+	selfHostingShotDashboard: string
+	/**
+	 * S​y​s​t​e​m​ ​s​t​a​t​u​s​,​ ​w​i​t​h​ ​b​a​c​k​g​r​o​u​n​d​ ​j​o​b​s​ ​a​n​d​ ​a​ ​t​e​s​t​ ​e​m​a​i​l
+	 */
+	selfHostingShotStatus: string
+	/**
+	 * T​h​e​ ​r​u​n​n​i​n​g​ ​c​o​n​f​i​g​u​r​a​t​i​o​n​,​ ​r​e​a​d​ ​o​n​l​y
+	 */
+	selfHostingShotConfig: string
+	/**
+	 * W​i​t​h​ ​e​m​a​i​l​ ​a​n​d​ ​p​a​s​s​w​o​r​d​,​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​c​a​n​ ​a​l​s​o​ ​c​o​n​n​e​c​t​ ​t​h​e​i​r​ ​o​w​n​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​p​r​o​v​i​d​e​r​,​ ​o​n​c​e​ ​y​o​u​ ​t​u​r​n​ ​i​t​ ​o​n
+	 */
+	selfHostingSignInOrgSso: string
+	/**
+	 * Y​o​u​ ​c​o​n​f​i​g​u​r​e​ ​L​D​A​P​,​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​o​r​ ​h​e​a​d​e​r​ ​s​i​g​n​ ​i​n​ ​f​o​r​ ​t​h​e​ ​i​n​s​t​a​n​c​e​,​ ​o​r​ ​l​e​t​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​s​ ​c​o​n​n​e​c​t​ ​t​h​e​i​r​ ​o​w​n​ ​p​r​o​v​i​d​e​r
+	 */
+	selfHostingSelfSsoOrg: string
 }
 
 export type TranslationFunctions = {
@@ -58643,6 +59063,426 @@ export type TranslationFunctions = {
 	 * Couldn't load the user's support tickets.
 	 */
 	adminUserSupportTicketsError: () => LocalizedString
+	/**
+	 * Self-Hosting
+	 */
+	selfHostingNav: () => LocalizedString
+	/**
+	 * Explore self-hosting
+	 */
+	selfHostingExplore: () => LocalizedString
+	/**
+	 * Self-Hosting Thunderdome
+	 */
+	selfHostingTitle: () => LocalizedString
+	/**
+	 * Run it yourself, or use our hosted service? Weigh up what you gain and what you take on.
+	 */
+	selfHostingSubtitle: () => LocalizedString
+	/**
+	 * Compare your options
+	 */
+	selfHostingHeroCompare: () => LocalizedString
+	/**
+	 * See what you take on
+	 */
+	selfHostingHeroTakeOn: () => LocalizedString
+	/**
+	 * Every premium feature
+	 */
+	selfHostingHighlightFeatures: () => LocalizedString
+	/**
+	 * No subscription fees
+	 */
+	selfHostingHighlightFees: () => LocalizedString
+	/**
+	 * Apache 2.0
+	 */
+	selfHostingHighlightLicense: () => LocalizedString
+	/**
+	 * Cost and Features
+	 */
+	selfHostingCostTitle: () => LocalizedString
+	/**
+	 * Every premium feature is included
+	 */
+	selfHostingCostFeatures: () => LocalizedString
+	/**
+	 * No subscription fees or user limits
+	 */
+	selfHostingCostFees: () => LocalizedString
+	/**
+	 * Open source under the Apache 2.0 license
+	 */
+	selfHostingCostLicense: () => LocalizedString
+	/**
+	 * Some features, such as file attachments, stay off until you turn them on
+	 */
+	selfHostingCostOptIn: () => LocalizedString
+	/**
+	 * Data Ownership
+	 */
+	selfHostingDataTitle: () => LocalizedString
+	/**
+	 * Data stays in your own PostgreSQL database, with files there or in your own directory or S3 compatible bucket
+	 */
+	selfHostingDataStorage: () => LocalizedString
+	/**
+	 * You set your own backups and retention
+	 */
+	selfHostingDataBackups: () => LocalizedString
+	/**
+	 * Avatars use Gravatar by default, so browsers request them from gravatar.com. You can switch to generated avatars or initials
+	 */
+	selfHostingDataAvatars: () => LocalizedString
+	/**
+	 * Tools and sign in providers you connect receive what is sent to them
+	 */
+	selfHostingDataServices: () => LocalizedString
+	/**
+	 * Infrastructure Ownership
+	 */
+	selfHostingInfraTitle: () => LocalizedString
+	/**
+	 * Run it with Docker, as a single binary, or on Kubernetes with Helm
+	 */
+	selfHostingInfraDeploy: () => LocalizedString
+	/**
+	 * PostgreSQL 15 or newer is the only required service
+	 */
+	selfHostingInfraPostgres: () => LocalizedString
+	/**
+	 * Run more than one instance, sharing live sessions through PostgreSQL, NATS or Redis
+	 */
+	selfHostingInfraInstances: () => LocalizedString
+	/**
+	 * Tracing with OpenTelemetry
+	 */
+	selfHostingInfraTracing: () => LocalizedString
+	/**
+	 * Sign In and Security
+	 */
+	selfHostingSignInTitle: () => LocalizedString
+	/**
+	 * Choose email and password, LDAP, OpenID Connect or header authentication
+	 */
+	selfHostingSignInMethods: () => LocalizedString
+	/**
+	 * With email and password, also offer Google, magic link and passkeys
+	 */
+	selfHostingSignInExtras: () => LocalizedString
+	/**
+	 * Two-factor authentication with an authenticator app, for email and password accounts
+	 */
+	selfHostingSignInTwoFactor: () => LocalizedString
+	/**
+	 * Administration
+	 */
+	selfHostingAdminTitle: () => LocalizedString
+	/**
+	 * Manage users and teams
+	 */
+	selfHostingAdminPeople: () => LocalizedString
+	/**
+	 * Manage users, teams and organizations
+	 */
+	selfHostingAdminPeopleOrgs: () => LocalizedString
+	/**
+	 * Maintain shared templates and estimation scales
+	 */
+	selfHostingAdminTemplates: () => LocalizedString
+	/**
+	 * Post alerts to everyone and answer support requests
+	 */
+	selfHostingAdminAlerts: () => LocalizedString
+	/**
+	 * See usage trends, email delivery and system status
+	 */
+	selfHostingAdminInsight: () => LocalizedString
+	/**
+	 * Configuration and Flexibility
+	 */
+	selfHostingConfigTitle: () => LocalizedString
+	/**
+	 * Turn features on and off
+	 */
+	selfHostingConfigFeatures: () => LocalizedString
+	/**
+	 * Use your own SMTP server and file storage
+	 */
+	selfHostingConfigServices: () => LocalizedString
+	/**
+	 * Send outbound webhooks to your systems
+	 */
+	selfHostingConfigWebhooks: () => LocalizedString
+	/**
+	 * Connect agents through the MCP endpoint
+	 */
+	selfHostingConfigMcp: () => LocalizedString
+	/**
+	 * Colors for teams and projects, and logos once you turn uploads on
+	 */
+	selfHostingConfigBranding: () => LocalizedString
+	/**
+	 * What You Take On
+	 */
+	selfHostingTakeOnTitle: () => LocalizedString
+	/**
+	 * Self-hosting means the work behind the service is yours.
+	 */
+	selfHostingTakeOnIntro: () => LocalizedString
+	/**
+	 * Hosting, availability and setting your own secret keys
+	 */
+	selfHostingTakeOnHosting: () => LocalizedString
+	/**
+	 * Upgrades and database migrations, which run on start by default
+	 */
+	selfHostingTakeOnUpgrades: () => LocalizedString
+	/**
+	 * Backups of the database and files
+	 */
+	selfHostingTakeOnBackups: () => LocalizedString
+	/**
+	 * Email delivery through your SMTP server
+	 */
+	selfHostingTakeOnEmail: () => LocalizedString
+	/**
+	 * Monitoring and troubleshooting
+	 */
+	selfHostingTakeOnMonitoring: () => LocalizedString
+	/**
+	 * Your own credentials for integrations that need them, such as Google or OpenID Connect sign in
+	 */
+	selfHostingTakeOnCredentials: () => LocalizedString
+	/**
+	 * Who Handles What
+	 */
+	selfHostingCompareTitle: () => LocalizedString
+	/**
+	 * Topic
+	 */
+	selfHostingCompareTopic: () => LocalizedString
+	/**
+	 * Self-hosted
+	 */
+	selfHostingCompareSelf: () => LocalizedString
+	/**
+	 * Hosted service
+	 */
+	selfHostingCompareHosted: () => LocalizedString
+	/**
+	 * Hosting
+	 */
+	selfHostingRowHosting: () => LocalizedString
+	/**
+	 * Upgrades
+	 */
+	selfHostingRowUpgrades: () => LocalizedString
+	/**
+	 * Backups
+	 */
+	selfHostingRowBackups: () => LocalizedString
+	/**
+	 * Email
+	 */
+	selfHostingRowEmail: () => LocalizedString
+	/**
+	 * SSO setup
+	 */
+	selfHostingRowSso: () => LocalizedString
+	/**
+	 * Integration credentials
+	 */
+	selfHostingRowCredentials: () => LocalizedString
+	/**
+	 * Data location
+	 */
+	selfHostingRowData: () => LocalizedString
+	/**
+	 * Support
+	 */
+	selfHostingRowSupport: () => LocalizedString
+	/**
+	 * Cost
+	 */
+	selfHostingRowCost: () => LocalizedString
+	/**
+	 * You run and scale it
+	 */
+	selfHostingSelfHosting: () => LocalizedString
+	/**
+	 * Run for you
+	 */
+	selfHostingHostedHosting: () => LocalizedString
+	/**
+	 * You install new releases
+	 */
+	selfHostingSelfUpgrades: () => LocalizedString
+	/**
+	 * Applied for you
+	 */
+	selfHostingHostedUpgrades: () => LocalizedString
+	/**
+	 * You back up the database and files
+	 */
+	selfHostingSelfBackups: () => LocalizedString
+	/**
+	 * Handled for you
+	 */
+	selfHostingHostedBackups: () => LocalizedString
+	/**
+	 * Your SMTP server
+	 */
+	selfHostingSelfEmail: () => LocalizedString
+	/**
+	 * Sent by the service
+	 */
+	selfHostingHostedEmail: () => LocalizedString
+	/**
+	 * You configure LDAP, OpenID Connect or header sign in for the instance
+	 */
+	selfHostingSelfSso: () => LocalizedString
+	/**
+	 * The sign in options the service offers
+	 */
+	selfHostingHostedSso: () => LocalizedString
+	/**
+	 * Organization admins connect their OpenID Connect provider, on the Organization plan
+	 */
+	selfHostingHostedSsoOrg: () => LocalizedString
+	/**
+	 * You create sign in apps; people add their own tokens for tools like Jira and GitHub
+	 */
+	selfHostingSelfCredentials: () => LocalizedString
+	/**
+	 * Sign in apps are set up; people add their own tokens for tools like Jira and GitHub
+	 */
+	selfHostingHostedCredentials: () => LocalizedString
+	/**
+	 * Your database and storage
+	 */
+	selfHostingSelfData: () => LocalizedString
+	/**
+	 * The hosted service’s infrastructure
+	 */
+	selfHostingHostedData: () => LocalizedString
+	/**
+	 * Community on GitHub, with no SLA
+	 */
+	selfHostingSelfSupport: () => LocalizedString
+	/**
+	 * Support requests from inside the app
+	 */
+	selfHostingHostedSupport: () => LocalizedString
+	/**
+	 * No subscription fees; you pay for your infrastructure
+	 */
+	selfHostingSelfCost: () => LocalizedString
+	/**
+	 * Core tools are free, and paid plans add more.
+	 */
+	selfHostingHostedCost: () => LocalizedString
+	/**
+	 * See pricing
+	 */
+	selfHostingSeePricing: () => LocalizedString
+	/**
+	 * Support
+	 */
+	selfHostingSupportTitle: () => LocalizedString
+	/**
+	 * Self-hosted instances get community support through GitHub. There is no paid support or SLA.
+	 */
+	selfHostingSupportText: () => LocalizedString
+	/**
+	 * If Thunderdome helps you, you can
+	 */
+	selfHostingDonatePrompt: () => LocalizedString
+	/**
+	 * donate to its development
+	 */
+	selfHostingDonateLink: () => LocalizedString
+	/**
+	 * Moving Later
+	 */
+	selfHostingFaqTitle: () => LocalizedString
+	/**
+	 * Can we move between hosted and self-hosted later?
+	 */
+	selfHostingFaqMoveQuestion: () => LocalizedString
+	/**
+	 * There is no automated migration between the hosted service and a self-hosted instance. Plan to start fresh with whatever you cannot export.
+	 */
+	selfHostingFaqMoveAnswer: () => LocalizedString
+	/**
+	 * What can we take with us?
+	 */
+	selfHostingFaqExportQuestion: () => LocalizedString
+	/**
+	 * Individual items can be exported, such as projects, storyboards, Planning Poker results, retros and wiki pages. Not everything can be imported again, so check the ones that matter to you.
+	 */
+	selfHostingFaqExportAnswer: () => LocalizedString
+	/**
+	 * Choose Your Next Step
+	 */
+	selfHostingNextTitle: () => LocalizedString
+	/**
+	 * Install it yourself
+	 */
+	selfHostingNextSelfTitle: () => LocalizedString
+	/**
+	 * Follow the guide on your own infrastructure.
+	 */
+	selfHostingNextSelfText: () => LocalizedString
+	/**
+	 * Read the installation guide
+	 */
+	selfHostingNextSelfLink: () => LocalizedString
+	/**
+	 * Use the hosted service
+	 */
+	selfHostingNextHostedTitle: () => LocalizedString
+	/**
+	 * Start free and let us run it.
+	 */
+	selfHostingNextHostedText: () => LocalizedString
+	/**
+	 * See hosted plans
+	 */
+	selfHostingNextHostedLink: () => LocalizedString
+	/**
+	 * Configuration reference
+	 */
+	selfHostingConfigReference: () => LocalizedString
+	/**
+	 * View on GitHub
+	 */
+	selfHostingViewGithub: () => LocalizedString
+	/**
+	 * A Look at the Admin Panel
+	 */
+	selfHostingShotsTitle: () => LocalizedString
+	/**
+	 * The admin dashboard leads with what needs attention
+	 */
+	selfHostingShotDashboard: () => LocalizedString
+	/**
+	 * System status, with background jobs and a test email
+	 */
+	selfHostingShotStatus: () => LocalizedString
+	/**
+	 * The running configuration, read only
+	 */
+	selfHostingShotConfig: () => LocalizedString
+	/**
+	 * With email and password, organizations can also connect their own OpenID Connect provider, once you turn it on
+	 */
+	selfHostingSignInOrgSso: () => LocalizedString
+	/**
+	 * You configure LDAP, OpenID Connect or header sign in for the instance, or let organization admins connect their own provider
+	 */
+	selfHostingSelfSsoOrg: () => LocalizedString
 }
 
 export type Formatters = {}

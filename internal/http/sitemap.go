@@ -39,7 +39,7 @@ func (s *Service) publicPagePaths() []string {
 		paths = append(paths, "/for-organizations")
 	}
 	if s.Config.SubscriptionsEnabled {
-		paths = append(paths, "/subscriptions/pricing")
+		paths = append(paths, "/subscriptions/pricing", "/self-hosting")
 	}
 
 	return paths

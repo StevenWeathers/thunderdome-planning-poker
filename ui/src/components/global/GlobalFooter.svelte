@@ -83,6 +83,11 @@
                 <li>
                   <a href={appRoutes.subscriptionPricing} class="{navLinkClasses} block py-1"> Pricing </a>
                 </li>
+                <li>
+                  <a href={appRoutes.selfHosting} class="{navLinkClasses} block py-1">
+                    {$LL.selfHostingNav()}
+                  </a>
+                </li>
               {/if}
               <li>
                 <a href="{RepoURL}/blob/main/docs/GUIDE.md" target="_blank" class="{navLinkClasses} block py-1">
