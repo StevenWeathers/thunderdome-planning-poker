@@ -28,13 +28,13 @@ func gzipAssets(files http.FileSystem, next http.Handler) http.Handler {
 	var cache sync.Map
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if (r.Method != http.MethodGet && r.Method != http.MethodHead) || !gzipExtensions[path.Ext(r.URL.Path)] {
+		name := r.URL.Path
+		// the check for ".." keeps the path from leading out of the files
+		if (r.Method != http.MethodGet && r.Method != http.MethodHead) || !gzipExtensions[path.Ext(name)] ||
+			strings.Contains(name, "..") {
 			next.ServeHTTP(w, r)
 			return
 		}
-
-		// cleaned from the root, so the path can't lead out of the files
-		name := path.Clean("/" + r.URL.Path)
 
 		// next answers missing files and directories
 		file, err := files.Open(name)
