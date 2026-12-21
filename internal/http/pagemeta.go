@@ -99,6 +99,11 @@ var publicPages = map[string]publicPage{
 		description: "Thunderdome's core tools are free and open source. Compare what the Team and Organization plans add.",
 		enabled:     func(a thunderdome.AppConfig) bool { return a.SubscriptionsEnabled },
 	},
+	"/self-hosting": {
+		title:       "Self-Hosting Thunderdome",
+		description: "Decide between self-hosting Thunderdome and the hosted service: cost, data ownership, sign in, administration and what you take on.",
+		enabled:     func(a thunderdome.AppConfig) bool { return a.SubscriptionsEnabled },
+	},
 	"/open-source": {
 		title:       "Open Source | Thunderdome",
 		description: "Thunderdome is open source. Read how it is built and kept going, and how to run it yourself.",

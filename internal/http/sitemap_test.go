@@ -49,6 +49,7 @@ func TestHandleSitemap(t *testing.T) {
 				"https://example.com/td/games",
 				"https://example.com/td/retros", "https://example.com/td/storyboards", "https://example.com/td/projects",
 				"https://example.com/td/for-organizations", "https://example.com/td/subscriptions/pricing",
+				"https://example.com/td/self-hosting",
 			},
 		},
 	}

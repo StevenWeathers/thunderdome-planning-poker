@@ -100,3 +100,10 @@ whose names match, so delete the pictures you don't want to keep before committi
 
 The guide scene `projects, wiki and roadmaps` makes its own small Storefront project and writes `project-*.png` and
 `roadmap.png` to `docs/img`. Retake it with `npm run screenshots -- guide -g "projects, wiki"`.
+
+## Admin panel pictures
+
+[admin.capture.ts](admin.capture.ts) takes the pictures of the self-hosting page (`selfhost_admin_dashboard`,
+`selfhost_system_status` and `selfhost_configuration`). It makes the first demo person an admin, so it runs on its own
+with `npm run screenshots -- admin`. The configuration picture shows the settings of the instance it runs against, so
+use the one described above.

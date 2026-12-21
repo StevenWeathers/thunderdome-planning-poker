@@ -9,6 +9,9 @@ export const previewStamp = '20261220';
 export const previewStamps: Record<string, string> = {
   planning_poker_guide: '20261221',
   planning_poker_guide_tile: '20261221',
+  selfhost_admin_dashboard: '20261221',
+  selfhost_configuration: '20261221',
+  selfhost_system_status: '20261221',
   retrospective_guide: '20261221',
   retrospective_guide_tile: '20261221',
   story_mapping_guide: '20261222',
