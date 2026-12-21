@@ -135,6 +135,7 @@ func (d *Service) DeleteUserAPIKey(ctx context.Context, userID string, keyID str
 // GetAPIKeyUser checks to see if the API key exists and returns the User
 func (d *Service) GetAPIKeyUser(ctx context.Context, apiKey string) (*thunderdome.User, error) {
 	user := &thunderdome.User{}
+	var stale bool
 
 	splitKey := strings.Split(apiKey, ".")
 	hashedKey := db.HashString(apiKey)
@@ -142,7 +143,8 @@ func (d *Service) GetAPIKeyUser(ctx context.Context, apiKey string) (*thunderdom
 
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT u.id, u.name, u.email, u.type, u.avatar, u.verified, u.notifications_enabled, COALESCE(u.country, ''), COALESCE(u.locale, ''), COALESCE(u.company, ''), COALESCE(u.job_title, ''), u.created_date, u.updated_date, u.last_active,
-			COALESCE(ak.sso_organization_id::text, '')
+			COALESCE(ak.sso_organization_id::text, ''),
+			`+db.StaleActivitySQL("u.last_active")+`
 		FROM thunderdome.api_key ak
 		JOIN thunderdome.users u ON u.id = ak.user_id
 		WHERE ak.id = $1 AND ak.active = true AND COALESCE(u.disabled, FALSE) = FALSE
@@ -163,12 +165,16 @@ func (d *Service) GetAPIKeyUser(ctx context.Context, apiKey string) (*thunderdom
 		&user.CreatedDate,
 		&user.UpdatedDate,
 		&user.LastActive,
-		&user.SSOOrganizationID)
+		&user.SSOOrganizationID,
+		&stale)
 	if err != nil {
 		return nil, fmt.Errorf("active API Key match not found: %v", err)
 	}
 
 	user.GravatarHash = db.CreateGravatarHash(user.Email)
+	if stale {
+		db.RecordUserActivity(ctx, d.DB, d.Logger, user.ID)
+	}
 
 	return user, nil
 }

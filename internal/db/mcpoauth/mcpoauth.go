@@ -325,15 +325,17 @@ func (s *Service) RotateTokens(
 // GetAccessTokenUser returns the person an access token acts for
 func (s *Service) GetAccessTokenUser(ctx context.Context, accessTokenID string, userID string) (*thunderdome.User, error) {
 	user := &thunderdome.User{}
+	var stale bool
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT u.id, u.name, u.email, u.type, u.verified, COALESCE(g.sso_organization_id::text, '')
+		`SELECT u.id, u.name, u.email, u.type, u.verified, COALESCE(g.sso_organization_id::text, ''),
+				`+db.StaleActivitySQL("u.last_active")+`
 			FROM thunderdome.mcp_oauth_token t
 			JOIN thunderdome.mcp_oauth_grant g ON g.id = t.grant_id
 			JOIN thunderdome.users u ON u.id = g.user_id
 			WHERE t.hash = $1 AND t.kind = 'access' AND t.expire_date > NOW() AND g.user_id::text = $2
 				AND `+s.usableGrantSQL(),
 		db.HashString(accessTokenID), userID,
-	).Scan(&user.ID, &user.Name, &user.Email, &user.Type, &user.Verified, &user.SSOOrganizationID)
+	).Scan(&user.ID, &user.Name, &user.Email, &user.Type, &user.Verified, &user.SSOOrganizationID, &stale)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrMCPOAuthNotFound
 	} else if err != nil {
@@ -349,6 +351,9 @@ func (s *Service) GetAccessTokenUser(ctx context.Context, accessTokenID string, 
 		db.HashString(accessTokenID),
 	); err != nil {
 		return nil, fmt.Errorf("update mcp oauth grant last used query error: %w", err)
+	}
+	if stale {
+		db.RecordUserActivity(ctx, s.DB, s.Logger, user.ID)
 	}
 
 	return user, nil

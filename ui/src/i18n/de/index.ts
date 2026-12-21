@@ -489,6 +489,8 @@ const de: Translation = {
   pricingPlanFreePlanning: 'Roadmaps und Lesezugriff auf Ziele, Initiativen und Services',
   pricingPlanTeamPlanning: 'Ziele, Initiativen und der Service-Katalog',
   lastActive: 'Zuletzt aktiv',
+  lastActiveNote:
+    'Zuletzt aktiv wird höchstens einmal pro Stunde aktualisiert und ist erst ab der Version genau, die es bei Anmeldung und API-Nutzung erfasst.',
   leaveRetro: 'Retro verlassen',
   leaveStoryboard: 'Storyboard verlassen',
   legendRetroPlaceholder: 'Geben Sie eine Farblegende ein',

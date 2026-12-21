@@ -105,6 +105,7 @@ func (d *Service) EnableSession(ctx context.Context, sessionID string) error {
 // requires of the user is refused, which also ends those made before it was required.
 func (d *Service) GetSessionUserByID(ctx context.Context, sessionID string) (*thunderdome.User, error) {
 	user := &thunderdome.User{}
+	var stale bool
 
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT
@@ -123,7 +124,8 @@ func (d *Service) GetSessionUserByID(ctx context.Context, sessionID string) (*th
         u.created_date,
         u.updated_date,
         u.last_active,
-        COALESCE(us.sso_organization_id::text, '')
+        COALESCE(us.sso_organization_id::text, ''),
+        `+db.StaleActivitySQL("u.last_active")+`
     FROM thunderdome.user_session us
     JOIN thunderdome.users u ON u.id = us.user_id
 	WHERE us.session_id = $1 AND us.disabled = false AND NOW() < us.expire_date
@@ -146,12 +148,16 @@ func (d *Service) GetSessionUserByID(ctx context.Context, sessionID string) (*th
 		&user.UpdatedDate,
 		&user.LastActive,
 		&user.SSOOrganizationID,
+		&stale,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get session user query error: %v", err)
 	}
 
 	user.GravatarHash = db.CreateGravatarHash(user.Email)
+	if stale {
+		db.RecordUserActivity(ctx, d.DB, d.Logger, user.ID)
+	}
 
 	return user, nil
 }

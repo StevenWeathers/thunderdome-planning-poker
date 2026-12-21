@@ -488,6 +488,8 @@ const fr: Translation = {
   pricingPlanFreePlanning: 'Feuilles de route et lecture des objectifs, initiatives et services',
   pricingPlanTeamPlanning: 'Objectifs, initiatives et catalogue de services',
   lastActive: 'Dernière activité',
+  lastActiveNote:
+    "La dernière activité est mise à jour au plus une fois par heure et n'est exacte qu'à partir de la version qui a commencé à l'enregistrer lors des connexions et de l'utilisation de l'API.",
   leaveRetro: 'Quitter la rétro',
   leaveStoryboard: 'Quitter le storyboard',
   legendRetroPlaceholder: 'Entrez une légende de couleur',

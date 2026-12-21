@@ -487,6 +487,8 @@ const it: Translation = {
   pricingPlanFreePlanning: 'Roadmap e lettura di obiettivi, iniziative e servizi',
   pricingPlanTeamPlanning: 'Obiettivi, iniziative e il catalogo dei servizi',
   lastActive: 'Ultima Attività',
+  lastActiveNote:
+    "Ultima Attività viene aggiornata al massimo una volta all'ora ed è precisa solo dalla versione che ha iniziato a registrarla all'accesso e nell'uso dell'API.",
   leaveRetro: 'Abbandona retro',
   leaveStoryboard: 'Lascia Storyboard',
   legendRetroPlaceholder: 'Inserisci una legenda di un colore',

@@ -480,6 +480,8 @@ const en: BaseTranslation = {
   pricingPlanFreePlanning: 'Roadmaps and reading objectives, initiatives and services',
   pricingPlanTeamPlanning: 'Objectives, initiatives and the service catalog',
   lastActive: 'Last Active',
+  lastActiveNote:
+    'Last Active is updated at most once an hour, and is only accurate from the release that began recording it on sign-in and API use.',
   leaveRetro: 'Leave Retro',
   leaveStoryboard: 'Leave Storyboard',
   legendRetroPlaceholder: 'Enter a color legend',

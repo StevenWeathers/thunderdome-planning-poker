@@ -483,6 +483,8 @@ const ru: Translation = {
   pricingPlanFreePlanning: 'Дорожные карты и чтение целей, инициатив и сервисов',
   pricingPlanTeamPlanning: 'Цели, инициативы и каталог сервисов',
   lastActive: 'Last Active',
+  lastActiveNote:
+    'Время последней активности обновляется не чаще раза в час и точно только начиная с версии, которая стала записывать его при входе и использовании API.',
   leaveRetro: 'Leave Retro',
   leaveStoryboard: 'Leave Storyboard',
   legendRetroPlaceholder: 'Enter a color legend',

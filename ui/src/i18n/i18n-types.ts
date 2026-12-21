@@ -1837,6 +1837,10 @@ type RootTranslation = {
 	 */
 	lastActive: string
 	/**
+	 * L​a​s​t​ ​A​c​t​i​v​e​ ​i​s​ ​u​p​d​a​t​e​d​ ​a​t​ ​m​o​s​t​ ​o​n​c​e​ ​a​n​ ​h​o​u​r​,​ ​a​n​d​ ​i​s​ ​o​n​l​y​ ​a​c​c​u​r​a​t​e​ ​f​r​o​m​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​t​h​a​t​ ​b​e​g​a​n​ ​r​e​c​o​r​d​i​n​g​ ​i​t​ ​o​n​ ​s​i​g​n​-​i​n​ ​a​n​d​ ​A​P​I​ ​u​s​e​.
+	 */
+	lastActiveNote: string
+	/**
 	 * L​e​a​v​e​ ​R​e​t​r​o
 	 */
 	leaveRetro: string
@@ -30371,6 +30375,10 @@ export type TranslationFunctions = {
 	 * Last Active
 	 */
 	lastActive: () => LocalizedString
+	/**
+	 * Last Active is updated at most once an hour, and is only accurate from the release that began recording it on sign-in and API use.
+	 */
+	lastActiveNote: () => LocalizedString
 	/**
 	 * Leave Retro
 	 */
