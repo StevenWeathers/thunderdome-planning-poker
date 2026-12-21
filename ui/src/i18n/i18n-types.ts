@@ -28896,6 +28896,54 @@ type RootTranslation = {
 	 * T​h​i​s​ ​e​m​a​i​l​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t​.
 	 */
 	deliveryGone: string
+	/**
+	 * A​s​s​i​g​n​e​d​ ​t​o
+	 */
+	adminUserAssignedTo: string
+	/**
+	 * B​e​l​o​n​g​s​ ​t​o
+	 */
+	adminUserBelongsTo: string
+	/**
+	 * A​c​t​i​v​e
+	 */
+	adminUserMembershipActive: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​u​s​e​r​'​s​ ​m​e​m​b​e​r​s​h​i​p​s​.
+	 */
+	adminUserMembershipsError: string
+	/**
+	 * 2​F​A​ ​o​n
+	 */
+	adminUserMfaOn: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​d​e​p​a​r​t​m​e​n​t​s​.
+	 */
+	adminUserNoDepartments: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​.
+	 */
+	adminUserNoOrganizations: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​p​r​o​j​e​c​t​s​.
+	 */
+	adminUserNoProjects: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​.
+	 */
+	adminUserNoSupportTickets: string
+	/**
+	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​t​e​a​m​s​.
+	 */
+	adminUserNoTeams: string
+	/**
+	 * N​o​t​ ​v​e​r​i​f​i​e​d
+	 */
+	adminUserNotVerified: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​u​s​e​r​'​s​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​s​.
+	 */
+	adminUserSupportTicketsError: string
 }
 
 export type TranslationFunctions = {
@@ -56817,6 +56865,54 @@ export type TranslationFunctions = {
 	 * This email is no longer waiting to be sent.
 	 */
 	deliveryGone: () => LocalizedString
+	/**
+	 * Assigned to
+	 */
+	adminUserAssignedTo: () => LocalizedString
+	/**
+	 * Belongs to
+	 */
+	adminUserBelongsTo: () => LocalizedString
+	/**
+	 * Active
+	 */
+	adminUserMembershipActive: () => LocalizedString
+	/**
+	 * Couldn't load the user's memberships.
+	 */
+	adminUserMembershipsError: () => LocalizedString
+	/**
+	 * 2FA on
+	 */
+	adminUserMfaOn: () => LocalizedString
+	/**
+	 * This user has no departments.
+	 */
+	adminUserNoDepartments: () => LocalizedString
+	/**
+	 * This user has no organizations.
+	 */
+	adminUserNoOrganizations: () => LocalizedString
+	/**
+	 * This user has no projects.
+	 */
+	adminUserNoProjects: () => LocalizedString
+	/**
+	 * This user has no support tickets.
+	 */
+	adminUserNoSupportTickets: () => LocalizedString
+	/**
+	 * This user has no teams.
+	 */
+	adminUserNoTeams: () => LocalizedString
+	/**
+	 * Not verified
+	 */
+	adminUserNotVerified: () => LocalizedString
+	/**
+	 * Couldn't load the user's support tickets.
+	 */
+	adminUserSupportTicketsError: () => LocalizedString
 }
 
 export type Formatters = {}

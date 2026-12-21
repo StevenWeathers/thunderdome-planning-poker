@@ -7378,6 +7378,18 @@ const ru: Translation = {
   deliveryDiscardError: 'Не удалось отменить отправку.',
   deliveryGetError: 'Не удалось загрузить письма из очереди.',
   deliveryGone: 'Это письмо больше не ожидает отправки.',
+  adminUserAssignedTo: 'Назначено',
+  adminUserBelongsTo: 'Относится к',
+  adminUserMembershipActive: 'Активно',
+  adminUserMembershipsError: 'Не удалось загрузить участие пользователя.',
+  adminUserMfaOn: '2FA включена',
+  adminUserNoDepartments: 'У этого пользователя нет отделов.',
+  adminUserNoOrganizations: 'У этого пользователя нет организаций.',
+  adminUserNoProjects: 'У этого пользователя нет проектов.',
+  adminUserNoSupportTickets: 'У этого пользователя нет обращений в поддержку.',
+  adminUserNoTeams: 'У этого пользователя нет команд.',
+  adminUserNotVerified: 'Не подтверждён',
+  adminUserSupportTicketsError: 'Не удалось загрузить обращения пользователя в поддержку.',
 };
 
 export default ru;

@@ -7399,6 +7399,18 @@ const pt: Translation = {
   deliveryDiscardError: 'Não foi possível descartar o e-mail.',
   deliveryGetError: 'Não foi possível carregar os e-mails na fila.',
   deliveryGone: 'Este e-mail não está mais aguardando envio.',
+  adminUserAssignedTo: 'Atribuído a',
+  adminUserBelongsTo: 'Pertence a',
+  adminUserMembershipActive: 'Ativa',
+  adminUserMembershipsError: 'Não foi possível carregar as associações do usuário.',
+  adminUserMfaOn: '2FA ativada',
+  adminUserNoDepartments: 'Este usuário não tem departamentos.',
+  adminUserNoOrganizations: 'Este usuário não tem organizações.',
+  adminUserNoProjects: 'Este usuário não tem projetos.',
+  adminUserNoSupportTickets: 'Este usuário não tem tickets de suporte.',
+  adminUserNoTeams: 'Este usuário não tem equipes.',
+  adminUserNotVerified: 'Não verificado',
+  adminUserSupportTicketsError: 'Não foi possível carregar os tickets de suporte do usuário.',
 };
 
 export default pt;

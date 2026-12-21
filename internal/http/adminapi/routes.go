@@ -19,6 +19,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/disable", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleUserDisable())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/enable", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleUserEnable())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/password", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminUpdateUserPassword())))
+	router.Handle("GET "+prefix+"/api/admin/users/{userId}/memberships", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminUserMemberships())))
+	router.Handle("GET "+prefix+"/api/admin/users/{userId}/support-tickets", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminUserSupportTickets())))
 	router.Handle("GET "+prefix+"/api/admin/organizations", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetOrganizations())))
 	router.Handle("GET "+prefix+"/api/admin/teams", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetTeams())))
 	router.Handle("GET "+prefix+"/api/admin/apikeys", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetAPIKeys())))

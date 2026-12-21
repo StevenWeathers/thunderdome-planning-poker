@@ -7337,6 +7337,18 @@ const en: BaseTranslation = {
   deliveryDiscardError: 'Could not discard the email.',
   deliveryGetError: 'Could not load the queued email.',
   deliveryGone: 'This email is no longer waiting to be sent.',
+  adminUserAssignedTo: 'Assigned to',
+  adminUserBelongsTo: 'Belongs to',
+  adminUserMembershipActive: 'Active',
+  adminUserMembershipsError: "Couldn't load the user's memberships.",
+  adminUserMfaOn: '2FA on',
+  adminUserNoDepartments: 'This user has no departments.',
+  adminUserNoOrganizations: 'This user has no organizations.',
+  adminUserNoProjects: 'This user has no projects.',
+  adminUserNoSupportTickets: 'This user has no support tickets.',
+  adminUserNoTeams: 'This user has no teams.',
+  adminUserNotVerified: 'Not verified',
+  adminUserSupportTicketsError: "Couldn't load the user's support tickets.",
 };
 
 export default en;

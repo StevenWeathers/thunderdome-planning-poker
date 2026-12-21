@@ -7478,6 +7478,18 @@ const de: Translation = {
   deliveryDiscardError: 'Die E-Mail konnte nicht verworfen werden.',
   deliveryGetError: 'Die E-Mails in der Warteschlange konnten nicht geladen werden.',
   deliveryGone: 'Diese E-Mail wartet nicht mehr auf den Versand.',
+  adminUserAssignedTo: 'Zugewiesen an',
+  adminUserBelongsTo: 'Gehört zu',
+  adminUserMembershipActive: 'Aktiv',
+  adminUserMembershipsError: 'Die Mitgliedschaften des Benutzers konnten nicht geladen werden.',
+  adminUserMfaOn: '2FA aktiv',
+  adminUserNoDepartments: 'Dieser Benutzer hat keine Abteilungen.',
+  adminUserNoOrganizations: 'Dieser Benutzer hat keine Organisationen.',
+  adminUserNoProjects: 'Dieser Benutzer hat keine Projekte.',
+  adminUserNoSupportTickets: 'Dieser Benutzer hat keine Support-Tickets.',
+  adminUserNoTeams: 'Dieser Benutzer hat keine Teams.',
+  adminUserNotVerified: 'Nicht verifiziert',
+  adminUserSupportTicketsError: 'Die Support-Tickets des Benutzers konnten nicht geladen werden.',
 };
 
 export default de;

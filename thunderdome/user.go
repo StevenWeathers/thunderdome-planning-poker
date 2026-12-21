@@ -45,6 +45,8 @@ type User struct {
 	// SingleKeyShortcutsDisabled is whether the user turned off keyboard shortcuts that are a single character,
 	// nil where the lookup doesn't read it
 	SingleKeyShortcutsDisabled *bool `json:"singleKeyShortcutsDisabled,omitempty"`
+	// MFAEnabled is whether signing in takes a second factor, nil where the lookup doesn't read it
+	MFAEnabled *bool `json:"mfaEnabled,omitempty"`
 	// SSOOrganizationID is the organization whose SSO the session or API key in use came through, set only by
 	// session and API key lookups, so that keys made with it carry the same origin
 	SSOOrganizationID string `json:"-"`

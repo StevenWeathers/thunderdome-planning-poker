@@ -94,3 +94,32 @@ export type UserDisplay = {
   gravatarHash?: string;
   pictureUrl?: string;
 };
+
+/** An organization, department, team or project a user belongs to, as app admins see it */
+export interface AdminUserMembership {
+  id: string;
+  name: string;
+  role: string;
+  disabled: boolean;
+  organizationId: string;
+  organizationName: string;
+  departmentId: string;
+  departmentName: string;
+  teamId: string;
+  teamName: string;
+}
+
+export interface AdminUserMemberships {
+  organizations: AdminUserMembership[];
+  departments: AdminUserMembership[];
+  teams: AdminUserMembership[];
+  projects: AdminUserMembership[];
+}
+
+export interface AdminUserSupportTicket {
+  id: string;
+  createdAt: string;
+  assignedTo: string | null;
+  assignedToName: string;
+  resolvedAt: string | null;
+}

@@ -7434,6 +7434,18 @@ const it: Translation = {
   deliveryDiscardError: 'Impossibile scartare l’email.',
   deliveryGetError: 'Impossibile caricare le email in coda.',
   deliveryGone: 'Questa email non è più in attesa di invio.',
+  adminUserAssignedTo: 'Assegnato a',
+  adminUserBelongsTo: 'Appartiene a',
+  adminUserMembershipActive: 'Attiva',
+  adminUserMembershipsError: 'Impossibile caricare le appartenenze dell’utente.',
+  adminUserMfaOn: '2FA attiva',
+  adminUserNoDepartments: 'Questo utente non ha dipartimenti.',
+  adminUserNoOrganizations: 'Questo utente non ha organizzazioni.',
+  adminUserNoProjects: 'Questo utente non ha progetti.',
+  adminUserNoSupportTickets: 'Questo utente non ha ticket di supporto.',
+  adminUserNoTeams: 'Questo utente non ha team.',
+  adminUserNotVerified: 'Non verificato',
+  adminUserSupportTicketsError: 'Impossibile caricare i ticket di supporto dell’utente.',
 };
 
 export default it;

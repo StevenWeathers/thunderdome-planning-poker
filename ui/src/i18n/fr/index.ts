@@ -7474,6 +7474,18 @@ const fr: Translation = {
   deliveryDiscardError: 'Impossible d’abandonner l’e-mail.',
   deliveryGetError: 'Impossible de charger les e-mails en file.',
   deliveryGone: 'Cet e-mail n’est plus en attente d’envoi.',
+  adminUserAssignedTo: 'Attribué à',
+  adminUserBelongsTo: 'Appartient à',
+  adminUserMembershipActive: 'Active',
+  adminUserMembershipsError: 'Impossible de charger les adhésions de l’utilisateur.',
+  adminUserMfaOn: '2FA activée',
+  adminUserNoDepartments: 'Cet utilisateur n’a aucun département.',
+  adminUserNoOrganizations: 'Cet utilisateur n’a aucune organisation.',
+  adminUserNoProjects: 'Cet utilisateur n’a aucun projet.',
+  adminUserNoSupportTickets: 'Cet utilisateur n’a aucun ticket d’assistance.',
+  adminUserNoTeams: 'Cet utilisateur n’a aucune équipe.',
+  adminUserNotVerified: 'Non vérifié',
+  adminUserSupportTicketsError: 'Impossible de charger les tickets d’assistance de l’utilisateur.',
 };
 
 export default fr;

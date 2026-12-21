@@ -16,6 +16,8 @@ type AdminDataSvc interface {
 	UpdateSupportTicket(ctx context.Context, ticket *thunderdome.SupportTicket) (bool, error)
 	DeleteSupportTicket(ctx context.Context, ticketID string) error
 	ReplyToSupportTicket(ctx context.Context, ticketID string, adminID string, body string) (*thunderdome.AdminSupportTicketMessage, error)
+	ListUserMemberships(ctx context.Context, userID string) (*thunderdome.AdminUserMemberships, error)
+	ListUserSupportTickets(ctx context.Context, userID string, limit, offset int) ([]*thunderdome.AdminUserSupportTicket, int, error)
 	ListAdminUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
 	StorageTotals(ctx context.Context) (*thunderdome.StorageTotals, error)
 	StorageOwners(ctx context.Context, ownerType string, sort string, desc bool, limit int, offset int) ([]*thunderdome.StorageOwner, int, error)

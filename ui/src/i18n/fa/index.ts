@@ -7312,6 +7312,18 @@ const fa: Translation = {
   deliveryDiscardError: 'کنار گذاشتن ایمیل ممکن نشد.',
   deliveryGetError: 'بارگذاری ایمیل‌های در صف ممکن نشد.',
   deliveryGone: 'این ایمیل دیگر در انتظار ارسال نیست.',
+  adminUserAssignedTo: 'واگذار شده به',
+  adminUserBelongsTo: 'متعلق به',
+  adminUserMembershipActive: 'فعال',
+  adminUserMembershipsError: 'بارگیری عضویت‌های کاربر ممکن نشد.',
+  adminUserMfaOn: 'احراز دومرحله‌ای فعال',
+  adminUserNoDepartments: 'این کاربر هیچ دپارتمانی ندارد.',
+  adminUserNoOrganizations: 'این کاربر هیچ سازمانی ندارد.',
+  adminUserNoProjects: 'این کاربر هیچ پروژه‌ای ندارد.',
+  adminUserNoSupportTickets: 'این کاربر هیچ تیکت پشتیبانی ندارد.',
+  adminUserNoTeams: 'این کاربر هیچ تیمی ندارد.',
+  adminUserNotVerified: 'تأیید نشده',
+  adminUserSupportTicketsError: 'بارگیری تیکت‌های پشتیبانی کاربر ممکن نشد.',
 };
 
 export default fa;
