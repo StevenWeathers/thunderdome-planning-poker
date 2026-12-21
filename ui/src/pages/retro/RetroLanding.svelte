@@ -6,6 +6,7 @@
   import BenefitsSection from '../../components/landing/BenefitsSection.svelte';
   import FinalCTA from '../../components/landing/FinalCTA.svelte';
   import { AppConfig } from '../../config';
+  import { guidePath } from '../../components/guides/guides';
   import LL from '../../i18n/i18n-svelte';
 
   onMount(() => window.scrollTo(0, 0));
@@ -189,6 +190,12 @@
   </div>
 
   <BenefitsSection {...benefitsData} />
+
+  <p class="mt-12 text-center text-xl">
+    <a href={guidePath('retrospectives')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+      {$LL.retroGuideLink()}
+    </a>
+  </p>
 </div>
 
 <FinalCTA {...finalCtaData} />

@@ -12,6 +12,8 @@ export const previewStamps: Record<string, string> = {
   selfhost_admin_dashboard: '20261221',
   selfhost_configuration: '20261221',
   selfhost_system_status: '20261221',
+  retrospective_guide: '20261221',
+  retrospective_guide_tile: '20261221',
   story_mapping_guide: '20261222',
   story_mapping_guide_tile: '20261222',
   storyboard: '20261222',

@@ -21,7 +21,10 @@ type AdminDataSvc interface {
 	ListAdminUsers(ctx context.Context, limit int, offset int) ([]*thunderdome.User, int, error)
 	StorageTotals(ctx context.Context) (*thunderdome.StorageTotals, error)
 	StorageOwners(ctx context.Context, ownerType string, sort string, desc bool, limit int, offset int) ([]*thunderdome.StorageOwner, int, error)
-	StorageLimitUse(ctx context.Context, limits thunderdome.StorageLimits, limit int, offset int) ([]*thunderdome.StorageLimitUse, int, error)
+	// StorageLimitUse also counts those near a limit, over every page
+	StorageLimitUse(ctx context.Context, limits thunderdome.StorageLimits, limit int, offset int) ([]*thunderdome.StorageLimitUse, int, int, error)
+	StatsOverview(ctx context.Context) (*thunderdome.AdminStatsOverview, error)
+	StatsArea(ctx context.Context, name string) (*thunderdome.AdminStatsArea, error)
 }
 
 // DatabaseSvc is how the database is doing

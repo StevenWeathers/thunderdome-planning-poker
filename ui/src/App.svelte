@@ -530,6 +530,9 @@
   router.on(appRoutes.admin, () => {
     showPage(() => import('./pages/admin/Admin.svelte'), {}, 'admin');
   });
+  router.on(appRoutes.adminStatistics, () => {
+    showPage(() => import('./pages/admin/Statistics.svelte'), {}, 'statistics');
+  });
   router.on(appRoutes.adminTrends, () => {
     showPage(() => import('./pages/admin/Trends.svelte'), {}, 'admin-trends');
   });

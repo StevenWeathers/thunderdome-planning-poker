@@ -49,6 +49,7 @@ test.describe("Admin page", { tag: ["@administration"] }, () => {
       const nav = ap.page.locator('[data-testid="admin-nav-item"]');
       for (const label of [
         "Admin",
+        "Statistics",
         "Support Tickets",
         "Alerts",
         "Projects",
@@ -65,21 +66,28 @@ test.describe("Admin page", { tag: ["@administration"] }, () => {
       }
     });
 
-    test("shows the project, knowledge and planning stats", async ({ adminPage }) => {
+    test("leads with what needs attention", async ({ adminPage }) => {
       const ap = new AdminPage(adminPage.page);
 
       await ap.goto();
 
-      for (const title of [
-        "Project Activity",
-        "Knowledge",
-        "Planning",
-        "Integrations",
-        "Last 30 Days",
-      ]) {
-        await expect(ap.page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+      await expect(ap.page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+      await expect(ap.page.getByTestId("headline-active")).toBeVisible();
+      await expect(ap.page.getByTestId("headline-teamCount")).toBeVisible();
+    });
+
+    test("shows the project, knowledge and planning stats", async ({ adminPage }) => {
+      await adminPage.page.goto("/admin/statistics");
+
+      await adminPage.page.getByRole("button", { name: "Projects", exact: true }).click();
+      for (const title of ["Knowledge", "Planning", "Last 30 Days"]) {
+        await expect(
+          adminPage.page
+            .locator("#statistics-projects")
+            .getByRole("heading", { name: title, exact: true }),
+        ).toBeVisible();
       }
-      await expect(ap.page.getByText("Wiki Pages", { exact: true })).toBeVisible();
+      await expect(adminPage.page.getByText("Wiki Pages", { exact: true })).toBeVisible();
     });
   });
 });

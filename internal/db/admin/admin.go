@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"sync"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -17,6 +18,9 @@ type Service struct {
 	Logger *otelzap.Logger
 
 	featureCache featureStatsCache
+	// areaCache holds a *cachedStats[thunderdome.AdminStatsArea] for each area read
+	areaCache     sync.Map
+	overviewCache cachedStats[thunderdome.AdminStatsOverview]
 }
 
 // GetAppStats gets counts of common application metrics such as users and Planning Poker games

@@ -4,6 +4,7 @@
   import LL from '../../i18n/i18n-svelte';
   import {
     Activity,
+    ChartColumn,
     ChartLine,
     ChartNoAxesColumn,
     Bell,
@@ -57,6 +58,14 @@
             label: $LL.adminPageAdmin(),
             path: appRoutes.admin,
             icon: Settings,
+            enabled: true,
+          },
+          {
+            name: 'Statistics',
+            section: 'overview',
+            icon: ChartColumn,
+            label: $LL.adminPageStatistics(),
+            path: appRoutes.adminStatistics,
             enabled: true,
           },
           {

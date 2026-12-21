@@ -42,6 +42,14 @@ describe('Guides index', () => {
       .toHaveAttribute('href', '/guides/planning-poker');
   });
 
+  it('lists the Retrospectives guide', async () => {
+    render(GuideIndex);
+
+    await expect
+      .element(page.getByRole('link', { name: /^Retrospectives/ }))
+      .toHaveAttribute('href', '/guides/retrospectives');
+  });
+
   it('reads as English, left to right, whatever language the app is in', async () => {
     render(GuideIndex);
 
