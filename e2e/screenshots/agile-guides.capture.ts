@@ -284,3 +284,204 @@ test("retrospective guide", async () => {
   await page.waitForTimeout(1000);
   await capture(page, "retrospective_guide", { height: 860 });
 });
+
+// the worked example of the Daily Standup guide: a blocker that is still there the next day
+const standup: [PersonKey, string, string, string?][] = [
+  [
+    "sam",
+    "Tried the saved card against the provider's test account",
+    "Get the test account to accept a card",
+    "The provider's test account still rejects every card",
+  ],
+  ["jordan", "Finished the saved card picker", "Show the card's brand and last digits"],
+  ["taylor", "Built the form for removing a card", "Write its end-to-end test"],
+  ["morgan", "Reviewed the card picker", "Add logging around payments"],
+];
+
+test("daily standup guide", async () => {
+  const day = new Date().toLocaleDateString("en-CA");
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  for (const [key, yesterday, today, blockers] of standup) {
+    await api(crew[key], "POST", `/api/teams/${teamId}/checkins`, {
+      checkinDate: day,
+      timeZone,
+      yesterday: `<p>${yesterday}</p>`,
+      today: `<p>${today}</p>`,
+      blockers: blockers ? `<p>${blockers}</p>` : "",
+      discuss: "",
+      goalsMet: !blockers,
+    });
+  }
+  const page = facilitator.page;
+  // Jordan offers to help with it
+  const checkins = await api(
+    facilitator,
+    "GET",
+    `/api/teams/${teamId}/checkins?date=${day}&tz=${encodeURIComponent(timeZone)}`,
+  );
+  const blocked = checkins.find((c) => c.user.id === crew.sam.id);
+  await api(crew.jordan, "POST", `/api/teams/${teamId}/checkins/${blocked.id}/help`);
+
+  await page.goto(`/team/${teamId}/checkin`);
+  const blocker = page.getByText(standup[0][3]!);
+  await expect(blocker).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  const card = (await blocker.boundingBox())!;
+  await capture(page, "daily_standup_guide_tile", {
+    clip: { x: 0, y: Math.max(card.y - 200, 0), width: 720, height: 405 },
+  });
+  await capture(page, "daily_standup_guide", { height: 1044 });
+});
+
+// a team project with a sprint of the saved card work, for the guides about planning and reviewing it
+async function cardSprint(projectKey: string, name: string) {
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey,
+    name,
+  });
+  const base = `/api/projects/${project.id}`;
+  const options = await api(facilitator, "GET", `${base}/item-options`);
+  const statusId = (category: string) =>
+    options.statuses.find((s) => s.category === category && s.name !== "Backlog").id;
+  const typeId = (key: string) => options.types.find((t) => t.key === key).id;
+  const day = (offset: number) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+  const sprint = await api(facilitator, "POST", `${base}/sprints`, {
+    name: "Sprint 24",
+    goal: "A returning customer can pay with a saved card",
+    startDate: day(0),
+    endDate: day(13),
+  });
+  const make = (title: string, points: string, who?: PersonKey, sprintId: string = sprint.id) =>
+    api(facilitator, "POST", `${base}/items`, {
+      title,
+      typeId: typeId("story"),
+      statusId: statusId("todo"),
+      storyPoints: points,
+      assigneeIds: who ? [crew[who].id] : [],
+      labels: [],
+      sprintId,
+    });
+  return { project, base, sprint, statusId, typeId, make };
+}
+
+test("sprint planning guide", async () => {
+  const { project, base, sprint, make } = await cardSprint("PLAN", "Checkout");
+  await make("Save a card at checkout", "5", "jordan");
+  await make("Pay with a saved card", "5", "sam");
+  await make("Show the card's brand and last four digits", "3", "sam");
+  await make("Remove a saved card", "3", "taylor");
+  await make("Record payment errors", "2", "morgan");
+  for (const [key, points, daysOff] of [
+    ["jordan", 8, 0],
+    ["sam", 6, 2],
+    ["taylor", 8, 4],
+    ["morgan", 6, 0],
+    ["riley", 8, 0],
+  ] as const) {
+    await api(facilitator, "PUT", `${base}/sprints/${sprint.id}/capacity/${crew[key].id}`, {
+      points,
+      hours: 0,
+      daysOff,
+      allocationPercent: 100,
+    });
+  }
+
+  const page = facilitator.page;
+  await page.goto(`/projects/${project.id}/sprints/${sprint.id}`);
+  await expect(page.getByTestId("capacity-summary")).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  const title = (await page.getByTestId("sprint-title").boundingBox())!;
+  const capacity = (await page.getByTestId("sprint-capacity").boundingBox())!;
+  const top = title.y - 40;
+  await capture(page, "sprint_planning_guide_tile", {
+    clip: { x: capacity.x, y: capacity.y, width: 720, height: 405 },
+  });
+  await capture(page, "sprint_planning_guide", {
+    clip: { x: 0, y: top, width: 1280, height: capacity.y + capacity.height + 16 - top },
+  });
+});
+
+test("sprint review guide", async () => {
+  const { project, base, sprint, statusId, make } = await cardSprint("SHOW", "Saved cards");
+  const finished = [
+    await make("Save a card at checkout", "5", "jordan"),
+    await make("Pay with a saved card", "5", "sam"),
+    await make("Record payment errors", "2", "morgan"),
+  ];
+  await make("Remove a saved card", "3", "taylor");
+  await api(facilitator, "POST", `${base}/sprints/${sprint.id}/start`, {
+    startDate: sprint.startDate,
+    endDate: sprint.endDate,
+  });
+  finished.push(await make("Show the card's brand and last four digits", "3", "riley"));
+  for (const item of finished) {
+    await api(facilitator, "PATCH", `${base}/items/${item.id}`, { statusId: statusId("done") });
+  }
+  await api(facilitator, "POST", `${base}/sprints/${sprint.id}/complete`, {
+    unfinished: "backlog",
+  });
+
+  const page = facilitator.page;
+  await page.goto(`/projects/${project.id}/sprints/${sprint.id}`);
+  await expect(page.getByTestId("report-committed")).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  const report = (await page.getByTestId("report-committed").boundingBox())!;
+  const top = report.y - 16;
+  await capture(page, "sprint_review_guide_tile", {
+    clip: { x: report.x - 16, y: top, width: 720, height: 405 },
+  });
+  const bottom = await page.evaluate(() => document.documentElement.scrollHeight);
+  await capture(page, "sprint_review_guide", {
+    clip: { x: 0, y: top, width: 1280, height: Math.min(bottom - top, 720) },
+  });
+});
+
+test("backlog refinement guide", async () => {
+  const { project, base, make } = await cardSprint("REF", "Payments");
+  const story = await make("Pay with a saved card", "3");
+  await api(facilitator, "PATCH", `${base}/items/${story.id}`, {
+    description:
+      "<p>As a returning customer I want to pay with the card I saved, so that I don't have to type it again.</p>",
+  });
+  for (const criterion of [
+    {
+      text: "The saved card is offered first",
+      given: "a customer with a saved card",
+      when: "they check out",
+      then: "the card is selected, with its brand and last four digits",
+    },
+    {
+      text: "An expired card isn't offered",
+      given: "a saved card that has expired",
+      when: "the customer checks out",
+      then: "they are asked for another card",
+    },
+    { text: "Another card can still be used" },
+  ]) {
+    await api(facilitator, "POST", `${base}/items/${story.id}/acceptance-criteria`, {
+      given: "",
+      when: "",
+      then: "",
+      ...criterion,
+    });
+  }
+
+  const page = facilitator.page;
+  await page.goto(`/projects/${project.id}/items/${story.id}`);
+  await expect(page.getByTestId("acceptance-criterion").first()).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  const criteria = (await page.getByTestId("acceptance-criterion").first().boundingBox())!;
+  await capture(page, "backlog_refinement_guide_tile", {
+    clip: {
+      x: Math.max(criteria.x - 24, 0),
+      y: Math.max(criteria.y - 120, 0),
+      width: 720,
+      height: 405,
+    },
+  });
+  await capture(page, "backlog_refinement_guide", { height: 1044 });
+});
