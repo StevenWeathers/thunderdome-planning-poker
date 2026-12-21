@@ -15207,6 +15207,46 @@ type RootTranslation = {
 	 */
 	ceremonyOccurrenceInvalid: string
 	/**
+	 * M​y​ ​c​e​r​e​m​o​n​i​e​s
+	 */
+	ceremonyPendingTitle: string
+	/**
+	 * C​o​n​f​i​r​m​ ​t​h​e​ ​o​n​e​s​ ​y​o​u​ ​a​t​t​e​n​d​e​d​ ​t​o​ ​l​o​g​ ​y​o​u​r​ ​t​i​m​e​,​ ​o​r​ ​s​k​i​p​ ​t​h​e​ ​o​n​e​s​ ​y​o​u​ ​d​i​d​n​'​t​.​ ​N​o​t​h​i​n​g​ ​i​s​ ​l​o​g​g​e​d​ ​u​n​t​i​l​ ​y​o​u​ ​c​o​n​f​i​r​m​.​ ​M​e​e​t​i​n​g​s​ ​f​r​o​m​ ​t​h​e​ ​l​a​s​t​ ​1​4​ ​d​a​y​s​ ​a​r​e​ ​l​i​s​t​e​d​.
+	 */
+	ceremonyPendingDescription: string
+	/**
+	 * T​i​m​e​ ​a​t​t​e​n​d​e​d
+	 */
+	ceremonyPendingMinutes: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​y​o​u​r​ ​c​e​r​e​m​o​n​i​e​s​.
+	 */
+	ceremonyPendingLoadError: string
+	/**
+	 * C​o​n​f​i​r​m
+	 */
+	ceremonyConfirm: string
+	/**
+	 * S​k​i​p
+	 */
+	ceremonySkip: string
+	/**
+	 * T​i​m​e​ ​l​o​g​g​e​d​.
+	 */
+	ceremonyConfirmed: string
+	/**
+	 * S​k​i​p​p​e​d​.
+	 */
+	ceremonySkipped: string
+	/**
+	 * T​h​i​s​ ​c​e​r​e​m​o​n​y​ ​w​a​s​ ​a​l​r​e​a​d​y​ ​a​n​s​w​e​r​e​d​ ​o​r​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​l​i​s​t​e​d​.
+	 */
+	ceremonyNotPending: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​y​o​u​r​ ​a​n​s​w​e​r​.
+	 */
+	ceremonyAnswerError: string
+	/**
 	 * {​c​o​u​n​t​}​ ​{​{​p​e​r​s​o​n​|​p​e​o​p​l​e​}​}
 	 * @param {number} count
 	 */
@@ -42842,6 +42882,46 @@ export type TranslationFunctions = {
 	 * The ceremony is not held on that day.
 	 */
 	ceremonyOccurrenceInvalid: () => LocalizedString
+	/**
+	 * My ceremonies
+	 */
+	ceremonyPendingTitle: () => LocalizedString
+	/**
+	 * Confirm the ones you attended to log your time, or skip the ones you didn't. Nothing is logged until you confirm. Meetings from the last 14 days are listed.
+	 */
+	ceremonyPendingDescription: () => LocalizedString
+	/**
+	 * Time attended
+	 */
+	ceremonyPendingMinutes: () => LocalizedString
+	/**
+	 * Failed to load your ceremonies.
+	 */
+	ceremonyPendingLoadError: () => LocalizedString
+	/**
+	 * Confirm
+	 */
+	ceremonyConfirm: () => LocalizedString
+	/**
+	 * Skip
+	 */
+	ceremonySkip: () => LocalizedString
+	/**
+	 * Time logged.
+	 */
+	ceremonyConfirmed: () => LocalizedString
+	/**
+	 * Skipped.
+	 */
+	ceremonySkipped: () => LocalizedString
+	/**
+	 * This ceremony was already answered or is no longer listed.
+	 */
+	ceremonyNotPending: () => LocalizedString
+	/**
+	 * Failed to save your answer.
+	 */
+	ceremonyAnswerError: () => LocalizedString
 	/**
 	 * {count} {{person|people}}
 	 */

@@ -234,3 +234,48 @@ func TestNewCeremonyOccurrenceDay(t *testing.T) {
 		assert.ErrorIs(t, err, ErrCeremonyOccurrenceInvalid, bad)
 	}
 }
+
+func TestCeremonyFinished(t *testing.T) {
+	// a Friday at noon in New York, and the standup is held at 09:00 for 15 minutes
+	now := time.Date(2026, 12, 18, 17, 0, 0, 0, time.UTC)
+
+	t.Run("lists the last 14 days of days it was held", func(t *testing.T) {
+		got := dates(ceremony(func(*ProjectCeremony) {}).Finished(now))
+
+		assert.Equal(t, []string{
+			"2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
+			"2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18",
+		}, got)
+	})
+
+	t.Run("leaves one that hasn't ended", func(t *testing.T) {
+		got := dates(ceremony(func(*ProjectCeremony) {}).Finished(time.Date(2026, 12, 18, 14, 10, 0, 0, time.UTC)))
+
+		assert.NotContains(t, got, "2026-12-18", "it ends at 14:15 UTC")
+		assert.Contains(t, got, "2026-12-17")
+	})
+
+	t.Run("leaves a day called off", func(t *testing.T) {
+		got := dates(ceremony(func(c *ProjectCeremony) { c.CancelledDates = []string{"2026-12-17"} }).Finished(now))
+
+		assert.NotContains(t, got, "2026-12-17")
+	})
+
+	t.Run("leaves a paused ceremony and days before its start", func(t *testing.T) {
+		assert.Empty(t, ceremony(func(c *ProjectCeremony) { c.Active = false }).Finished(now))
+		assert.Equal(t, []string{"2026-12-17", "2026-12-18"},
+			dates(ceremony(func(c *ProjectCeremony) { c.StartDate = "2026-12-17" }).Finished(now)))
+	})
+}
+
+func TestCeremonyAsksAbout(t *testing.T) {
+	everyone := ceremony(func(c *ProjectCeremony) { c.AllMembers = true })
+	some := ceremony(func(c *ProjectCeremony) {
+		c.AllMembers = false
+		c.Attendees = []*ItemAssignee{{ID: "u1"}}
+	})
+
+	assert.True(t, everyone.AsksAbout("anyone"))
+	assert.True(t, some.AsksAbout("u1"))
+	assert.False(t, some.AsksAbout("u2"))
+}

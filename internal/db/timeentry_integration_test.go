@@ -516,3 +516,131 @@ func TestCeremonyOccurrenceCancellation(t *testing.T) {
 		assert.Empty(t, changed.CancelledDates)
 	})
 }
+
+func TestCeremonyConfirmAndSkip(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	sam := insertUser(t, d)
+	alex := insertUser(t, d)
+	for _, id := range []string{sam, alex} {
+		insertID(t, d, `INSERT INTO thunderdome.team_user (team_id, user_id) VALUES ($1, $2) RETURNING user_id`, f.team, id)
+	}
+
+	created := &thunderdome.Project{ProjectKey: "CONF", Name: "confirm", TeamID: &f.team}
+	require.NoError(t, projects.CreateProject(ctx, created))
+	categories, err := items.ListTimeCategories(ctx, created.ID, false)
+	require.NoError(t, err)
+	input := thunderdome.CeremonyInput{
+		CategoryID: categories[0].ID, Title: "Daily standup", DurationMinutes: 15, StartTime: "09:00",
+		TimeZone: "America/New_York", Weekdays: []int{1, 2, 3, 4, 5}, StartDate: "2026-12-01", Active: true, AllMembers: true,
+	}
+	require.NoError(t, input.Normalize())
+	standup, err := items.CreateCeremony(ctx, created.ID, sam, input)
+	require.NoError(t, err)
+	limited := input
+	limited.Title, limited.AllMembers, limited.AttendeeIDs = "Sam only", false, []string{sam}
+	only, err := items.CreateCeremony(ctx, created.ID, sam, limited)
+	require.NoError(t, err)
+
+	// a Friday, noon in New York
+	now := time.Date(2026, 12, 18, 17, 0, 0, 0, time.UTC)
+	date := func(value string) time.Time {
+		return time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC).AddDate(0, 0, mustDays(t, value))
+	}
+	pendingDates := func(user string) []string {
+		pending, err := items.ListPendingCeremonies(ctx, created.ID, user, now)
+		require.NoError(t, err)
+		list := make([]string, 0, len(pending))
+		for _, p := range pending {
+			list = append(list, p.Title+" "+p.Date)
+		}
+		return list
+	}
+
+	t.Run("each person is asked about the ceremonies that are theirs", func(t *testing.T) {
+		assert.Len(t, pendingDates(sam), 20, "ten days of each of the two ceremonies")
+		assert.Len(t, pendingDates(alex), 10, "not the one limited to Sam")
+		assert.Equal(t, "Daily standup 2026-12-18", pendingDates(alex)[0], "the latest first")
+	})
+
+	t.Run("confirming logs the time once, as long as the ceremony by default", func(t *testing.T) {
+		entry, err := items.ConfirmCeremonyOccurrence(ctx, created.ID, standup.ID, sam, date("2026-12-17"), 0, now)
+
+		require.NoError(t, err)
+		assert.Equal(t, 15, entry.Minutes)
+		assert.Equal(t, "Daily standup", entry.Description)
+		assert.True(t, entry.StartedAt.Equal(time.Date(2026, 12, 17, 14, 0, 0, 0, time.UTC)), "09:00 in New York")
+		assert.NotContains(t, pendingDates(sam), "Daily standup 2026-12-17")
+		assert.Contains(t, pendingDates(alex), "Daily standup 2026-12-17", "their own answer is still open")
+
+		_, err = items.ConfirmCeremonyOccurrence(ctx, created.ID, standup.ID, sam, date("2026-12-17"), 0, now)
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyOccurrenceNotPending)
+	})
+
+	t.Run("the minutes can be adjusted but not past a day", func(t *testing.T) {
+		entry, err := items.ConfirmCeremonyOccurrence(ctx, created.ID, standup.ID, sam, date("2026-12-16"), 25, now)
+		require.NoError(t, err)
+		assert.Equal(t, 25, entry.Minutes)
+
+		_, err = items.ConfirmCeremonyOccurrence(ctx, created.ID, standup.ID, sam, date("2026-12-15"), 1441, now)
+		assert.ErrorIs(t, err, thunderdome.ErrTimeEntryInvalid)
+		assert.Contains(t, pendingDates(sam), "Daily standup 2026-12-15", "a refused answer isn't spent")
+	})
+
+	t.Run("skipping logs nothing and isn't asked again", func(t *testing.T) {
+		require.NoError(t, items.SkipCeremonyOccurrence(ctx, created.ID, standup.ID, sam, date("2026-12-15"), now))
+
+		assert.NotContains(t, pendingDates(sam), "Daily standup 2026-12-15")
+		assert.ErrorIs(t, items.SkipCeremonyOccurrence(ctx, created.ID, standup.ID, sam, date("2026-12-15"), now),
+			thunderdome.ErrCeremonyOccurrenceNotPending)
+		entries, err := items.ListTimeEntries(ctx, created.ID, thunderdome.TimeEntryFilter{UserID: sam})
+		require.NoError(t, err)
+		assert.Len(t, entries, 2)
+	})
+
+	t.Run("a ceremony that isn't theirs, isn't over, is old or was called off can't be answered", func(t *testing.T) {
+		_, err := items.ConfirmCeremonyOccurrence(ctx, created.ID, only.ID, alex, date("2026-12-14"), 0, now)
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyOccurrenceNotPending, "limited to Sam")
+
+		_, err = items.ConfirmCeremonyOccurrence(ctx, created.ID, standup.ID, alex, date("2026-12-18"), 0,
+			time.Date(2026, 12, 18, 14, 10, 0, 0, time.UTC))
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyOccurrenceNotPending, "ends at 14:15 UTC")
+
+		_, err = items.ConfirmCeremonyOccurrence(ctx, created.ID, standup.ID, alex, date("2026-12-02"), 0, now)
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyOccurrenceNotPending, "older than 14 days")
+
+		_, err = items.CancelCeremonyOccurrence(ctx, created.ID, standup.ID, date("2026-12-11"), sam, true)
+		require.NoError(t, err)
+		_, err = items.ConfirmCeremonyOccurrence(ctx, created.ID, standup.ID, alex, date("2026-12-11"), 0, now)
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyOccurrenceNotPending, "called off")
+
+		_, err = items.ConfirmCeremonyOccurrence(ctx, created.ID, standup.ID, alex, date("2026-12-19"), 0, now)
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyOccurrenceNotPending, "a Saturday")
+	})
+
+	t.Run("another project's ceremony is not found", func(t *testing.T) {
+		_, err := items.ConfirmCeremonyOccurrence(ctx, f.orgProject, standup.ID, sam, date("2026-12-14"), 0, now)
+
+		assert.ErrorIs(t, err, thunderdome.ErrCeremonyNotFound)
+	})
+
+	t.Run("deleting the time doesn't bring the question back", func(t *testing.T) {
+		entries, err := items.ListTimeEntries(ctx, created.ID, thunderdome.TimeEntryFilter{UserID: sam})
+		require.NoError(t, err)
+		require.NoError(t, items.DeleteTimeEntry(ctx, created.ID, entries[0].ID, sam, false))
+
+		assert.NotContains(t, pendingDates(sam), "Daily standup 2026-12-17")
+	})
+}
+
+// mustDays is how many days after the first of December 2026 a YYYY-MM-DD date is
+func mustDays(t *testing.T, value string) int {
+	t.Helper()
+	parsed, err := time.Parse(time.DateOnly, value)
+	require.NoError(t, err)
+
+	return int(parsed.Sub(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)).Hours() / 24)
+}

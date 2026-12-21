@@ -246,3 +246,48 @@ func (c *ProjectCeremony) Occurrences(from time.Time, to time.Time) []CeremonyOc
 
 	return occurrences
 }
+
+// CeremonyPendingDays is how far back occurrences are still asked about. Older time is logged by hand.
+const CeremonyPendingDays = 14
+
+// ErrCeremonyOccurrenceNotPending is returned when an occurrence isn't one the person can still answer: it hasn't
+// ended, it is older than CeremonyPendingDays, it was called off, they aren't asked, or they already answered
+var ErrCeremonyOccurrenceNotPending = errors.New("CEREMONY_OCCURRENCE_NOT_PENDING")
+
+// PendingCeremonyOccurrence is an occurrence of a ceremony a person is asked to confirm or skip
+type PendingCeremonyOccurrence struct {
+	CeremonyID      string    `json:"ceremonyId"`
+	Title           string    `json:"title"`
+	CategoryID      string    `json:"categoryId"`
+	CategoryName    string    `json:"categoryName"`
+	CategoryColor   string    `json:"categoryColor"`
+	DurationMinutes int       `json:"durationMinutes"`
+	Date            string    `json:"date"`
+	StartsAt        time.Time `json:"startsAt"`
+	EndsAt          time.Time `json:"endsAt"`
+}
+
+// AsksAbout says whether the ceremony is for the person, who is a member of the project
+func (c *ProjectCeremony) AsksAbout(userID string) bool {
+	if c.AllMembers {
+		return true
+	}
+
+	return slices.ContainsFunc(c.Attendees, func(attendee *ItemAssignee) bool { return attendee.ID == userID })
+}
+
+// Finished lists the occurrences that ended within the last CeremonyPendingDays days and weren't called off. Answers
+// already given are not looked at here.
+func (c *ProjectCeremony) Finished(now time.Time) []CeremonyOccurrence {
+	since := now.AddDate(0, 0, -CeremonyPendingDays)
+	// a day either side covers every time zone
+	held := c.Occurrences(since.AddDate(0, 0, -1), now.AddDate(0, 0, 1))
+	finished := make([]CeremonyOccurrence, 0, len(held))
+	for _, occurrence := range held {
+		if !occurrence.Cancelled && !occurrence.EndsAt.After(now) && !occurrence.StartsAt.Before(since) {
+			finished = append(finished, occurrence)
+		}
+	}
+
+	return finished
+}

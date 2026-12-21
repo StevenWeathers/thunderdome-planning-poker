@@ -68,3 +68,17 @@ export type CeremonyOccurrence = {
   endsAt: string;
   cancelled: boolean;
 };
+
+/** an occurrence of a ceremony a person is asked to confirm or skip */
+export type PendingCeremonyOccurrence = {
+  ceremonyId: string;
+  title: string;
+  categoryId: string;
+  categoryName: string;
+  categoryColor: string;
+  durationMinutes: number;
+  /** YYYY-MM-DD in the ceremony's time zone */
+  date: string;
+  startsAt: string;
+  endsAt: string;
+};
