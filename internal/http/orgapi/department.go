@@ -913,13 +913,14 @@ func (s *Service) handleDeleteDepartmentUserInvite() http.HandlerFunc {
 //
 //	@Summary		Invite Department User
 //	@Description	Invite a department User
+//	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			organization
 //	@Produce		json
-//	@Param			orgId			path	string						true	"the organization ID"
-//	@Param			departmentId	path	string						true	"the department ID"
-//	@Param			user			body	TeamInviteUserRequestBody	true	"new department user object"
-//	@Success		200				object	http.standardJsonResponse{}
-//	@Failure		500				object	http.standardJsonResponse{}
+//	@Param			orgId			path		string						true	"the organization ID"
+//	@Param			departmentId	path		string						true	"the department ID"
+//	@Param			user			body		TeamInviteUserRequestBody	true	"new department user object"
+//	@Success		200				{object}	http.standardJsonResponse{meta=UserAddMeta}
+//	@Failure		500				object		http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/departments/{departmentId}/invites [post]
 func (s *Service) handleDepartmentInviteUser() http.HandlerFunc {
@@ -998,7 +999,7 @@ func (s *Service) handleDepartmentInviteUser() http.HandlerFunc {
 			web.Failure(w, http.StatusInternalServerError, orgErr)
 			return
 		}
-		emailErr := s.SendInviteEmail(ctx, thunderdome.InviteKindDepartment, inviteID, func(code string) error {
+		queued, emailErr := s.SendInviteEmail(ctx, thunderdome.InviteKindDepartment, inviteID, func(code string) error {
 			return s.Email.SendDepartmentInvite(org.Name, dept.Name, userEmail, code)
 		})
 		if emailErr != nil {
@@ -1011,6 +1012,6 @@ func (s *Service) handleDepartmentInviteUser() http.HandlerFunc {
 			web.Failure(w, http.StatusInternalServerError, emailErr)
 			return
 		}
-		web.Success(w, http.StatusOK, nil, nil)
+		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false, EmailQueued: queued})
 	}
 }

@@ -2,6 +2,7 @@ package projectapi
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"unicode/utf8"
@@ -731,6 +732,10 @@ func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
 type roadmapShareResponse struct {
 	// Token is empty when the roadmap isn't shared. The link is the app's /shared/roadmaps/{token} page.
 	Token string `json:"token"`
+	// Locked is set while an admin has locked public sharing, when a link isn't served and none can be made
+	Locked bool `json:"locked"`
+	// LockReason is why it was locked
+	LockReason string `json:"lockReason"`
 } //	@name	http.roadmapShareResponse
 
 // handleGetRoadmapShare gets the token of a roadmap's share link
@@ -762,26 +767,31 @@ func (s *Service) handleGetRoadmapShare(pathName string) http.HandlerFunc {
 			return
 		}
 
-		token, err := s.RoadmapDataSvc.GetRoadmapShare(r.Context(), scope, ids[0])
+		token, lock, err := s.RoadmapDataSvc.GetRoadmapShare(r.Context(), scope, ids[0])
 		if err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "get roadmap share", err)
 			return
 		}
 
 		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventShared, "")
-		web.Success(w, http.StatusOK, roadmapShareResponse{Token: token}, nil)
+		response := roadmapShareResponse{Token: token}
+		if lock != nil {
+			response.Locked, response.LockReason = true, lock.Reason
+		}
+		web.Success(w, http.StatusOK, response, nil)
 	}
 }
 
 // handleRoadmapShareCreate gives a roadmap a share link
 //
 //	@Summary		Share Roadmap
-//	@Description	gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.
+//	@Description	gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins. Refused with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
 //	@Tags			roadmap
 //	@Produce		json
 //	@Param			roadmapId	path		string	true	"the roadmap ID"
 //	@Success		200			{object}	http.standardJsonResponse{data=roadmapShareResponse}
 //	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
 //	@Failure		404			{object}	http.standardJsonResponse{}
 //	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -803,6 +813,10 @@ func (s *Service) handleRoadmapShareCreate(pathName string) http.HandlerFunc {
 		}
 
 		token, err := s.RoadmapDataSvc.CreateRoadmapShare(r.Context(), scope, ids[0])
+		if errors.Is(err, thunderdome.ErrPublicLinkLocked) {
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, err.Error()))
+			return
+		}
 		if err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "share roadmap", err)
 			return

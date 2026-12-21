@@ -21,12 +21,14 @@ func (s *Service) GetPageShare(ctx context.Context, wikiID string, pageID string
 		return nil, err
 	}
 	var token sql.NullString
+	var lockedAt sql.NullTime
+	var lockReason string
 	share := &thunderdome.WikiShare{}
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT share_token, share_subpages FROM thunderdome.wiki_page
+		`SELECT share_token, share_subpages, share_locked_at, share_lock_reason FROM thunderdome.wiki_page
 		WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL`,
 		wikiID, pageID,
-	).Scan(&token, &share.Subpages)
+	).Scan(&token, &share.Subpages, &lockedAt, &lockReason)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
 	}
@@ -35,6 +37,7 @@ func (s *Service) GetPageShare(ctx context.Context, wikiID string, pageID string
 	}
 	share.Token = token.String
 	share.Subpages = share.Subpages && share.Token != ""
+	share.Lock = thunderdome.NewShareLock(lockedAt.Time, lockReason)
 
 	return share, nil
 }
@@ -68,12 +71,24 @@ func (s *Service) DeletePageShare(ctx context.Context, wikiID string, pageID str
 func (s *Service) setPageShare(ctx context.Context, wikiID string, pageID string, token *string, subpages bool) error {
 	result, err := s.DB.ExecContext(ctx,
 		`UPDATE thunderdome.wiki_page SET share_token = $3, share_subpages = $4
-		WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL`,
+		WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL AND ($3::text IS NULL OR share_locked_at IS NULL)`,
 		wikiID, pageID, token, subpages)
 	if err != nil {
 		return fmt.Errorf("set wiki page share error: %w", err)
 	}
 	if count, err := result.RowsAffected(); err != nil || count == 0 {
+		if err == nil && token != nil {
+			var locked bool
+			err = s.DB.QueryRowContext(ctx,
+				`SELECT EXISTS (SELECT 1 FROM thunderdome.wiki_page
+				WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL AND share_locked_at IS NOT NULL)`,
+				wikiID, pageID,
+			).Scan(&locked)
+			if locked {
+				return thunderdome.ErrPublicLinkLocked
+			}
+		}
+
 		return errors.Join(thunderdome.ErrWikiPageNotFound, err)
 	}
 
@@ -104,7 +119,7 @@ func (s *Service) GetSharedPage(ctx context.Context, token string, pageID string
 		FROM thunderdome.wiki_page p
 		JOIN thunderdome.wiki w ON w.id = p.wiki_id
 		LEFT JOIN thunderdome.project ON project.id = w.project_id
-		WHERE p.share_token = $1 AND p.deleted_at IS NULL
+		WHERE p.share_token = $1 AND p.deleted_at IS NULL AND p.share_locked_at IS NULL
 			AND `+publicPage("p")+`
 			AND (w.project_id IS NULL OR (`+project.Active+` AND NOT EXISTS (
 				SELECT 1 FROM thunderdome.project_disabled_feature f
@@ -160,7 +175,7 @@ func (s *Service) sharedTree(ctx context.Context, wikiID string, rootID string) 
 			UNION ALL
 			SELECT c.id, c.parent_id, c.title, c.icon, c.position, t.depth + 1
 			FROM thunderdome.wiki_page c JOIN tree t ON c.parent_id = t.id
-			WHERE c.wiki_id = $1 AND c.deleted_at IS NULL AND t.depth < $3
+			WHERE c.wiki_id = $1 AND c.deleted_at IS NULL AND c.share_locked_at IS NULL AND t.depth < $3
 				AND `+publicPage("c")+`
 		)
 		SELECT id, parent_id, title, icon FROM tree ORDER BY depth, position, title, id LIMIT $4`,

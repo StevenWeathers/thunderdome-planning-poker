@@ -106,3 +106,25 @@ describe('sharing a wiki page with its sub pages', () => {
     });
   });
 });
+
+describe('sharing a wiki page an admin has locked', () => {
+  it('says why, and offers only to stop sharing', async () => {
+    const onChange = vi.fn();
+    const xfetch = vi.fn((path: string, _?: unknown) =>
+      ok(path.endsWith('/settings') ? {} : { token: 'abc', locked: true, lockReason: 'abusive content' }),
+    );
+    render(WikiShare, {
+      path: '/api/teams/1/wiki/pages/p/share',
+      settingsPath: '/api/teams/1/wiki/share/settings',
+      xfetch: xfetch as any,
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      onChange,
+      toggleClose: vi.fn(),
+    });
+
+    await expect.element(page.getByTestId('share-locked')).toHaveTextContent('Reason: abusive content');
+    await expect.element(page.getByRole('button', { name: 'Stop sharing' })).toBeVisible();
+    expect(page.getByRole('button', { name: 'Create a new link' }).query()).toBeNull();
+    expect(page.getByRole('textbox', { name: 'Link' }).query()).toBeNull();
+  });
+});

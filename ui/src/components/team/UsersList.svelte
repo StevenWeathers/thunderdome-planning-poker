@@ -148,7 +148,11 @@
         dispatch('user-invited');
         // an email belonging to someone who needs no invite adds them right away
         const allAdded = results.every(result => result?.meta?.user_added);
-        notifications.success(allAdded ? $LL.userAddSuccess() : $LL.userInviteSent());
+        if (results.some(result => result?.meta?.email_queued)) {
+          notifications.warning($LL.userInviteQueued());
+        } else {
+          notifications.success(allAdded ? $LL.userAddSuccess() : $LL.userInviteSent());
+        }
         getUsers();
       })
       .catch(async function (error) {

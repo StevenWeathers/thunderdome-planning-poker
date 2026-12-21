@@ -31,6 +31,7 @@ type shareStoryboardStub struct {
 	teamID      string
 	token       string
 	missing     bool
+	lock        *thunderdome.ShareLock
 	created     int
 	deleted     int
 }
@@ -47,11 +48,14 @@ func (s *shareStoryboardStub) GetStoryboardOwnership(context.Context, string) (s
 	return "owner-id", s.teamID, nil
 }
 
-func (s *shareStoryboardStub) GetStoryboardShare(context.Context, string) (string, error) {
-	return s.token, nil
+func (s *shareStoryboardStub) GetStoryboardShare(context.Context, string) (string, *thunderdome.ShareLock, error) {
+	return s.token, s.lock, nil
 }
 
 func (s *shareStoryboardStub) CreateStoryboardShare(context.Context, string) (string, bool, error) {
+	if s.lock != nil {
+		return "", false, thunderdome.ErrPublicLinkLocked
+	}
 	s.created++
 	replaced := s.token != ""
 	s.token = shareToken
@@ -217,6 +221,25 @@ func TestStoryboardShareChanges(t *testing.T) {
 
 	assert.Equal(t, []string{"create_share_link", "replace_share_link", "delete_share_link"}, notifier.history)
 	assert.Equal(t, []bool{true, true, false}, notifier.changes)
+}
+
+func TestStoryboardShareLocked(t *testing.T) {
+	registered := thunderdome.RegisteredUserType
+	boards := &shareStoryboardStub{facilitator: true, token: shareToken,
+		lock: &thunderdome.ShareLock{Reason: "spam links"}}
+	s := shareService(boards, &shareTeamStub{})
+	notifier := &shareNotifierStub{}
+
+	rec := shareRequest(t, s.handleStoryboardShareCreate(notifier), http.MethodPost, registered)
+	assert.Equal(t, http.StatusForbidden, rec.Code)
+	assert.Contains(t, rec.Body.String(), "PUBLIC_LINK_LOCKED")
+	assert.Empty(t, notifier.history)
+
+	rec = shareRequest(t, s.handleGetStoryboardShare(), http.MethodGet, registered)
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"locked":true`)
+	assert.Contains(t, rec.Body.String(), `"lockReason":"spam links"`)
+	assert.Contains(t, rec.Body.String(), `"canCreate":false`)
 }
 
 func TestStoryboardShareSettingAndSubscription(t *testing.T) {

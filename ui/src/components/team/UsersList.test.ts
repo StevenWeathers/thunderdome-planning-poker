@@ -1,5 +1,5 @@
 import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import UsersList from './UsersList.svelte';
@@ -77,5 +77,36 @@ describe('UsersList disabling members', () => {
 
     await expect.element(page.getByTestId('user-name')).toBeVisible();
     await expect.element(page.getByTestId('member-disable')).not.toBeInTheDocument();
+  });
+});
+
+describe('UsersList inviting', () => {
+  it.each([
+    { meta: { user_invited: true, email_queued: false }, called: 'success', message: 'User invite sent' },
+    { meta: { user_invited: true, email_queued: true }, called: 'warning', message: 'try again' },
+  ])('says "$message"', async ({ meta, called, message }) => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ meta }))));
+    const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn() };
+    const { container } = render(UsersList, {
+      users: [],
+      pageType: 'team',
+      isAdmin: true,
+      teamPrefix: '/api/teams/t1',
+      xfetch: xfetch as any,
+      notifications: notifications as any,
+      getUsers: vi.fn(),
+    });
+
+    await page.getByTestId('user-add').click();
+    await userEvent.selectOptions(container.ownerDocument.querySelector('select[name="userRole"]')!, 'MEMBER');
+    await userEvent.fill(container.ownerDocument.querySelector('textarea[name="userEmail"]')!, 'thor@example.com');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /add user/i })
+      .click();
+
+    await vi.waitFor(() =>
+      expect(notifications[called as 'success' | 'warning']).toHaveBeenCalledWith(expect.stringContaining(message)),
+    );
   });
 });
