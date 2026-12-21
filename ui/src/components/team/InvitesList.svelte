@@ -34,7 +34,11 @@
     xfetch(`${teamPrefix}/invites/${inviteId}/resend`, { method: 'POST' })
       .then(res => res.json())
       .then(function (result) {
-        notifications.success(result.meta?.user_added ? $LL.userAddSuccess() : $LL.userInviteSent());
+        if (result.meta?.email_queued) {
+          notifications.warning($LL.userInviteQueued());
+        } else {
+          notifications.success(result.meta?.user_added ? $LL.userAddSuccess() : $LL.userInviteSent());
+        }
         // reloading the members also reloads the invites
         if (result.meta?.user_added && getUsers) {
           getUsers();

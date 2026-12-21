@@ -1286,6 +1286,7 @@ const de: Translation = {
   avatarRemoveError: 'Das Bild konnte nicht entfernt werden.',
   avatarRemoveConfirm: 'Das hochgeladene Bild entfernen? Stattdessen wird der Standard-Avatar verwendet.',
   userInviteSent: 'Benutzereinladung versendet',
+  userInviteQueued: 'Benutzer eingeladen, aber die E-Mail konnte nicht gesendet werden. Wir versuchen es erneut.',
   inviteUserFieldNote: 'Eine Einladung zur Teilnahme an der {pageType} wird gesendet werden.',
   updateProfile: 'Profil aktualisieren',
   guestUsers: 'Gastbenutzer',

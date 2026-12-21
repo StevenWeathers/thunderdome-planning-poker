@@ -3940,6 +3940,17 @@ definitions:
     - password1
     - password2
     type: object
+  http.userAddMeta:
+    properties:
+      email_queued:
+        description: EmailQueued is that the invite stands but its email failed to
+          send, and will be tried again
+        type: boolean
+      user_added:
+        type: boolean
+      user_invited:
+        type: boolean
+    type: object
   http.userAvatarResponse:
     properties:
       avatar:
@@ -25849,7 +25860,9 @@ paths:
       tags:
       - organization
     post:
-      description: Invite a department User
+      description: |-
+        Invite a department User
+        An email that fails to send is queued to be tried again.
       parameters:
       - description: the organization ID
         in: path
@@ -25873,7 +25886,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                meta:
+                  $ref: '#/definitions/http.userAddMeta'
+              type: object
         "500":
           description: Internal Server Error
           schema:
@@ -25927,6 +25945,7 @@ paths:
       description: |-
         give an invite to the department, expired or not, another 30 days and email it again, with a new
         link that replaces the last one
+        An email that fails to send is queued to be tried again.
       parameters:
       - description: the organization ID
         in: path
@@ -25949,7 +25968,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                meta:
+                  $ref: '#/definitions/http.userAddMeta'
+              type: object
         "404":
           description: Not Found
           schema:
@@ -46236,7 +46260,9 @@ paths:
       tags:
       - organization
     post:
-      description: Invite user to organization
+      description: |-
+        Invite user to organization
+        An email that fails to send is queued to be tried again.
       parameters:
       - description: organization id
         in: path
@@ -46255,7 +46281,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                meta:
+                  $ref: '#/definitions/http.userAddMeta'
+              type: object
         "403":
           description: Forbidden
           schema:
@@ -46308,6 +46339,7 @@ paths:
       description: |-
         give an invite to the organization, expired or not, another 30 days and email it again, with a new
         link that replaces the last one
+        An email that fails to send is queued to be tried again.
       parameters:
       - description: the organization ID
         in: path
@@ -46325,7 +46357,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                meta:
+                  $ref: '#/definitions/http.userAddMeta'
+              type: object
         "404":
           description: Not Found
           schema:
@@ -72457,6 +72494,7 @@ paths:
         add a user by email. People of the project's organization, or its team when it has none, are added
         right away and anyone else is sent an invite, which needs the project to be subscribed where the
         instance requires subscriptions.
+        An email that fails to send is queued to be tried again.
       parameters:
       - description: the project ID
         in: path
@@ -72475,7 +72513,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                meta:
+                  $ref: '#/definitions/http.userAddMeta'
+              type: object
         "403":
           description: Forbidden
           schema:
@@ -72520,6 +72563,7 @@ paths:
       description: |-
         give an invite, expired or not, another 30 days and email it again with a new link. Someone who has since joined the
         project's organization or team is added right away instead.
+        An email that fails to send is queued to be tried again.
       parameters:
       - description: the project ID
         in: path
@@ -72537,7 +72581,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                meta:
+                  $ref: '#/definitions/http.userAddMeta'
+              type: object
         "404":
           description: Not Found
           schema:
@@ -94635,7 +94684,9 @@ paths:
       tags:
       - team
     post:
-      description: Invites a user to the team
+      description: |-
+        Invites a user to the team
+        An email that fails to send is queued to be tried again.
       parameters:
       - description: the team ID
         in: path
@@ -94654,7 +94705,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                meta:
+                  $ref: '#/definitions/http.userAddMeta'
+              type: object
         "403":
           description: Forbidden
           schema:
@@ -94706,7 +94762,8 @@ paths:
     post:
       description: |-
         give an invite to the team, expired or not, another 30 days and email it again, with a new link that
-        replaces the last one
+        replaces the last one. An email that fails to send is queued to be tried again.
+        An email that fails to send is queued to be tried again.
       parameters:
       - description: the team ID
         in: path
@@ -94724,7 +94781,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                meta:
+                  $ref: '#/definitions/http.userAddMeta'
+              type: object
         "404":
           description: Not Found
           schema:

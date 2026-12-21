@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -85,6 +86,31 @@ func (s *Service) InviteCodeVerifyEmail(ctx context.Context, userID string, emai
 	return nil
 }
 
+// InviteSendQueue queues an invite whose email just failed to send for reason, to be tried again. One already queued,
+// whether sent or given up on, starts over.
+func (s *Service) InviteSendQueue(ctx context.Context, kind string, inviteID string, reason string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.invite_send (kind, invite_id, last_error, last_attempt_date)
+		VALUES ($1, $2, $3, NOW())
+		ON CONFLICT (kind, invite_id) DO UPDATE SET attempts = 0, last_error = EXCLUDED.last_error,
+			last_attempt_date = NOW(), sent_date = NULL, created_date = NOW()`,
+		kind, inviteID, sendError(reason),
+	); err != nil {
+		return fmt.Errorf("invite send queue query error: %w", err)
+	}
+
+	return nil
+}
+
+// sendError cuts why sending failed to what is kept of it, as text the database takes whatever the mail server said
+func sendError(reason string) string {
+	if len(reason) > 500 {
+		reason = reason[:500]
+	}
+
+	return strings.ToValidUTF8(reason, "")
+}
+
 // InviteSendClaim takes up to limit queued invites of the kinds that are due a try, waiting retryDelay per try made
 // between them and giving up after maxAttempts, counting it as an attempt so that
 // one that crashes the sender can't be tried forever. Instances running together don't take the same ones.
@@ -139,12 +165,9 @@ func (s *Service) InviteSendSent(ctx context.Context, kind string, inviteID stri
 
 // InviteSendFailed keeps why sending a queued invite failed, for it to be tried again until it has used its attempts
 func (s *Service) InviteSendFailed(ctx context.Context, kind string, inviteID string, reason string) error {
-	if len(reason) > 500 {
-		reason = reason[:500]
-	}
 	if _, err := s.DB.ExecContext(ctx,
 		`UPDATE thunderdome.invite_send SET last_error = $3 WHERE kind = $1 AND invite_id = $2`,
-		kind, inviteID, reason,
+		kind, inviteID, sendError(reason),
 	); err != nil {
 		return fmt.Errorf("invite send mark failed query error: %w", err)
 	}
@@ -152,8 +175,8 @@ func (s *Service) InviteSendFailed(ctx context.Context, kind string, inviteID st
 	return nil
 }
 
-// InviteSendGone drops a queued invite that no longer exists or is no longer pending, and the sent ones kept for a
-// month
+// InviteSendGone drops a queued invite that no longer needs sending, as it was emailed some other way, no longer exists
+// or is no longer pending, and the sent ones kept for a month
 func (s *Service) InviteSendGone(ctx context.Context, kind string, inviteID string) error {
 	if _, err := s.DB.ExecContext(ctx,
 		`DELETE FROM thunderdome.invite_send WHERE (kind = $1 AND invite_id = $2)

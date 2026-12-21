@@ -86,16 +86,35 @@ func (s *Service) VerifyInvitedUser(ctx context.Context, user *thunderdome.User)
 	}
 }
 
-// SendInviteEmail issues a new code for the invite, replacing the last, and emails it
+// SendInviteEmail issues a new code for the invite, replacing the last, and emails it. An email that fails to send is
+// queued to be tried again, which queued reports, and one that sends takes the invite off the queue. There is only an
+// error when the invite was neither emailed nor queued.
 func (s *Service) SendInviteEmail(
 	ctx context.Context, kind string, inviteID string, send func(code string) error,
-) error {
+) (queued bool, err error) {
 	code, err := s.InviteCodeDataSvc.InviteCodeIssue(ctx, kind, inviteID)
-	if err != nil {
-		return err
+	if err == nil {
+		err = send(code)
 	}
 
-	return send(code)
+	// the queue is kept in step even when whoever asked has stopped waiting on a slow mail server
+	queueCtx := context.WithoutCancel(ctx)
+	fields := []zap.Field{zap.String("kind", kind), zap.String("invite_id", inviteID)}
+	if err == nil {
+		// the email is out, so a failure here is not the request's
+		if goneErr := s.InviteCodeDataSvc.InviteSendGone(queueCtx, kind, inviteID); goneErr != nil {
+			s.Logger.Ctx(ctx).Error("SendInviteEmail dequeue error", append(fields, zap.Error(goneErr))...)
+		}
+
+		return false, nil
+	}
+
+	if queueErr := s.InviteCodeDataSvc.InviteSendQueue(queueCtx, kind, inviteID, err.Error()); queueErr != nil {
+		return false, errors.Join(err, queueErr)
+	}
+	s.Logger.Ctx(ctx).Error("SendInviteEmail error, queued to be tried again", append(fields, zap.Error(err))...)
+
+	return true, nil
 }
 
 // inviteNotFound writes the failure for an invite that doesn't exist, or isn't the path's
@@ -118,14 +137,15 @@ func (s *Service) resendFailure(w http.ResponseWriter, r *http.Request, name str
 //
 //	@Summary		Resend Team Invite
 //	@Description	give an invite to the team, expired or not, another 30 days and email it again, with a new link that
-//	@Description	replaces the last one
+//	@Description	replaces the last one. An email that fails to send is queued to be tried again.
+//	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			team
 //	@Produce		json
-//	@Param			teamId		path	string	true	"the team ID"
-//	@Param			inviteId	path	string	true	"the invite ID"
-//	@Success		200			object	http.standardJsonResponse{}
-//	@Failure		404			object	http.standardJsonResponse{}
-//	@Failure		500			object	http.standardJsonResponse{}
+//	@Param			teamId		path		string	true	"the team ID"
+//	@Param			inviteId	path		string	true	"the invite ID"
+//	@Success		200			{object}	http.standardJsonResponse{meta=UserAddMeta}
+//	@Failure		404			object		http.standardJsonResponse{}
+//	@Failure		500			object		http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/invites/{inviteId}/resend [post]
 func (s *Service) handleResendTeamUserInvite() http.HandlerFunc {
@@ -142,9 +162,10 @@ func (s *Service) handleResendTeamUserInvite() http.HandlerFunc {
 			return
 		}
 
+		var queued bool
 		invite, err := s.TeamDataSvc.TeamRenewUserInvite(ctx, teamID, inviteID)
 		if err == nil {
-			err = s.SendInviteEmail(ctx, thunderdome.InviteKindTeam, inviteID, func(code string) error {
+			queued, err = s.SendInviteEmail(ctx, thunderdome.InviteKindTeam, inviteID, func(code string) error {
 				return s.Email.SendTeamInvite(invite.TeamName, invite.Email, code)
 			})
 		}
@@ -153,7 +174,7 @@ func (s *Service) handleResendTeamUserInvite() http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false})
+		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false, EmailQueued: queued})
 	}
 }
 
@@ -162,13 +183,14 @@ func (s *Service) handleResendTeamUserInvite() http.HandlerFunc {
 //	@Summary		Resend Organization Invite
 //	@Description	give an invite to the organization, expired or not, another 30 days and email it again, with a new
 //	@Description	link that replaces the last one
+//	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			organization
 //	@Produce		json
-//	@Param			orgId		path	string	true	"the organization ID"
-//	@Param			inviteId	path	string	true	"the invite ID"
-//	@Success		200			object	http.standardJsonResponse{}
-//	@Failure		404			object	http.standardJsonResponse{}
-//	@Failure		500			object	http.standardJsonResponse{}
+//	@Param			orgId		path		string	true	"the organization ID"
+//	@Param			inviteId	path		string	true	"the invite ID"
+//	@Success		200			{object}	http.standardJsonResponse{meta=UserAddMeta}
+//	@Failure		404			object		http.standardJsonResponse{}
+//	@Failure		500			object		http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/invites/{inviteId}/resend [post]
 func (s *Service) handleResendOrganizationUserInvite() http.HandlerFunc {
@@ -190,9 +212,10 @@ func (s *Service) handleResendOrganizationUserInvite() http.HandlerFunc {
 			return
 		}
 
+		var queued bool
 		invite, err := s.OrganizationDataSvc.OrganizationRenewUserInvite(ctx, orgID, inviteID)
 		if err == nil {
-			err = s.SendInviteEmail(ctx, thunderdome.InviteKindOrganization, inviteID, func(code string) error {
+			queued, err = s.SendInviteEmail(ctx, thunderdome.InviteKindOrganization, inviteID, func(code string) error {
 				return s.Email.SendOrganizationInvite(invite.OrganizationName, invite.Email, code)
 			})
 		}
@@ -201,7 +224,7 @@ func (s *Service) handleResendOrganizationUserInvite() http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false})
+		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false, EmailQueued: queued})
 	}
 }
 
@@ -210,14 +233,15 @@ func (s *Service) handleResendOrganizationUserInvite() http.HandlerFunc {
 //	@Summary		Resend Department Invite
 //	@Description	give an invite to the department, expired or not, another 30 days and email it again, with a new
 //	@Description	link that replaces the last one
+//	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			organization
 //	@Produce		json
-//	@Param			orgId			path	string	true	"the organization ID"
-//	@Param			departmentId	path	string	true	"the department ID"
-//	@Param			inviteId		path	string	true	"the invite ID"
-//	@Success		200				object	http.standardJsonResponse{}
-//	@Failure		404				object	http.standardJsonResponse{}
-//	@Failure		500				object	http.standardJsonResponse{}
+//	@Param			orgId			path		string	true	"the organization ID"
+//	@Param			departmentId	path		string	true	"the department ID"
+//	@Param			inviteId		path		string	true	"the invite ID"
+//	@Success		200				{object}	http.standardJsonResponse{meta=UserAddMeta}
+//	@Failure		404				object		http.standardJsonResponse{}
+//	@Failure		500				object		http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/departments/{departmentId}/invites/{inviteId}/resend [post]
 func (s *Service) handleResendDepartmentUserInvite() http.HandlerFunc {
@@ -243,11 +267,12 @@ func (s *Service) handleResendDepartmentUserInvite() http.HandlerFunc {
 
 		org, err := s.OrganizationDataSvc.OrganizationGetByID(ctx, orgID)
 		var invite thunderdome.DepartmentUserInvite
+		var queued bool
 		if err == nil {
 			invite, err = s.OrganizationDataSvc.DepartmentRenewUserInvite(ctx, departmentID, inviteID)
 		}
 		if err == nil {
-			err = s.SendInviteEmail(ctx, thunderdome.InviteKindDepartment, inviteID, func(code string) error {
+			queued, err = s.SendInviteEmail(ctx, thunderdome.InviteKindDepartment, inviteID, func(code string) error {
 				return s.Email.SendDepartmentInvite(org.Name, invite.DepartmentName, invite.Email, code)
 			})
 		}
@@ -256,6 +281,6 @@ func (s *Service) handleResendDepartmentUserInvite() http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false})
+		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false, EmailQueued: queued})
 	}
 }

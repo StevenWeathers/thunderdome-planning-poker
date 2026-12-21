@@ -5153,6 +5153,10 @@ type RootTranslation = {
 	 */
 	userInviteSent: string
 	/**
+	 * U​s​e​r​ ​i​n​v​i​t​e​d​,​ ​b​u​t​ ​t​h​e​ ​e​m​a​i​l​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​s​e​n​t​.​ ​W​e​'​l​l​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	userInviteQueued: string
+	/**
 	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​i​s​ ​u​s​e​r​ ​i​n​v​i​t​e​?
 	 */
 	userInviteConfirmDelete: string
@@ -33792,6 +33796,10 @@ export type TranslationFunctions = {
 	 * User invite sent
 	 */
 	userInviteSent: () => LocalizedString
+	/**
+	 * User invited, but the email couldn't be sent. We'll try again.
+	 */
+	userInviteQueued: () => LocalizedString
 	/**
 	 * Are you sure you want to delete this user invite?
 	 */

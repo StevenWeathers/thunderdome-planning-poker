@@ -156,6 +156,12 @@ func (projectEmailStub) SendProjectInvite(string, string, string) error { return
 
 func (projectEmailStub) SendProjectAdded(string, string, string) error { return nil }
 
+type failingProjectEmailStub struct{ Email }
+
+func (failingProjectEmailStub) SendProjectInvite(string, string, string) error {
+	return errors.New("refused")
+}
+
 func serveProject(h http.HandlerFunc, method string, body string, userType string, role string, path map[string]string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, "/", strings.NewReader(body))
 	for name, value := range path {
@@ -710,4 +716,21 @@ func TestCreateStartsWithFeaturesOff(t *testing.T) {
 			assert.NotContains(t, rec.Body.String(), "isabledFeatures")
 		})
 	}
+}
+
+func TestHandleProjectInviteUserQueuesAFailedEmail(t *testing.T) {
+	const email = "person@thunderdome.dev"
+	codes := &inviteCodeStub{}
+	s := projectService(&projectStub{scope: thunderdome.ProjectScope{OrganizationID: testEntityID}})
+	s.OrgAPI().InviteCodeDataSvc = codes
+	s.UserDataSvc = projectUserStub{email: email}
+	s.OrganizationDataSvc = projectOrgStub{}
+	s.Email = failingProjectEmailStub{}
+
+	rec := serveProject(s.handleProjectInviteUser(), http.MethodPost,
+		`{"email":"`+email+`","role":"MEMBER"}`, "REGISTERED", "ADMIN", map[string]string{"projectId": testProjectID})
+
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"email_queued":true`)
+	assert.Len(t, codes.queued, 1)
 }

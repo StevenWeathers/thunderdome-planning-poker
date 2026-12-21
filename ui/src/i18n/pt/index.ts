@@ -1311,6 +1311,7 @@ const pt: Translation = {
   invites: 'Convites',
   userInvites: 'Convites de Usuário',
   userInviteSent: 'Convite de usuário enviado',
+  userInviteQueued: 'Usuário convidado, mas não foi possível enviar o e-mail. Tentaremos novamente.',
   userInviteConfirmDelete: 'Tem certeza de que deseja excluir este convite de usuário?',
   userInviteDelete: 'Excluir Convite',
   acceptInvite: 'Aceitar convite',

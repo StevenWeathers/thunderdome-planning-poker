@@ -26,6 +26,21 @@ type inviteCodeStub struct {
 	kind       string
 	issued     []string
 	verified   []string
+	queued     []string
+	cleared    []string
+	queueErr   error
+}
+
+func (c *inviteCodeStub) InviteSendQueue(_ context.Context, kind string, inviteID string, reason string) error {
+	c.queued = append(c.queued, kind+":"+inviteID+":"+reason)
+
+	return c.queueErr
+}
+
+func (c *inviteCodeStub) InviteSendGone(_ context.Context, kind string, inviteID string) error {
+	c.cleared = append(c.cleared, kind+":"+inviteID)
+
+	return nil
 }
 
 func (c *inviteCodeStub) InviteCodeIssue(_ context.Context, kind string, inviteID string) (string, error) {

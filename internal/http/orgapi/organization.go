@@ -375,13 +375,14 @@ func (s *Service) handleCreateOrganizationTeam() http.HandlerFunc {
 //
 //	@Summary		Invite Org User
 //	@Description	Invite user to organization
+//	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			organization
 //	@Produce		json
-//	@Param			orgId	path	string						true	"organization id"
-//	@Param			user	body	TeamInviteUserRequestBody	true	"new organization user object"
-//	@Success		200		object	http.standardJsonResponse{}
-//	@Failure		403		object	http.standardJsonResponse{}
-//	@Failure		500		object	http.standardJsonResponse{}
+//	@Param			orgId	path		string						true	"organization id"
+//	@Param			user	body		TeamInviteUserRequestBody	true	"new organization user object"
+//	@Success		200		{object}	http.standardJsonResponse{meta=UserAddMeta}
+//	@Failure		403		object		http.standardJsonResponse{}
+//	@Failure		500		object		http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/invites [post]
 func (s *Service) handleOrganizationInviteUser() http.HandlerFunc {
@@ -458,7 +459,7 @@ func (s *Service) handleOrganizationInviteUser() http.HandlerFunc {
 			return
 		}
 
-		emailErr := s.SendInviteEmail(ctx, thunderdome.InviteKindOrganization, inviteID, func(code string) error {
+		queued, emailErr := s.SendInviteEmail(ctx, thunderdome.InviteKindOrganization, inviteID, func(code string) error {
 			return s.Email.SendOrganizationInvite(org.Name, userEmail, code)
 		})
 		if emailErr != nil {
@@ -468,7 +469,7 @@ func (s *Service) handleOrganizationInviteUser() http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false})
+		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false, EmailQueued: queued})
 	}
 }
 

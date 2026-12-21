@@ -41,8 +41,8 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	// be told of what it changes.
 	go data.integration.RunJobs(context.Background())
 
-	// sends again the invites that were pending when links became codes, and keeps trying those that fail. It only
-	// runs where mail is sent, as nothing could be told otherwise.
+	// sends again the invites whose email failed, and those pending when links became codes, and keeps trying those that
+	// fail. It only runs where mail is sent, as nothing could be told otherwise.
 	if c.Smtp.Enabled {
 		inviteResendAttempts, inviteResendDelay, inviteResendBatch := c.InviteResendLimits()
 		inviteSender := &invitesender.Sender{

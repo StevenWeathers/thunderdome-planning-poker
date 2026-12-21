@@ -367,6 +367,8 @@ func (s *Service) handleTeamCheckinTimezoneUpdate() http.HandlerFunc {
 type UserAddMeta struct {
 	Invited bool `json:"user_invited"`
 	Added   bool `json:"user_added"`
+	// EmailQueued is that the invite stands but its email failed to send, and will be tried again
+	EmailQueued bool `json:"email_queued"`
 } //	@name	http.userAddMeta
 
 type TeamInviteUserRequestBody struct {
@@ -378,13 +380,14 @@ type TeamInviteUserRequestBody struct {
 //
 //	@Summary		Invite Team User
 //	@Description	Invites a user to the team
+//	@Description	An email that fails to send is queued to be tried again.
 //	@Tags			team
 //	@Produce		json
-//	@Param			teamId	path	string						true	"the team ID"
-//	@Param			user	body	TeamInviteUserRequestBody	true	"new team user object"
-//	@Success		200		object	http.standardJsonResponse{}
-//	@Success		403		object	http.standardJsonResponse{}
-//	@Success		500		object	http.standardJsonResponse{}
+//	@Param			teamId	path		string						true	"the team ID"
+//	@Param			user	body		TeamInviteUserRequestBody	true	"new team user object"
+//	@Success		200		{object}	http.standardJsonResponse{meta=UserAddMeta}
+//	@Success		403		object		http.standardJsonResponse{}
+//	@Success		500		object		http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/invites [post]
 func (s *Service) handleTeamInviteUser() http.HandlerFunc {
@@ -463,7 +466,7 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 			return
 		}
 
-		emailErr := s.SendInviteEmail(ctx, thunderdome.InviteKindTeam, inviteID, func(code string) error {
+		queued, emailErr := s.SendInviteEmail(ctx, thunderdome.InviteKindTeam, inviteID, func(code string) error {
 			return s.Email.SendTeamInvite(team.Name, userEmail, code)
 		})
 		if emailErr != nil {
@@ -473,7 +476,7 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false})
+		web.Success(w, http.StatusOK, nil, UserAddMeta{Invited: true, Added: false, EmailQueued: queued})
 	}
 }
 

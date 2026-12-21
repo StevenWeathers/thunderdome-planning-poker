@@ -1308,6 +1308,7 @@ const en: BaseTranslation = {
   invites: 'Invites',
   userInvites: 'User Invites',
   userInviteSent: 'User invite sent',
+  userInviteQueued: "User invited, but the email couldn't be sent. We'll try again.",
   userInviteConfirmDelete: 'Are you sure you want to delete this user invite?',
   userInviteDelete: 'Delete Invite',
   acceptInvite: 'Accept Invite',

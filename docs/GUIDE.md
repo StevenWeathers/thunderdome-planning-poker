@@ -200,11 +200,15 @@ gives the invite another 30 days. Expired invites stay in that list, marked expi
 resent. Inviting the same address again replaces its earlier invite. The invite itself can only be accepted from the emailed link, or by someone signed in with the invited email address.
 Accepting through the emailed link also verifies your account's email, as it proves you own the address.
 
+Invite emails are sent right away. If one fails to send, the invite still stands, whoever sent it is told the email will
+be retried, and it is tried again in the background with a new link, by default up to 5 times (see
+`config.invite_resend_max_attempts`). The reason it failed is kept in the `invite_send` table. A later **Resend** that
+succeeds ends the retries, as does accepting, rejecting or withdrawing the invite, or its expiry. The same applies to
+invitations sent by SCIM provisioning.
+
 Links in invite emails sent before invites worked this way no longer open anything. When Thunderdome is upgraded, the
-invites still pending get 30 days and, where email is enabled, are emailed again with a new link in the background. A
-send that fails is tried again later, by default up to 5 times (see `config.invite_resend_max_attempts`), and the reason
-is kept in the `invite_send` table. Invites that had already expired are not sent again, but can be from the
-**Invites** list.
+invites still pending get 30 days and, where email is enabled, are emailed again with a new link in the background.
+Invites that had already expired are not sent again, but can be from the **Invites** list.
 
 You are notified of an invite only if you had an account when it was sent. An invite sent before you registered is still
 on the Dashboard and in your email.
