@@ -15,6 +15,7 @@ export const previewStamps: Record<string, string> = {
   story_mapping_guide_tile: '20261223',
   storyboard: '20261223',
   storyboard_overview: '20261223',
+  storyboard_story: '20261224',
   storyboard_users: '20261223',
 };
 

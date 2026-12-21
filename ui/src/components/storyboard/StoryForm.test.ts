@@ -87,6 +87,13 @@ describe('StoryForm layout', () => {
     return { sendSocketEvent, toggleStoryForm };
   };
 
+  it('shows no stray markup as text', async () => {
+    renderForm();
+
+    await expect.element(page.getByTestId('story-discussion')).toBeVisible();
+    expect(document.body.textContent).not.toContain('/>');
+  });
+
   it('shows all fields and the discussion without further clicks', async () => {
     renderForm();
 
