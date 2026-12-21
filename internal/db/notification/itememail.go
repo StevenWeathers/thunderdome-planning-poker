@@ -12,9 +12,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// itemEmailMaxAge is how old a notification can be and still be emailed, so that turning emailing on, or mail coming
+// ItemEmailMaxAge is how old a notification can be and still be emailed, so that turning emailing on, or mail coming
 // back after being down, doesn't send what is no longer news
-const itemEmailMaxAge = "24 hours"
+const ItemEmailMaxAge = "24 hours"
 
 // wikiSaveQuietWindow is how long a wiki page must go without another save before its watchers are emailed of them.
 // A newer save replaces the notice and starts the wait again, so a live editing session or a run of saves sends one.
@@ -82,9 +82,11 @@ func (s *Service) ItemEmailClaim(
 				SELECT id FROM thunderdome.notification
 				WHERE email_pending AND type = ANY($4::text[]) AND email_attempts < $1
 					AND read_date IS NULL AND dismissed_date IS NULL
-					AND created_date > NOW() - $5::interval
+					AND GREATEST(created_date, email_retry_date) > NOW() - $5::interval
 					AND (type <> $13 OR created_date < NOW() - $14::interval)
-					AND (email_last_attempt_date IS NULL OR email_last_attempt_date < NOW() - email_attempts * $2::interval)
+					-- one retried by an admin waits as after a first try, as that send may still be under way
+					AND (email_last_attempt_date IS NULL
+						OR email_last_attempt_date < NOW() - GREATEST(email_attempts, 1) * $2::interval)
 				ORDER BY created_date LIMIT $3
 				FOR UPDATE SKIP LOCKED
 			)
@@ -151,7 +153,7 @@ func (s *Service) ItemEmailClaim(
 			thunderdome.NotificationTypeWikiPageVerifyExpiring, thunderdome.NotificationTypeWikiPageVerifyExpired,
 			thunderdome.NotificationTypeWikiApprovalRequested, thunderdome.NotificationTypeWikiApprovalDecided,
 			thunderdome.NotificationTypeWikiQuestionAnswered, thunderdome.NotificationTypeWikiAnswerAccepted,
-			thunderdome.NotificationTypeWikiQuestionMentioned, thunderdome.NotificationTypeOrgCredentialExpiring), itemEmailMaxAge,
+			thunderdome.NotificationTypeWikiQuestionMentioned, thunderdome.NotificationTypeOrgCredentialExpiring), ItemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,

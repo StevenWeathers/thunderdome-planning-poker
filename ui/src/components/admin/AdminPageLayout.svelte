@@ -22,6 +22,7 @@
     InboxIcon,
     HeartPulse,
     KeyRound,
+    Send,
   } from '@lucide/svelte';
 
   interface Props {
@@ -59,6 +60,14 @@
             icon: InboxIcon,
             label: $LL.supportTickets(),
             path: appRoutes.adminSupportTickets,
+            enabled: true,
+          },
+          {
+            name: 'Delivery',
+            section: 'overview',
+            icon: Send,
+            label: $LL.deliveryPageTitle(),
+            path: appRoutes.adminDelivery,
             enabled: true,
           },
           {

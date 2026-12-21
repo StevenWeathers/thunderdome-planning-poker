@@ -25,6 +25,11 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("PUT "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleUpdateSupportTicket())))
 	router.Handle("DELETE "+prefix+"/api/admin/support-tickets/{ticketId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeleteSupportTicket())))
 	router.Handle("POST "+prefix+"/api/admin/support-tickets/{ticketId}/replies", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleSupportTicketReply())))
+	// queued email
+	router.Handle("GET "+prefix+"/api/admin/delivery", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryOverview())))
+	router.Handle("GET "+prefix+"/api/admin/delivery/{queue}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryList())))
+	router.Handle("POST "+prefix+"/api/admin/delivery/{queue}/{id}/retry", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryRetry())))
+	router.Handle("DELETE "+prefix+"/api/admin/delivery/{queue}/{id}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryDiscard())))
 	// alert
 	router.Handle("GET "+prefix+"/api/alerts", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetAlerts())))
 	router.Handle("POST "+prefix+"/api/alerts", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAlertCreate())))

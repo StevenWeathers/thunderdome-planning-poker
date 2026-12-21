@@ -517,6 +517,9 @@
   router.on(appRoutes.admin, () => {
     showPage(() => import('./pages/admin/Admin.svelte'), {}, 'admin');
   });
+  router.on(appRoutes.adminDelivery, () => {
+    showPage(() => import('./pages/admin/Delivery.svelte'), {}, 'delivery');
+  });
   router.on(appRoutes.adminSupportTickets, () => {
     showPage(() => import('./pages/admin/support/ListTickets.svelte'), {}, 'support-tickets');
   });
