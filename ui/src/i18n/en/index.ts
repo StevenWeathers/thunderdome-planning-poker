@@ -3718,6 +3718,7 @@ const en: BaseTranslation = {
   timesheetThisWeek: 'This week',
   timesheetMember: 'Member',
   timesheetAllMembers: 'All members',
+  timesheetUnknownMember: 'Unknown member',
   timesheetTicket: 'Ticket',
   timesheetTotal: 'Total',
   timesheetDate: 'Date',

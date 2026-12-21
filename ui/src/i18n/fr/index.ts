@@ -3774,6 +3774,7 @@ const fr: Translation = {
   timesheetThisWeek: 'Cette semaine',
   timesheetMember: 'Membre',
   timesheetAllMembers: 'Tous les membres',
+  timesheetUnknownMember: 'Membre inconnu',
   timesheetTicket: 'Ticket',
   timesheetTotal: 'Total',
   timesheetDate: 'Date',

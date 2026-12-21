@@ -3755,6 +3755,7 @@ const it: Translation = {
   timesheetThisWeek: 'Questa settimana',
   timesheetMember: 'Membro',
   timesheetAllMembers: 'Tutti i membri',
+  timesheetUnknownMember: 'Membro sconosciuto',
   timesheetTicket: 'Ticket',
   timesheetTotal: 'Totale',
   timesheetDate: 'Data',

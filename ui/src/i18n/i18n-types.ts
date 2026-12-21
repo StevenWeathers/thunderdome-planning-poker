@@ -14826,6 +14826,10 @@ type RootTranslation = {
 	 */
 	timesheetAllMembers: string
 	/**
+	 * U​n​k​n​o​w​n​ ​m​e​m​b​e​r
+	 */
+	timesheetUnknownMember: string
+	/**
 	 * T​i​c​k​e​t
 	 */
 	timesheetTicket: string
@@ -42929,6 +42933,10 @@ export type TranslationFunctions = {
 	 * All members
 	 */
 	timesheetAllMembers: () => LocalizedString
+	/**
+	 * Unknown member
+	 */
+	timesheetUnknownMember: () => LocalizedString
 	/**
 	 * Ticket
 	 */
