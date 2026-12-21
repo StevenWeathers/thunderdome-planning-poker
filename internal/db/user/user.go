@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
@@ -120,6 +121,9 @@ func (d *Service) GetUserByID(ctx context.Context, userID string) (*thunderdome.
 	if err != nil {
 		d.Logger.Ctx(ctx).Error("get_user query error", zap.Error(err),
 			zap.String("UserID", userID))
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, fmt.Errorf("get user query error: %w: %w", thunderdome.ErrUserNotFound, err)
+		}
 		return nil, fmt.Errorf("get user query error: %v", err)
 	}
 

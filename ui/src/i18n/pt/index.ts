@@ -7481,6 +7481,8 @@ const pt: Translation = {
   adminUserBelongsTo: 'Pertence a',
   adminUserMembershipsError: 'Não foi possível carregar as associações do usuário.',
   adminUserMfaOn: '2FA ativada',
+  adminMfaRemoveText:
+    'Remover a 2FA de {name:string}? As sessões dessa pessoa serão encerradas. Verifique quem está pedindo antes de continuar.',
   adminUserNoDepartments: 'Este usuário não tem departamentos.',
   adminUserNoOrganizations: 'Este usuário não tem organizações.',
   adminUserNoProjects: 'Este usuário não tem projetos.',

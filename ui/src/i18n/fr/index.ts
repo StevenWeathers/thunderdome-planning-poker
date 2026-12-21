@@ -7555,6 +7555,8 @@ const fr: Translation = {
   adminUserBelongsTo: 'Appartient à',
   adminUserMembershipsError: 'Impossible de charger les adhésions de l’utilisateur.',
   adminUserMfaOn: '2FA activée',
+  adminMfaRemoveText:
+    'Supprimer la 2FA de {name:string} ? Ses sessions seront fermées. Vérifiez qui le demande avant de continuer.',
   adminUserNoDepartments: 'Cet utilisateur n’a aucun département.',
   adminUserNoOrganizations: 'Cet utilisateur n’a aucune organisation.',
   adminUserNoProjects: 'Cet utilisateur n’a aucun projet.',

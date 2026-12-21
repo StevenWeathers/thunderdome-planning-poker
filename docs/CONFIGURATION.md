@@ -354,6 +354,8 @@ auth:
   twice. No one can block passkey logins by starting many of them.
 - Removing 2FA needs the user's password and a current authenticator code too, and emails them, as otherwise a stolen
   session could turn it off and then add a passkey with the password alone. An API key can't remove it.
+- An admin can remove the 2FA of another user who lost their authenticator, which ends that user's sessions and emails
+  them. Unlike removing your own, it needs neither their password nor a code, so verify who is asking first.
 - Turning 2FA on needs the user's password too, so a stolen session or API key can't enroll an authenticator of its own
   and lock the owner out. An API key is refused. Accounts with no password must set one with Forgot Password first.
 - Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to

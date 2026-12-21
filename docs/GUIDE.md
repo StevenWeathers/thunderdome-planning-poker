@@ -5395,6 +5395,18 @@ bookmarked or shared.
   deletes anyone. Activity is only accurate from when the server was upgraded to record it.
 - Teams lists those outside any organization until **Include organization and department teams** is checked.
 
+### Lost authenticator
+
+A user who has lost their authenticator can ask an instance admin to remove their 2FA. **Verify who is asking first**, as
+removing it takes away a protection of their account. On the user's admin page choose **Remove 2FA/MFA**, which shows
+only when they have it on, and confirm.
+
+- All of their sessions end. Their password and passkeys are kept.
+- They are emailed that an admin removed it, with advice to set it up again and to contact support if they weren't
+  expecting it.
+- Admins can't remove their own this way. They turn it off on their Security tab with their password and a code.
+- Through the API this is `DELETE /api/admin/users/{userId}/mfa`.
+
 ### Delivery
 
 Some email, the deliveries of [outbound webhooks](#outbound-webhooks) and what is sent to other tools are queued and

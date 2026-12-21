@@ -7507,6 +7507,8 @@ const es: Translation = {
   adminUserBelongsTo: 'Pertenece a',
   adminUserMembershipsError: 'No se pudieron cargar las membresías del usuario.',
   adminUserMfaOn: '2FA activada',
+  adminMfaRemoveText:
+    '¿Quitar la 2FA de {name:string}? Sus sesiones se cerrarán. Verifica quién lo pide antes de continuar.',
   adminUserNoDepartments: 'Este usuario no tiene departamentos.',
   adminUserNoOrganizations: 'Este usuario no tiene organizaciones.',
   adminUserNoProjects: 'Este usuario no tiene proyectos.',

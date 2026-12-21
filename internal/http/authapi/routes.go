@@ -63,6 +63,7 @@ func (s *Service) RegisterSessionRoutes(router *http.ServeMux, prefix string) {
 // RegisterAdminRoutes adds the routes app admins manage accounts and organizations' single sign-on with
 func (s *Service) RegisterAdminRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/verify", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminVerifyUser())))
+	router.Handle("DELETE "+prefix+"/api/admin/users/{userId}/mfa", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminMFARemove())))
 	if s.passkeysEnabled() {
 		router.Handle("GET "+prefix+"/api/admin/users/{userId}/passkeys", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminPasskeyList())))
 		router.Handle("DELETE "+prefix+"/api/admin/users/{userId}/passkeys/{passkeyId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAdminPasskeyDelete())))
