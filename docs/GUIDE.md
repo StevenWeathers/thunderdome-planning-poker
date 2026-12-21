@@ -113,6 +113,9 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Intake forms](#intake-forms)
   - [Time tracking](#time-tracking)
     - [Timesheet](#timesheet)
+    - [Time that isn't on a work item](#time-that-isnt-on-a-work-item)
+    - [Ceremonies](#ceremonies)
+    - [Suggested time](#suggested-time)
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
   - [Workflow Rules](#workflow-rules)
@@ -4959,6 +4962,74 @@ The project's **Timesheet** page, in the project's menu, adds up the work logged
 - Through the API, `GET /api/projects/{projectId}/timesheet` takes `from` and `to` days (`YYYY-MM-DD`, up to 366 days
   apart), the viewer's `offset` from UTC in minutes and a `userId` to limit it to one member. Time logged on archived
   items still counts, and moving an item to another project takes its time along.
+- Time that isn't on a work item (see below) is laid out in its own **Time not on a work item** table, a row for each
+  category and a column for each day, under each member's tickets, and adds to their total. **Export CSV** has a
+  **Type** column that says `Work item` or `Time category`, with the category in the title column.
+
+#### Time that isn't on a work item
+
+Standups, planning, refinement, reviews, retrospectives and other meetings take time that no work item has. The
+project's **Time** page, in the project's menu, logs it against a **category** instead. It needs the project's **Time
+tracking** feature, which is on by default, and is free.
+
+![The Time page with ceremonies to confirm, suggested time and the time logged](img/project-time.png)
+
+- **Log time** takes a category, the time spent in hours and minutes such as `1h 30m`, up to 24 hours, when it started
+  and an optional plain text description. Only the person who logged an entry edits it. They and project admins delete
+  it. Admins can't log time for someone else.
+- The page lists the entries of a period, this week to begin with, for only you or all members. Everyone who can open
+  the project sees everyone's time on the [Timesheet](#timesheet). An archived project's time can be read, not changed.
+- A new project has the categories **Standup**, **Planning**, **Refinement**, **Review**, **Retrospective**, **Meeting**
+  and **Other**. Admins add, rename, recolor, reorder and archive categories under **Time categories** in the project's
+  settings, up to 50. A category in use is archived rather than deleted, and keeps its time but takes no more.
+- Through the API: `GET`, `POST`, `PUT` and `DELETE` on `/api/projects/{projectId}/time-entries` (`from`, `to`,
+  `userId` and `categoryId` limit the list) and on `/api/projects/{projectId}/time-categories`.
+
+#### Ceremonies
+
+Admins schedule the meetings a project holds again and again, under **Ceremonies** in the project's settings
+(**Work items**). A ceremony has a **title**, a **category**, a **duration**, a **start time**, a **time zone**, the
+**weekdays** it is held on, whether it **repeats** every week or every 2, 3, 4, 6 or 8 weeks counted from the Monday of its
+first day, its **first** and optional **last day**, and **who is asked**: everyone in the project, or chosen people.
+"Standup every weekday at 9am Eastern" and "retro every other Thursday at 3pm Eastern" are each one ceremony. The time
+zone is the ceremony's own, so 9am stays 9am when clocks change. A project has up to 50.
+
+![The ceremonies of a project](img/project-ceremonies.png)
+
+- Nothing is logged on its own. A ceremony only works out when it was held. **Upcoming** lists the next 60 days, and
+  **Call off** drops one day, such as a holiday, without ending the series. **Bring back** undoes it. A paused ceremony
+  (cleared **Held**) is never held, and deleting one keeps the time already logged from it.
+- On the **Time** page, **My ceremonies** lists the ceremonies you were asked about that ended in the last 14 days and
+  that you haven't answered, with the length of the ceremony filled in. **Confirm** logs it, after you adjust the time
+  if you like, and **Skip** says you weren't there. Each is answered once, and a ceremony over 14 days old is logged by
+  hand with **Log time**. There are no reminders.
+- Through the API, `GET`, `POST`, `PUT` and `DELETE` on `/api/projects/{projectId}/ceremonies`, `GET
+  .../ceremonies/{ceremonyId}/occurrences?from=&to=`, `PUT` and `DELETE` on `.../cancellations/{date}`, `GET
+  /api/projects/{projectId}/ceremony-occurrences/pending` and `POST` on `.../ceremonies/{ceremonyId}/occurrences/{date}/confirm` and
+  `.../skip`.
+- The scheduled time also shows in the [sprint capacity](#sprint-capacity), and a project can take it from what members
+  give. Through the API, `GET` and `PUT` `/api/projects/{projectId}/ceremony-settings`.
+
+![The sprint capacity with the time ceremonies take](img/sprint-capacity-ceremonies.png)
+
+#### Suggested time
+
+**Suggested time**, at the top of the **Time** page, lists games, retros and storyboards linked to the project that you
+took part in during the last 14 days. Nothing is logged until you **Confirm** it, and **Dismiss** says you spent no time on
+it. Each is answered once.
+
+- A **Planning Poker** game you played in (not as a spectator) that ended suggests the time spent voting on its stories,
+  or the length of the game when there was none. A **Retrospective** you took part in that was completed suggests the
+  time from its start to its completion. A **Story Mapping** storyboard you took part in that was updated suggests
+  nothing for the minutes, which you have to enter. Suggested time is at least a minute and at most 8 hours, and you can
+  change it, and the category, before you confirm.
+- The category named **Planning**, **Retrospective** or **Refinement** is chosen for a game, a retro or a storyboard
+  when the project has one. Choose another if it doesn't fit.
+- A game or retro held during a scheduled ceremony of the same category is one suggestion that says so. Confirming it
+  also answers that ceremony, and logs one entry. If you confirmed the ceremony first, there is nothing left to suggest.
+- Through the API, `GET /api/projects/{projectId}/time-suggestions`, and `POST`
+  `.../time-suggestions/{poker|retro|storyboard}/{sourceId}/confirm` (a category, minutes and optional description) or
+  `.../dismiss`.
 
 ### Board
 

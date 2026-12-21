@@ -1045,3 +1045,75 @@ func TestSuggestionsInsideCeremonies(t *testing.T) {
 		_ = skipped
 	})
 }
+
+func TestCeremonyCategoriesAndSharedGames(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	sam := insertUser(t, d)
+	made := func(key string) *thunderdome.Project {
+		p := &thunderdome.Project{ProjectKey: key, Name: key, TeamID: &f.team}
+		require.NoError(t, projects.CreateProject(ctx, p))
+		return p
+	}
+	first, second := made("ONE"), made("TWO")
+	categories, err := items.ListTimeCategories(ctx, first.ID, false)
+	require.NoError(t, err)
+	input := func(category string) thunderdome.CeremonyInput {
+		in := thunderdome.CeremonyInput{
+			CategoryID: category, Title: "Standup", DurationMinutes: 15, StartTime: "09:00", TimeZone: "UTC",
+			Weekdays: []int{1}, StartDate: "2026-12-01", Active: true, AllMembers: true,
+		}
+		require.NoError(t, in.Normalize())
+		return in
+	}
+
+	t.Run("a category a ceremony uses is archived, not deleted", func(t *testing.T) {
+		ceremony, err := items.CreateCeremony(ctx, first.ID, sam, input(categories[0].ID))
+		require.NoError(t, err)
+
+		assert.ErrorIs(t, items.DeleteTimeCategory(ctx, first.ID, categories[0].ID), thunderdome.ErrTimeCategoryInUse)
+		require.NoError(t, items.DeleteCeremony(ctx, first.ID, ceremony.ID))
+		assert.NoError(t, items.DeleteTimeCategory(ctx, first.ID, categories[0].ID))
+	})
+
+	t.Run("a ceremony can't be scheduled for an archived category, but keeps one archived since", func(t *testing.T) {
+		archived, err := items.UpdateTimeCategory(ctx, first.ID, categories[1].ID,
+			thunderdome.TimeCategoryInput{Name: categories[1].Name, Color: categories[1].Color, Archived: true})
+		require.NoError(t, err)
+		_, err = items.CreateCeremony(ctx, first.ID, sam, input(archived.ID))
+		assert.ErrorIs(t, err, thunderdome.ErrTimeCategoryArchived)
+
+		open, err := items.CreateCeremony(ctx, first.ID, sam, input(categories[2].ID))
+		require.NoError(t, err)
+		_, err = items.UpdateTimeCategory(ctx, first.ID, categories[2].ID,
+			thunderdome.TimeCategoryInput{Name: categories[2].Name, Color: categories[2].Color, Archived: true})
+		require.NoError(t, err)
+
+		renamed := input(categories[2].ID)
+		renamed.Title = "Renamed"
+		_, err = items.UpdateCeremony(ctx, first.ID, open.ID, renamed)
+		assert.NoError(t, err, "keeping the category it has")
+		_, err = items.UpdateCeremony(ctx, first.ID, open.ID, input(archived.ID))
+		assert.ErrorIs(t, err, thunderdome.ErrTimeCategoryArchived, "moving to an archived one")
+	})
+
+	t.Run("a game linked to two projects is answered in each on its own", func(t *testing.T) {
+		now := time.Date(2026, 12, 18, 17, 0, 0, 0, time.UTC)
+		id := insertID(t, d, `INSERT INTO thunderdome.poker (owner_id, name, created_date, end_time)
+			VALUES ($1, 'Shared game', $2, $3) RETURNING id`, sam, now.Add(-3*time.Hour), now.Add(-2*time.Hour))
+		insertID(t, d, `INSERT INTO thunderdome.poker_user (poker_id, user_id) VALUES ($1, $2) RETURNING user_id`, id, sam)
+		for _, p := range []*thunderdome.Project{first, second} {
+			insertID(t, d, `INSERT INTO thunderdome.project_poker (poker_id, project_id) VALUES ($1, $2) RETURNING poker_id`, id, p.ID)
+		}
+
+		require.NoError(t, items.DismissTimeSuggestion(ctx, first.ID, sam, thunderdome.TimeSourcePoker, id, now))
+
+		other, err := items.ListTimeSuggestions(ctx, second.ID, sam, now)
+		require.NoError(t, err)
+		require.Len(t, other, 1, "still suggested in the other project")
+		assert.NoError(t, items.DismissTimeSuggestion(ctx, second.ID, sam, thunderdome.TimeSourcePoker, id, now))
+	})
+}
