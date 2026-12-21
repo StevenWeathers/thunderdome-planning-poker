@@ -7,6 +7,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/scim"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -46,7 +47,10 @@ type TeamServices struct {
 	// ScopeFeatureDataSvc keeps the features organizations, departments and teams hide
 	ScopeFeatureDataSvc        ScopeFeatureDataSvc
 	OrganizationWebhookDataSvc OrganizationWebhookDataSvc
-	AvailabilityDataSvc        AvailabilityDataSvc
+	// SCIM applies what organizations' identity providers send, it and SCIMDataSvc are nil when it is off
+	SCIM                *scim.Reconciler
+	SCIMDataSvc         SCIMDataSvc
+	AvailabilityDataSvc AvailabilityDataSvc
 	// ShoutoutDataSvc keeps shoutouts and their feed
 	ShoutoutDataSvc ShoutoutDataSvc
 }

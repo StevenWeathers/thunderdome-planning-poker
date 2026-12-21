@@ -28210,6 +28210,260 @@ type RootTranslation = {
 	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​W​e​b​h​o​o​k​s
 	 */
 	adminStatOrganizationWebhooks: string
+	/**
+	 * S​C​I​M​ ​p​r​o​v​i​s​i​o​n​i​n​g
+	 */
+	scimTitle: string
+	/**
+	 * L​e​t​ ​y​o​u​r​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​ ​a​d​d​,​ ​u​p​d​a​t​e​ ​a​n​d​ ​d​i​s​a​b​l​e​ ​m​e​m​b​e​r​s​.
+	 */
+	scimDescription: string
+	/**
+	 * S​C​I​M​ ​p​r​o​v​i​s​i​o​n​i​n​g​ ​n​e​e​d​s​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	scimSubscriptionRequired: string
+	/**
+	 * T​u​r​n​ ​o​n​ ​S​S​O​ ​a​n​d​ ​v​e​r​i​f​y​ ​a​ ​d​o​m​a​i​n​ ​f​i​r​s​t​.
+	 */
+	scimNotReady: string
+	/**
+	 * S​C​I​M​ ​b​a​s​e​ ​U​R​L
+	 */
+	scimBaseUrl: string
+	/**
+	 * S​C​I​M​ ​t​o​k​e​n
+	 */
+	scimToken: string
+	/**
+	 * C​r​e​a​t​e​ ​t​o​k​e​n
+	 */
+	scimTokenCreate: string
+	/**
+	 * R​o​t​a​t​e​ ​t​o​k​e​n
+	 */
+	scimTokenRotate: string
+	/**
+	 * T​h​e​ ​c​u​r​r​e​n​t​ ​t​o​k​e​n​ ​s​t​o​p​s​ ​w​o​r​k​i​n​g​ ​a​t​ ​o​n​c​e​.​ ​C​o​n​t​i​n​u​e​?
+	 */
+	scimTokenRotateConfirm: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​t​o​k​e​n​ ​n​o​w​,​ ​i​t​ ​i​s​ ​n​o​t​ ​s​h​o​w​n​ ​a​g​a​i​n​.
+	 */
+	scimTokenShownOnce: string
+	/**
+	 * T​u​r​n​ ​o​f​f​ ​S​C​I​M
+	 */
+	scimTurnOff: string
+	/**
+	 * T​h​e​ ​t​o​k​e​n​ ​s​t​o​p​s​ ​w​o​r​k​i​n​g​.​ ​M​e​m​b​e​r​s​ ​s​t​a​y​ ​a​s​ ​t​h​e​y​ ​a​r​e​.
+	 */
+	scimTurnOffConfirm: string
+	/**
+	 * S​C​I​M​ ​t​u​r​n​e​d​ ​o​f​f
+	 */
+	scimTurnedOff: string
+	/**
+	 * L​a​s​t​ ​u​s​e​d​ ​b​y​ ​t​h​e​ ​p​r​o​v​i​d​e​r​:​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	scimLastUsed: RequiredParams<'date'>
+	/**
+	 * T​h​e​ ​p​r​o​v​i​d​e​r​ ​h​a​s​ ​n​o​t​ ​u​s​e​d​ ​t​h​e​ ​t​o​k​e​n​ ​y​e​t​.
+	 */
+	scimNeverUsed: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​r​o​l​e​ ​f​o​r​ ​m​a​n​a​g​e​r​s​ ​w​h​o​ ​h​o​l​d​ ​n​o​n​e
+	 */
+	scimReportingRole: string
+	/**
+	 * N​o​n​e​,​ ​l​e​a​v​e​ ​t​h​e​i​r​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​u​n​s​e​t
+	 */
+	scimReportingRoleNone: string
+	/**
+	 * T​h​e​ ​m​a​n​a​g​e​r​ ​y​o​u​r​ ​p​r​o​v​i​d​e​r​ ​s​e​n​d​s​ ​r​e​p​l​a​c​e​s​ ​t​h​e​ ​p​r​i​m​a​r​y​ ​l​e​a​d​.​ ​T​h​e​ ​o​l​d​ ​l​i​n​e​ ​s​t​a​y​s​ ​i​n​ ​t​h​e​ ​h​i​s​t​o​r​y​.
+	 */
+	scimReportingRoleHelp: string
+	/**
+	 * L​e​a​d​s​ ​u​n​d​e​r​ ​t​h​i​s​ ​r​o​l​e​ ​g​e​t​,​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​,​ ​t​h​e​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​e​i​r​ ​r​e​p​o​r​t​s​’​ ​r​e​v​i​e​w​s​ ​a​n​d​ ​f​e​e​d​b​a​c​k​ ​s​h​o​w​n​ ​a​b​o​v​e​.
+	 */
+	scimRoleAccessWarning: string
+	/**
+	 * F​i​r​s​t​ ​s​y​n​c
+	 */
+	scimPreviewTitle: string
+	/**
+	 * N​o​t​h​i​n​g​ ​c​h​a​n​g​e​s​ ​u​n​t​i​l​ ​y​o​u​ ​a​p​p​l​y​.​ ​R​u​n​ ​a​ ​s​y​n​c​ ​a​t​ ​y​o​u​r​ ​p​r​o​v​i​d​e​r​,​ ​t​h​e​n​ ​c​h​e​c​k​ ​t​h​e​ ​c​h​a​n​g​e​s​ ​h​e​r​e​.
+	 */
+	scimPreviewHelp: string
+	/**
+	 * P​r​e​v​i​e​w​ ​c​h​a​n​g​e​s
+	 */
+	scimPreviewLoad: string
+	/**
+	 * N​o​ ​c​h​a​n​g​e​s​ ​y​e​t​.
+	 */
+	scimPreviewEmpty: string
+	/**
+	 * A​p​p​l​y​ ​c​h​a​n​g​e​s
+	 */
+	scimApply: string
+	/**
+	 * F​i​r​s​t​ ​s​y​n​c​ ​a​p​p​l​i​e​d
+	 */
+	scimApplied: string
+	/**
+	 * T​h​i​s​ ​s​y​n​c​ ​d​i​s​a​b​l​e​s​ ​o​r​ ​r​e​m​o​v​e​s​ ​o​v​e​r​ ​1​0​%​ ​o​f​ ​m​e​m​b​e​r​s​.​ ​C​h​e​c​k​ ​i​t​ ​c​a​r​e​f​u​l​l​y​.
+	 */
+	scimOverLimit: string
+	/**
+	 * D​e​p​a​r​t​m​e​n​t​s​ ​w​i​t​h​ ​n​o​ ​m​a​t​c​h​ ​(​n​o​n​e​ ​a​r​e​ ​c​r​e​a​t​e​d​)​:​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	scimUnmatched: RequiredParams<'names'>
+	/**
+	 * C​r​e​a​t​e​ ​a​c​c​o​u​n​t​ ​a​n​d​ ​a​d​d​ ​a​s​ ​m​e​m​b​e​r
+	 */
+	scimActionCreate: string
+	/**
+	 * A​d​d​ ​b​a​c​k​ ​a​s​ ​m​e​m​b​e​r
+	 */
+	scimActionAdd: string
+	/**
+	 * T​a​k​e​ ​o​v​e​r​ ​e​x​i​s​t​i​n​g​ ​m​e​m​b​e​r
+	 */
+	scimActionLink: string
+	/**
+	 * S​e​n​d​ ​a​n​ ​i​n​v​i​t​a​t​i​o​n
+	 */
+	scimActionInvite: string
+	/**
+	 * W​i​t​h​d​r​a​w​ ​t​h​e​ ​i​n​v​i​t​a​t​i​o​n
+	 */
+	scimActionRevokeInvite: string
+	/**
+	 * E​n​a​b​l​e
+	 */
+	scimActionEnable: string
+	/**
+	 * D​i​s​a​b​l​e
+	 */
+	scimActionDisable: string
+	/**
+	 * D​i​s​a​b​l​e​,​ ​a​n​d​ ​r​e​m​o​v​e​ ​a​f​t​e​r​ ​3​0​ ​d​a​y​s
+	 */
+	scimActionDelete: string
+	/**
+	 * S​e​t​ ​t​i​t​l​e​ ​t​o​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	scimActionTitle: RequiredParams<'title'>
+	/**
+	 * A​d​d​ ​t​o​ ​d​e​p​a​r​t​m​e​n​t​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	scimActionDepartment: RequiredParams<'name'>
+	/**
+	 * M​o​v​e​ ​f​r​o​m​ ​d​e​p​a​r​t​m​e​n​t​ ​{​f​r​o​m​}​ ​t​o​ ​{​t​o​}​,​ ​l​e​a​v​i​n​g​ ​t​h​e​ ​o​l​d​ ​o​n​e​’​s​ ​t​e​a​m​s
+	 * @param {string} from
+	 * @param {string} to
+	 */
+	scimActionDepartmentMove: RequiredParams<'from' | 'to'>
+	/**
+	 * S​e​t​ ​{​n​a​m​e​}​ ​a​s​ ​p​r​i​m​a​r​y​ ​l​e​a​d
+	 * @param {string} name
+	 */
+	scimActionManager: RequiredParams<'name'>
+	/**
+	 * R​e​p​l​a​c​e​ ​p​r​i​m​a​r​y​ ​l​e​a​d​ ​{​f​r​o​m​}​ ​w​i​t​h​ ​{​t​o​}
+	 * @param {string} from
+	 * @param {string} to
+	 */
+	scimActionManagerReplace: RequiredParams<'from' | 'to'>
+	/**
+	 * N​o​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​ ​s​e​n​t
+	 */
+	scimReasonNoEmail: string
+	/**
+	 * R​e​m​o​v​e​d​ ​b​y​ ​a​n​ ​a​d​m​i​n​,​ ​n​o​t​ ​a​d​d​e​d​ ​b​a​c​k
+	 */
+	scimReasonRemovedByAdmin: string
+	/**
+	 * T​h​e​ ​l​a​s​t​ ​a​d​m​i​n​ ​c​a​n​’​t​ ​b​e​ ​d​i​s​a​b​l​e​d
+	 */
+	scimReasonLastAdmin: string
+	/**
+	 * T​h​e​ ​S​S​O​ ​b​r​e​a​k​ ​g​l​a​s​s​ ​a​d​m​i​n​ ​c​a​n​’​t​ ​b​e​ ​d​i​s​a​b​l​e​d
+	 */
+	scimReasonBreakGlass: string
+	/**
+	 * N​o​ ​d​e​p​a​r​t​m​e​n​t​ ​n​a​m​e​d​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	scimReasonDepartmentUnmatched: RequiredParams<'name'>
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​s​t​r​u​c​t​u​r​e​ ​i​s​ ​o​f​f
+	 */
+	scimReasonStructureOff: string
+	/**
+	 * T​h​e​ ​m​a​n​a​g​e​r​ ​i​s​ ​n​o​t​ ​a​n​ ​a​c​t​i​v​e​ ​m​e​m​b​e​r​ ​y​e​t
+	 */
+	scimReasonManagerUnavailable: string
+	/**
+	 * P​i​c​k​ ​a​ ​r​e​p​o​r​t​i​n​g​ ​r​o​l​e​ ​t​o​ ​s​e​t​ ​t​h​i​s​ ​l​e​a​d
+	 */
+	scimReasonNoReportingRole: string
+	/**
+	 * T​h​e​ ​m​e​m​b​e​r​ ​i​s​ ​d​i​s​a​b​l​e​d​ ​i​n​ ​t​h​e​ ​d​e​p​a​r​t​m​e​n​t
+	 */
+	scimReasonMemberDisabled: string
+	/**
+	 * T​h​e​ ​c​h​a​n​g​e​ ​f​a​i​l​e​d​ ​a​n​d​ ​w​i​l​l​ ​b​e​ ​t​r​i​e​d​ ​a​g​a​i​n
+	 */
+	scimReasonFailed: string
+	/**
+	 * W​a​i​t​i​n​g​ ​f​o​r​ ​a​p​p​r​o​v​a​l
+	 */
+	scimHeldTitle: string
+	/**
+	 * T​o​o​ ​m​a​n​y​ ​m​e​m​b​e​r​s​ ​w​o​u​l​d​ ​b​e​ ​d​i​s​a​b​l​e​d​ ​o​r​ ​r​e​m​o​v​e​d​ ​a​t​ ​o​n​c​e​.​ ​A​p​p​r​o​v​e​ ​t​h​e​ ​o​n​e​s​ ​t​h​a​t​ ​a​r​e​ ​r​i​g​h​t​.
+	 */
+	scimHeldHelp: string
+	/**
+	 * S​e​l​e​c​t​ ​a​l​l
+	 */
+	scimSelectAll: string
+	/**
+	 * A​p​p​r​o​v​e​ ​s​e​l​e​c​t​e​d
+	 */
+	scimApprove: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	scimApproved: string
+	/**
+	 * N​e​e​d​s​ ​a​t​t​e​n​t​i​o​n
+	 */
+	scimIssuesTitle: string
+	/**
+	 * S​C​I​M​ ​a​u​d​i​t​ ​l​o​g
+	 */
+	scimLog: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​S​C​I​M​ ​s​e​t​t​i​n​g​s
+	 */
+	scimLoadError: string
+	/**
+	 * E​r​r​o​r​ ​c​h​a​n​g​i​n​g​ ​S​C​I​M
+	 */
+	scimSaveError: string
+	/**
+	 * S​C​I​M​ ​s​e​t​t​i​n​g​s​ ​s​a​v​e​d
+	 */
+	scimSaved: string
+	/**
+	 * Y​o​u​r​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​ ​k​e​e​p​s​ ​t​h​i​s​.​ ​C​h​a​n​g​e​ ​i​t​ ​t​h​e​r​e​.
+	 */
+	scimManagedField: string
 }
 
 export type TranslationFunctions = {
@@ -55467,6 +55721,250 @@ export type TranslationFunctions = {
 	 * Organization Webhooks
 	 */
 	adminStatOrganizationWebhooks: () => LocalizedString
+	/**
+	 * SCIM provisioning
+	 */
+	scimTitle: () => LocalizedString
+	/**
+	 * Let your identity provider add, update and disable members.
+	 */
+	scimDescription: () => LocalizedString
+	/**
+	 * SCIM provisioning needs an organization subscription.
+	 */
+	scimSubscriptionRequired: () => LocalizedString
+	/**
+	 * Turn on SSO and verify a domain first.
+	 */
+	scimNotReady: () => LocalizedString
+	/**
+	 * SCIM base URL
+	 */
+	scimBaseUrl: () => LocalizedString
+	/**
+	 * SCIM token
+	 */
+	scimToken: () => LocalizedString
+	/**
+	 * Create token
+	 */
+	scimTokenCreate: () => LocalizedString
+	/**
+	 * Rotate token
+	 */
+	scimTokenRotate: () => LocalizedString
+	/**
+	 * The current token stops working at once. Continue?
+	 */
+	scimTokenRotateConfirm: () => LocalizedString
+	/**
+	 * Copy the token now, it is not shown again.
+	 */
+	scimTokenShownOnce: () => LocalizedString
+	/**
+	 * Turn off SCIM
+	 */
+	scimTurnOff: () => LocalizedString
+	/**
+	 * The token stops working. Members stay as they are.
+	 */
+	scimTurnOffConfirm: () => LocalizedString
+	/**
+	 * SCIM turned off
+	 */
+	scimTurnedOff: () => LocalizedString
+	/**
+	 * Last used by the provider: {date}
+	 */
+	scimLastUsed: (arg: { date: string }) => LocalizedString
+	/**
+	 * The provider has not used the token yet.
+	 */
+	scimNeverUsed: () => LocalizedString
+	/**
+	 * Reporting role for managers who hold none
+	 */
+	scimReportingRole: () => LocalizedString
+	/**
+	 * None, leave their reporting lines unset
+	 */
+	scimReportingRoleNone: () => LocalizedString
+	/**
+	 * The manager your provider sends replaces the primary lead. The old line stays in the history.
+	 */
+	scimReportingRoleHelp: () => LocalizedString
+	/**
+	 * Leads under this role get, through the reporting line, the access to their reports’ reviews and feedback shown above.
+	 */
+	scimRoleAccessWarning: () => LocalizedString
+	/**
+	 * First sync
+	 */
+	scimPreviewTitle: () => LocalizedString
+	/**
+	 * Nothing changes until you apply. Run a sync at your provider, then check the changes here.
+	 */
+	scimPreviewHelp: () => LocalizedString
+	/**
+	 * Preview changes
+	 */
+	scimPreviewLoad: () => LocalizedString
+	/**
+	 * No changes yet.
+	 */
+	scimPreviewEmpty: () => LocalizedString
+	/**
+	 * Apply changes
+	 */
+	scimApply: () => LocalizedString
+	/**
+	 * First sync applied
+	 */
+	scimApplied: () => LocalizedString
+	/**
+	 * This sync disables or removes over 10% of members. Check it carefully.
+	 */
+	scimOverLimit: () => LocalizedString
+	/**
+	 * Departments with no match (none are created): {names}
+	 */
+	scimUnmatched: (arg: { names: string }) => LocalizedString
+	/**
+	 * Create account and add as member
+	 */
+	scimActionCreate: () => LocalizedString
+	/**
+	 * Add back as member
+	 */
+	scimActionAdd: () => LocalizedString
+	/**
+	 * Take over existing member
+	 */
+	scimActionLink: () => LocalizedString
+	/**
+	 * Send an invitation
+	 */
+	scimActionInvite: () => LocalizedString
+	/**
+	 * Withdraw the invitation
+	 */
+	scimActionRevokeInvite: () => LocalizedString
+	/**
+	 * Enable
+	 */
+	scimActionEnable: () => LocalizedString
+	/**
+	 * Disable
+	 */
+	scimActionDisable: () => LocalizedString
+	/**
+	 * Disable, and remove after 30 days
+	 */
+	scimActionDelete: () => LocalizedString
+	/**
+	 * Set title to {title}
+	 */
+	scimActionTitle: (arg: { title: string }) => LocalizedString
+	/**
+	 * Add to department {name}
+	 */
+	scimActionDepartment: (arg: { name: string }) => LocalizedString
+	/**
+	 * Move from department {from} to {to}, leaving the old one’s teams
+	 */
+	scimActionDepartmentMove: (arg: { from: string, to: string }) => LocalizedString
+	/**
+	 * Set {name} as primary lead
+	 */
+	scimActionManager: (arg: { name: string }) => LocalizedString
+	/**
+	 * Replace primary lead {from} with {to}
+	 */
+	scimActionManagerReplace: (arg: { from: string, to: string }) => LocalizedString
+	/**
+	 * No email address sent
+	 */
+	scimReasonNoEmail: () => LocalizedString
+	/**
+	 * Removed by an admin, not added back
+	 */
+	scimReasonRemovedByAdmin: () => LocalizedString
+	/**
+	 * The last admin can’t be disabled
+	 */
+	scimReasonLastAdmin: () => LocalizedString
+	/**
+	 * The SSO break glass admin can’t be disabled
+	 */
+	scimReasonBreakGlass: () => LocalizedString
+	/**
+	 * No department named {name}
+	 */
+	scimReasonDepartmentUnmatched: (arg: { name: string }) => LocalizedString
+	/**
+	 * Organization structure is off
+	 */
+	scimReasonStructureOff: () => LocalizedString
+	/**
+	 * The manager is not an active member yet
+	 */
+	scimReasonManagerUnavailable: () => LocalizedString
+	/**
+	 * Pick a reporting role to set this lead
+	 */
+	scimReasonNoReportingRole: () => LocalizedString
+	/**
+	 * The member is disabled in the department
+	 */
+	scimReasonMemberDisabled: () => LocalizedString
+	/**
+	 * The change failed and will be tried again
+	 */
+	scimReasonFailed: () => LocalizedString
+	/**
+	 * Waiting for approval
+	 */
+	scimHeldTitle: () => LocalizedString
+	/**
+	 * Too many members would be disabled or removed at once. Approve the ones that are right.
+	 */
+	scimHeldHelp: () => LocalizedString
+	/**
+	 * Select all
+	 */
+	scimSelectAll: () => LocalizedString
+	/**
+	 * Approve selected
+	 */
+	scimApprove: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	scimApproved: () => LocalizedString
+	/**
+	 * Needs attention
+	 */
+	scimIssuesTitle: () => LocalizedString
+	/**
+	 * SCIM audit log
+	 */
+	scimLog: () => LocalizedString
+	/**
+	 * Error getting SCIM settings
+	 */
+	scimLoadError: () => LocalizedString
+	/**
+	 * Error changing SCIM
+	 */
+	scimSaveError: () => LocalizedString
+	/**
+	 * SCIM settings saved
+	 */
+	scimSaved: () => LocalizedString
+	/**
+	 * Your identity provider keeps this. Change it there.
+	 */
+	scimManagedField: () => LocalizedString
 }
 
 export type Formatters = {}

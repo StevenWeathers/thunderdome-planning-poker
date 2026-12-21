@@ -44,6 +44,10 @@ import (
 //	@securityDefinitions.apikey	ApiKeyAuth
 //	@in							header
 //	@name						X-API-Key
+//	@securityDefinitions.apikey	SCIMToken
+//	@in							header
+//	@name						Authorization
+//	@description				"Bearer " followed by the organization's SCIM token
 func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	var a = &apiService
 	a.setUp()

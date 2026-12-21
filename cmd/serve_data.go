@@ -42,6 +42,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/objective"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/oneonone"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgscim"
 	orgSSOData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgwebhook"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
@@ -59,6 +60,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/scim"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
 
@@ -81,6 +83,7 @@ type dataServices struct {
 	// the services background jobs need more of than the server does
 	integration   *integration.Service
 	orgSSO        *orgSSOData.Service
+	scim          *orgscim.Service
 	invites       *invitecode.Service
 	teams         *team.Service
 	checkins      *team.CheckinService
@@ -188,6 +191,19 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	}, logger, subscriptionDataSvc, emailSvc, userService,
 	)
 
+	// SCIM provisions the members of organizations with their own SSO, so is off where that is
+	var scimReconciler *scim.Reconciler
+	var scimStore *orgscim.Service
+	var scimDataSvc http.SCIMDataSvc
+	if orgSSOEnabled && c.Config.OrganizationsEnabled {
+		scimStore = &orgscim.Service{
+			DB: d.DB, Logger: logger, Teams: organizationService, SSO: orgSSODataSvc,
+			SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
+		}
+		scimDataSvc = scimStore
+		scimReconciler = &scim.Reconciler{Store: scimStore, Logger: logger}
+	}
+
 	orgWebhookService := &orgwebhook.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	wikiService := &wiki.Service{
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: files.blobs, AppURL: appURL,
@@ -209,6 +225,8 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 			InviteCodeDataSvc:   inviteCodeDataSvc,
 		},
 		TeamServices: http.TeamServices{
+			SCIM:                       scimReconciler,
+			SCIMDataSvc:                scimDataSvc,
 			TeamDataSvc:                teamService,
 			OrganizationDataSvc:        organizationService,
 			UserTitleDataSvc:           organizationService,
@@ -260,6 +278,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 		},
 		integration:   integrationSvc,
 		orgSSO:        orgSSODataSvc,
+		scim:          scimStore,
 		invites:       inviteCodeDataSvc,
 		teams:         teamService,
 		checkins:      checkinService,

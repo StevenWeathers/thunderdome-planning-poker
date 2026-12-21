@@ -52,6 +52,7 @@
   function errorText(code: string) {
     if (code === 'ORGANIZATION_REPORTING_LOOP') return $LL.orgReportingLoopError();
     if (code === 'ORGANIZATION_REPORTING_EXISTS') return $LL.orgReportingExistsError();
+    if (code === 'SCIM_MANAGED_FIELD') return $LL.scimManagedField();
     return $LL.orgReportingSaveError();
   }
 

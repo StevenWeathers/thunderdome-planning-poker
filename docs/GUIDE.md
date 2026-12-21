@@ -47,6 +47,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Organizations](#organizations)
   - [Create Organization](#create-organization)
   - [Organization SSO](#organization-sso)
+  - [SCIM Provisioning](#scim-provisioning)
   - [Departments](#departments)
   - [Create Department](#create-department)
   - [Teams](#teams)
@@ -1429,6 +1430,46 @@ domains and linked accounts. If an organization is locked out, for example when 
 instance admin can **Stop requiring** SSO (which also clears its break-glass admin) or **Turn off** SSO. These only
 turn things off, need a signed-in session rather than an API key, and are recorded in the organization's SSO audit log
 as `admin_action`.
+
+#### SCIM Provisioning
+
+With SCIM 2.0 your identity provider adds, updates and disables members itself. It needs organization SSO turned on
+and a verified domain, and on the hosted service a subscribed organization.
+
+1. On the organization settings page, under **SCIM Provisioning**, select **Create token**. The token is shown once.
+2. In your identity provider, set the SCIM base URL shown there, with the token as the bearer token.
+3. Run a sync at the provider. Nothing changes yet.
+4. Select **Preview changes**, check the list, then **Apply changes**. From then on changes apply as they arrive, and
+   are checked again every 15 minutes.
+
+**Who is matched.** A member is taken over when they sign in through SSO as the external ID sent, or when their email
+is in a verified domain. Someone in a verified domain with no account gets one, and uses it by signing in through SSO.
+Anyone else gets an ordinary invitation and has to accept it. People added by SCIM get the viewer organization role.
+
+**Disabling and deleting.** A user set inactive is [disabled](#disabling-members) until the provider sets them active.
+A SCIM delete disables at once and removes the member after 30 days. Accounts are never deleted. Sessions and API keys
+end for accounts that SSO or SCIM created. The last admin and the SSO break-glass account are never disabled. A member
+an admin removes isn't added back.
+
+**Large changes wait.** Once a day of changes would disable or remove at least 5 members and over 10% of them, those
+wait under **Waiting for approval** until an admin approves them.
+
+**Departments, titles and managers.**
+
+- A department is matched to yours by name. None are created, and the preview lists the names with no match. Moving
+  to another department also leaves the teams of the old one.
+- The provider's job title replaces the organization title.
+- The provider's manager replaces the member's primary lead, and the old line stays in the history. No manager sent
+  changes nothing. Support lines are left alone. This needs organization structure to be on.
+- A manager who holds no organization-wide reporting role is given the one you pick. Without one, their lines aren't
+  set. A reporting line can grant access to reviews and feedback, so the page shows what the chosen role grants.
+- What the provider keeps is read only in Thunderdome: change it in the identity provider.
+
+![The first sync preview](img/scim-provisioning.png)
+
+**Rotate token** replaces the token at once. **Turn off SCIM** ends provisioning and leaves members as they are. Each
+change is listed in the SCIM audit log. The endpoints are under `/api/scim/v2`, and are in the API documentation.
+Groups aren't supported.
 
 ### Departments
 

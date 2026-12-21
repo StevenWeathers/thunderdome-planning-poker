@@ -4522,6 +4522,207 @@ definitions:
       key:
         type: string
     type: object
+  scim.Email:
+    properties:
+      primary:
+        type: boolean
+      type:
+        type: string
+      value:
+        type: string
+    type: object
+  scim.Enterprise:
+    properties:
+      department:
+        type: string
+      manager:
+        $ref: '#/definitions/scim.Manager'
+    type: object
+  scim.Error:
+    properties:
+      detail:
+        type: string
+      schemas:
+        items:
+          type: string
+        type: array
+      scimType:
+        type: string
+      status:
+        type: string
+    type: object
+  scim.ListResponse:
+    properties:
+      Resources:
+        items: {}
+        type: array
+      itemsPerPage:
+        type: integer
+      schemas:
+        items:
+          type: string
+        type: array
+      startIndex:
+        type: integer
+      totalResults:
+        type: integer
+    type: object
+  scim.Manager:
+    properties:
+      value:
+        type: string
+    type: object
+  scim.Meta:
+    properties:
+      created:
+        type: string
+      lastModified:
+        type: string
+      location:
+        type: string
+      resourceType:
+        type: string
+    type: object
+  scim.Name:
+    properties:
+      familyName:
+        type: string
+      formatted:
+        type: string
+      givenName:
+        type: string
+    type: object
+  scim.PatchRequest:
+    type: object
+  scim.PlannedAction:
+    properties:
+      email:
+        type: string
+      from:
+        type: string
+      fromName:
+        type: string
+      givesRole:
+        type: boolean
+      kind:
+        type: string
+      name:
+        type: string
+      reason:
+        type: string
+      roleId:
+        description: RoleID is the reporting role the new lead leads under, and GivesRole
+          whether they have to be given it
+        type: string
+      scimId:
+        type: string
+      to:
+        type: string
+      toName:
+        type: string
+      userId:
+        type: string
+    type: object
+  scim.Preview:
+    properties:
+      actions:
+        items:
+          $ref: '#/definitions/scim.PlannedAction'
+        type: array
+      overLimit:
+        description: OverLimit is whether it disables or removes so many members that
+          a later sync like it would wait for approval
+        type: boolean
+      unmatchedDepartments:
+        description: UnmatchedDepartments are department names no department of the
+          organization has
+        items:
+          type: string
+        type: array
+    type: object
+  scim.User:
+    properties:
+      active:
+        type: boolean
+      displayName:
+        type: string
+      emails:
+        items:
+          $ref: '#/definitions/scim.Email'
+        type: array
+      externalId:
+        type: string
+      id:
+        type: string
+      meta:
+        $ref: '#/definitions/scim.Meta'
+      name:
+        $ref: '#/definitions/scim.Name'
+      schemas:
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+      urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:
+        $ref: '#/definitions/scim.Enterprise'
+      userName:
+        type: string
+    type: object
+  scimapi.approveRequestBody:
+    properties:
+      ids:
+        description: IDs are the SCIM users whose held changes the admin saw and approves
+        items:
+          type: string
+        maxItems: 1000
+        minItems: 1
+        type: array
+    required:
+    - ids
+    type: object
+  scimapi.saveRequestBody:
+    properties:
+      reportingRoleId:
+        type: string
+    type: object
+  scimapi.statusResponse:
+    properties:
+      baseUrl:
+        description: BaseURL is the SCIM address to give the identity provider
+        type: string
+      config:
+        allOf:
+        - $ref: '#/definitions/thunderdome.OrgSCIMConfig'
+        description: Config is null while provisioning is off
+      ready:
+        description: Ready is whether the organization has SSO turned on and a verified
+          domain, which provisioning needs
+        type: boolean
+    type: object
+  scimapi.tokenResponse:
+    properties:
+      token:
+        description: Token is returned only now, only its hash is kept
+        type: string
+    type: object
+  scimapi.waitingUser:
+    properties:
+      deleted:
+        type: boolean
+      held:
+        description: Held is whether disabling them waits for approval, and Deleted
+          whether the provider deleted them
+        type: boolean
+      id:
+        type: string
+      issue:
+        type: string
+      name:
+        type: string
+      userName:
+        type: string
+    type: object
   thunderdome.APIKey:
     properties:
       active:
@@ -9647,6 +9848,40 @@ definitions:
         - feedback
         type: string
     type: object
+  thunderdome.OrgSCIMAuditEvent:
+    properties:
+      actor:
+        type: string
+      createdDate:
+        type: string
+      detail:
+        type: string
+      email:
+        type: string
+      event:
+        type: string
+      id:
+        type: string
+      userId:
+        type: string
+    type: object
+  thunderdome.OrgSCIMConfig:
+    properties:
+      appliedDate:
+        description: Applied is when an admin approved the first sync, until then
+          changes are only previewed
+        type: string
+      lastUsedDate:
+        type: string
+      organizationId:
+        type: string
+      reportingRoleId:
+        description: ReportingRoleID is the role given to a manager who holds no reporting
+          role, empty when none is picked
+        type: string
+      tokenCreatedDate:
+        type: string
+    type: object
   thunderdome.OrgSSOAuditEvent:
     properties:
       createdAt:
@@ -12700,6 +12935,21 @@ definitions:
       health:
         type: string
       id:
+        type: string
+    type: object
+  thunderdome.SCIMSyncedFields:
+    properties:
+      departmentId:
+        description: DepartmentID is the department the provider keeps the member
+          in, empty when none
+        type: string
+      leadId:
+        description: LeadID is the primary lead the provider keeps, empty when none
+        type: string
+      title:
+        description: Title is the title the provider keeps, empty when none
+        type: string
+      userId:
         type: string
     type: object
   thunderdome.ScopeFeatureKind:
@@ -50686,6 +50936,354 @@ paths:
       summary: Reorder Organization Roles
       tags:
       - organization
+  /organizations/{orgId}/scim:
+    delete:
+      description: Turns SCIM provisioning off, its token stops working. Members stay
+        as they are.
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Turn Off Organization SCIM
+      tags:
+      - organization
+    get:
+      description: Gets the organization's SCIM provisioning and the address to give
+        its identity provider
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/scimapi.statusResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization SCIM
+      tags:
+      - organization
+    put:
+      consumes:
+      - application/json
+      description: Picks the organization wide reporting role given to a manager who
+        holds none
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/scimapi.saveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Organization SCIM
+      tags:
+      - organization
+  /organizations/{orgId}/scim/apply:
+    post:
+      description: Makes the previewed changes. Later changes from the identity provider
+        are then applied as they come.
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Apply Organization SCIM
+      tags:
+      - organization
+  /organizations/{orgId}/scim/approve:
+    post:
+      consumes:
+      - application/json
+      description: Disables the members held because too many would have been at once
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: SCIM users to approve
+        in: body
+        name: users
+        required: true
+        schema:
+          $ref: '#/definitions/scimapi.approveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Approve Organization SCIM Changes
+      tags:
+      - organization
+  /organizations/{orgId}/scim/log:
+    get:
+      description: Lists what SCIM and its admins changed, newest first
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: entries, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: entries to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrgSCIMAuditEvent'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization SCIM Audit Log
+      tags:
+      - organization
+  /organizations/{orgId}/scim/preview:
+    get:
+      description: Lists the changes what the identity provider sent would make, without
+        making them
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/scim.Preview'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Organization SCIM
+      tags:
+      - organization
+  /organizations/{orgId}/scim/synced-fields:
+    get:
+      description: Lists the members' fields the identity provider keeps, which are
+        read only
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SCIMSyncedFields'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Organization SCIM Synced Fields
+      tags:
+      - organization
+  /organizations/{orgId}/scim/token:
+    post:
+      description: Turns SCIM on with a new token, or rotates the token. It is only
+        returned now.
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/scimapi.tokenResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Organization SCIM Token
+      tags:
+      - organization
+  /organizations/{orgId}/scim/waiting:
+    get:
+      description: Lists users held for approval, and those a change couldn't be made
+        for
+      parameters:
+      - description: organization id
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/scimapi.waitingUser'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Organization SCIM Waiting Users
+      tags:
+      - organization
   /organizations/{orgId}/services:
     get:
       description: get the services of a team, department or organization by name,
@@ -87004,6 +87602,296 @@ paths:
       summary: Get Review Starters
       tags:
       - review-cycles
+  /scim/v2/Groups:
+    get:
+      description: Groups aren't provisioned, the list is always empty
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/scim.ListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: List SCIM Groups
+      tags:
+      - scim
+  /scim/v2/ResourceTypes:
+    get:
+      description: Lists the supported resource types
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/scim.ListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: List SCIM Resource Types
+      tags:
+      - scim
+  /scim/v2/Schemas:
+    get:
+      description: Lists the schemas and the attributes of them that are kept
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/scim.ListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: List SCIM Schemas
+      tags:
+      - scim
+  /scim/v2/ServiceProviderConfig:
+    get:
+      description: Says which SCIM features are supported
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: Get SCIM Service Provider Config
+      tags:
+      - scim
+  /scim/v2/Users:
+    get:
+      description: |-
+        Lists the organization's SCIM users, or those matching a filter of the form attribute eq "value" on
+        userName, externalId, id or emails.value
+      parameters:
+      - description: SCIM filter
+        in: query
+        name: filter
+        type: string
+      - description: 1 based index of the first user
+        in: query
+        name: startIndex
+        type: integer
+      - description: users per page, at most 200
+        in: query
+        name: count
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/scim.ListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: List SCIM Users
+      tags:
+      - scim
+    post:
+      consumes:
+      - application/json
+      description: Provisions a user. Until an admin approves the first sync it is
+        only previewed.
+      parameters:
+      - description: the user
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/scim.User'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/scim.User'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: Create SCIM User
+      tags:
+      - scim
+  /scim/v2/Users/{id}:
+    delete:
+      description: |-
+        Disables the member at once, and removes them from the organization after 30 days. The account is
+        never deleted.
+      parameters:
+      - description: SCIM user ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: Delete SCIM User
+      tags:
+      - scim
+    get:
+      description: Gets one of the organization's SCIM users
+      parameters:
+      - description: SCIM user ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/scim.User'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: Get SCIM User
+      tags:
+      - scim
+    patch:
+      consumes:
+      - application/json
+      description: Changes some of a user's attributes, such as deactivating them
+      parameters:
+      - description: SCIM user ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: the operations
+        in: body
+        name: patch
+        required: true
+        schema:
+          $ref: '#/definitions/scim.PatchRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/scim.User'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: Patch SCIM User
+      tags:
+      - scim
+    put:
+      consumes:
+      - application/json
+      description: Replaces a user's attributes
+      parameters:
+      - description: SCIM user ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: the user
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/scim.User'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/scim.User'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scim.Error'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scim.Error'
+      security:
+      - SCIMToken: []
+      summary: Replace SCIM User
+      tags:
+      - scim
   /shared/feedback-unsubscribe:
     post:
       consumes:
@@ -107286,5 +108174,10 @@ securityDefinitions:
   ApiKeyAuth:
     in: header
     name: X-API-Key
+    type: apiKey
+  SCIMToken:
+    description: '"Bearer " followed by the organization''s SCIM token'
+    in: header
+    name: Authorization
     type: apiKey
 swagger: "2.0"

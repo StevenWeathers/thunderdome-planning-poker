@@ -30,8 +30,13 @@ type Service struct {
 	Config *Config
 	Logger *otelzap.Logger
 
-	CredentialDataSvc          CredentialDataSvc
-	SkillDataSvc               SkillDataSvc
+	CredentialDataSvc CredentialDataSvc
+	SkillDataSvc      SkillDataSvc
+	// SCIMGuard keeps what identity providers keep read only, nil when SCIM is off
+	SCIMGuard SCIMGuard
+	// SCIMReconcile puts back what an identity provider keeps after an import, nil when SCIM is off
+	SCIMReconcile func(ctx context.Context, orgID string)
+
 	OrganizationDataSvc        OrganizationDataSvc
 	TeamDataSvc                TeamDataSvc
 	Email                      EmailSvc

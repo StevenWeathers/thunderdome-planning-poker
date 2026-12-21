@@ -19,6 +19,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ritualapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/scimapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/userapi"
@@ -281,6 +282,12 @@ type AuthDataSvc interface {
 	OauthAuthUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string) (*thunderdome.User, string, error)
 	OauthUpsertUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string, requireVerifiedEmail bool) (*thunderdome.User, string, error)
 	EnableSession(ctx context.Context, sessionId string) error
+}
+
+// SCIMDataSvc stores organizations' SCIM provisioning
+type SCIMDataSvc interface {
+	scimapi.DataSvc
+	orgapi.SCIMGuard
 }
 
 // OrgSSODataSvc stores organizations' single sign-on

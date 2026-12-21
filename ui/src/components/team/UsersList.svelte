@@ -20,9 +20,11 @@
   import { BadgeCheck, UserCheck, UserX } from '@lucide/svelte';
   import { user as sessionUser } from '../../stores';
   import { apiErrorCode } from '../workitem/itemLookups';
+  import { AppConfig } from '../../config';
 
   import type { AddUserRequest, InviteUserRequest, OrganizationUserRole, UserTitle } from '../../types/team';
   import type { NotificationService } from '../../types/notifications';
+  import type { ScimSyncedFields } from '../../types/scim';
   import type { ApiClient } from '../../types/apiclient';
 
   interface Props {
@@ -61,6 +63,8 @@
   let rolesUser = $state<any>(null);
 
   let disableUser = $state<{ id: string; name: string } | null>(null);
+  // the members whose title the organization's identity provider keeps
+  let managedTitles = $state<string[]>([]);
   // projects have no members of their own to disable
   const canDisable = $derived(pageType !== 'project');
 
@@ -79,6 +83,15 @@
   }
 
   onMount(() => {
+    if (pageType === 'organization' && isAdmin && AppConfig.OrgSSOEnabled) {
+      xfetch(`${teamPrefix}/scim/synced-fields`)
+        .then(res => res.json())
+        .then(function (result) {
+          managedTitles = result.data.filter((f: ScimSyncedFields) => f.title).map((f: ScimSyncedFields) => f.userId);
+        })
+        // the server refuses the change all the same
+        .catch(() => {});
+    }
     if (pageType === 'organization') {
       loadOrgStructure(teamPrefix, xfetch).then(enabled => {
         if (enabled) {
@@ -148,8 +161,10 @@
         notifications.success($LL.userUpdateSuccess());
         getUsers();
       })
-      .catch(function () {
-        notifications.danger($LL.userUpdateError());
+      .catch(async function (error) {
+        notifications.danger(
+          (await apiErrorCode(error)).includes('SCIM_MANAGED_FIELD') ? $LL.scimManagedField() : $LL.userUpdateError(),
+        );
       });
   }
 
@@ -160,8 +175,10 @@
         notifications.success($LL.userRemoveSuccess());
         getUsers();
       })
-      .catch(function () {
-        notifications.danger($LL.userRemoveError());
+      .catch(async function (error) {
+        notifications.danger(
+          (await apiErrorCode(error)).includes('SCIM_MANAGED_FIELD') ? $LL.scimManagedField() : $LL.userRemoveError(),
+        );
       });
   }
 
@@ -408,6 +425,7 @@
 
   {#if showUpdateUser}
     <UpdateUser
+      titleManaged={managedTitles.includes(updateUser.id)}
       toggleUpdate={toggleUpdateUser({})}
       handleUpdate={handleUserUpdate}
       userId={updateUser.id}

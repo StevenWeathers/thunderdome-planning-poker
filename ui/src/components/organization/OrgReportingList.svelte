@@ -120,7 +120,14 @@
       .then(load)
       .catch(async error => {
         const outside = (await apiErrorCode(error)) === 'ORGANIZATION_PRIMARY_OUTSIDE_DEPARTMENT';
-        notifications.danger(outside ? $LL.orgReportingPrimaryOutside() : $LL.orgReportingSaveError());
+        const managed = (await apiErrorCode(error)) === 'SCIM_MANAGED_FIELD';
+        notifications.danger(
+          managed
+            ? $LL.scimManagedField()
+            : outside
+              ? $LL.orgReportingPrimaryOutside()
+              : $LL.orgReportingSaveError(),
+        );
       });
   }
 

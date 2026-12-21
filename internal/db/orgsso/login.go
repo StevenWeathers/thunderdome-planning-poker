@@ -289,10 +289,11 @@ func (d *Service) loginTx(ctx context.Context, orgID string, version int, a thun
 				return nil, err
 			}
 		case errors.Is(err, sql.ErrNoRows):
-			if err := d.provision(ctx, tx, orgID, provider, a, emailConfirmed, u); err != nil {
+			provisioned, err := d.provision(ctx, tx, orgID, provider, a, emailConfirmed, u)
+			if err != nil {
 				return nil, err
 			}
-			result.Provisioned = true
+			result.Provisioned = provisioned
 		default:
 			return nil, fmt.Errorf("org sso login previous identity query error: %w", err)
 		}
@@ -345,28 +346,28 @@ func (d *Service) loginTx(ctx context.Context, orgID string, version int, a thun
 }
 
 // provision makes the account of an identity the organization's SSO asserted for the first time, with the lowest
-// organization role
-func (d *Service) provision(ctx context.Context, tx *sql.Tx, orgID string, provider string, a thunderdome.OrgSSOAssertion, emailConfirmed bool, u *thunderdome.User) error {
+// organization role, or gives it the account SCIM made for it. It reports whether it made one.
+func (d *Service) provision(ctx context.Context, tx *sql.Tx, orgID string, provider string, a thunderdome.OrgSSOAssertion, emailConfirmed bool, u *thunderdome.User) (bool, error) {
 	email := strings.ToLower(strings.TrimSpace(a.Email))
 	if email == "" {
-		return thunderdome.ErrOrgSSODomainNotAllowed
+		return false, thunderdome.ErrOrgSSODomainNotAllowed
 	}
 	allowed, err := domainAllowed(ctx, tx, orgID, email)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if !allowed {
-		return thunderdome.ErrOrgSSODomainNotAllowed
+		return false, thunderdome.ErrOrgSSODomainNotAllowed
 	}
 	// checked before whether the address has an account, so that is only told to whoever receives its email
 	if !emailConfirmed {
-		return thunderdome.ErrOrgSSOEmailUnconfirmed
+		return false, thunderdome.ErrOrgSSOEmailUnconfirmed
 	}
 
 	// one sign up per address at a time, so two can't both find it unused
 	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('account_email:' || $1, 0))`,
 		email); err != nil {
-		return fmt.Errorf("org sso provision lock error: %w", err)
+		return false, fmt.Errorf("org sso provision lock error: %w", err)
 	}
 	var taken bool
 	if err := tx.QueryRowContext(ctx,
@@ -375,10 +376,10 @@ func (d *Service) provision(ctx context.Context, tx *sql.Tx, orgID string, provi
 			OR EXISTS (SELECT 1 FROM thunderdome.auth_identity WHERE lower(email) = $1)`,
 		email,
 	).Scan(&taken); err != nil {
-		return fmt.Errorf("org sso provision email query error: %w", err)
+		return false, fmt.Errorf("org sso provision email query error: %w", err)
 	}
 	if taken {
-		return thunderdome.ErrOrgSSOAccountExists
+		return false, adoptSCIMAccount(ctx, tx, orgID, provider, a, email, u)
 	}
 
 	if err := tx.QueryRowContext(ctx,
@@ -388,23 +389,52 @@ func (d *Service) provision(ctx context.Context, tx *sql.Tx, orgID string, provi
 		a.Name, email, thunderdome.RegisteredUserType,
 	).Scan(&u.ID, &u.Name, &u.Email, &u.Type, &u.Verified, &u.NotificationsEnabled, &u.Locale, &u.Disabled, &u.Theme,
 		&u.Picture); err != nil {
-		return fmt.Errorf("org sso provision user query error: %w", err)
+		return false, fmt.Errorf("org sso provision user query error: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.auth_identity (user_id, provider, sub, email, verified, issuer)
 			VALUES ($1, $2, $3, $4, true, $5)`,
 		u.ID, provider, a.Subject, email, a.Issuer,
 	); err != nil {
-		return fmt.Errorf("org sso provision identity query error: %w", err)
+		return false, fmt.Errorf("org sso provision identity query error: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, $3)`,
 		orgID, u.ID, thunderdome.EntityViewerUserType,
 	); err != nil {
-		return fmt.Errorf("org sso provision membership query error: %w", err)
+		return false, fmt.Errorf("org sso provision membership query error: %w", err)
 	}
 
-	return nil
+	return true, nil
+}
+
+// adoptSCIMAccount gives the asserted identity to the account SCIM made for this organization with the email. Only an
+// account with no other way to sign in is taken: once it has one, its owner links it from their own session.
+func adoptSCIMAccount(ctx context.Context, tx *sql.Tx, orgID string, provider string, a thunderdome.OrgSSOAssertion, email string, u *thunderdome.User) error {
+	err := tx.QueryRowContext(ctx,
+		`SELECT `+loginUserColumns+` FROM thunderdome.org_scim_user s
+			JOIN thunderdome.users u ON u.id = s.created_user_id
+			WHERE s.organization_id = $1 AND lower(u.email) = $2
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.auth_identity WHERE user_id = u.id)
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.auth_credential WHERE user_id = u.id)
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.auth_passkey WHERE user_id = u.id)
+			LIMIT 1 FOR UPDATE OF u`,
+		orgID, email,
+	).Scan(loginUserDest(u)...)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrOrgSSOAccountExists
+	} else if err != nil {
+		return fmt.Errorf("org sso scim account query error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.auth_identity (user_id, provider, sub, email, verified, issuer)
+			VALUES ($1, $2, $3, $4, true, $5)`,
+		u.ID, provider, a.Subject, email, a.Issuer,
+	); err != nil {
+		return fmt.Errorf("org sso scim identity query error: %w", err)
+	}
+
+	return audit(ctx, tx, orgID, u.ID, thunderdome.OrgSSOEventIdentityLinked, nil)
 }
 
 // renamedEmail reports whether an identity asserting email may link to an account whose email is another, as when the

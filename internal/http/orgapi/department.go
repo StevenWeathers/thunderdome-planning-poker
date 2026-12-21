@@ -572,6 +572,12 @@ func (s *Service) handleDepartmentRemoveUser() http.HandlerFunc {
 			return
 		}
 
+		if !s.scimAllows(w, r, func(g SCIMGuard) error {
+			return g.RefuseDepartmentRemove(ctx, orgID, departmentID, userID)
+		}) {
+			return
+		}
+
 		err := s.OrganizationDataSvc.DepartmentRemoveUser(ctx, departmentID, userID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error(
