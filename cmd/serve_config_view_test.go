@@ -9,6 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/config"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -98,6 +100,24 @@ func TestInstanceConfigShowsValuesAsConfigured(t *testing.T) {
 	assert.Equal(t, []string{}, settings["feature.wiki_embed_services"].Value)
 }
 
+func TestInstanceConfigGoogleSignInNeedsNormalAuth(t *testing.T) {
+	// the routes of Google are only added where people sign in with their own accounts
+	for _, method := range []string{"normal", "ldap", "header", "oidc"} {
+		t.Run(method, func(t *testing.T) {
+			var c config.Config
+			c.Auth.Method = method
+			c.Auth.Google.Enabled, c.Auth.OIDC.RequireVerifiedEmail = true, true
+
+			signIn := signInMethods(c, otelzap.New(zap.NewNop()))
+			settings := shownSettings(instanceConfig(c, signIn, fileSettings{}))
+
+			assert.Equal(t, method != "normal", settings["auth.google.enabled"].Inactive)
+			assert.Equal(t, method == "ldap" || method == "header",
+				settings["auth.oidc.require_verified_email"].Inactive)
+		})
+	}
+}
+
 func TestInstanceConfigMarksSettingsWithoutEffect(t *testing.T) {
 	// everything is turned on, and nothing it depends on
 	var c config.Config
@@ -115,7 +135,7 @@ func TestInstanceConfigMarksSettingsWithoutEffect(t *testing.T) {
 		StoryboardAttachments: true, ProjectOutboundWebhooks: true, WikiPublicLinks: true, WikiEmbeds: true,
 		ProjectFeedbackPortal: true, StoryImageImport: true,
 	}
-	dependent := []string{
+	dependentNames := []string{
 		"feature.storyboard_public_links", "feature.mcp", "feature.mcp_oauth", "feature.project_image_uploads",
 		"feature.project_attachments", "feature.storyboard_attachments", "feature.project_outbound_webhooks",
 		"feature.wiki_public_links", "feature.wiki_embeds", "feature.project_feedback_portal",
@@ -124,8 +144,9 @@ func TestInstanceConfigMarksSettingsWithoutEffect(t *testing.T) {
 		"auth.oidc.require_verified_email", "config.allow_registration", "config.external_api_verify_required",
 	}
 
-	settings := shownSettings(instanceConfig(c, signInSettings{}, fileSettings{}))
-	for _, name := range dependent {
+	signIn := signInMethods(c, otelzap.New(zap.NewNop()))
+	settings := shownSettings(instanceConfig(c, signIn, fileSettings{}))
+	for _, name := range dependentNames {
 		assert.True(t, settings[name].Inactive, name)
 	}
 

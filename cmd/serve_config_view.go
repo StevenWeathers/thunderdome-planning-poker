@@ -20,6 +20,8 @@ func dependent(name string, on bool, hasEffect bool) *thunderdome.ConfigSetting 
 func instanceConfig(c config.Config, signIn signInSettings, files fileSettings) []*thunderdome.ConfigSection {
 	f := c.Feature
 	api := c.Config.AllowExternalApi
+	// Google's routes are only added where people sign in with their own accounts
+	google := signIn.googleAuthEnabled && !signIn.ldapEnabled && !signIn.headerAuthEnabled && !signIn.oidcAuthEnabled
 	// wikis and images also belong to work items
 	writing := f.Project || f.Wiki
 	embedServices := f.WikiEmbedServices
@@ -62,10 +64,10 @@ func instanceConfig(c config.Config, signIn signInSettings, files fileSettings) 
 			dependent("auth.email_verification.required", c.Auth.EmailVerification.Required,
 				signIn.emailVerificationRequired),
 			dependent("auth.org_sso.enabled", c.Auth.OrgSSO.Enabled, c.OrgSSOEnabled()),
-			dependent("auth.google.enabled", c.Auth.Google.Enabled, signIn.googleAuthEnabled),
+			dependent("auth.google.enabled", c.Auth.Google.Enabled, google),
 			// Google sign in follows it too
 			dependent("auth.oidc.require_verified_email", c.Auth.OIDC.RequireVerifiedEmail,
-				c.Auth.Method == "oidc" || signIn.googleAuthEnabled),
+				signIn.oidcAuthEnabled || google),
 		}},
 		{Key: thunderdome.ConfigSectionOrganizations, Settings: []*thunderdome.ConfigSetting{
 			setting("config.organizations_enabled", c.Config.OrganizationsEnabled),
