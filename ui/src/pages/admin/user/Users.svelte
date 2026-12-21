@@ -21,6 +21,10 @@
   import TableFooter from '../../../components/table/TableFooter.svelte';
   import CrudActions from '../../../components/table/CrudActions.svelte';
   import { BadgeCheck, ToggleLeft, ToggleRight } from '@lucide/svelte';
+  import AdminListEmpty from '../../../components/admin/AdminListEmpty.svelte';
+  import { adminList } from '../../../components/admin/adminList.svelte';
+  import Checkbox from '../../../components/forms/Checkbox.svelte';
+  import SelectInput from '../../../components/forms/SelectInput.svelte';
 
   import type { NotificationService } from '../../../types/notifications';
   import type { ApiClient } from '../../../types/apiclient';
@@ -36,15 +40,43 @@
 
   const usersPageLimit = 100;
 
-  let totalUsers = $state(0);
-  let users = $state<User[]>([]);
   let showCreateUser = $state(false);
-  let usersPage = $state(1);
   let userDeleteId: string | null = null;
   let showUserDeletion = $state(false);
-  let searchEmail = '';
+
   let showUserEdit = $state(false);
   let selectedUserProfile = $state<Partial<User>>({});
+
+  const inactivePeriods = ['30', '90', '180', '365'];
+
+  let disabledOnly = $state(false);
+  let unverifiedOnly = $state(false);
+  let inactiveDays = $state('');
+
+  const list = adminList<User>({
+    xfetch: (url, options) => xfetch(url, options),
+    endpoint: '/api/admin/users',
+    limit: usersPageLimit,
+    filters: () => ({
+      disabled: disabledOnly ? 'true' : '',
+      unverified: unverifiedOnly ? 'true' : '',
+      inactive: inactiveDays,
+    }),
+    readFilters: params => {
+      disabledOnly = params.get('disabled') === 'true';
+      unverifiedOnly = params.get('unverified') === 'true';
+      inactiveDays = inactivePeriods.find(days => days === params.get('inactive')) ?? '';
+    },
+    clearFilters: () => {
+      disabledOnly = false;
+      unverifiedOnly = false;
+      inactiveDays = '';
+    },
+    onSearchTooShort: () => notifications.danger($LL.searchLengthError()),
+    onError: () => notifications.danger($LL.getUsersError()),
+  });
+
+  let filtered = $derived(list.search !== '' || disabledOnly || unverifiedOnly || inactiveDays !== '');
 
   const toggleDeleteUser = (id: string | null) => () => {
     showUserDeletion = !showUserDeletion;
@@ -70,32 +102,11 @@
 
     xfetch('/api/admin/users', { body })
       .then(function () {
-        getUsers();
+        list.load();
         toggleCreateUser();
       })
       .catch(function () {
         notifications.danger($LL.createUserError());
-      });
-  }
-
-  function getUsers() {
-    const offset = (usersPage - 1) * usersPageLimit;
-    const isSearch = searchEmail !== '';
-    const apiPrefix = isSearch ? `/api/admin/search/users/email?search=${searchEmail}&` : '/api/admin/users?';
-
-    if (isSearch && searchEmail.length < 3) {
-      notifications.danger($LL.searchLengthError());
-      return;
-    }
-
-    xfetch(`${apiPrefix}limit=${usersPageLimit}&offset=${offset}`)
-      .then(res => res.json())
-      .then(function (result) {
-        users = result.data;
-        totalUsers = result.meta.count;
-      })
-      .catch(function () {
-        notifications.danger($LL.getUsersError());
       });
   }
 
@@ -107,7 +118,7 @@
       .then(res => res.json())
       .then(function () {
         notifications.success($LL.profileUpdateSuccess());
-        getUsers();
+        list.load();
         toggleUserEdit({})();
       })
       .catch(function () {
@@ -119,7 +130,7 @@
     return function () {
       xfetch(`/api/admin/users/${userId}/promote`, { method: 'PATCH' })
         .then(function () {
-          getUsers();
+          list.load();
         })
         .catch(function () {
           notifications.danger($LL.promoteUserError());
@@ -131,7 +142,7 @@
     return function () {
       xfetch(`/api/admin/users/${userId}/demote`, { method: 'PATCH' })
         .then(function () {
-          getUsers();
+          list.load();
         })
         .catch(function () {
           notifications.danger($LL.demoteUserError());
@@ -143,7 +154,7 @@
     return function () {
       xfetch(`/api/admin/users/${userId}/disable`, { method: 'PATCH' })
         .then(function () {
-          getUsers();
+          list.load();
         })
         .catch(function () {
           notifications.danger('Error disabling user');
@@ -155,7 +166,7 @@
     return function () {
       xfetch(`/api/admin/users/${userId}/enable`, { method: 'PATCH' })
         .then(function () {
-          getUsers();
+          list.load();
         })
         .catch(function () {
           notifications.danger('Error enabling user');
@@ -166,24 +177,13 @@
   function handleDeleteUser() {
     xfetch(`/api/users/${userDeleteId}`, { method: 'DELETE' })
       .then(function () {
-        getUsers();
+        list.load();
         toggleDeleteUser(null)();
       })
       .catch(function () {
         notifications.danger('deleteUserError');
       });
   }
-
-  function onSearchSubmit(term: string) {
-    searchEmail = term;
-    usersPage = 1;
-    getUsers();
-  }
-
-  const changePage = (evt: CustomEvent) => {
-    usersPage = evt.detail;
-    getUsers();
-  };
 
   onMount(() => {
     if (!$user.id) {
@@ -195,7 +195,7 @@
       return;
     }
 
-    getUsers();
+    return list.start();
   });
 </script>
 
@@ -211,9 +211,55 @@
       createButtonHandler={toggleCreateUser}
       createBtnTestId="user-create"
       searchEnabled={true}
-      searchPlaceholder={$LL.email()}
-      searchHandler={onSearchSubmit}
+      searchPlaceholder={$LL.adminSearchNameOrEmail()}
+      searchValue={list.search}
+      searchHandler={list.submitSearch}
     />
+    <div class="flex flex-wrap items-center gap-4 mx-4 pb-4">
+      <Checkbox
+        id="filter-disabled"
+        label={$LL.adminFilterDisabledUsers()}
+        bind:checked={
+          () => disabledOnly,
+          checked => {
+            disabledOnly = !!checked;
+            list.showPage(1);
+          }
+        }
+      />
+      <Checkbox
+        id="filter-unverified"
+        label={$LL.adminFilterUnverifiedUsers()}
+        bind:checked={
+          () => unverifiedOnly,
+          checked => {
+            unverifiedOnly = !!checked;
+            list.showPage(1);
+          }
+        }
+      />
+      <div class="flex items-center gap-2">
+        <label for="filter-inactive" class="font-medium text-gray-700 dark:text-gray-300">
+          {$LL.adminFilterInactive()}
+        </label>
+        <SelectInput
+          id="filter-inactive"
+          value={inactiveDays}
+          onchange={(event: Event) => {
+            inactiveDays = (event.target as HTMLSelectElement).value;
+            list.showPage(1);
+          }}
+        >
+          <option value="">{$LL.adminFilterInactiveAny()}</option>
+          {#each inactivePeriods as days}
+            <option value={days}>{$LL.adminFilterInactiveDays({ days: Number(days) })}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      {#if inactiveDays}
+        <p class="basis-full text-sm text-gray-500 dark:text-gray-400">{$LL.adminFilterInactiveNote()}</p>
+      {/if}
+    </div>
     <Table>
       {#snippet header()}
         <tr>
@@ -237,7 +283,7 @@
       {/snippet}
       {#snippet body({ class: className })}
         <tbody class={className}>
-          {#each users as user, i}
+          {#each list.items as user, i}
             <TableRow itemIndex={i}>
               <RowCol>
                 <div class="flex items-center">
@@ -320,7 +366,14 @@
         </tbody>
       {/snippet}
     </Table>
-    <TableFooter bind:current={usersPage} num_items={totalUsers} per_page={usersPageLimit} on:navigate={changePage} />
+    {#if list.loaded && list.items.length === 0}
+      <AdminListEmpty message={$LL.adminNoUsersFound()} {filtered} onClear={list.clear} />
+    {:else}
+      <TableFooter bind:current={list.page}
+        num_items={list.count}
+        per_page={usersPageLimit}
+        on:navigate={e => list.showPage(e.detail)} />
+    {/if}
   </TableContainer>
 
   {#if showCreateUser}

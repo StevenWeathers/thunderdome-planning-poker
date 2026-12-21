@@ -32,12 +32,15 @@
     setArrPages();
   }
 
-  $: if (per_page) {
-    setArrPages();
+  // a new page size starts over, the page first shown is left as given
+  let shownPerPage = per_page;
+  $: if (per_page !== shownPerPage) {
+    shownPerPage = per_page;
     current = 1;
+    setArrPages();
   }
 
-  $: if (num_items) {
+  $: if (num_items !== undefined) {
     num_pages = Math.ceil(num_items / per_page);
     setArrPages();
     current = current || 1;

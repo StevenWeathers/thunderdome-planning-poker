@@ -6,8 +6,6 @@ import (
 	"errors"
 	"fmt"
 
-	"go.uber.org/zap"
-
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -92,7 +90,7 @@ func (s *Service) GetSubscriptionByID(ctx context.Context, subscriptionID string
 
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT s.id, s.user_id, COALESCE(team_id::text, ''), COALESCE(organization_id::text, ''), s.customer_id, s.subscription_id, s.active, s.type, s.expires,
- 				s.created_date, s.updated_date, u.id, u.name, u.email
+ 				s.created_date, s.updated_date, u.id, u.name, COALESCE(u.email, '')
  				FROM thunderdome.subscription s
  				LEFT JOIN thunderdome.users u ON s.user_id = u.id
  				WHERE s.id = $1;`,
@@ -182,16 +180,35 @@ func (s *Service) UpdateSubscription(ctx context.Context, subscriptionID string,
 	return sub, nil
 }
 
-func (s *Service) GetSubscriptions(ctx context.Context, limit int, offset int) ([]thunderdome.Subscription, int, error) {
+func (s *Service) GetSubscriptions(ctx context.Context, filter thunderdome.SubscriptionFilter, limit int, offset int) ([]thunderdome.Subscription, int, error) {
 	var count int
 
-	e := s.DB.QueryRowContext(ctx,
-		"SELECT COUNT(*) FROM thunderdome.subscription;",
-	).Scan(
-		&count,
-	)
-	if e != nil {
-		s.Logger.Ctx(ctx).Error("GetSubscriptions query scan error", zap.Error(e))
+	const where = `
+		WHERE ($1::text = '' OR CASE $1::text
+				WHEN 'active' THEN s.active AND s.expires > NOW()
+				WHEN 'expiring' THEN s.active AND s.expires > NOW() AND s.expires <= NOW() + make_interval(days => $6)
+				WHEN 'expired' THEN s.active AND s.expires <= NOW()
+				WHEN 'inactive' THEN NOT s.active
+			END)
+			AND ($2::text = '' OR s.type = $2::text)
+			AND ($3::text = '' OR s.user_id = NULLIF($3::text, '')::uuid)
+			AND ($4::text = '' OR s.team_id = NULLIF($4::text, '')::uuid OR s.organization_id = (
+				SELECT COALESCE(t.organization_id, od.organization_id)
+				FROM thunderdome.team t
+				LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
+				WHERE t.id = NULLIF($4::text, '')::uuid
+			))
+			AND ($5::text = '' OR s.organization_id = NULLIF($5::text, '')::uuid)`
+	args := []any{
+		filter.Status, filter.Type, filter.UserID, filter.TeamID, filter.OrganizationID,
+		thunderdome.SubscriptionExpiringDays,
+	}
+
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.subscription s`+where,
+		args...,
+	).Scan(&count); err != nil {
+		return nil, 0, fmt.Errorf("error counting subscriptions: %w", err)
 	}
 
 	subs := make([]thunderdome.Subscription, 0)
@@ -199,11 +216,11 @@ func (s *Service) GetSubscriptions(ctx context.Context, limit int, offset int) (
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT s.id, s.user_id, COALESCE(s.team_id::text, ''), COALESCE(s.organization_id::text, ''),
  				s.customer_id, s.subscription_id, s.active, s.type, s.expires,
- 				s.created_date, s.updated_date, u.id, u.name, u.email
+ 				s.created_date, s.updated_date, u.id, u.name, COALESCE(u.email, '')
  				FROM thunderdome.subscription s
- 				LEFT JOIN thunderdome.users u ON s.user_id = u.id
- 				ORDER BY s.created_date ASC LIMIT $1 OFFSET $2 ;`,
-		limit, offset,
+ 				LEFT JOIN thunderdome.users u ON s.user_id = u.id`+where+`
+ 				ORDER BY s.created_date ASC LIMIT $7 OFFSET $8;`,
+		append(args, limit, offset)...,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -236,6 +253,9 @@ func (s *Service) GetSubscriptions(ctx context.Context, limit int, offset int) (
 		}
 
 		subs = append(subs, sub)
+	}
+	if err := rows.Err(); err != nil {
+		return subs, count, fmt.Errorf("error getting subscriptions: %w", err)
 	}
 
 	return subs, count, nil

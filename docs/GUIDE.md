@@ -5334,6 +5334,13 @@ services, initiatives, objectives, working agreements, availability), feedback a
 webhooks, and a **Last 30 Days** group with new registered users, projects, work items and wiki pages.
 
 - The counts are aggregate only. They hold no work item, wiki or personal content.
+- Counts over time are recorded for each UTC day and kept indefinitely, so they don't shrink when records are deleted.
+  They are read from `GET /api/admin/stats/trends`, which takes `from`, `to` and `metrics`. Today's counts are updated
+  hourly and a last time at 23:55 UTC. A day's new count is of the records still there when they were counted, and a
+  guest who registers the day they joined counts as both. A day the app wasn't running is missing. Days before this was added only have new record counts, marked as
+  estimated because what had been deleted isn't in them. Active users are registered users, and are undercounted for
+  30 days after upgrading from a version that didn't record activity. Activity is noted at most hourly, so someone
+  only active just after midnight may be missed that day. No per user tracking is stored.
 - Groups only show for features the instance has turned on, such as `FEATURE_PROJECT`.
 - The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
   every page load. The counts of the other groups are always live.
@@ -5360,6 +5367,16 @@ other view of private content.
 - A wiki page reached only through a link to a page above it isn't listed. Lock the listed page to stop the whole link,
   or lock the page alone with the API (`PUT /api/admin/public-links/wiki_page/{pageId}/lock`), its ID being the last part
   of its public address.
+
+### Finding users, organizations and teams
+
+The Users, Organizations and Teams admin pages can each be searched (at least 3 characters, ignoring case): users by
+name or email, organizations and teams by name. The search, filters and page are kept in the address, so a view can be
+bookmarked or shared.
+
+- Users can be narrowed to disabled, unverified, or inactive for 30, 90, 180 or 365 days. Filtering never disables or
+  deletes anyone. Activity is only accurate from when the server was upgraded to record it.
+- Teams lists those outside any organization until **Include organization and department teams** is checked.
 
 ### Email delivery
 
@@ -5402,6 +5419,18 @@ reads the recorded size of each file, never file names or contents.
   team wiki against 100 MB, or 200 MB with a subscription (200 MB for all where the instance has no subscriptions), and
   attachments of each project against `CONFIG_PROJECT_ATTACHMENTS_MAX_MB`. Those at 80% or more are flagged. The same
   setting also caps each storyboard and other wiki, which aren't listed here.
+
+### Subscriptions
+
+![Admin team page showing a team covered by its organization](img/admin-team-subscription.png)
+
+With subscriptions enabled, the admin pages of a user, organization, department and team list their subscriptions, with
+status, type, expiry and a link to each. They are read only.
+
+- A **user** page lists the subscriptions that user bought, not those of their teams or organizations.
+- A **team** or **department** covered by its organization's subscription says so.
+- The **Subscriptions** page can be filtered by type and by status: active (including those expiring), expiring within
+  30 days, expired (turned on but past its expiry) and inactive (turned off). The filters are kept in the address.
 
 ## Languages
 

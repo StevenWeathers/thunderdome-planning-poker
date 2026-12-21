@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -167,11 +166,6 @@ const directoryCredentialsSQL = `
 			OR EXISTS (SELECT 1 FROM thunderdome.active_organization_user a WHERE a.organization_id = c.organization_id
 				AND a.user_id = NULLIF($%[1]d::text, '')::uuid AND a.role = 'ADMIN'))))`
 
-// escapeLike escapes LIKE wildcards so a search term matches literally
-func escapeLike(s string) string {
-	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
-}
-
 // DirectoryList lists the people in a scope with what they chose to share, filtered by the given search
 func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, error) {
 	entries, _, err := d.DirectoryPage(ctx, scope, filter)
@@ -222,7 +216,7 @@ func (d *Service) DirectoryPage(ctx context.Context, scope thunderdome.Directory
 		ORDER BY lower(e.name), e.id
 		LIMIT $7 OFFSET $13;`,
 		scope.OrganizationID, scope.DepartmentID, scope.TeamID,
-		escapeLike(filter.Query), filter.Skill, filter.TeamID, limit,
+		db.EscapeLike(filter.Query), filter.Skill, filter.TeamID, limit,
 		append([]string{}, filter.IDs...), filter.Level, filter.Mentor, filter.RoleID, filter.DepartmentID, filter.Offset,
 		filter.Certification, filter.ViewerID, filter.ViewerGlobalAdmin,
 	)
@@ -283,7 +277,7 @@ func (d *Service) DirectorySkills(ctx context.Context, scope thunderdome.Directo
 		GROUP BY lower(s)
 		ORDER BY count(DISTINCT e.id) DESC, lower(s)
 		LIMIT $5 OFFSET $6;`,
-		scope.OrganizationID, scope.DepartmentID, scope.TeamID, escapeLike(filter.Query), limit, filter.Offset,
+		scope.OrganizationID, scope.DepartmentID, scope.TeamID, db.EscapeLike(filter.Query), limit, filter.Offset,
 	)
 	if err != nil {
 		return nil, 0, fmt.Errorf("directory skills query error: %w", err)

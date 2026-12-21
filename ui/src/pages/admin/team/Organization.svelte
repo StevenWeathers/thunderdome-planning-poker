@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
 
   import AdminPageLayout from '../../../components/admin/AdminPageLayout.svelte';
+  import AccountSubscriptions from '../../../components/subscription/AccountSubscriptions.svelte';
   import HollowButton from '../../../components/global/HollowButton.svelte';
   import DeleteConfirmation from '../../../components/global/DeleteConfirmation.svelte';
   import { user } from '../../../stores';
@@ -194,6 +195,8 @@
     <ChevronRight class="w-8 h-8 inline-block" />
     {organization.name}
   </h1>
+
+  <AccountSubscriptions {xfetch} {notifications} {organizationId} />
 
   <div class="w-full mb-6 lg:mb-8">
     <TableContainer>

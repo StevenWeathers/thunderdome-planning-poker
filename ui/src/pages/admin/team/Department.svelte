@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
 
   import AdminPageLayout from '../../../components/admin/AdminPageLayout.svelte';
+  import AccountSubscriptions from '../../../components/subscription/AccountSubscriptions.svelte';
   import DeleteConfirmation from '../../../components/global/DeleteConfirmation.svelte';
   import { ChevronRight } from '@lucide/svelte';
   import CountryFlag from '../../../components/user/CountryFlag.svelte';
@@ -156,6 +157,8 @@
       </a>
     </div>
   </div>
+
+  <AccountSubscriptions {xfetch} {notifications} {organizationId} isDepartment />
 
   <div class="w-full mb-6 lg:mb-8">
     <TableContainer>

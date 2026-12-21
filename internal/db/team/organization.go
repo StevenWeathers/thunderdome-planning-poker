@@ -656,42 +656,54 @@ func (d *OrganizationService) OrganizationDelete(ctx context.Context, orgID stri
 	return nil
 }
 
-// OrganizationList gets a list of organizations
-func (d *OrganizationService) OrganizationList(ctx context.Context, limit int, offset int) []*thunderdome.Organization {
+// OrganizationList gets a page of the organizations with search in their name, and how many have it in all
+func (d *OrganizationService) OrganizationList(ctx context.Context, search string, limit int, offset int) ([]*thunderdome.Organization, int, error) {
 	var organizations = make([]*thunderdome.Organization, 0)
+	var count int
+	const filter = `
+		FROM thunderdome.organization o
+		WHERE $1::text = '' OR o.name ILIKE '%' || $1 || '%' ESCAPE '\'`
+	pattern := db.EscapeLike(search)
+
+	if err := d.DB.QueryRowContext(ctx, `SELECT COUNT(*)`+filter, pattern).Scan(&count); err != nil {
+		return nil, 0, fmt.Errorf("organization list count query error: %w", err)
+	}
+
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT o.id, o.name, o.color, o.logo_version, o.created_date, o.updated_date
-        FROM thunderdome.organization o
-        ORDER BY o.created_date
-		LIMIT $1
-		OFFSET $2;`,
+		`SELECT o.id, o.name, o.color, o.logo_version, o.created_date, o.updated_date`+filter+`
+		ORDER BY o.created_date, o.id
+		LIMIT $2
+		OFFSET $3;`,
+		pattern,
 		limit,
 		offset,
 	)
-
-	if err == nil {
-		defer rows.Close()
-		for rows.Next() {
-			var org thunderdome.Organization
-
-			if err := rows.Scan(
-				&org.ID,
-				&org.Name,
-				&org.Color,
-				&org.LogoVersion,
-				&org.CreatedDate,
-				&org.UpdatedDate,
-			); err != nil {
-				d.Logger.Ctx(ctx).Error("organization_list scan error", zap.Error(err))
-			} else {
-				organizations = append(organizations, &org)
-			}
-		}
-	} else {
-		d.Logger.Ctx(ctx).Error("organization_list query error", zap.Error(err))
+	if err != nil {
+		return nil, count, fmt.Errorf("organization list query error: %w", err)
 	}
 
-	return organizations
+	defer rows.Close()
+	for rows.Next() {
+		var org thunderdome.Organization
+
+		if err := rows.Scan(
+			&org.ID,
+			&org.Name,
+			&org.Color,
+			&org.LogoVersion,
+			&org.CreatedDate,
+			&org.UpdatedDate,
+		); err != nil {
+			d.Logger.Ctx(ctx).Error("organization_list scan error", zap.Error(err))
+		} else {
+			organizations = append(organizations, &org)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, count, fmt.Errorf("organization list rows error: %w", err)
+	}
+
+	return organizations, count, nil
 }
 
 // OrganizationIsSubscribed checks if an organization is subscribed

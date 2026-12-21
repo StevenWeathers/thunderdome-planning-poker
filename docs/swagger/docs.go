@@ -929,7 +929,7 @@ const docTemplate = `{
         },
         "/admin/organizations": {
             "get": {
-                "description": "Get a list of organizations",
+                "description": "Get a list of organizations, optionally searched by name",
                 "produces": [
                     "application/json"
                 ],
@@ -938,6 +938,12 @@ const docTemplate = `{
                 ],
                 "summary": "Get Organizations",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Part of the name, at least 3 characters",
+                        "name": "search",
+                        "in": "query"
+                    },
                     {
                         "type": "integer",
                         "description": "Max number of results to return",
@@ -971,6 +977,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -2758,6 +2770,78 @@ const docTemplate = `{
                 ]
             }
         },
+        "/admin/stats/trends": {
+            "get": {
+                "description": "Get the counts recorded for each UTC day, oldest first. Counts of the current day are so far.\nDays that weren't recorded are missing. Estimated days were filled in from the records that still\nexisted, only have _new metrics, and have no row where nothing was made.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Application Stats Trends",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "first day, YYYY-MM-DD, 29 days before the last day by default",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "last day, YYYY-MM-DD, today (UTC) by default",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "comma separated metrics, all by default: the _total and _new counts of users_registered, users_guest, organizations, teams, projects, games, retros, storyboards, work_items and wiki_pages, and active_users_1d, active_users_7d and active_users_30d",
+                        "name": "metrics",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.DailyStat"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/storage": {
             "get": {
                 "description": "get the bytes each kind of file takes up across the instance, from the recorded sizes",
@@ -3442,7 +3526,7 @@ const docTemplate = `{
         },
         "/admin/teams": {
             "get": {
-                "description": "Get a list of teams",
+                "description": "Get a list of teams that are outside of organizations and departments, or with scope=all every team\nalong with the names of its organization and department",
                 "produces": [
                     "application/json"
                 ],
@@ -3451,6 +3535,21 @@ const docTemplate = `{
                 ],
                 "summary": "Get Teams",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Part of the team name, at least 3 characters",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "all"
+                        ],
+                        "type": "string",
+                        "description": "all to include organization and department teams",
+                        "name": "scope",
+                        "in": "query"
+                    },
                     {
                         "type": "integer",
                         "description": "Max number of results to return",
@@ -3478,12 +3577,18 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/thunderdome.Team"
+                                                "$ref": "#/definitions/thunderdome.AdminTeam"
                                             }
                                         }
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -3566,7 +3671,7 @@ const docTemplate = `{
         },
         "/admin/users": {
             "get": {
-                "description": "Get list of registered users",
+                "description": "Get list of registered users, optionally searched and filtered",
                 "produces": [
                     "application/json"
                 ],
@@ -3575,6 +3680,36 @@ const docTemplate = `{
                 ],
                 "summary": "Get Registered Users",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Part of a name or email, at least 3 characters",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Only disabled users when true, only enabled ones when false",
+                        "name": "disabled",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Only unverified users when true, only verified ones when false",
+                        "name": "unverified",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            30,
+                            90,
+                            180,
+                            365
+                        ],
+                        "type": "integer",
+                        "description": "Only users not active in this many days",
+                        "name": "inactive",
+                        "in": "query"
+                    },
                     {
                         "type": "integer",
                         "description": "Max number of results to return",
@@ -3608,6 +3743,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -115789,6 +115930,47 @@ const docTemplate = `{
                         "description": "Starting point to return rows from, should be multiplied by limit or 0",
                         "name": "offset",
                         "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "active",
+                            "expiring",
+                            "expired",
+                            "inactive"
+                        ],
+                        "type": "string",
+                        "description": "active (including expiring), expiring (within 30 days), expired or inactive",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "user",
+                            "team",
+                            "organization"
+                        ],
+                        "type": "string",
+                        "description": "Subscription type",
+                        "name": "type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only those bought by the user",
+                        "name": "userId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only those of the team or of the organization covering it",
+                        "name": "teamId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only those of the organization",
+                        "name": "organizationId",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -115811,6 +115993,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -150363,6 +150551,50 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.AdminTeam": {
+            "type": "object",
+            "properties": {
+                "checkinTimezone": {
+                    "description": "CheckinTimezone is the IANA time zone check-ins default to, empty when the team hasn't chosen one",
+                    "type": "string"
+                },
+                "color": {
+                    "description": "Color is the color of the tile shown beside the name, one of the label colors",
+                    "type": "string"
+                },
+                "createdDate": {
+                    "type": "string"
+                },
+                "departmentName": {
+                    "type": "string"
+                },
+                "department_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "organization_id": {
+                    "type": "string"
+                },
+                "subscribed": {
+                    "type": "boolean"
+                },
+                "updatedDate": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.AgreementChange": {
             "type": "object",
             "properties": {
@@ -152062,6 +152294,24 @@ const docTemplate = `{
                 },
                 "title": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.DailyStat": {
+            "type": "object",
+            "properties": {
+                "day": {
+                    "type": "string"
+                },
+                "estimated": {
+                    "description": "Estimated is set on days filled in afterwards from what still existed, so deleted records are not counted",
+                    "type": "boolean"
+                },
+                "metric": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "integer"
                 }
             }
         },

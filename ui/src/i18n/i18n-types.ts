@@ -7087,6 +7087,58 @@ type RootTranslation = {
 	 */
 	activeSubscriptions: string
 	/**
+	 * S​t​a​t​u​s
+	 */
+	subscriptionStatus: string
+	/**
+	 * A​l​l​ ​s​t​a​t​u​s​e​s
+	 */
+	subscriptionStatusAll: string
+	/**
+	 * A​c​t​i​v​e
+	 */
+	subscriptionStatusActive: string
+	/**
+	 * E​x​p​i​r​e​s​ ​w​i​t​h​i​n​ ​3​0​ ​d​a​y​s
+	 */
+	subscriptionStatusExpiring: string
+	/**
+	 * E​x​p​i​r​e​d
+	 */
+	subscriptionStatusExpired: string
+	/**
+	 * I​n​a​c​t​i​v​e
+	 */
+	subscriptionStatusInactive: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	subscriptionTypeAll: string
+	/**
+	 * U​s​e​r
+	 */
+	subscriptionTypeUser: string
+	/**
+	 * E​x​p​i​r​e​s
+	 */
+	subscriptionExpires: string
+	/**
+	 * N​o​ ​s​u​b​s​c​r​i​p​t​i​o​n
+	 */
+	subscriptionNone: string
+	/**
+	 * C​o​v​e​r​e​d​ ​b​y​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​'​s​ ​s​u​b​s​c​r​i​p​t​i​o​n
+	 */
+	subscriptionCoveredByOrganization: string
+	/**
+	 * V​i​e​w​ ​s​u​b​s​c​r​i​p​t​i​o​n
+	 */
+	subscriptionView: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​s​u​b​s​c​r​i​p​t​i​o​n​s
+	 */
+	subscriptionsGetError: string
+	/**
 	 * R​e​t​r​o​s​p​e​c​t​i​v​e​ ​T​e​m​p​l​a​t​e​s
 	 */
 	retroTemplates: string
@@ -28829,6 +28881,55 @@ type RootTranslation = {
 	 */
 	notificationContactSupport: string
 	/**
+	 * N​a​m​e​ ​o​r​ ​e​m​a​i​l
+	 */
+	adminSearchNameOrEmail: string
+	/**
+	 * D​i​s​a​b​l​e​d​ ​o​n​l​y
+	 */
+	adminFilterDisabledUsers: string
+	/**
+	 * U​n​v​e​r​i​f​i​e​d​ ​o​n​l​y
+	 */
+	adminFilterUnverifiedUsers: string
+	/**
+	 * I​n​a​c​t​i​v​e​ ​f​o​r
+	 */
+	adminFilterInactive: string
+	/**
+	 * A​n​y​ ​a​c​t​i​v​i​t​y
+	 */
+	adminFilterInactiveAny: string
+	/**
+	 * {​d​a​y​s​}​ ​d​a​y​s​ ​o​r​ ​m​o​r​e
+	 * @param {number} days
+	 */
+	adminFilterInactiveDays: RequiredParams<'days'>
+	/**
+	 * A​c​t​i​v​i​t​y​ ​i​s​ ​o​n​l​y​ ​a​c​c​u​r​a​t​e​ ​f​r​o​m​ ​w​h​e​n​ ​t​h​i​s​ ​s​e​r​v​e​r​ ​w​a​s​ ​u​p​g​r​a​d​e​d​ ​t​o​ ​r​e​c​o​r​d​ ​i​t​,​ ​s​o​ ​p​e​o​p​l​e​ ​l​a​s​t​ ​a​c​t​i​v​e​ ​b​e​f​o​r​e​ ​t​h​e​n​ ​m​a​y​ ​s​h​o​w​ ​a​s​ ​i​n​a​c​t​i​v​e​.
+	 */
+	adminFilterInactiveNote: string
+	/**
+	 * I​n​c​l​u​d​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​n​d​ ​d​e​p​a​r​t​m​e​n​t​ ​t​e​a​m​s
+	 */
+	adminTeamsAllScopes: string
+	/**
+	 * N​o​ ​u​s​e​r​s​ ​f​o​u​n​d
+	 */
+	adminNoUsersFound: string
+	/**
+	 * N​o​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​f​o​u​n​d
+	 */
+	adminNoOrganizationsFound: string
+	/**
+	 * N​o​ ​t​e​a​m​s​ ​f​o​u​n​d
+	 */
+	adminNoTeamsFound: string
+	/**
+	 * C​l​e​a​r​ ​s​e​a​r​c​h​ ​a​n​d​ ​f​i​l​t​e​r​s
+	 */
+	adminClearSearch: string
+	/**
 	 * D​e​l​i​v​e​r​y
 	 */
 	deliveryPageTitle: string
@@ -35790,6 +35891,58 @@ export type TranslationFunctions = {
 	 * Active Subscriptions
 	 */
 	activeSubscriptions: () => LocalizedString
+	/**
+	 * Status
+	 */
+	subscriptionStatus: () => LocalizedString
+	/**
+	 * All statuses
+	 */
+	subscriptionStatusAll: () => LocalizedString
+	/**
+	 * Active
+	 */
+	subscriptionStatusActive: () => LocalizedString
+	/**
+	 * Expires within 30 days
+	 */
+	subscriptionStatusExpiring: () => LocalizedString
+	/**
+	 * Expired
+	 */
+	subscriptionStatusExpired: () => LocalizedString
+	/**
+	 * Inactive
+	 */
+	subscriptionStatusInactive: () => LocalizedString
+	/**
+	 * All types
+	 */
+	subscriptionTypeAll: () => LocalizedString
+	/**
+	 * User
+	 */
+	subscriptionTypeUser: () => LocalizedString
+	/**
+	 * Expires
+	 */
+	subscriptionExpires: () => LocalizedString
+	/**
+	 * No subscription
+	 */
+	subscriptionNone: () => LocalizedString
+	/**
+	 * Covered by the organization's subscription
+	 */
+	subscriptionCoveredByOrganization: () => LocalizedString
+	/**
+	 * View subscription
+	 */
+	subscriptionView: () => LocalizedString
+	/**
+	 * Error getting subscriptions
+	 */
+	subscriptionsGetError: () => LocalizedString
 	/**
 	 * Retrospective Templates
 	 */
@@ -56794,6 +56947,54 @@ export type TranslationFunctions = {
 	 * Contact Support
 	 */
 	notificationContactSupport: () => LocalizedString
+	/**
+	 * Name or email
+	 */
+	adminSearchNameOrEmail: () => LocalizedString
+	/**
+	 * Disabled only
+	 */
+	adminFilterDisabledUsers: () => LocalizedString
+	/**
+	 * Unverified only
+	 */
+	adminFilterUnverifiedUsers: () => LocalizedString
+	/**
+	 * Inactive for
+	 */
+	adminFilterInactive: () => LocalizedString
+	/**
+	 * Any activity
+	 */
+	adminFilterInactiveAny: () => LocalizedString
+	/**
+	 * {days} days or more
+	 */
+	adminFilterInactiveDays: (arg: { days: number }) => LocalizedString
+	/**
+	 * Activity is only accurate from when this server was upgraded to record it, so people last active before then may show as inactive.
+	 */
+	adminFilterInactiveNote: () => LocalizedString
+	/**
+	 * Include organization and department teams
+	 */
+	adminTeamsAllScopes: () => LocalizedString
+	/**
+	 * No users found
+	 */
+	adminNoUsersFound: () => LocalizedString
+	/**
+	 * No organizations found
+	 */
+	adminNoOrganizationsFound: () => LocalizedString
+	/**
+	 * No teams found
+	 */
+	adminNoTeamsFound: () => LocalizedString
+	/**
+	 * Clear search and filters
+	 */
+	adminClearSearch: () => LocalizedString
 	/**
 	 * Delivery
 	 */
