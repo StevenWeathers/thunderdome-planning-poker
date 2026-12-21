@@ -20,6 +20,14 @@ describe('Storyboard Landing page', () => {
     await expect.element(page.getByText('Release lanes and progress')).toBeInTheDocument();
   });
 
+  it('links to the Story Mapping guide', async () => {
+    render(StoryboardLanding);
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to Story Mapping? Read the guide' }))
+      .toHaveAttribute('href', '/guides/story-mapping');
+  });
+
   it('presents each feature', async () => {
     render(StoryboardLanding);
 

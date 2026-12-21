@@ -1008,6 +1008,8 @@ const en: BaseTranslation = {
   storyboardAddColumn: 'Add Column',
   storyboardAddError: 'Error attempting to add storyboard.',
   storyboardAddGoal: 'Add Goal',
+  agileGuides: 'Agile Guides',
+  storyMappingGuideLink: 'New to Story Mapping? Read the guide',
   storyboardAddStoryToColumn: 'Add Story to Column',
   storyboardAddSuccess: 'Storyboard added successfully.',
   storyboardColumns: 'Storyboard Columns',

@@ -1023,6 +1023,8 @@ const de: Translation = {
   storyboardAddColumn: 'Spalte hinzufügen',
   storyboardAddError: 'Fehler beim Versuch, ein Storyboard hinzuzufügen.',
   storyboardAddGoal: 'Ziel hinzufügen',
+  agileGuides: 'Agile Leitfäden',
+  storyMappingGuideLink: 'Neu beim Story Mapping? Zum Leitfaden',
   storyboardAddStoryToColumn: 'Story zur Spalte hinzufügen',
   storyboardAddSuccess: 'Storyboard erfolgreich hinzugefügt.',
   storyboardColumns: 'Storyboard-Spalten',

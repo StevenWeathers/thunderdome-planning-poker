@@ -32,6 +32,7 @@
   import { createPageLoader, reloadOnce } from './pageLoader';
   import { installLeaveGuard } from './leaveGuard';
   import { takePendingAuthorization } from './components/auth/pendingAuthorization';
+  import { guidePath, guides } from './components/guides/guides';
   import { reloadForNewVersion, startVersionCheck } from './versionCheck';
 
   const {
@@ -98,8 +99,8 @@
   let pageFailed = $state(false);
   let pageRequested = false;
 
-  // the first page keeps the title the server sent for its address
-  let firstNavigation = true;
+  // the first page keeps the title the server sent for its address, and a link within a page keeps the page's own
+  let titledPath: string | undefined;
 
   const loadPage = createPageLoader({
     onPage: page => (currentPage = page),
@@ -107,11 +108,9 @@
     onError: failed => (pageFailed = failed),
     // a page that sets no title of its own shouldn't keep the last page's
     onNavigate: () => {
-      if (firstNavigation) {
-        firstNavigation = false;
-        return;
-      }
-      document.title = $LL.appName();
+      const path = window.location.pathname;
+      if (titledPath !== undefined && path !== titledPath) document.title = $LL.appName();
+      titledPath = path;
     },
   });
 
@@ -154,6 +153,14 @@
   router.on(appRoutes.openSource, () => {
     showPage(() => import('./pages/support/OpenSource.svelte'), {}, 'open-source');
   });
+  router.on(appRoutes.guides, () => {
+    showPage(() => import('./pages/guides/GuideIndex.svelte'), {}, 'guides');
+  });
+  for (const guide of guides) {
+    router.on(guidePath(guide.slug), () => {
+      showPage(guide.load, {}, 'guides');
+    });
+  }
   router.on(`${appRoutes.register}`, params => {
     showPage(() => import('./pages/user/Register.svelte'), params, 'register');
   });

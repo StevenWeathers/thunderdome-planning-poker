@@ -99,6 +99,7 @@ const appRoutes = {
   support: `${PathPrefix}/support`,
   supportTickets: `${PathPrefix}/support/tickets`,
   openSource: `${PathPrefix}/open-source`,
+  guides: `${PathPrefix}/guides`,
   invite: `${PathPrefix}/invite`,
   sharedRoadmap: `${PathPrefix}/shared/roadmaps`,
   sharedStoryboard: `${PathPrefix}/shared/storyboards`,

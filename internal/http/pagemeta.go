@@ -64,6 +64,16 @@ var publicPages = map[string]publicPage{
 		description: "Run an async daily standup. Teammates check in when their day starts, blockers stand out, and the team meets only for what needs talking about.",
 		enabled:     always,
 	},
+	"/guides": {
+		title:       "Agile Guides | Thunderdome",
+		description: "Plain guides to agile practices: what each one is, when to use it, how to run it step by step, and the pitfalls to avoid.",
+		enabled:     always,
+	},
+	"/guides/story-mapping": {
+		title:       "Story Mapping Guide | Thunderdome",
+		description: "Learn user story mapping: the backbone, personas and journeys, running a mapping workshop, slicing releases and a worked example.",
+		enabled:     always,
+	},
 	"/for-teams": {
 		title:       "Team Goals, Services and Ways of Working | Thunderdome",
 		description: "Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.",

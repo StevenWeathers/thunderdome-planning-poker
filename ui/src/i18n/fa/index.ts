@@ -1001,6 +1001,8 @@ const fa: Translation = {
   storyboardAddColumn: 'افزودن ستون',
   storyboardAddError: 'خطا در تلاش برای افزودن استوری‌بورد.',
   storyboardAddGoal: 'افزودن هدف',
+  agileGuides: 'راهنماهای چابک',
+  storyMappingGuideLink: 'با نگاشت داستان آشنا نیستید؟ راهنما را بخوانید',
   storyboardAddStoryToColumn: 'افزودن داستان به ستون',
   storyboardAddSuccess: 'استوری‌بورد با موفقیت افزوده شد.',
   storyboardColumns: 'ستون‌های استوری‌بورد',
