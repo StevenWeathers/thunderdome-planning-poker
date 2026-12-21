@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/itemimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -24,14 +25,8 @@ func (s *Service) importComments(ctx context.Context, tx *sql.Tx, itemID string,
 			return err
 		}
 
-		userID, name := person(mapping, comment.Author)
-		created, updated := comment.CreatedAt, comment.UpdatedAt
-		if created.IsZero() {
-			created = time.Now()
-		}
-		if updated.IsZero() || updated.Before(created) {
-			updated = created
-		}
+		userID, name := itemimport.Person(mapping, comment.Author)
+		created, updated := itemimport.Times(comment.CreatedAt, comment.UpdatedAt, time.Now())
 
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.project_item_comment

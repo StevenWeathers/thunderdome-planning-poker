@@ -6,25 +6,19 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/url"
-	"regexp"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
-	"unicode/utf8"
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/itemimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/fracdex"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // ImportChunkSize is how many issues are written in one transaction
 const ImportChunkSize = 50
-
-// the number at the end of an issue's key, after the dash of Jira's or the hash of GitHub's
-var sourceNumber = regexp.MustCompile(`[-#]([0-9]{1,9})$`)
 
 // a staged issue to write
 type stagedIssue struct {
@@ -59,7 +53,7 @@ func (s *Service) WriteImportChunk(ctx context.Context, imp thunderdome.ProjectI
 	}
 
 	// the sprints and releases are made before the first issue
-	var structures importStructures
+	var structures itemimport.Structures
 	if rawStructures != nil {
 		if err := json.Unmarshal(rawStructures, &structures); err != nil {
 			return 0, fmt.Errorf("read import groups: %w", err)
@@ -194,7 +188,7 @@ func nextStaged(ctx context.Context, tx *sql.Tx, importID string, limit int) ([]
 
 // importIssue writes one issue as a work item at the end of the project, or finds the one an earlier import made of it
 func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImport,
-	mapping thunderdome.ImportMapping, structures importStructures, projectKey string, lastRank string,
+	mapping thunderdome.ImportMapping, structures itemimport.Structures, projectKey string, lastRank string,
 	issue thunderdome.ImportItem,
 ) (itemID string, rank string, existed bool, err error) {
 	// an issue imported before is left as it is, whatever was done with it since
@@ -250,40 +244,25 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 		return "", "", false, fmt.Errorf("rank item: %w", err)
 	}
 
-	title := cut(strings.TrimSpace(issue.Title), thunderdome.ItemTitleMaxLength)
-	if title == "" {
-		title = issue.Key
-	}
-	points := issue.StoryPoints
-	if utf8.RuneCountInString(points) > thunderdome.ItemStoryPointsMaxLength {
-		points = ""
-	}
-	labels, err := managedLabels(ctx, tx, imp.ProjectID, importLabels(issue.Labels))
+	values := itemimport.IssueValues(issue, time.Now())
+	labels, err := managedLabels(ctx, tx, imp.ProjectID, values.Labels)
 	if err != nil {
 		return "", "", false, err
 	}
 
-	reporterID, reporterName := person(mapping, issue.Reporter)
-	assigneeIDs, assigneeName, err := assigneesOf(ctx, tx, imp.ProjectID, mapping, issue)
+	// whether someone the mapping matched can still open the project
+	canOpen := func(userID string) (bool, error) {
+		users, err := assignableUsers(ctx, tx, imp.ProjectID, []string{userID})
+
+		return len(users) == 1, err
+	}
+	assigneeIDs, assigneeName, err := itemimport.Assignees(mapping, issue, canOpen)
 	if err != nil {
 		return "", "", false, err
 	}
-	if reporterID != "" {
-		users, err := assignableUsers(ctx, tx, imp.ProjectID, []string{reporterID})
-		if err != nil {
-			return "", "", false, err
-		}
-		if len(users) != 1 {
-			reporterID, reporterName = "", issue.Reporter.Name
-		}
-	}
-
-	created, updated := issue.CreatedAt, issue.UpdatedAt
-	if created.IsZero() {
-		created = time.Now()
-	}
-	if updated.IsZero() || updated.Before(created) {
-		updated = created
+	reporterID, reporterName, err := itemimport.Reporter(mapping, issue, canOpen)
+	if err != nil {
+		return "", "", false, err
 	}
 
 	err = tx.QueryRowContext(ctx,
@@ -296,13 +275,12 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 			NULLIF($14, '')::uuid, $15::text[], $16, $17, $18, $19, NULLIF($20, '')::uuid, NULLIF($21, '')::uuid,
 			NULLIF($22, '')::date, NULLIF($23, '')::date, CASE WHEN $24::boolean THEN NOW() END, $25, $26, $27, $28, $29, CASE WHEN $29::boolean THEN $16::timestamptz END, $30, $31)
 		RETURNING id`,
-		imp.ProjectID, parentID, fmt.Sprintf("%s-%d", projectKey, number), title, s.sanitize(issue.DescriptionHTML), typeID,
-		mapping.Statuses[issue.Status], mapping.Priorities[issue.Priority], points, rank, imp.UserID,
-		cut(issue.Key, thunderdome.ItemExternalIDMaxLength), webAddress(issue.URL), reporterID, labels, created, updated,
-		reporterName, assigneeName, pickRelease(issue, structures), pickSprint(issue, structures),
-		day(startDate(issue)), day(issue.DueDate), issue.Archived, len(issue.Checklist), checkedCount(issue.Checklist),
-		len(issue.AcceptanceCriteria), metCount(issue.AcceptanceCriteria),
-		issue.TechDebt, issue.DebtImpact, issue.DebtEffort,
+		imp.ProjectID, parentID, fmt.Sprintf("%s-%d", projectKey, number), values.Title, s.sanitize(issue.DescriptionHTML),
+		typeID, mapping.Statuses[issue.Status], mapping.Priorities[issue.Priority], values.StoryPoints, rank, imp.UserID,
+		values.ExternalKey, values.URL, reporterID, labels, values.CreatedAt, values.UpdatedAt, reporterName, assigneeName,
+		itemimport.PickRelease(issue, structures), itemimport.PickSprint(issue, structures), values.StartDate,
+		values.EndDate, issue.Archived, len(issue.Checklist), values.ChecklistDone, len(issue.AcceptanceCriteria),
+		values.AcceptanceMet, issue.TechDebt, issue.DebtImpact, issue.DebtEffort,
 	).Scan(&itemID)
 	if err != nil {
 		return "", "", false, fmt.Errorf("create item: %w", err)
@@ -374,69 +352,6 @@ func (s *Service) importFields(ctx context.Context, tx *sql.Tx, projectID string
 	return err
 }
 
-// assigneesOf are the users the mapping made of those assigned to an issue, and the names of the others to keep as
-// written
-func assigneesOf(ctx context.Context, tx *sql.Tx, projectID string, mapping thunderdome.ImportMapping,
-	issue thunderdome.ImportItem,
-) ([]string, string, error) {
-	people := issue.CoAssignees
-	if issue.Assignee != nil {
-		people = append([]thunderdome.ImportPerson{*issue.Assignee}, people...)
-	}
-
-	ids := make([]string, 0, len(people))
-	names := make([]string, 0, len(people))
-	for _, who := range people {
-		id, name := person(mapping, &who)
-		if id != "" {
-			users, err := assignableUsers(ctx, tx, projectID, []string{id})
-			if err != nil {
-				return nil, "", err
-			}
-			// someone who has lost access since the mapping was chosen is kept as the name written on the issue
-			if len(users) != 1 {
-				id, name = "", who.Name
-			}
-		}
-		if id != "" && !slices.Contains(ids, id) {
-			ids = append(ids, id)
-		} else if name != "" {
-			names = append(names, name)
-		}
-	}
-
-	return ids, cut(strings.Join(names, ", "), 200), nil
-}
-
-// startDate is when the issue was to start, unless that is after it was due, which a work item's dates can't say
-func startDate(issue thunderdome.ImportItem) time.Time {
-	if !issue.DueDate.IsZero() && day(issue.StartDate) > day(issue.DueDate) {
-		return time.Time{}
-	}
-
-	return issue.StartDate
-}
-
-func checkedCount(entries []thunderdome.ImportChecklistEntry) (n int) {
-	for _, entry := range entries {
-		if entry.Checked {
-			n++
-		}
-	}
-
-	return n
-}
-
-func metCount(criteria []thunderdome.ImportAcceptanceCriterion) (n int) {
-	for _, c := range criteria {
-		if c.Met {
-			n++
-		}
-	}
-
-	return n
-}
-
 // importAcceptance adds an imported issue's acceptance criteria, the counts of which are on the item already. Those
 // that are met were met by the person importing, as the other tool doesn't say who.
 func importAcceptance(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string,
@@ -475,7 +390,7 @@ func importWebLinks(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImpo
 	links []thunderdome.ImportWebLink,
 ) error {
 	for _, link := range links {
-		input, err := thunderdome.NewItemWebLinkInput(link.URL, cut(link.Title, thunderdome.ItemWebLinkMaxTitleLength))
+		input, err := thunderdome.NewItemWebLinkInput(link.URL, itemimport.Cut(link.Title, thunderdome.ItemWebLinkMaxTitleLength))
 		if err != nil {
 			continue
 		}
@@ -494,19 +409,16 @@ func importWebLinks(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImpo
 // nextNumber is the number of the next work item. The number an issue had is kept when the project hadn't issued it
 // when the import started, otherwise the project's next is used.
 func nextNumber(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImport, key string) (int, error) {
-	if match := sourceNumber.FindStringSubmatch(key); match != nil {
-		n, err := strconv.Atoi(match[1])
-		if err == nil && n > imp.StartNumber && n <= thunderdome.ImportMaxKeptNumber {
-			var taken bool
-			if err := tx.QueryRowContext(ctx,
-				`SELECT EXISTS (SELECT 1 FROM thunderdome.project p
-					JOIN thunderdome.project_item i ON i.project_id = p.id AND i.item_key = p.project_key || '-' || $2::text
-					WHERE p.id = $1)`, imp.ProjectID, strconv.Itoa(n)).Scan(&taken); err != nil {
-				return 0, fmt.Errorf("check item number: %w", err)
-			}
-			if !taken {
-				return n, nil
-			}
+	if n, ok := itemimport.KeptNumber(key, imp.StartNumber); ok {
+		var taken bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.project p
+				JOIN thunderdome.project_item i ON i.project_id = p.id AND i.item_key = p.project_key || '-' || $2::text
+				WHERE p.id = $1)`, imp.ProjectID, strconv.Itoa(n)).Scan(&taken); err != nil {
+			return 0, fmt.Errorf("check item number: %w", err)
+		}
+		if !taken {
+			return n, nil
 		}
 	}
 
@@ -518,55 +430,6 @@ func nextNumber(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImport, 
 	}
 
 	return number, nil
-}
-
-// person is the user a mapping made of someone, or otherwise their name to keep as written
-func person(mapping thunderdome.ImportMapping, who *thunderdome.ImportPerson) (userID string, name string) {
-	if who == nil {
-		return "", ""
-	}
-	if id := mapping.People[who.Key()]; id != "" {
-		return id, ""
-	}
-
-	return "", cut(who.Name, 200)
-}
-
-// importLabels keeps the labels a work item can have: the first of them that are not repeated, none too long
-func importLabels(labels []string) []string {
-	kept := make([]string, 0, min(len(labels), thunderdome.ItemMaxLabels))
-	for _, label := range labels {
-		label = cut(strings.TrimSpace(label), thunderdome.ItemLabelMaxLength)
-		if label == "" || slices.ContainsFunc(kept, func(k string) bool { return strings.EqualFold(k, label) }) {
-			continue
-		}
-		if len(kept) == thunderdome.ItemMaxLabels {
-			break
-		}
-		kept = append(kept, label)
-	}
-
-	return kept
-}
-
-// cut shortens text to a number of characters
-func cut(text string, limit int) string {
-	if utf8.RuneCountInString(text) <= limit {
-		return text
-	}
-
-	return string([]rune(text)[:limit])
-}
-
-// webAddress is the address when it is a web page, as the link to where an item came from
-func webAddress(address string) string {
-	u, err := url.Parse(address)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" ||
-		len(address) > thunderdome.ItemExternalLinkMaxLength {
-		return ""
-	}
-
-	return address
 }
 
 // WriteImportLinks joins the work items of a running import as their issues were joined, and links an item to the
@@ -621,8 +484,9 @@ func (s *Service) WriteImportLinks(ctx context.Context, imp thunderdome.ProjectI
 		}
 		return itemID
 	}
-	link := func(source string, target string, linkType string) error {
-		if source == "" || target == "" || source == target {
+	link := func(itemID string, otherID string, l thunderdome.ImportLink) error {
+		source, target, linkType, ok := itemimport.LinkEnds(itemID, otherID, l)
+		if !ok {
 			return nil
 		}
 		// the pair is linked once, whichever issue says so
@@ -634,14 +498,7 @@ func (s *Service) WriteImportLinks(ctx context.Context, imp thunderdome.ProjectI
 
 	for _, row := range created {
 		for _, l := range row.item.Links {
-			other := itemOf(l.Key)
-			linkType := importLinkType(l.Kind)
-			source, target := row.itemID, other
-			// a link read from the other end says that issue blocks or duplicates this one
-			if !l.Outward && linkType != "relates" {
-				source, target = other, row.itemID
-			}
-			if err := link(source, target, linkType); err != nil {
+			if err := link(row.itemID, itemOf(l.Key), l); err != nil {
 				return fmt.Errorf("write import links: %w", err)
 			}
 		}
@@ -655,25 +512,13 @@ func (s *Service) WriteImportLinks(ctx context.Context, imp thunderdome.ProjectI
 			return fmt.Errorf("write import links: %w", err)
 		}
 		if parentID == nil {
-			if err := link(row.itemID, itemOf(row.item.ParentKey), "relates"); err != nil {
+			if err := link(row.itemID, itemOf(row.item.ParentKey), thunderdome.ImportLink{Kind: "relates"}); err != nil {
 				return fmt.Errorf("write import links: %w", err)
 			}
 		}
 	}
 
 	return tx.Commit()
-}
-
-// importLinkType is what another tool's name for a link becomes, which is related for any a work item has no kind for
-func importLinkType(kind string) string {
-	switch strings.ToLower(strings.TrimSpace(kind)) {
-	case "blocks", "blocker":
-		return "blocks"
-	case "duplicate", "duplicates":
-		return "duplicates"
-	default:
-		return "relates"
-	}
 }
 
 // CreateImportLookup makes a custom type, status or priority in the owner of the project, for an import to match issues

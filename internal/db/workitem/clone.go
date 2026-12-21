@@ -3,14 +3,10 @@ package workitem
 import (
 	"context"
 	"database/sql"
-	"strings"
-	"unicode/utf8"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/itemtransfer"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
-
-// cloneTitlePrefix starts the title of a clone that wasn't given one
-const cloneTitlePrefix = "Clone of "
 
 // CloneItem makes a new item from another's title, description, type, priority, story points, labels, assignees and
 // skills still in use and parent, as if the person cloning had created it: they report it, it takes the first status offered and goes to the
@@ -23,28 +19,8 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 		return nil, err
 	}
 
-	title = strings.TrimSpace(title)
-	if title == "" {
-		title = clipTitle(cloneTitlePrefix + source.Title)
-	}
-
-	input := thunderdome.ItemInput{
-		Title: title, Description: source.Description, TypeID: source.TypeID, StoryPoints: source.StoryPoints,
-		OriginalEstimateHours: source.OriginalEstimateHours,
-		TechDebt:              source.TechDebt, DebtImpact: source.DebtImpact, DebtEffort: source.DebtEffort,
-		Labels: source.Labels, AssigneeIDs: make([]string, 0, len(source.Assignees)),
-		ActorID: userID, SkipDefaultAssignee: true,
-	}
-	if source.ParentID != nil {
-		input.ParentID = *source.ParentID
-	}
-	if source.PriorityID != nil {
-		input.PriorityID = *source.PriorityID
-	}
-	for _, assignee := range source.Assignees {
-		input.AssigneeIDs = append(input.AssigneeIDs, assignee.ID)
-	}
-	if err := input.Normalize(); err != nil {
+	input, err := itemtransfer.CloneInput(source, userID, title)
+	if err != nil {
 		return nil, err
 	}
 
@@ -75,13 +51,4 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 	}
 
 	return s.GetItem(ctx, projectID, clone.ID)
-}
-
-// clipTitle shortens a title to the longest one kept
-func clipTitle(title string) string {
-	if utf8.RuneCountInString(title) <= thunderdome.ItemTitleMaxLength {
-		return title
-	}
-
-	return string([]rune(title)[:thunderdome.ItemTitleMaxLength])
 }

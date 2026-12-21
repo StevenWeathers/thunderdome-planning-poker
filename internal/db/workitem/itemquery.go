@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/customfieldsql"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemquery"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -749,7 +750,7 @@ func (c *queryCompiler) booleanCond(cond itemquery.Cond, expression string) (str
 func (c *queryCompiler) customFieldCond(field *thunderdome.CustomField, cond itemquery.Cond) (string, error) {
 	c.args = append(c.args, field.ID)
 	id := len(c.args)
-	text, value := customFieldText(id), customFieldValue(id)
+	text, value := customfieldsql.Text(id), customfieldsql.Value(id)
 	if isEmptiness(cond.Op) {
 		return withNegation(cond, "COALESCE("+text+", '') IN ('', '[]')"), nil
 	}
@@ -822,7 +823,7 @@ func (c *queryCompiler) customFieldCond(field *thunderdome.CustomField, cond ite
 			}
 			numbers = append(numbers, n)
 		}
-		expression := customFieldNumber(id)
+		expression := customfieldsql.Number(id)
 		if isSet(cond.Op) {
 			return withNegation(cond, expression+" = ANY("+c.param(numbers)+"::numeric[])"), nil
 		}
@@ -882,7 +883,7 @@ func queryOrder(order []queryOrderTerm, args []any) ([]string, []any) {
 		}
 		if o.field != nil {
 			var term string
-			term, args = customFieldOrderTerm(o.field, args)
+			term, args = customfieldsql.OrderTerm(o.field, args)
 			terms = append(terms, term+direction)
 			continue
 		}
