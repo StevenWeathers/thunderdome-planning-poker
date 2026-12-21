@@ -42,6 +42,7 @@ func httpConfig(c config.Config, embedUseOS bool, signIn signInSettings, files f
 		SecureProtocol:               c.Http.SecureProtocol,
 		PathPrefix:                   c.Http.PathPrefix,
 		SearchIndexing:               c.Http.SearchIndexing,
+		GzipAssets:                   c.Http.GzipAssets,
 		ExternalAPIEnabled:           c.Config.AllowExternalApi,
 		ExternalAPIVerifyRequired:    c.Config.ExternalApiVerifyRequired,
 		OIDCRequireVerifiedEmail:     c.Auth.OIDC.RequireVerifiedEmail,

@@ -292,6 +292,9 @@ func (s *Service) registerOtherRoutes(router *http.ServeMux, prefix string) {
 // registerStaticRoutes adds the health checks, the static files and the page of the app
 func (s *Service) registerStaticRoutes(router *http.ServeMux, prefix string, FSS fs.FS, HFS http.FileSystem) {
 	staticHandler := http.FileServer(HFS)
+	if s.Config.GzipAssets {
+		staticHandler = gzipAssets(HFS, staticHandler)
+	}
 
 	// static assets
 	router.Handle(prefix+"/assets/", http.StripPrefix(s.Config.PathPrefix, immutableCache(staticHandler)))

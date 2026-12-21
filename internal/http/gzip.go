@@ -1,0 +1,127 @@
+package http
+
+import (
+	"bytes"
+	"compress/gzip"
+	"io"
+	"net/http"
+	"path"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// gzipExtensions are the text formats worth compressing; images and fonts already are
+var gzipExtensions = map[string]bool{".js": true, ".mjs": true, ".css": true, ".svg": true, ".json": true}
+
+// gzipFile is a file as it was last compressed
+type gzipFile struct {
+	modTime time.Time
+	size    int64
+	data    []byte // nil when compressing doesn't make the file smaller
+}
+
+// gzipAssets sends text files compressed to the clients that accept it, leaving all else to next. Each file is
+// compressed once, when first asked for, so only files of the app may be served: the cache grows with them.
+func gzipAssets(files http.FileSystem, next http.Handler) http.Handler {
+	var cache sync.Map
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if (r.Method != http.MethodGet && r.Method != http.MethodHead) || !gzipExtensions[path.Ext(r.URL.Path)] {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		// next answers missing files and directories
+		file, err := files.Open(r.URL.Path)
+		if err != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+		defer file.Close()
+		info, err := file.Stat()
+		if err != nil || info.IsDir() {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		// shared caches have to keep the responses apart, the uncompressed one included
+		w.Header().Set("Vary", "Accept-Encoding")
+
+		// ranges are of the file as it is
+		if r.Header.Get("Range") != "" || !acceptsGzip(r.Header.Values("Accept-Encoding")) {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		var compressed *gzipFile
+		if cached, ok := cache.Load(r.URL.Path); ok {
+			compressed = cached.(*gzipFile)
+		}
+		// files read from disk during development may change
+		if compressed == nil || !compressed.modTime.Equal(info.ModTime()) || compressed.size != info.Size() {
+			data, err := compress(file)
+			if err != nil {
+				// next reads the file anew and reports what is wrong with it
+				next.ServeHTTP(w, r)
+				return
+			}
+			compressed = &gzipFile{modTime: info.ModTime(), size: info.Size()}
+			if int64(len(data)) < info.Size() {
+				compressed.data = data
+			}
+			cache.Store(r.URL.Path, compressed)
+		}
+
+		if compressed.data == nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		w.Header().Set("Content-Encoding", "gzip")
+		http.ServeContent(w, r, info.Name(), info.ModTime(), bytes.NewReader(compressed.data))
+	})
+}
+
+func compress(r io.Reader) ([]byte, error) {
+	var buf bytes.Buffer
+	// the best compression, as the result is kept
+	zw, err := gzip.NewWriterLevel(&buf, gzip.BestCompression)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := io.Copy(zw, r); err != nil {
+		return nil, err
+	}
+	if err := zw.Close(); err != nil {
+		return nil, err
+	}
+
+	return buf.Bytes(), nil
+}
+
+// acceptsGzip reports whether the Accept-Encoding headers of a request allow gzip
+func acceptsGzip(headers []string) bool {
+	wildcard := false
+	for _, header := range headers {
+		for part := range strings.SplitSeq(header, ",") {
+			coding, params, _ := strings.Cut(part, ";")
+			allowed := true
+			if name, value, ok := strings.Cut(params, "="); ok && strings.EqualFold(strings.TrimSpace(name), "q") {
+				q, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+				allowed = err == nil && q > 0
+			}
+
+			switch strings.ToLower(strings.TrimSpace(coding)) {
+			case "gzip", "x-gzip":
+				// naming gzip outweighs the wildcard
+				return allowed
+			case "*":
+				wildcard = allowed
+			}
+		}
+	}
+
+	return wildcard
+}
