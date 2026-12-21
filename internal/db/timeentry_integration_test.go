@@ -775,3 +775,70 @@ func TestTimeSuggestionsFromGames(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrTimeSuggestionNotFound)
 	})
 }
+
+func TestTimeSuggestionsFromRetros(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	sam := insertUser(t, d)
+	alex := insertUser(t, d)
+	created := &thunderdome.Project{ProjectKey: "RETS", Name: "retros", TeamID: &f.team}
+	require.NoError(t, projects.CreateProject(ctx, created))
+	categories, err := items.ListTimeCategories(ctx, created.ID, false)
+	require.NoError(t, err)
+
+	now := time.Date(2026, 12, 18, 17, 0, 0, 0, time.UTC)
+	retro := func(name string, phase string, linked bool, started time.Time, ended time.Time) string {
+		id := insertID(t, d, `INSERT INTO thunderdome.retro (owner_id, name, phase, created_date, updated_date)
+			VALUES ($1, $2, $3, $4, $5) RETURNING id`, sam, name, phase, started, ended)
+		if linked {
+			insertID(t, d, `INSERT INTO thunderdome.project_retro (retro_id, project_id) VALUES ($1, $2) RETURNING retro_id`, id, created.ID)
+		}
+		insertID(t, d, `INSERT INTO thunderdome.retro_user (retro_id, user_id) VALUES ($1, $2) RETURNING user_id`, id, sam)
+		insertID(t, d, `INSERT INTO thunderdome.retro_user (retro_id, user_id, spectator) VALUES ($1, $2, true) RETURNING user_id`, id, alex)
+
+		return id
+	}
+	done := retro("Sprint 12 retro", "completed", true, now.Add(-3*time.Hour), now.Add(-2*time.Hour))
+	retro("Still going", "action_items", true, now.Add(-3*time.Hour), now.Add(-2*time.Hour))
+	retro("Not in the project", "completed", false, now.Add(-3*time.Hour), now.Add(-2*time.Hour))
+	retro("Long ago", "completed", true, now.AddDate(0, 0, -30), now.AddDate(0, 0, -30).Add(time.Hour))
+
+	list := func(user string) []*thunderdome.TimeSuggestion {
+		suggestions, err := items.ListTimeSuggestions(ctx, created.ID, user, now)
+		require.NoError(t, err)
+		return suggestions
+	}
+
+	t.Run("a participant gets the completed retros of the project from the last 14 days", func(t *testing.T) {
+		got := list(sam)
+
+		require.Len(t, got, 1)
+		assert.Equal(t, thunderdome.TimeSourceRetro, got[0].SourceType)
+		assert.Equal(t, done, got[0].SourceID)
+		assert.Equal(t, "Sprint 12 retro", got[0].Name)
+		require.NotNil(t, got[0].Minutes)
+		assert.Equal(t, 60, *got[0].Minutes, "from the start to completed")
+		assert.Equal(t, categories[4].ID, got[0].CategoryID, "Retrospective")
+	})
+
+	t.Run("a spectator isn't asked", func(t *testing.T) {
+		assert.Empty(t, list(alex))
+	})
+
+	t.Run("confirming logs the time once, linked to the retro", func(t *testing.T) {
+		entry, err := items.ConfirmTimeSuggestion(ctx, created.ID, sam, thunderdome.TimeSourceRetro, done,
+			thunderdome.TimeSuggestionConfirmation{CategoryID: categories[4].ID, Minutes: 50}, now)
+
+		require.NoError(t, err)
+		assert.Equal(t, 50, entry.Minutes)
+		assert.Empty(t, list(sam))
+		var sourceType, sourceID string
+		require.NoError(t, d.DB.QueryRow(`SELECT source_type, source_id FROM thunderdome.project_time_entry WHERE id = $1`,
+			entry.ID).Scan(&sourceType, &sourceID))
+		assert.Equal(t, thunderdome.TimeSourceRetro, sourceType)
+		assert.Equal(t, done, sourceID)
+	})
+}
