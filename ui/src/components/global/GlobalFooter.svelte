@@ -90,6 +90,11 @@
                 </a>
               </li>
               <li>
+                <a href={appRoutes.guides} class="{navLinkClasses} block py-1">
+                  {$LL.agileGuides()}
+                </a>
+              </li>
+              <li>
                 <a href={appRoutes.openSource} class="{navLinkClasses} block py-1">
                   {$LL.openSource()}
                 </a>

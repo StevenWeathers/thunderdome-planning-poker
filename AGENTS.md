@@ -157,7 +157,8 @@ go tool goose -dir internal/db/migrations create <short_description> sql
 - Define routes in `ui/src/config.ts` and register them in `App.svelte`. Honor `PathPrefix` and `AppConfig` flags.
 - Style with Tailwind and `dark:` variants; allow for right-to-left (Persian). Keep labels and `aria-label`s.
 - Never hardcode user facing text. Use `$LL.key()`, add the key to **all** of
-  `ui/src/i18n/{de,en,es,fa,fr,it,pt,ru}/index.ts`, then run `task gen-i8n`.
+  `ui/src/i18n/{de,en,es,fa,fr,it,pt,ru}/index.ts`, then run `task gen-i8n`. The one exception is the text of the agile guides, which is English only (see
+  [ui/AGENTS.md](ui/AGENTS.md)).
 
 ## Testing & Verification
 

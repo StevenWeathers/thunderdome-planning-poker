@@ -108,6 +108,8 @@ xfetch(`${apiPrefix}/user-titles`, { method: 'POST', body: { name } })
 - Put all user facing text, including `aria-label`s and placeholders in new code, in i18n: `$LL.key()`.
 - Add the key to all eight files, `src/i18n/{de,en,es,fa,fr,it,pt,ru}/index.ts`, with a real translation.
 - Run `npm run locales`. Don't edit generated `src/i18n/i18n-*.ts` files.
+- Exception: the agile guides (`src/pages/guides/`, `src/components/guides/`) are English only, marked
+  `lang="en" dir="ltr"`. Links to them from the rest of the app are translated.
 
 ## Security
 

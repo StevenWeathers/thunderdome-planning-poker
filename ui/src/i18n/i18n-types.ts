@@ -3962,6 +3962,14 @@ type RootTranslation = {
 	 */
 	storyboardAddGoal: string
 	/**
+	 * A​g​i​l​e​ ​G​u​i​d​e​s
+	 */
+	agileGuides: string
+	/**
+	 * N​e​w​ ​t​o​ ​S​t​o​r​y​ ​M​a​p​p​i​n​g​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	storyMappingGuideLink: string
+	/**
 	 * A​d​d​ ​S​t​o​r​y​ ​t​o​ ​C​o​l​u​m​n
 	 */
 	storyboardAddStoryToColumn: string
@@ -33353,6 +33361,14 @@ export type TranslationFunctions = {
 	 * Add Goal
 	 */
 	storyboardAddGoal: () => LocalizedString
+	/**
+	 * Agile Guides
+	 */
+	agileGuides: () => LocalizedString
+	/**
+	 * New to Story Mapping? Read the guide
+	 */
+	storyMappingGuideLink: () => LocalizedString
 	/**
 	 * Add Story to Column
 	 */
