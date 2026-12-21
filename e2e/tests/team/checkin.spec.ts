@@ -162,7 +162,12 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
         post(`/api/projects/${project.id}/items`, { title, typeId: lookups.types[0].id });
       const first = await createItem("First blocker");
       const second = await createItem("Second blocker");
+      // without a zone the check-in is dated in the team's, a day behind the browser some hours
+      const timeZone = await registeredPage.page.evaluate(
+        () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+      );
       await post(`/api/teams/${team.id}/checkins`, {
+        timeZone,
         yesterday: "",
         today: "",
         blockers: "",
