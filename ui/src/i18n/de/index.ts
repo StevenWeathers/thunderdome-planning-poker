@@ -7737,7 +7737,7 @@ const de: Translation = {
   selfHostingSignInTitle: 'Anmeldung und Sicherheit',
   selfHostingSignInMethods: 'Wählen Sie E-Mail und Passwort, LDAP, OpenID Connect oder Header-Authentifizierung',
   selfHostingSignInExtras: 'Mit E-Mail und Passwort zusätzlich Google, Magic Link und Passkeys',
-  selfHostingSignInTwoFactor: 'Zwei-Faktor-Authentifizierung mit einer Authenticator-App',
+  selfHostingSignInTwoFactor: 'Zwei-Faktor-Authentifizierung mit Authenticator-App für Konten mit E-Mail und Passwort',
   selfHostingAdminTitle: 'Verwaltung',
   selfHostingAdminPeople: 'Benutzer und Teams verwalten',
   selfHostingAdminPeopleOrgs: 'Benutzer, Teams und Organisationen verwalten',
@@ -7819,6 +7819,10 @@ const de: Translation = {
   selfHostingShotDashboard: 'Die Admin-Übersicht zeigt, was Aufmerksamkeit braucht',
   selfHostingShotStatus: 'Systemstatus mit Hintergrundjobs und Test-E-Mail',
   selfHostingShotConfig: 'Die aktive Konfiguration, nur lesbar',
+  selfHostingSignInOrgSso:
+    'Mit E-Mail und Passwort können Organisationen auch ihren eigenen OpenID-Connect-Anbieter anbinden, sobald Sie das aktivieren',
+  selfHostingSelfSsoOrg:
+    'Sie richten LDAP, OpenID Connect oder Header-Anmeldung für die Instanz ein, oder Organisationsadmins binden ihren eigenen Anbieter an',
 };
 
 export default de;

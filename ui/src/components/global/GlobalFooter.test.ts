@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import GlobalFooter from './GlobalFooter.svelte';
@@ -14,6 +14,8 @@ vi.mock('../../config', async importOriginal => {
 });
 
 describe('GlobalFooter', () => {
+  afterEach(() => delete flags.SubscriptionsEnabled);
+
   it('attributes the Planning Poker trademark', async () => {
     render(GlobalFooter);
 
@@ -39,7 +41,6 @@ describe('GlobalFooter', () => {
     render(GlobalFooter);
 
     await expect.element(page.getByRole('link', { name: 'Self-Hosting' })).not.toBeInTheDocument();
-    delete flags.SubscriptionsEnabled;
   });
 
   it('offers language and theme to visitors without a session', async () => {

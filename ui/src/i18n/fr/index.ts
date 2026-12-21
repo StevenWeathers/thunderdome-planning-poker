@@ -7737,7 +7737,7 @@ const fr: Translation = {
   selfHostingSignInMethods:
     'Choisissez e-mail et mot de passe, LDAP, OpenID Connect ou l’authentification par en-têtes',
   selfHostingSignInExtras: 'Avec e-mail et mot de passe, proposez aussi Google, lien magique et clés d’accès',
-  selfHostingSignInTwoFactor: 'Double authentification avec une application dédiée',
+  selfHostingSignInTwoFactor: 'Double authentification par application, pour les comptes avec e-mail et mot de passe',
   selfHostingAdminTitle: 'Administration',
   selfHostingAdminPeople: 'Gérez les utilisateurs et les équipes',
   selfHostingAdminPeopleOrgs: 'Gérez les utilisateurs, les équipes et les organisations',
@@ -7820,6 +7820,10 @@ const fr: Translation = {
   selfHostingShotDashboard: 'Le tableau de bord met en avant ce qui demande votre attention',
   selfHostingShotStatus: 'L’état du système, avec les tâches de fond et un e-mail de test',
   selfHostingShotConfig: 'La configuration active, en lecture seule',
+  selfHostingSignInOrgSso:
+    'Avec e-mail et mot de passe, les organisations peuvent aussi relier leur propre fournisseur OpenID Connect, une fois l’option activée',
+  selfHostingSelfSsoOrg:
+    'Vous configurez LDAP, OpenID Connect ou les en-têtes pour l’instance, ou laissez les admins d’organisation relier leur fournisseur',
 };
 
 export default fr;

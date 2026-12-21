@@ -7685,7 +7685,8 @@ const es: Translation = {
   selfHostingSignInTitle: 'Acceso y seguridad',
   selfHostingSignInMethods: 'Elige correo y contraseña, LDAP, OpenID Connect o autenticación por cabeceras',
   selfHostingSignInExtras: 'Con correo y contraseña, ofrece además Google, enlace mágico y claves de acceso',
-  selfHostingSignInTwoFactor: 'Autenticación en dos pasos con una app de autenticación',
+  selfHostingSignInTwoFactor:
+    'Autenticación en dos pasos con app de autenticación, para cuentas de correo y contraseña',
   selfHostingAdminTitle: 'Administración',
   selfHostingAdminPeople: 'Gestiona usuarios y equipos',
   selfHostingAdminPeopleOrgs: 'Gestiona usuarios, equipos y organizaciones',
@@ -7767,6 +7768,10 @@ const es: Translation = {
   selfHostingShotDashboard: 'El panel de administración muestra primero lo que requiere atención',
   selfHostingShotStatus: 'Estado del sistema, con tareas en segundo plano y correo de prueba',
   selfHostingShotConfig: 'La configuración activa, solo lectura',
+  selfHostingSignInOrgSso:
+    'Con correo y contraseña, las organizaciones también pueden conectar su propio proveedor OpenID Connect, cuando lo actives',
+  selfHostingSelfSsoOrg:
+    'Configuras LDAP, OpenID Connect o cabeceras para la instancia, o dejas que los administradores de cada organización conecten su proveedor',
 };
 
 export default es;

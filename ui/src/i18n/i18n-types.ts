@@ -29923,7 +29923,7 @@ type RootTranslation = {
 	 */
 	selfHostingSignInExtras: string
 	/**
-	 * T​w​o​-​f​a​c​t​o​r​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n​ ​w​i​t​h​ ​a​n​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​a​p​p
+	 * T​w​o​-​f​a​c​t​o​r​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n​ ​w​i​t​h​ ​a​n​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​a​p​p​,​ ​f​o​r​ ​e​m​a​i​l​ ​a​n​d​ ​p​a​s​s​w​o​r​d​ ​a​c​c​o​u​n​t​s
 	 */
 	selfHostingSignInTwoFactor: string
 	/**
@@ -30226,6 +30226,14 @@ type RootTranslation = {
 	 * T​h​e​ ​r​u​n​n​i​n​g​ ​c​o​n​f​i​g​u​r​a​t​i​o​n​,​ ​r​e​a​d​ ​o​n​l​y
 	 */
 	selfHostingShotConfig: string
+	/**
+	 * W​i​t​h​ ​e​m​a​i​l​ ​a​n​d​ ​p​a​s​s​w​o​r​d​,​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​c​a​n​ ​a​l​s​o​ ​c​o​n​n​e​c​t​ ​t​h​e​i​r​ ​o​w​n​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​p​r​o​v​i​d​e​r​,​ ​o​n​c​e​ ​y​o​u​ ​t​u​r​n​ ​i​t​ ​o​n
+	 */
+	selfHostingSignInOrgSso: string
+	/**
+	 * Y​o​u​ ​c​o​n​f​i​g​u​r​e​ ​L​D​A​P​,​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​o​r​ ​h​e​a​d​e​r​ ​s​i​g​n​ ​i​n​ ​f​o​r​ ​t​h​e​ ​i​n​s​t​a​n​c​e​,​ ​o​r​ ​l​e​t​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​s​ ​c​o​n​n​e​c​t​ ​t​h​e​i​r​ ​o​w​n​ ​p​r​o​v​i​d​e​r
+	 */
+	selfHostingSelfSsoOrg: string
 }
 
 export type TranslationFunctions = {
@@ -59132,7 +59140,7 @@ export type TranslationFunctions = {
 	 */
 	selfHostingSignInExtras: () => LocalizedString
 	/**
-	 * Two-factor authentication with an authenticator app
+	 * Two-factor authentication with an authenticator app, for email and password accounts
 	 */
 	selfHostingSignInTwoFactor: () => LocalizedString
 	/**
@@ -59435,6 +59443,14 @@ export type TranslationFunctions = {
 	 * The running configuration, read only
 	 */
 	selfHostingShotConfig: () => LocalizedString
+	/**
+	 * With email and password, organizations can also connect their own OpenID Connect provider, once you turn it on
+	 */
+	selfHostingSignInOrgSso: () => LocalizedString
+	/**
+	 * You configure LDAP, OpenID Connect or header sign in for the instance, or let organization admins connect their own provider
+	 */
+	selfHostingSelfSsoOrg: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -32,7 +32,7 @@ describe('Self-hosting page', () => {
   it('sets its own title', async () => {
     render(SelfHostingLanding);
 
-    await expect.poll(() => document.title).toBe('Self-Hosting Thunderdome | Thunderdome');
+    await expect.poll(() => document.title).toBe('Self-Hosting Thunderdome');
   });
 
   it('covers what an organization weighs up', async () => {
@@ -60,6 +60,19 @@ describe('Self-hosting page', () => {
         expect(container.querySelector(`img[src*="${name}_"][src$="_${theme}.png"]`)).not.toBeNull();
       }
     }
+  });
+
+  it('does not promise two-factor to every sign in method', async () => {
+    render(SelfHostingLanding);
+
+    await expect.element(page.getByText(/^Two-factor authentication .* for email and password/)).toBeInTheDocument();
+  });
+
+  it('says that organizations can have their own single sign-on when self-hosted too', async () => {
+    render(SelfHostingLanding);
+
+    await expect.element(page.getByRole('cell', { name: /organization admins connect their own/ })).toBeInTheDocument();
+    await expect.element(page.getByText(/organizations can also connect their own OpenID Connect/)).toBeInTheDocument();
   });
 
   it('is plain about avatars leaving the network', async () => {

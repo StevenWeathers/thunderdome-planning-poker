@@ -377,7 +377,7 @@ identity provider, such as Okta, Microsoft Entra ID, Google Workspace or Keycloa
 provider from its settings page, and can have it provision members with
 [SCIM](GUIDE.md#scim-provisioning). SAML and mapping identity provider claims to roles aren't supported.
 
-It's on by default, but only works when all of these hold:
+It's off by default. Turn on `auth.org_sso.enabled`, and it works when all of these hold:
 
 - `auth.method` is `normal`
 - `config.organizations_enabled` is `true`

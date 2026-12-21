@@ -7590,7 +7590,7 @@ const en: BaseTranslation = {
   selfHostingSignInTitle: 'Sign In and Security',
   selfHostingSignInMethods: 'Choose email and password, LDAP, OpenID Connect or header authentication',
   selfHostingSignInExtras: 'With email and password, also offer Google, magic link and passkeys',
-  selfHostingSignInTwoFactor: 'Two-factor authentication with an authenticator app',
+  selfHostingSignInTwoFactor: 'Two-factor authentication with an authenticator app, for email and password accounts',
   selfHostingAdminTitle: 'Administration',
   selfHostingAdminPeople: 'Manage users and teams',
   selfHostingAdminPeopleOrgs: 'Manage users, teams and organizations',
@@ -7670,6 +7670,10 @@ const en: BaseTranslation = {
   selfHostingShotDashboard: 'The admin dashboard leads with what needs attention',
   selfHostingShotStatus: 'System status, with background jobs and a test email',
   selfHostingShotConfig: 'The running configuration, read only',
+  selfHostingSignInOrgSso:
+    'With email and password, organizations can also connect their own OpenID Connect provider, once you turn it on',
+  selfHostingSelfSsoOrg:
+    'You configure LDAP, OpenID Connect or header sign in for the instance, or let organization admins connect their own provider',
 };
 
 export default en;

@@ -24,7 +24,7 @@
 
   interface Topic {
     id: string;
-    icon: Component<any>;
+    icon: Component;
     title: string;
     points: string[];
   }
@@ -67,7 +67,12 @@
       id: 'sign-in',
       icon: KeyRound,
       title: $LL.selfHostingSignInTitle(),
-      points: [$LL.selfHostingSignInMethods(), $LL.selfHostingSignInExtras(), $LL.selfHostingSignInTwoFactor()],
+      points: [
+        $LL.selfHostingSignInMethods(),
+        $LL.selfHostingSignInExtras(),
+        ...(OrgSSOEnabled ? [$LL.selfHostingSignInOrgSso()] : []),
+        $LL.selfHostingSignInTwoFactor(),
+      ],
     },
     {
       id: 'administration',
@@ -120,7 +125,7 @@
     { topic: $LL.selfHostingRowEmail(), self: $LL.selfHostingSelfEmail(), hosted: $LL.selfHostingHostedEmail() },
     {
       topic: $LL.selfHostingRowSso(),
-      self: $LL.selfHostingSelfSso(),
+      self: OrgSSOEnabled ? $LL.selfHostingSelfSsoOrg() : $LL.selfHostingSelfSso(),
       hosted: OrgSSOEnabled ? $LL.selfHostingHostedSsoOrg() : $LL.selfHostingHostedSso(),
     },
     {
@@ -145,7 +150,7 @@
 </script>
 
 <svelte:head>
-  <title>{$LL.selfHostingTitle()} | {$LL.appName()}</title>
+  <title>{$LL.selfHostingTitle()}</title>
 </svelte:head>
 
 <main class="bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300">

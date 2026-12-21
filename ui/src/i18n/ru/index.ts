@@ -7633,7 +7633,7 @@ const ru: Translation = {
   selfHostingSignInTitle: 'Вход и безопасность',
   selfHostingSignInMethods: 'На выбор: почта и пароль, LDAP, OpenID Connect или аутентификация по заголовкам',
   selfHostingSignInExtras: 'Вместе с почтой и паролем — Google, вход по ссылке и ключи доступа',
-  selfHostingSignInTwoFactor: 'Двухфакторная аутентификация через приложение',
+  selfHostingSignInTwoFactor: 'Двухфакторная аутентификация через приложение для входа по почте и паролю',
   selfHostingAdminTitle: 'Администрирование',
   selfHostingAdminPeople: 'Управление пользователями и командами',
   selfHostingAdminPeopleOrgs: 'Управление пользователями, командами и организациями',
@@ -7715,6 +7715,10 @@ const ru: Translation = {
   selfHostingShotDashboard: 'Главная панель показывает, что требует внимания',
   selfHostingShotStatus: 'Состояние системы: фоновые задачи и тестовое письмо',
   selfHostingShotConfig: 'Действующая конфигурация, только для чтения',
+  selfHostingSignInOrgSso:
+    'При входе по почте и паролю организации могут подключить и своего провайдера OpenID Connect, когда вы это включите',
+  selfHostingSelfSsoOrg:
+    'Вы настраиваете LDAP, OpenID Connect или заголовки для всего экземпляра, либо администраторы организаций подключают своих провайдеров',
 };
 
 export default ru;

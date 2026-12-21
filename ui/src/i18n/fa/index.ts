@@ -7567,7 +7567,7 @@ const fa: Translation = {
   selfHostingSignInTitle: 'ورود و امنیت',
   selfHostingSignInMethods: 'یکی را برگزینید: ایمیل و گذرواژه، LDAP، OpenID Connect یا احراز هویت با سرآیند',
   selfHostingSignInExtras: 'در کنار ایمیل و گذرواژه می‌توانید Google، پیوند جادویی و کلید عبور هم ارائه دهید',
-  selfHostingSignInTwoFactor: 'احراز هویت دومرحله‌ای با برنامهٔ رمزساز',
+  selfHostingSignInTwoFactor: 'احراز هویت دومرحله‌ای با برنامهٔ رمزساز برای حساب‌های ایمیل و گذرواژه',
   selfHostingAdminTitle: 'مدیریت',
   selfHostingAdminPeople: 'مدیریت کاربران و تیم‌ها',
   selfHostingAdminPeopleOrgs: 'مدیریت کاربران، تیم‌ها و سازمان‌ها',
@@ -7649,6 +7649,10 @@ const fa: Translation = {
   selfHostingShotDashboard: 'داشبورد مدیریت ابتدا موارد نیازمند توجه را نشان می‌دهد',
   selfHostingShotStatus: 'وضعیت سامانه با کارهای پس‌زمینه و ایمیل آزمایشی',
   selfHostingShotConfig: 'پیکربندی جاری، فقط خواندنی',
+  selfHostingSignInOrgSso:
+    'در کنار ایمیل و گذرواژه، سازمان‌ها هم می‌توانند ارائه‌دهندهٔ OpenID Connect خود را متصل کنند، پس از آنکه آن را فعال کنید',
+  selfHostingSelfSsoOrg:
+    'LDAP، OpenID Connect یا ورود با سرآیند را برای کل نمونه پیکربندی می‌کنید، یا مدیران سازمان‌ها ارائه‌دهندهٔ خود را متصل می‌کنند',
 };
 
 export default fa;
