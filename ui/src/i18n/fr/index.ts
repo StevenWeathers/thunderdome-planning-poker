@@ -7476,7 +7476,6 @@ const fr: Translation = {
   deliveryGone: 'Cet e-mail n’est plus en attente d’envoi.',
   adminUserAssignedTo: 'Attribué à',
   adminUserBelongsTo: 'Appartient à',
-  adminUserMembershipActive: 'Active',
   adminUserMembershipsError: 'Impossible de charger les adhésions de l’utilisateur.',
   adminUserMfaOn: '2FA activée',
   adminUserNoDepartments: 'Cet utilisateur n’a aucun département.',

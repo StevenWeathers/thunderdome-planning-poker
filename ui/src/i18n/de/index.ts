@@ -7480,7 +7480,6 @@ const de: Translation = {
   deliveryGone: 'Diese E-Mail wartet nicht mehr auf den Versand.',
   adminUserAssignedTo: 'Zugewiesen an',
   adminUserBelongsTo: 'Gehört zu',
-  adminUserMembershipActive: 'Aktiv',
   adminUserMembershipsError: 'Die Mitgliedschaften des Benutzers konnten nicht geladen werden.',
   adminUserMfaOn: '2FA aktiv',
   adminUserNoDepartments: 'Dieser Benutzer hat keine Abteilungen.',

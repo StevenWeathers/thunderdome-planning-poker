@@ -7401,7 +7401,6 @@ const pt: Translation = {
   deliveryGone: 'Este e-mail não está mais aguardando envio.',
   adminUserAssignedTo: 'Atribuído a',
   adminUserBelongsTo: 'Pertence a',
-  adminUserMembershipActive: 'Ativa',
   adminUserMembershipsError: 'Não foi possível carregar as associações do usuário.',
   adminUserMfaOn: '2FA ativada',
   adminUserNoDepartments: 'Este usuário não tem departamentos.',

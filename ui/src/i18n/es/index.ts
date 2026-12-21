@@ -7429,7 +7429,6 @@ const es: Translation = {
   deliveryGone: 'Este correo ya no está pendiente de envío.',
   adminUserAssignedTo: 'Asignado a',
   adminUserBelongsTo: 'Pertenece a',
-  adminUserMembershipActive: 'Activa',
   adminUserMembershipsError: 'No se pudieron cargar las membresías del usuario.',
   adminUserMfaOn: '2FA activada',
   adminUserNoDepartments: 'Este usuario no tiene departamentos.',

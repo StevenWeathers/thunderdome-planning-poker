@@ -7436,7 +7436,6 @@ const it: Translation = {
   deliveryGone: 'Questa email non è più in attesa di invio.',
   adminUserAssignedTo: 'Assegnato a',
   adminUserBelongsTo: 'Appartiene a',
-  adminUserMembershipActive: 'Attiva',
   adminUserMembershipsError: 'Impossibile caricare le appartenenze dell’utente.',
   adminUserMfaOn: '2FA attiva',
   adminUserNoDepartments: 'Questo utente non ha dipartimenti.',

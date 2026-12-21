@@ -7380,7 +7380,6 @@ const ru: Translation = {
   deliveryGone: 'Это письмо больше не ожидает отправки.',
   adminUserAssignedTo: 'Назначено',
   adminUserBelongsTo: 'Относится к',
-  adminUserMembershipActive: 'Активно',
   adminUserMembershipsError: 'Не удалось загрузить участие пользователя.',
   adminUserMfaOn: '2FA включена',
   adminUserNoDepartments: 'У этого пользователя нет отделов.',

@@ -7314,7 +7314,6 @@ const fa: Translation = {
   deliveryGone: 'این ایمیل دیگر در انتظار ارسال نیست.',
   adminUserAssignedTo: 'واگذار شده به',
   adminUserBelongsTo: 'متعلق به',
-  adminUserMembershipActive: 'فعال',
   adminUserMembershipsError: 'بارگیری عضویت‌های کاربر ممکن نشد.',
   adminUserMfaOn: 'احراز دومرحله‌ای فعال',
   adminUserNoDepartments: 'این کاربر هیچ دپارتمانی ندارد.',

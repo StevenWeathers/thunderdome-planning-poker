@@ -28905,10 +28905,6 @@ type RootTranslation = {
 	 */
 	adminUserBelongsTo: string
 	/**
-	 * A​c​t​i​v​e
-	 */
-	adminUserMembershipActive: string
-	/**
 	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​u​s​e​r​'​s​ ​m​e​m​b​e​r​s​h​i​p​s​.
 	 */
 	adminUserMembershipsError: string
@@ -56873,10 +56869,6 @@ export type TranslationFunctions = {
 	 * Belongs to
 	 */
 	adminUserBelongsTo: () => LocalizedString
-	/**
-	 * Active
-	 */
-	adminUserMembershipActive: () => LocalizedString
 	/**
 	 * Couldn't load the user's memberships.
 	 */

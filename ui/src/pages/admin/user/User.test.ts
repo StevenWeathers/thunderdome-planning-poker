@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 
+import type { ApiClient } from '../../../types/apiclient';
 import { AppConfig } from '../../../config';
 import { user } from '../../../stores';
 import User from './User.svelte';
@@ -17,6 +18,7 @@ const details = (overrides: Record<string, unknown> = {}) => ({
   lastActive: '2026-01-01T00:00:00Z',
   ...overrides,
 });
+const noMemberships = { organizations: [], departments: [], teams: [], projects: [] };
 const notifications = () =>
   ({ success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn(), show: vi.fn(), removeToast: vi.fn() }) as any;
 const apiFor = (userDetails: unknown, verify: () => Promise<Response> = () => Promise.resolve(new Response('{}'))) =>
@@ -28,8 +30,7 @@ const apiFor = (userDetails: unknown, verify: () => Promise<Response> = () => Pr
       return Promise.resolve(new Response(JSON.stringify({ data: userDetails })));
     }
     if (endpoint === '/api/admin/users/u2/memberships') {
-      const none = { organizations: [], departments: [], teams: [], projects: [] };
-      return Promise.resolve(new Response(JSON.stringify({ data: none })));
+      return Promise.resolve(new Response(JSON.stringify({ data: noMemberships })));
     }
     // passkeys and anything else the page lists
     return Promise.resolve(new Response(JSON.stringify({ data: [], meta: { count: 0 } })));
@@ -134,7 +135,7 @@ const supportApi = (
     return base(endpoint);
   });
 };
-const renderUser = (xfetch: any, notes = notifications()) =>
+const renderUser = (xfetch: ApiClient, notes = notifications()) =>
   render(User, { xfetch, router: { route: vi.fn() }, notifications: notes, userId: 'u2' });
 const linkTo = (name: string) => page.getByRole('link', { name, exact: true }).first();
 
@@ -197,7 +198,7 @@ describe('Admin user page support view', () => {
   });
 
   it('says when there is nothing to show', async () => {
-    renderUser(supportApi(details(), { organizations: [], departments: [], teams: [], projects: [] }, []));
+    renderUser(supportApi(details(), noMemberships, []));
 
     for (const text of ['organizations', 'departments', 'teams', 'projects', 'support tickets']) {
       await expect.element(page.getByText(`This user has no ${text}.`)).toBeInTheDocument();
@@ -213,6 +214,15 @@ describe('Admin user page support view', () => {
     expect(page.getByTestId('admin-user-organizations').query()).toBeNull();
     expect(page.getByTestId('admin-user-departments').query()).toBeNull();
     expect(page.getByTestId('admin-user-projects').query()).toBeNull();
+  });
+
+  it('links teams to their own page and names no organization while organizations are off', async () => {
+    AppConfig.OrganizationsEnabled = false;
+    renderUser(supportApi(details()));
+
+    await expect.element(linkTo('Rockets')).toHaveAttribute('href', '/admin/teams/t1');
+    await expect.element(page.getByTestId('admin-user-projects').getByText('Rockets')).toBeVisible();
+    expect(page.getByText('Acme').query()).toBeNull();
   });
 
   it('shows the account facts in the header', async () => {
