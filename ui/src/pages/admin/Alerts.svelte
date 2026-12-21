@@ -17,7 +17,7 @@
   import CrudActions from '../../components/table/CrudActions.svelte';
   import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
   import { alertStatus, type AlertStatus } from '../../components/alert/alertSchedule';
-  import { formatTimestamp, getTimezoneName } from '../../dateUtils';
+  import { getTimezoneName } from '../../dateUtils';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -74,7 +74,9 @@
     off: () => $LL.alertStatusOff(),
   };
 
-  const formatTime = (time: string | null) => (time ? formatTimestamp(time) : '—');
+  // without seconds, so the table fits
+  const formatTime = (time: string | null) =>
+    time ? new Date(time).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '—';
 
   function toggleCreateAlert() {
     showAlertCreate = !showAlertCreate;
