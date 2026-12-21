@@ -50,6 +50,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("PUT "+prefix+"/api/alerts/{alertId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAlertUpdate())))
 	router.Handle("DELETE "+prefix+"/api/alerts/{alertId}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleAlertDelete())))
 	// maintenance
+	router.Handle("GET "+prefix+"/api/maintenance/preview", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleCleanupPreview())))
 	router.Handle("DELETE "+prefix+"/api/maintenance/clean-guests", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleCleanGuests())))
 }
 

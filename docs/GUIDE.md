@@ -124,6 +124,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Custom Fields](#custom-fields)
 - [Admin Dashboard](#admin-dashboard)
   - [Delivery](#delivery)
+  - [Maintenance](#maintenance)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -5368,6 +5369,23 @@ when they are not allowed, are left out.
 - Each chart's **Show figures** lists the same numbers in a table, and hovering a day shows its numbers.
 - Until at least two days in the range have counts, the page says there is not enough data yet.
 - It is free, and only for instance admins.
+
+### Maintenance
+
+![Maintenance page showing what each cleanup would delete](img/admin-maintenance.png)
+
+The **Maintenance** page in the admin navigation removes what hasn't been used in a long time. Each row shows what it
+removes, the configured age with the date it reaches back to, how many records would be deleted now, and a **Delete**
+button. You are asked to confirm, and then told how many were deleted. **Deleted records can't be recovered.**
+
+- **Guest users** not active for `config.cleanup_guests_days_old` days. Everything they own, such as games, retros and
+  storyboards, is deleted with them. Guests who own a subscription are kept.
+- **Planning Poker games** not active for `config.cleanup_battles_days_old` days.
+- **Retrospectives** not updated for `config.cleanup_retros_days_old` days.
+- **Storyboards** not updated for `config.cleanup_storyboards_days_old` days.
+
+Turned off features are left out. Nothing is cleaned up on a schedule. The same counts are at
+`GET /api/maintenance/preview`, and the ages are described in the [configuration guide](CONFIGURATION.md).
 
 ### Public links
 

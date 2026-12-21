@@ -88,7 +88,8 @@ func TestTimeSuggestionsFollowActivity(t *testing.T) {
 		require.NoError(t, boards.TouchStoryboard(ctx, id))
 
 		assert.True(t, suggested())
-		require.NoError(t, boards.CleanStoryboards(ctx, 14))
+		_, err := boards.CleanStoryboards(ctx, 14)
+		require.NoError(t, err)
 		assert.True(t, suggested())
 	})
 }

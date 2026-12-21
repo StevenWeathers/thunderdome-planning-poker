@@ -44,7 +44,8 @@ type UserDataSvc interface {
 	DemoteUser(ctx context.Context, userID string) error
 	DisableUser(ctx context.Context, userID string) error
 	EnableUser(ctx context.Context, userID string) error
-	CleanGuests(ctx context.Context, daysOld int) error
+	PreviewCleanGuests(ctx context.Context, daysOld int) (*thunderdome.CleanupPreview, error)
+	CleanGuests(ctx context.Context, daysOld int) (int64, error)
 	GetUserByID(ctx context.Context, userID string) (*thunderdome.User, error)
 }
 
@@ -100,17 +101,20 @@ type AlertDataSvc interface {
 // PokerDataSvc is what these handlers need of it
 type PokerDataSvc interface {
 	// PurgeOldGames purges Planning Poker games older than a specified number of days
-	PurgeOldGames(ctx context.Context, daysOld int) error
+	PurgeOldGames(ctx context.Context, daysOld int) (int64, error)
+	PreviewPurgeOldGames(ctx context.Context, daysOld int) (*thunderdome.CleanupPreview, error)
 }
 
 // RetroDataSvc is what these handlers need of it
 type RetroDataSvc interface {
-	CleanRetros(ctx context.Context, daysOld int) error
+	PreviewCleanRetros(ctx context.Context, daysOld int) (*thunderdome.CleanupPreview, error)
+	CleanRetros(ctx context.Context, daysOld int) (int64, error)
 }
 
 // StoryboardDataSvc is what these handlers need of it
 type StoryboardDataSvc interface {
-	CleanStoryboards(ctx context.Context, daysOld int) error
+	PreviewCleanStoryboards(ctx context.Context, daysOld int) (*thunderdome.CleanupPreview, error)
+	CleanStoryboards(ctx context.Context, daysOld int) (int64, error)
 }
 
 // SubscriptionDataSvc is what these handlers need of it

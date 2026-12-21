@@ -1,5 +1,7 @@
 package thunderdome
 
+import "time"
+
 // ApplicationStats includes counts of different data points of the application
 type ApplicationStats struct {
 	UnregisteredCount                    int `json:"unregisteredUserCount"`
@@ -134,4 +136,13 @@ var DailyStatMetrics = []string{
 	"work_items_total", "work_items_new",
 	"wiki_pages_total", "wiki_pages_new",
 	"active_users_1d", "active_users_7d", "active_users_30d",
+}
+
+// CleanupPreview is what a maintenance cleanup would delete now
+type CleanupPreview struct {
+	// DaysOld is the configured age past which records are deleted
+	DaysOld int `json:"daysOld"`
+	// Cutoff is the time records last active before are deleted
+	Cutoff time.Time `json:"cutoff"`
+	Count  int       `json:"count"`
 }

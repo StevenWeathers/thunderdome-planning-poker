@@ -2240,7 +2240,12 @@ func (m *MockUserDataService) DeleteUser(ctx context.Context, UserID string) err
 	panic("implement me")
 }
 
-func (m *MockUserDataService) CleanGuests(ctx context.Context, DaysOld int) error {
+func (m *MockUserDataService) PreviewCleanGuests(ctx context.Context, daysOld int) (*thunderdome.CleanupPreview, error) {
+	//TODO implement me
+	panic("implement me")
+}
+
+func (m *MockUserDataService) CleanGuests(ctx context.Context, DaysOld int) (int64, error) {
 	//TODO implement me
 	panic("implement me")
 }

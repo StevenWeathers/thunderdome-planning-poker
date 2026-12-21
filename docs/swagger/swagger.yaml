@@ -1,4 +1,20 @@
 definitions:
+  CleanupPreviews:
+    properties:
+      games:
+        $ref: '#/definitions/thunderdome.CleanupPreview'
+      guests:
+        $ref: '#/definitions/thunderdome.CleanupPreview'
+      retros:
+        $ref: '#/definitions/thunderdome.CleanupPreview'
+      storyboards:
+        $ref: '#/definitions/thunderdome.CleanupPreview'
+    type: object
+  CleanupResult:
+    properties:
+      deleted:
+        type: integer
+    type: object
   DeliveryItem:
     properties:
       attempts:
@@ -5695,6 +5711,17 @@ definitions:
         items:
           type: string
         type: array
+    type: object
+  thunderdome.CleanupPreview:
+    properties:
+      count:
+        type: integer
+      cutoff:
+        description: Cutoff is the time records last active before are deleted
+        type: string
+      daysOld:
+        description: DaysOld is the configured age past which records are deleted
+        type: integer
     type: object
   thunderdome.CodeStatusRules:
     additionalProperties:
@@ -22407,7 +22434,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/CleanupResult'
+              type: object
         "500":
           description: Internal Server Error
           schema:
@@ -22420,14 +22452,19 @@ paths:
   /maintenance/clean-guests:
     delete:
       description: Deletes guest users older than {config.cleanup_guests_days_old}
-        based on last activity date
+        based on last activity date, and what they own
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/CleanupResult'
+              type: object
         "500":
           description: Internal Server Error
           schema:
@@ -22447,7 +22484,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/CleanupResult'
+              type: object
         "500":
           description: Internal Server Error
           schema:
@@ -22467,7 +22509,12 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/CleanupResult'
+              type: object
         "500":
           description: Internal Server Error
           schema:
@@ -22475,6 +22522,32 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Clean Old Storyboards
+      tags:
+      - maintenance
+  /maintenance/preview:
+    get:
+      description: |-
+        Counts the guests, Planning Poker games, retros and storyboards each cleanup would delete now,
+        with the configured age and cutoff. Those of features turned off are left out.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/CleanupPreviews'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Cleanups
       tags:
       - maintenance
   /mcp:

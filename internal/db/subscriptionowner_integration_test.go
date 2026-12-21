@@ -73,7 +73,8 @@ func TestCleanGuestsKeepsSubscriptionOwners(t *testing.T) {
 	insertID(t, d, `INSERT INTO thunderdome.subscription (user_id, customer_id, subscription_id, type)
 		VALUES ($1, 'cus_1', 'sub_1', 'user') RETURNING id`, subscribed)
 
-	require.NoError(t, users.CleanGuests(ctx, 30))
+	_, err := users.CleanGuests(ctx, 30)
+	require.NoError(t, err)
 
 	var remaining []string
 	rows, err := d.DB.QueryContext(ctx, `SELECT id FROM thunderdome.users WHERE id IN ($1, $2)`, subscribed, other)
