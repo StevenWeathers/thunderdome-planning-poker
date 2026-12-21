@@ -601,7 +601,7 @@ type StoryboardDataSvc interface {
 	MoveStoryboardActivity(ctx context.Context, storyboardID string, activityID string, placeBeforeID string) error
 	SetStoryboardColumnActivity(ctx context.Context, storyboardID string, columnID string, activityID string) error
 
-	CreateStoryboardStory(storyboardID string, goalID string, columnID string, userID string, storyColor *string) (*thunderdome.StoryboardStory, error)
+	CreateStoryboardStory(storyboardID string, goalID string, columnID string, userID string, storyColor *string, releaseID string) (*thunderdome.StoryboardStory, error)
 	ReviseStoryName(storyboardID string, userID string, storyID string, storyName string) ([]*thunderdome.StoryboardGoal, error)
 	ReviseStoryContent(storyboardID string, userID string, storyID string, storyContent string) ([]*thunderdome.StoryboardGoal, error)
 	ReviseStoryColor(storyboardID string, userID string, storyID string, storyColor string) ([]*thunderdome.StoryboardGoal, error)
@@ -610,7 +610,7 @@ type StoryboardDataSvc interface {
 	ReviseStoryStatus(storyboardID string, userID string, storyID string, status string) ([]*thunderdome.StoryboardGoal, error)
 	ReviseStoryProjectStatus(ctx context.Context, storyboardID string, userID string, storyID string, statusID string) ([]*thunderdome.StoryboardGoal, error)
 	ReviseStoryLink(storyboardID string, userID string, storyID string, link string) ([]*thunderdome.StoryboardGoal, error)
-	MoveStoryboardStory(storyboardID string, userID string, storyID string, goalID string, columnID string, placeBefore string) ([]*thunderdome.StoryboardGoal, error)
+	MoveStoryboardStory(storyboardID string, userID string, storyID string, goalID string, columnID string, placeBefore string, releaseID *string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryboardStory(storyboardID string, userID string, storyID string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryboardStories(storyboardID string, userID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
 	BulkReviseStories(ctx context.Context, storyboardID string, userID string, update thunderdome.StoryboardStoryBulkUpdate) ([]*thunderdome.StoryboardGoal, error)

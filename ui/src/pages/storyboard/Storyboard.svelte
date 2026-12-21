@@ -41,6 +41,7 @@
     PlusIcon,
     SendToBack,
     Settings,
+    StretchHorizontal,
     SwatchBook,
     Timer,
     Trash,
@@ -226,7 +227,7 @@
   let archiveVersion = $state(0);
   const undoStack = new UndoStack();
   // where each story is on the board as the server has it, for taking a move back
-  const positions = new Map<string, { goalId: string; columnId: string; nextId: string }>();
+  const positions = new Map<string, { goalId: string; columnId: string; nextId: string; releaseId: string }>();
 
   let ws: any;
 
@@ -442,7 +443,12 @@
     for (const goal of storyboard.goals ?? []) {
       for (const column of goal.columns) {
         column.stories.forEach((story, index) => {
-          positions.set(story.id, { goalId: goal.id, columnId: column.id, nextId: column.stories[index + 1]?.id ?? '' });
+          positions.set(story.id, {
+            goalId: goal.id,
+            columnId: column.id,
+            nextId: column.stories[index + 1]?.id ?? '',
+            releaseId: story.release_id ?? '',
+          });
         });
       }
     }
@@ -481,9 +487,20 @@
           // in front of the story it was before, when that one is still in the column
           const next = positions.get(before.nextId);
           const placeBefore = next && next.columnId === before.columnId ? before.nextId : '';
+          // back to its release too, when the move changed it and the release is still there
+          let releaseId: string | undefined;
+          if (payload.releaseId !== undefined) {
+            releaseId = storyboard.releases?.some(release => release.id === before.releaseId) ? before.releaseId : '';
+          }
           send(
             'move_story',
-            JSON.stringify({ storyId: payload.storyId, goalId: before.goalId, columnId: before.columnId, placeBefore }),
+            JSON.stringify({
+              storyId: payload.storyId,
+              goalId: before.goalId,
+              columnId: before.columnId,
+              placeBefore,
+              releaseId,
+            }),
           );
         },
         redo: () => storyMap.has(payload.storyId) && send(type, value),
@@ -540,12 +557,14 @@
     sendSocketEvent('auth_storyboard', joinPasscode);
   }
 
-  const addStory = (goalId: string, columnId: string) => () => {
+  // a story added in a release row is given that release
+  const addStory = (goalId: string, columnId: string, releaseId?: string) => () => {
     sendSocketEvent(
       'add_story',
       JSON.stringify({
         goalId,
         columnId,
+        releaseId,
       }),
     );
   };
@@ -1054,7 +1073,8 @@
       const holder = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-columnid]');
       if (!viewOnly && holder?.dataset.goalid && holder.dataset.columnid) {
         e.preventDefault();
-        addStory(holder.dataset.goalid, holder.dataset.columnid)();
+        const row = boardView === 'goals' ? holder.closest<HTMLElement>('[data-releaseid]') : null;
+        addStory(holder.dataset.goalid, holder.dataset.columnid, row?.dataset.releaseid)();
       }
     }
   }
@@ -1281,6 +1301,21 @@
           >
             <Rows3 class="w-4 h-4" />
           </button>
+          {#if boardView === 'goals' && (storyboard.releases ?? []).length > 0}
+            <button
+              type="button"
+              onclick={() => view.toggleSwimlanes()}
+              aria-pressed={view.swimlanes}
+              title={$LL.storyboardSwimlanes()}
+              aria-label={$LL.storyboardSwimlanes()}
+              class="p-2 rounded-md transition-colors {view.swimlanes
+                ? 'bg-indigo-600 text-white dark:bg-yellow-400 dark:text-gray-900'
+                : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-600'}"
+              data-testid="swimlanes-toggle"
+            >
+              <StretchHorizontal class="w-4 h-4" />
+            </button>
+          {/if}
           {#if !viewOnly}
             <button
               type="button"

@@ -9,11 +9,11 @@ export const previewStamp = '20261220';
 export const previewStamps: Record<string, string> = {
   planning_poker_guide: '20261221',
   planning_poker_guide_tile: '20261221',
-  story_mapping_guide: '20261222',
-  story_mapping_guide_tile: '20261222',
-  storyboard: '20261222',
-  storyboard_overview: '20261222',
-  storyboard_users: '20261222',
+  story_mapping_guide: '20261223',
+  story_mapping_guide_tile: '20261223',
+  storyboard: '20261223',
+  storyboard_overview: '20261223',
+  storyboard_users: '20261223',
 };
 
 export interface Shot {

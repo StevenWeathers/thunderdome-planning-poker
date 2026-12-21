@@ -17,6 +17,18 @@ export function useReleases(): () => StoryboardRelease[] {
   return getContext<(() => StoryboardRelease[]) | undefined>(key) ?? (() => []);
 }
 
+/** the lane a story is shown in: one of a release that isn't known is shown as unscheduled */
+export function releaseLaneOf(story: StoryboardStory, releases: StoryboardRelease[]): string {
+  return releases.find(release => release.id === story.release_id)?.id ?? UNSCHEDULED;
+}
+
+/** a row the Goals view is split into: the stories of one release, or of none */
+export type ReleaseRow = { key: string; release: StoryboardRelease | null };
+
+export function releaseRows(releases: StoryboardRelease[]): ReleaseRow[] {
+  return [...releases.map(release => ({ key: release.id, release })), { key: UNSCHEDULED, release: null }];
+}
+
 export type StoryRollup = {
   /** the numeric story points added up, as a goal's estimate is */
   points: number;

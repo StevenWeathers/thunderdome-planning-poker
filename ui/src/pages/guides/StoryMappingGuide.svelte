@@ -189,9 +189,10 @@
         timer, a brainstorm that hides new stories until they are revealed, dot voting and a shared view.
       </li>
       <li>
-        <strong>Slice.</strong> Add releases in <em>Storyboard Settings → Manage releases</em>, switch to the
-        <em>Releases</em> view, and drag stories from <em>Unscheduled</em> into a release. Each lane shows its points and
-        progress.
+        <strong>Slice.</strong> Add releases in <em>Storyboard Settings → Manage releases</em>, then turn on
+        <em>Release swimlanes</em> in the <em>Goals</em> view. Each goal's columns split into a row for each release and
+        one for unscheduled stories, so you can drag stories into a slice and read it across the map. The
+        <em>Releases</em> view lists each release with its points and progress.
       </li>
       <li>
         <strong>Estimate and keep it current.</strong> A facilitator can send stories to Planning Poker, where that is
@@ -218,7 +219,7 @@
   <p>
     <strong>Release 1</strong> goes all the way across. Search is basic, the cart is plain and there is no tracking page,
     yet Sam can find something, pay for it and get a receipt. Nothing under <em>Track delivery</em> is needed for that,
-    so it has no green card.
+    so its cell in that row is empty.
   </p>
   <p>
     <strong>Release 2</strong> has a different goal, making a second purchase easy, so saved addresses and order history

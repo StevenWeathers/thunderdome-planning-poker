@@ -449,7 +449,7 @@ const storyMap: {
   columns: { name: string; activity?: string; stories: MapStory[]; personas?: string[] }[];
 }[] = [
   {
-    goal: "Release 1: A faster checkout",
+    goal: "A faster checkout",
     columns: [
       {
         name: "Find a product",
@@ -508,7 +508,7 @@ const storyMap: {
     ],
   },
   {
-    goal: "Release 2: Come back for more",
+    goal: "Come back for more",
     columns: [
       {
         name: "Save favourites",
@@ -538,15 +538,15 @@ const storyMap: {
 
 // what each goal is for, which shows under its name
 const goalNotes: Record<string, string> = {
-  "Release 1: A faster checkout":
-    "Get a returning customer from cart to paid order in under a minute.",
-  "Release 2: Come back for more": "Give people a reason to return after their first order.",
+  "A faster checkout": "Get a returning customer from cart to paid order in under a minute.",
+  "Come back for more": "Give people a reason to return after their first order.",
 };
 
-// the milestone each goal belongs to
-const goalReleases: Record<string, string> = {
-  "Release 1: A faster checkout": "MVP",
-  "Release 2: Come back for more": "Release 2",
+// the release a story is in by how much it is wanted, which slices each goal across its columns
+const colorReleases: Record<string, string> = {
+  green: "MVP",
+  blue: "Release 2",
+  red: "Release 2",
 };
 
 // stories that are already done, and who has which of the others, how they are labelled and when they are due
@@ -616,9 +616,9 @@ test("story mapping", async () => {
         });
         await api(facilitator, "PUT", `${base}/stories/${story.id}/name`, { name });
         storyIds[name] = story.id;
-        if (goalReleases[goal.goal]) {
+        if (colorReleases[color]) {
           await api(facilitator, "PUT", `${base}/stories/${story.id}/release`, {
-            releaseId: releaseIds[goalReleases[goal.goal]],
+            releaseId: releaseIds[colorReleases[color]],
           });
         }
         if (doneStories.includes(name)) {
@@ -733,6 +733,7 @@ test("story mapping", async () => {
       : []),
   ]);
   await sendEvents(facilitator, socket, details);
+  await fp.getByTestId("swimlanes-toggle").click();
   await fp.waitForTimeout(1000);
   await capture(fp, "storyboard", { height: 900 });
 

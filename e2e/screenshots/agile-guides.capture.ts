@@ -49,11 +49,11 @@ const activities = [
   },
 ];
 
-// each release has its own color, on the card and on its label
+// each release has its own color
 const releases = [
-  { name: "Release 1: buy one thing", label: "Release 1", color: "green" },
-  { name: "Release 2: come back and buy again", label: "Release 2", color: "blue" },
-  { name: "Later", label: "Later", color: "yellow" },
+  { name: "Release 1: buy one thing", color: "green" },
+  { name: "Release 2: come back and buy again", color: "blue" },
+  { name: "Later", color: "yellow" },
 ];
 
 let pool;
@@ -93,7 +93,6 @@ test("story mapping guide", async () => {
   const { id: goalId } = await api(facilitator, "POST", `${base}/goals`, {
     name: "Sam can buy a product and know it is coming",
   });
-  const storyIds: string[][] = releases.map(() => []);
   for (const activity of activities) {
     const stepIds: string[] = [];
     for (const [step, ...stories] of activity.steps) {
@@ -109,7 +108,6 @@ test("story mapping guide", async () => {
           columnId,
           color: releases[release].color,
         });
-        storyIds[release].push(story.id);
         await api(facilitator, "PUT", `${base}/stories/${story.id}/name`, { name });
         await api(facilitator, "PUT", `${base}/stories/${story.id}/release`, {
           releaseId: releaseIds[release],
@@ -125,37 +123,18 @@ test("story mapping guide", async () => {
   const page = facilitator.page;
   await page.setViewportSize({ width: 1500, height: 900 });
   await page.goto(`/storyboard/${board.id}`);
-  const socket = `/api/storyboard/${board.id}`;
-  await sendEvents(facilitator, socket, [
-    ...releases.map(({ label, color }) => ({ type: "add_label", value: { name: label, color } })),
-  ]);
-  let saved: { labels: { id: string; name: string }[] };
-  await expect
-    .poll(async () => {
-      saved = await api(facilitator, "GET", base);
-      return saved.labels?.length;
-    })
-    .toBe(releases.length);
-  await sendEvents(facilitator, socket, [
-    ...releases.flatMap(({ label }, release) =>
-      storyIds[release].map((storyId) => ({
-        type: "update_story_labels",
-        value: { storyId, labelIds: [saved.labels.find((x) => x.name === label)!.id] },
-      })),
-    ),
-  ]);
+  await page.getByTestId("swimlanes-toggle").click();
   await page.waitForTimeout(1500);
 
   // the app header goes before measuring, as hiding it moves everything up
   await tidy(page);
-  // the map itself, from the activity headings down to the last row of stories
+  // the map itself, from the activity headings down to the last release, without the empty unscheduled row
   const top = (await page.getByTestId("activity-heading").first().boundingBox())!.y - 12;
-  const bottom = (await page.getByText("Suggest products").boundingBox())!.y + 118;
+  const bottom = (await page.getByTestId("swimlane").last().boundingBox())!.y - 8;
   await capture(page, "story_mapping_guide", {
     clip: { x: 0, y: top, width: 1424, height: bottom - top },
   });
   // a closer part of it for the guide's tile in the index
-  const column = (await page.getByText("Search by name").boundingBox())!;
   await capture(page, "story_mapping_guide_tile", {
     clip: { x: 0, y: top, width: 720, height: 405 },
   });

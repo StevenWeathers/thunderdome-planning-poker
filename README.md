@@ -75,8 +75,8 @@ Plan releases around the user journey instead of a flat backlog.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/storyboard_overview_20261222_dark.png">
-    <img src="ui/public/img/previews/storyboard_overview_20261222_light.png" alt="A storyboard with goals, columns and two releases of pointed stories" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/storyboard_overview_20261223_dark.png">
+    <img src="ui/public/img/previews/storyboard_overview_20261223_light.png" alt="A storyboard with goals and columns, split into a swimlane for each release" width="720"/>
   </picture>
 </p>
 

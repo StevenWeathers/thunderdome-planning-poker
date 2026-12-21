@@ -127,7 +127,7 @@ func TestStoryboardJourney(t *testing.T) {
 	t.Run("a board saved as a template starts new boards with its structure but not its stories", func(t *testing.T) {
 		boardID, columnID, _ := newBoard(t)
 		require.NoError(t, svc.SetStoryboardJourneyEnabled(ctx, boardID, true))
-		_, err := svc.CreateStoryboardStory(boardID, insert(`SELECT goal_id::text FROM thunderdome.storyboard_column WHERE id = $1`, columnID), columnID, owner, nil)
+		_, err := svc.CreateStoryboardStory(boardID, insert(`SELECT goal_id::text FROM thunderdome.storyboard_column WHERE id = $1`, columnID), columnID, owner, nil, "")
 		require.NoError(t, err)
 		team := insert(`INSERT INTO thunderdome.team (name) VALUES ('templates') RETURNING id`)
 
