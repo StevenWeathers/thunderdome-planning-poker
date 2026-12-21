@@ -5,6 +5,7 @@
   import { appRoutes } from '../../config';
   import { validateUserIsAdmin } from '../../validationUtils';
   import AdminPageLayout from '../../components/admin/AdminPageLayout.svelte';
+  import { deliveryQueueNames } from '../../components/admin/names';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import HeadCol from '../../components/table/HeadCol.svelte';
@@ -39,14 +40,7 @@
   // only the answer to the last request is shown, as tabs can be changed while one is under way
   let listRequest = 0;
 
-  const queueNames = $derived<Record<DeliveryQueue, string>>({
-    invite: $LL.deliveryQueueInvite(),
-    email: $LL.deliveryQueueEmail(),
-    notification: $LL.deliveryQueueNotification(),
-    feedback: $LL.deliveryQueueFeedback(),
-    webhook: $LL.deliveryQueueWebhook(),
-    integration: $LL.deliveryQueueIntegration(),
-  });
+  const queueNames = $derived(deliveryQueueNames($LL));
 
   // webhook deliveries and integration jobs are sent to a host, the other queues are of email
   const isEmail = $derived(activeQueue !== 'webhook' && activeQueue !== 'integration');
@@ -165,6 +159,10 @@
       router.route(appRoutes.landing);
       return;
     }
+
+    // the dashboard links to the queue that needs attention
+    const queue = new URLSearchParams(window.location.search).get('queue');
+    if (queue && Object.hasOwn(queueNames, queue)) activeQueue = queue as DeliveryQueue;
 
     getOverview();
     getItems();

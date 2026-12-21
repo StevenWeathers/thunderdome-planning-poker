@@ -75,6 +75,19 @@ describe('Admin delivery page', () => {
     await expect.element(page.getByText('bob@example.com')).toBeVisible();
   });
 
+  it('opens on the queue the address names', async () => {
+    window.history.replaceState(null, '', '?queue=feedback');
+    try {
+      setup();
+
+      await expect
+        .element(page.getByRole('tab', { name: /Feedback updates/ }))
+        .toHaveAttribute('aria-selected', 'true');
+    } finally {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  });
+
   it('has a tab for other emails', async () => {
     const { xfetch } = setup({ queues: ['invite', 'email'] });
 
