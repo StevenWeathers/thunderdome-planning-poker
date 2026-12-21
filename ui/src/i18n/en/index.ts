@@ -7413,6 +7413,17 @@ const en: BaseTranslation = {
   deliveryRetryQueuedFor: 'Retry {type:string} to {destination:string}',
   deliveryDiscardQueuedFor: 'Discard {type:string} to {destination:string}',
   deliveryDiscardQueuedConfirm: 'Stop trying to send {type:string} to {destination:string}?',
+  adminUserAssignedTo: 'Assigned to',
+  adminUserBelongsTo: 'Belongs to',
+  adminUserMembershipsError: "Couldn't load the user's memberships.",
+  adminUserMfaOn: '2FA on',
+  adminUserNoDepartments: 'This user has no departments.',
+  adminUserNoOrganizations: 'This user has no organizations.',
+  adminUserNoProjects: 'This user has no projects.',
+  adminUserNoSupportTickets: 'This user has no support tickets.',
+  adminUserNoTeams: 'This user has no teams.',
+  adminUserNotVerified: 'Not verified',
+  adminUserSupportTicketsError: "Couldn't load the user's support tickets.",
 };
 
 export default en;

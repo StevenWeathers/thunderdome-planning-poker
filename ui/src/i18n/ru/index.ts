@@ -7454,6 +7454,17 @@ const ru: Translation = {
   deliveryRetryQueuedFor: 'Повторить {type:string} для {destination:string}',
   deliveryDiscardQueuedFor: 'Отменить {type:string} для {destination:string}',
   deliveryDiscardQueuedConfirm: 'Прекратить попытки отправить {type:string} на {destination:string}?',
+  adminUserAssignedTo: 'Назначено',
+  adminUserBelongsTo: 'Относится к',
+  adminUserMembershipsError: 'Не удалось загрузить участие пользователя.',
+  adminUserMfaOn: '2FA включена',
+  adminUserNoDepartments: 'У этого пользователя нет отделов.',
+  adminUserNoOrganizations: 'У этого пользователя нет организаций.',
+  adminUserNoProjects: 'У этого пользователя нет проектов.',
+  adminUserNoSupportTickets: 'У этого пользователя нет обращений в поддержку.',
+  adminUserNoTeams: 'У этого пользователя нет команд.',
+  adminUserNotVerified: 'Не подтверждён',
+  adminUserSupportTicketsError: 'Не удалось загрузить обращения пользователя в поддержку.',
 };
 
 export default ru;

@@ -7388,6 +7388,17 @@ const fa: Translation = {
   deliveryRetryQueuedFor: 'تلاش دوباره برای ارسال {type:string} به {destination:string}',
   deliveryDiscardQueuedFor: 'کنار گذاشتن {type:string} برای {destination:string}',
   deliveryDiscardQueuedConfirm: 'تلاش برای ارسال {type:string} به {destination:string} متوقف شود؟',
+  adminUserAssignedTo: 'واگذار شده به',
+  adminUserBelongsTo: 'متعلق به',
+  adminUserMembershipsError: 'بارگیری عضویت‌های کاربر ممکن نشد.',
+  adminUserMfaOn: 'احراز دومرحله‌ای فعال',
+  adminUserNoDepartments: 'این کاربر هیچ دپارتمانی ندارد.',
+  adminUserNoOrganizations: 'این کاربر هیچ سازمانی ندارد.',
+  adminUserNoProjects: 'این کاربر هیچ پروژه‌ای ندارد.',
+  adminUserNoSupportTickets: 'این کاربر هیچ تیکت پشتیبانی ندارد.',
+  adminUserNoTeams: 'این کاربر هیچ تیمی ندارد.',
+  adminUserNotVerified: 'تأیید نشده',
+  adminUserSupportTicketsError: 'بارگیری تیکت‌های پشتیبانی کاربر ممکن نشد.',
 };
 
 export default fa;

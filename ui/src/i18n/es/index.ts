@@ -7503,6 +7503,17 @@ const es: Translation = {
   deliveryRetryQueuedFor: 'Reintentar {type:string} a {destination:string}',
   deliveryDiscardQueuedFor: 'Descartar {type:string} a {destination:string}',
   deliveryDiscardQueuedConfirm: '¿Dejar de intentar enviar {type:string} a {destination:string}?',
+  adminUserAssignedTo: 'Asignado a',
+  adminUserBelongsTo: 'Pertenece a',
+  adminUserMembershipsError: 'No se pudieron cargar las membresías del usuario.',
+  adminUserMfaOn: '2FA activada',
+  adminUserNoDepartments: 'Este usuario no tiene departamentos.',
+  adminUserNoOrganizations: 'Este usuario no tiene organizaciones.',
+  adminUserNoProjects: 'Este usuario no tiene proyectos.',
+  adminUserNoSupportTickets: 'Este usuario no tiene tickets de soporte.',
+  adminUserNoTeams: 'Este usuario no tiene equipos.',
+  adminUserNotVerified: 'Sin verificar',
+  adminUserSupportTicketsError: 'No se pudieron cargar los tickets de soporte del usuario.',
 };
 
 export default es;

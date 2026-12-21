@@ -7512,6 +7512,17 @@ const it: Translation = {
   deliveryRetryQueuedFor: 'Riprova {type:string} verso {destination:string}',
   deliveryDiscardQueuedFor: 'Scarta {type:string} verso {destination:string}',
   deliveryDiscardQueuedConfirm: 'Smettere di provare a inviare {type:string} a {destination:string}?',
+  adminUserAssignedTo: 'Assegnato a',
+  adminUserBelongsTo: 'Appartiene a',
+  adminUserMembershipsError: 'Impossibile caricare le appartenenze dell’utente.',
+  adminUserMfaOn: '2FA attiva',
+  adminUserNoDepartments: 'Questo utente non ha dipartimenti.',
+  adminUserNoOrganizations: 'Questo utente non ha organizzazioni.',
+  adminUserNoProjects: 'Questo utente non ha progetti.',
+  adminUserNoSupportTickets: 'Questo utente non ha ticket di supporto.',
+  adminUserNoTeams: 'Questo utente non ha team.',
+  adminUserNotVerified: 'Non verificato',
+  adminUserSupportTicketsError: 'Impossibile caricare i ticket di supporto dell’utente.',
 };
 
 export default it;

@@ -7551,6 +7551,17 @@ const fr: Translation = {
   deliveryRetryQueuedFor: 'Réessayer {type:string} vers {destination:string}',
   deliveryDiscardQueuedFor: 'Abandonner {type:string} vers {destination:string}',
   deliveryDiscardQueuedConfirm: 'Ne plus essayer d’envoyer {type:string} vers {destination:string} ?',
+  adminUserAssignedTo: 'Attribué à',
+  adminUserBelongsTo: 'Appartient à',
+  adminUserMembershipsError: 'Impossible de charger les adhésions de l’utilisateur.',
+  adminUserMfaOn: '2FA activée',
+  adminUserNoDepartments: 'Cet utilisateur n’a aucun département.',
+  adminUserNoOrganizations: 'Cet utilisateur n’a aucune organisation.',
+  adminUserNoProjects: 'Cet utilisateur n’a aucun projet.',
+  adminUserNoSupportTickets: 'Cet utilisateur n’a aucun ticket d’assistance.',
+  adminUserNoTeams: 'Cet utilisateur n’a aucune équipe.',
+  adminUserNotVerified: 'Non vérifié',
+  adminUserSupportTicketsError: 'Impossible de charger les tickets d’assistance de l’utilisateur.',
 };
 
 export default fr;
