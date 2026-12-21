@@ -91832,7 +91832,8 @@ paths:
       tags:
       - subscription
     post:
-      description: Creates a subscription
+      description: Creates a subscription. Guests can't own one, their user_id is
+        refused
       parameters:
       - description: new subscription object
         in: body
@@ -91852,6 +91853,10 @@ paths:
                 data:
                   $ref: '#/definitions/thunderdome.Subscription'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -91916,7 +91921,8 @@ paths:
       tags:
       - subscription
     put:
-      description: Updates a Subscription
+      description: Updates a Subscription. The owner doesn't change, and a user_id
+        other than the owner's is refused when it is a guest or unknown
       parameters:
       - description: the subscription ID to update
         in: path
@@ -91941,6 +91947,10 @@ paths:
                 data:
                   $ref: '#/definitions/thunderdome.Subscription'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
