@@ -3,7 +3,6 @@ package admin
 import (
 	"context"
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -114,6 +113,20 @@ func (d *Service) StorageTotals(ctx context.Context) (*thunderdome.StorageTotals
 	return totals, nil
 }
 
+// what owners can be sorted by. The query takes its ORDER BY from here rather than from what was asked for, so nothing
+// of a request is ever part of it.
+var storageOwnerSorts = func() map[string]string {
+	sorts := map[string]string{
+		thunderdome.StorageSortName:  "lower(o.name)",
+		thunderdome.StorageSortTotal: "u.total",
+	}
+	for _, kind := range thunderdome.StorageKinds {
+		sorts[kind] = "u." + kind
+	}
+
+	return sorts
+}()
+
 // StorageOwners gets a page of the organizations, teams or users that keep files, sorted by name, by all they use or by
 // what they use of one kind, and how many there are
 func (d *Service) StorageOwners(ctx context.Context, ownerType string, sort string, desc bool, limit int, offset int,
@@ -123,16 +136,8 @@ func (d *Service) StorageOwners(ctx context.Context, ownerType string, sort stri
 		return nil, 0, fmt.Errorf("unknown storage owner type %q", ownerType)
 	}
 
-	// only the constants of thunderdome are ever part of the query
-	var order string
-	switch {
-	case sort == thunderdome.StorageSortName:
-		order = "lower(o.name)"
-	case sort == thunderdome.StorageSortTotal:
-		order = "u.total"
-	case slices.Contains(thunderdome.StorageKinds, sort):
-		order = "u." + sort
-	default:
+	order, ok := storageOwnerSorts[sort]
+	if !ok {
 		return nil, 0, fmt.Errorf("unknown storage sort %q", sort)
 	}
 	if desc {
