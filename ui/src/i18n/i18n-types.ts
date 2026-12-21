@@ -3960,6 +3960,10 @@ type RootTranslation = {
 	 */
 	planningPokerGuideLink: string
 	/**
+	 * N​e​w​ ​t​o​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	retroGuideLink: string
+	/**
 	 * A​d​d​ ​S​t​o​r​y​ ​t​o​ ​C​o​l​u​m​n
 	 */
 	storyboardAddStoryToColumn: string
@@ -33657,6 +33661,10 @@ export type TranslationFunctions = {
 	 * New to Planning Poker? Read the guide
 	 */
 	planningPokerGuideLink: () => LocalizedString
+	/**
+	 * New to Retrospectives? Read the guide
+	 */
+	retroGuideLink: () => LocalizedString
 	/**
 	 * Add Story to Column
 	 */

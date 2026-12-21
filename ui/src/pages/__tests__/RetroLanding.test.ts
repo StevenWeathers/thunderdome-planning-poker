@@ -40,4 +40,12 @@ describe('Retro Landing page', () => {
       .element(page.getByText(/publish the retro to Confluence or GitLab Wiki \(paid plans\)/))
       .toBeInTheDocument();
   });
+
+  it('links to the Retrospectives guide', async () => {
+    render(RetroLanding);
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to Retrospectives? Read the guide' }))
+      .toHaveAttribute('href', '/guides/retrospectives');
+  });
 });

@@ -794,6 +794,8 @@ is offered first.
 
 Facilitates an agile sprint retrospective.
 
+New to the practice? The Retrospectives guide at `/guides/retrospectives` explains it, with a worked example.
+
 Retrospectives happen in phases. The first phase is the Prime Directive. You may edit or delete the retro at any time.
 
 A retro is made from a template of columns. Besides the five that come with it, Worked/Improvements/Questions,

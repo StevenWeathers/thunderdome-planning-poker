@@ -1023,6 +1023,7 @@ const de: Translation = {
   agileGuides: 'Agile Leitfäden',
   storyMappingGuideLink: 'Neu beim Story Mapping? Zum Leitfaden',
   planningPokerGuideLink: 'Neu beim Planning Poker? Zum Leitfaden',
+  retroGuideLink: 'Neu bei Retrospektiven? Zum Leitfaden',
   storyboardAddStoryToColumn: 'Story zur Spalte hinzufügen',
   storyboardAddSuccess: 'Storyboard erfolgreich hinzugefügt.',
   storyboardColumns: 'Storyboard-Spalten',

@@ -1001,6 +1001,7 @@ const fa: Translation = {
   agileGuides: 'راهنماهای چابک',
   storyMappingGuideLink: 'با نگاشت داستان آشنا نیستید؟ راهنما را بخوانید',
   planningPokerGuideLink: 'با Planning Poker آشنا نیستید؟ راهنما را بخوانید',
+  retroGuideLink: 'با بازنگری‌ها آشنا نیستید؟ راهنما را بخوانید',
   storyboardAddStoryToColumn: 'افزودن داستان به ستون',
   storyboardAddSuccess: 'استوری‌بورد با موفقیت افزوده شد.',
   storyboardColumns: 'ستون‌های استوری‌بورد',
