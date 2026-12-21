@@ -3206,6 +3206,8 @@ visible to visitors.
 
 An instance admin can [lock a portal](#public-links) that is abused. **Feedback** then shows that it is locked and why.
 
+![A portal an admin locked, as its project sees it](img/feedback-portal-locked.png)
+
 To keep bots out, posting and voting are limited for each address, a hidden field turns away simple scripts, and no more
 than 200 posts wait for approval at a time. The limits can be changed, see [Configuration](CONFIGURATION.md).
 
@@ -5372,6 +5374,8 @@ department, team or user that owns it. Filter by type and by whether it is locke
 is listed by its project's name, with its title, its address, whether it requires sign in and is moderated, and how many
 posts it has. Opening its public link shows what anyone with the link sees. The page gives admins no other view of
 private content.
+
+![A locked feedback portal on the Public links page](img/public-links-feedback-portal.png)
 
 **Lock** stops public sharing of an item without deleting it, and asks for a reason.
 
