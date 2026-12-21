@@ -7,7 +7,7 @@ import type { TimesheetSection } from './timesheet';
 const section = (name: string, memberId: string): TimesheetSection => ({
   memberId,
   name,
-  categories: [],
+  entries: [],
   tickets: [
     {
       itemId: 'i1',
@@ -60,8 +60,9 @@ describe('Timesheet', () => {
 describe('Timesheet time on categories', () => {
   const withCategories = (): TimesheetSection => ({
     ...section('Sam', 'sam'),
-    categories: [
-      { categoryId: 'c1', name: 'Standup', color: 'blue', minutes: { '2026-12-01': 15, '2026-12-02': 15 }, total: 30 },
+    entries: [
+      { entryId: 'e1', name: 'Meeting', color: 'blue', description: 'Kickoff', date: '2026-12-01', minutes: 15 },
+      { entryId: 'e2', name: 'Meeting', color: 'blue', description: '', date: '2026-12-02', minutes: 15 },
     ],
     dayTotals: { '2026-12-01': 105, '2026-12-02': 15, '2026-12-03': 30 },
     total: 150,
@@ -71,12 +72,19 @@ describe('Timesheet time on categories', () => {
     render(Timesheet, { sections: [withCategories()], days, projectId: 'p1' });
 
     await expect.element(page.getByText('Time not on a work item')).toBeVisible();
-    const category = page.getByTestId('timesheet-category');
-    await expect.element(category).toHaveTextContent('Standup');
-    await expect.element(category.getByText('Standup')).toHaveClass(/bg-blue-100/);
-    const cells = Array.from(category.element().querySelectorAll('td[data-day]')).map(cell => cell.textContent);
-    expect(cells).toEqual(['15m', '15m', '']);
-    await expect.element(page.getByTestId('timesheet-category-total')).toHaveTextContent('30m');
+    const rows = page.getByTestId('timesheet-category');
+    expect(rows.elements()).toHaveLength(2);
+    await expect.element(rows.first()).toHaveTextContent('Meeting - Kickoff');
+    await expect.element(rows.nth(1).getByRole('rowheader')).toHaveTextContent(/^Meeting$/);
+    await expect.element(rows.first().getByText('Meeting')).toHaveClass(/bg-blue-100/);
+    const cells = rows
+      .elements()
+      .map(row => Array.from(row.querySelectorAll('td[data-day]')).map(cell => cell.textContent));
+    expect(cells).toEqual([
+      ['15m', '', ''],
+      ['', '15m', ''],
+    ]);
+    await expect.element(page.getByTestId('timesheet-category-total').first()).toHaveTextContent('15m');
   });
 
   it('adds them to the totals of the member', async () => {

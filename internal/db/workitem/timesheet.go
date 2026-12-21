@@ -86,15 +86,14 @@ func (s *Service) ListTimesheet(ctx context.Context, projectID string, from time
 	}
 
 	categoryRows, err := s.DB.QueryContext(ctx,
-		`SELECT COALESCE(e.user_id::text, ''), c.id, c.name, c.color,
+		`SELECT e.id, COALESCE(e.user_id::text, ''), c.id, c.name, c.color, e.description,
 			to_char((e.started_at AT TIME ZONE 'UTC') + $4::int * INTERVAL '1 minute', 'YYYY-MM-DD') AS day,
-			SUM(e.minutes)
+			e.minutes
 		FROM thunderdome.project_time_entry e
 		JOIN thunderdome.project_time_category c ON c.id = e.category_id
 		WHERE e.project_id = $1 AND e.started_at >= $2 AND e.started_at < $3
 			AND ($5 = '' OR e.user_id = NULLIF($5, '')::uuid)
-		GROUP BY e.user_id, c.id, c.name, c.color, c.sort_order, day
-		ORDER BY day, c.sort_order, LOWER(c.name), c.id, e.user_id`,
+		ORDER BY e.started_at, c.sort_order, e.id`,
 		projectID, start, end, offsetMinutes, userID,
 	)
 	if err != nil {
@@ -103,8 +102,8 @@ func (s *Service) ListTimesheet(ctx context.Context, projectID string, from time
 	defer categoryRows.Close()
 	for categoryRows.Next() {
 		row := &thunderdome.TimesheetCategoryRow{}
-		if err := categoryRows.Scan(&row.UserID, &row.CategoryID, &row.CategoryName, &row.CategoryColor, &row.Date,
-			&row.Minutes); err != nil {
+		if err := categoryRows.Scan(&row.EntryID, &row.UserID, &row.CategoryID, &row.CategoryName,
+			&row.CategoryColor, &row.Description, &row.Date, &row.Minutes); err != nil {
 			return nil, fmt.Errorf("scan timesheet category row error: %w", err)
 		}
 		timesheet.CategoryRows = append(timesheet.CategoryRows, row)

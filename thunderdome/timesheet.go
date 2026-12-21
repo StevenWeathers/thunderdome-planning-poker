@@ -32,12 +32,14 @@ type TimesheetRow struct {
 	Minutes int    `json:"minutes"`
 }
 
-// TimesheetCategoryRow is the time one member logged on one time category that day, which is time not on a work item
+// TimesheetCategoryRow is one time entry, which is time not on a work item. Entries are not added together.
 type TimesheetCategoryRow struct {
+	EntryID       string `json:"entryId"`
 	UserID        string `json:"userId"`
 	CategoryID    string `json:"categoryId"`
 	CategoryName  string `json:"categoryName"`
 	CategoryColor string `json:"categoryColor"`
+	Description   string `json:"description"`
 	// Date is YYYY-MM-DD in the viewer's time zone, the day the time started
 	Date    string `json:"date"`
 	Minutes int    `json:"minutes"`

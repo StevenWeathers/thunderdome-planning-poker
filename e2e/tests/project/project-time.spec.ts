@@ -94,6 +94,13 @@ test.describe("Project time that isn't on a work item", { tag: ["@project"] }, (
     await expect(page.getByTestId("timesheet-ticket")).toContainText("Login page");
     await expect(page.getByText("Time not on a work item")).toBeVisible();
     await expect(page.getByTestId("timesheet-category")).toContainText("Planning");
+    // an entry is named by its category and what it was
+    await pool.query(
+      "UPDATE thunderdome.project_time_entry SET description = 'Sprint goals' WHERE project_id = $1",
+      [projectId],
+    );
+    await page.reload();
+    await expect(page.getByTestId("timesheet-category")).toContainText("Planning - Sprint goals");
   });
 
   test("a scheduled ceremony is confirmed or skipped, and logs time only when confirmed", async ({

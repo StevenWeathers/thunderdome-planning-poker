@@ -23,26 +23,32 @@ const timesheet: Timesheet = {
   rows: [{ userId: 'sam', itemId: 'i1', itemKey: 'APP-1', itemTitle: 'Login', date: '2026-12-01', minutes: 60 }],
   categoryRows: [
     {
+      entryId: 'e1',
       userId: 'sam',
       categoryId: 'c1',
       categoryName: 'Standup',
       categoryColor: 'blue',
+      description: '',
       date: '2026-12-01',
       minutes: 15,
     },
     {
+      entryId: 'e2',
       userId: 'sam',
       categoryId: 'c1',
       categoryName: 'Standup',
       categoryColor: 'blue',
+      description: '',
       date: '2026-12-02',
       minutes: 15,
     },
     {
+      entryId: 'e3',
       userId: 'alex',
       categoryId: 'c2',
       categoryName: 'Retro',
       categoryColor: 'orange',
+      description: 'What went\nwell, mostly',
       date: '2026-12-03',
       minutes: 45,
     },
@@ -55,8 +61,9 @@ describe('buildSections with time on categories', () => {
 
     expect(sections.map(section => section.name)).toEqual(['Sam', 'Alex']);
     expect(sections[0].tickets).toHaveLength(1);
-    expect(sections[0].categories).toEqual([
-      { categoryId: 'c1', name: 'Standup', color: 'blue', minutes: { '2026-12-01': 15, '2026-12-02': 15 }, total: 30 },
+    expect(sections[0].entries).toEqual([
+      { entryId: 'e1', name: 'Standup', color: 'blue', description: '', date: '2026-12-01', minutes: 15 },
+      { entryId: 'e2', name: 'Standup', color: 'blue', description: '', date: '2026-12-02', minutes: 15 },
     ]);
     expect(sections[0].dayTotals).toEqual({ '2026-12-01': 75, '2026-12-02': 15 });
     expect(sections[0].total).toBe(90);
@@ -67,7 +74,7 @@ describe('buildSections with time on categories', () => {
     const sections = buildSections(timesheet);
 
     expect(sections[1].tickets).toHaveLength(0);
-    expect(sections[1].categories).toHaveLength(1);
+    expect(sections[1].entries).toHaveLength(1);
   });
 
   it('reads a timesheet that has no category time', () => {
@@ -84,15 +91,25 @@ describe('buildSections with time on categories', () => {
   });
 });
 
+describe('buildSections with entries alike', () => {
+  it('keeps each on its own, even of the same category, description and day', () => {
+    const entry = timesheet.categoryRows![0];
+    const sections = buildSections({ ...timesheet, rows: [], categoryRows: [entry, { ...entry, entryId: 'e9' }] });
+
+    expect(sections[0].entries.map(e => e.entryId)).toEqual(['e1', 'e9']);
+    expect(sections[0].total).toBe(30);
+  });
+});
+
 describe('timesheetCsv with time on categories', () => {
-  it('has a type column, and a category line has no ticket and its name as the title', () => {
+  it('has a type column, and a line for each entry with no ticket, its category and description as the title', () => {
     const lines = timesheetCsv(buildSections(timesheet), labels).trimEnd().split('\r\n');
 
     expect(lines[0]).toBe('Member,Type,Ticket,Title,Date,Hours');
     expect(lines).toContain('Sam,Work item,APP-1,Login,2026-12-01,1.00');
     expect(lines).toContain('Sam,Time category,,Standup,2026-12-01,0.25');
     expect(lines).toContain('Sam,Time category,,Standup,2026-12-02,0.25');
-    expect(lines).toContain('Alex,Time category,,Retro,2026-12-03,0.75');
+    expect(lines).toContain('Alex,Time category,,"Retro - What went well, mostly",2026-12-03,0.75');
     expect(lines).toHaveLength(1 + 4);
   });
 
