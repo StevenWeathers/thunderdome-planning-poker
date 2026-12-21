@@ -1,4 +1,5 @@
-// Package adminapi holds the REST handlers of app administration: admins, alerts, maintenance and subscriptions.
+// Package adminapi holds the REST handlers of app administration: admins, alerts, maintenance, queued email and
+// subscriptions.
 package adminapi
 
 import (
@@ -21,6 +22,10 @@ type Config struct {
 	SubscriptionsEnabled      bool
 	// ProjectAttachmentsMaxBytes is the most a project's attachments may take up together
 	ProjectAttachmentsMaxBytes int64
+	SMTPEnabled                bool
+	// ItemEmailNotifications and FeatureProjectFeedbackPortal turn on the queues of their email
+	ItemEmailNotifications       bool
+	FeatureProjectFeedbackPortal bool
 }
 
 // Service serves the handlers
@@ -43,6 +48,7 @@ type Service struct {
 	StoryboardDataSvc   StoryboardDataSvc
 	SubscriptionDataSvc SubscriptionDataSvc
 	NotificationDataSvc NotificationDataSvc
+	DeliveryDataSvc     DeliveryDataSvc
 
 	// DisconnectUser ends a user's live connections
 	DisconnectUser func(userID string)

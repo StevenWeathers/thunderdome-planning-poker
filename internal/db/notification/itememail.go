@@ -12,9 +12,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// itemEmailMaxAge is how old a notification can be and still be emailed, so that turning emailing on, or mail coming
+// ItemEmailMaxAge is how old a notification can be and still be emailed, so that turning emailing on, or mail coming
 // back after being down, doesn't send what is no longer news
-const itemEmailMaxAge = "24 hours"
+const ItemEmailMaxAge = "24 hours"
 
 // wikiSaveQuietWindow is how long a wiki page must go without another save before its watchers are emailed of them.
 // A newer save replaces the notice and starts the wait again, so a live editing session or a run of saves sends one.
@@ -82,13 +82,15 @@ func (s *Service) ItemEmailClaim(
 				SELECT id FROM thunderdome.notification
 				WHERE email_pending AND type = ANY($4::text[]) AND email_attempts < $1
 					AND read_date IS NULL AND dismissed_date IS NULL
-					AND created_date > NOW() - $5::interval
+					AND GREATEST(created_date, email_retry_date) > NOW() - $5::interval
 					AND (type <> $13 OR created_date < NOW() - $14::interval)
-					AND (email_last_attempt_date IS NULL OR email_last_attempt_date < NOW() - email_attempts * $2::interval)
+					-- one retried by an admin waits as after a first try, as that send may still be under way
+					AND (email_last_attempt_date IS NULL
+						OR email_last_attempt_date < NOW() - GREATEST(email_attempts, 1) * $2::interval)
 				ORDER BY created_date LIMIT $3
 				FOR UPDATE SKIP LOCKED
 			)
-			RETURNING n.id, n.user_id, n.type, n.reference_id, n.target_id, n.data
+			RETURNING n.id, n.user_id, n.type, n.reference_id, n.target_id, n.data, n.email_attempts
 		)
 		SELECT c.id, c.type, u.name, u.email, COALESCE(actor.name, ''), COALESCE(i.id::text, ''), COALESCE(i.item_key, ''),
 			COALESCE(i.title, ''), COALESCE(project.id::text, hp.id::text, ''), COALESCE(project.name, hp.name, ''),
@@ -101,7 +103,20 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', ''),
 			COALESCE(wp.id::text, wq.id::text, ''), COALESCE(wp.title, wq.title, ''),
 			COALESCE(mc.name, ''), COALESCE(to_char(mc.expiry_date, 'YYYY-MM-DD'), ''), COALESCE(org.name, ''),
-			COALESCE(c.data->>'userId', ''), COALESCE(rc.name, '')
+			COALESCE(c.data->>'userId', ''), COALESCE(rc.name, ''), c.email_attempts,
+			-- whether there is still something to send, and someone to send it to
+			COALESCE(u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
+			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
+					OR `+OwnerReader("c.user_id")+`))
+				OR (wp.id IS NOT NULL AND `+wikiNoticeAudience("c.type", "u", "c.user_id", "c.reference_id")+`)
+				OR (wq.id IS NOT NULL AND `+wikiQuestionAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (hp.id IS NOT NULL AND `+projectAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (rc.id IS NOT NULL AND `+db.ReviewWriterCurrent("rc", "c.user_id")+`)
+				OR org.id IS NOT NULL), FALSE)
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
 		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type = ANY($10::text[])
@@ -126,18 +141,6 @@ func (s *Service) ItemEmailClaim(
 				WHERE rp.cycle_id = rc.id AND rp.reviewer_id = c.user_id AND rp.submitted_date IS NULL
 					AND CASE c.type WHEN $18 THEN rp.overdue_reminded_date ELSE rp.due_reminded_date END IS NOT NULL)
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
-		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
-			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
-				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
-					OR `+OwnerReader("c.user_id")+`))
-				OR (wp.id IS NOT NULL AND `+wikiNoticeAudience("c.type", "u", "c.user_id", "c.reference_id")+`)
-				OR (wq.id IS NOT NULL AND `+wikiQuestionAudience("u", "c.user_id", "c.reference_id")+`)
-				OR (hp.id IS NOT NULL AND `+projectAudience("u", "c.user_id", "c.reference_id")+`)
-				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
-				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
-				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`)
-				OR (rc.id IS NOT NULL AND `+db.ReviewWriterCurrent("rc", "c.user_id")+`)
-				OR org.id IS NOT NULL)
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
@@ -151,7 +154,7 @@ func (s *Service) ItemEmailClaim(
 			thunderdome.NotificationTypeWikiPageVerifyExpiring, thunderdome.NotificationTypeWikiPageVerifyExpired,
 			thunderdome.NotificationTypeWikiApprovalRequested, thunderdome.NotificationTypeWikiApprovalDecided,
 			thunderdome.NotificationTypeWikiQuestionAnswered, thunderdome.NotificationTypeWikiAnswerAccepted,
-			thunderdome.NotificationTypeWikiQuestionMentioned, thunderdome.NotificationTypeOrgCredentialExpiring), itemEmailMaxAge,
+			thunderdome.NotificationTypeWikiQuestionMentioned, thunderdome.NotificationTypeOrgCredentialExpiring), ItemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,
@@ -165,22 +168,39 @@ func (s *Service) ItemEmailClaim(
 	defer rows.Close()
 
 	claimed := make([]thunderdome.QueuedItemEmail, 0)
+	letGo := make([]string, 0)
 	for rows.Next() {
 		var q thunderdome.QueuedItemEmail
+		var attempts int
+		var sendable bool
 		if err := rows.Scan(
 			&q.ID, &q.Type, &q.UserName, &q.UserEmail, &q.Actor, &q.ItemID, &q.ItemKey, &q.ItemTitle, &q.ProjectID,
 			&q.ProjectName, &q.Status, &q.RoadmapID, &q.RoadmapName, &q.Health, &q.OwnerProjectID, &q.OwnerTeamID,
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
 			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
 			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle, &q.CredentialName, &q.CredentialExpiry,
-			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName,
+			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName, &attempts, &sendable,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}
-		claimed = append(claimed, q)
+		switch {
+		case sendable:
+			claimed = append(claimed, q)
+		case attempts >= maxAttempts:
+			letGo = append(letGo, q.ID)
+		}
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("item email claim rows error: %w", err)
+	}
+
+	// nothing was tried for these, so they haven't failed
+	if len(letGo) > 0 {
+		if _, err := s.DB.ExecContext(ctx,
+			`UPDATE thunderdome.notification SET email_pending = false WHERE id = ANY($1::uuid[])`, letGo,
+		); err != nil {
+			return nil, fmt.Errorf("item email let go error: %w", err)
+		}
 	}
 
 	return claimed, nil

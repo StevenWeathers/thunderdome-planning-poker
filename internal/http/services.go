@@ -28,6 +28,7 @@ type AccountServices struct {
 	SubscriptionSvc     *subscription.Service
 	NotificationDataSvc NotificationDataSvc
 	InviteCodeDataSvc   InviteCodeDataSvc
+	DeliveryDataSvc     DeliveryDataSvc
 }
 
 // TeamServices keep organizations, departments and teams, and what belongs to them

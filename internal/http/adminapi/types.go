@@ -62,6 +62,14 @@ type ApiKeyDataSvc interface {
 	GetAPIKeys(ctx context.Context, limit int, offset int) []*thunderdome.UserAPIKey
 }
 
+// DeliveryDataSvc is what these handlers need of it
+type DeliveryDataSvc interface {
+	DeliverySummary(ctx context.Context, queues []string) ([]thunderdome.DeliveryQueueSummary, error)
+	DeliveryList(ctx context.Context, queue string, limit int, offset int) ([]*thunderdome.DeliveryItem, int, error)
+	DeliveryRetry(ctx context.Context, queue string, id string) error
+	DeliveryDiscard(ctx context.Context, queue string, id string) error
+}
+
 // AlertDataSvc is what these handlers need of it
 type AlertDataSvc interface {
 	GetActiveAlerts(ctx context.Context) []any

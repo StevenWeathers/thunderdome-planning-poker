@@ -131,12 +131,6 @@ func TestRunOnce(t *testing.T) {
 	}
 }
 
-func TestKinds(t *testing.T) {
-	assert.Equal(t, []string{"TEAM"}, (&Sender{}).kinds())
-	assert.Equal(t, []string{"TEAM", "ORGANIZATION", "DEPARTMENT", "PROJECT"},
-		(&Sender{OrganizationsEnabled: true, ProjectsEnabled: true}).kinds())
-}
-
 func TestRunOnceClaimsWithTheConfiguredLimits(t *testing.T) {
 	queue := &fakeQueue{}
 	s := &Sender{

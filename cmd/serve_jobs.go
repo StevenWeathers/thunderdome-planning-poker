@@ -21,6 +21,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/reviewreminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/teamdigest"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikireview"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
 
@@ -57,7 +58,7 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	if c.Smtp.Enabled && c.Config.ItemEmailNotifications {
 		itemEmailSender := &itememailsender.Sender{
 			Queue: data.notifications, Email: emailSvc, Logger: logger,
-			MaxAttempts: 5, RetryDelay: 5 * time.Minute, BatchSize: 20,
+			MaxAttempts: thunderdome.ItemEmailMaxAttempts, RetryDelay: 5 * time.Minute, BatchSize: 20,
 		}
 		go itemEmailSender.Run(context.Background())
 	}
@@ -66,7 +67,8 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	// when its status changes
 	if c.Feature.Project && c.Feature.ProjectFeedbackPortal {
 		feedbackSender := &feedbacksender.Sender{
-			Queue: data.feedback, Logger: logger, MaxAttempts: 5, RetryDelay: 5 * time.Minute, BatchSize: 20,
+			Queue: data.feedback, Logger: logger, MaxAttempts: thunderdome.FeedbackEmailMaxAttempts,
+			RetryDelay: 5 * time.Minute, BatchSize: 20,
 		}
 		if c.Smtp.Enabled {
 			feedbackSender.Email = emailSvc

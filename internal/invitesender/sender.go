@@ -78,18 +78,6 @@ type Sender struct {
 	BatchSize   int
 }
 
-func (s *Sender) kinds() []string {
-	kinds := []string{thunderdome.InviteKindTeam}
-	if s.OrganizationsEnabled {
-		kinds = append(kinds, thunderdome.InviteKindOrganization, thunderdome.InviteKindDepartment)
-	}
-	if s.ProjectsEnabled {
-		kinds = append(kinds, thunderdome.InviteKindProject)
-	}
-
-	return kinds
-}
-
 // Run sends what is queued, now and then, until the context ends
 func (s *Sender) Run(ctx context.Context) {
 	ticker := time.NewTicker(interval)
@@ -107,7 +95,7 @@ func (s *Sender) Run(ctx context.Context) {
 
 // RunOnce sends a batch of what is queued
 func (s *Sender) RunOnce(ctx context.Context) {
-	queued, err := s.Queue.InviteSendClaim(ctx, s.kinds(), s.MaxAttempts, s.RetryDelay, s.BatchSize)
+	queued, err := s.Queue.InviteSendClaim(ctx, thunderdome.InviteKinds(s.OrganizationsEnabled, s.ProjectsEnabled), s.MaxAttempts, s.RetryDelay, s.BatchSize)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("invite sender claim error", zap.Error(err))
 		return
