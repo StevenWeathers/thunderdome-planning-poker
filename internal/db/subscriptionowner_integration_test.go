@@ -87,3 +87,55 @@ func TestCleanGuestsKeepsSubscriptionOwners(t *testing.T) {
 	require.NoError(t, rows.Err())
 	assert.Equal(t, []string{subscribed}, remaining)
 }
+
+func TestUpdateSubscriptionOwner(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &subscription.Service{DB: d.DB, Logger: d.Logger}
+
+	userOfType := func(userType string) string {
+		return insertID(t, d,
+			`INSERT INTO thunderdome.users (name, type) VALUES ('integration', $1) RETURNING id`, userType)
+	}
+	// a guest from before guests were refused
+	owner := userOfType(thunderdome.GuestUserType)
+	id := insertID(t, d, `INSERT INTO thunderdome.subscription (user_id, customer_id, subscription_id, type)
+		VALUES ($1, 'cus_1', 'sub_1', 'user') RETURNING id`, owner)
+
+	tests := []struct {
+		name    string
+		userID  string
+		wantErr error
+	}{
+		{name: "no user", userID: ""},
+		{name: "owner who is a guest", userID: owner},
+		{name: "registered user", userID: userOfType(thunderdome.RegisteredUserType)},
+		{name: "another guest", userID: userOfType(thunderdome.GuestUserType),
+			wantErr: thunderdome.ErrSubscriptionUserNotRegistered},
+		{name: "user that doesn't exist", userID: "00000000-0000-0000-0000-000000000000",
+			wantErr: thunderdome.ErrSubscriptionUserNotRegistered},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			sub, err := svc.UpdateSubscription(ctx, id, thunderdome.Subscription{
+				UserID: tt.userID, CustomerID: "cus_1", SubscriptionID: "sub_1",
+				Type: thunderdome.SubscriptionTypeUser, Expires: time.Now().Add(time.Hour),
+			})
+
+			if tt.wantErr != nil {
+				assert.ErrorIs(t, err, tt.wantErr)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, owner, sub.UserID)
+		})
+	}
+
+	t.Run("no such subscription", func(t *testing.T) {
+		_, err := svc.UpdateSubscription(ctx, "00000000-0000-0000-0000-000000000000", thunderdome.Subscription{})
+
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, thunderdome.ErrSubscriptionUserNotRegistered)
+	})
+}

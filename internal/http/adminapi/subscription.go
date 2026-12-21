@@ -1,7 +1,6 @@
 package adminapi
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -203,7 +202,7 @@ func (s *Service) handleSubscriptionCreate() http.HandlerFunc {
 // handleSubscriptionUpdate updates a subscription
 //
 //	@Summary		Update Subscription
-//	@Description	Updates a Subscription. The owner doesn't change, and a guest's user_id is refused unless they are it
+//	@Description	Updates a Subscription. The owner doesn't change, and a user_id other than the owner's is refused when it is a guest or unknown
 //	@Tags			subscription
 //	@Produce		json
 //	@Param			subscriptionId	path	string					true	"the subscription ID to update"
@@ -244,18 +243,6 @@ func (s *Service) handleSubscriptionUpdate() http.HandlerFunc {
 			return
 		}
 
-		if ownerErr := s.checkSubscriptionOwner(ctx, subscriptionID, sub.UserID); ownerErr != nil {
-			if errors.Is(ownerErr, thunderdome.ErrSubscriptionUserNotRegistered) {
-				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, ownerErr.Error()))
-				return
-			}
-			s.Logger.Ctx(ctx).Error("handleSubscriptionUpdate checkSubscriptionOwner error",
-				zap.Error(ownerErr), zap.String("subscription_id", subscriptionID),
-				zap.String("session_user_id", sessionUserID))
-			web.Failure(w, http.StatusInternalServerError, ownerErr)
-			return
-		}
-
 		subscription, err := s.SubscriptionDataSvc.UpdateSubscription(ctx, subscriptionID, thunderdome.Subscription{
 			UserID:         sub.UserID,
 			TeamID:         sub.TeamID,
@@ -266,6 +253,10 @@ func (s *Service) handleSubscriptionUpdate() http.HandlerFunc {
 			Type:           sub.Type,
 			Expires:        sub.Expires,
 		})
+		if errors.Is(err, thunderdome.ErrSubscriptionUserNotRegistered) {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleSubscriptionUpdate error",
 				zap.Error(err), zap.String("subscription_id", subscriptionID),
@@ -276,32 +267,6 @@ func (s *Service) handleSubscriptionUpdate() http.HandlerFunc {
 
 		web.Success(w, http.StatusOK, subscription, nil)
 	}
-}
-
-// checkSubscriptionOwner refuses a guest named as the owner in an update. The current owner passes, so a
-// subscription a guest owned before that was refused can still be edited.
-func (s *Service) checkSubscriptionOwner(ctx context.Context, subscriptionID string, userID string) error {
-	if userID == "" {
-		return nil
-	}
-
-	existing, err := s.SubscriptionDataSvc.GetSubscriptionByID(ctx, subscriptionID)
-	if err != nil {
-		return err
-	}
-	if strings.EqualFold(existing.UserID, userID) {
-		return nil
-	}
-
-	user, err := s.UserDataSvc.GetUserByID(ctx, userID)
-	if err != nil {
-		return err
-	}
-	if user.Type == thunderdome.GuestUserType {
-		return thunderdome.ErrSubscriptionUserNotRegistered
-	}
-
-	return nil
 }
 
 // handleSubscriptionDelete handles deleting a subscription

@@ -182,10 +182,11 @@ func (s *Service) HandleWebhook() http.HandlerFunc {
 			_, err = s.dataSvc.CreateSubscription(ctx, sub)
 			if err != nil {
 				message := fmt.Sprintf("Error creating subscription: %v", err)
-				// the payment is taken, failing has Stripe retry, which succeeds if the guest registers meanwhile
+				// the payment is taken, failing has Stripe retry, which succeeds if the guest registers with email and
+				// password meanwhile. Signing in another way makes a new user, so that one needs creating by hand
 				if errors.Is(err, thunderdome.ErrSubscriptionUserNotRegistered) {
 					message = "Paid subscription not created for a guest or unknown user. Stripe will retry; " +
-						"if it stops before the user registers, create it for a registered user with these IDs"
+						"if that doesn't succeed, create it for the registered user with these IDs"
 				}
 				logger.Error(message,
 					zap.String("eventId", event.ID),

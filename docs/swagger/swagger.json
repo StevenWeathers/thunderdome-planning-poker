@@ -115932,7 +115932,7 @@
                 ]
             },
             "put": {
-                "description": "Updates a Subscription. The owner doesn't change, and a guest's user_id is refused unless they are it",
+                "description": "Updates a Subscription. The owner doesn't change, and a user_id other than the owner's is refused when it is a guest or unknown",
                 "produces": [
                     "application/json"
                 ],
