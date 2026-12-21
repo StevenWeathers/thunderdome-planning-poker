@@ -5488,7 +5488,8 @@ The **Configuration** section lists, read only, the feature flags, sign in metho
 subscription and API settings, cleanup ages, storyboard history days and default locale, each by its name in the
 [configuration guide](CONFIGURATION.md). Use it to see why something is missing without access to the environment.
 
-A setting marked **Not in effect** is on, but something it depends on is missing or turned off. For example,
+A setting marked **Not in effect** is on, but something it depends on is missing or turned off. Point at the mark, or
+focus or tap it, to see what is missing. For example,
 `feature.project_attachments` also needs files stored outside the database.
 
 Passwords, keys, client secrets, tokens, addresses and cookie settings are never shown. Settings are changed where the

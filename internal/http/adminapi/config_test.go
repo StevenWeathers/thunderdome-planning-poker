@@ -15,7 +15,7 @@ func TestHandleGetInstanceConfig(t *testing.T) {
 	s := systemService()
 	s.Config.Settings = []*thunderdome.ConfigSection{{
 		Key:      thunderdome.ConfigSectionFeatures,
-		Settings: []*thunderdome.ConfigSetting{{Name: "feature.wiki", Value: true, Inactive: true}},
+		Settings: []*thunderdome.ConfigSetting{{Name: "feature.wiki", Value: true, InactiveReason: thunderdome.ConfigNeedsSMTP}},
 	}}
 
 	rec := serveSystem(s.handleGetInstanceConfig(), http.MethodGet)
@@ -25,6 +25,6 @@ func TestHandleGetInstanceConfig(t *testing.T) {
 		Data json.RawMessage `json:"data"`
 	}
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
-	assert.JSONEq(t, `[{"key":"features","settings":[{"name":"feature.wiki","value":true,"inactive":true}]}]`,
+	assert.JSONEq(t, `[{"key":"features","settings":[{"name":"feature.wiki","value":true,"inactiveReason":"smtp_disabled"}]}]`,
 		string(body.Data))
 }

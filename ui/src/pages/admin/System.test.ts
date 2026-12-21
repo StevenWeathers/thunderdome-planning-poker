@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import System from './System.svelte';
 import { user } from '../../stores';
@@ -44,7 +44,7 @@ const config = [
     settings: [
       { name: 'feature.poker', value: true },
       { name: 'feature.retro', value: false },
-      { name: 'feature.mcp', value: true, inactive: true },
+      { name: 'feature.mcp', value: true, inactiveReason: 'external_api_disabled' },
       { name: 'feature.wiki_embed_services', value: ['youtube', 'figma'] },
     ],
   },
@@ -161,5 +161,31 @@ describe('Admin system page', () => {
 
     await expect.element(page.getByText('5.0.0')).toBeVisible();
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Could not get the configuration.'));
+  });
+
+  it.each(['hover', 'focus'])('says why a setting is not in effect on %s', async how => {
+    setup();
+    const badge = page.getByRole('button', { name: 'Not in effect' });
+    const why = page.getByText('Needs config.allow_external_api to be on.');
+    await expect.element(badge).toHaveAccessibleDescription('Needs config.allow_external_api to be on.');
+    // the pointer may still be where an earlier test left it
+    await badge.unhover();
+    await expect.element(why).not.toBeVisible();
+
+    if (how === 'hover') await badge.hover();
+    else (badge.element() as HTMLElement).focus();
+
+    await expect.element(why).toBeVisible();
+  });
+
+  it('puts the reason away with Escape', async () => {
+    setup();
+    const why = page.getByText('Needs config.allow_external_api to be on.');
+
+    await page.getByRole('button', { name: 'Not in effect' }).click();
+    await expect.element(why).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(why).not.toBeVisible();
   });
 });

@@ -100,29 +100,11 @@ func TestInstanceConfigShowsValuesAsConfigured(t *testing.T) {
 	assert.Equal(t, []string{}, settings["feature.wiki_embed_services"].Value)
 }
 
-func TestInstanceConfigGoogleSignInNeedsNormalAuth(t *testing.T) {
-	// the routes of Google are only added where people sign in with their own accounts
-	for _, method := range []string{"normal", "ldap", "header", "oidc"} {
-		t.Run(method, func(t *testing.T) {
-			var c config.Config
-			c.Auth.Method = method
-			c.Auth.Google.Enabled, c.Auth.OIDC.RequireVerifiedEmail = true, true
-
-			signIn := signInMethods(c, otelzap.New(zap.NewNop()))
-			settings := shownSettings(instanceConfig(c, signIn, fileSettings{}))
-
-			assert.Equal(t, method != "normal", settings["auth.google.enabled"].Inactive)
-			assert.Equal(t, method == "ldap" || method == "header",
-				settings["auth.oidc.require_verified_email"].Inactive)
-		})
-	}
-}
-
-func TestInstanceConfigMarksSettingsWithoutEffect(t *testing.T) {
-	// everything is turned on, and nothing it depends on
+// everythingOn turns on every setting that depends on something, without what it depends on
+func everythingOn(method string) config.Config {
 	var c config.Config
-	c.Auth.Method = "ldap"
-	c.Auth.MagicLink.Enabled, c.Auth.MagicLink.Required = true, true
+	c.Auth.Method = method
+	c.Auth.MagicLink.Enabled = true
 	c.Auth.Passkey.Enabled = true
 	c.Auth.EmailVerification.Required = true
 	c.Auth.OrgSSO.Enabled = true
@@ -135,36 +117,98 @@ func TestInstanceConfigMarksSettingsWithoutEffect(t *testing.T) {
 		StoryboardAttachments: true, ProjectOutboundWebhooks: true, WikiPublicLinks: true, WikiEmbeds: true,
 		ProjectFeedbackPortal: true, StoryImageImport: true,
 	}
-	dependentNames := []string{
-		"feature.storyboard_public_links", "feature.mcp", "feature.mcp_oauth", "feature.project_image_uploads",
-		"feature.project_attachments", "feature.storyboard_attachments", "feature.project_outbound_webhooks",
-		"feature.wiki_public_links", "feature.wiki_embeds", "feature.project_feedback_portal",
-		"feature.story_image_import", "auth.magic_link.enabled", "auth.magic_link.required", "auth.passkey.enabled",
-		"auth.email_verification.required", "auth.org_sso.enabled", "auth.google.enabled",
-		"auth.oidc.require_verified_email", "config.allow_registration", "config.external_api_verify_required",
+
+	return c
+}
+
+// reasons are the settings without effect, with why
+func reasons(c config.Config, signIn signInSettings, files fileSettings) map[string]string {
+	without := make(map[string]string)
+	for name, s := range shownSettings(instanceConfig(c, signIn, files)) {
+		if s.InactiveReason != "" {
+			without[name] = s.InactiveReason
+		}
 	}
 
-	signIn := signInMethods(c, otelzap.New(zap.NewNop()))
-	settings := shownSettings(instanceConfig(c, signIn, fileSettings{}))
-	for _, name := range dependentNames {
-		assert.True(t, settings[name].Inactive, name)
+	return without
+}
+
+func signInOf(c config.Config) signInSettings {
+	return signInMethods(c, otelzap.New(zap.NewNop()))
+}
+
+func TestInstanceConfigSaysWhySettingsHaveNoEffect(t *testing.T) {
+	c := everythingOn("ldap")
+	assert.Equal(t, map[string]string{
+		"feature.storyboard_public_links":     thunderdome.ConfigNeedsStoryboard,
+		"feature.storyboard_attachments":      thunderdome.ConfigNeedsStoryboard,
+		"feature.project_attachments":         thunderdome.ConfigNeedsProjectOrWiki,
+		"feature.project_image_uploads":       thunderdome.ConfigNeedsProjectOrWiki,
+		"feature.project_outbound_webhooks":   thunderdome.ConfigNeedsProjectWikiOrOrganizations,
+		"feature.project_feedback_portal":     thunderdome.ConfigNeedsProject,
+		"feature.wiki_public_links":           thunderdome.ConfigNeedsWiki,
+		"feature.wiki_embeds":                 thunderdome.ConfigNeedsWiki,
+		"feature.mcp":                         thunderdome.ConfigNeedsExternalAPI,
+		"feature.mcp_oauth":                   thunderdome.ConfigNeedsExternalAPI,
+		"feature.story_image_import":          thunderdome.ConfigNeedsPoker,
+		"config.allow_registration":           thunderdome.ConfigNeedsNormalAuth,
+		"auth.magic_link.enabled":             thunderdome.ConfigNeedsNormalAuth,
+		"auth.passkey.enabled":                thunderdome.ConfigNeedsNormalAuth,
+		"auth.email_verification.required":    thunderdome.ConfigNeedsNormalAuth,
+		"auth.org_sso.enabled":                thunderdome.ConfigNeedsNormalAuth,
+		"auth.google.enabled":                 thunderdome.ConfigNeedsNormalAuth,
+		"auth.oidc.require_verified_email":    thunderdome.ConfigNeedsIdentityProvider,
+		"config.external_api_verify_required": thunderdome.ConfigNeedsExternalAPI,
+	}, reasons(c, signInOf(c), fileSettings{}))
+
+	// what is off is never marked, whatever it depends on
+	assert.Empty(t, reasons(config.Config{}, signInSettings{}, fileSettings{}))
+}
+
+func TestInstanceConfigSaysWhatIsStillMissing(t *testing.T) {
+	// normal sign in, every feature and the API on, but no SMTP, external storage or own encryption key
+	c := everythingOn("normal")
+	c.Config.AllowExternalApi = true
+	c.Feature.Poker, c.Feature.Storyboard, c.Feature.Project, c.Feature.Wiki = true, true, true, true
+	c.Feature.MCP = false
+
+	without := reasons(c, signInOf(c), fileSettings{})
+	assert.Equal(t, thunderdome.ConfigNeedsExternalStorage, without["feature.project_attachments"])
+	assert.Equal(t, thunderdome.ConfigNeedsExternalStorage, without["feature.storyboard_attachments"])
+	assert.Equal(t, thunderdome.ConfigNeedsMCP, without["feature.mcp_oauth"])
+	assert.Equal(t, thunderdome.ConfigNeedsSMTP, without["auth.magic_link.enabled"])
+	assert.Equal(t, thunderdome.ConfigNeedsOrganizations, without["auth.org_sso.enabled"])
+
+	c.Config.OrganizationsEnabled = true
+	assert.Equal(t, thunderdome.ConfigNeedsEncryptionKey,
+		reasons(c, signInOf(c), fileSettings{})["auth.org_sso.enabled"])
+
+	// a domain that can't hold passkeys
+	assert.Equal(t, thunderdome.ConfigNeedsPasskeyDomain,
+		reasons(c, signInSettings{}, fileSettings{})["auth.passkey.enabled"])
+
+	// requiring links replaces the other ways of signing in
+	c.Smtp.Enabled, c.Auth.MagicLink.Required = true, true
+	without = reasons(c, signInOf(c), fileSettings{})
+	for _, name := range []string{"auth.passkey.enabled", "auth.email_verification.required", "auth.google.enabled"} {
+		assert.Equal(t, thunderdome.ConfigBlockedByRequiredMagicLink, without[name], name)
 	}
 
-	// with what they depend on in place, none are marked
-	c.Auth.Method = "normal"
+	c.Auth.MagicLink.Enabled = false
+	assert.Equal(t, thunderdome.ConfigNeedsMagicLink,
+		reasons(c, signInOf(c), fileSettings{})["auth.magic_link.required"])
+}
+
+func TestInstanceConfigMarksNothingWithAllItNeeds(t *testing.T) {
+	c := everythingOn("normal")
+	c.Smtp.Enabled = true
 	c.Config.AllowExternalApi, c.Config.OrganizationsEnabled = true, true
 	c.Config.AesHashkey = "their own key"
 	c.Feature.Poker, c.Feature.Storyboard, c.Feature.Project, c.Feature.Wiki = true, true, true, true
-	settings = shownSettings(instanceConfig(c, signInSettings{
-		magicLinkEnabled: true, magicLinkRequired: true, passkeyEnabled: true, emailVerificationRequired: true,
-		googleAuthEnabled: true,
-	}, fileSettings{attachmentsEnabled: true, storyboardAttachmentsEnabled: true}))
-	for name, setting := range settings {
-		assert.False(t, setting.Inactive, name)
-	}
+	signIn := signInOf(c)
+	// passkeys need a domain, which the zero config lacks
+	signIn.passkeyEnabled = true
 
-	// what is off is never marked, whatever it depends on
-	for name, setting := range shownSettings(instanceConfig(config.Config{}, signInSettings{}, fileSettings{})) {
-		assert.False(t, setting.Inactive, name)
-	}
+	assert.Empty(t, reasons(c, signIn,
+		fileSettings{attachmentsEnabled: true, storyboardAttachmentsEnabled: true}))
 }

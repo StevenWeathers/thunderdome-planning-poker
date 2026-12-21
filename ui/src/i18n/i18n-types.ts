@@ -29502,6 +29502,74 @@ type RootTranslation = {
 	 */
 	systemConfigData: string
 	/**
+	 * N​e​e​d​s​ ​f​e​a​t​u​r​e​.​p​o​k​e​r​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsPoker: string
+	/**
+	 * N​e​e​d​s​ ​f​e​a​t​u​r​e​.​s​t​o​r​y​b​o​a​r​d​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsStoryboard: string
+	/**
+	 * N​e​e​d​s​ ​f​e​a​t​u​r​e​.​p​r​o​j​e​c​t​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsProject: string
+	/**
+	 * N​e​e​d​s​ ​f​e​a​t​u​r​e​.​w​i​k​i​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsWiki: string
+	/**
+	 * N​e​e​d​s​ ​f​e​a​t​u​r​e​.​p​r​o​j​e​c​t​ ​o​r​ ​f​e​a​t​u​r​e​.​w​i​k​i​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsProjectOrWiki: string
+	/**
+	 * N​e​e​d​s​ ​f​e​a​t​u​r​e​.​p​r​o​j​e​c​t​,​ ​f​e​a​t​u​r​e​.​w​i​k​i​ ​o​r​ ​c​o​n​f​i​g​.​o​r​g​a​n​i​z​a​t​i​o​n​s​_​e​n​a​b​l​e​d​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsProjectWikiOrOrgs: string
+	/**
+	 * N​e​e​d​s​ ​c​o​n​f​i​g​.​o​r​g​a​n​i​z​a​t​i​o​n​s​_​e​n​a​b​l​e​d​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsOrgs: string
+	/**
+	 * N​e​e​d​s​ ​c​o​n​f​i​g​.​a​l​l​o​w​_​e​x​t​e​r​n​a​l​_​a​p​i​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsExternalApi: string
+	/**
+	 * N​e​e​d​s​ ​f​e​a​t​u​r​e​.​m​c​p​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsMcp: string
+	/**
+	 * N​e​e​d​s​ ​s​t​o​r​a​g​e​.​b​a​c​k​e​n​d​ ​t​o​ ​b​e​ ​f​i​l​e​s​y​s​t​e​m​ ​o​r​ ​s​3​.
+	 */
+	systemConfigNeedsExternalStorage: string
+	/**
+	 * N​e​e​d​s​ ​e​m​a​i​l​ ​(​s​m​t​p​.​e​n​a​b​l​e​d​)​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsSmtp: string
+	/**
+	 * N​e​e​d​s​ ​a​u​t​h​.​m​e​t​h​o​d​ ​t​o​ ​b​e​ ​n​o​r​m​a​l​.
+	 */
+	systemConfigNeedsNormalAuth: string
+	/**
+	 * N​e​e​d​s​ ​a​u​t​h​.​m​e​t​h​o​d​ ​t​o​ ​b​e​ ​o​i​d​c​,​ ​o​r​ ​G​o​o​g​l​e​ ​s​i​g​n​ ​i​n​ ​t​o​ ​b​e​ ​i​n​ ​e​f​f​e​c​t​.
+	 */
+	systemConfigNeedsIdentityProvider: string
+	/**
+	 * N​e​e​d​s​ ​a​u​t​h​.​m​a​g​i​c​_​l​i​n​k​.​e​n​a​b​l​e​d​ ​t​o​ ​b​e​ ​o​n​.
+	 */
+	systemConfigNeedsMagicLink: string
+	/**
+	 * a​u​t​h​.​m​a​g​i​c​_​l​i​n​k​.​r​e​q​u​i​r​e​d​ ​r​e​p​l​a​c​e​s​ ​t​h​i​s​ ​w​a​y​ ​o​f​ ​s​i​g​n​i​n​g​ ​i​n​.
+	 */
+	systemConfigNeedsRequiredMagicLink: string
+	/**
+	 * P​a​s​s​k​e​y​s​ ​c​a​n​'​t​ ​b​e​ ​u​s​e​d​ ​w​i​t​h​ ​t​h​i​s​ ​d​o​m​a​i​n​.​ ​S​e​t​ ​a​u​t​h​.​p​a​s​s​k​e​y​.​r​p​_​i​d​ ​a​n​d​ ​a​u​t​h​.​p​a​s​s​k​e​y​.​o​r​i​g​i​n​s​.
+	 */
+	systemConfigNeedsPasskeyDomain: string
+	/**
+	 * N​e​e​d​s​ ​y​o​u​r​ ​o​w​n​ ​c​o​n​f​i​g​.​a​e​s​_​h​a​s​h​k​e​y​,​ ​t​h​e​ ​d​e​f​a​u​l​t​ ​o​n​e​ ​i​s​ ​p​u​b​l​i​c​.
+	 */
+	systemConfigNeedsEncryptionKey: string
+	/**
 	 * A​s​s​i​g​n​e​d​ ​t​o
 	 */
 	adminUserAssignedTo: string
@@ -58059,6 +58127,74 @@ export type TranslationFunctions = {
 	 * Data and defaults
 	 */
 	systemConfigData: () => LocalizedString
+	/**
+	 * Needs feature.poker to be on.
+	 */
+	systemConfigNeedsPoker: () => LocalizedString
+	/**
+	 * Needs feature.storyboard to be on.
+	 */
+	systemConfigNeedsStoryboard: () => LocalizedString
+	/**
+	 * Needs feature.project to be on.
+	 */
+	systemConfigNeedsProject: () => LocalizedString
+	/**
+	 * Needs feature.wiki to be on.
+	 */
+	systemConfigNeedsWiki: () => LocalizedString
+	/**
+	 * Needs feature.project or feature.wiki to be on.
+	 */
+	systemConfigNeedsProjectOrWiki: () => LocalizedString
+	/**
+	 * Needs feature.project, feature.wiki or config.organizations_enabled to be on.
+	 */
+	systemConfigNeedsProjectWikiOrOrgs: () => LocalizedString
+	/**
+	 * Needs config.organizations_enabled to be on.
+	 */
+	systemConfigNeedsOrgs: () => LocalizedString
+	/**
+	 * Needs config.allow_external_api to be on.
+	 */
+	systemConfigNeedsExternalApi: () => LocalizedString
+	/**
+	 * Needs feature.mcp to be on.
+	 */
+	systemConfigNeedsMcp: () => LocalizedString
+	/**
+	 * Needs storage.backend to be filesystem or s3.
+	 */
+	systemConfigNeedsExternalStorage: () => LocalizedString
+	/**
+	 * Needs email (smtp.enabled) to be on.
+	 */
+	systemConfigNeedsSmtp: () => LocalizedString
+	/**
+	 * Needs auth.method to be normal.
+	 */
+	systemConfigNeedsNormalAuth: () => LocalizedString
+	/**
+	 * Needs auth.method to be oidc, or Google sign in to be in effect.
+	 */
+	systemConfigNeedsIdentityProvider: () => LocalizedString
+	/**
+	 * Needs auth.magic_link.enabled to be on.
+	 */
+	systemConfigNeedsMagicLink: () => LocalizedString
+	/**
+	 * auth.magic_link.required replaces this way of signing in.
+	 */
+	systemConfigNeedsRequiredMagicLink: () => LocalizedString
+	/**
+	 * Passkeys can't be used with this domain. Set auth.passkey.rp_id and auth.passkey.origins.
+	 */
+	systemConfigNeedsPasskeyDomain: () => LocalizedString
+	/**
+	 * Needs your own config.aes_hashkey, the default one is public.
+	 */
+	systemConfigNeedsEncryptionKey: () => LocalizedString
 	/**
 	 * Assigned to
 	 */

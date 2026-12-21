@@ -152485,9 +152485,9 @@ const docTemplate = `{
         "thunderdome.ConfigSetting": {
             "type": "object",
             "properties": {
-                "inactive": {
-                    "description": "Inactive marks a setting that is on but has no effect, as something it depends on is off",
-                    "type": "boolean"
+                "inactiveReason": {
+                    "description": "InactiveReason says why a setting that is on has no effect, empty when it has",
+                    "type": "string"
                 },
                 "name": {
                     "description": "Name is the setting's name in docs/CONFIGURATION.md",

@@ -23,7 +23,8 @@ export interface SystemStatus {
 export interface ConfigSetting {
   name: string;
   value: boolean | number | string | string[];
-  inactive?: boolean;
+  /** why a setting that is on has no effect */
+  inactiveReason?: string;
 }
 
 export interface ConfigSection {

@@ -15,11 +15,34 @@
 
   let { sections }: Props = $props();
 
+  // the setting whose reason is showing
+  let open = $state('');
+
   const titles = $derived<Record<string, string>>({
     features: $LL.systemConfigFeatures(),
     sign_in: $LL.systemConfigSignIn(),
     organizations_and_api: $LL.systemConfigOrganizations(),
     data_and_defaults: $LL.systemConfigData(),
+  });
+
+  const reasons = $derived<Record<string, string>>({
+    poker_disabled: $LL.systemConfigNeedsPoker(),
+    storyboard_disabled: $LL.systemConfigNeedsStoryboard(),
+    project_disabled: $LL.systemConfigNeedsProject(),
+    wiki_disabled: $LL.systemConfigNeedsWiki(),
+    project_and_wiki_disabled: $LL.systemConfigNeedsProjectOrWiki(),
+    project_wiki_and_organizations_disabled: $LL.systemConfigNeedsProjectWikiOrOrgs(),
+    organizations_disabled: $LL.systemConfigNeedsOrgs(),
+    external_api_disabled: $LL.systemConfigNeedsExternalApi(),
+    mcp_disabled: $LL.systemConfigNeedsMcp(),
+    external_storage_not_configured: $LL.systemConfigNeedsExternalStorage(),
+    smtp_disabled: $LL.systemConfigNeedsSmtp(),
+    auth_method_not_normal: $LL.systemConfigNeedsNormalAuth(),
+    no_identity_provider: $LL.systemConfigNeedsIdentityProvider(),
+    magic_link_disabled: $LL.systemConfigNeedsMagicLink(),
+    magic_link_required: $LL.systemConfigNeedsRequiredMagicLink(),
+    passkey_domain_invalid: $LL.systemConfigNeedsPasskeyDomain(),
+    default_encryption_key: $LL.systemConfigNeedsEncryptionKey(),
   });
 
   function display({ value }: ConfigSetting) {
@@ -51,11 +74,38 @@
               <RowCol>
                 <div class="min-w-[10rem] whitespace-normal break-words">
                   <span dir="auto">{display(setting)}</span>
-                  {#if setting.inactive}
+                  {#if setting.inactiveReason}
+                    {@const whyId = `why-${setting.name}`}
+                    <!-- svelte-ignore a11y_no_static_element_interactions -->
                     <span
-                      class="ms-2 inline-block rounded bg-amber-100 px-2 text-xs font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
+                      class="relative ms-2 inline-block"
+                      onmouseenter={() => (open = setting.name)}
+                      onmouseleave={() => (open = '')}
                     >
-                      {$LL.systemConfigInactive()}
+                      <button
+                        type="button"
+                        class="cursor-help rounded bg-amber-100 px-2 text-xs font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
+                        aria-describedby={whyId}
+                        onfocus={() => (open = setting.name)}
+                        onblur={() => (open = '')}
+                        onclick={() => (open = setting.name)}
+                        onkeydown={e => e.key === 'Escape' && (open = '')}
+                      >
+                        {$LL.systemConfigInactive()}
+                      </button>
+                      <!-- beside the badge, as the table would cut off one above or below it, and touching it so the pointer can move onto
+                        it. Narrow screens have no room beside, so there it takes up space under the badge. No display class, which
+                        would override hidden. -->
+                      <span class="lg:absolute lg:start-full lg:top-1/2 lg:z-10 lg:-translate-y-1/2 lg:ps-2" hidden={open !== setting.name}>
+                        <span
+                          id={whyId}
+                          role="tooltip"
+                          dir="auto"
+                          class="mt-1 block w-40 rounded lg:mt-0 lg:w-64 bg-gray-900 px-3 py-2 text-xs font-normal text-white shadow-lg dark:bg-gray-700"
+                        >
+                          {reasons[setting.inactiveReason] ?? setting.inactiveReason}
+                        </span>
+                      </span>
                     </span>
                   {/if}
                 </div>
