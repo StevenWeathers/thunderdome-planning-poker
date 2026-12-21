@@ -71,6 +71,7 @@ func httpConfig(c config.Config, embedUseOS bool, signIn signInSettings, files f
 		OrgSSOUnavailable:            c.OrgSSOUnavailableReasons(),
 		SMTPEnabled:                  c.Smtp.Enabled,
 		WebsocketBus:                 websocketBus(c),
+		InstanceConfig:               instanceConfig(c, signIn, files),
 		StorageBackend:               files.blobs.Active(),
 		ItemEmailNotifications:       c.Config.ItemEmailNotifications,
 		TrustedProxies:               trustedProxies,

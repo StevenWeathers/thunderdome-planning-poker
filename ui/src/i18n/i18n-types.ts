@@ -29466,6 +29466,50 @@ type RootTranslation = {
 	 */
 	systemJobRunsUnread: string
 	/**
+	 * C​o​n​f​i​g​u​r​a​t​i​o​n
+	 */
+	systemConfig: string
+	/**
+	 * R​e​a​d​ ​o​n​l​y​.​ ​A​ ​s​e​t​t​i​n​g​ ​m​a​r​k​e​d​ ​"​N​o​t​ ​i​n​ ​e​f​f​e​c​t​"​ ​i​s​ ​o​n​,​ ​b​u​t​ ​s​o​m​e​t​h​i​n​g​ ​i​t​ ​d​e​p​e​n​d​s​ ​o​n​ ​i​s​ ​m​i​s​s​i​n​g​ ​o​r​ ​t​u​r​n​e​d​ ​o​f​f​.
+	 */
+	systemConfigHelp: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​g​e​t​ ​t​h​e​ ​c​o​n​f​i​g​u​r​a​t​i​o​n​.
+	 */
+	systemConfigGetError: string
+	/**
+	 * S​e​t​t​i​n​g
+	 */
+	systemConfigSetting: string
+	/**
+	 * V​a​l​u​e
+	 */
+	systemConfigValue: string
+	/**
+	 * N​o​t​ ​i​n​ ​e​f​f​e​c​t
+	 */
+	systemConfigInactive: string
+	/**
+	 * N​o​t​ ​s​e​t
+	 */
+	systemConfigNotSet: string
+	/**
+	 * F​e​a​t​u​r​e​ ​f​l​a​g​s
+	 */
+	systemConfigFeatures: string
+	/**
+	 * S​i​g​n​ ​i​n
+	 */
+	systemConfigSignIn: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​s​ ​a​n​d​ ​A​P​I
+	 */
+	systemConfigOrganizations: string
+	/**
+	 * D​a​t​a​ ​a​n​d​ ​d​e​f​a​u​l​t​s
+	 */
+	systemConfigData: string
+	/**
 	 * A​s​s​i​g​n​e​d​ ​t​o
 	 */
 	adminUserAssignedTo: string
@@ -57987,6 +58031,50 @@ export type TranslationFunctions = {
 	 * When the jobs last ran could not be read. Check the server logs.
 	 */
 	systemJobRunsUnread: () => LocalizedString
+	/**
+	 * Configuration
+	 */
+	systemConfig: () => LocalizedString
+	/**
+	 * Read only. A setting marked "Not in effect" is on, but something it depends on is missing or turned off.
+	 */
+	systemConfigHelp: () => LocalizedString
+	/**
+	 * Could not get the configuration.
+	 */
+	systemConfigGetError: () => LocalizedString
+	/**
+	 * Setting
+	 */
+	systemConfigSetting: () => LocalizedString
+	/**
+	 * Value
+	 */
+	systemConfigValue: () => LocalizedString
+	/**
+	 * Not in effect
+	 */
+	systemConfigInactive: () => LocalizedString
+	/**
+	 * Not set
+	 */
+	systemConfigNotSet: () => LocalizedString
+	/**
+	 * Feature flags
+	 */
+	systemConfigFeatures: () => LocalizedString
+	/**
+	 * Sign in
+	 */
+	systemConfigSignIn: () => LocalizedString
+	/**
+	 * Organizations and API
+	 */
+	systemConfigOrganizations: () => LocalizedString
+	/**
+	 * Data and defaults
+	 */
+	systemConfigData: () => LocalizedString
 	/**
 	 * Assigned to
 	 */

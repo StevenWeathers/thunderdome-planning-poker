@@ -5841,6 +5841,29 @@ definitions:
         description: Retired skills take no new use, items that have one keep it
         type: boolean
     type: object
+  thunderdome.ConfigSection:
+    properties:
+      key:
+        type: string
+      settings:
+        items:
+          $ref: '#/definitions/thunderdome.ConfigSetting'
+        type: array
+    type: object
+  thunderdome.ConfigSetting:
+    properties:
+      inactive:
+        description: Inactive marks a setting that is on but has no effect, as something
+          it depends on is off
+        type: boolean
+      name:
+        description: Name is the setting's name in docs/CONFIGURATION.md
+        type: string
+      value:
+        description: Value is a bool, number, string or list of strings, as the setting
+          is configured
+        type: object
+    type: object
   thunderdome.Connection:
     properties:
       access:
@@ -17579,6 +17602,34 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get API Keys
+      tags:
+      - admin
+  /admin/config:
+    get:
+      description: |-
+        get the feature flags, sign in methods, limits and cleanup ages of this instance, each with its setting
+        name. Secrets are never included.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ConfigSection'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Instance Configuration
       tags:
       - admin
   /admin/delivery:

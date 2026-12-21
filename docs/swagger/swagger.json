@@ -160,6 +160,52 @@
                 ]
             }
         },
+        "/admin/config": {
+            "get": {
+                "description": "get the feature flags, sign in methods, limits and cleanup ages of this instance, each with its setting\nname. Secrets are never included.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Instance Configuration",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ConfigSection"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/delivery": {
             "get": {
                 "description": "Counts the pending and failed of each queue of email, webhook deliveries and integration jobs, those of features turned off left out",
@@ -152414,6 +152460,37 @@
                 "retired": {
                     "description": "Retired skills take no new use, items that have one keep it",
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.ConfigSection": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string"
+                },
+                "settings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ConfigSetting"
+                    }
+                }
+            }
+        },
+        "thunderdome.ConfigSetting": {
+            "type": "object",
+            "properties": {
+                "inactive": {
+                    "description": "Inactive marks a setting that is on but has no effect, as something it depends on is off",
+                    "type": "boolean"
+                },
+                "name": {
+                    "description": "Name is the setting's name in docs/CONFIGURATION.md",
+                    "type": "string"
+                },
+                "value": {
+                    "description": "Value is a bool, number, string or list of strings, as the setting is configured",
+                    "type": "object"
                 }
             }
         },

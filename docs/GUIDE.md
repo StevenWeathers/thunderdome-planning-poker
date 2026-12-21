@@ -5483,6 +5483,20 @@ With several instances, a job's times and error are the latest from any of them,
 job is on are those of the instance that answered. Error text is shortened, and secrets, addresses and email addresses
 are removed from it. The same information is at `GET /api/admin/system`.
 
+#### Configuration
+
+![Admin system configuration](img/admin-system-configuration.png)
+
+The **Configuration** section lists, read only, the feature flags, sign in methods and requirements, organization,
+subscription and API settings, cleanup ages, storyboard history days and default locale, each by its name in the
+[configuration guide](CONFIGURATION.md). Use it to see why something is missing without access to the environment.
+
+A setting marked **Not in effect** is on, but something it depends on is missing or turned off. For example,
+`feature.project_attachments` also needs files stored outside the database.
+
+Passwords, keys, client secrets, tokens, addresses and cookie settings are never shown. Settings are changed where the
+instance is configured, not here. The same information is at `GET /api/admin/config`.
+
 ### Subscriptions
 
 ![Admin team page showing a team covered by its organization](img/admin-team-subscription.png)

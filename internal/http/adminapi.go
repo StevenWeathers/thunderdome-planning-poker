@@ -22,6 +22,7 @@ func (s *Service) adminConfig() *adminapi.Config {
 		Version:        s.UIConfig.AppConfig.AppVersion,
 		WebsocketBus:   s.Config.WebsocketBus,
 		StorageBackend: s.Config.StorageBackend,
+		Settings:       s.Config.InstanceConfig,
 	}
 }
 

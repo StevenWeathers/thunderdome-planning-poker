@@ -38,10 +38,36 @@ const status = {
   ],
 };
 
+const config = [
+  {
+    key: 'features',
+    settings: [
+      { name: 'feature.poker', value: true },
+      { name: 'feature.retro', value: false },
+      { name: 'feature.mcp', value: true, inactive: true },
+      { name: 'feature.wiki_embed_services', value: ['youtube', 'figma'] },
+    ],
+  },
+  {
+    key: 'data_and_defaults',
+    settings: [
+      { name: 'config.cleanup_guests_days_old', value: 180 },
+      { name: 'config.default_locale', value: '' },
+    ],
+  },
+];
+
 const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
 
-function setup({ data = status, send = () => respond({ email: 'admin@example.com' }) } = {}) {
-  const xfetch = vi.fn((_url: string, config?: { method?: string }) => (config?.method ? send() : respond(data)));
+function setup({
+  data = status,
+  send = () => respond({ email: 'admin@example.com' }),
+  getConfig = () => respond(config),
+} = {}) {
+  const xfetch = vi.fn((url: string, options?: { method?: string }) => {
+    if (options?.method) return send();
+    return url === '/api/admin/config' ? getConfig() : respond(data);
+  });
   const notifications = { success: vi.fn(), danger: vi.fn() };
   render(System, { xfetch, notifications, router: { route: vi.fn() } } as any);
 
@@ -114,5 +140,26 @@ describe('Admin system page', () => {
     setup({ data: { ...status, smtpEnabled: false } });
 
     await expect.element(page.getByRole('button', { name: 'Send test email' })).toBeDisabled();
+  });
+
+  it('shows how the instance is configured, by setting name', async () => {
+    setup();
+
+    const row = (name: string) => page.getByRole('row', { name: new RegExp(name.replace('.', '\\.')) });
+    await expect.element(page.getByRole('heading', { name: 'Feature flags' })).toBeVisible();
+    await expect.element(row('feature.poker')).toHaveTextContent('On');
+    await expect.element(row('feature.retro')).toHaveTextContent('Off');
+    await expect.element(row('feature.mcp')).toHaveTextContent('Not in effect');
+    await expect.element(row('feature.poker')).not.toHaveTextContent('Not in effect');
+    await expect.element(row('feature.wiki_embed_services')).toHaveTextContent('youtube, figma');
+    await expect.element(row('config.cleanup_guests_days_old')).toHaveTextContent('180');
+    await expect.element(row('config.default_locale')).toHaveTextContent('Not set');
+  });
+
+  it('says when the configuration could not be read, and shows the rest', async () => {
+    const { notifications } = setup({ getConfig: () => Promise.reject([null, { status: 500 }]) });
+
+    await expect.element(page.getByText('5.0.0')).toBeVisible();
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Could not get the configuration.'));
   });
 });
