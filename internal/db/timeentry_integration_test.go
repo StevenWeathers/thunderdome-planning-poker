@@ -800,8 +800,9 @@ func TestTimeSuggestionsFromRetros(t *testing.T) {
 
 	now := time.Date(2026, 12, 18, 17, 0, 0, 0, time.UTC)
 	retro := func(name string, phase string, linked bool, started time.Time, ended time.Time) string {
-		id := insertID(t, d, `INSERT INTO thunderdome.retro (owner_id, name, phase, created_date, updated_date)
-			VALUES ($1, $2, $3, $4, $5) RETURNING id`, sam, name, phase, started, ended)
+		id := insertID(t, d, `INSERT INTO thunderdome.retro (owner_id, name, phase, created_date, updated_date, completed_date)
+			VALUES ($1, $2, $3::text, $4, $5, CASE WHEN $3::text = 'completed' THEN $5::timestamptz END) RETURNING id`,
+			sam, name, phase, started, ended)
 		if linked {
 			insertID(t, d, `INSERT INTO thunderdome.project_retro (retro_id, project_id) VALUES ($1, $2) RETURNING retro_id`, id, created.ID)
 		}
@@ -946,8 +947,8 @@ func TestSuggestionsInsideCeremonies(t *testing.T) {
 		return time.Date(2026, 12, day, hour, minute, 0, 0, time.UTC)
 	}
 	retro := func(name string, started time.Time, ended time.Time) string {
-		id := insertID(t, d, `INSERT INTO thunderdome.retro (owner_id, name, phase, created_date, updated_date)
-			VALUES ($1, $2, 'completed', $3, $4) RETURNING id`, sam, name, started, ended)
+		id := insertID(t, d, `INSERT INTO thunderdome.retro (owner_id, name, phase, created_date, updated_date, completed_date)
+			VALUES ($1, $2, 'completed', $3, $4, $4) RETURNING id`, sam, name, started, ended)
 		insertID(t, d, `INSERT INTO thunderdome.project_retro (retro_id, project_id) VALUES ($1, $2) RETURNING retro_id`, id, created.ID)
 		insertID(t, d, `INSERT INTO thunderdome.retro_user (retro_id, user_id) VALUES ($1, $2) RETURNING user_id`, id, sam)
 		return id

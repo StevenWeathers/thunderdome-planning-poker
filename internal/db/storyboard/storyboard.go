@@ -520,3 +520,17 @@ func (d *Service) GetActiveStoryboards(limit int, offset int) ([]*thunderdome.St
 
 	return storyboards, count, nil
 }
+
+// TouchStoryboard notes that someone changed what is on a storyboard, which its time suggestions and the cleanup of
+// old storyboards go by. A change within a minute of the last is left as it is, to spare the row.
+func (d *Service) TouchStoryboard(ctx context.Context, storyboardID string) error {
+	if _, err := d.DB.ExecContext(ctx,
+		`UPDATE thunderdome.storyboard SET updated_date = NOW()
+		WHERE id = $1 AND updated_date < NOW() - interval '1 minute';`,
+		storyboardID,
+	); err != nil {
+		return fmt.Errorf("touch storyboard error: %w", err)
+	}
+
+	return nil
+}

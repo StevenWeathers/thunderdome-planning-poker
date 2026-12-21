@@ -274,11 +274,11 @@ func (s *Service) DismissTimeSuggestion(ctx context.Context, projectID string, u
 func retroSuggestions(ctx context.Context, s *Service, projectID string, userID string, since time.Time,
 ) ([]*thunderdome.TimeSuggestion, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT r.id, COALESCE(r.name, ''), r.created_date, r.updated_date
+		`SELECT r.id, COALESCE(r.name, ''), r.created_date, r.completed_date
 		FROM thunderdome.retro r
 		JOIN thunderdome.project_retro pr ON pr.retro_id = r.id AND pr.project_id = $1
 		JOIN thunderdome.retro_user ru ON ru.retro_id = r.id AND ru.user_id = $2 AND ru.spectator = false
-		WHERE r.phase = 'completed' AND r.updated_date >= $3`,
+		WHERE r.phase = 'completed' AND r.completed_date >= $3`,
 		projectID, userID, since)
 	if err != nil {
 		return nil, fmt.Errorf("list retro time suggestions error: %w", err)

@@ -620,6 +620,7 @@ type StoryboardDataSvc interface {
 
 	GetStoryboardWorkshop(ctx context.Context, storyboardID string, viewerID string) (*thunderdome.StoryboardWorkshop, error)
 	GetStoryboardJourney(ctx context.Context, storyboardID string) (*thunderdome.StoryboardJourney, error)
+	TouchStoryboard(ctx context.Context, storyboardID string) error
 	RecordStoryboardEvent(ctx context.Context, storyboardID string, userID string, eventType string, storyID string, subject string, detail string) error
 	PruneStoryboardEvents(ctx context.Context, storyboardID string, days int) error
 	StoryboardStoryName(ctx context.Context, storyboardID string, storyID string) string

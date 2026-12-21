@@ -5064,7 +5064,7 @@ it. Each is answered once.
 
 - A **Planning Poker** game you played in (not as a spectator) that ended suggests the time spent voting on its stories,
   or the length of the game when there was none. A **Retrospective** you took part in that was completed suggests the
-  time from its start to its completion. A **Story Mapping** storyboard you took part in that was updated suggests
+  time from its start to its completion. A **Story Mapping** storyboard you took part in that was changed suggests
   nothing for the minutes, which you have to enter. Suggested time is at least a minute and at most 8 hours, and you can
   change it, and the category, before you confirm.
 - The category named **Planning**, **Retrospective** or **Refinement** is chosen for a game, a retro or a storyboard

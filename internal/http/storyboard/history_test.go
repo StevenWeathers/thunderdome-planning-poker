@@ -118,6 +118,47 @@ func TestWithHistory(t *testing.T) {
 	})
 }
 
+type touchStub struct {
+	StoryboardDataSvc
+	touched []string
+}
+
+func (s *touchStub) TouchStoryboard(_ context.Context, storyboardID string) error {
+	s.touched = append(s.touched, storyboardID)
+
+	return nil
+}
+
+func TestWithActivity(t *testing.T) {
+	tests := []struct {
+		name    string
+		event   string
+		err     error
+		touched bool
+	}{
+		{name: "a change in the history", event: "add_goal", touched: true},
+		{name: "a change the history leaves out", event: "add_dot", touched: true},
+		{name: "a change that fails", event: "add_goal", err: errors.New("nope")},
+		{name: "an event that changes nothing", event: "editing_story"},
+		{name: "a timer", event: "start_timer"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &touchStub{}
+			// the history being off makes no difference
+			s := &Service{StoryboardService: stub}
+			handler := func(context.Context, string, string, string) (any, []byte, error, bool) {
+				return nil, nil, tt.err, false
+			}
+
+			_, _, err, _ := s.withActivity(tt.event, handler)(context.Background(), "board", "user", "{}")
+
+			assert.Equal(t, tt.err, err)
+			assert.Equal(t, tt.touched, len(stub.touched) == 1)
+		})
+	}
+}
+
 func TestPrunedDue(t *testing.T) {
 	var p pruned
 

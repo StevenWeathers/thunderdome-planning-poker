@@ -35,6 +35,14 @@ var loggedEvents = map[string]struct{}{
 	"edit_storyboard": {},
 }
 
+// unloggedChanges are the changes people make to a storyboard that its history leaves out
+var unloggedChanges = map[string]struct{}{
+	"add_story_comment": {}, "edit_story_comment": {}, "delete_story_comment": {},
+	"story_comment_reaction_add": {}, "story_comment_reaction_delete": {},
+	"delete_story_note": {}, "edit_story_criterion": {}, "toggle_story_criterion": {}, "delete_story_criterion": {},
+	"delete_story_dependency": {}, "add_dot": {}, "remove_dot": {}, "set_story_template": {},
+}
+
 // pruneEvery is how often the events of a storyboard that are too old are forgotten
 const pruneEvery = time.Hour
 
@@ -56,6 +64,28 @@ func (p *pruned) due(storyboardID string) bool {
 	p.last[storyboardID] = time.Now()
 
 	return true
+}
+
+// withActivity has a storyboard marked as updated when a handler that changes it succeeds, whether or not its history
+// is kept
+func (s *Service) withActivity(eventType string, handler eventHandler) eventHandler {
+	_, logged := loggedEvents[eventType]
+	if _, unlogged := unloggedChanges[eventType]; !logged && !unlogged {
+		return handler
+	}
+
+	return func(ctx context.Context, roomID string, userID string, value string) (any, []byte, error, bool) {
+		result, msg, err, flag := handler(ctx, roomID, userID, value)
+		if err == nil {
+			// the person's request may be over by the time this finishes
+			if err := s.StoryboardService.TouchStoryboard(context.WithoutCancel(ctx), roomID); err != nil {
+				s.logger.Error("touch storyboard error", zap.Error(err), zap.String("storyboard_id", roomID),
+					zap.String("event_type", eventType))
+			}
+		}
+
+		return result, msg, err, flag
+	}
 }
 
 // withHistory has what a handler does noted in the history of the storyboard when it succeeds
