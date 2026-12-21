@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/itemimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -98,7 +99,7 @@ func (s *Service) AddImportedAttachment(ctx context.Context, imp thunderdome.Pro
 			userID = imp.Mapping.People[source.Author.Key()]
 		}
 		if userID == "" {
-			copied.author = cut(source.Author.Name, 200)
+			copied.author = itemimport.Cut(source.Author.Name, 200)
 		}
 	}
 
