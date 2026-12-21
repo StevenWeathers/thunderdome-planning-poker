@@ -20,7 +20,8 @@ func (s *Service) publicPagePaths() []string {
 	// guides stay readable when their feature is off
 	paths := []string{
 		"/", "/for-teams", "/daily-standup", "/guides", "/guides/story-mapping", "/guides/planning-poker",
-		"/guides/daily-standup", "/guides/sprint-planning", "/guides/sprint-review", "/guides/backlog-refinement",
+		"/guides/retrospectives", "/guides/daily-standup", "/guides/sprint-planning", "/guides/sprint-review",
+		"/guides/backlog-refinement",
 	}
 	if s.Config.FeaturePoker {
 		paths = append(paths, "/games")

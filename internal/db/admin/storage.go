@@ -223,16 +223,9 @@ const storageLimited = `
 // StorageLimitUse gets a page of how much of the limits projects and wiki owners have used, the fullest first, and how
 // many there are. Who is subscribed is decided as it is for uploads.
 func (d *Service) StorageLimitUse(ctx context.Context, limits thunderdome.StorageLimits, limit int, offset int,
-) ([]*thunderdome.StorageLimitUse, int, error) {
-	var count int
-	if err := d.DB.QueryRowContext(ctx,
-		`WITH `+storageLimited+` SELECT COUNT(*) FROM used`,
-	).Scan(&count); err != nil {
-		return nil, 0, fmt.Errorf("count storage limit use: %w", err)
-	}
-
-	rows, err := d.DB.QueryContext(ctx,
-		`WITH `+storageLimited+`, named AS (
+) ([]*thunderdome.StorageLimitUse, int, int, error) {
+	// the fullest are listed, and how many are near a limit counted, from the same CTEs
+	limited := `WITH ` + storageLimited + `, named AS (
 			SELECT u.type, u.id, u.measure, u.bytes,
 				COALESCE(p.name, o.name, d.name, t.name, '') AS name,
 				d.organization_id,
@@ -254,7 +247,7 @@ func (d *Service) StorageLimitUse(ctx context.Context, limits thunderdome.Storag
 		), limited AS (
 			SELECT n.*,
 				CASE
-					WHEN n.measure = '`+thunderdome.StorageMeasureAttachments+`' THEN $1::bigint
+					WHEN n.measure = '` + thunderdome.StorageMeasureAttachments + `' THEN $1::bigint
 					WHEN NOT $2::boolean OR EXISTS (
 						SELECT 1 FROM thunderdome.subscription s
 						WHERE (s.team_id = COALESCE(n.project_team_id, n.team_id)
@@ -265,14 +258,26 @@ func (d *Service) StorageLimitUse(ctx context.Context, limits thunderdome.Storag
 				END AS max_bytes
 			FROM named n
 		)
-		SELECT type, id, name, COALESCE(organization_id::text, ''), measure, bytes, max_bytes,
+		`
+	args := []any{limits.AttachmentsBytes, limits.SubscriptionsEnabled, limits.ImagesBytes, limits.ImagesFreeBytes,
+		thunderdome.StorageNearLimitPercent}
+
+	var count, near int
+	if err := d.DB.QueryRowContext(ctx, limited+
+		`SELECT COUNT(*), COUNT(DISTINCT (type, id)) FILTER (WHERE bytes * 100 >= max_bytes * $5::bigint) FROM limited`,
+		args...,
+	).Scan(&count, &near); err != nil {
+		return nil, 0, 0, fmt.Errorf("count storage limit use: %w", err)
+	}
+
+	rows, err := d.DB.QueryContext(ctx, limited+
+		`SELECT type, id, name, COALESCE(organization_id::text, ''), measure, bytes, max_bytes,
 			(bytes * 100 / max_bytes)::int, bytes * 100 >= max_bytes * $5::bigint
 		FROM limited
 		ORDER BY bytes::numeric / max_bytes DESC, bytes DESC, id, measure LIMIT $6 OFFSET $7`,
-		limits.AttachmentsBytes, limits.SubscriptionsEnabled, limits.ImagesBytes, limits.ImagesFreeBytes,
-		thunderdome.StorageNearLimitPercent, limit, offset)
+		append(args, limit, offset)...)
 	if err != nil {
-		return nil, 0, fmt.Errorf("list storage limit use: %w", err)
+		return nil, 0, 0, fmt.Errorf("list storage limit use: %w", err)
 	}
 	defer rows.Close()
 
@@ -281,13 +286,13 @@ func (d *Service) StorageLimitUse(ctx context.Context, limits thunderdome.Storag
 		u := &thunderdome.StorageLimitUse{}
 		if err := rows.Scan(&u.Type, &u.ID, &u.Name, &u.OrganizationID, &u.Measure, &u.UsedBytes, &u.LimitBytes,
 			&u.Percent, &u.NearLimit); err != nil {
-			return nil, 0, fmt.Errorf("scan storage limit use: %w", err)
+			return nil, 0, 0, fmt.Errorf("scan storage limit use: %w", err)
 		}
 		use = append(use, u)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, 0, fmt.Errorf("list storage limit use: %w", err)
+		return nil, 0, 0, fmt.Errorf("list storage limit use: %w", err)
 	}
 
-	return use, count, nil
+	return use, count, near, nil
 }

@@ -280,7 +280,7 @@ func TestAdminStorageLimits(t *testing.T) {
 	limits := thunderdome.StorageLimits{ImagesBytes: 200, ImagesFreeBytes: 100, AttachmentsBytes: 250}
 	use := func() map[string]thunderdome.StorageLimitUse {
 		t.Helper()
-		found, count, err := svc.StorageLimitUse(ctx, limits, 10, 0)
+		found, count, _, err := svc.StorageLimitUse(ctx, limits, 10, 0)
 		require.NoError(t, err)
 		assert.Equal(t, len(found), count)
 		byName := map[string]thunderdome.StorageLimitUse{}
@@ -308,6 +308,10 @@ func TestAdminStorageLimits(t *testing.T) {
 	assert.Equal(t, int64(100), got["proj images"].LimitBytes)
 	assert.True(t, got["proj images"].NearLimit)
 	assert.Equal(t, 90, got["dept images"].Percent)
+	// a project near two of its limits is one near a limit
+	_, _, both, err := svc.StorageLimitUse(ctx, limits, 1, 0)
+	require.NoError(t, err)
+	assert.Equal(t, 2, both)
 
 	// an organization's subscription covers its department's wiki, a team's covers its projects
 	subscriber := f.user("payer")
@@ -322,8 +326,9 @@ func TestAdminStorageLimits(t *testing.T) {
 	assert.Equal(t, int64(200), got["dept images"].LimitBytes)
 
 	// the fullest come first
-	first, count, err := svc.StorageLimitUse(ctx, limits, 1, 0)
+	first, count, near, err := svc.StorageLimitUse(ctx, limits, 1, 0)
 	require.NoError(t, err)
+	assert.Equal(t, 1, near)
 	assert.Equal(t, 3, count)
 	require.Len(t, first, 1)
 	assert.Equal(t, "proj", first[0].Name)

@@ -72,6 +72,23 @@ test.describe("Agile guides", { tag: ["@landing"] }, () => {
     }
   });
 
+  test("include Retrospectives, linked from its landing page and the retros of a signed in user", async ({
+    page,
+    registeredPage,
+  }) => {
+    const link = "New to Retrospectives? Read the guide";
+
+    for (const visitor of [page, registeredPage.page]) {
+      await visitor.goto("/retros");
+      await visitor.getByRole("link", { name: link }).click();
+
+      await expect(visitor).toHaveURL(/\/guides\/retrospectives$/);
+      await expect(
+        visitor.getByRole("heading", { level: 1, name: "Retrospectives" }),
+      ).toBeVisible();
+    }
+  });
+
   const ceremonies = [
     ["daily-standup", "Daily Standup"],
     ["sprint-planning", "Sprint Planning"],

@@ -38,9 +38,9 @@ func (s *storageStub) StorageOwners(_ context.Context, ownerType string, sort st
 }
 
 func (s *storageStub) StorageLimitUse(_ context.Context, limits thunderdome.StorageLimits, limit int, offset int,
-) ([]*thunderdome.StorageLimitUse, int, error) {
+) ([]*thunderdome.StorageLimitUse, int, int, error) {
 	s.limits, s.limit, s.offset = limits, limit, offset
-	return []*thunderdome.StorageLimitUse{{Name: "proj", Percent: 90, NearLimit: true}}, 3, s.err
+	return []*thunderdome.StorageLimitUse{{Name: "proj", Percent: 90, NearLimit: true}}, 3, 2, s.err
 }
 
 func storageService(data *storageStub) *Service {
@@ -129,6 +129,7 @@ func TestHandleGetStorageLimits(t *testing.T) {
 	assert.Equal(t, 20, data.offset)
 	assert.Contains(t, rec.Body.String(), `"nearLimit":true`)
 	assert.Contains(t, rec.Body.String(), `"count":3`)
+	assert.Contains(t, rec.Body.String(), `"nearLimitCount":2`)
 
 	rec = serveStorage(storageService(&storageStub{err: errors.New("boom")}).handleGetStorageLimits(), "/")
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)

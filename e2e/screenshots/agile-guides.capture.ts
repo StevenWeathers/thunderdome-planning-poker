@@ -58,6 +58,7 @@ const releases = [
 
 let pool;
 let facilitator: Person;
+let teamId: string;
 const crew = {} as Record<PersonKey, Person>;
 
 test.beforeAll(async ({ browser }, testInfo) => {
@@ -68,7 +69,8 @@ test.beforeAll(async ({ browser }, testInfo) => {
     port: process.env.DB_PORT || "5432",
     host: process.env.DB_HOST || "localhost",
   });
-  const { seeded } = await seedPeople(pool);
+  const { seeded, team } = await seedPeople(pool);
+  teamId = team.id;
   for (const { key } of people) {
     crew[key] = await signIn(browser, testInfo.project.use.baseURL!, seeded[key], key);
   }
@@ -185,4 +187,100 @@ test("planning poker guide", async () => {
     }
   });
   await capture(page, "planning_poker_guide", { height: 1044 });
+});
+
+// the worked example of the Retrospectives guide: what the team wrote, with the first four cards making one theme
+const feedback: [PersonKey, "worked" | "improve", string][] = [
+  ["sam", "improve", "Pull requests wait two days for a review"],
+  ["taylor", "improve", "I didn't know a review was waiting on me"],
+  ["jordan", "improve", "Big changes get put off until tomorrow"],
+  ["morgan", "improve", "Finished work sits while we start new work"],
+  ["riley", "worked", "Pairing on the checkout flow caught bugs early"],
+  ["avery", "worked", "The release went out with no rollbacks"],
+  ["sam", "improve", "The staging environment was down twice"],
+];
+
+test("retrospective guide", async () => {
+  const retro = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/retros`,
+    {
+      retroName: "Sprint 24 Retrospective",
+      maxVotes: 3,
+      brainstormVisibility: "visible",
+      skipPrimeDirective: true,
+      discussionPhase: true,
+    },
+  );
+  const socket = `/api/retro/${retro.id}`;
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/retro/${retro.id}`);
+  }
+  const page = facilitator.page;
+  const placeholders = { worked: "What worked well...", improve: "What needs improvement..." };
+  if (!(await page.getByPlaceholder(placeholders.worked).isVisible())) {
+    await page.getByRole("button", { name: "Next Phase" }).click();
+  }
+  for (const [key, type, content] of feedback) {
+    const input = crew[key].page.getByPlaceholder(placeholders[type]);
+    await input.fill(content);
+    await input.press("Enter");
+  }
+
+  let current;
+  await expect
+    .poll(async () => {
+      current = await api(facilitator, "GET", `/api/retros/${retro.id}`);
+      return current.items.length;
+    })
+    .toBe(feedback.length);
+  const item = (n: number) => current.items.find((i) => i.content === feedback[n][2]);
+  const theme = item(0).groupId;
+
+  await page.getByRole("button", { name: "Next Phase" }).click();
+  await sendEvents(facilitator, socket, [
+    ...[1, 2, 3].map((n) => ({
+      type: "group_item",
+      value: { itemId: item(n).id, groupId: theme },
+    })),
+    { type: "group_name_change", value: { groupId: theme, name: "Reviews wait too long" } },
+  ]);
+  await page.waitForTimeout(1000);
+  // the tile shows the cards being grouped into themes
+  await tidy(page);
+  const card = (await page.getByText(feedback[0][2]).first().boundingBox())!;
+  await capture(page, "retrospective_guide_tile", {
+    clip: { x: 0, y: Math.max(card.y - 130, 0), width: 720, height: 405 },
+  });
+
+  await page.getByRole("button", { name: "Next Phase" }).click();
+  for (const [key, n] of [
+    ["avery", 0],
+    ["jordan", 0],
+    ["sam", 0],
+    ["taylor", 0],
+    ["morgan", 0],
+    ["riley", 6],
+  ] as const) {
+    await sendEvents(crew[key], socket, [
+      { type: "group_vote", value: { groupId: item(n).groupId } },
+    ]);
+  }
+  await page.waitForTimeout(1000);
+  await page.getByRole("button", { name: "Next Phase" }).click();
+  await page.waitForTimeout(1000);
+  await sendEvents(facilitator, socket, [
+    {
+      type: "create_action",
+      value: {
+        content: "Try a fixed review time each morning this sprint, and report back",
+        dueDate: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10),
+        groupId: theme,
+        assignees: [crew.jordan.id],
+      },
+    },
+  ]);
+  await page.waitForTimeout(1000);
+  await capture(page, "retrospective_guide", { height: 860 });
 });

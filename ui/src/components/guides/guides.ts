@@ -30,6 +30,13 @@ export const guides: Guide[] = [
     load: () => import('../../pages/guides/PlanningPokerGuide.svelte'),
   },
   {
+    slug: 'retrospectives',
+    title: 'Retrospectives',
+    summary: 'Look back together at how the team works, agree a few changes with owners, and check on them next time.',
+    picture: 'retrospective_guide_tile',
+    load: () => import('../../pages/guides/RetrospectivesGuide.svelte'),
+  },
+  {
     slug: 'daily-standup',
     title: 'Daily Standup',
     summary: 'Coordinate towards the sprint goal in a few minutes, live or in writing, and get blockers moving.',

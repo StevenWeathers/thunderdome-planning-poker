@@ -79,6 +79,11 @@ var publicPages = map[string]publicPage{
 		description: "Learn Planning Poker: story points, estimation scales, private voting and reveal, discussing outliers, async voting and pitfalls to avoid.",
 		enabled:     always,
 	},
+	"/guides/retrospectives": {
+		title:       "Retrospectives Guide | Thunderdome",
+		description: "Learn agile retrospectives: the stages, common formats, psychological safety, facilitation, action items with owners and pitfalls.",
+		enabled:     always,
+	},
 	"/guides/daily-standup": {
 		title:       "Daily Standup Guide | Thunderdome",
 		description: "Learn the daily standup: the three questions or walking the board, live or async across time zones, blockers, parking lots and pitfalls.",
