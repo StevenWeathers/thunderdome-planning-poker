@@ -8,6 +8,7 @@
   import ConnectedApps from '../../../components/user/ConnectedApps.svelte';
   import CountryFlag from '../../../components/user/CountryFlag.svelte';
   import Modal from '../../../components/global/Modal.svelte';
+  import DeleteConfirmation from '../../../components/global/DeleteConfirmation.svelte';
   import { user } from '../../../stores';
   import LL from '../../../i18n/i18n-svelte';
   import { AppConfig, appRoutes } from '../../../config';
@@ -61,6 +62,7 @@
   const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
 
   let showUpdatePassword = $state(false);
+  let showRemoveMfa = $state(false);
 
   let userDetails = $state({
     id: '',
@@ -193,6 +195,20 @@
       });
   }
 
+  function removeMfa() {
+    xfetch(`/api/admin/users/${userId}/mfa`, { method: 'DELETE' })
+      .then(function () {
+        userDetails.mfaEnabled = false;
+        notifications.success($LL.mfa2faRemoveSuccess());
+      })
+      .catch(function () {
+        notifications.danger($LL.mfa2faRemoveFailure());
+      })
+      .finally(function () {
+        showRemoveMfa = false;
+      });
+  }
+
   onMount(() => {
     if (!$user.id) {
       router.route(appRoutes.login);
@@ -221,6 +237,16 @@
         {#if !userDetails.verified && userDetails.rank !== 'GUEST'}
           <HollowButton onClick={verifyEmail} testid="admin-verify-email" additionalClasses="me-2">
             {$LL.verifyUserEmail()}
+          </HollowButton>
+        {/if}
+        {#if userDetails.mfaEnabled && userId !== $user.id}
+          <HollowButton
+            color="red"
+            onClick={() => (showRemoveMfa = true)}
+            testid="admin-remove-mfa"
+            additionalClasses="me-2"
+          >
+            {$LL.mfa2faRemove()}
           </HollowButton>
         {/if}
         <SolidButton onClick={toggleUpdatePassword}>{$LL.updatePassword()}</SolidButton>
@@ -517,6 +543,17 @@
         />
       </TableContainer>
     </div>
+  {/if}
+
+  {#if showRemoveMfa}
+    <DeleteConfirmation
+      toggleDelete={() => (showRemoveMfa = false)}
+      handleDelete={removeMfa}
+      confirmText={$LL.adminMfaRemoveText({ name: userDetails.name })}
+      confirmBtnText={$LL.mfa2faRemove()}
+      ariaLabel={$LL.mfa2faRemove()}
+      permanent={false}
+    />
   {/if}
 
   {#if showUpdatePassword}

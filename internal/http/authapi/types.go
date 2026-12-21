@@ -115,6 +115,7 @@ type EmailService interface {
 	SendRegistrationLink(userName string, userEmail string, token string) error
 	SendMFALockout(userName string, userEmail string, minutes int, passwordLogin bool, magicLinkLogin bool) error
 	SendMFARemoved(userName string, userEmail string, when time.Time) error
+	SendAdminMFARemoved(userName string, userEmail string, when time.Time) error
 }
 
 // CookieManager is what signing in needs of it

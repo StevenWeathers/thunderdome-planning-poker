@@ -7516,6 +7516,8 @@ const it: Translation = {
   adminUserBelongsTo: 'Appartiene a',
   adminUserMembershipsError: 'Impossibile caricare le appartenenze dell’utente.',
   adminUserMfaOn: '2FA attiva',
+  adminMfaRemoveText:
+    'Rimuovere la 2FA di {name:string}? Le sue sessioni verranno chiuse. Verifica chi lo sta chiedendo prima di continuare.',
   adminUserNoDepartments: 'Questo utente non ha dipartimenti.',
   adminUserNoOrganizations: 'Questo utente non ha organizzazioni.',
   adminUserNoProjects: 'Questo utente non ha progetti.',

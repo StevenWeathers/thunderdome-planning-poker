@@ -65,3 +65,23 @@ func (s *Service) SendMFARemoved(userName string, userEmail string, when time.Ti
 
 	return s.send(userName, userEmail, "Two-factor authentication was turned off", emailBody)
 }
+
+// SendAdminMFARemoved tells a user that an admin removed their two-factor authentication
+func (s *Service) SendAdminMFARemoved(userName string, userEmail string, when time.Time) error {
+	emailBody, err := s.generateBody(hermes.Body{
+		Name: userName,
+		Intros: []string{fmt.Sprintf(
+			"An admin removed two-factor authentication from your Thunderdome account on %s, and you were logged out "+
+				"everywhere.", when.UTC().Format("2 Jan 2006 15:04 MST"),
+		)},
+		Outros: []string{
+			"Log in again and set two-factor authentication back up from your profile.",
+			"If you weren't expecting this, contact support.",
+		},
+	})
+	if err != nil {
+		return fmt.Errorf("error generating admin MFA removed email: %w", err)
+	}
+
+	return s.send(userName, userEmail, "An admin removed your two-factor authentication", emailBody)
+}

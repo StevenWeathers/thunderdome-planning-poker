@@ -7392,6 +7392,8 @@ const fa: Translation = {
   adminUserBelongsTo: 'متعلق به',
   adminUserMembershipsError: 'بارگیری عضویت‌های کاربر ممکن نشد.',
   adminUserMfaOn: 'احراز دومرحله‌ای فعال',
+  adminMfaRemoveText:
+    'احراز دومرحله‌ای {name:string} حذف شود؟ نشست‌های این کاربر پایان می‌یابد. پیش از ادامه، هویت درخواست‌کننده را تأیید کنید.',
   adminUserNoDepartments: 'این کاربر هیچ دپارتمانی ندارد.',
   adminUserNoOrganizations: 'این کاربر هیچ سازمانی ندارد.',
   adminUserNoProjects: 'این کاربر هیچ پروژه‌ای ندارد.',

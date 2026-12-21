@@ -7417,6 +7417,8 @@ const en: BaseTranslation = {
   adminUserBelongsTo: 'Belongs to',
   adminUserMembershipsError: "Couldn't load the user's memberships.",
   adminUserMfaOn: '2FA on',
+  adminMfaRemoveText:
+    'Remove 2FA for {name:string}? Their sessions will end. Verify who is asking before you continue.',
   adminUserNoDepartments: 'This user has no departments.',
   adminUserNoOrganizations: 'This user has no organizations.',
   adminUserNoProjects: 'This user has no projects.',

@@ -7560,6 +7560,8 @@ const de: Translation = {
   adminUserBelongsTo: 'Gehört zu',
   adminUserMembershipsError: 'Die Mitgliedschaften des Benutzers konnten nicht geladen werden.',
   adminUserMfaOn: '2FA aktiv',
+  adminMfaRemoveText:
+    '2FA für {name:string} entfernen? Die Sitzungen dieser Person werden beendet. Überprüfe, wer darum bittet, bevor du fortfährst.',
   adminUserNoDepartments: 'Dieser Benutzer hat keine Abteilungen.',
   adminUserNoOrganizations: 'Dieser Benutzer hat keine Organisationen.',
   adminUserNoProjects: 'Dieser Benutzer hat keine Projekte.',

@@ -7458,6 +7458,8 @@ const ru: Translation = {
   adminUserBelongsTo: 'Относится к',
   adminUserMembershipsError: 'Не удалось загрузить участие пользователя.',
   adminUserMfaOn: '2FA включена',
+  adminMfaRemoveText:
+    'Удалить 2FA у пользователя {name:string}? Его сеансы будут завершены. Прежде чем продолжить, убедитесь, кто об этом просит.',
   adminUserNoDepartments: 'У этого пользователя нет отделов.',
   adminUserNoOrganizations: 'У этого пользователя нет организаций.',
   adminUserNoProjects: 'У этого пользователя нет проектов.',

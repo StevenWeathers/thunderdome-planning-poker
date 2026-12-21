@@ -29228,6 +29228,11 @@ type RootTranslation = {
 	 */
 	adminUserMfaOn: string
 	/**
+	 * R​e​m​o​v​e​ ​2​F​A​ ​f​o​r​ ​{​n​a​m​e​}​?​ ​T​h​e​i​r​ ​s​e​s​s​i​o​n​s​ ​w​i​l​l​ ​e​n​d​.​ ​V​e​r​i​f​y​ ​w​h​o​ ​i​s​ ​a​s​k​i​n​g​ ​b​e​f​o​r​e​ ​y​o​u​ ​c​o​n​t​i​n​u​e​.
+	 * @param {string} name
+	 */
+	adminMfaRemoveText: RequiredParams<'name'>
+	/**
 	 * T​h​i​s​ ​u​s​e​r​ ​h​a​s​ ​n​o​ ​d​e​p​a​r​t​m​e​n​t​s​.
 	 */
 	adminUserNoDepartments: string
@@ -57492,6 +57497,10 @@ export type TranslationFunctions = {
 	 * 2FA on
 	 */
 	adminUserMfaOn: () => LocalizedString
+	/**
+	 * Remove 2FA for {name}? Their sessions will end. Verify who is asking before you continue.
+	 */
+	adminMfaRemoveText: (arg: { name: string }) => LocalizedString
 	/**
 	 * This user has no departments.
 	 */
