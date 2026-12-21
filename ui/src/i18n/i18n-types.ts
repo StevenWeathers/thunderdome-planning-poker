@@ -29239,11 +29239,11 @@ type RootTranslation = {
 	 */
 	systemOffProjectWebhooks: string
 	/**
-	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​i​s​ ​o​f​f​,​ ​o​r​ ​l​a​c​k​s​ ​n​o​r​m​a​l​ ​s​i​g​n​ ​i​n​,​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​o​r​ ​y​o​u​r​ ​o​w​n​ ​e​n​c​r​y​p​t​i​o​n​ ​k​e​y
 	 */
 	systemOffOrgSso: string
 	/**
-	 * S​C​I​M​ ​p​r​o​v​i​s​i​o​n​i​n​g​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f
+	 * S​C​I​M​ ​n​e​e​d​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​a​n​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​t​o​ ​b​e​ ​o​n
 	 */
 	systemOffScim: string
 	/**
@@ -29318,6 +29318,10 @@ type RootTranslation = {
 	 * R​e​m​o​v​i​n​g​ ​u​n​u​s​e​d​ ​f​i​l​e​s
 	 */
 	systemJobFileSweep: string
+	/**
+	 * W​h​e​n​ ​t​h​e​ ​j​o​b​s​ ​l​a​s​t​ ​r​a​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​e​r​v​e​r​ ​l​o​g​s​.
+	 */
+	systemJobRunsUnread: string
 }
 
 export type TranslationFunctions = {
@@ -57568,11 +57572,11 @@ export type TranslationFunctions = {
 	 */
 	systemOffProjectWebhooks: () => LocalizedString
 	/**
-	 * Organization SSO is turned off
+	 * Organization SSO is off, or lacks normal sign in, organizations or your own encryption key
 	 */
 	systemOffOrgSso: () => LocalizedString
 	/**
-	 * SCIM provisioning is turned off
+	 * SCIM needs organization SSO and organizations to be on
 	 */
 	systemOffScim: () => LocalizedString
 	/**
@@ -57647,6 +57651,10 @@ export type TranslationFunctions = {
 	 * Removing unused files
 	 */
 	systemJobFileSweep: () => LocalizedString
+	/**
+	 * When the jobs last ran could not be read. Check the server logs.
+	 */
+	systemJobRunsUnread: () => LocalizedString
 }
 
 export type Formatters = {}

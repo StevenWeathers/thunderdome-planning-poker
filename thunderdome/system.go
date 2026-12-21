@@ -53,4 +53,6 @@ type SystemStatus struct {
 	StorageBackend string       `json:"storageBackend"`
 	SMTPEnabled    bool         `json:"smtpEnabled"`
 	Jobs           []*JobStatus `json:"jobs"`
+	// JobRunsRead is false when the jobs' runs couldn't be read, leaving their times unknown
+	JobRunsRead bool `json:"jobRunsRead"`
 }

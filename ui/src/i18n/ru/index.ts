@@ -7460,8 +7460,8 @@ const ru: Translation = {
   systemOffItemEmail: 'Уведомления по почте о рабочих элементах отключены',
   systemOffFeedbackPortal: 'Порталы обратной связи отключены',
   systemOffProjectWebhooks: 'Вебхуки проектов отключены',
-  systemOffOrgSso: 'SSO организаций отключён',
-  systemOffScim: 'Подготовка SCIM отключена',
+  systemOffOrgSso: 'SSO организаций отключён, либо нет обычного входа, организаций или собственного ключа шифрования',
+  systemOffScim: 'Для SCIM должны быть включены SSO организаций и организации',
   systemOffWiki: 'Вики отключена',
   systemOffExternalStorage: 'Файлы хранятся только в базе данных',
   systemJobIntegration: 'Задачи интеграций',
@@ -7480,6 +7480,7 @@ const ru: Translation = {
   systemJobItemArchiving: 'Архивация выполненной работы',
   systemJobDailyStats: 'Ежедневная статистика',
   systemJobFileSweep: 'Удаление неиспользуемых файлов',
+  systemJobRunsUnread: 'Не удалось прочитать, когда выполнялись задачи. Проверьте журналы сервера.',
 };
 
 export default ru;

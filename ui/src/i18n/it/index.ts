@@ -7518,8 +7518,9 @@ const it: Translation = {
   systemOffItemEmail: 'Le notifiche email degli elementi di lavoro sono disattivate',
   systemOffFeedbackPortal: 'I portali di feedback sono disattivati',
   systemOffProjectWebhooks: 'I webhook dei progetti sono disattivati',
-  systemOffOrgSso: "L'SSO delle organizzazioni è disattivato",
-  systemOffScim: 'Il provisioning SCIM è disattivato',
+  systemOffOrgSso:
+    "L'SSO delle organizzazioni è disattivato, o mancano l'accesso normale, le organizzazioni o una tua chiave di cifratura",
+  systemOffScim: "SCIM richiede che l'SSO delle organizzazioni e le organizzazioni siano attivi",
   systemOffWiki: 'Il wiki è disattivato',
   systemOffExternalStorage: 'I file sono conservati solo nel database',
   systemJobIntegration: 'Attività di integrazione',
@@ -7538,6 +7539,7 @@ const it: Translation = {
   systemJobItemArchiving: 'Archiviazione del lavoro completato',
   systemJobDailyStats: 'Statistiche giornaliere',
   systemJobFileSweep: 'Rimozione dei file inutilizzati',
+  systemJobRunsUnread: "Impossibile leggere l'ultima esecuzione delle attività. Controlla i log del server.",
 };
 
 export default it;

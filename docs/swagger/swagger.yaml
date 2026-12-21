@@ -14842,6 +14842,10 @@ definitions:
     properties:
       databaseReachable:
         type: boolean
+      jobRunsRead:
+        description: JobRunsRead is false when the jobs' runs couldn't be read, leaving
+          their times unknown
+        type: boolean
       jobs:
         items:
           $ref: '#/definitions/thunderdome.JobStatus'

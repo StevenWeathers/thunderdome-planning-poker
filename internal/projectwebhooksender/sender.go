@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	// interval is how often what is waiting is looked at
+	// Interval is how often what is waiting is looked at
 	Interval = 10 * time.Second
 	// pruneInterval is how often old deliveries are removed
 	pruneInterval = time.Hour

@@ -7394,8 +7394,8 @@ const fa: Translation = {
   systemOffItemEmail: 'اعلان‌های ایمیلی موارد کاری خاموش است',
   systemOffFeedbackPortal: 'درگاه‌های بازخورد خاموش است',
   systemOffProjectWebhooks: 'وب‌هوک‌های پروژه خاموش است',
-  systemOffOrgSso: 'ورود یکپارچه سازمان‌ها خاموش است',
-  systemOffScim: 'تأمین کاربران SCIM خاموش است',
+  systemOffOrgSso: 'ورود یکپارچه سازمان‌ها خاموش است، یا ورود عادی، سازمان‌ها یا کلید رمزنگاری اختصاصی شما فراهم نیست',
+  systemOffScim: 'SCIM نیاز دارد ورود یکپارچه سازمان‌ها و سازمان‌ها روشن باشند',
   systemOffWiki: 'ویکی خاموش است',
   systemOffExternalStorage: 'فایل‌ها فقط در پایگاه داده نگهداری می‌شوند',
   systemJobIntegration: 'کارهای یکپارچه‌سازی',
@@ -7414,6 +7414,7 @@ const fa: Translation = {
   systemJobItemArchiving: 'بایگانی کارهای انجام‌شده',
   systemJobDailyStats: 'آمار روزانه',
   systemJobFileSweep: 'حذف فایل‌های استفاده‌نشده',
+  systemJobRunsUnread: 'زمان آخرین اجرای کارها خوانده نشد. گزارش‌های سرور را بررسی کنید.',
 };
 
 export default fa;

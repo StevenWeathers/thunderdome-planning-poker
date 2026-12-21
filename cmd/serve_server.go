@@ -11,6 +11,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/jobs"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/wsbus"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/cookie"
 
@@ -33,7 +34,7 @@ func websocketBus(c config.Config) string {
 		return driver
 	}
 
-	return "memory"
+	return wsbus.DriverMemory
 }
 
 // httpConfig is the configuration of the server

@@ -32,7 +32,7 @@ type Store interface {
 // Job is something run now and then for as long as the app is
 type Job struct {
 	Name string
-	// Every is how long between runs
+	// Every is how long from the start of one run to the next, a run that takes longer being followed at once
 	Every time.Duration
 	// Off is why the job isn't run here, one of the thunderdome.JobOff codes, and empty for one that is
 	Off string
@@ -86,18 +86,22 @@ func (s *Scheduler) loop(ctx context.Context, job Job) {
 		}
 	}
 
+	// the ticker is started before the first run, so that how long runs take doesn't push the later ones back
+	ticker := time.NewTicker(job.Every)
+	defer ticker.Stop()
+
 	for {
 		s.run(ctx, job)
 
-		wait := job.Every
+		next := ticker.C
 		if job.Next != nil {
-			wait = job.Next(s.now())
+			next = time.After(job.Next(s.now()))
 		}
 		select {
 		case <-ctx.Done():
 			return
 		case <-job.Wake:
-		case <-time.After(wait):
+		case <-next:
 		}
 	}
 }

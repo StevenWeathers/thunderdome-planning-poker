@@ -103,6 +103,25 @@ func TestLoopRunsAgainWhenWoken(t *testing.T) {
 	assert.Equal(t, 2, ran)
 }
 
+func TestLoopRunsAtAFixedRate(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	ran := 0
+	started := time.Now()
+
+	scheduler(&storeStub{}).loop(ctx, Job{Name: "a", Every: 100 * time.Millisecond, Run: func(context.Context) error {
+		ran++
+		if ran == 6 {
+			cancel()
+			return nil
+		}
+		time.Sleep(80 * time.Millisecond)
+		return nil
+	}})
+
+	// about 500ms at a fixed rate, and 900ms were the wait to start after each run
+	assert.Less(t, time.Since(started), 750*time.Millisecond)
+}
+
 func TestStartLeavesAJobThatIsOff(t *testing.T) {
 	store := &storeStub{}
 	s := scheduler(store)
@@ -186,6 +205,7 @@ func TestRedact(t *testing.T) {
 		{"addresses of web hooks", `Post "https://hooks.example.com/T00/secretpart": timeout`, `Post "[url]": timeout`},
 		{"email addresses", "no such user jane.doe+x@example.co.uk here", "no such user [email] here"},
 		{"named secrets", "bad password=abc123 token: xyz", "bad password=[redacted] token: [redacted]"},
+		{"secrets in JSON", `{"token":"abc123"}`, `{"token":"[redacted]"}`},
 		{"bearer tokens", "header Bearer eyJhbGciOi.abc rejected", "header Bearer [redacted] rejected"},
 		{"known secrets", "key s3cr3tvalue refused", "key [redacted] refused"},
 		{"lines are joined", "one\n\ttwo", "one two"},

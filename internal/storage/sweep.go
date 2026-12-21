@@ -34,7 +34,7 @@ var keepers = []string{"project_image", "poker_imported_image", "project_item_at
 const (
 	// a file kept this recently may be one whose row isn't saved yet
 	defaultGrace = time.Hour
-	// sweeps are this far apart
+	// SweepInterval is how far apart sweeps are
 	SweepInterval = time.Hour
 	// the most orphans removed by one sweep, the rest are for the next
 	maxPerSweep = 10000

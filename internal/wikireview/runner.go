@@ -32,17 +32,17 @@ type Runner struct {
 // RunOnce tells those whose pages are due, or whose verifications are ending. A failure is logged and returned, and
 // what wasn't done is left to the next run.
 func (r *Runner) RunOnce(ctx context.Context) error {
-	verifications := r.notifyVerifications(ctx)
+	verificationsErr := r.notifyVerifications(ctx)
 	told, err := r.Store.NotifyDueReviews(ctx)
 	if err != nil {
 		r.Logger.Ctx(ctx).Error("wiki review notify error", zap.Error(err))
-		return errors.Join(verifications, fmt.Errorf("tell of reviews due: %w", err))
+		return errors.Join(verificationsErr, fmt.Errorf("tell of reviews due: %w", err))
 	}
 	if told > 0 {
 		r.Logger.Ctx(ctx).Info("wiki page owners told of reviews due", zap.Int("pages", told))
 	}
 
-	return verifications
+	return verificationsErr
 }
 
 func (r *Runner) notifyVerifications(ctx context.Context) error {

@@ -93,6 +93,7 @@ func TestHandleGetSystemStatus(t *testing.T) {
 	assert.True(t, status.DatabaseReachable)
 	assert.Equal(t, int64(20261221161511), status.MigrationVersion)
 	require.Len(t, status.Jobs, 1)
+	assert.True(t, status.JobRunsRead)
 	assert.Equal(t, "team_digests", status.Jobs[0].Name)
 
 	// what can't be read doesn't keep the rest from being shown
@@ -107,6 +108,7 @@ func TestHandleGetSystemStatus(t *testing.T) {
 	assert.False(t, status.DatabaseReachable)
 	assert.Zero(t, status.MigrationVersion)
 	assert.Len(t, status.Jobs, 1)
+	assert.False(t, status.JobRunsRead)
 }
 
 func TestHandleSendTestEmail(t *testing.T) {

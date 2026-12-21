@@ -20,6 +20,7 @@ func (s *Service) SendTest(userName string, userEmail string) error {
 	}
 
 	if err := s.send(userName, userEmail, "Thunderdome test email", body); err != nil {
+		// only the password goes: the admin who runs the mail server needs the rest of what it said
 		message := err.Error()
 		if s.Config.SmtpPass != "" {
 			message = strings.ReplaceAll(message, s.Config.SmtpPass, "[redacted]")

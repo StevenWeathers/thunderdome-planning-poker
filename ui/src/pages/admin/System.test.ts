@@ -23,6 +23,7 @@ const status = {
   websocketBus: 'redis',
   storageBackend: 's3',
   smtpEnabled: true,
+  jobRunsRead: true,
   jobs: [
     job,
     {
@@ -76,6 +77,12 @@ describe('Admin system page', () => {
     await expect.element(off).toHaveTextContent('Wiki is turned off');
     await expect.element(off).toHaveTextContent('Never');
     await expect.element(page.getByText('a_new_job')).toBeVisible();
+  });
+
+  it('says when the job runs could not be read', async () => {
+    setup({ data: { ...status, jobRunsRead: false } });
+
+    await expect.element(page.getByText(/could not be read/)).toBeVisible();
   });
 
   it('sends a test email', async () => {

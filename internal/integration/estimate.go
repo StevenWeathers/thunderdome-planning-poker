@@ -18,7 +18,7 @@ import (
 const (
 	// longer than a job's calls can take, after which another instance may run it
 	jobLease = 2 * time.Minute
-	// how long to wait for new work when there is none, covering jobs queued by other instances and retries
+	// JobPoll is how long to wait for new work when there is none, covering jobs queued by other instances and retries
 	JobPoll        = 5 * time.Second
 	jobMaxAttempts = 5
 	retryBase      = 30 * time.Second

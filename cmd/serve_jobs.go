@@ -43,6 +43,8 @@ func secretsOf(c config.Config) []string {
 		c.Db.Pass, c.Smtp.Pass, c.Config.AesHashkey, c.Http.CookieHashkey, c.Auth.Google.ClientSecret,
 		c.Auth.OIDC.ClientSecret, c.Auth.Ldap.Bindpass, c.Subscription.AccountSecret, c.Subscription.WebhookSecret,
 		c.Storage.S3.SecretKey,
+		c.Ws.Bus.Postgres.Dsn, c.Ws.Bus.Nats.Token, c.Ws.Bus.Nats.Password, c.Ws.Bus.Redis.Password,
+		c.Ws.Bus.Redis.SentinelPassword,
 	}
 
 	// the default database password is the name of the schema, which errors need to say and nobody needs hidden
@@ -191,5 +193,7 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	scheduler.Start(ctx, jobs.Job{
 		Name: "file_sweep", Every: storage.SweepInterval, Run: sweeper.RunOnce, Delay: time.Minute,
 		Off: offWhen(len(files.blobs.Backends()) == 0, thunderdome.JobOffExternalStorage),
+		// a sweep can be long, so the next is counted from its end
+		Next: func(time.Time) time.Duration { return storage.SweepInterval },
 	})
 }

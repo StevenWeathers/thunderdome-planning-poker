@@ -17,4 +17,5 @@ export interface SystemStatus {
   storageBackend: string;
   smtpEnabled: boolean;
   jobs: JobStatus[];
+  jobRunsRead: boolean;
 }

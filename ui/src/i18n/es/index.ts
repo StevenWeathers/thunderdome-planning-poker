@@ -7509,8 +7509,9 @@ const es: Translation = {
   systemOffItemEmail: 'Las notificaciones por correo de elementos de trabajo están desactivadas',
   systemOffFeedbackPortal: 'Los portales de comentarios están desactivados',
   systemOffProjectWebhooks: 'Los webhooks de proyectos están desactivados',
-  systemOffOrgSso: 'El SSO de organizaciones está desactivado',
-  systemOffScim: 'El aprovisionamiento SCIM está desactivado',
+  systemOffOrgSso:
+    'El SSO de organizaciones está desactivado, o faltan el inicio de sesión normal, las organizaciones o tu propia clave de cifrado',
+  systemOffScim: 'SCIM necesita que el SSO de organizaciones y las organizaciones estén activados',
   systemOffWiki: 'La wiki está desactivada',
   systemOffExternalStorage: 'Los archivos solo se guardan en la base de datos',
   systemJobIntegration: 'Tareas de integración',
@@ -7529,6 +7530,7 @@ const es: Translation = {
   systemJobItemArchiving: 'Archivado del trabajo terminado',
   systemJobDailyStats: 'Estadísticas diarias',
   systemJobFileSweep: 'Eliminación de archivos sin usar',
+  systemJobRunsUnread: 'No se pudo leer cuándo se ejecutaron las tareas. Revisa los registros del servidor.',
 };
 
 export default es;

@@ -14,7 +14,7 @@ var (
 	urlPattern    = regexp.MustCompile(`[a-zA-Z][a-zA-Z0-9+.-]*://[^\s"']+`)
 	emailPattern  = regexp.MustCompile(`[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[^\s<>"'(),;:]+`)
 	bearerPattern = regexp.MustCompile(`(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}`)
-	namedPattern  = regexp.MustCompile(`(?i)(password|passwd|pwd|secret|token|api[_-]?key)(\s*[=:]\s*)[^\s&,;]+`)
+	namedPattern  = regexp.MustCompile(`(?i)(password|passwd|pwd|secret|token|api[_-]?key)("?\s*[=:]\s*"?)[^\s&,;"]+`)
 )
 
 // Redact makes an error's text safe to keep and show: the secrets given, addresses, email addresses and what looks

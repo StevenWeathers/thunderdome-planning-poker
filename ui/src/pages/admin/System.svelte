@@ -191,6 +191,9 @@
     <div class="mt-6">
       <TableContainer>
         <TableNav title={$LL.systemJobs()} createBtnEnabled={false} />
+        {#if !status.jobRunsRead}
+          <p role="status" class="px-4 pb-4 text-amber-800 dark:text-amber-200">{$LL.systemJobRunsUnread()}</p>
+        {/if}
         <Table>
           {#snippet header()}
             <tr>

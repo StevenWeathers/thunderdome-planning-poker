@@ -7483,8 +7483,9 @@ const pt: Translation = {
   systemOffItemEmail: 'As notificações por email de itens de trabalho estão desligadas',
   systemOffFeedbackPortal: 'Os portais de feedback estão desligados',
   systemOffProjectWebhooks: 'Os webhooks de projetos estão desligados',
-  systemOffOrgSso: 'O SSO de organizações está desligado',
-  systemOffScim: 'O aprovisionamento SCIM está desligado',
+  systemOffOrgSso:
+    'O SSO de organizações está desligado, ou faltam o início de sessão normal, as organizações ou a sua própria chave de cifragem',
+  systemOffScim: 'O SCIM requer o SSO de organizações e as organizações ligados',
   systemOffWiki: 'A wiki está desligada',
   systemOffExternalStorage: 'Os ficheiros são guardados apenas na base de dados',
   systemJobIntegration: 'Tarefas de integração',
@@ -7503,6 +7504,7 @@ const pt: Translation = {
   systemJobItemArchiving: 'Arquivo do trabalho concluído',
   systemJobDailyStats: 'Estatísticas diárias',
   systemJobFileSweep: 'Remoção de ficheiros não utilizados',
+  systemJobRunsUnread: 'Não foi possível ler quando as tarefas foram executadas. Verifique os registos do servidor.',
 };
 
 export default pt;

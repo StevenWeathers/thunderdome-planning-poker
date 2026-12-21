@@ -5449,6 +5449,8 @@ The **System** page shows whether the instance is healthy without reading server
   error. The last error stays until another replaces it, so check its time. A job is marked **Late** when it hasn't
   started for three of its intervals, and at least 5 minutes, which also covers a run that is stuck.
 
+If the runs can't be read, the page says so rather than showing every job as never run.
+
 With several instances, a job's times and error are the latest from any of them, while the details above and whether a
 job is on are those of the instance that answered. Error text is shortened, and secrets, addresses and email addresses
 are removed from it. The same information is at `GET /api/admin/system`.

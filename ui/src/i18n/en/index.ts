@@ -7419,8 +7419,8 @@ const en: BaseTranslation = {
   systemOffItemEmail: 'Work item email notifications are turned off',
   systemOffFeedbackPortal: 'Feedback portals are turned off',
   systemOffProjectWebhooks: 'Project webhooks are turned off',
-  systemOffOrgSso: 'Organization SSO is turned off',
-  systemOffScim: 'SCIM provisioning is turned off',
+  systemOffOrgSso: 'Organization SSO is off, or lacks normal sign in, organizations or your own encryption key',
+  systemOffScim: 'SCIM needs organization SSO and organizations to be on',
   systemOffWiki: 'Wiki is turned off',
   systemOffExternalStorage: 'Files are kept in the database only',
   systemJobIntegration: 'Integration jobs',
@@ -7439,6 +7439,7 @@ const en: BaseTranslation = {
   systemJobItemArchiving: 'Archiving done work',
   systemJobDailyStats: 'Daily statistics',
   systemJobFileSweep: 'Removing unused files',
+  systemJobRunsUnread: 'When the jobs last ran could not be read. Check the server logs.',
 };
 
 export default en;

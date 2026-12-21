@@ -164846,6 +164846,10 @@ const docTemplate = `{
                 "databaseReachable": {
                     "type": "boolean"
                 },
+                "jobRunsRead": {
+                    "description": "JobRunsRead is false when the jobs' runs couldn't be read, leaving their times unknown",
+                    "type": "boolean"
+                },
                 "jobs": {
                     "type": "array",
                     "items": {

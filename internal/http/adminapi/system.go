@@ -69,6 +69,7 @@ func (s *Service) handleGetSystemStatus() http.HandlerFunc {
 		if err != nil {
 			logger.Error("handleGetSystemStatus job status error", zap.Error(err))
 		}
+		status.JobRunsRead = err == nil
 
 		web.Success(w, http.StatusOK, status, nil)
 	}
