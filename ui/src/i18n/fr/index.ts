@@ -1317,6 +1317,12 @@ const fr: Translation = {
   updateProfile: 'Mettre à jour le profil',
   guestUsers: 'Utilisateurs invités',
   maintenance: 'Maintenance',
+  adminPageStatistics: 'Statistiques',
+  statisticsUsersAccess: 'Utilisateurs et accès',
+  statisticsOrganizationsTeams: 'Organisations et équipes',
+  statisticsLoading: 'Chargement…',
+  statisticsError: 'Impossible de lire ces chiffres.',
+  statisticsRetry: 'Réessayer',
   maintenanceHelp:
     "Supprimez ce qui n'a pas servi depuis longtemps. Les données supprimées ne peuvent pas être récupérées.",
   maintenanceRemoves: 'Supprime',

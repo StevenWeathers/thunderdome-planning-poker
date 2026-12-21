@@ -123,6 +123,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Automation](#automation)
   - [Custom Fields](#custom-fields)
 - [Admin Dashboard](#admin-dashboard)
+  - [Statistics](#statistics)
   - [Delivery](#delivery)
   - [Maintenance](#maintenance)
 - [Languages](#languages)
@@ -5369,6 +5370,20 @@ webhooks, and a **Last 30 Days** group with new registered users, projects, work
 - Groups only show for features the instance has turned on, such as `FEATURE_PROJECT`.
 - The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
   every page load. The counts of the other groups are always live.
+
+### Statistics
+
+![Statistics page with the users and access counts open](img/admin-statistics.png)
+
+The **Statistics** page in the admin navigation holds every current count, in a section for each area: users and access,
+organizations and teams, Planning Poker, Retrospectives, Story Mapping, Projects and integrations. Users and access starts
+open, and each other section reads its numbers the first time you open it.
+
+- Totals are cached for a minute. The sessions and users active now are live, and a person is counted once per feature
+  however many of its sessions they are in.
+- Turned off features are left out.
+- The numbers are read from `GET /api/admin/stats/{area}`, and the headline ones from `GET /api/admin/stats/overview`.
+  `GET /api/admin/stats` is deprecated and will be removed in the next major version.
 
 ### Trends
 

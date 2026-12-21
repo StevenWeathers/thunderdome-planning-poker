@@ -5126,6 +5126,30 @@ type RootTranslation = {
 	 */
 	maintenance: string
 	/**
+	 * S​t​a​t​i​s​t​i​c​s
+	 */
+	adminPageStatistics: string
+	/**
+	 * U​s​e​r​s​ ​a​n​d​ ​a​c​c​e​s​s
+	 */
+	statisticsUsersAccess: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​s​ ​a​n​d​ ​t​e​a​m​s
+	 */
+	statisticsOrganizationsTeams: string
+	/**
+	 * L​o​a​d​i​n​g​…
+	 */
+	statisticsLoading: string
+	/**
+	 * T​h​e​s​e​ ​n​u​m​b​e​r​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​.
+	 */
+	statisticsError: string
+	/**
+	 * T​r​y​ ​a​g​a​i​n
+	 */
+	statisticsRetry: string
+	/**
 	 * D​e​l​e​t​e​ ​w​h​a​t​ ​h​a​s​n​'​t​ ​b​e​e​n​ ​u​s​e​d​ ​i​n​ ​a​ ​l​o​n​g​ ​t​i​m​e​.​ ​D​e​l​e​t​e​d​ ​r​e​c​o​r​d​s​ ​c​a​n​'​t​ ​b​e​ ​r​e​c​o​v​e​r​e​d​.
 	 */
 	maintenanceHelp: string
@@ -34670,6 +34694,30 @@ export type TranslationFunctions = {
 	 * Maintenance
 	 */
 	maintenance: () => LocalizedString
+	/**
+	 * Statistics
+	 */
+	adminPageStatistics: () => LocalizedString
+	/**
+	 * Users and access
+	 */
+	statisticsUsersAccess: () => LocalizedString
+	/**
+	 * Organizations and teams
+	 */
+	statisticsOrganizationsTeams: () => LocalizedString
+	/**
+	 * Loading…
+	 */
+	statisticsLoading: () => LocalizedString
+	/**
+	 * These numbers could not be read.
+	 */
+	statisticsError: () => LocalizedString
+	/**
+	 * Try again
+	 */
+	statisticsRetry: () => LocalizedString
 	/**
 	 * Delete what hasn't been used in a long time. Deleted records can't be recovered.
 	 */
