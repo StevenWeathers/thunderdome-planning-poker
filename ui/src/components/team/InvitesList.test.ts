@@ -79,3 +79,31 @@ describe('InvitesList without a subscription', () => {
     );
   });
 });
+
+describe('InvitesList when the email fails to send', () => {
+  it('says the email will be tried again', async () => {
+    const notifications = {
+      show: vi.fn(),
+      success: vi.fn(),
+      danger: vi.fn(),
+      warning: vi.fn(),
+      info: vi.fn(),
+      removeToast: vi.fn(),
+    };
+    const xfetch = vi.fn((_url: string, options?: { method?: string }) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(
+            options?.method === 'POST' ? { meta: { user_invited: true, email_queued: true } } : { data: [invite] },
+          ),
+        ),
+      ),
+    );
+    render(InvitesList, { xfetch, router: {}, notifications, pageType: 'team', teamPrefix: '/api/teams/t1' });
+
+    await page.getByRole('button', { name: 'Resend' }).click();
+
+    await vi.waitFor(() => expect(notifications.warning).toHaveBeenCalledWith(expect.stringContaining('try again')));
+    expect(notifications.success).not.toHaveBeenCalled();
+  });
+});

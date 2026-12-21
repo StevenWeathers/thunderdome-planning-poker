@@ -696,6 +696,7 @@ type NotificationDataSvc interface {
 	NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
 	NotifySupportTicketSubmitter(ctx context.Context, ticketID string, notificationType string, actorID string) (string, error)
+	NotifyPublicLinkLocked(ctx context.Context, linkType string, id string, actorID string) (*thunderdome.PublicLinkNotice, error)
 }
 
 // OrganizationRoleDataSvc is declared beside its handlers
@@ -706,6 +707,9 @@ type UserTitleDataSvc = orgapi.UserTitleDataSvc
 
 // InviteCodeDataSvc is declared beside its handlers
 type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
+
+// PublicLinkDataSvc is declared beside its handlers
+type PublicLinkDataSvc = adminapi.PublicLinkDataSvc
 
 // RoadmapDataSvc is declared beside its handlers
 type RoadmapDataSvc = projectapi.RoadmapDataSvc

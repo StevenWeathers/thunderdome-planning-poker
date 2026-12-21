@@ -215,6 +215,9 @@ func (s *Service) GetUserNotifications(
 			WHEN $32 THEN EXISTS (
 				SELECT 1 FROM thunderdome.support_ticket st
 				WHERE st.id = n.reference_id AND st.user_id = n.user_id)
+			-- lasts while sharing is locked and the user still manages it
+			WHEN $33 THEN ($3::boolean OR NOT n.data ? 'projectId')
+				AND n.user_id IN (`+publicLinkManagers("n.reference_id")+`)
 			ELSE TRUE
 			END
 			END
@@ -246,6 +249,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketReply,
 		thunderdome.NotificationTypeSupportTicketAnswered,
 		thunderdome.NotificationTypeSupportTicketResolved,
+		thunderdome.NotificationTypePublicLinkLocked,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

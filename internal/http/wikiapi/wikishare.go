@@ -20,6 +20,10 @@ type wikiShareResponse struct {
 	Token string `json:"token"`
 	// Subpages is whether the link covers the pages below the page too
 	Subpages bool `json:"subpages"`
+	// Locked is set while an admin has locked public sharing, when a link isn't served and none can be made
+	Locked bool `json:"locked"`
+	// LockReason is why it was locked
+	LockReason string `json:"lockReason"`
 } //	@name	http.wikiShareResponse
 
 type wikiShareRequestBody struct {
@@ -58,7 +62,11 @@ func (s *Service) handleGetWikiShare(pathName string) http.HandlerFunc {
 			return
 		}
 
-		web.Success(w, http.StatusOK, wikiShareResponse{Token: share.Token, Subpages: share.Subpages}, nil)
+		response := wikiShareResponse{Token: share.Token, Subpages: share.Subpages}
+		if share.Lock != nil {
+			response.Locked, response.LockReason = true, share.Lock.Reason
+		}
+		web.Success(w, http.StatusOK, response, nil)
 	}
 }
 
@@ -68,7 +76,8 @@ func (s *Service) handleGetWikiShare(pathName string) http.HandlerFunc {
 //	@Description	gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
 //	@Description	now saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they
 //	@Description	are read, so ones added later are included and ones moved out or deleted are not. A new link replaces the
-//	@Description	old one. Admins of the owner only, and it must be subscribed when subscriptions are on.
+//	@Description	old one. Admins of the owner only, and it must be subscribed when subscriptions are on. Refused with
+//	@Description	PUBLIC_LINK_LOCKED while an admin has locked public sharing of the page.
 //	@Tags			wiki
 //	@Accept			json
 //	@Produce		json

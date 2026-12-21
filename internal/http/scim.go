@@ -17,11 +17,12 @@ func (s *Service) scimAPI() *scimapi.Service {
 		s.SCIM.SendInvite = func(ctx context.Context, orgID string, inviteID string, email string) {
 			org, err := s.OrganizationDataSvc.OrganizationGetByID(ctx, orgID)
 			if err == nil {
-				err = orgs.SendInviteEmail(ctx, thunderdome.InviteKindOrganization, inviteID, func(code string) error {
+				_, err = orgs.SendInviteEmail(ctx, thunderdome.InviteKindOrganization, inviteID, func(code string) error {
 					return s.Email.SendOrganizationInvite(org.Name, email, code)
 				})
 			}
-			// the invitation is kept, an admin can send it again
+			// an email that fails to send is queued, so this is one that couldn't be. The invitation is kept, an admin
+			// can send it again
 			if err != nil {
 				s.Logger.Ctx(ctx).Error("scim invite email error", zap.Error(err), zap.String("organization_id", orgID))
 			}

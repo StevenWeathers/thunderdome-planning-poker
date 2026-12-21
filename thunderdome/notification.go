@@ -94,6 +94,9 @@ const (
 	NotificationTypePrivateFeedbackRequested = "PRIVATE_FEEDBACK_REQUESTED"
 	// NotificationTypePrivateFeedbackShared is about feedback shared with who its recipient reports to
 	NotificationTypePrivateFeedbackShared = "PRIVATE_FEEDBACK_SHARED"
+	// NotificationTypePublicLinkLocked tells those who manage a wiki page, storyboard or roadmap, whose ID is the
+	// reference, that an admin locked public sharing of it
+	NotificationTypePublicLinkLocked = "PUBLIC_LINK_LOCKED"
 )
 
 // The notifications about a question asked in a wiki, which its ID is the reference of: a new answer, told to those

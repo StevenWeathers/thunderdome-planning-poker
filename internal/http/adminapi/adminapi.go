@@ -52,6 +52,7 @@ type Service struct {
 	StoryboardDataSvc   StoryboardDataSvc
 	SubscriptionDataSvc SubscriptionDataSvc
 	NotificationDataSvc NotificationDataSvc
+	PublicLinkDataSvc   PublicLinkDataSvc
 	DeliveryDataSvc     DeliveryDataSvc
 
 	// DisconnectUser ends a user's live connections
