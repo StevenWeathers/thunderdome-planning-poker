@@ -5001,6 +5001,8 @@ The project's **Timesheet** page, in the project's menu, adds up the work logged
 - Each member who logged work has a table of the tickets they worked on, with a column for each day, a total for each
   ticket and day, and their total. Work counts on the day it started, in your own time zone.
 - Choose a **Member** to see only their time. The list has everyone who logged work in the period.
+- The days and the member are kept in the page's address, so copying it shares that view. Whoever opens the link needs
+  access to the project and to be signed in already.
 - Everyone who can open the project can read its timesheet, including the time of the other members.
 - **Export CSV** saves what is shown, a line for each member, ticket and day and one for each time entry, with the time
   in hours, for spreadsheets and payroll.

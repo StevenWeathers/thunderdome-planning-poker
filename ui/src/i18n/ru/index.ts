@@ -3727,6 +3727,7 @@ const ru: Translation = {
   timesheetThisWeek: 'Эта неделя',
   timesheetMember: 'Участник',
   timesheetAllMembers: 'Все участники',
+  timesheetUnknownMember: 'Неизвестный участник',
   timesheetTicket: 'Задача',
   timesheetTotal: 'Итого',
   timesheetDate: 'Дата',

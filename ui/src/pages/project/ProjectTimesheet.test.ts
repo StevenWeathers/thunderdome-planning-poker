@@ -24,6 +24,9 @@ const week = weekOf(formatDayForInput(new Date()));
 const monday = week.from;
 const tuesday = new Date(Date.parse(`${monday}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
 
+// those who have access to the project, whether or not they logged time
+const jo = { id: '6f1c1f7e-8a3b-4f43-9a55-0f6a3c1b2d10', name: 'Jo' };
+
 const allRows = [
   row('sam', 'APP-9', monday, 30),
   row('sam', 'APP-9', tuesday, 120),
@@ -31,7 +34,7 @@ const allRows = [
   row('alex', 'APP-3', tuesday, 60),
 ];
 
-function setup({ empty = false, failure = false, registered = true } = {}) {
+function setup({ empty = false, failure = false, registered = true, listed = members } = {}) {
   const xfetch = vi.fn((url: string) => {
     if (failure && url.includes('/timesheet')) {
       return Promise.reject([new Error(), { status: 500 }]);
@@ -44,12 +47,14 @@ function setup({ empty = false, failure = false, registered = true } = {}) {
       return Promise.resolve({
         json: () =>
           Promise.resolve({
-            data: { from: query.get('from'), to: query.get('to'), members: empty ? [] : members, rows },
+            data: { from: query.get('from'), to: query.get('to'), members: empty ? [] : listed, rows },
           }),
       } as Response);
     }
 
-    return Promise.resolve({ json: () => Promise.resolve({ data: { name: 'App' }, meta: {} }) } as Response);
+    const data = url.endsWith('/assignable-users') ? [jo] : { name: 'App' };
+
+    return Promise.resolve({ json: () => Promise.resolve({ data, meta: {} }) } as Response);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   const router = { route: vi.fn() };
@@ -72,6 +77,7 @@ describe('ProjectTimesheet', () => {
   });
 
   afterEach(() => {
+    window.history.replaceState(null, '', window.location.pathname);
     user.delete();
     vi.restoreAllMocks();
   });
@@ -211,6 +217,74 @@ describe('ProjectTimesheet', () => {
     const { notifications } = setup({ failure: true });
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Failed to load the timesheet.'));
+  });
+
+  const address = () => Object.fromEntries(new URLSearchParams(window.location.search));
+  const openAt = (search: string) => window.history.replaceState(null, '', search);
+
+  it('names the week shown in the address, and no member for all of them', async () => {
+    setup();
+
+    await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
+    expect(address()).toEqual({ from: week.from, to: week.to });
+  });
+
+  it('shows the days and the member the address names', async () => {
+    openAt(`?from=2026-12-01&to=2026-12-03&userId=${jo.id}`);
+    const { xfetch } = setup({ empty: true });
+
+    await expect.element(page.getByTestId('timesheet-empty')).toBeVisible();
+    const calls = timesheetCalls(xfetch);
+    expect(calls).toHaveLength(1);
+    expect(Object.fromEntries(calls[0].searchParams)).toMatchObject({
+      from: '2026-12-01',
+      to: '2026-12-03',
+      userId: jo.id,
+    });
+    await expect.element(page.getByLabelText('From')).toHaveValue('2026-12-01');
+    await expect.element(page.getByLabelText('To')).toHaveValue('2026-12-03');
+    // they logged nothing then, and are named all the same
+    await expect.element(page.getByLabelText('Member')).toHaveValue(jo.id);
+    await expect.element(page.getByRole('option', { name: 'Jo' })).toBeInTheDocument();
+  });
+
+  it('does not call a member it cannot name deleted', async () => {
+    openAt('?userId=0b7e6a52-2d7c-4a7e-9d0a-5d2f4b8c9e11');
+    setup({ empty: true });
+
+    await expect.element(page.getByRole('option', { name: 'Unknown member' })).toBeInTheDocument();
+    expect(page.getByRole('option', { name: 'Deleted user' }).query()).toBeNull();
+  });
+
+  it('shows this week when the days in the address are no good', async () => {
+    openAt('?from=2026-12-09&to=2026-12-01');
+    const { xfetch } = setup();
+
+    await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
+    expect(timesheetCalls(xfetch)[0].searchParams.get('from')).toBe(week.from);
+    expect(address()).toEqual({ from: week.from, to: week.to });
+  });
+
+  it('keeps the address up with the days and the member chosen', async () => {
+    const listed = [...members, { id: jo.id, name: jo.name, totalMinutes: 0 }];
+    setup({ listed });
+    await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
+
+    await userEvent.fill(page.getByLabelText('From'), '2026-12-01');
+    await userEvent.fill(page.getByLabelText('To'), '2026-12-03');
+    await vi.waitFor(() => expect(address()).toEqual({ from: '2026-12-01', to: '2026-12-03' }));
+
+    await userEvent.click(page.getByRole('button', { name: 'Next period' }));
+    await vi.waitFor(() => expect(address()).toEqual({ from: '2026-12-04', to: '2026-12-06' }));
+
+    await userEvent.selectOptions(page.getByLabelText('Member'), jo.id);
+    await vi.waitFor(() => expect(address()).toEqual({ from: '2026-12-04', to: '2026-12-06', userId: jo.id }));
+
+    await userEvent.click(page.getByTestId('timesheet-this-week'));
+    await vi.waitFor(() => expect(address()).toEqual({ from: week.from, to: week.to, userId: jo.id }));
+
+    await userEvent.selectOptions(page.getByLabelText('Member'), '');
+    await vi.waitFor(() => expect(address()).toEqual({ from: week.from, to: week.to }));
   });
 
   it('sends those who are not registered to sign in', async () => {

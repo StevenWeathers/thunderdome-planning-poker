@@ -16,6 +16,7 @@
     timesheetCsv,
     weekOf,
   } from '../../components/report/timesheet';
+  import { readTimesheetFilters, writeTimesheetFilters } from '../../components/report/timesheetFilters';
   import { formatDuration } from '../../components/workitem/worklogTime';
   import { formatDayForInput } from '../../dateUtils';
   import { user } from '../../stores';
@@ -26,6 +27,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
+  import type { ItemAssignee } from '../../types/workitem';
   import type { Timesheet as TimesheetData } from '../../types/report';
 
   interface Props {
@@ -38,16 +40,18 @@
   let { xfetch, router, notifications, projectId }: Props = $props();
 
   const projectPrefix = $derived(`/api/projects/${projectId}`);
-  const thisWeek = weekOf(formatDayForInput(new Date()));
+  // what a shared link asks for, this week being what there is otherwise
+  const linked = readTimesheetFilters(window.location.search);
+  const first = linked.period ?? weekOf(formatDayForInput(new Date()));
 
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
-  let from = $state(thisWeek.from);
-  let to = $state(thisWeek.to);
+  let from = $state(first.from);
+  let to = $state(first.to);
   // the member the timesheet is limited to, empty for all of them
-  let memberId = $state('');
+  let memberId = $state(linked.memberId);
   let timesheet = $state<TimesheetData | null>(null);
-  // who has logged work, as far as it was seen, so that the member picked stays in the list in a period without their work
+  // the names seen of members, so that the one picked stays in the list in a period without their work
   let known = $state<Record<string, string>>({});
   let ready = $state(false);
 
@@ -61,7 +65,7 @@
     const members = (timesheet?.members ?? []).filter(member => member.id !== '');
     const listed = members.map(member => ({ id: member.id, name: member.name }));
     if (memberId && !listed.some(member => member.id === memberId)) {
-      listed.push({ id: memberId, name: known[memberId] ?? '' });
+      listed.push({ id: memberId, name: known[memberId] || $LL.timesheetUnknownMember() });
     }
 
     return listed;
@@ -92,16 +96,39 @@
       });
   }
 
+  // for when the filters change. Days that can't be shown leave the address with those that were.
+  function apply() {
+    if (!rangeValid) {
+      return;
+    }
+    writeTimesheetFilters({ from, to }, memberId);
+    load();
+  }
+
+  // the timesheet names only those with time in the period, which the member of a link may have none of
+  function nameLinkedMember() {
+    xfetch(`${projectPrefix}/assignable-users`)
+      .then(res => res.json())
+      .then(result => {
+        const member = (result.data as ItemAssignee[]).find(person => person.id === linked.memberId);
+        if (member) {
+          known[member.id] = member.name;
+        }
+      })
+      // they are then listed as unknown, and the timesheet is theirs all the same
+      .catch(() => {});
+  }
+
   function shift(direction: 1 | -1) {
     const span = spanDays(from, to);
     from = addDays(from, direction * span);
     to = addDays(to, direction * span);
-    load();
+    apply();
   }
 
   function showThisWeek() {
     ({ from, to } = weekOf(formatDayForInput(new Date())));
-    load();
+    apply();
   }
 
   function download() {
@@ -127,6 +154,12 @@
     if (!$user.id || !validateUserIsRegistered($user)) {
       router.route(appRoutes.login);
       return;
+    }
+
+    // a link without the days would show whoever opens it later another week
+    writeTimesheetFilters({ from, to }, memberId);
+    if (memberId) {
+      nameLinkedMember();
     }
 
     xfetch(projectPrefix)
@@ -169,11 +202,11 @@
           </HollowButton>
           <div>
             <label for="timesheet-from" class={labelClass}>{$LL.timesheetFrom()}</label>
-            <TextInput bind:value={from} id="timesheet-from" type="date" onchange={load} />
+            <TextInput bind:value={from} id="timesheet-from" type="date" onchange={apply} />
           </div>
           <div>
             <label for="timesheet-to" class={labelClass}>{$LL.timesheetTo()}</label>
-            <TextInput bind:value={to} id="timesheet-to" type="date" min={from || undefined} onchange={load} />
+            <TextInput bind:value={to} id="timesheet-to" type="date" min={from || undefined} onchange={apply} />
           </div>
           <HollowButton onClick={() => shift(1)} testid="timesheet-next" options={{ 'aria-label': $LL.timesheetNext(), title: $LL.timesheetNext() }}>
             <ChevronRight class="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
@@ -181,7 +214,7 @@
           <HollowButton onClick={showThisWeek} testid="timesheet-this-week">{$LL.timesheetThisWeek()}</HollowButton>
           <div class="min-w-48">
             <label for="timesheet-member" class={labelClass}>{$LL.timesheetMember()}</label>
-            <SelectInput bind:value={memberId} id="timesheet-member" onchange={load}>
+            <SelectInput bind:value={memberId} id="timesheet-member" onchange={apply}>
               <option value="">{$LL.timesheetAllMembers()}</option>
               {#each options as member (member.id)}
                 <option value={member.id}>{member.name || $LL.commentDeletedUser()}</option>

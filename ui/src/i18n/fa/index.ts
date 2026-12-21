@@ -3701,6 +3701,7 @@ const fa: Translation = {
   timesheetThisWeek: 'این هفته',
   timesheetMember: 'عضو',
   timesheetAllMembers: 'همه اعضا',
+  timesheetUnknownMember: 'عضو ناشناس',
   timesheetTicket: 'تیکت',
   timesheetTotal: 'جمع',
   timesheetDate: 'تاریخ',
