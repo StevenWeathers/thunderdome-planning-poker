@@ -7,6 +7,7 @@ import (
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/config"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/logging"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -89,6 +90,7 @@ func serve(embedUseOS bool) {
 		zap.Fields(
 			zap.String("version", version),
 		),
+		zap.WrapCore(logging.DemoteCanceled),
 	)
 	defer func() {
 		_ = zlog.Sync()
