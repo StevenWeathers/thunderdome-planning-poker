@@ -25,6 +25,7 @@ const (
 	StoryboardImportCriteriaDropped  = "criteria_dropped"
 	StoryboardImportLabelLimit       = "label_limit"
 	StoryboardImportAssigneeAmbigous = "assignee_ambiguous"
+	StoryboardImportActivityDropped  = "activity_dropped"
 )
 
 // StoryboardImportCriterion is an acceptance criterion of an imported story

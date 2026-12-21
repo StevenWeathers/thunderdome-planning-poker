@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -22,6 +23,10 @@ type storyboardActivityAddRequestBody struct {
 type storyboardActivityUpdateRequestBody struct {
 	Name string `json:"name" validate:"required,max=500"`
 } //	@name	http.storyboardActivityUpdateRequestBody
+
+func (b *storyboardActivityAddRequestBody) trim() { b.Name = strings.TrimSpace(b.Name) }
+
+func (b *storyboardActivityUpdateRequestBody) trim() { b.Name = strings.TrimSpace(b.Name) }
 
 type storyboardActivityPositionRequestBody struct {
 	// PlaceBefore is the column of the activity's goal to move it in front of, empty for the end
@@ -51,6 +56,9 @@ func (s *Service) activityEvent(w http.ResponseWriter, r *http.Request, sb *stor
 			err = json.Unmarshal(raw, body)
 		}
 		if err == nil {
+			if t, ok := body.(interface{ trim() }); ok {
+				t.trim()
+			}
 			err = validate.Struct(body)
 		}
 		if err != nil {

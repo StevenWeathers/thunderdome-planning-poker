@@ -37,15 +37,20 @@ type importColumn struct {
 	last string
 	// activity is the matching name of the column's activity, empty when it is in none
 	activity string
+	// existing is whether the column was there before the import
+	existing bool
 }
 
 type importGoal struct {
 	id string
 	// columns are those of each name, in order
 	columns map[string][]*importColumn
-	// activities are the ids of the goal's activities by matching name
+	// activities are the ids of the activities the goal had before the import, by matching name
 	activities map[string]string
-	lastCol    string
+	// openName and openID are of an activity the import made that the last column of the goal is in
+	openName string
+	openID   string
+	lastCol  string
 }
 
 func newImportGoal(id string) *importGoal {
@@ -53,9 +58,10 @@ func newImportGoal(id string) *importGoal {
 }
 
 // matchImportColumn finds the column of a row among those of its name. A row with an activity takes the column in
-// that activity, or else one in none, which is left as it is.
-func matchImportColumn(columns []*importColumn, activity string) *importColumn {
-	var loose *importColumn
+// that activity, or else one in none. When the goal had no activity of that name, as after a rename, it takes a column
+// that was there before. A column that is taken is left as it is.
+func matchImportColumn(columns []*importColumn, activity string, known bool) *importColumn {
+	var loose, renamed *importColumn
 	for _, c := range columns {
 		if activity == "" || c.activity == activity {
 			return c
@@ -63,9 +69,15 @@ func matchImportColumn(columns []*importColumn, activity string) *importColumn {
 		if loose == nil && c.activity == "" {
 			loose = c
 		}
+		if renamed == nil && c.existing && !known {
+			renamed = c
+		}
+	}
+	if loose != nil {
+		return loose
 	}
 
-	return loose
+	return renamed
 }
 
 // importState is what the rows of an import are matched against, and what they have added
@@ -200,8 +212,8 @@ func (d *Service) loadImportState(ctx context.Context, tx *sql.Tx, storyboardID 
 			continue
 		}
 		g.columns[importKey(name)] = append(g.columns[importKey(name)],
-			&importColumn{id: id, last: lastStory, activity: importKey(activity)})
-		if activityID != "" {
+			&importColumn{id: id, last: lastStory, activity: importKey(activity), existing: true})
+		if _, taken := g.activities[importKey(activity)]; activityID != "" && !taken {
 			g.activities[importKey(activity)] = activityID
 		}
 		g.lastCol = order
@@ -280,13 +292,19 @@ func (d *Service) importRow(ctx context.Context, tx *sql.Tx, st *importState, st
 	if err != nil {
 		return err
 	}
-	col, err := d.importColumnFor(ctx, tx, st, storyboardID, goal, strings.TrimSpace(row.Column),
-		strings.TrimSpace(row.Activity))
+	warn := func(code string) { st.issue(&st.result.Warnings, n, code) }
+
+	activity := strings.TrimSpace(row.Activity)
+	if activity != "" {
+		if _, err := thunderdome.NormalizeStoryboardActivityName(activity); err != nil {
+			activity = ""
+			warn(thunderdome.StoryboardImportActivityDropped)
+		}
+	}
+	col, err := d.importColumnFor(ctx, tx, st, storyboardID, goal, strings.TrimSpace(row.Column), activity)
 	if err != nil {
 		return err
 	}
-
-	warn := func(code string) { st.issue(&st.result.Warnings, n, code) }
 
 	points := strings.TrimSpace(row.Points)
 	if utf8.RuneCountInString(points) > thunderdome.StoryboardStoryPointsMaxLength {
@@ -446,18 +464,16 @@ func (d *Service) importGoalFor(ctx context.Context, tx *sql.Tx, st *importState
 func (d *Service) importColumnFor(ctx context.Context, tx *sql.Tx, st *importState, storyboardID string, g *importGoal,
 	name string, activity string,
 ) (*importColumn, error) {
-	// a name too long for an activity is left out
-	if _, err := thunderdome.NormalizeStoryboardActivityName(activity); err != nil {
-		activity = ""
-	}
-	if c := matchImportColumn(g.columns[importKey(name)], importKey(activity)); c != nil {
+	key := importKey(activity)
+	existingID, known := g.activities[key]
+	if c := matchImportColumn(g.columns[importKey(name)], key, known); c != nil {
 		return c, nil
 	}
 	order, err := fracdex.KeyBetween(g.lastCol, "")
 	if err != nil {
 		return nil, fmt.Errorf("import storyboard column order error: %w", err)
 	}
-	c := &importColumn{activity: importKey(activity)}
+	c := &importColumn{activity: key}
 	if err := tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.storyboard_column (storyboard_id, goal_id, name, display_order) VALUES ($1, $2, $3, $4) RETURNING id`,
 		storyboardID, g.id, name, order,
@@ -468,23 +484,21 @@ func (d *Service) importColumnFor(ctx context.Context, tx *sql.Tx, st *importSta
 	g.columns[importKey(name)] = append(g.columns[importKey(name)], c)
 	st.result.Columns++
 
-	if activity != "" {
-		id, ok := g.activities[importKey(activity)]
-		if !ok {
-			// the first column of a new activity starts it
-			if err := tx.QueryRowContext(ctx,
-				`INSERT INTO thunderdome.storyboard_activity (storyboard_id, name) VALUES ($1, $2) RETURNING id`,
-				storyboardID, activity,
-			).Scan(&id); err != nil {
-				return nil, fmt.Errorf("import storyboard activity error: %w", err)
-			}
-			g.activities[importKey(activity)] = id
-			return c, writeColumnActivity(ctx, tx, []string{c.id}, id)
-		}
-		if err := setColumnActivity(ctx, tx, storyboardID, c.id, id); err != nil {
+	// an activity that was there takes the column, moving it next to the others
+	if known {
+		return c, setColumnActivity(ctx, tx, storyboardID, c.id, existingID)
+	}
+	if key == "" {
+		g.openName, g.openID = "", ""
+		return c, nil
+	}
+	// the new activities of a file are of neighbouring columns, so the same name further on starts another
+	if key != g.openName {
+		if g.openID, err = insertActivity(ctx, tx, storyboardID, activity); err != nil {
 			return nil, err
 		}
+		g.openName = key
 	}
 
-	return c, nil
+	return c, writeColumnActivity(ctx, tx, []string{c.id}, g.openID)
 }

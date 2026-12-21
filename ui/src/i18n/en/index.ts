@@ -1576,6 +1576,7 @@ const en: BaseTranslation = {
   storyboardImportAssigneeUnknown: 'there is no one on the board by that name',
   storyboardImportAssigneeAmbiguous: 'more than one person on the board has that name',
   storyboardImportLabelsDropped: 'a story can have 10 labels',
+  storyboardImportActivityDropped: 'an activity name can have up to 500 characters',
   storyboardImportLabelLimit: 'the board is at its limit of labels',
   storyboardImportCriteriaDropped: 'a story can have 50 criteria',
   storyboardEventStoriesImported: 'imported stories',

@@ -78,8 +78,8 @@ func goalColumns(ctx context.Context, tx *sql.Tx, goalID string) ([]placedColumn
 	return columns, nil
 }
 
-// columnGoal is the goal and activity of a column of the storyboard
-func columnGoal(ctx context.Context, tx *sql.Tx, storyboardID string, columnID string) (goalID string, activityID string, err error) {
+// columnPlace is the goal and activity of a column of the storyboard
+func columnPlace(ctx context.Context, tx *sql.Tx, storyboardID string, columnID string) (goalID string, activityID string, err error) {
 	if !isUUID(columnID) {
 		return "", "", thunderdome.ErrStoryboardActivityNotFound
 	}
@@ -173,6 +173,26 @@ func writeColumnActivity(ctx context.Context, tx *sql.Tx, columnIDs []string, ac
 const pruneEmptyActivities = `DELETE FROM thunderdome.storyboard_activity a WHERE a.storyboard_id = $1
 	AND NOT EXISTS (SELECT 1 FROM thunderdome.storyboard_column c WHERE c.activity_id = a.id)`
 
+func insertActivity(ctx context.Context, tx *sql.Tx, storyboardID string, name string) (id string, err error) {
+	if err := tx.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.storyboard_activity (storyboard_id, name) VALUES ($1, $2) RETURNING id`,
+		storyboardID, name,
+	).Scan(&id); err != nil {
+		return "", fmt.Errorf("create storyboard activity error: %w", err)
+	}
+
+	return id, nil
+}
+
+// pruneActivitiesTx removes empty activities as part of a change
+func pruneActivitiesTx(ctx context.Context, tx *sql.Tx, storyboardID string) error {
+	if _, err := tx.ExecContext(ctx, pruneEmptyActivities, storyboardID); err != nil {
+		return fmt.Errorf("prune storyboard activities error: %w", err)
+	}
+
+	return nil
+}
+
 // pruneActivities removes empty activities after columns are deleted, which is done whether or not it works
 func (d *Service) pruneActivities(ctx context.Context, storyboardID string) {
 	if _, err := d.DB.ExecContext(ctx, pruneEmptyActivities, storyboardID); err != nil {
@@ -183,7 +203,7 @@ func (d *Service) pruneActivities(ctx context.Context, storyboardID string) {
 // settleMovedColumn says which activity a column that was just moved is in: the one it was put inside of, or else
 // its own while it is still next to it or is all there is of it
 func settleMovedColumn(ctx context.Context, tx *sql.Tx, storyboardID string, columnID string) error {
-	goalID, own, err := columnGoal(ctx, tx, storyboardID, columnID)
+	goalID, own, err := columnPlace(ctx, tx, storyboardID, columnID)
 	if errors.Is(err, thunderdome.ErrStoryboardActivityNotFound) {
 		return nil
 	}
@@ -228,17 +248,14 @@ func settleMovedColumn(ctx context.Context, tx *sql.Tx, storyboardID string, col
 			return err
 		}
 	}
-	if _, err := tx.ExecContext(ctx, pruneEmptyActivities, storyboardID); err != nil {
-		return fmt.Errorf("prune storyboard activities error: %w", err)
-	}
 
-	return nil
+	return pruneActivitiesTx(ctx, tx, storyboardID)
 }
 
 // setColumnActivity puts a column in an activity, or in none with an empty activityID, moving it as little as keeps
 // the columns of each activity next to each other
 func setColumnActivity(ctx context.Context, tx *sql.Tx, storyboardID string, columnID string, activityID string) error {
-	goalID, own, err := columnGoal(ctx, tx, storyboardID, columnID)
+	goalID, own, err := columnPlace(ctx, tx, storyboardID, columnID)
 	if err != nil {
 		return err
 	}
@@ -292,11 +309,8 @@ func setColumnActivity(ctx context.Context, tx *sql.Tx, storyboardID string, col
 	if err := writeColumnActivity(ctx, tx, []string{columnID}, activityID); err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, pruneEmptyActivities, storyboardID); err != nil {
-		return fmt.Errorf("prune storyboard activities error: %w", err)
-	}
 
-	return nil
+	return pruneActivitiesTx(ctx, tx, storyboardID)
 }
 
 // inStoryboardTx runs a change to the columns and activities of a storyboard on its own
@@ -333,7 +347,7 @@ func (d *Service) CreateStoryboardActivity(ctx context.Context, storyboardID str
 
 	activity := &thunderdome.StoryboardActivity{Name: name}
 	err = d.inStoryboardTx(ctx, storyboardID, func(tx *sql.Tx) error {
-		goalID, _, err := columnGoal(ctx, tx, storyboardID, columnIDs[0])
+		goalID, _, err := columnPlace(ctx, tx, storyboardID, columnIDs[0])
 		if err != nil {
 			return err
 		}
@@ -352,11 +366,8 @@ func (d *Service) CreateStoryboardActivity(ctx context.Context, storyboardID str
 			}
 		}
 
-		if err := tx.QueryRowContext(ctx,
-			`INSERT INTO thunderdome.storyboard_activity (storyboard_id, name) VALUES ($1, $2) RETURNING id`,
-			storyboardID, name,
-		).Scan(&activity.ID); err != nil {
-			return fmt.Errorf("create storyboard activity error: %w", err)
+		if activity.ID, err = insertActivity(ctx, tx, storyboardID, name); err != nil {
+			return err
 		}
 
 		return writeColumnActivity(ctx, tx, columnIDs, activity.ID)

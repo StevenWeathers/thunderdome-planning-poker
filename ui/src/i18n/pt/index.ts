@@ -1582,6 +1582,7 @@ const pt: Translation = {
   storyboardImportAssigneeUnknown: 'ninguém no quadro tem esse nome',
   storyboardImportAssigneeAmbiguous: 'mais de uma pessoa no quadro tem esse nome',
   storyboardImportLabelsDropped: 'uma história pode ter 10 etiquetas',
+  storyboardImportActivityDropped: 'o nome de uma atividade pode ter até 500 caracteres',
   storyboardImportLabelLimit: 'o quadro atingiu o limite de etiquetas',
   storyboardImportCriteriaDropped: 'uma história pode ter 50 critérios',
   storyboardEventStoriesImported: 'importou histórias',

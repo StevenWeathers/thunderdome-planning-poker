@@ -6241,6 +6241,10 @@ type RootTranslation = {
 	 */
 	storyboardImportLabelsDropped: string
 	/**
+	 * a​n​ ​a​c​t​i​v​i​t​y​ ​n​a​m​e​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​5​0​0​ ​c​h​a​r​a​c​t​e​r​s
+	 */
+	storyboardImportActivityDropped: string
+	/**
 	 * t​h​e​ ​b​o​a​r​d​ ​i​s​ ​a​t​ ​i​t​s​ ​l​i​m​i​t​ ​o​f​ ​l​a​b​e​l​s
 	 */
 	storyboardImportLabelLimit: string
@@ -35748,6 +35752,10 @@ export type TranslationFunctions = {
 	 * a story can have 10 labels
 	 */
 	storyboardImportLabelsDropped: () => LocalizedString
+	/**
+	 * an activity name can have up to 500 characters
+	 */
+	storyboardImportActivityDropped: () => LocalizedString
 	/**
 	 * the board is at its limit of labels
 	 */

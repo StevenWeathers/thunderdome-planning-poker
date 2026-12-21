@@ -171,7 +171,7 @@
     <ol>
       <li>
         <strong>Create a storyboard.</strong> The <em>Start from</em> list offers built-in templates, including
-        <em>Story map</em> (a column for each user activity) and <em>User journey</em>. Share its link with the people you invited.
+        <em>Story map</em> (columns across the top to rename to your steps) and <em>User journey</em>. Share its link with the people you invited.
       </li>
       <li>
         <strong>Add personas.</strong> Open <em>Storyboard Settings → Personas</em>, then tag the columns each persona

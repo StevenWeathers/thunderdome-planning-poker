@@ -1589,6 +1589,7 @@ const it: Translation = {
   storyboardImportAssigneeUnknown: 'nessuno nella bacheca ha quel nome',
   storyboardImportAssigneeAmbiguous: 'più persone nella bacheca hanno quel nome',
   storyboardImportLabelsDropped: 'una storia può avere 10 etichette',
+  storyboardImportActivityDropped: 'il nome di un’attività può avere fino a 500 caratteri',
   storyboardImportLabelLimit: 'la bacheca ha raggiunto il limite di etichette',
   storyboardImportCriteriaDropped: 'una storia può avere 50 criteri',
   storyboardEventStoriesImported: 'ha importato storie',

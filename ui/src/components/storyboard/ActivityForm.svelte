@@ -15,7 +15,7 @@
   let { name, save, close }: Props = $props();
 
   let value = $state(untrack(() => name));
-  let input: any = $state();
+  let input: TextInput | undefined = $state();
 
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();

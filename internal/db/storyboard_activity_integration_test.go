@@ -264,6 +264,31 @@ func TestStoryboardActivities(t *testing.T) {
 		assert.Equal(t, []string{"Buy[a pay search] b c d Use[search]", "z"}, layouts(b.id))
 	})
 
+	t.Run("importing again keeps same named activities apart and columns single", func(t *testing.T) {
+		b := newBoard(t)
+		row := func(activity string, column string) thunderdome.StoryboardImportRow {
+			return thunderdome.StoryboardImportRow{Goal: "new", Activity: activity, Column: column, Story: "s"}
+		}
+		rows := []thunderdome.StoryboardImportRow{row("Pay", "one"), row("", "two"), row("Pay", "three")}
+		newLayout := func() string {
+			all := layouts(b.id)
+			return all[len(all)-1]
+		}
+
+		_, err := svc.ImportStoryboardRows(ctx, b.id, owner, rows, false)
+		require.NoError(t, err)
+		assert.Equal(t, "Pay[one] two Pay[three]", newLayout())
+
+		// a name that no activity has, as after a rename, finds the column that is there
+		result, err := svc.ImportStoryboardRows(ctx, b.id, owner,
+			[]thunderdome.StoryboardImportRow{row("Checkout", "one"), row(strings.Repeat("x", 501), "two")}, false)
+		require.NoError(t, err)
+		assert.Zero(t, result.Columns)
+		assert.Equal(t, []thunderdome.StoryboardImportIssue{{Row: 2, Code: thunderdome.StoryboardImportActivityDropped}},
+			result.Warnings)
+		assert.Equal(t, "Pay[one] two Pay[three]", newLayout())
+	})
+
 	// the old journey row is read from a snapshot taken before there were activities, and by the migration
 	t.Run("the journey activity row becomes activities", func(t *testing.T) {
 		b := newBoard(t)

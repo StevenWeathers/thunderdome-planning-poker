@@ -1600,6 +1600,7 @@ const de: Translation = {
   storyboardImportAssigneeUnknown: 'niemand auf dem Board hat diesen Namen',
   storyboardImportAssigneeAmbiguous: 'mehrere Personen auf dem Board haben diesen Namen',
   storyboardImportLabelsDropped: 'eine Story kann 10 Labels haben',
+  storyboardImportActivityDropped: 'der Name einer Aktivität darf höchstens 500 Zeichen haben',
   storyboardImportLabelLimit: 'das Board hat die Höchstzahl an Labels erreicht',
   storyboardImportCriteriaDropped: 'eine Story kann 50 Kriterien haben',
   storyboardEventStoriesImported: 'hat Stories importiert',

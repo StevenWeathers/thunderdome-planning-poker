@@ -1573,6 +1573,7 @@ const ru: Translation = {
   storyboardImportAssigneeUnknown: 'на доске нет никого с таким именем',
   storyboardImportAssigneeAmbiguous: 'на доске несколько человек с таким именем',
   storyboardImportLabelsDropped: 'у истории может быть 10 меток',
+  storyboardImportActivityDropped: 'название активности может содержать до 500 символов',
   storyboardImportLabelLimit: 'на доске достигнут предел меток',
   storyboardImportCriteriaDropped: 'у истории может быть 50 критериев',
   storyboardEventStoriesImported: 'импортировал(а) истории',

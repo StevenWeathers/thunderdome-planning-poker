@@ -1243,7 +1243,8 @@ from this storyboard or made in a spreadsheet. **File format** in the dialog ope
 
 - A **CSV** has a header row naming its columns, in any order: `goal`, `column`, `story`, `points`, `closed`, `color`,
   `link`, `release`, `assignee`, `due`, `labels`, `criteria` and `activity`. Only `goal`, `column` and `story` are
-  needed. A new column is put in the activity its row names; a column already on the board stays as it is. Labels
+  needed. A new column is put in the activity its row names; a column already on the board stays as it is. Rows that
+  name the same new activity for columns that aren't next to each other make separate ones, as an export does. Labels
   and criteria are separated by semicolons, and a criterion starts with `[x]` when done or `[ ]` when open.
 - A **JSON** file can be the JSON export of a storyboard, or a list of rows with the CSV column names. The export names
   releases, labels and people by id, so a person is only found when the export lists them, which the JSON export leaves

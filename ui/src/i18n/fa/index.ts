@@ -1566,6 +1566,7 @@ const fa: Translation = {
   storyboardImportAssigneeUnknown: 'کسی در برد با این نام نیست',
   storyboardImportAssigneeAmbiguous: 'بیش از یک نفر در برد این نام را دارد',
   storyboardImportLabelsDropped: 'یک استوری می‌تواند ۱۰ برچسب داشته باشد',
+  storyboardImportActivityDropped: 'نام فعالیت می‌تواند تا ۵۰۰ نویسه باشد',
   storyboardImportLabelLimit: 'برد به سقف برچسب‌ها رسیده است',
   storyboardImportCriteriaDropped: 'یک استوری می‌تواند ۵۰ معیار داشته باشد',
   storyboardEventStoriesImported: 'استوری‌ها را درون‌ریزی کرد',

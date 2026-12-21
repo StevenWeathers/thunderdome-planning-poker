@@ -37,6 +37,7 @@
       labels_dropped: () => $LL.storyboardImportLabelsDropped(),
       label_limit: () => $LL.storyboardImportLabelLimit(),
       criteria_dropped: () => $LL.storyboardImportCriteriaDropped(),
+      activity_dropped: () => $LL.storyboardImportActivityDropped(),
     };
 
     return (messages[code] ?? (() => code))();
