@@ -65,7 +65,7 @@ func trimDeliveryItem(queue string, item *thunderdome.DeliveryItem) {
 
 // deliveryQueues are the queues of the features that are turned on
 func (s *Service) deliveryQueues() []string {
-	queues := []string{thunderdome.DeliveryQueueInvite}
+	queues := []string{thunderdome.DeliveryQueueInvite, thunderdome.DeliveryQueueEmail}
 	if s.Config.ItemEmailNotifications {
 		queues = append(queues, thunderdome.DeliveryQueueNotification)
 	}
@@ -113,7 +113,7 @@ func (s *Service) handleDeliveryOverview() http.HandlerFunc {
 //	@Description	Lists what is unsent in a queue, the failed first. Messages, payloads, links, secrets and tokens are never included, and of where it is sent only the host.
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, notification, feedback, webhook, integration)
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback, webhook, integration)
 //	@Param			limit	query	int		false	"Max number of results to return"
 //	@Param			offset	query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Success		200		object	http.standardJsonResponse{data=[]DeliveryItem,meta=http.pagination}
@@ -151,7 +151,7 @@ func (s *Service) handleDeliveryList() http.HandlerFunc {
 //	@Description	Resets the attempts of something unsent for the sender to pick it up again
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, notification, feedback, webhook, integration)
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback, webhook, integration)
 //	@Param			id		path	string	true	"The queued delivery ID"
 //	@Success		200		object	http.standardJsonResponse{}
 //	@Failure		400		object	http.standardJsonResponse{}
@@ -172,7 +172,7 @@ func (s *Service) handleDeliveryRetry() http.HandlerFunc {
 //	@Description	Stops trying to send something, without deleting the invite, notification or webhook it is about
 //	@Tags			admin
 //	@Produce		json
-//	@Param			queue	path	string	true	"The queue"	Enums(invite, notification, feedback, webhook, integration)
+//	@Param			queue	path	string	true	"The queue"	Enums(invite, email, notification, feedback, webhook, integration)
 //	@Param			id		path	string	true	"The queued delivery ID"
 //	@Success		200		object	http.standardJsonResponse{}
 //	@Failure		400		object	http.standardJsonResponse{}

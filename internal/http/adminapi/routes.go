@@ -38,6 +38,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 	// system status
 	router.Handle("GET "+prefix+"/api/admin/system", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetSystemStatus())))
 	router.Handle("POST "+prefix+"/api/admin/system/test-email", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleSendTestEmail())))
+	router.Handle("GET "+prefix+"/api/admin/config", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleGetInstanceConfig())))
 	// queued email
 	router.Handle("GET "+prefix+"/api/admin/delivery", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryOverview())))
 	router.Handle("GET "+prefix+"/api/admin/delivery/{queue}", s.Guard.UserOnly(s.Guard.AdminOnly(s.handleDeliveryList())))

@@ -71,6 +71,7 @@ func httpConfig(c config.Config, embedUseOS bool, signIn signInSettings, files f
 		OrgSSOUnavailable:            c.OrgSSOUnavailableReasons(),
 		SMTPEnabled:                  c.Smtp.Enabled,
 		WebsocketBus:                 websocketBus(c),
+		InstanceConfig:               instanceConfig(c, signIn, files),
 		StorageBackend:               files.blobs.Active(),
 		ItemEmailNotifications:       c.Config.ItemEmailNotifications,
 		TrustedProxies:               trustedProxies,
@@ -255,7 +256,7 @@ func parseAllowances(c config.Config, logger *otelzap.Logger) (*embed.Policy, []
 // newServer builds the app's HTTP server
 func newServer(c config.Config, version string, embedUseOS bool, signIn signInSettings, files fileSettings,
 	wikiEmbeds *embed.Policy, orgSSOAllowedPrefixes []netip.Prefix, wsCluster *wshub.Cluster, wikiLiveStore wikilive.Store,
-	data *dataServices, emailSvc *email.Service, d *db.Service, scheduler *jobs.Scheduler, logger *otelzap.Logger,
+	data *dataServices, emailSvc http.EmailService, d *db.Service, scheduler *jobs.Scheduler, logger *otelzap.Logger,
 ) *http.Service {
 	trustedProxies, proxiesErr := c.TrustedProxyPrefixes()
 	if proxiesErr != nil {

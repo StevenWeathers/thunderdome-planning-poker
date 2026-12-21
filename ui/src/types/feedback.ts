@@ -1,3 +1,5 @@
+import type { ShareLock } from './publicLink';
+
 export type FeedbackStatus = 'under_review' | 'planned' | 'in_progress' | 'shipped' | 'declined';
 
 export const feedbackStatuses: FeedbackStatus[] = ['under_review', 'planned', 'in_progress', 'shipped', 'declined'];
@@ -23,6 +25,8 @@ export type FeedbackPortalSettings = {
   /** the instance makes every portal need sign in, which the portal can't change */
   requireLoginLocked: boolean;
   categories: FeedbackCategory[];
+  /** an admin's lock, while which the portal isn't public and can't be turned on */
+  lock?: ShareLock | null;
   /** posts and votes the checks against bots turned away in the last 30 days, by reason */
   blocked?: Record<string, number>;
 };

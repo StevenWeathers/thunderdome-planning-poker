@@ -539,3 +539,52 @@ func TestPublicFeedbackRequireLogin(t *testing.T) {
 		})
 	}
 }
+
+// A portal an admin locked isn't found by the data service, so no public route serves it, but emails can still be stopped
+func TestLockedPublicFeedbackPortal(t *testing.T) {
+	const base = "/api/shared/feedback/acme"
+	const vote = base + "/posts/" + scopeItemID + "/vote"
+	tests := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		status int
+	}{
+		{name: "the portal", method: http.MethodGet, path: base, status: http.StatusNotFound},
+		{name: "its posts", method: http.MethodGet, path: base + "/posts", status: http.StatusNotFound},
+		{name: "posting", method: http.MethodPost, path: base + "/posts", body: `{"title":"a"}`,
+			status: http.StatusNotFound},
+		{name: "voting", method: http.MethodPut, path: vote, body: `{"voterId":"browser-id-0001"}`,
+			status: http.StatusNotFound},
+		{name: "taking a vote back", method: http.MethodDelete, path: vote, body: `{"voterId":"browser-id-0001"}`,
+			status: http.StatusNotFound},
+		{name: "unsubscribing", method: http.MethodPost, path: "/api/shared/feedback-unsubscribe",
+			body: `{"token":"0123456789012345678901234567890123456789012"}`, status: http.StatusOK},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &feedbackStub{missing: true}
+			handler := feedbackHandler("anonymous", stub, true, Config{})
+			rec := httptest.NewRecorder()
+
+			handler.ServeHTTP(rec, httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body)))
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Zero(t, stub.created+stub.voteAdd+stub.voteDel)
+		})
+	}
+}
+
+func TestSaveLockedFeedbackPortal(t *testing.T) {
+	stub := &feedbackStub{err: thunderdome.ErrPublicLinkLocked}
+	handler := feedbackHandler("ADMIN", stub, true, Config{})
+	rec := httptest.NewRecorder()
+
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPut,
+		"/api/projects/"+scopeProjectID+"/feedback/portal", strings.NewReader(`{"enabled":true}`)))
+
+	assert.Equal(t, http.StatusForbidden, rec.Code)
+	assert.Contains(t, rec.Body.String(), "PUBLIC_LINK_LOCKED")
+}

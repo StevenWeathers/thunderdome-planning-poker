@@ -19,3 +19,14 @@ export interface SystemStatus {
   jobs: JobStatus[];
   jobRunsRead: boolean;
 }
+
+export interface ConfigSetting {
+  name: string;
+  value: boolean | number | string | string[];
+  inactive?: boolean;
+}
+
+export interface ConfigSection {
+  key: string;
+  settings: ConfigSetting[];
+}

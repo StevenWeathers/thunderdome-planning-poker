@@ -29022,6 +29022,33 @@ type RootTranslation = {
 	 */
 	shareLockedContest: string
 	/**
+	 * F​e​e​d​b​a​c​k​ ​p​o​r​t​a​l
+	 */
+	publicLinkTypeFeedbackPortal: string
+	/**
+	 * S​i​g​n​-​i​n​ ​r​e​q​u​i​r​e​d
+	 */
+	publicLinkRequiresLogin: string
+	/**
+	 * M​o​d​e​r​a​t​e​d
+	 */
+	publicLinkModerated: string
+	/**
+	 * P​o​s​t​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	publicLinkPosts: RequiredParams<'count'>
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​t​h​i​s​ ​p​o​r​t​a​l​.​ ​T​h​e​ ​p​u​b​l​i​c​ ​c​a​n​'​t​ ​s​e​e​ ​i​t​,​ ​p​o​s​t​ ​o​r​ ​v​o​t​e​,​ ​a​n​d​ ​i​t​ ​c​a​n​'​t​ ​b​e​ ​t​u​r​n​e​d​ ​o​n​.
+	 */
+	feedbackPortalLocked: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​o​f​ ​{​n​a​m​e​}​:​ ​{​r​e​a​s​o​n​}
+	 * @param {string} name
+	 * @param {string} reason
+	 */
+	notificationFeedbackPortalLocked: RequiredParams<'name' | 'reason'>
+	/**
 	 * A​n​ ​a​d​m​i​n​ ​l​o​c​k​e​d​ ​p​u​b​l​i​c​ ​s​h​a​r​i​n​g​ ​o​f​ ​{​n​a​m​e​}​:​ ​{​r​e​a​s​o​n​}
 	 * @param {string} name
 	 * @param {string} reason
@@ -29088,6 +29115,10 @@ type RootTranslation = {
 	 * I​n​v​i​t​e​s
 	 */
 	deliveryQueueInvite: string
+	/**
+	 * S​e​c​u​r​i​t​y​ ​a​n​d​ ​a​c​c​o​u​n​t
+	 */
+	deliveryQueueEmail: string
 	/**
 	 * N​o​t​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​s
 	 */
@@ -29406,6 +29437,10 @@ type RootTranslation = {
 	 */
 	systemJobInviteEmails: string
 	/**
+	 * E​m​a​i​l​ ​r​e​t​r​i​e​s
+	 */
+	systemJobEmailRetries: string
+	/**
 	 * N​o​t​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​s
 	 */
 	systemJobItemEmails: string
@@ -29465,6 +29500,50 @@ type RootTranslation = {
 	 * W​h​e​n​ ​t​h​e​ ​j​o​b​s​ ​l​a​s​t​ ​r​a​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​e​r​v​e​r​ ​l​o​g​s​.
 	 */
 	systemJobRunsUnread: string
+	/**
+	 * C​o​n​f​i​g​u​r​a​t​i​o​n
+	 */
+	systemConfig: string
+	/**
+	 * R​e​a​d​ ​o​n​l​y​.​ ​A​ ​s​e​t​t​i​n​g​ ​m​a​r​k​e​d​ ​"​N​o​t​ ​i​n​ ​e​f​f​e​c​t​"​ ​i​s​ ​o​n​,​ ​b​u​t​ ​s​o​m​e​t​h​i​n​g​ ​i​t​ ​d​e​p​e​n​d​s​ ​o​n​ ​i​s​ ​m​i​s​s​i​n​g​ ​o​r​ ​t​u​r​n​e​d​ ​o​f​f​.
+	 */
+	systemConfigHelp: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​g​e​t​ ​t​h​e​ ​c​o​n​f​i​g​u​r​a​t​i​o​n​.
+	 */
+	systemConfigGetError: string
+	/**
+	 * S​e​t​t​i​n​g
+	 */
+	systemConfigSetting: string
+	/**
+	 * V​a​l​u​e
+	 */
+	systemConfigValue: string
+	/**
+	 * N​o​t​ ​i​n​ ​e​f​f​e​c​t
+	 */
+	systemConfigInactive: string
+	/**
+	 * N​o​t​ ​s​e​t
+	 */
+	systemConfigNotSet: string
+	/**
+	 * F​e​a​t​u​r​e​ ​f​l​a​g​s
+	 */
+	systemConfigFeatures: string
+	/**
+	 * S​i​g​n​ ​i​n
+	 */
+	systemConfigSignIn: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​s​ ​a​n​d​ ​A​P​I
+	 */
+	systemConfigOrganizations: string
+	/**
+	 * D​a​t​a​ ​a​n​d​ ​d​e​f​a​u​l​t​s
+	 */
+	systemConfigData: string
 	/**
 	 * A​s​s​i​g​n​e​d​ ​t​o
 	 */
@@ -57560,6 +57639,30 @@ export type TranslationFunctions = {
 	 */
 	shareLockedContest: () => LocalizedString
 	/**
+	 * Feedback portal
+	 */
+	publicLinkTypeFeedbackPortal: () => LocalizedString
+	/**
+	 * Sign-in required
+	 */
+	publicLinkRequiresLogin: () => LocalizedString
+	/**
+	 * Moderated
+	 */
+	publicLinkModerated: () => LocalizedString
+	/**
+	 * Posts: {count}
+	 */
+	publicLinkPosts: (arg: { count: number }) => LocalizedString
+	/**
+	 * An admin locked this portal. The public can't see it, post or vote, and it can't be turned on.
+	 */
+	feedbackPortalLocked: () => LocalizedString
+	/**
+	 * An admin locked the feedback portal of {name}: {reason}
+	 */
+	notificationFeedbackPortalLocked: (arg: { name: string, reason: string }) => LocalizedString
+	/**
 	 * An admin locked public sharing of {name}: {reason}
 	 */
 	notificationPublicLinkLocked: (arg: { name: string, reason: string }) => LocalizedString
@@ -57623,6 +57726,10 @@ export type TranslationFunctions = {
 	 * Invites
 	 */
 	deliveryQueueInvite: () => LocalizedString
+	/**
+	 * Security and account
+	 */
+	deliveryQueueEmail: () => LocalizedString
 	/**
 	 * Notification emails
 	 */
@@ -57928,6 +58035,10 @@ export type TranslationFunctions = {
 	 */
 	systemJobInviteEmails: () => LocalizedString
 	/**
+	 * Email retries
+	 */
+	systemJobEmailRetries: () => LocalizedString
+	/**
 	 * Notification emails
 	 */
 	systemJobItemEmails: () => LocalizedString
@@ -57987,6 +58098,50 @@ export type TranslationFunctions = {
 	 * When the jobs last ran could not be read. Check the server logs.
 	 */
 	systemJobRunsUnread: () => LocalizedString
+	/**
+	 * Configuration
+	 */
+	systemConfig: () => LocalizedString
+	/**
+	 * Read only. A setting marked "Not in effect" is on, but something it depends on is missing or turned off.
+	 */
+	systemConfigHelp: () => LocalizedString
+	/**
+	 * Could not get the configuration.
+	 */
+	systemConfigGetError: () => LocalizedString
+	/**
+	 * Setting
+	 */
+	systemConfigSetting: () => LocalizedString
+	/**
+	 * Value
+	 */
+	systemConfigValue: () => LocalizedString
+	/**
+	 * Not in effect
+	 */
+	systemConfigInactive: () => LocalizedString
+	/**
+	 * Not set
+	 */
+	systemConfigNotSet: () => LocalizedString
+	/**
+	 * Feature flags
+	 */
+	systemConfigFeatures: () => LocalizedString
+	/**
+	 * Sign in
+	 */
+	systemConfigSignIn: () => LocalizedString
+	/**
+	 * Organizations and API
+	 */
+	systemConfigOrganizations: () => LocalizedString
+	/**
+	 * Data and defaults
+	 */
+	systemConfigData: () => LocalizedString
 	/**
 	 * Assigned to
 	 */

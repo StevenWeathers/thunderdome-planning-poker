@@ -160,6 +160,8 @@ type FeedbackPortal struct {
 	Categories         []*FeedbackCategory `json:"categories"`
 	// Blocked is what the checks against bots turned away in the last 30 days
 	Blocked FeedbackBlockedCounts `json:"blocked"`
+	// Lock is an admin's lock on the portal, nil while it isn't locked
+	Lock *ShareLock `json:"lock"`
 }
 
 // FeedbackPortalInput is what the admins of a project set for its portal

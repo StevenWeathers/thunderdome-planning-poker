@@ -8,16 +8,22 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// SendPublicLinkLocked tells someone who manages a wiki page, storyboard or roadmap that an admin locked public
-// sharing of it, why, and where to contest it
+// SendPublicLinkLocked tells someone who manages a wiki page, storyboard, roadmap or feedback portal that an admin
+// locked public sharing of it, why, and where to contest it
 func (s *Service) SendPublicLinkLocked(userName string, userEmail string, linkType string, name string,
 	reason string,
 ) error {
 	kind := map[string]string{
-		thunderdome.PublicLinkWikiPage:   "wiki page",
-		thunderdome.PublicLinkStoryboard: "storyboard",
-		thunderdome.PublicLinkRoadmap:    "roadmap",
+		thunderdome.PublicLinkWikiPage:       "wiki page",
+		thunderdome.PublicLinkStoryboard:     "storyboard",
+		thunderdome.PublicLinkRoadmap:        "roadmap",
+		thunderdome.PublicLinkFeedbackPortal: "feedback portal",
 	}[linkType]
+	lasts := "It isn't shown by a public link, and none can be made, until it is unlocked."
+	if linkType == thunderdome.PublicLinkFeedbackPortal {
+		// named after its project, and turned on rather than linked
+		lasts = "The public can't see it, post or vote, and it can't be turned on, until it is unlocked."
+	}
 	subject := fmt.Sprintf("Public sharing of your %s was locked.", kind)
 	emailBody, err := s.generateBody(
 		hermes.Body{
@@ -25,7 +31,7 @@ func (s *Service) SendPublicLinkLocked(userName string, userEmail string, linkTy
 			Intros: []string{
 				fmt.Sprintf("An admin locked public sharing of the %s \"%s\".", kind, name),
 				"Reason: " + reason,
-				"It isn't shown by a public link, and none can be made, until it is unlocked.",
+				lasts,
 			},
 			Actions: []hermes.Action{
 				{

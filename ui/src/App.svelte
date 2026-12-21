@@ -1,6 +1,7 @@
 <script lang="ts">
   import './app.css';
   import './tailwind.css';
+  import './fonts.css';
   import './unreset.css';
   import './checklist.css';
   import Navaid from './lib/navaid';

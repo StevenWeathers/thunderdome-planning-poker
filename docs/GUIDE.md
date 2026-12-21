@@ -3207,6 +3207,10 @@ A work item that posts are linked to shows how many posts, votes and people aske
 item. Only what is public is shown on the portal: nothing else of the project, such as work items, comments or people, is
 visible to visitors.
 
+An instance admin can [lock a portal](#public-links) that is abused. **Feedback** then shows that it is locked and why.
+
+![A portal an admin locked, as its project sees it](img/feedback-portal-locked.png)
+
 To keep bots out, posting and voting are limited for each address, a hidden field turns away simple scripts, and no more
 than 200 posts wait for approval at a time. The limits can be changed, see [Configuration](CONFIGURATION.md).
 
@@ -5367,10 +5371,14 @@ when they are not allowed, are left out.
 
 ### Public links
 
-Instance admins find **Public links** in the admin menu: every wiki page, storyboard and roadmap that has a public link
-or whose sharing is locked, with the organization, department, team or user that owns it. Filter by type and by whether
-it is locked, and search by name. Opening its public link shows what anyone with the link sees. The page gives admins no
-other view of private content.
+Instance admins find **Public links** in the admin menu: every wiki page, storyboard and roadmap that has a public link,
+every [feedback portal](#feedback-portal) that is on, and each of those whose sharing is locked, with the organization,
+department, team or user that owns it. Filter by type and by whether it is locked, and search by name. A feedback portal
+is listed by its project's name, with its title, its address, whether it requires sign in and is moderated, and how many
+posts it has. Opening its public link shows what anyone with the link sees. The page gives admins no other view of
+private content.
+
+![A locked feedback portal on the Public links page](img/public-links-feedback-portal.png)
 
 **Lock** stops public sharing of an item without deleting it, and asks for a reason.
 
@@ -5384,6 +5392,10 @@ other view of private content.
   **Send to**. A copy is a new item, and needs its own lock.
 - **Unlock** allows sharing again. A link that was never removed works again; one that was removed stays gone until the
   owner shares the item again.
+- While a feedback portal is locked, its public page is not found: no reading, posting or voting. Followers are sent no
+  status emails, though unsubscribe links keep working, and those already waiting to be sent go out after it is
+  unlocked. Status changes made while it is locked are not emailed. The project's admins are told, see the reason under
+  **Feedback**, and can't turn the portal on until it is unlocked.
 - A wiki page reached only through a link to a page above it isn't listed. Lock the listed page to stop the whole link,
   or lock the page alone with the API (`PUT /api/admin/public-links/wiki_page/{pageId}/lock`), its ID being the last part
   of its public address.
@@ -5418,6 +5430,9 @@ stuck without querying the database. It is free, and has a tab for each queue:
 
 - **Invites**: invites whose email failed to send, and those the upgrade that moved invite links to codes queued to
   have their link emailed again.
+- **Security and account**: notices about two-factor authentication, passkeys, password and email changes, and the
+  confirmation that an account was deleted, when they failed to send. A sent one is removed, and any still unsent
+  after 30 days is removed too.
 - **Notification emails**: work item and other notifications people chose to get by email, shown when
   `CONFIG_ITEM_EMAIL_NOTIFICATIONS` is on.
 - **Feedback updates**: status changes emailed to the followers of a feedback portal post, shown when feedback portals
@@ -5443,8 +5458,8 @@ delivery log as failed, and a discarded estimate can be sent again from its game
 - **Discard** stops trying to send it, after you confirm. The invite or notification itself is kept. One being sent at
   that moment may still arrive, so an email on its last attempt can show as failed while it is still going out.
 
-No email is sent while SMTP is off, which the page says. Email sent immediately, such as password resets and new
-invites, isn't queued and isn't listed.
+No email is sent or queued while SMTP is off, which the page says. Email sent immediately and not listed above, such
+as password reset links and magic links, isn't queued: it carries a link that expires, and can be asked for again.
 
 ### Storage
 
@@ -5482,6 +5497,20 @@ If the runs can't be read, the page says so rather than showing every job as nev
 With several instances, a job's times and error are the latest from any of them, while the details above and whether a
 job is on are those of the instance that answered. Error text is shortened, and secrets, addresses and email addresses
 are removed from it. The same information is at `GET /api/admin/system`.
+
+#### Configuration
+
+![Admin system configuration](img/admin-system-configuration.png)
+
+The **Configuration** section lists, read only, the feature flags, sign in methods and requirements, organization,
+subscription and API settings, cleanup ages, storyboard history days and default locale, each by its name in the
+[configuration guide](CONFIGURATION.md). Use it to see why something is missing without access to the environment.
+
+A setting marked **Not in effect** is on, but something it depends on is missing or turned off. For example,
+`feature.project_attachments` also needs files stored outside the database.
+
+Passwords, keys, client secrets, tokens, addresses and cookie settings are never shown. Settings are changed where the
+instance is configured, not here. The same information is at `GET /api/admin/config`.
 
 ### Subscriptions
 

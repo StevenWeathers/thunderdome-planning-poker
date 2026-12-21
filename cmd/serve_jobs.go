@@ -16,6 +16,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/checkinreminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/dailystats"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/emailretry"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
@@ -86,6 +87,18 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 		Name: "invite_emails", Every: invitesender.Interval, Run: inviteSender.RunOnce,
 		Off: offWhen(!c.Smtp.Enabled, thunderdome.JobOffSMTP),
 	})
+
+	// sends again the security and account emails that failed to send. It isn't turned off without SMTP, so that the
+	// addresses queued aren't kept past their time. A batch is small enough to be sent, however slow the mail server,
+	// before the retry delay lets another instance take it.
+	emailRetrySender := &emailretry.Sender{
+		Queue: data.emailRetries, Logger: logger,
+		MaxAttempts: thunderdome.EmailRetryMaxAttempts, RetryDelay: 5 * time.Minute, BatchSize: 10,
+	}
+	if c.Smtp.Enabled {
+		emailRetrySender.Email = emailSvc
+	}
+	scheduler.Start(ctx, jobs.Job{Name: "email_retries", Every: emailretry.Interval, Run: emailRetrySender.RunOnce})
 
 	// emails the work item notifications that people chose to get, and keeps trying those that fail
 	itemEmailSender := &itememailsender.Sender{

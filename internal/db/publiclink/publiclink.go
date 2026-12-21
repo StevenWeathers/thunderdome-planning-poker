@@ -1,4 +1,5 @@
-// Package publiclink provides what admins do with the public links of wiki pages, storyboards and roadmaps
+// Package publiclink provides what admins do with the public links of wiki pages, storyboards, roadmaps and feedback
+// portals
 package publiclink
 
 import (
@@ -16,33 +17,40 @@ type Service struct {
 	DB *sql.DB
 }
 
-// tables are where each kind of content is kept
-var tables = map[string]string{
-	thunderdome.PublicLinkWikiPage:   "thunderdome.wiki_page",
-	thunderdome.PublicLinkStoryboard: "thunderdome.storyboard",
-	thunderdome.PublicLinkRoadmap:    "thunderdome.roadmap",
+// tables are where each kind of content is kept, and the column it is known by
+var tables = map[string]struct{ name, key string }{
+	thunderdome.PublicLinkWikiPage:       {"thunderdome.wiki_page", "id"},
+	thunderdome.PublicLinkStoryboard:     {"thunderdome.storyboard", "id"},
+	thunderdome.PublicLinkRoadmap:        {"thunderdome.roadmap", "id"},
+	thunderdome.PublicLinkFeedbackPortal: {"thunderdome.feedback_portal", "project_id"},
 }
 
-// links selects everything that has a public link or that sharing is locked of, narrowed by the filter in $1 to $3
+// links selects everything that is public or that sharing is locked of, narrowed by the filter in $1 to $3
 const links = `WITH links AS (
 		SELECT '` + thunderdome.PublicLinkWikiPage + `' AS type, p.id, p.title::text AS name, w.project_id, w.team_id,
 			w.department_id, w.organization_id, NULL::uuid AS user_id, p.share_token,
 			p.share_token IS NOT NULL AND p.share_subpages AS subpages, p.share_locked_at, p.share_locked_by,
-			p.share_lock_reason
+			p.share_lock_reason, NULL::text AS portal_title, FALSE AS require_login, FALSE AS moderated
 		FROM thunderdome.wiki_page p JOIN thunderdome.wiki w ON w.id = p.wiki_id
 		WHERE p.share_token IS NOT NULL OR p.share_locked_at IS NOT NULL
 		UNION ALL
 		SELECT '` + thunderdome.PublicLinkStoryboard + `', s.id, COALESCE(s.name, '')::text, NULL::uuid, s.team_id,
 			NULL::uuid, NULL::uuid, s.owner_id, s.share_token, FALSE, s.share_locked_at, s.share_locked_by,
-			s.share_lock_reason
+			s.share_lock_reason, NULL::text, FALSE, FALSE
 		FROM thunderdome.storyboard s
 		WHERE s.share_token IS NOT NULL OR s.share_locked_at IS NOT NULL
 		UNION ALL
 		SELECT '` + thunderdome.PublicLinkRoadmap + `', r.id, r.name::text, r.project_id, r.team_id, r.department_id,
 			r.organization_id, NULL::uuid, r.share_token, FALSE, r.share_locked_at, r.share_locked_by,
-			r.share_lock_reason
+			r.share_lock_reason, NULL::text, FALSE, FALSE
 		FROM thunderdome.roadmap r
 		WHERE r.share_token IS NOT NULL OR r.share_locked_at IS NOT NULL
+		UNION ALL
+		SELECT '` + thunderdome.PublicLinkFeedbackPortal + `', f.project_id, p.name::text, f.project_id, NULL::uuid,
+			NULL::uuid, NULL::uuid, NULL::uuid, f.slug, FALSE, f.share_locked_at, f.share_locked_by,
+			f.share_lock_reason, f.title::text, f.require_login, f.moderate
+		FROM thunderdome.feedback_portal f JOIN thunderdome.project p ON p.id = f.project_id
+		WHERE f.enabled OR f.share_locked_at IS NOT NULL
 	), filtered AS (
 		SELECT * FROM links
 		WHERE ($1::text = '' OR type = $1)
@@ -50,7 +58,7 @@ const links = `WITH links AS (
 			AND ($3::text = '' OR name ILIKE $3 ESCAPE '\')
 	) `
 
-// ListPublicLinks lists what has a public link or is locked, the locked first, along with how many there are
+// ListPublicLinks lists what is public or is locked, the locked first, along with how many there are
 func (s *Service) ListPublicLinks(ctx context.Context, filter thunderdome.PublicLinkFilter, limit int, offset int,
 ) ([]*thunderdome.PublicLink, int, error) {
 	args := []any{filter.Type, filter.Locked, searchPattern(filter.Search)}
@@ -68,7 +76,10 @@ func (s *Service) ListPublicLinks(ctx context.Context, filter thunderdome.Public
 				WHEN o.id IS NOT NULL THEN '`+thunderdome.PublicLinkOwnerOrganization+`'
 				ELSE '`+thunderdome.PublicLinkOwnerUser+`' END,
 			COALESCE(t.name, d.name, o.name, u.name, ''), COALESCE(l.share_token, ''), l.subpages,
-			l.share_locked_at, l.share_lock_reason, COALESCE(locker.name, '')
+			l.share_locked_at, l.share_lock_reason, COALESCE(locker.name, ''), l.portal_title, l.require_login,
+			l.moderated,
+			CASE WHEN l.portal_title IS NULL THEN 0 ELSE (SELECT COUNT(*) FROM thunderdome.feedback_post fp
+				WHERE fp.project_id = l.id AND fp.state <> '`+thunderdome.FeedbackStateMerged+`') END
 		FROM filtered l
 		LEFT JOIN thunderdome.project pj ON pj.id = l.project_id
 		LEFT JOIN thunderdome.team t ON t.id = COALESCE(l.team_id, pj.team_id)
@@ -88,11 +99,18 @@ func (s *Service) ListPublicLinks(ctx context.Context, filter thunderdome.Public
 		item := &thunderdome.PublicLink{}
 		var lockedAt sql.NullTime
 		var reason string
+		var portalTitle sql.NullString
+		var portal thunderdome.PublicLinkPortal
 		if err := rows.Scan(&item.Type, &item.ID, &item.Name, &item.OwnerType, &item.OwnerName, &item.Token,
-			&item.Subpages, &lockedAt, &reason, &item.LockedByName); err != nil {
+			&item.Subpages, &lockedAt, &reason, &item.LockedByName, &portalTitle, &portal.RequireLogin,
+			&portal.Moderated, &portal.Posts); err != nil {
 			return nil, 0, fmt.Errorf("scan public link error: %w", err)
 		}
 		item.Lock = thunderdome.NewShareLock(lockedAt.Time, reason)
+		if portalTitle.Valid {
+			portal.Title = portalTitle.String
+			item.Portal = &portal
+		}
 		items = append(items, item)
 	}
 	if err := rows.Err(); err != nil {
@@ -111,7 +129,8 @@ func (s *Service) LockPublicLink(ctx context.Context, linkType string, id string
 	}
 
 	return s.change(ctx, "lock public link",
-		`UPDATE `+table+` SET share_locked_at = NOW(), share_locked_by = $2, share_lock_reason = $3 WHERE id = $1`,
+		`UPDATE `+table.name+` SET share_locked_at = NOW(), share_locked_by = $2, share_lock_reason = $3
+		WHERE `+table.key+` = $1`,
 		id, adminID, reason)
 }
 
@@ -123,7 +142,8 @@ func (s *Service) UnlockPublicLink(ctx context.Context, linkType string, id stri
 	}
 
 	return s.change(ctx, "unlock public link",
-		`UPDATE `+table+` SET share_locked_at = NULL, share_locked_by = NULL, share_lock_reason = '' WHERE id = $1`, id)
+		`UPDATE `+table.name+` SET share_locked_at = NULL, share_locked_by = NULL, share_lock_reason = ''
+		WHERE `+table.key+` = $1`, id)
 }
 
 func (s *Service) change(ctx context.Context, action string, query string, args ...any) error {

@@ -5,6 +5,7 @@
   import { appRoutes } from '../../config';
   import { validateUserIsAdmin } from '../../validationUtils';
   import AdminPageLayout from '../../components/admin/AdminPageLayout.svelte';
+  import InstanceConfig from '../../components/admin/InstanceConfig.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import HeadCol from '../../components/table/HeadCol.svelte';
   import RowCol from '../../components/table/RowCol.svelte';
@@ -15,7 +16,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { JobStatus, SystemStatus } from '../../types/system';
+  import type { ConfigSection, JobStatus, SystemStatus } from '../../types/system';
 
   interface Props {
     xfetch: ApiClient;
@@ -29,11 +30,13 @@
   let loaded = $state(false);
   let sending = $state(false);
   let sendError = $state('');
+  let config: ConfigSection[] = $state([]);
 
   // a job added later shows by its own name until it is given one here
   const jobNames = $derived<Record<string, string>>({
     integration_jobs: $LL.systemJobIntegration(),
     invite_emails: $LL.systemJobInviteEmails(),
+    email_retries: $LL.systemJobEmailRetries(),
     item_emails: $LL.systemJobItemEmails(),
     feedback_portal: $LL.systemJobFeedbackPortal(),
     team_digests: $LL.systemJobTeamDigests(),
@@ -95,6 +98,17 @@
       });
   }
 
+  function getConfig() {
+    return xfetch('/api/admin/config')
+      .then(res => res.json())
+      .then(function (result) {
+        config = result.data;
+      })
+      .catch(function () {
+        notifications.danger($LL.systemConfigGetError());
+      });
+  }
+
   async function failureMessage(response?: Response) {
     if (response?.status === 429) return $LL.systemTestEmailRateLimited();
     // a mail server's own words are the most use
@@ -128,6 +142,7 @@
     }
 
     getStatus();
+    getConfig();
   });
 </script>
 
@@ -226,6 +241,12 @@
           {/snippet}
         </Table>
       </TableContainer>
+    </div>
+  {/if}
+
+  {#if config.length}
+    <div class="mt-6">
+      <InstanceConfig sections={config} />
     </div>
   {/if}
 </AdminPageLayout>

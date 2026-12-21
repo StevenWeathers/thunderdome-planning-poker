@@ -16,7 +16,11 @@ func (s *Service) queueEmails(ctx context.Context, tx *sql.Tx, postIDs []string,
 	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.feedback_notification (post_id, email, token, status)
-		SELECT post_id, email, token, $2 FROM thunderdome.feedback_subscriber WHERE post_id = ANY($1)`,
+		SELECT s.post_id, s.email, s.token, $2 FROM thunderdome.feedback_subscriber s
+		JOIN thunderdome.feedback_post p ON p.id = s.post_id
+		JOIN thunderdome.feedback_portal f ON f.project_id = p.project_id
+		-- followers of a portal an admin locked aren't written to
+		WHERE s.post_id = ANY($1) AND f.share_locked_at IS NULL`,
 		postIDs, status); err != nil {
 		return fmt.Errorf("queue feedback emails error: %w", err)
 	}
@@ -81,7 +85,7 @@ func (s *Service) SyncFeedbackStatuses(ctx context.Context) error {
 }
 
 // ClaimFeedbackEmails takes the emails that are waiting to be sent, counting a try for each so that one that keeps
-// failing is given up on
+// failing is given up on. Those of a locked portal wait until it is unlocked.
 func (s *Service) ClaimFeedbackEmails(ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int,
 ) ([]thunderdome.QueuedFeedbackEmail, error) {
 	rows, err := s.DB.QueryContext(ctx,
@@ -93,6 +97,9 @@ func (s *Service) ClaimFeedbackEmails(ctx context.Context, maxAttempts int, retr
 				WHERE sent_at IS NULL AND discarded_at IS NULL AND attempts < $1
 					-- one retried by an admin waits as after a first try, as that send may still be under way
 					AND (last_attempt_at IS NULL OR last_attempt_at < NOW() - GREATEST(attempts, 1) * $2::interval)
+					AND NOT EXISTS (SELECT 1 FROM thunderdome.feedback_post lp
+						JOIN thunderdome.feedback_portal lf ON lf.project_id = lp.project_id
+						WHERE lp.id = post_id AND lf.share_locked_at IS NOT NULL)
 				ORDER BY created_at LIMIT $3
 				FOR UPDATE SKIP LOCKED
 			)

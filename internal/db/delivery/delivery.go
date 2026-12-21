@@ -75,6 +75,18 @@ func (s *Service) queue(name string) (queue, error) {
 			retry:   `UPDATE thunderdome.invite_send SET attempts = 0 WHERE invite_id = $1 AND sent_date IS NULL`,
 			discard: `DELETE FROM thunderdome.invite_send WHERE invite_id = $1 AND sent_date IS NULL`,
 		}, nil
+	case thunderdome.DeliveryQueueEmail:
+		return queue{
+			failed: emailFailed,
+			args:   []any{thunderdome.EmailRetryMaxAttempts},
+			// sent ones are dropped, so all that is left waits to be sent
+			unsent: `SELECT id, recipient, type, attempts, last_attempt_date AS last_attempt, last_error AS error,
+					created_date, TRUE AS sendable,
+					` + noDetails + `
+				FROM thunderdome.email_retry`,
+			retry:   `UPDATE thunderdome.email_retry SET attempts = 0 WHERE id = $1`,
+			discard: `DELETE FROM thunderdome.email_retry WHERE id = $1`,
+		}, nil
 	case thunderdome.DeliveryQueueNotification:
 		return queue{
 			failed: emailFailed,

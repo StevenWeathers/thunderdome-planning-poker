@@ -4,6 +4,8 @@
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
+  import ShareLockNotice from '../publicLink/ShareLockNotice.svelte';
+  import { isShareLocked } from '../publicLink/shareLock';
   import { PathPrefix } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
@@ -65,7 +67,17 @@
         slug = result.data.slug;
         notifications.success($LL.feedbackPortalSaved());
       })
-      .catch(error => {
+      .catch(async error => {
+        // locked since the page was opened
+        if (await isShareLocked(error)) {
+          enabled = false;
+          notifications.danger($LL.feedbackPortalLocked());
+          // for the notice with its reason
+          return xfetch(`${projectPrefix}/feedback/portal`)
+            .then(res => res.json())
+            .then(result => onChange(result.data))
+            .catch(() => {});
+        }
         notifications.danger(
           error?.[1]?.status === 409 ? $LL.feedbackSlugTaken() : errorText(error, $LL.feedbackPortalSaveError()),
         );
@@ -135,9 +147,21 @@
     {$LL.feedbackPortal()}
   </h2>
 
+  {#if portal.lock}
+    <div class="mb-4">
+      <ShareLockNotice reason={portal.lock.reason} title={$LL.feedbackPortalLocked()} />
+    </div>
+  {/if}
+
   <form onsubmit={save} data-testid="feedback-settings-form">
     <div class="mb-4">
-      <Checkbox id="feedback-enabled" bind:checked={enabled} label={$LL.feedbackPortalEnable()} />
+      <!-- one that is locked can be turned off, but not on -->
+      <Checkbox
+        id="feedback-enabled"
+        bind:checked={enabled}
+        disabled={!!portal.lock && !portal.enabled}
+        label={$LL.feedbackPortalEnable()}
+      />
       <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.feedbackPortalEnableHelp()}</p>
     </div>
 
@@ -201,7 +225,7 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-      {#if link && portal.enabled}
+      {#if link && portal.enabled && !portal.lock}
         <div class="flex min-w-0 items-center gap-2 text-sm">
           <a
             class="break-all text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"

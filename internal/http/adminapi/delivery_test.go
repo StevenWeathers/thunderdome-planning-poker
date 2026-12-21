@@ -69,10 +69,10 @@ func TestHandleDeliveryOverview(t *testing.T) {
 		config Config
 		queues []string
 	}{
-		{name: "only invites", queues: []string{"invite"}},
+		{name: "only invites", queues: []string{"invite", "email"}},
 		{name: "all on", config: Config{SMTPEnabled: true, ItemEmailNotifications: true, FeatureProjectFeedbackPortal: true,
 			FeatureProjectWebhooks: true, FeaturePoker: true},
-			queues: []string{"invite", "notification", "feedback", "webhook", "integration"}},
+			queues: []string{"invite", "email", "notification", "feedback", "webhook", "integration"}},
 	}
 
 	for _, tt := range tests {

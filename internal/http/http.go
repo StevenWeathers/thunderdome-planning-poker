@@ -258,9 +258,9 @@ func contentSecurityPolicy(appDomain string, connectSrc []string, embeds *embed.
 			cspbuilder.DefaultSrc: own,
 			cspbuilder.FrameSrc:   append(slices.Clone(own), embeds.FrameOrigins()...),
 			//	@TODO	- remove inline styles in svelte components to improve security by using nonce
-			cspbuilder.StyleSrc:    {"'self'", "'unsafe-inline'", "https://fonts.googleapis.com"},
+			cspbuilder.StyleSrc:    {"'self'", "'unsafe-inline'"},
 			cspbuilder.ScriptSrc:   {"$NONCE"},
-			cspbuilder.FontSrc:     {"'self'", "https://fonts.gstatic.com"},
+			cspbuilder.FontSrc:     {"'self'"},
 			cspbuilder.ImgSrc:      {"data:", "*"},
 			cspbuilder.ConnectSrc:  connectSrc,
 			cspbuilder.ManifestSrc: {"'self'"},

@@ -41,6 +41,7 @@
 
   const queueNames = $derived<Record<DeliveryQueue, string>>({
     invite: $LL.deliveryQueueInvite(),
+    email: $LL.deliveryQueueEmail(),
     notification: $LL.deliveryQueueNotification(),
     feedback: $LL.deliveryQueueFeedback(),
     webhook: $LL.deliveryQueueWebhook(),

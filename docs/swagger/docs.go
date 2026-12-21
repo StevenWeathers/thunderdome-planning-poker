@@ -168,6 +168,52 @@ const docTemplate = `{
                 ]
             }
         },
+        "/admin/config": {
+            "get": {
+                "description": "get the feature flags, sign in methods, limits and cleanup ages of this instance, each with its setting\nname. Secrets are never included.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Instance Configuration",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ConfigSection"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/delivery": {
             "get": {
                 "description": "Counts the pending and failed of each queue of email, webhook deliveries and integration jobs, those of features turned off left out",
@@ -225,6 +271,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",
@@ -308,6 +355,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",
@@ -380,6 +428,7 @@ const docTemplate = `{
                     {
                         "enum": [
                             "invite",
+                            "email",
                             "notification",
                             "feedback",
                             "webhook",
@@ -1816,7 +1865,7 @@ const docTemplate = `{
         },
         "/admin/public-links": {
             "get": {
-                "description": "lists the wiki pages, storyboards and roadmaps that have a public link or whose sharing is locked,\nthe locked first. The public page of one with a token is the app's /shared/wiki/{token},\n/shared/storyboards/{token} or /shared/roadmaps/{token}.",
+                "description": "lists the wiki pages, storyboards and roadmaps that have a public link and the feedback portals that\nare on, and those of each whose sharing is locked, the locked first. The public page of one with a token is\nthe app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token} or, for a feedback\nportal, whose token is its address, /feedback/{token}.",
                 "produces": [
                     "application/json"
                 ],
@@ -1829,7 +1878,8 @@ const docTemplate = `{
                         "enum": [
                             "wiki_page",
                             "storyboard",
-                            "roadmap"
+                            "roadmap",
+                            "feedback_portal"
                         ],
                         "type": "string",
                         "description": "the kind of content",
@@ -1905,7 +1955,7 @@ const docTemplate = `{
         },
         "/admin/public-links/{linkType}/{linkId}/lock": {
             "put": {
-                "description": "locks public sharing of a wiki page, storyboard or roadmap. It isn't served by a public link and none\ncan be made until it is unlocked. Those who manage it are told the reason, in the app and by email.",
+                "description": "locks public sharing of a wiki page, storyboard, roadmap or feedback portal. It isn't served to the\npublic, and no link can be made or the portal turned on, until it is unlocked. Those who manage it are told\nthe reason, in the app and by email.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1921,7 +1971,8 @@ const docTemplate = `{
                         "enum": [
                             "wiki_page",
                             "storyboard",
-                            "roadmap"
+                            "roadmap",
+                            "feedback_portal"
                         ],
                         "type": "string",
                         "description": "the kind of content",
@@ -1931,7 +1982,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the wiki page, storyboard or roadmap ID",
+                        "description": "the wiki page, storyboard or roadmap ID, or the project ID of a feedback portal",
                         "name": "linkId",
                         "in": "path",
                         "required": true
@@ -1992,7 +2043,8 @@ const docTemplate = `{
                         "enum": [
                             "wiki_page",
                             "storyboard",
-                            "roadmap"
+                            "roadmap",
+                            "feedback_portal"
                         ],
                         "type": "string",
                         "description": "the kind of content",
@@ -2002,7 +2054,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the wiki page, storyboard or roadmap ID",
+                        "description": "the wiki page, storyboard or roadmap ID, or the project ID of a feedback portal",
                         "name": "linkId",
                         "in": "path",
                         "required": true
@@ -85564,7 +85616,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "turns the project's public feedback portal on or off and sets its address, text and whether new posts\nwait for approval. It is off until turned on, and the project must be subscribed when subscriptions are\non. Project admins only.",
+                "description": "turns the project's public feedback portal on or off and sets its address, text and whether new posts\nwait for approval. It is off until turned on, and the project must be subscribed when subscriptions are\non. A portal an admin locked can't be turned on, which is refused with 403 PUBLIC_LINK_LOCKED. Project\nadmins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -152422,6 +152474,37 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ConfigSection": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string"
+                },
+                "settings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ConfigSetting"
+                    }
+                }
+            }
+        },
+        "thunderdome.ConfigSetting": {
+            "type": "object",
+            "properties": {
+                "inactive": {
+                    "description": "Inactive marks a setting that is on but has no effect, as something it depends on is off",
+                    "type": "boolean"
+                },
+                "name": {
+                    "description": "Name is the setting's name in docs/CONFIGURATION.md",
+                    "type": "string"
+                },
+                "value": {
+                    "description": "Value is a bool, number, string or list of strings, as the setting is configured",
+                    "type": "object"
+                }
+            }
+        },
         "thunderdome.Connection": {
             "type": "object",
             "properties": {
@@ -153704,6 +153787,14 @@ const docTemplate = `{
                 },
                 "enabled": {
                     "type": "boolean"
+                },
+                "lock": {
+                    "description": "Lock is an admin's lock on the portal, nil while it isn't locked",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ShareLock"
+                        }
+                    ]
                 },
                 "moderate": {
                     "description": "Moderate holds new posts until a moderator approves them",
@@ -160410,15 +160501,41 @@ const docTemplate = `{
                     "description": "OwnerType and OwnerName are of the organization, department, team or user it belongs to",
                     "type": "string"
                 },
+                "portal": {
+                    "description": "Portal is what else is told of a feedback portal, nil for the other kinds",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.PublicLinkPortal"
+                        }
+                    ]
+                },
                 "subpages": {
                     "description": "Subpages is whether a wiki page's link covers the pages below it",
                     "type": "boolean"
                 },
                 "token": {
-                    "description": "Token is of the public link, empty when there is none",
+                    "description": "Token is of the public link, or the address of a feedback portal, empty when there is none",
                     "type": "string"
                 },
                 "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.PublicLinkPortal": {
+            "type": "object",
+            "properties": {
+                "moderated": {
+                    "type": "boolean"
+                },
+                "posts": {
+                    "description": "Posts is how many posts it has, merged ones left out",
+                    "type": "integer"
+                },
+                "requireLogin": {
+                    "type": "boolean"
+                },
+                "title": {
                     "type": "string"
                 }
             }
