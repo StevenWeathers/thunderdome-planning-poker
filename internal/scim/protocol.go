@@ -2,7 +2,6 @@ package scim
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"regexp"
 	"strings"
@@ -17,17 +16,6 @@ const (
 	SchemaEnterpriseUser = "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
 	SchemaList           = "urn:ietf:params:scim:api:messages:2.0:ListResponse"
 	SchemaError          = "urn:ietf:params:scim:api:messages:2.0:Error"
-)
-
-var (
-	ErrInvalidValue  = errors.New("invalidValue")
-	ErrInvalidFilter = errors.New("invalidFilter")
-)
-
-// maxAttribute is the longest value kept of an attribute, the length a title is stored with is shorter
-const (
-	maxAttribute = 320
-	maxTitle     = 128
 )
 
 // Email is one of a user's addresses
@@ -83,7 +71,7 @@ func (b *boolean) UnmarshalJSON(data []byte) error {
 	case "false":
 		*b = false
 	default:
-		return fmt.Errorf("%w: %s is not a boolean", ErrInvalidValue, data)
+		return fmt.Errorf("%w: %s is not a boolean", thunderdome.ErrSCIMInvalidValue, data)
 	}
 
 	return nil
@@ -153,17 +141,17 @@ func primaryEmail(emails []Email) string {
 
 // normalize cleans what was sent, and gives it an email and a display name when it has none
 func normalize(r *thunderdome.OrgSCIMUser) error {
-	r.UserName = clean(r.UserName, maxAttribute)
+	r.UserName = clean(r.UserName, thunderdome.SCIMMaxAttribute)
 	r.ExternalID = clean(r.ExternalID, thunderdome.ExternalIDMaxLength)
-	r.Email = strings.ToLower(clean(r.Email, maxAttribute))
-	r.GivenName = clean(r.GivenName, maxAttribute)
-	r.FamilyName = clean(r.FamilyName, maxAttribute)
-	r.DisplayName = clean(r.DisplayName, maxAttribute)
-	r.Title = clean(r.Title, maxTitle)
-	r.Department = clean(r.Department, maxAttribute)
-	r.ManagerID = clean(r.ManagerID, maxAttribute)
+	r.Email = strings.ToLower(clean(r.Email, thunderdome.SCIMMaxAttribute))
+	r.GivenName = clean(r.GivenName, thunderdome.SCIMMaxAttribute)
+	r.FamilyName = clean(r.FamilyName, thunderdome.SCIMMaxAttribute)
+	r.DisplayName = clean(r.DisplayName, thunderdome.SCIMMaxAttribute)
+	r.Title = clean(r.Title, thunderdome.SCIMMaxTitle)
+	r.Department = clean(r.Department, thunderdome.SCIMMaxAttribute)
+	r.ManagerID = clean(r.ManagerID, thunderdome.SCIMMaxAttribute)
 	if r.UserName == "" {
-		return fmt.Errorf("%w: userName is required", ErrInvalidValue)
+		return fmt.Errorf("%w: userName is required", thunderdome.ErrSCIMInvalidValue)
 	}
 	if r.Email == "" && strings.Contains(r.UserName, "@") {
 		r.Email = strings.ToLower(r.UserName)
@@ -179,7 +167,7 @@ func normalize(r *thunderdome.OrgSCIMUser) error {
 func ParseUser(body []byte) (*thunderdome.OrgSCIMUser, error) {
 	var u User
 	if err := json.Unmarshal(body, &u); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrInvalidValue, err)
+		return nil, fmt.Errorf("%w: %v", thunderdome.ErrSCIMInvalidValue, err)
 	}
 
 	r := &thunderdome.OrgSCIMUser{
@@ -218,7 +206,7 @@ type PatchRequest struct {
 func PatchUser(r *thunderdome.OrgSCIMUser, body []byte) error {
 	var patch PatchRequest
 	if err := json.Unmarshal(body, &patch); err != nil {
-		return fmt.Errorf("%w: %v", ErrInvalidValue, err)
+		return fmt.Errorf("%w: %v", thunderdome.ErrSCIMInvalidValue, err)
 	}
 	for _, op := range patch.Operations {
 		var remove bool
@@ -227,7 +215,7 @@ func PatchUser(r *thunderdome.OrgSCIMUser, body []byte) error {
 		case "remove":
 			remove = true
 		default:
-			return fmt.Errorf("%w: unknown operation %q", ErrInvalidValue, op.Op)
+			return fmt.Errorf("%w: unknown operation %q", thunderdome.ErrSCIMInvalidValue, op.Op)
 		}
 		if err := setAttribute(r, op.Path, op.Value, remove); err != nil {
 			return err
@@ -255,7 +243,7 @@ func setAttribute(r *thunderdome.OrgSCIMUser, path string, value json.RawMessage
 			return nil
 		}
 		if err := json.Unmarshal(value, field); err != nil {
-			return fmt.Errorf("%w: %s", ErrInvalidValue, attribute)
+			return fmt.Errorf("%w: %s", thunderdome.ErrSCIMInvalidValue, attribute)
 		}
 		return nil
 	}
@@ -285,7 +273,7 @@ func setAttribute(r *thunderdome.OrgSCIMUser, path string, value json.RawMessage
 		}
 		var active boolean
 		if err := json.Unmarshal(value, &active); err != nil {
-			return fmt.Errorf("%w: active", ErrInvalidValue)
+			return fmt.Errorf("%w: active", thunderdome.ErrSCIMInvalidValue)
 		}
 		r.Active = bool(active)
 	case "manager", "manager.value":
@@ -295,7 +283,7 @@ func setAttribute(r *thunderdome.OrgSCIMUser, path string, value json.RawMessage
 		}
 		var manager Manager
 		if err := json.Unmarshal(value, &manager); err != nil {
-			return fmt.Errorf("%w: manager", ErrInvalidValue)
+			return fmt.Errorf("%w: manager", thunderdome.ErrSCIMInvalidValue)
 		}
 		r.ManagerID = manager.Value
 	case "emails":
@@ -304,7 +292,7 @@ func setAttribute(r *thunderdome.OrgSCIMUser, path string, value json.RawMessage
 		}
 		var emails []Email
 		if err := json.Unmarshal(value, &emails); err != nil {
-			return fmt.Errorf("%w: emails", ErrInvalidValue)
+			return fmt.Errorf("%w: emails", thunderdome.ErrSCIMInvalidValue)
 		}
 		if email := primaryEmail(emails); email != "" {
 			r.Email = email
@@ -323,7 +311,7 @@ func setAttribute(r *thunderdome.OrgSCIMUser, path string, value json.RawMessage
 func setObject(r *thunderdome.OrgSCIMUser, prefix string, value json.RawMessage) error {
 	var attributes map[string]json.RawMessage
 	if err := json.Unmarshal(value, &attributes); err != nil {
-		return fmt.Errorf("%w: value must be an object", ErrInvalidValue)
+		return fmt.Errorf("%w: value must be an object", thunderdome.ErrSCIMInvalidValue)
 	}
 	for name, v := range attributes {
 		if err := setAttribute(r, prefix+name, v, false); err != nil {
@@ -344,10 +332,10 @@ func ParseFilter(filter string) (attribute string, value string, err error) {
 	}
 	m := filterExpression.FindStringSubmatch(filter)
 	if m == nil {
-		return "", "", ErrInvalidFilter
+		return "", "", thunderdome.ErrSCIMInvalidFilter
 	}
 	if err := json.Unmarshal([]byte(m[2]), &value); err != nil {
-		return "", "", ErrInvalidFilter
+		return "", "", thunderdome.ErrSCIMInvalidFilter
 	}
 
 	switch strings.ToLower(m[1]) {

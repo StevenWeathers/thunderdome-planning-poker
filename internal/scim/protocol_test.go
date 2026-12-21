@@ -38,7 +38,7 @@ func TestParseUserDefaults(t *testing.T) {
 	assert.Equal(t, "bo@example.org", r.Email, "the user name is the email when none is sent")
 
 	_, err = ParseUser([]byte(`{"displayName": "Bo"}`))
-	assert.ErrorIs(t, err, ErrInvalidValue, "a user name is required")
+	assert.ErrorIs(t, err, thunderdome.ErrSCIMInvalidValue, "a user name is required")
 }
 
 func TestPatchUser(t *testing.T) {
@@ -84,9 +84,9 @@ func TestPatchUser(t *testing.T) {
 	}
 
 	r := &thunderdome.OrgSCIMUser{UserName: "a"}
-	assert.ErrorIs(t, PatchUser(r, []byte(`{"Operations": [{"op": "move"}]}`)), ErrInvalidValue)
-	assert.ErrorIs(t, PatchUser(r, []byte(`{"Operations": [{"op": "replace", "path": "active", "value": "perhaps"}]}`)), ErrInvalidValue)
-	assert.ErrorIs(t, PatchUser(r, []byte(`{"Operations": [{"op": "replace", "path": "userName", "value": ""}]}`)), ErrInvalidValue)
+	assert.ErrorIs(t, PatchUser(r, []byte(`{"Operations": [{"op": "move"}]}`)), thunderdome.ErrSCIMInvalidValue)
+	assert.ErrorIs(t, PatchUser(r, []byte(`{"Operations": [{"op": "replace", "path": "active", "value": "perhaps"}]}`)), thunderdome.ErrSCIMInvalidValue)
+	assert.ErrorIs(t, PatchUser(r, []byte(`{"Operations": [{"op": "replace", "path": "userName", "value": ""}]}`)), thunderdome.ErrSCIMInvalidValue)
 }
 
 func TestParseFilter(t *testing.T) {
@@ -108,7 +108,7 @@ func TestParseFilter(t *testing.T) {
 		t.Run(tc.filter, func(t *testing.T) {
 			attribute, value, err := ParseFilter(tc.filter)
 			if tc.fails {
-				assert.ErrorIs(t, err, ErrInvalidFilter)
+				assert.ErrorIs(t, err, thunderdome.ErrSCIMInvalidFilter)
 				return
 			}
 			require.NoError(t, err)

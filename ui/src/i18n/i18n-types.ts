@@ -28219,10 +28219,6 @@ type RootTranslation = {
 	 */
 	scimDescription: string
 	/**
-	 * S​C​I​M​ ​p​r​o​v​i​s​i​o​n​i​n​g​ ​n​e​e​d​s​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
-	 */
-	scimSubscriptionRequired: string
-	/**
 	 * T​u​r​n​ ​o​n​ ​S​S​O​ ​a​n​d​ ​v​e​r​i​f​y​ ​a​ ​d​o​m​a​i​n​ ​f​i​r​s​t​.
 	 */
 	scimNotReady: string
@@ -28464,6 +28460,104 @@ type RootTranslation = {
 	 * Y​o​u​r​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​ ​k​e​e​p​s​ ​t​h​i​s​.​ ​C​h​a​n​g​e​ ​i​t​ ​t​h​e​r​e​.
 	 */
 	scimManagedField: string
+	/**
+	 * T​o​k​e​n​ ​c​r​e​a​t​e​d
+	 */
+	scimEventTokenCreated: string
+	/**
+	 * T​o​k​e​n​ ​r​o​t​a​t​e​d
+	 */
+	scimEventTokenRotated: string
+	/**
+	 * S​C​I​M​ ​t​u​r​n​e​d​ ​o​f​f
+	 */
+	scimEventTurnedOff: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​r​o​l​e​ ​s​e​t
+	 */
+	scimEventReportingRoleSet: string
+	/**
+	 * F​i​r​s​t​ ​s​y​n​c​ ​a​p​p​l​i​e​d
+	 */
+	scimEventApplied: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	scimEventApproved: string
+	/**
+	 * A​c​c​o​u​n​t​ ​c​r​e​a​t​e​d
+	 */
+	scimEventUserCreated: string
+	/**
+	 * M​e​m​b​e​r​ ​a​d​d​e​d
+	 */
+	scimEventUserAdded: string
+	/**
+	 * M​e​m​b​e​r​ ​t​a​k​e​n​ ​o​v​e​r
+	 */
+	scimEventUserLinked: string
+	/**
+	 * I​n​v​i​t​a​t​i​o​n​ ​s​e​n​t
+	 */
+	scimEventUserInvited: string
+	/**
+	 * I​n​v​i​t​a​t​i​o​n​ ​w​i​t​h​d​r​a​w​n
+	 */
+	scimEventInviteRevoked: string
+	/**
+	 * M​e​m​b​e​r​ ​d​i​s​a​b​l​e​d
+	 */
+	scimEventUserDisabled: string
+	/**
+	 * M​e​m​b​e​r​ ​e​n​a​b​l​e​d
+	 */
+	scimEventUserEnabled: string
+	/**
+	 * R​e​m​o​v​a​l​ ​s​c​h​e​d​u​l​e​d
+	 */
+	scimEventDeleteScheduled: string
+	/**
+	 * M​e​m​b​e​r​ ​r​e​m​o​v​e​d
+	 */
+	scimEventUserRemoved: string
+	/**
+	 * H​e​l​d​ ​f​o​r​ ​a​p​p​r​o​v​a​l
+	 */
+	scimEventHeld: string
+	/**
+	 * T​i​t​l​e​ ​s​e​t
+	 */
+	scimEventTitleSet: string
+	/**
+	 * D​e​p​a​r​t​m​e​n​t​ ​s​e​t
+	 */
+	scimEventDepartmentSet: string
+	/**
+	 * L​e​a​d​ ​s​e​t
+	 */
+	scimEventManagerSet: string
+	/**
+	 * C​h​a​n​g​e​ ​n​o​t​ ​m​a​d​e
+	 */
+	scimEventIssue: string
+	/**
+	 * M​o​r​e​ ​a​r​r​i​v​e​d​ ​s​i​n​c​e​ ​t​h​e​ ​p​r​e​v​i​e​w​.​ ​C​h​e​c​k​ ​i​t​ ​a​g​a​i​n​.
+	 */
+	scimPreviewChanged: string
+	/**
+	 * A​l​r​e​a​d​y​ ​a​ ​m​e​m​b​e​r​,​ ​b​u​t​ ​n​o​t​ ​i​n​ ​a​ ​v​e​r​i​f​i​e​d​ ​d​o​m​a​i​n​,​ ​s​o​ ​l​e​f​t​ ​a​l​o​n​e
+	 */
+	scimReasonMemberUnmatched: string
+	/**
+	 * A​s​ ​{​r​o​l​e​}​,​ ​s​e​e​s​ ​r​e​l​e​a​s​e​d​ ​r​e​v​i​e​w​s​:​ ​{​a​c​c​e​s​s​}
+	 * @param {string} access
+	 * @param {string} role
+	 */
+	scimActionLeadRole: RequiredParams<'access' | 'role'>
+	/**
+	 * T​h​e​y​ ​a​r​e​ ​g​i​v​e​n​ ​t​h​i​s​ ​r​o​l​e
+	 */
+	scimActionGivesRole: string
 }
 
 export type TranslationFunctions = {
@@ -55730,10 +55824,6 @@ export type TranslationFunctions = {
 	 */
 	scimDescription: () => LocalizedString
 	/**
-	 * SCIM provisioning needs an organization subscription.
-	 */
-	scimSubscriptionRequired: () => LocalizedString
-	/**
 	 * Turn on SSO and verify a domain first.
 	 */
 	scimNotReady: () => LocalizedString
@@ -55965,6 +56055,102 @@ export type TranslationFunctions = {
 	 * Your identity provider keeps this. Change it there.
 	 */
 	scimManagedField: () => LocalizedString
+	/**
+	 * Token created
+	 */
+	scimEventTokenCreated: () => LocalizedString
+	/**
+	 * Token rotated
+	 */
+	scimEventTokenRotated: () => LocalizedString
+	/**
+	 * SCIM turned off
+	 */
+	scimEventTurnedOff: () => LocalizedString
+	/**
+	 * Reporting role set
+	 */
+	scimEventReportingRoleSet: () => LocalizedString
+	/**
+	 * First sync applied
+	 */
+	scimEventApplied: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	scimEventApproved: () => LocalizedString
+	/**
+	 * Account created
+	 */
+	scimEventUserCreated: () => LocalizedString
+	/**
+	 * Member added
+	 */
+	scimEventUserAdded: () => LocalizedString
+	/**
+	 * Member taken over
+	 */
+	scimEventUserLinked: () => LocalizedString
+	/**
+	 * Invitation sent
+	 */
+	scimEventUserInvited: () => LocalizedString
+	/**
+	 * Invitation withdrawn
+	 */
+	scimEventInviteRevoked: () => LocalizedString
+	/**
+	 * Member disabled
+	 */
+	scimEventUserDisabled: () => LocalizedString
+	/**
+	 * Member enabled
+	 */
+	scimEventUserEnabled: () => LocalizedString
+	/**
+	 * Removal scheduled
+	 */
+	scimEventDeleteScheduled: () => LocalizedString
+	/**
+	 * Member removed
+	 */
+	scimEventUserRemoved: () => LocalizedString
+	/**
+	 * Held for approval
+	 */
+	scimEventHeld: () => LocalizedString
+	/**
+	 * Title set
+	 */
+	scimEventTitleSet: () => LocalizedString
+	/**
+	 * Department set
+	 */
+	scimEventDepartmentSet: () => LocalizedString
+	/**
+	 * Lead set
+	 */
+	scimEventManagerSet: () => LocalizedString
+	/**
+	 * Change not made
+	 */
+	scimEventIssue: () => LocalizedString
+	/**
+	 * More arrived since the preview. Check it again.
+	 */
+	scimPreviewChanged: () => LocalizedString
+	/**
+	 * Already a member, but not in a verified domain, so left alone
+	 */
+	scimReasonMemberUnmatched: () => LocalizedString
+	/**
+	 * As {role}, sees released reviews: {access}
+	 */
+	scimActionLeadRole: (arg: { access: string, role: string }) => LocalizedString
+	/**
+	 * They are given this role
+	 */
+	scimActionGivesRole: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -34,6 +34,7 @@ const (
 	ReasonStructureOff        = "structure_off"
 	ReasonManagerUnavailable  = "manager_unavailable"
 	ReasonNoReportingRole     = "no_reporting_role"
+	ReasonMemberUnmatched     = "member_unmatched"
 )
 
 // newMember stands for the account a plan is yet to make
@@ -153,10 +154,29 @@ func (p *planner) add(r *thunderdome.OrgSCIMUser, a Action) {
 	p.actions = append(p.actions, a)
 }
 
+// invited is whether an invitation went to the address the provider now sends
+func invited(r *thunderdome.OrgSCIMUser) bool {
+	return r.Invited != nil && strings.EqualFold(r.InvitedEmail, r.Email)
+}
+
+// isMember is whether the account or the address is already a member's
+func (p *planner) isMember(account string, email string) bool {
+	if _, ok := p.members[account]; ok {
+		return true
+	}
+	for _, m := range p.members {
+		if strings.EqualFold(m.Email, email) {
+			return true
+		}
+	}
+
+	return false
+}
+
 // match returns the member who is to be taken over as the record's
 func (p *planner) match(r *thunderdome.OrgSCIMUser) (string, bool) {
 	email := strings.ToLower(r.Email)
-	byEmail := email != "" && (p.d.Domains[thunderdome.EmailDomain(email)] || r.Invited != nil)
+	byEmail := email != "" && (p.d.Domains[thunderdome.EmailDomain(email)] || invited(r))
 	var emailMatch string
 	for id, m := range p.members {
 		if p.claimed[id] {
@@ -250,14 +270,19 @@ func (p *planner) join(r *thunderdome.OrgSCIMUser) {
 	verified := p.d.Domains[thunderdome.EmailDomain(email)]
 	var action Action
 	switch {
+	// a member the record may not take over is left alone, as an invitation would give nothing to accept
+	case p.isMember(account, email):
+		p.add(r, Action{Kind: ActionSkip, Reason: ReasonMemberUnmatched})
+		return
 	// the account made for this record is the organization's to add back
 	case account != "" && account == r.CreatedUserID:
 		action = Action{Kind: ActionAdd, UserID: account}
 	case account == "" && verified:
 		action = Action{Kind: ActionCreate}
 	default:
-		if r.Invited == nil {
-			p.add(r, Action{Kind: ActionInvite, UserID: account})
+		// whose account it is stays unsaid, the admin only learns that an invitation goes out
+		if !invited(r) {
+			p.add(r, Action{Kind: ActionInvite})
 		}
 		return
 	}

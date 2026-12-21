@@ -32,6 +32,7 @@ CREATE TABLE thunderdome.org_scim_user (
     user_id uuid REFERENCES thunderdome.users(id) ON DELETE SET NULL,
     created_user_id uuid REFERENCES thunderdome.users(id) ON DELETE SET NULL,
     invited_date timestamp with time zone,
+    invited_email text NOT NULL DEFAULT '',
     disabled boolean NOT NULL DEFAULT false,
     deprovisioned_date timestamp with time zone,
     held boolean NOT NULL DEFAULT false,

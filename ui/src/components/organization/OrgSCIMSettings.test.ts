@@ -51,8 +51,18 @@ describe('OrgSCIMSettings', () => {
   it('previews the first sync before applying it', async () => {
     const { xfetch } = setup({
       '/api/organizations/o1/scim/preview': {
+        version: 'v1',
         actions: [
-          { kind: 'manager', name: 'Ann', email: 'ann@example.org', from: 'b', fromName: 'Bo', toName: 'Cy' },
+          {
+            kind: 'manager',
+            roleId: 'r1',
+            givesRole: true,
+            name: 'Ann',
+            email: 'ann@example.org',
+            from: 'b',
+            fromName: 'Bo',
+            toName: 'Cy',
+          },
           { kind: 'skip', name: 'Di', email: 'di@example.org', reason: 'department_unmatched', to: 'Legal' },
         ],
         unmatchedDepartments: ['Legal'],
@@ -64,11 +74,17 @@ describe('OrgSCIMSettings', () => {
 
     await expect.element(page.getByTestId('org-scim-actions')).toHaveTextContent('Replace primary lead Bo with Cy');
     await expect.element(page.getByTestId('org-scim-actions')).toHaveTextContent('No department named Legal');
+    await expect.element(page.getByTestId('org-scim-actions')).toHaveTextContent('They are given this role');
     await expect.element(page.getByTestId('org-scim-unmatched')).toHaveTextContent('Legal');
     await expect.element(page.getByTestId('org-scim-over-limit')).toBeVisible();
 
     await userEvent.click(page.getByTestId('org-scim-apply'));
-    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/scim/apply', { method: 'POST' }));
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/scim/apply', {
+        method: 'POST',
+        body: { version: 'v1' },
+      }),
+    );
   });
 
   it('shows the review access the picked reporting role grants', async () => {

@@ -92,6 +92,41 @@ describe('OrgReportingList', () => {
     await expect.element(page.getByTestId('org-reporting-link').getByTestId('member-disabled')).toBeVisible();
   });
 
+  it('says why a line the identity provider keeps is not ended', async () => {
+    const danger = vi.fn();
+    const data: Record<string, unknown> = {
+      '/org/users?limit=1000&offset=0': [{ id: 'b', name: 'Bo' }],
+      '/org/reporting-links': [
+        {
+          id: 'l1',
+          userId: 'b',
+          userName: 'Bo',
+          leadId: 'a',
+          leadName: 'Ada',
+          roleKind: 'reporting',
+          isPrimary: false,
+          startedAt: '2027-01-01T00:00:00Z',
+        },
+      ],
+      '/org/user-roles': [],
+      '/org/roles': [],
+      '/org/structure-log': [],
+      '/org/structure': {},
+    };
+    const xfetch = vi.fn((url: string, options?: any) =>
+      options?.method
+        ? Promise.reject([new Error(), new Response('{"error":"SCIM_MANAGED_FIELD"}', { status: 409 })])
+        : Promise.resolve(new Response(JSON.stringify({ data: data[url] }))),
+    );
+    render(OrgReportingList, {
+      props: { xfetch, notifications: { success: vi.fn(), danger } as any, apiPrefix: '/org', canManage: true },
+    });
+
+    await page.getByRole('button', { name: /Make primary/ }).click();
+
+    await vi.waitFor(() => expect(danger).toHaveBeenCalledWith('Your identity provider keeps this. Change it there.'));
+  });
+
   it('offers no changes to members', async () => {
     renderList(false);
 

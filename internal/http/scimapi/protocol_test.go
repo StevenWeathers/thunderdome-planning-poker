@@ -34,7 +34,7 @@ func (s *stubData) UserCreate(_ context.Context, _ string, u *thunderdome.OrgSCI
 	if s.created != nil {
 		return nil, thunderdome.ErrSCIMUserExists
 	}
-	u.ID = "u1"
+	u.ID = "11111111-1111-1111-1111-111111111111"
 	s.created = u
 
 	return u, nil
@@ -78,19 +78,19 @@ func TestProtocol(t *testing.T) {
 		contains     string
 		reconciled   []string
 	}{
-		{"needs a token", "GET", "/Users/u1", "", "", stubData{ready: true}, true, 401, "bearer token is required", nil},
-		{"refuses another token", "GET", "/Users/u1", "tdscim_bad", "", stubData{ready: true}, true, 401, "not valid", nil},
-		{"needs SSO and a verified domain", "GET", "/Users/u1", "tdscim_good", "", stubData{}, true, 403, "verified domain", nil},
-		{"needs a subscription", "GET", "/Users/u1", "tdscim_good", "", stubData{ready: true}, false, 403, "subscription", nil},
-		{"answers in SCIM errors", "GET", "/Users/u1", "tdscim_good", "", stubData{ready: true}, true, 404,
+		{"needs a token", "GET", "/Users/11111111-1111-1111-1111-111111111111", "", "", stubData{ready: true}, true, 401, "bearer token is required", nil},
+		{"refuses another token", "GET", "/Users/11111111-1111-1111-1111-111111111111", "tdscim_bad", "", stubData{ready: true}, true, 401, "not valid", nil},
+		{"needs SSO and a verified domain", "GET", "/Users/11111111-1111-1111-1111-111111111111", "tdscim_good", "", stubData{}, true, 403, "verified domain", nil},
+		{"needs a subscription", "GET", "/Users/11111111-1111-1111-1111-111111111111", "tdscim_good", "", stubData{ready: true}, false, 403, "subscription", nil},
+		{"answers in SCIM errors", "GET", "/Users/11111111-1111-1111-1111-111111111111", "tdscim_good", "", stubData{ready: true}, true, 404,
 			`"urn:ietf:params:scim:api:messages:2.0:Error"`, nil},
 		{"creates and applies", "POST", "/Users", "tdscim_good", user, stubData{ready: true}, true, 201,
-			`"location":"https://td.example/api/scim/v2/Users/u1"`, []string{"u1"}},
+			`"location":"https://td.example/api/scim/v2/Users/11111111-1111-1111-1111-111111111111"`, []string{"11111111-1111-1111-1111-111111111111"}},
 		{"reports a taken user name", "POST", "/Users", "tdscim_good", user,
 			stubData{ready: true, created: &thunderdome.OrgSCIMUser{}}, true, 409, `"scimType":"uniqueness"`, nil},
-		{"patches", "PATCH", "/Users/u1", "tdscim_good", `{"Operations": [{"op": "Replace", "path": "active", "value": "False"}]}`,
-			stubData{ready: true, user: &thunderdome.OrgSCIMUser{ID: "u1", UserName: "ann", Active: true}}, true, 200,
-			`"active":false`, []string{"u1"}},
+		{"patches", "PATCH", "/Users/11111111-1111-1111-1111-111111111111", "tdscim_good", `{"Operations": [{"op": "Replace", "path": "active", "value": "False"}]}`,
+			stubData{ready: true, user: &thunderdome.OrgSCIMUser{ID: "11111111-1111-1111-1111-111111111111", UserName: "ann", Active: true}}, true, 200,
+			`"active":false`, []string{"11111111-1111-1111-1111-111111111111"}},
 		{"refuses an unknown filter", "GET", "/Users?filter=title+eq+%22x%22", "tdscim_good", "", stubData{ready: true}, true,
 			400, `"scimType":"invalidFilter"`, nil},
 		{"has no groups", "GET", "/Groups", "tdscim_good", "", stubData{ready: true}, true, 200, `"totalResults":0`, nil},

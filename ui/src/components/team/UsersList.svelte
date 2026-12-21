@@ -65,6 +65,8 @@
   let disableUser = $state<{ id: string; name: string } | null>(null);
   // the members whose title the organization's identity provider keeps
   let managedTitles = $state<string[]>([]);
+  // and those it keeps in this department, who can't be removed from it
+  let managedHere = $state<string[]>([]);
   // projects have no members of their own to disable
   const canDisable = $derived(pageType !== 'project');
 
@@ -83,11 +85,17 @@
   }
 
   onMount(() => {
-    if (pageType === 'organization' && isAdmin && AppConfig.OrgSSOEnabled) {
-      xfetch(`${teamPrefix}/scim/synced-fields`)
+    const scimPage = pageType === 'organization' || pageType === 'department';
+    if (scimPage && orgId && isAdmin && AppConfig.OrgSSOEnabled) {
+      xfetch(`/api/organizations/${orgId}/scim/synced-fields`)
         .then(res => res.json())
         .then(function (result) {
-          managedTitles = result.data.filter((f: ScimSyncedFields) => f.title).map((f: ScimSyncedFields) => f.userId);
+          const fields: ScimSyncedFields[] = result.data;
+          if (pageType === 'organization') {
+            managedTitles = fields.filter(f => f.title).map(f => f.userId);
+          } else {
+            managedHere = fields.filter(f => f.departmentId === deptId).map(f => f.userId);
+          }
         })
         // the server refuses the change all the same
         .catch(() => {});
@@ -362,7 +370,13 @@
                   <CrudActions
                     editBtnClickHandler={() => openUpdateUser(user)}
                     deleteBtnClickHandler={toggleRemoveUser(user.id)}
+                    deleteBtnEnabled={!managedHere.includes(user.id)}
                   >
+                    {#if managedHere.includes(user.id)}
+                      <span class="text-xs text-gray-500 dark:text-gray-400" title={$LL.scimManagedField()} data-testid="scim-managed">
+                        SCIM<span class="sr-only">: {$LL.scimManagedField()}</span>
+                      </span>
+                    {/if}
                     {#if canDisable && user.disabledHere}
                       <button
                         type="button"

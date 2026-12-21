@@ -15,9 +15,6 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 )
 
-// maxName is the longest name an account can have
-const maxName = 64
-
 // Service implements scim.Store
 type Service struct {
 	DB     *sql.DB
@@ -68,7 +65,7 @@ func (d *Service) Config(ctx context.Context, orgID string) (*thunderdome.OrgSCI
 const recordColumns = `id, organization_id, user_name, external_id, email, display_name, given_name, family_name,
 	title, department, manager_id, active, created_date, updated_date, COALESCE(user_id::text, ''),
 	COALESCE(created_user_id::text, ''), invited_date, disabled, deprovisioned_date, held, deleted_date, remove_after,
-	removed_date, COALESCE(synced_department_id::text, ''), issue`
+	removed_date, COALESCE(synced_department_id::text, ''), issue, invited_email`
 
 type scanner interface{ Scan(dest ...any) error }
 
@@ -77,7 +74,7 @@ func scanRecord(row scanner) (*thunderdome.OrgSCIMUser, error) {
 	err := row.Scan(&r.ID, &r.OrganizationID, &r.UserName, &r.ExternalID, &r.Email, &r.DisplayName, &r.GivenName,
 		&r.FamilyName, &r.Title, &r.Department, &r.ManagerID, &r.Active, &r.Created, &r.Updated, &r.UserID,
 		&r.CreatedUserID, &r.Invited, &r.Disabled, &r.Deprovisioned, &r.Held, &r.Deleted, &r.RemoveAfter, &r.Removed,
-		&r.SyncedDepartmentID, &r.Issue)
+		&r.SyncedDepartmentID, &r.Issue, &r.InvitedEmail)
 
 	return &r, err
 }
@@ -259,10 +256,10 @@ func (d *Service) Save(ctx context.Context, r *thunderdome.OrgSCIMUser) error {
 		`UPDATE thunderdome.org_scim_user SET user_id = NULLIF($2::text, '')::uuid,
 				created_user_id = NULLIF($3::text, '')::uuid, invited_date = $4, disabled = $5, deprovisioned_date = $6,
 				held = $7, remove_after = $8, removed_date = $9, synced_department_id = NULLIF($10::text, '')::uuid,
-				issue = $11
-			WHERE id = $1`,
+				issue = $11, invited_email = $13
+			WHERE id = $1 AND organization_id = $12`,
 		r.ID, r.UserID, r.CreatedUserID, r.Invited, r.Disabled, r.Deprovisioned, r.Held, r.RemoveAfter, r.Removed,
-		r.SyncedDepartmentID, r.Issue,
+		r.SyncedDepartmentID, r.Issue, r.OrganizationID, r.InvitedEmail,
 	); err != nil {
 		return fmt.Errorf("save scim user query error: %w", err)
 	}
@@ -292,8 +289,8 @@ func (d *Service) CreateAccount(ctx context.Context, orgID string, r *thunderdom
 	if name == "" {
 		name, _, _ = strings.Cut(email, "@")
 	}
-	if runes := []rune(name); len(runes) > maxName {
-		name = string(runes[:maxName])
+	if runes := []rune(name); len(runes) > thunderdome.SCIMMaxName {
+		name = string(runes[:thunderdome.SCIMMaxName])
 	}
 
 	tx, err := d.DB.BeginTx(ctx, nil)

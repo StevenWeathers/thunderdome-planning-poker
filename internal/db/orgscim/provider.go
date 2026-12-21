@@ -25,6 +25,17 @@ func (d *Service) Ready(ctx context.Context, orgID string) (bool, error) {
 	return ready, nil
 }
 
+// Active is whether the provider's changes are applied: the organization has what provisioning needs, and, where
+// subscriptions are on, is subscribed
+func (d *Service) Active(ctx context.Context, orgID string) (bool, error) {
+	ready, err := d.Ready(ctx, orgID)
+	if err != nil || !ready || !d.SubscriptionsEnabled {
+		return ready, err
+	}
+
+	return d.Teams.OrganizationIsSubscribed(ctx, orgID)
+}
+
 // CreateToken turns provisioning on with a new token, or replaces the token it has. The token is returned once, only
 // its hash is kept.
 func (d *Service) CreateToken(ctx context.Context, orgID string, actorID string) (string, error) {
@@ -200,6 +211,7 @@ func (d *Service) UserCreate(ctx context.Context, orgID string, r *thunderdome.O
 				updated_date = NOW(), deleted_date = NULL, remove_after = NULL, held = false,
 				user_id = CASE WHEN s.removed_date IS NULL THEN s.user_id END,
 				invited_date = CASE WHEN s.removed_date IS NULL THEN s.invited_date END,
+				invited_email = CASE WHEN s.removed_date IS NULL THEN s.invited_email ELSE '' END,
 				disabled = s.disabled AND s.removed_date IS NULL, removed_date = NULL, issue = ''
 			WHERE s.deleted_date IS NOT NULL
 			RETURNING `+recordColumns,
@@ -260,14 +272,8 @@ func (d *Service) Waiting(ctx context.Context, orgID string) ([]*thunderdome.Org
 func (d *Service) SyncedFields(ctx context.Context, orgID string, userID string) ([]*thunderdome.SCIMSyncedFields, error) {
 	fields := make([]*thunderdome.SCIMSyncedFields, 0)
 	// nothing is kept while the provider's changes aren't taken, so admins keep them
-	if ready, err := d.Ready(ctx, orgID); err != nil || !ready {
+	if active, err := d.Active(ctx, orgID); err != nil || !active {
 		return fields, err
-	}
-	if d.SubscriptionsEnabled {
-		subscribed, err := d.Teams.OrganizationIsSubscribed(ctx, orgID)
-		if err != nil || !subscribed {
-			return fields, err
-		}
 	}
 	err := d.each(ctx, func(row scanner) error {
 		var f thunderdome.SCIMSyncedFields
@@ -278,7 +284,10 @@ func (d *Service) SyncedFields(ctx context.Context, orgID string, userID string)
 			fields = append(fields, &f)
 		}
 		return nil
-	}, `SELECT s.user_id, s.title, COALESCE(s.synced_department_id::text, ''), COALESCE(l.lead_id::text, '')
+	}, `SELECT s.user_id, s.title,
+			COALESCE((SELECT od.id::text FROM thunderdome.organization_department od
+				WHERE od.id = s.synced_department_id AND lower(trim(od.name)) = lower(trim(s.department))), ''),
+			COALESCE(l.lead_id::text, '')
 		FROM thunderdome.org_scim_user s
 		JOIN thunderdome.org_scim_config c ON c.organization_id = s.organization_id AND c.applied_date IS NOT NULL
 		LEFT JOIN thunderdome.org_scim_user m ON m.organization_id = s.organization_id AND m.id::text = s.manager_id

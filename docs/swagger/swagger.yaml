@@ -4639,6 +4639,9 @@ definitions:
         items:
           type: string
         type: array
+      version:
+        description: Version names this plan, and is given back to apply it
+        type: string
     type: object
   scim.User:
     properties:
@@ -4668,6 +4671,13 @@ definitions:
         $ref: '#/definitions/scim.Enterprise'
       userName:
         type: string
+    type: object
+  scimapi.applyRequestBody:
+    properties:
+      version:
+        type: string
+    required:
+    - version
     type: object
   scimapi.approveRequestBody:
     properties:
@@ -51047,6 +51057,12 @@ paths:
         name: orgId
         required: true
         type: string
+      - description: the preview to apply
+        in: body
+        name: preview
+        required: true
+        schema:
+          $ref: '#/definitions/scimapi.applyRequestBody'
       produces:
       - application/json
       responses:

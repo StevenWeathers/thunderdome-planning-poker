@@ -78,7 +78,9 @@ func (f *scimFixture) record(id string) *thunderdome.OrgSCIMUser {
 func (f *scimFixture) apply() {
 	f.t.Helper()
 	ctx := context.Background()
-	require.NoError(f.t, f.rc.Apply(ctx, f.orgID, f.adminID, func(ctx context.Context) error {
+	preview, err := f.rc.Preview(ctx, f.orgID)
+	require.NoError(f.t, err)
+	require.NoError(f.t, f.rc.Apply(ctx, f.orgID, f.adminID, preview.Version, func(ctx context.Context) error {
 		return f.store.MarkApplied(ctx, f.orgID)
 	}))
 }
@@ -144,7 +146,7 @@ func TestSCIMFirstSync(t *testing.T) {
 	})
 
 	t.Run("can't be applied twice", func(t *testing.T) {
-		err := f.rc.Apply(ctx, f.orgID, f.adminID, func(context.Context) error { return nil })
+		err := f.rc.Apply(ctx, f.orgID, f.adminID, "", func(context.Context) error { return nil })
 		assert.ErrorIs(t, err, thunderdome.ErrSCIMAlreadyApplied)
 	})
 
@@ -198,6 +200,50 @@ func TestSCIMFirstSync(t *testing.T) {
 		require.NoError(t, f.d.DB.QueryRow(`SELECT count(*) FROM thunderdome.users WHERE id = $1`, member).Scan(&accounts))
 		assert.Equal(t, 1, accounts, "accounts are never deleted")
 	})
+}
+
+func TestSCIMGates(t *testing.T) {
+	f := newSCIMFixture(t)
+	ctx := context.Background()
+	apply := func(version string) error {
+		return f.rc.Apply(ctx, f.orgID, f.adminID, version, func(ctx context.Context) error {
+			return f.store.MarkApplied(ctx, f.orgID)
+		})
+	}
+	first := f.create("first@example.org")
+
+	assert.ErrorIs(t, f.rc.Approve(ctx, f.orgID, f.adminID, []string{first.ID}), thunderdome.ErrSCIMNotApplied)
+
+	preview, err := f.rc.Preview(ctx, f.orgID)
+	require.NoError(t, err)
+	f.create("later@example.org")
+	assert.ErrorIs(t, apply(preview.Version), thunderdome.ErrSCIMPreviewChanged, "what wasn't previewed isn't applied")
+
+	preview, err = f.rc.Preview(ctx, f.orgID)
+	require.NoError(t, err)
+	require.NoError(t, apply(preview.Version))
+	userID := f.record(first.ID).UserID
+
+	_, err = f.d.DB.Exec(`UPDATE thunderdome.org_sso_config SET enabled = false WHERE organization_id = $1`, f.orgID)
+	require.NoError(t, err)
+	f.update(first.ID, inactive)
+	assert.Equal(t, "active", f.member(userID), "nothing is applied while SSO is off")
+	assert.ErrorIs(t, f.rc.Approve(ctx, f.orgID, f.adminID, []string{first.ID}), thunderdome.ErrSCIMRequiresSSO)
+}
+
+func TestSCIMLeavesAMemberItMayNotTakeOver(t *testing.T) {
+	f := newSCIMFixture(t)
+	ctx := context.Background()
+	member := f.addMember("member@elsewhere.com")
+	f.apply()
+
+	r := f.create("member@elsewhere.com", func(r *thunderdome.OrgSCIMUser) { r.Title = "Changed" })
+	require.NoError(t, f.rc.Reconcile(ctx, f.orgID))
+	f.update(r.ID, inactive)
+
+	assert.Empty(t, f.record(r.ID).UserID)
+	assert.Nil(t, f.record(r.ID).Invited)
+	assert.Equal(t, "active", f.member(member))
 }
 
 func TestSCIMHoldsManyDeactivations(t *testing.T) {

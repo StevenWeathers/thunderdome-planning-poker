@@ -28,6 +28,10 @@ type tokenResponse struct {
 	Token string `json:"token"`
 } //	@name	scimapi.tokenResponse
 
+type applyRequestBody struct {
+	Version string `json:"version" validate:"required,hexadecimal,len=64"`
+}
+
 type saveRequestBody struct {
 	ReportingRoleID string `json:"reportingRoleId" validate:"omitempty,uuid"`
 } //	@name	scimapi.saveRequestBody
@@ -57,6 +61,8 @@ func (s *Service) adminFailure(w http.ResponseWriter, r *http.Request, err error
 		{thunderdome.ErrSCIMRoleInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrSCIMNotOn, http.StatusNotFound, web.ENOTFOUND},
 		{thunderdome.ErrSCIMAlreadyApplied, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSCIMPreviewChanged, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSCIMNotApplied, http.StatusConflict, web.ECONFLICT},
 	} {
 		if errors.Is(err, known.err) {
 			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))
@@ -226,7 +232,8 @@ func (s *Service) handlePreview() http.HandlerFunc {
 //	@Description	Makes the previewed changes. Later changes from the identity provider are then applied as they come.
 //	@Tags			organization
 //	@Produce		json
-//	@Param			orgId	path	string	true	"organization id"
+//	@Param			orgId	path	string						true	"organization id"
+//	@Param			preview	body	scimapi.applyRequestBody	true	"the preview to apply"
 //	@Success		200		object	http.standardJsonResponse{}
 //	@Failure		404		object	http.standardJsonResponse{}
 //	@Failure		409		object	http.standardJsonResponse{}
@@ -236,8 +243,12 @@ func (s *Service) handlePreview() http.HandlerFunc {
 func (s *Service) handleApply() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		orgID, userID := ids(r)
+		var body applyRequestBody
+		if !decode(w, r, &body) {
+			return
+		}
 		ctx := context.WithoutCancel(r.Context())
-		err := s.Reconciler.Apply(ctx, orgID, userID, func(ctx context.Context) error {
+		err := s.Reconciler.Apply(ctx, orgID, userID, body.Version, func(ctx context.Context) error {
 			return s.DataSvc.MarkApplied(ctx, orgID)
 		})
 		if err != nil {

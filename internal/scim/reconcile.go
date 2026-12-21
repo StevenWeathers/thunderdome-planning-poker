@@ -2,7 +2,11 @@ package scim
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -18,6 +22,8 @@ type Store interface {
 	Lock(ctx context.Context, orgID string) (func(), error)
 	// Config is the organization's provisioning, nil while it is off
 	Config(ctx context.Context, orgID string) (*thunderdome.OrgSCIMConfig, error)
+	// Active is whether the organization still has what provisioning needs
+	Active(ctx context.Context, orgID string) (bool, error)
 	Records(ctx context.Context, orgID string) ([]*thunderdome.OrgSCIMUser, error)
 	Directory(ctx context.Context, orgID string, records []*thunderdome.OrgSCIMUser) (Directory, error)
 	// Save keeps what was done with a record, leaving what the provider sent as it is
@@ -62,6 +68,8 @@ type PlannedAction struct {
 
 // Preview is what applying the first sync would do
 type Preview struct {
+	// Version names this plan, and is given back to apply it
+	Version string          `json:"version"`
 	Actions []PlannedAction `json:"actions"`
 	// UnmatchedDepartments are department names no department of the organization has
 	UnmatchedDepartments []string `json:"unmatchedDepartments"`
@@ -98,7 +106,11 @@ func (rc *Reconciler) Preview(ctx context.Context, orgID string) (*Preview, erro
 
 	preview := &Preview{Actions: make([]PlannedAction, 0), UnmatchedDepartments: make([]string, 0)}
 	var deprovisions int
-	for _, a := range Plan(records, d) {
+	plan := Plan(records, d)
+	if preview.Version, err = version(plan); err != nil {
+		return nil, err
+	}
+	for _, a := range plan {
 		planned := PlannedAction{Action: a}
 		switch a.Kind {
 		case ActionDepartment:
@@ -129,6 +141,17 @@ func (rc *Reconciler) Preview(ctx context.Context, orgID string) (*Preview, erro
 	return preview, nil
 }
 
+// version names a plan by what is in it
+func version(plan []Action) (string, error) {
+	data, err := json.Marshal(plan)
+	if err != nil {
+		return "", fmt.Errorf("scim plan version error: %w", err)
+	}
+	sum := sha256.Sum256(data)
+
+	return hex.EncodeToString(sum[:]), nil
+}
+
 func (d Directory) memberName(userID string) string {
 	if m := d.Members[userID]; m != nil {
 		return m.Name
@@ -144,20 +167,37 @@ func (rc *Reconciler) Reconcile(ctx context.Context, orgID string, ids ...string
 		if cfg.Applied == nil {
 			return nil
 		}
+		if active, err := rc.Store.Active(ctx, orgID); err != nil || !active {
+			return err
+		}
 		selected := func(r *thunderdome.OrgSCIMUser) bool {
 			return len(ids) == 0 || slices.Contains(ids, r.ID) || slices.Contains(ids, r.ManagerID)
 		}
 
-		return rc.apply(ctx, orgID, records, run{selected: selected})
+		return rc.apply(ctx, orgID, records, run{selected: selected, appliedSince: *cfg.Applied})
 	})
 }
 
-// Apply makes every change of the preview, which an admin approved. apply marks the first sync approved.
-func (rc *Reconciler) Apply(ctx context.Context, orgID string, actorID string, apply func(context.Context) error) error {
+// Apply makes every change of the preview of the version, which an admin approved. apply marks the first sync approved.
+func (rc *Reconciler) Apply(ctx context.Context, orgID string, actorID string, previewed string,
+	apply func(context.Context) error) error {
 	return rc.locked(ctx, orgID, func(cfg *thunderdome.OrgSCIMConfig, records []*thunderdome.OrgSCIMUser) error {
 		// applying again would let through what now waits for approval
 		if cfg.Applied != nil {
 			return thunderdome.ErrSCIMAlreadyApplied
+		}
+		if err := rc.requireActive(ctx, orgID); err != nil {
+			return err
+		}
+		// what the provider sent since the admin looked has not been seen
+		d, err := rc.Store.Directory(ctx, orgID, records)
+		if err != nil {
+			return err
+		}
+		if current, err := version(Plan(records, d)); err != nil {
+			return err
+		} else if current != previewed {
+			return thunderdome.ErrSCIMPreviewChanged
 		}
 		if err := apply(ctx); err != nil {
 			return err
@@ -173,7 +213,14 @@ func (rc *Reconciler) Apply(ctx context.Context, orgID string, actorID string, a
 
 // Approve makes the changes held for an admin's approval, of the users they saw
 func (rc *Reconciler) Approve(ctx context.Context, orgID string, actorID string, ids []string) error {
-	return rc.locked(ctx, orgID, func(_ *thunderdome.OrgSCIMConfig, records []*thunderdome.OrgSCIMUser) error {
+	return rc.locked(ctx, orgID, func(cfg *thunderdome.OrgSCIMConfig, records []*thunderdome.OrgSCIMUser) error {
+		// there is nothing to approve until the first sync was previewed and applied
+		if cfg.Applied == nil {
+			return thunderdome.ErrSCIMNotApplied
+		}
+		if err := rc.requireActive(ctx, orgID); err != nil {
+			return err
+		}
 		if err := rc.Store.Log(ctx, orgID, actorID, thunderdome.SCIMEventApproved, "", "", ""); err != nil {
 			return err
 		}
@@ -188,6 +235,9 @@ func (rc *Reconciler) RemoveDeleted(ctx context.Context, orgID string, now time.
 	return rc.locked(ctx, orgID, func(cfg *thunderdome.OrgSCIMConfig, records []*thunderdome.OrgSCIMUser) error {
 		if cfg.Applied == nil {
 			return nil
+		}
+		if active, err := rc.Store.Active(ctx, orgID); err != nil || !active {
+			return err
 		}
 		for _, r := range records {
 			if r.Deleted == nil || r.Removed != nil || r.RemoveAfter == nil || r.RemoveAfter.After(now) || r.UserID == "" {
@@ -234,6 +284,15 @@ func admins(d Directory) int {
 	return n
 }
 
+func (rc *Reconciler) requireActive(ctx context.Context, orgID string) error {
+	active, err := rc.Store.Active(ctx, orgID)
+	if err == nil && !active {
+		return thunderdome.ErrSCIMRequiresSSO
+	}
+
+	return err
+}
+
 // locked runs fn with the organization's records while no other change is being applied to it, unless it is off
 func (rc *Reconciler) locked(ctx context.Context, orgID string,
 	fn func(*thunderdome.OrgSCIMConfig, []*thunderdome.OrgSCIMUser) error) error {
@@ -264,6 +323,8 @@ type run struct {
 	// approved changes were seen by an admin, so none are held
 	approved bool
 	actorID  string
+	// appliedSince is when the first sync was approved
+	appliedSince time.Time
 }
 
 func isMembership(kind string) bool {
@@ -309,7 +370,16 @@ func (rc *Reconciler) apply(ctx context.Context, orgID string, records []*thunde
 			batch++
 		}
 	}
-	holding := !run.approved && Hold(batch+held, earlier, activeMembers(d))
+	// accounts the provider has just made don't count, or it could make its own room to disable others
+	members := activeMembers(d)
+	for _, r := range records {
+		m := d.Members[r.UserID]
+		if m != nil && !m.Disabled && r.UserID == r.CreatedUserID && r.Created.After(run.appliedSince) &&
+			r.Created.After(now.Add(-thunderdome.SCIMHoldWindow)) {
+			members--
+		}
+	}
+	holding := !run.approved && Hold(batch+held, earlier, members)
 
 	for _, a := range plan {
 		r := byRecord[a.RecordID]
@@ -416,20 +486,26 @@ func (rc *Reconciler) member(ctx context.Context, orgID string, r *thunderdome.O
 		r.UserID = a.UserID
 		return log(thunderdome.SCIMEventUserLinked)
 	case ActionInvite:
+		// the one sent to an address the provider no longer gives is withdrawn
+		if r.Invited != nil {
+			if err := rc.Store.RevokeInvite(ctx, orgID, r.InvitedEmail); err != nil {
+				return err
+			}
+		}
 		inviteID, err := rc.Store.Invite(ctx, orgID, r.Email)
 		if err != nil {
 			return err
 		}
-		r.Invited = &now
+		r.Invited, r.InvitedEmail = &now, r.Email
 		if rc.SendInvite != nil {
 			rc.SendInvite(ctx, orgID, inviteID, r.Email)
 		}
 		return log(thunderdome.SCIMEventUserInvited)
 	case ActionRevokeInvite:
-		if err := rc.Store.RevokeInvite(ctx, orgID, r.Email); err != nil {
+		if err := rc.Store.RevokeInvite(ctx, orgID, r.InvitedEmail); err != nil {
 			return err
 		}
-		r.Invited = nil
+		r.Invited, r.InvitedEmail = nil, ""
 		return log(thunderdome.SCIMEventInviteRevoked)
 	case ActionEnable:
 		if _, err := rc.Store.SetDisabled(ctx, orgID, a.UserID, false); err != nil {

@@ -1440,11 +1440,12 @@ and a verified domain, and on the hosted service a subscribed organization.
 2. In your identity provider, set the SCIM base URL shown there, with the token as the bearer token.
 3. Run a sync at the provider. Nothing changes yet.
 4. Select **Preview changes**, check the list, then **Apply changes**. From then on changes apply as they arrive, and
-   are checked again every 15 minutes.
+   are checked again every 15 minutes. If the provider sends something new after the preview, preview again.
 
-**Who is matched.** A member is taken over when they sign in through SSO as the external ID sent, or when their email
-is in a verified domain. Someone in a verified domain with no account gets one, and uses it by signing in through SSO.
-Anyone else gets an ordinary invitation and has to accept it. People added by SCIM get the viewer organization role.
+**Who is matched.** A member is taken over when their organization external ID is the one sent, or when their email is
+in a verified domain. Other members are listed and left alone. Someone in a verified domain with no account gets one,
+and uses it by signing in through SSO. Anyone else gets an ordinary invitation and has to accept it. People added by
+SCIM get the viewer organization role.
 
 **Disabling and deleting.** A user set inactive is [disabled](#disabling-members) until the provider sets them active.
 A SCIM delete disables at once and removes the member after 30 days. Accounts are never deleted. Sessions and API keys
@@ -1452,7 +1453,8 @@ end for accounts that SSO or SCIM created. The last admin and the SSO break-glas
 an admin removes isn't added back.
 
 **Large changes wait.** Once a day of changes would disable or remove at least 5 members and over 10% of them, those
-wait under **Waiting for approval** until an admin approves them.
+wait under **Waiting for approval** until an admin approves them. Accounts SCIM made in the last day don't count
+toward the members.
 
 **Departments, titles and managers.**
 

@@ -90,6 +90,8 @@ type OrgSCIMUser struct {
 	// CreatedUserID is the account made for it
 	CreatedUserID string
 	Invited       *time.Time
+	// InvitedEmail is the address the invitation went to
+	InvitedEmail string
 	// Disabled is whether SCIM disabled the member, which is all it may enable again
 	Disabled bool
 	// Deprovisioned is when SCIM last disabled or removed the member without an admin's approval
@@ -125,3 +127,22 @@ type OrgSCIMAuditEvent struct {
 	Detail  string    `json:"detail"`
 	Created time.Time `json:"createdDate"`
 } //	@name	thunderdome.OrgSCIMAuditEvent
+
+// What an admin asked for that no longer holds
+var (
+	ErrSCIMPreviewChanged = errors.New("SCIM_PREVIEW_CHANGED")
+	ErrSCIMNotApplied     = errors.New("SCIM_NOT_APPLIED")
+)
+
+// The longest values kept of what an identity provider sends
+const (
+	SCIMMaxAttribute = 320
+	SCIMMaxTitle     = 128
+	SCIMMaxName      = 64
+)
+
+// What an identity provider sends that can't be used
+var (
+	ErrSCIMInvalidValue  = errors.New("SCIM_INVALID_VALUE")
+	ErrSCIMInvalidFilter = errors.New("SCIM_INVALID_FILTER")
+)

@@ -8,6 +8,8 @@
   import HollowButton from '../global/HollowButton.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
 
+  import { apiErrorCode } from '../workitem/itemLookups';
+
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import type { OrganizationRole } from '../../types/team';
@@ -75,8 +77,11 @@
         load();
         return result;
       })
-      .catch(() => {
-        notifications.danger($LL.scimSaveError());
+      .catch(async error => {
+        // the provider sent more since the preview, which has to be looked at again
+        const changed = (await apiErrorCode(error)) === 'SCIM_PREVIEW_CHANGED';
+        notifications.danger(changed ? $LL.scimPreviewChanged() : $LL.scimSaveError());
+        if (changed) loadPreview();
         return null;
       })
       .finally(() => (busy = false));
@@ -105,7 +110,7 @@
   }
 
   function applySync() {
-    change(`${scimPrefix}/apply`, { method: 'POST' }, $LL.scimApplied()).then(result => {
+    change(`${scimPrefix}/apply`, { method: 'POST', body: { version: preview?.version } }, $LL.scimApplied()).then(result => {
       if (result) preview = null;
     });
   }
@@ -127,11 +132,48 @@
       structure_off: $LL.scimReasonStructureOff(),
       manager_unavailable: $LL.scimReasonManagerUnavailable(),
       no_reporting_role: $LL.scimReasonNoReportingRole(),
+      member_unmatched: $LL.scimReasonMemberUnmatched(),
       MEMBER_DISABLED: $LL.scimReasonMemberDisabled(),
       MEMBER_DISABLE_LAST_ADMIN: $LL.scimReasonLastAdmin(),
       ORGANIZATION_REPORTING_LOOP: $LL.orgReportingLoopError(),
     };
     return labels[reason] ?? $LL.scimReasonFailed();
+  }
+
+  function eventLabel(event: string) {
+    const labels: Record<string, string> = {
+      token_created: $LL.scimEventTokenCreated(),
+      token_rotated: $LL.scimEventTokenRotated(),
+      turned_off: $LL.scimEventTurnedOff(),
+      reporting_role_set: $LL.scimEventReportingRoleSet(),
+      applied: $LL.scimEventApplied(),
+      approved: $LL.scimEventApproved(),
+      user_created: $LL.scimEventUserCreated(),
+      user_added: $LL.scimEventUserAdded(),
+      user_linked: $LL.scimEventUserLinked(),
+      user_invited: $LL.scimEventUserInvited(),
+      invite_revoked: $LL.scimEventInviteRevoked(),
+      user_disabled: $LL.scimEventUserDisabled(),
+      user_enabled: $LL.scimEventUserEnabled(),
+      delete_scheduled: $LL.scimEventDeleteScheduled(),
+      user_removed: $LL.scimEventUserRemoved(),
+      held: $LL.scimEventHeld(),
+      title_set: $LL.scimEventTitleSet(),
+      department_set: $LL.scimEventDepartmentSet(),
+      manager_set: $LL.scimEventManagerSet(),
+      issue: $LL.scimEventIssue(),
+    };
+    return labels[event] ?? event;
+  }
+
+  // what a new primary lead may see of their report comes from the role they lead under
+  function leadAccess(a: ScimAction) {
+    const r = roles.find(r => r.id === a.roleId);
+    if (!r) return '';
+    const access = $LL.scimActionLeadRole({ role: r.name, access: accessLabel(r.reviewAccess) });
+    return [access, r.canWriteReviews ? $LL.orgRoleWriteReviews() : '', a.givesRole ? $LL.scimActionGivesRole() : '']
+      .filter(Boolean)
+      .join(' · ');
   }
 
   function actionLabel(a: ScimAction) {
@@ -282,6 +324,9 @@
                     <span class="font-medium break-all">{action.name}</span>
                     <span class="text-gray-500 dark:text-gray-400 break-all">{action.email}</span>
                     <span>{actionLabel(action)}</span>
+                    {#if action.kind === 'manager'}
+                      <span class="w-full text-amber-700 dark:text-amber-400">{leadAccess(action)}</span>
+                    {/if}
                   </li>
                 {/each}
               </ul>
@@ -341,7 +386,7 @@
             {#each log as event (event.id)}
               <li class="py-2 flex flex-wrap gap-x-4">
                 <time datetime={event.createdDate}>{new Date(event.createdDate).toLocaleString()}</time>
-                <span class="font-medium">{event.event.replaceAll('_', ' ')}</span>
+                <span class="font-medium">{eventLabel(event.event)}</span>
                 {#if event.email}<span class="break-all">{event.email}</span>{/if}
                 {#if event.actor}<span>{event.actor}</span>{/if}
               </li>

@@ -33,7 +33,8 @@ type DataSvc interface {
 type Reconciler interface {
 	Preview(ctx context.Context, orgID string) (*scim.Preview, error)
 	Reconcile(ctx context.Context, orgID string, ids ...string) error
-	Apply(ctx context.Context, orgID string, actorID string, apply func(context.Context) error) error
+	Apply(ctx context.Context, orgID string, actorID string, previewed string,
+		apply func(context.Context) error) error
 	Approve(ctx context.Context, orgID string, actorID string, ids []string) error
 }
 

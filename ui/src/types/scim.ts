@@ -26,6 +26,7 @@ export interface ScimAction {
 }
 
 export interface ScimPreview {
+  version: string;
   actions: ScimAction[];
   unmatchedDepartments: string[];
   overLimit: boolean;

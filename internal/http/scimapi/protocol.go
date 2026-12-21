@@ -41,9 +41,9 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, err error) {
 		writeError(w, http.StatusNotFound, "", "User not found")
 	case errors.Is(err, thunderdome.ErrSCIMUserExists):
 		writeError(w, http.StatusConflict, "uniqueness", "A user with that userName already exists")
-	case errors.Is(err, scim.ErrInvalidFilter):
+	case errors.Is(err, thunderdome.ErrSCIMInvalidFilter):
 		writeError(w, http.StatusBadRequest, "invalidFilter", "Only an equality on userName, externalId, id or email is supported")
-	case errors.Is(err, scim.ErrInvalidValue):
+	case errors.Is(err, thunderdome.ErrSCIMInvalidValue):
 		writeError(w, http.StatusBadRequest, "invalidValue", err.Error())
 	default:
 		s.Logger.Ctx(r.Context()).Error("scim request error", zap.Error(err), zap.String("organization_id", orgOf(r)))
@@ -123,7 +123,7 @@ func (s *Service) reconcile(r *http.Request, id string) {
 func readUser(r *http.Request) (*thunderdome.OrgSCIMUser, error) {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		return nil, errors.Join(scim.ErrInvalidValue, err)
+		return nil, errors.Join(thunderdome.ErrSCIMInvalidValue, err)
 	}
 
 	return scim.ParseUser(body)
@@ -200,7 +200,11 @@ func (s *Service) handleUserList() http.HandlerFunc {
 //	@Router			/scim/v2/Users/{id} [get]
 func (s *Service) handleUserGet() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		user, err := s.DataSvc.UserGet(r.Context(), orgOf(r), r.PathValue("id"))
+		id, ok := s.pathID(w, r)
+		if !ok {
+			return
+		}
+		user, err := s.DataSvc.UserGet(r.Context(), orgOf(r), id)
 		if err != nil {
 			s.failure(w, r, err)
 			return
@@ -258,12 +262,16 @@ func (s *Service) handleUserCreate() http.HandlerFunc {
 //	@Router			/scim/v2/Users/{id} [put]
 func (s *Service) handleUserReplace() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		id, ok := s.pathID(w, r)
+		if !ok {
+			return
+		}
 		user, err := readUser(r)
 		if err != nil {
 			s.failure(w, r, err)
 			return
 		}
-		user.ID = r.PathValue("id")
+		user.ID = id
 		s.update(w, r, user)
 	}
 }
@@ -287,10 +295,14 @@ func (s *Service) handleUserPatch() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
-			s.failure(w, r, errors.Join(scim.ErrInvalidValue, err))
+			s.failure(w, r, errors.Join(thunderdome.ErrSCIMInvalidValue, err))
 			return
 		}
-		user, err := s.DataSvc.UserGet(r.Context(), orgOf(r), r.PathValue("id"))
+		id, ok := s.pathID(w, r)
+		if !ok {
+			return
+		}
+		user, err := s.DataSvc.UserGet(r.Context(), orgOf(r), id)
 		if err != nil {
 			s.failure(w, r, err)
 			return
@@ -327,7 +339,10 @@ func (s *Service) update(w http.ResponseWriter, r *http.Request, user *thunderdo
 //	@Router			/scim/v2/Users/{id} [delete]
 func (s *Service) handleUserDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		id := r.PathValue("id")
+		id, ok := s.pathID(w, r)
+		if !ok {
+			return
+		}
 		if err := s.DataSvc.UserDelete(r.Context(), orgOf(r), id); err != nil {
 			s.failure(w, r, err)
 			return
@@ -335,6 +350,16 @@ func (s *Service) handleUserDelete() http.HandlerFunc {
 		s.reconcile(r, id)
 		w.WriteHeader(http.StatusNoContent)
 	}
+}
+
+// pathID is the user a request names, answering for one that can't exist
+func (s *Service) pathID(w http.ResponseWriter, r *http.Request) (string, bool) {
+	id := r.PathValue("id")
+	if err := validate.Var(id, "required,uuid"); err != nil {
+		s.failure(w, r, thunderdome.ErrSCIMUserNotFound)
+		return "", false
+	}
+	return id, true
 }
 
 func list(resources ...any) scim.ListResponse {

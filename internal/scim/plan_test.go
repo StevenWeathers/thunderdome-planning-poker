@@ -54,7 +54,7 @@ func TestPlanMembership(t *testing.T) {
 	linked := func(id string) func(*thunderdome.OrgSCIMUser) {
 		return func(r *thunderdome.OrgSCIMUser) { r.UserID = id }
 	}
-	invited := func(r *thunderdome.OrgSCIMUser) { r.Invited = &now }
+	invited := func(r *thunderdome.OrgSCIMUser) { r.Invited, r.InvitedEmail = &now, r.Email }
 
 	tests := []struct {
 		name   string
@@ -64,7 +64,8 @@ func TestPlanMembership(t *testing.T) {
 	}{
 		{"takes over a member by external ID", record("r", "x@nowhere.com", func(r *thunderdome.OrgSCIMUser) { r.ExternalID = "e2" }), nil, []string{"link"}},
 		{"takes over a member by verified domain email", record("r", "ANN@example.org"), nil, []string{"link"}},
-		{"does not take over a member by an unverified domain email", record("r", "bob@other.com"), nil, []string{"invite"}},
+		{"does not take over a member by an unverified domain email", record("r", "bob@other.com"), nil, []string{"skip:member_unmatched"}},
+		{"invites the new address of someone invited at another", record("r", "new@other.com", func(r *thunderdome.OrgSCIMUser) { r.Invited, r.InvitedEmail = &now, "old@other.com" }), nil, []string{"invite"}},
 		{"invites an account that is not a member", record("r", "cat@other.com"), nil, []string{"invite"}},
 		{"invites an account of a verified domain that is not a member", record("r", "eve@example.org"), nil, []string{"invite"}},
 		{"creates an account for a new verified domain email", record("r", "new@example.org"), nil, []string{"create"}},

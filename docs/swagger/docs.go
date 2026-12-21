@@ -53269,6 +53269,15 @@ const docTemplate = `{
                         "name": "orgId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "the preview to apply",
+                        "name": "preview",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/scimapi.applyRequestBody"
+                        }
                     }
                 ],
                 "responses": {
@@ -149209,6 +149218,10 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "version": {
+                    "description": "Version names this plan, and is given back to apply it",
+                    "type": "string"
                 }
             }
         },
@@ -149252,6 +149265,17 @@ const docTemplate = `{
                     "$ref": "#/definitions/scim.Enterprise"
                 },
                 "userName": {
+                    "type": "string"
+                }
+            }
+        },
+        "scimapi.applyRequestBody": {
+            "type": "object",
+            "required": [
+                "version"
+            ],
+            "properties": {
+                "version": {
                     "type": "string"
                 }
             }
