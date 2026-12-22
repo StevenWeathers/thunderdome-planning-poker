@@ -140,7 +140,7 @@
     <ul>
       <li>
         A new <strong>Project</strong> can start as <em>Scrum</em>, with sprints, as <em>Kanban</em>, without them, or
-        as <em>Shape Up</em>, with cycles, pitches and betting, hill charts and a cooldown as well.
+        as <em>Shape Up</em>, with cycles, pitches and betting, hill charts and a cooldown, but no roadmaps.
       </li>
       <li>
         The choice only suggests where to start. Project admins can turn features, sprints included, on or off later.

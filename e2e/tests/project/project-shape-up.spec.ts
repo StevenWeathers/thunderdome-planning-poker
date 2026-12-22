@@ -32,6 +32,7 @@ test.describe("Shape Up projects", { tag: ["@project"] }, () => {
     ]) {
       await expect(page.getByRole("checkbox", { name: feature })).toBeChecked();
     }
+    await expect(page.getByRole("checkbox", { name: "Roadmaps" })).not.toBeChecked();
     const created = page.waitForResponse(
       (response) => response.request().method() === "POST" && response.url().endsWith("/projects"),
     );
@@ -44,6 +45,6 @@ test.describe("Shape Up projects", { tag: ["@project"] }, () => {
       "SELECT feature FROM thunderdome.project_disabled_feature WHERE project_id = $1",
       [projectId],
     );
-    expect(rows).toEqual([]);
+    expect(rows).toEqual([{ feature: "roadmaps" }]);
   });
 });

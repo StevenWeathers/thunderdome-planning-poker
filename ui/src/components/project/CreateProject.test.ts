@@ -130,7 +130,7 @@ describe('CreateProject', () => {
     });
   });
 
-  it('starts a Shape Up project with cycles, pitches, hill charts and cooldown', async () => {
+  it('starts a Shape Up project with cycles, pitches, hill charts and cooldown, without roadmaps', async () => {
     const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
     render(CreateProject, {
       xfetch,
@@ -152,6 +152,7 @@ describe('CreateProject', () => {
         isPublic: false,
         color: 'gray',
         teamId: 't1',
+        disabledFeatures: ['roadmaps'],
         enabledFeatures: ['cycles', 'cooldown', 'pitches', 'hillCharts'],
       },
     });

@@ -2663,7 +2663,8 @@ A project belongs to an organization, a department or a team. Open its **Project
 - To fill a new project from Jira, tick **Import the issues of a Jira project into it** when creating it, and
   [see below](#import-a-jira-project-into-a-project).
 - Pick how the team works when creating a project: **Scrum** has everything on except Cycles, Pitches and betting,
-  Hill charts and Cooldown. **Kanban** also has Sprints off. **Shape Up** has everything on, those four included. The
+  Hill charts and Cooldown. **Kanban** also has Sprints off. **Shape Up** has those four on and Roadmaps off, as it plans one cycle at
+  a time. The
   features are listed below the choice, so tick or untick any of them before creating the project. A pattern only
   suggests where to start, and admins can [change the features](#turn-off-features-a-project-doesnt-use) later.
 - Through the API, a new project has every feature on unless the request lists some in `disabledFeatures`, apart from
