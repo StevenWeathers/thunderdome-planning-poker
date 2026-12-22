@@ -1019,6 +1019,7 @@ const ru: Translation = {
   backlogRefinementGuideLink: 'Впервые уточняете бэклог? Прочитайте руководство',
   scrumGuideLink: 'Впервые в Scrum? Прочитайте руководство',
   kanbanGuideLink: 'Впервые в Kanban? Прочитайте руководство',
+  shapeUpGuideLink: 'Впервые в Shape Up? Прочитайте руководство',
   releaseGuideLink: 'Впервые планируете релизы? Прочитайте руководство',
   prioritizationGuideLink: 'Впервые расставляете приоритеты? Прочитайте руководство',
   objectivesGuideLink: 'Впервые работаете с целями и ключевыми результатами? Прочитайте руководство',

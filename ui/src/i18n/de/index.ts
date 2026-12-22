@@ -1034,6 +1034,7 @@ const de: Translation = {
   backlogRefinementGuideLink: 'Neu beim Backlog Refinement? Lies den Leitfaden',
   scrumGuideLink: 'Neu bei Scrum? Lies den Leitfaden',
   kanbanGuideLink: 'Neu bei Kanban? Lies den Leitfaden',
+  shapeUpGuideLink: 'Neu bei Shape Up? Lies den Leitfaden',
   releaseGuideLink: 'Neu in der Releaseplanung? Lies den Leitfaden',
   prioritizationGuideLink: 'Neu beim Priorisieren? Lies den Leitfaden',
   objectivesGuideLink: 'Neu bei Objectives und Key Results? Lies den Leitfaden',

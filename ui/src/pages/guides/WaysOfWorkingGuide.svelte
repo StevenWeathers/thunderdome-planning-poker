@@ -40,7 +40,7 @@
     <p>
       A way of working is how a team decides what to do, how much to take on and when to look back.
       <a href={guidePath('scrum')} class={linkClass}>Scrum</a> works in sprints with a goal.
-      <a href={guidePath('kanban')} class={linkClass}>Kanban</a> limits work in progress and lets it flow. Shape Up,
+      <a href={guidePath('kanban')} class={linkClass}>Kanban</a> limits work in progress and lets it flow. <a href={guidePath('shape-up')} class={linkClass}>Shape Up</a>,
       described by Ryan Singer of Basecamp, shapes a problem first and then bets a fixed amount of time on it.
     </p>
     <div class="overflow-x-auto">

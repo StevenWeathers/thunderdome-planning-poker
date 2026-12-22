@@ -1022,6 +1022,7 @@ const pt: Translation = {
   backlogRefinementGuideLink: 'Não conhece o refinamento do backlog? Leia o guia',
   scrumGuideLink: 'Novo no Scrum? Leia o guia',
   kanbanGuideLink: 'Novo no Kanban? Leia o guia',
+  shapeUpGuideLink: 'Novo no Shape Up? Leia o guia',
   releaseGuideLink: 'Novo no planejamento de releases? Leia o guia',
   prioritizationGuideLink: 'Novo em priorização? Leia o guia',
   objectivesGuideLink: 'Novo em objetivos e resultados-chave? Leia o guia',

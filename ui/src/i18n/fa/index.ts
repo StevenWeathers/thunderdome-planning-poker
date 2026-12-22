@@ -1012,6 +1012,7 @@ const fa: Translation = {
   backlogRefinementGuideLink: 'با پالایش بک‌لاگ آشنا نیستید؟ راهنما را بخوانید',
   scrumGuideLink: 'با Scrum آشنا نیستید؟ راهنما را بخوانید',
   kanbanGuideLink: 'با کانبان آشنا نیستید؟ راهنما را بخوانید',
+  shapeUpGuideLink: 'با Shape Up آشنا نیستید؟ راهنما را بخوانید',
   releaseGuideLink: 'با برنامه‌ریزی انتشار آشنا نیستید؟ راهنما را بخوانید',
   prioritizationGuideLink: 'با اولویت‌بندی آشنا نیستید؟ راهنما را بخوانید',
   objectivesGuideLink: 'با اهداف و نتایج کلیدی آشنا نیستید؟ راهنما را بخوانید',
