@@ -71,6 +71,7 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 		out := exported[index]
 		out.Key, out.Title, out.StoryPoints, out.ParentKey = item.ItemKey, item.Title, item.StoryPoints, item.ParentKey
 		out.Release, out.Sprint, out.Labels = item.ReleaseName, item.SprintName, item.Labels
+		out.Cooldown = item.CooldownSprintName
 		out.StartDate, out.EndDate = item.StartDate, item.EndDate
 		out.ExternalReferenceID, out.ExternalReferenceLink = item.ExternalReferenceID, item.ExternalReferenceLink
 		out.CreatedAt, out.UpdatedAt, out.ArchivedAt = item.CreatedAt, item.UpdatedAt, item.ArchivedAt

@@ -49,6 +49,7 @@ type ExportedItem struct {
 	Labels    []string `json:"labels" xml:"labels>label"`
 	Release   string   `json:"release" xml:"release"`
 	Sprint    string   `json:"sprint" xml:"sprint"`
+	Cooldown  string   `json:"cooldown" xml:"cooldown"`
 	// StartDate and EndDate are YYYY-MM-DD, empty when not set
 	StartDate             string     `json:"startDate" xml:"startDate"`
 	EndDate               string     `json:"endDate" xml:"endDate"`

@@ -1,3 +1,4 @@
+import { cooldownSprint } from '../sprint/cooldown';
 import type { CustomFieldValue, DebtRating, ItemTemplate } from '../../types/workitem';
 
 type Entry = { id: string };
@@ -5,6 +6,9 @@ type Type = Entry & { isRequirement?: boolean; isIncident?: boolean };
 type Status = Entry & { isGlobal?: boolean; key?: string };
 
 /** the status a new item of the type starts with: draft for a requirement, investigating for an incident */
+const sprintChange = (value: string) =>
+  cooldownSprint(value) ? { cooldownSprintId: cooldownSprint(value) } : { sprintId: value };
+
 export function defaultStatusFor(type: Type | undefined, statuses: Status[]): string {
   const start = type?.isRequirement ? 'draft' : type?.isIncident ? 'investigating' : '';
   const first = start ? statuses.find(entry => entry.isGlobal && entry.key === start) : undefined;
@@ -116,5 +120,5 @@ export const buildCreateBody = (form: CreateForm) => ({
   ...(Object.keys(form.customValues).length ? { customFields: form.customValues } : {}),
   ...(form.templateId ? { templateId: form.templateId } : {}),
   ...(form.releaseId === null ? {} : { releaseId: form.releaseId }),
-  ...(form.sprintId === null ? {} : { sprintId: form.sprintId }),
+  ...(form.sprintId === null ? {} : sprintChange(form.sprintId)),
 });

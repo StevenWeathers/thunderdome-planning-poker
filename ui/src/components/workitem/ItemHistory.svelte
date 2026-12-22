@@ -122,6 +122,7 @@
     parent: $LL.workItemParent(),
     release: $LL.workItemRelease(),
     sprint: $PL.workItemSprint(),
+    cooldown: $LL.projectFeatureCooldown(),
     storyPoints: $LL.workItemStoryPoints(),
     originalEstimate: $LL.workItemOriginalEstimate(),
     startDate: $LL.workItemStartDate(),

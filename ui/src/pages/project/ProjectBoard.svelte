@@ -46,6 +46,7 @@
     workflowErrorMessage,
   } from '../../components/workitem/itemLookups';
   import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
+  import { cooldownSprint, cooldownValue, runningCooldowns } from '../../components/sprint/cooldown';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
   import { guidePath } from '../../components/guides/guides';
@@ -179,6 +180,7 @@
 
   const openSprints = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
   const shown = $derived(openSprints.find(sprint => sprint.id === view));
+  const cooldowns = $derived(runningCooldowns(sprints, featureEnabled(meta.disabledFeatures, 'cooldown')));
   // a team's board shows its running sprint, and the others the one of the whole project, else any that is running
   const activeId = () => {
     const running = sprints.filter(sprint => sprint.state === 'active');
@@ -256,7 +258,9 @@
     if (!boardView.older) {
       query.set('hideOldDone', 'true');
     }
-    if (view) {
+    if (cooldownSprint(view)) {
+      query.set('cooldownSprintId', cooldownSprint(view));
+    } else if (view) {
       query.set('sprintId', view);
     }
     if (board) {
@@ -573,7 +577,7 @@
               </SelectInput>
             </div>
           {/if}
-          {#if openSprints.length}
+          {#if openSprints.length || cooldowns.length}
             <div class="min-w-48">
               <SelectInput value={view} aria-label={$PL.sprintBoardShow()} onchange={handleView}>
                 {#each openSprints as sprint (sprint.id)}
@@ -581,6 +585,9 @@
                     {(sprint.state === 'active' ? `${sprint.name} (${$LL.sprintActive()})` : sprint.name) +
                       (sprint.teamName ? ` · ${sprint.teamName}` : '')}
                   </option>
+                {/each}
+                {#each cooldowns as sprint (sprint.id)}
+                  <option value={cooldownValue(sprint.id)}>{$LL.cooldownAfter({ name: sprint.name })}</option>
                 {/each}
                 <option value="">{$LL.sprintBoardAll()}</option>
               </SelectInput>

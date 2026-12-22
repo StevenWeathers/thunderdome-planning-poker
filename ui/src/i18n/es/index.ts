@@ -7829,6 +7829,10 @@ const es: Translation = {
   cycleSettingsSaved: 'Duración del ciclo guardada.',
   cycleSettingsSaveError: 'No se pudo guardar la duración del ciclo.',
   projectFeatureCooldown: 'Enfriamiento',
+  cooldownAfter: 'Cooldown tras {name:string}',
+  cooldownEmpty: 'Arrastra aquí elementos para abordarlos en este cooldown.',
+  cooldownWork: 'Trabajo del cooldown',
+  cooldownWorkDone: '{done:number} de {total:number} terminados',
   projectFeatureCooldownHint:
     'El enfriamiento deja un descanso entre sprints, o ciclos, y sugiere el siguiente inicio después.',
   cooldownLength: 'Duración del enfriamiento en semanas',

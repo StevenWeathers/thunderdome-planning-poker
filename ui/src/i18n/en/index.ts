@@ -7730,6 +7730,10 @@ const en: BaseTranslation = {
   cycleSettingsSaved: 'Cycle length saved.',
   cycleSettingsSaveError: 'Failed to save the cycle length.',
   projectFeatureCooldown: 'Cooldown',
+  cooldownAfter: 'Cooldown after {name:string}',
+  cooldownEmpty: 'Drag items here to pick them up in this cooldown.',
+  cooldownWork: 'Cooldown work',
+  cooldownWorkDone: '{done:number} of {total:number} done',
   projectFeatureCooldownHint: 'Cooldown leaves a gap between sprints, or cycles, and suggests the next start after it.',
   cooldownLength: 'Cooldown length in weeks',
   cooldownLengthHint:

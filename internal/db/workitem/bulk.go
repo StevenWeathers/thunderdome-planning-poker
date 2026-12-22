@@ -71,12 +71,12 @@ func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, it
 	if err != nil {
 		return err
 	}
-	var releaseID, sprintID string
+	var releaseID, sprintID, cooldownID string
 	if err := tx.QueryRowContext(ctx,
-		`SELECT COALESCE(release_id::text, ''), COALESCE(sprint_id::text, '')
+		`SELECT COALESCE(release_id::text, ''), COALESCE(sprint_id::text, ''), COALESCE(cooldown_sprint_id::text, '')
 		FROM thunderdome.project_item WHERE id = $1`,
 		itemID,
-	).Scan(&releaseID, &sprintID); err != nil {
+	).Scan(&releaseID, &sprintID, &cooldownID); err != nil {
 		return fmt.Errorf("get item to change error: %w", err)
 	}
 
@@ -85,7 +85,8 @@ func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, it
 	description := input.Description
 
 	patch := thunderdome.ItemPatch{
-		StatusID: change.StatusID, ReleaseID: change.ReleaseID, SprintID: change.SprintID, TypeID: change.TypeID,
+		StatusID: change.StatusID, ReleaseID: change.ReleaseID, SprintID: change.SprintID,
+		CooldownSprintID: change.CooldownSprintID, TypeID: change.TypeID,
 		PriorityID: change.PriorityID, ParentID: change.ParentID, StartDate: change.StartDate, EndDate: change.EndDate,
 		OriginalEstimateHours: change.OriginalEstimateHours,
 		TechDebt:              change.TechDebt, DebtImpact: change.DebtImpact, DebtEffort: change.DebtEffort,
@@ -116,7 +117,8 @@ func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, it
 		input.OriginalEstimateHours == before.OriginalEstimateHours &&
 		input.TechDebt == before.TechDebt && input.DebtImpact == before.DebtImpact && input.DebtEffort == before.DebtEffort &&
 		(change.ReleaseID == nil || *change.ReleaseID == releaseID) &&
-		(change.SprintID == nil || *change.SprintID == sprintID)
+		(change.SprintID == nil || *change.SprintID == sprintID) &&
+		(change.CooldownSprintID == nil || *change.CooldownSprintID == cooldownID)
 	// first, so that a status the workflow lets an item enter once its fields are filled in can be given with them. A
 	// field that items of the type don't have is left out, so that a mixed selection can still be changed.
 	if values := customFieldsOfType(fields, input.TypeID, customFields); len(values) > 0 {

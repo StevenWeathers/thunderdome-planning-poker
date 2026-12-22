@@ -52,6 +52,12 @@
       ? cooldownDates(sprint.endDate, meta.cooldownWeeks ?? defaultCooldownWeeks)
       : null,
   );
+  // what was picked up in the cooldown, which counts in none of the sprint's numbers
+  let cooldownItems = $state<WorkItem[]>([]);
+  const cooldownDone = $derived(
+    cooldownItems.filter(item => lookups.statuses.find(status => status.id === item.statusId)?.category === 'done')
+      .length,
+  );
   // a completed sprint shows what was recorded, an open one the items in it
   let report = $state<SprintReportItem[]>([]);
   let items = $state<WorkItem[]>([]);
@@ -90,6 +96,11 @@
       }
     }
     sprint = found;
+    if (featureEnabled(meta.disabledFeatures, 'cooldown')) {
+      loadItems(xfetch, projectPrefix, `cooldownSprintId=${sprintId}`, Infinity)
+        .then(list => (cooldownItems = list.items))
+        .catch(() => notifications.danger($PL.sprintError()));
+    }
   }
 
   // the chart is apart from the page, which is worth showing without it
@@ -187,6 +198,22 @@
 
       {#if sprint.state !== 'completed'}
         <SkillGaps {xfetch} {notifications} {projectId} path="{projectPrefix}/sprints/{sprintId}" revision={items} />
+      {/if}
+
+      {#if cooldown && cooldownItems.length}
+        <section
+          class="mb-6 rounded-lg bg-white p-4 shadow dark:bg-gray-800"
+          aria-labelledby="sprint-cooldown-work"
+          data-testid="sprint-cooldown-work"
+        >
+          <h2 id="sprint-cooldown-work" class="mb-2 font-rajdhani text-xl font-semibold uppercase dark:text-white">
+            {$LL.cooldownWork()}
+          </h2>
+          <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">
+            {$LL.cooldownWorkDone({ done: cooldownDone, total: cooldownItems.length })}
+          </p>
+          <ItemList items={cooldownItems} {lookups} {projectId} />
+        </section>
       {/if}
 
       {#if sprint.state !== 'planned'}

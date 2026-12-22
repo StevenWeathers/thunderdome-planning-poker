@@ -44,6 +44,8 @@ type itemSprintRequestBody struct {
 	ItemIDs []string `json:"itemIds" validate:"required,min=1,max=1000,dive,uuid"`
 	// SprintID is the sprint to put the items in, empty to send them to the backlog
 	SprintID string `json:"sprintId" validate:"omitempty,uuid"`
+	// CooldownSprintID puts the items in the cooldown after that sprint instead, taking them out of any sprint
+	CooldownSprintID string `json:"cooldownSprintId" validate:"omitempty,uuid,excluded_with=SprintID"`
 	// IncludeChildren moves the items under each too, other than any in a sprint of their own
 	IncludeChildren bool `json:"includeChildren"`
 	// AfterID and BeforeID rank a single item at the same time
@@ -476,8 +478,11 @@ func (s *Service) handleProjectItemSprint() http.HandlerFunc {
 		}
 		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
 
-		err := s.WorkItemDataSvc.SetItemsSprint(r.Context(), ids[0], userID, body.ItemIDs, body.SprintID,
-			body.IncludeChildren, body.AfterID, body.BeforeID)
+		set, target := s.WorkItemDataSvc.SetItemsSprint, body.SprintID
+		if body.CooldownSprintID != "" {
+			set, target = s.WorkItemDataSvc.SetItemsCooldown, body.CooldownSprintID
+		}
+		err := set(r.Context(), ids[0], userID, body.ItemIDs, target, body.IncludeChildren, body.AfterID, body.BeforeID)
 		if err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "set item sprint", err)
 			return

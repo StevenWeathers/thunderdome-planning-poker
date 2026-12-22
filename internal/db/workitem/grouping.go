@@ -10,6 +10,8 @@ import (
 const (
 	releaseColumn = "release_id"
 	sprintColumn  = "sprint_id"
+	// cooldownColumn names the sprint whose cooldown an item is in
+	cooldownColumn = "cooldown_sprint_id"
 )
 
 func queryIDs(ctx context.Context, q querier, query string, args ...any) ([]string, error) {
@@ -90,9 +92,14 @@ func setGroup(ctx context.Context, tx *sql.Tx, userID string, column string, ite
 				return fmt.Errorf("get item sprint error: %w", err)
 			}
 		}
+		// an item moved into a sprint, or out of every one, leaves the cooldown it was in
+		var leave, stillIn string
+		if column == sprintColumn {
+			leave, stillIn = ", cooldown_sprint_id = NULL", " OR cooldown_sprint_id IS NOT NULL"
+		}
 		result, err := tx.ExecContext(ctx, fmt.Sprintf(
-			`UPDATE thunderdome.project_item SET %[1]s = NULLIF($2, '')::uuid, updated_at = NOW()
-			WHERE id = $1 AND %[1]s IS DISTINCT FROM NULLIF($2, '')::uuid`, column),
+			`UPDATE thunderdome.project_item SET %[1]s = NULLIF($2, '')::uuid, updated_at = NOW()%[2]s
+			WHERE id = $1 AND (%[1]s IS DISTINCT FROM NULLIF($2, '')::uuid%[3]s)`, column, leave, stillIn),
 			itemID, groupID,
 		)
 		if err != nil {

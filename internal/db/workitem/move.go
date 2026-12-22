@@ -261,7 +261,7 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			if _, err := tx.ExecContext(ctx,
 				`UPDATE thunderdome.project_item SET project_id = $2, item_key = $3, rank = $4,
 					parent_id = NULLIF($5, '')::uuid, type_id = $6, status_id = $7, priority_id = NULLIF($8, '')::uuid,
-					release_id = NULL, sprint_id = NULL, labels = $9::text[], description = $10,
+					release_id = NULL, sprint_id = NULL, cooldown_sprint_id = NULL, labels = $9::text[], description = $10,
 					updated_at = CURRENT_TIMESTAMP
 				WHERE id = $1`,
 				m.ID, targetProjectID, newKeys[m.ID], ranks[m.ID], parent, becomes[thunderdome.ItemLookupType][m.TypeID],

@@ -7710,6 +7710,10 @@ const fa: Translation = {
   cycleSettingsSaved: 'طول چرخه ذخیره شد.',
   cycleSettingsSaveError: 'ذخیره طول چرخه ناموفق بود.',
   projectFeatureCooldown: 'دوره استراحت',
+  cooldownAfter: 'استراحت پس از {name:string}',
+  cooldownEmpty: 'موارد را اینجا بکشید تا در این دوره استراحت انجام شوند.',
+  cooldownWork: 'کارهای دوره استراحت',
+  cooldownWorkDone: '{done:number} از {total:number} انجام شده',
   projectFeatureCooldownHint:
     'دوره استراحت بین اسپرینت‌ها یا چرخه‌ها فاصله می‌گذارد و شروع بعدی را پس از آن پیشنهاد می‌دهد.',
   cooldownLength: 'طول دوره استراحت به هفته',

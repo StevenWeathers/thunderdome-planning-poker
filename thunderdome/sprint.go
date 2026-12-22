@@ -7,6 +7,10 @@ import (
 	"unicode/utf8"
 )
 
+// ErrCooldownInvalid is returned for a cooldown an item can't be put in: the project has none, the sprint has no end
+// date or its cooldown is over, or the item is a pitch
+var ErrCooldownInvalid = errors.New("COOLDOWN_INVALID")
+
 const (
 	// SprintNameMaxLength is the longest sprint name
 	SprintNameMaxLength = 100
@@ -67,6 +71,8 @@ type Sprint struct {
 	// StartDate and EndDate are YYYY-MM-DD, empty when not set
 	StartDate string `json:"startDate"`
 	EndDate   string `json:"endDate"`
+	// CooldownEndDate is the last day of the cooldown after the sprint, empty without an end date
+	CooldownEndDate string `json:"cooldownEndDate"`
 	// State is planned, active or completed
 	State       string     `json:"state"`
 	StartedAt   *time.Time `json:"startedAt"`

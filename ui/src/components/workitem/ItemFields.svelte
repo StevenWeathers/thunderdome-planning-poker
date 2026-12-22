@@ -19,6 +19,7 @@
   import { formatScore } from './scoring';
   import { offeredReleases } from '../release/releases';
   import { appRoutes } from '../../config';
+  import { cooldownSprint, cooldownValue, openCooldowns } from '../sprint/cooldown';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
   import type { ApiClient } from '../../types/apiclient';
@@ -126,6 +127,23 @@
   const releaseLocked = $derived(!isAdmin && releases.some(entry => entry.id === item.releaseId && entry.releasedAt));
   // completed sprints take nothing new
   const sprintChoices = $derived(sprints.filter(sprint => sprint.state !== 'completed' || sprint.id === item.sprintId));
+  // a pitch is only ever bet into a sprint
+  const cooldowns = $derived(
+    openCooldowns(sprints, featureOn('cooldown') && !item.pitch, item.cooldownSprintId).map(sprint => ({
+      id: cooldownValue(sprint.id),
+      name: $LL.cooldownAfter({ name: sprint.name }),
+    })),
+  );
+  const scheduleId = $derived(item.cooldownSprintId ? cooldownValue(item.cooldownSprintId) : item.sprintId);
+
+  function saveSprint(value: string) {
+    const cooldown = cooldownSprint(value);
+    save(
+      cooldown
+        ? { cooldownSprintId: cooldown }
+        : { sprintId: value, ...(item.cooldownSprintId ? { cooldownSprintId: '' } : {}) },
+    );
+  }
   const status = $derived(find('statuses', item.statusId));
   // only a web address is made into a link
   const referenceLink = $derived(/^https?:\/\//i.test(item.externalReferenceLink ?? ''));
@@ -359,16 +377,18 @@
         />
       {/if}
 
-      {#if featureOn('sprints') && (sprintChoices.length || item.sprintId)}
+      {#if featureOn('sprints') && (sprintChoices.length || cooldowns.length || item.sprintId)}
         <ItemScheduleField
           id="fieldSprint"
           label={$PL.workItemSprint()}
-          choices={sprintChoices}
-          currentId={item.sprintId}
-          currentName={item.sprintName}
+          choices={[...sprintChoices, ...cooldowns]}
+          currentId={scheduleId}
+          currentName={item.cooldownSprintId
+            ? $LL.cooldownAfter({ name: item.cooldownSprintName ?? '' })
+            : item.sprintName}
           {readOnly}
-          href={`${appRoutes.projects}/${projectId}/sprints/${item.sprintId}`}
-          onChange={id => save({ sprintId: id })}
+          href={`${appRoutes.projects}/${projectId}/sprints/${item.cooldownSprintId || item.sprintId}`}
+          onChange={saveSprint}
         />
       {/if}
 

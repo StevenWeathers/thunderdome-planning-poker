@@ -49,7 +49,9 @@ var sprintQuery = `SELECT sp.id, sp.project_id, sp.name, sp.goal, sp.team_id, CO
 		CASE WHEN sp.completed_at IS NOT NULL THEN 'completed' WHEN sp.started_at IS NOT NULL THEN 'active'
 			ELSE 'planned' END,
 		sp.started_at, sp.completed_at, sp.created_at, sp.updated_at,
-		p.to_do, p.in_progress, p.done, p.points, p.done_points, p.unestimated
+		p.to_do, p.in_progress, p.done, p.points, p.done_points, p.unestimated,
+		COALESCE(to_char(sp.end_date + 7 * COALESCE((SELECT setting.cooldown_weeks FROM thunderdome.project_setting setting
+			WHERE setting.project_id = sp.project_id), 2), 'YYYY-MM-DD'), '')
 	FROM thunderdome.project_sprint sp
 	LEFT JOIN thunderdome.team ON team.id = sp.team_id
 	CROSS JOIN LATERAL (
@@ -71,7 +73,7 @@ func scanSprint(row interface{ Scan(dest ...any) error }) (*thunderdome.Sprint, 
 	s := &thunderdome.Sprint{}
 	if err := row.Scan(&s.ID, &s.ProjectID, &s.Name, &s.Goal, &s.TeamID, &s.TeamName, &s.StartDate, &s.EndDate, &s.State, &s.StartedAt,
 		&s.CompletedAt, &s.CreatedAt, &s.UpdatedAt, &s.Progress.ToDo, &s.Progress.InProgress, &s.Progress.Done,
-		&s.Progress.Points, &s.Progress.DonePoints, &s.Progress.Unestimated); err != nil {
+		&s.Progress.Points, &s.Progress.DonePoints, &s.Progress.Unestimated, &s.CooldownEndDate); err != nil {
 		return nil, err
 	}
 

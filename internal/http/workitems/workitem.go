@@ -52,6 +52,9 @@ type ItemRequestBody struct {
 	ReleaseID *string `json:"releaseId"`
 	// SprintID is kept, inherited or cleared as ReleaseID is
 	SprintID *string `json:"sprintId"`
+	// CooldownSprintID is the sprint whose cooldown the item is in, kept when left out. It takes the item out of its
+	// sprint.
+	CooldownSprintID *string `json:"cooldownSprintId"`
 	// TemplateID is the item template a new item is made from, which adds its sub-items. Updating ignores it.
 	TemplateID string `json:"templateId" validate:"omitempty,uuid"`
 	// CustomFields are the values of the project's custom fields for a new item, by field ID. Updating ignores them.
@@ -89,6 +92,8 @@ type ItemPatchRequestBody struct {
 	// ReleaseID and SprintID are empty to take the item out of its release or sprint
 	ReleaseID *string `json:"releaseId"`
 	SprintID  *string `json:"sprintId"`
+	// CooldownSprintID is empty to take the item out of its cooldown
+	CooldownSprintID *string `json:"cooldownSprintId"`
 } //	@name	http.itemPatchRequestBody
 
 // itemPatch reads and validates the changes to a work item in the request body
@@ -114,6 +119,7 @@ func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome
 		invalid(body.ParentID, "omitempty,uuid"), invalid(body.StatusID, "omitempty,uuid"),
 		invalid(body.PriorityID, "omitempty,uuid"), invalid(body.ReporterID, "omitempty,uuid"),
 		invalid(body.ReleaseID, "omitempty,uuid"), invalid(body.SprintID, "omitempty,uuid"),
+		invalid(body.CooldownSprintID, "omitempty,uuid"),
 	}
 	if body.AssigneeIDs != nil {
 		errs = append(errs, validate.Var(*body.AssigneeIDs, "dive,uuid"))
@@ -132,6 +138,7 @@ func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID, SprintID: body.SprintID,
+		CooldownSprintID:      body.CooldownSprintID,
 		OriginalEstimateHours: body.OriginalEstimateHours, SkillIDs: body.SkillIDs,
 		TechDebt: body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
 	}
@@ -217,7 +224,7 @@ func (s *Service) ItemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 			return input, false
 		}
 	}
-	for _, id := range []*string{body.ReleaseID, body.SprintID} {
+	for _, id := range []*string{body.ReleaseID, body.SprintID, body.CooldownSprintID} {
 		if id == nil {
 			continue
 		}
@@ -233,7 +240,7 @@ func (s *Service) ItemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID,
-		SprintID: body.SprintID, TemplateID: body.TemplateID, OriginalEstimateHours: body.OriginalEstimateHours,
+		SprintID: body.SprintID, CooldownSprintID: body.CooldownSprintID, TemplateID: body.TemplateID, OriginalEstimateHours: body.OriginalEstimateHours,
 		TechDebt: body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
 		CustomFields: body.CustomFields, SkillIDs: body.SkillIDs,
 	}
@@ -257,6 +264,8 @@ type itemBulkRequestBody struct {
 	// ReleaseID and SprintID are empty to take the items out of their release or sprint
 	ReleaseID *string `json:"releaseId"`
 	SprintID  *string `json:"sprintId"`
+	// CooldownSprintID is empty to take the item out of its cooldown
+	CooldownSprintID *string `json:"cooldownSprintId"`
 	// AssigneeIDs replaces the assignees, empty unassigns everyone
 	AssigneeIDs *[]string `json:"assigneeIds"`
 	// TypeID is the type to give the items, left out to keep what each has
@@ -317,7 +326,8 @@ func (s *Service) handleProjectItemBulk() http.HandlerFunc {
 		}
 		for value, rules := range map[*string]string{
 			body.StatusID: "required,uuid", body.ReleaseID: "omitempty,uuid", body.SprintID: "omitempty,uuid",
-			body.TypeID: "required,uuid", body.PriorityID: "omitempty,uuid", body.ParentID: "omitempty,uuid",
+			body.CooldownSprintID: "omitempty,uuid",
+			body.TypeID:           "required,uuid", body.PriorityID: "omitempty,uuid", body.ParentID: "omitempty,uuid",
 		} {
 			if value != nil {
 				errs = append(errs, validate.Var(*value, rules))
@@ -329,7 +339,8 @@ func (s *Service) handleProjectItemBulk() http.HandlerFunc {
 
 		change := thunderdome.ItemBulkChange{
 			StatusID: body.StatusID, ReleaseID: body.ReleaseID, SprintID: body.SprintID,
-			AssigneeIDs: body.AssigneeIDs, AddLabels: body.AddLabels, RemoveLabels: body.RemoveLabels,
+			CooldownSprintID: body.CooldownSprintID,
+			AssigneeIDs:      body.AssigneeIDs, AddLabels: body.AddLabels, RemoveLabels: body.RemoveLabels,
 			Archive: body.Archive, TypeID: body.TypeID, PriorityID: body.PriorityID, ParentID: body.ParentID,
 			StartDate: body.StartDate, EndDate: body.EndDate, OriginalEstimateHours: body.OriginalEstimateHours,
 			TechDebt: body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
@@ -498,6 +509,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			scheduledFrom		query		string	false	"only items planned on or after this day, YYYY-MM-DD, by their start and end dates"
 //	@Param			scheduledTo			query		string	false	"only items planned on or before this day, YYYY-MM-DD"
 //	@Param			unscheduled			query		bool	false	"only items with no start or end date"
+//	@Param			cooldownSprintId	query		string	false	"items in the cooldown after this sprint"
 //	@Param			hideOldDone			query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
 //	@Param			hideBacklog			query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
 //	@Param			hideUnbetPitches	query		bool	false	"leave out the pitches that are in no sprint, and everything under them, as backlogs and boards do"
@@ -547,8 +559,9 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"), ReporterID: query.Get("reporterId"),
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
-			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
-			Level: query.Get("level"), Open: query.Get("open") == "true",
+			SprintID: query.Get("sprintId"), CooldownSprintID: query.Get("cooldownSprintId"),
+			Backlog: query.Get("backlog") == "true",
+			Level:   query.Get("level"), Open: query.Get("open") == "true",
 			Flagged: query.Get("flagged") == "true", TechDebt: query.Get("techDebt") == "true", UnmetAcceptance: query.Get("unmetAcceptance") == "true", Approval: query.Get("approval"), Scored: query.Get("scored"), MinScore: strings.TrimSpace(query.Get("minScore")), Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
 			Descending: query.Get("order") == "desc", HideOldDone: query.Get("hideOldDone") == "true",
 			HideBacklog: query.Get("hideBacklog") == "true", Stage: query.Get("stage"),
@@ -588,6 +601,10 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			filter.Sort, filter.RecentFirst = "", true
 		}
 		if err := validate.Var(filter.Level, "omitempty,oneof=0 1 2"); err != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
+		if err := validate.Var(filter.CooldownSprintID, "omitempty,uuid"); err != nil {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}

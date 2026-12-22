@@ -3714,13 +3714,23 @@ Shape Up leaves a cooldown after each cycle. Turn on **Cooldown** under **Featur
 in the feature list of the create form. It needs Sprints and works with or without Cycles, is off unless chosen, as
 the Shape Up pattern does, and is free.
 
-- A cooldown is the gap after a sprint, worked out from its end date. It has no dates or items of its own, and work done
-  in it belongs to no sprint.
+- A cooldown is the gap after a sprint, worked out from its end date. It has no dates of its own.
+- Work can be picked up in it: drag items into **Cooldown after** the sprint on the Backlog page (or the Sprints or
+  Cycles page), or choose it in an item's sprint field, the new item form, **Edit selected** or the filters. A sprint
+  needs an end date to have one, and nothing can be added once it is over. Pitches are only bet into sprints.
+- An item is in a sprint or a cooldown, never both, so cooldown work counts in none of the sprint's progress, points,
+  velocity, burndown or capacity. The sprint's page lists it separately, with how much is done.
+- While its cooldown is running, the board can show it. Completing the sprint leaves cooldown work where it is. Once
+  the cooldown is over, what isn't finished shows on the backlog again, and still records the cooldown it was in.
+- The query language has `cooldown`, such as `cooldown = activeCooldown()`. The API takes `cooldownSprintId` on a work
+  item, on bulk edit, on `PUT /api/projects/{projectId}/item-sprint` and as a filter on
+  `GET /api/projects/{projectId}/items`.
 - It lasts 2 weeks, or the **Cooldown length** set in the project's settings, from 1 to 26 weeks.
 - The sprint's page shows its cooldown, and the timeline draws one after each sprint that has an end date.
 - Creating a sprint, or starting one with no dates, suggests the day after the cooldown of the team's last started sprint, counted
   from the date it was planned to end rather than when it was completed. You can pick any other date.
-- Turning Cooldown off hides it. Project templates keep whether it is on and its length.
+- Turning Cooldown off hides it and keeps what was in it. Deleting a sprint takes the items out of its cooldown.
+  Project templates keep whether it is on and its length.
 
 ### Pitches
 

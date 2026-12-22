@@ -7882,6 +7882,10 @@ const fr: Translation = {
   cycleSettingsSaved: 'Durée du cycle enregistrée.',
   cycleSettingsSaveError: 'Impossible d’enregistrer la durée du cycle.',
   projectFeatureCooldown: 'Récupération',
+  cooldownAfter: 'Cooldown après {name:string}',
+  cooldownEmpty: 'Glissez des éléments ici pour les traiter pendant ce cooldown.',
+  cooldownWork: 'Travail du cooldown',
+  cooldownWorkDone: '{done:number} sur {total:number} terminés',
   projectFeatureCooldownHint:
     'La récupération laisse une pause entre les sprints, ou les cycles, et suggère le début suivant après elle.',
   cooldownLength: 'Durée de la récupération en semaines',

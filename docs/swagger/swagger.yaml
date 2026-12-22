@@ -1337,6 +1337,9 @@ definitions:
         items:
           type: string
         type: array
+      cooldownSprintId:
+        description: CooldownSprintID is empty to take the item out of its cooldown
+        type: string
       customFields:
         additionalProperties: {}
         description: CustomFields are the values to set by field ID, null clearing
@@ -1507,6 +1510,9 @@ definitions:
         items:
           type: string
         type: array
+      cooldownSprintId:
+        description: CooldownSprintID is empty to take the item out of its cooldown
+        type: string
       debtEffort:
         type: string
       debtImpact:
@@ -1640,6 +1646,11 @@ definitions:
         items:
           type: string
         type: array
+      cooldownSprintId:
+        description: |-
+          CooldownSprintID is the sprint whose cooldown the item is in, kept when left out. It takes the item out of its
+          sprint.
+        type: string
       customFields:
         additionalProperties: {}
         description: CustomFields are the values of the project's custom fields for
@@ -1725,6 +1736,10 @@ definitions:
         description: AfterID and BeforeID rank a single item at the same time
         type: string
       beforeId:
+        type: string
+      cooldownSprintId:
+        description: CooldownSprintID puts the items in the cooldown after that sprint
+          instead, taking them out of any sprint
         type: string
       includeChildren:
         description: IncludeChildren moves the items under each too, other than any
@@ -6163,6 +6178,13 @@ definitions:
         description: ChecklistTotal and ChecklistDone count the entries of the item's
           checklist, and those that are checked
         type: integer
+      cooldownSprintId:
+        description: |-
+          CooldownSprintID is the sprint whose cooldown the item is in, nil when in none. An item is in a sprint or a
+          cooldown, never both.
+        type: string
+      cooldownSprintName:
+        type: string
       createdAt:
         type: string
       createdBy:
@@ -8370,6 +8392,13 @@ definitions:
         description: ChecklistTotal and ChecklistDone count the entries of the item's
           checklist, and those that are checked
         type: integer
+      cooldownSprintId:
+        description: |-
+          CooldownSprintID is the sprint whose cooldown the item is in, nil when in none. An item is in a sprint or a
+          cooldown, never both.
+        type: string
+      cooldownSprintName:
+        type: string
       createdAt:
         type: string
       createdBy:
@@ -14149,6 +14178,10 @@ definitions:
   thunderdome.Sprint:
     properties:
       completedAt:
+        type: string
+      cooldownEndDate:
+        description: CooldownEndDate is the last day of the cooldown after the sprint,
+          empty without an end date
         type: string
       createdAt:
         type: string
@@ -75269,6 +75302,10 @@ paths:
         in: query
         name: unscheduled
         type: boolean
+      - description: items in the cooldown after this sprint
+        in: query
+        name: cooldownSprintId
+        type: string
       - description: 'leave out the done items the board hides: those of completed
           sprints, and others done longer than the board settings say'
         in: query

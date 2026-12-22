@@ -259,7 +259,7 @@ func writeSprint(ctx context.Context, tx *sql.Tx, itemID string, userID string, 
 		return err
 	}
 	if _, err := tx.ExecContext(ctx,
-		`UPDATE thunderdome.project_item SET sprint_id = NULLIF($2, '')::uuid, updated_at = NOW() WHERE id = $1`,
+		`UPDATE thunderdome.project_item SET sprint_id = NULLIF($2, '')::uuid, cooldown_sprint_id = NULL, updated_at = NOW() WHERE id = $1`,
 		itemID, sprintID,
 	); err != nil {
 		return fmt.Errorf("move bet item error: %w", err)

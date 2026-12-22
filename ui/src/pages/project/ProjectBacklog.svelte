@@ -14,7 +14,14 @@
   import ItemListKeys from '../../components/workitem/ItemListKeys.svelte';
   import SprintForm from '../../components/sprint/SprintForm.svelte';
   import StartSprint from '../../components/sprint/StartSprint.svelte';
-  import { startAfterCooldown, today, defaultCooldownWeeks } from '../../components/sprint/cooldown';
+  import {
+    startAfterCooldown,
+    today,
+    defaultCooldownWeeks,
+    cooldownSprint,
+    cooldownValue,
+    openCooldowns,
+  } from '../../components/sprint/cooldown';
   import CompleteSprint from '../../components/sprint/CompleteSprint.svelte';
   import { completeSprint } from '../../components/sprint/completeSprint';
   import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
@@ -101,6 +108,9 @@
           startAfterCooldown(sprints, { id: sprintId, teamId }, meta.cooldownWeeks ?? defaultCooldownWeeks, today())
       : undefined,
   );
+  // the cooldowns that can still be planned, each listed with its sprint
+  const cooldowns = $derived(openCooldowns(sprints, coolingDown).filter(inView));
+  const cooldownName = (sprint: Sprint) => $LL.cooldownAfter({ name: sprint.name });
   const canEstimate = $derived(AppConfig.FeaturePoker && featureEnabled(meta.disabledFeatures, 'poker'));
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
   // the sprints of one team, all when empty, grouped by team with those of the whole project first
@@ -134,6 +144,7 @@
   const destinations = (current: string) =>
     [
       ...open.map(sprint => ({ id: sprint.id, name: sprint.name })),
+      ...cooldowns.map(sprint => ({ id: cooldownValue(sprint.id), name: cooldownName(sprint) })),
       ...(split ? [{ id: readySection, name: $LL.backlogReady() }] : []),
       ...(backlogged ? [{ id: '', name: $LL.backlog() }] : []),
     ].filter(destination => destination.id !== current);
@@ -156,12 +167,16 @@
         const splitting = isSplit(found, statusIds);
         const sections = [
           ...found.filter(sprint => sprint.state !== 'completed').map(sprint => sprint.id),
+          ...openCooldowns(found, coolingDown).map(sprint => cooldownValue(sprint.id)),
           ...(splitting ? [readySection] : []),
           ...(backlogged ? [''] : []),
         ];
         const query = (id: string) => {
           if (id === readySection) {
             return `${unfinished}&stage=ready`;
+          }
+          if (cooldownSprint(id)) {
+            return `cooldownSprintId=${cooldownSprint(id)}${shaped}`;
           }
           if (id) {
             return `sprintId=${id}${shaped}`;
@@ -283,15 +298,19 @@
   }
 
   function moveItem(item: WorkItem, to: string, afterId = '', beforeId = '') {
-    if (split) {
+    const cooldown = cooldownSprint(to);
+    if (split && !cooldown && !item.cooldownSprintId) {
       moveStage(item, to, afterId, beforeId);
       return;
     }
-    offerChildren(item, to);
+    if (!cooldown) {
+      offerChildren(item, to);
+    }
+    const target = cooldown ? { cooldownSprintId: cooldown } : { sprintId: to === readySection ? '' : to };
     change(
       '/item-sprint',
       'PUT',
-      { itemIds: [item.id], sprintId: to, includeChildren: false, afterId, beforeId },
+      { itemIds: [item.id], ...target, includeChildren: false, afterId, beforeId },
       '',
       $PL.sprintItemsError(),
     );
@@ -424,6 +443,33 @@
       </HollowButton>
     </div>
   {/if}
+{/snippet}
+
+{#snippet cooldownList(sprint: Sprint)}
+  {@const section = cooldownValue(sprint.id)}
+  <section
+    class="mb-6 ms-4 rounded-lg border-s-4 border-gray-300 bg-white p-4 shadow dark:border-gray-600 dark:bg-gray-800"
+    aria-labelledby="cooldown-{sprint.id}"
+    data-testid="cooldown"
+  >
+    <h2 id="cooldown-{sprint.id}" class="mb-2 break-words text-xl font-semibold font-rajdhani uppercase dark:text-white">
+      {cooldownName(sprint)}
+      <span class="text-gray-500 dark:text-gray-400">{lists[section]?.count ?? 0}</span>
+    </h2>
+    <PlanList
+      items={lists[section]?.items ?? []}
+      {lookups}
+      {projectId}
+      label={cooldownName(sprint)}
+      emptyText={$LL.cooldownEmpty()}
+      destinations={destinations(section)}
+      onDrop={(itemId, afterId, beforeId) => handleDrop(section, itemId, afterId, beforeId)}
+      onMove={moveItem}
+      selected={chosenIds}
+      onSelect={handleSelect}
+    />
+    {@render more(section)}
+  </section>
 {/snippet}
 
 <!-- a list of work that isn't in a sprint -->
@@ -580,6 +626,12 @@
           />
           {@render more(sprint.id)}
         </section>
+        {#if cooldowns.some(other => other.id === sprint.id)}
+          {@render cooldownList(sprint)}
+        {/if}
+      {/each}
+      {#each cooldowns.filter(sprint => sprint.state === 'completed') as sprint (sprint.id)}
+        {@render cooldownList(sprint)}
       {/each}
 
       {#if split}

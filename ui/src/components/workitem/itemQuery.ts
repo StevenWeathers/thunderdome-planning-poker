@@ -12,6 +12,7 @@ export const queryFields = [
   'label',
   'release',
   'sprint',
+  'cooldown',
   'key',
   'title',
   'text',
@@ -81,6 +82,8 @@ function valuesOf(field: string, source: QuerySource): string[] {
       return source.labels ?? [];
     case 'sprint':
       return ['activeSprint()', ...(source.sprints ?? []).map(s => s.name)];
+    case 'cooldown':
+      return ['activeCooldown()', ...(source.sprints ?? []).map(s => s.name)];
     case 'release':
       return ['unreleased()', ...(source.releases ?? []).map(r => r.name)];
     case 'created':
