@@ -154,6 +154,11 @@ func keepPitchRules(ctx context.Context, tx *sql.Tx, projectID string, itemID st
 	return writePitch(ctx, tx, itemID, stored.ItemPitch)
 }
 
+// canBeReady reports whether a pitch has what being ready takes: its problem, the description, and an appetite
+func canBeReady(description string, appetite string) bool {
+	return !thunderdome.RichTextEmpty(description) && appetite != ""
+}
+
 // SetItemPitch changes what a pitch has beside its description, and whether it is being shaped or is ready
 func (s *Service) SetItemPitch(ctx context.Context, projectID string, itemID string, userID string,
 	patch thunderdome.ItemPitchPatch,
@@ -195,7 +200,7 @@ func (s *Service) SetItemPitch(ctx context.Context, projectID string, itemID str
 			}
 			pitch.Appetite = *patch.Appetite
 		}
-		ready := !thunderdome.RichTextEmpty(stored.description) && pitch.Appetite != ""
+		ready := canBeReady(stored.description, pitch.Appetite)
 		if patch.State != nil {
 			if stored.inSprint {
 				return thunderdome.ErrPitchInCycle
@@ -285,7 +290,7 @@ func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, 
 		return err
 	}
 	stored.State = thunderdome.PitchStateShaping
-	if !thunderdome.RichTextEmpty(stored.description) && stored.Appetite != "" {
+	if canBeReady(stored.description, stored.Appetite) {
 		stored.State = thunderdome.PitchStateReady
 	}
 	if err := writePitch(ctx, tx, itemID, stored.ItemPitch); err != nil {
