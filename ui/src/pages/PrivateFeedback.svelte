@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
 
   import { user } from '../stores';
@@ -42,4 +43,6 @@
       <PrivateFeedbackBoard {xfetch} {notifications} {initialTab} />
     {/if}
   </div>
+  <GuideLink slug="soia-feedback" label={$LL.soiaGuideLink()} />
+  <GuideLink slug="receiving-feedback" label={$LL.receivingFeedbackGuideLink()} />
 </PageLayout>

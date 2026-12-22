@@ -130,6 +130,14 @@ test.describe("Guides", { tag: ["@landing"] }, () => {
     ["decision-records", "Decision Records and Team Documentation"],
     ["capacity-planning", "Capacity Planning"],
     ["service-ownership", "Service Ownership"],
+    ["soia-feedback", "SOIA Feedback"],
+    ["receiving-feedback", "Receiving Feedback"],
+    ["peer-feedback", "Peer Feedback and Recognition"],
+    ["one-on-ones", "One-on-Ones"],
+    ["reviews-and-growth", "Performance Reviews and Growth"],
+    ["team-health-checks", "Team Health Checks"],
+    ["skills-matrix", "Skills Matrices"],
+    ["feedback-loops", "Feedback Loops in Agile"],
   ];
 
   for (const [slug, title] of fromTheIndex) {

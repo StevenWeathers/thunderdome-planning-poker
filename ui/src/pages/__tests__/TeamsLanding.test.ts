@@ -37,6 +37,14 @@ describe('Teams landing page', () => {
     await expect.element(page.getByText(/Planning Poker:|Retrospectives:|Story Mapping:/)).not.toBeInTheDocument();
   });
 
+  it('links to the feedback loops guide', async () => {
+    render(TeamsLanding);
+
+    await expect
+      .element(page.getByRole('link', { name: 'New to feedback loops in agile? Read the guide' }))
+      .toHaveAttribute('href', '/guides/feedback-loops');
+  });
+
   it('says which features need a paid plan', async () => {
     render(TeamsLanding);
 

@@ -3553,7 +3553,8 @@ assign and reorder items. Deleting one is limited to project admins and the pers
 Choosing how to work? The guides at `/guides/scrum`, `/guides/kanban` and `/guides/choosing-a-way-of-working` compare
 the ways.
 
-The Project Management guides, from release planning to service ownership, are listed at `/guides/project-management`.
+The Project Management guides, from release planning to service ownership, are listed at `/guides/project-management`, and the Feedback and Growth guides, from SOIA feedback to feedback loops, at
+`/guides/feedback-and-growth`.
 
 New to the practices? The guides at `/guides/sprint-planning`, `/guides/sprint-review` and `/guides/backlog-refinement`
 explain them.

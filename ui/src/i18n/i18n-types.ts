@@ -4044,6 +4044,38 @@ type RootTranslation = {
 	 */
 	serviceOwnershipGuideLink: string
 	/**
+	 * N​e​w​ ​t​o​ ​S​O​I​A​ ​f​e​e​d​b​a​c​k​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	soiaGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​r​e​c​e​i​v​i​n​g​ ​f​e​e​d​b​a​c​k​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	receivingFeedbackGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​p​e​e​r​ ​f​e​e​d​b​a​c​k​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	peerFeedbackGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​o​n​e​-​o​n​-​o​n​e​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	oneOnOnesGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​p​e​r​f​o​r​m​a​n​c​e​ ​r​e​v​i​e​w​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	reviewsGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​h​e​a​l​t​h​ ​c​h​e​c​k​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	healthChecksGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​s​k​i​l​l​s​ ​m​a​t​r​i​c​e​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	skillsMatrixGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​f​e​e​d​b​a​c​k​ ​l​o​o​p​s​ ​i​n​ ​a​g​i​l​e​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	agileFeedbackGuideLink: string
+	/**
 	 * S​c​r​u​m​,​ ​K​a​n​b​a​n​ ​o​r​ ​S​h​a​p​e​ ​U​p​?​ ​C​o​m​p​a​r​e​ ​t​h​e​m
 	 */
 	waysOfWorkingGuideLink: string
@@ -34285,6 +34317,38 @@ export type TranslationFunctions = {
 	 * New to service ownership? Read the guide
 	 */
 	serviceOwnershipGuideLink: () => LocalizedString
+	/**
+	 * New to SOIA feedback? Read the guide
+	 */
+	soiaGuideLink: () => LocalizedString
+	/**
+	 * New to receiving feedback? Read the guide
+	 */
+	receivingFeedbackGuideLink: () => LocalizedString
+	/**
+	 * New to peer feedback? Read the guide
+	 */
+	peerFeedbackGuideLink: () => LocalizedString
+	/**
+	 * New to one-on-ones? Read the guide
+	 */
+	oneOnOnesGuideLink: () => LocalizedString
+	/**
+	 * New to performance reviews? Read the guide
+	 */
+	reviewsGuideLink: () => LocalizedString
+	/**
+	 * New to health checks? Read the guide
+	 */
+	healthChecksGuideLink: () => LocalizedString
+	/**
+	 * New to skills matrices? Read the guide
+	 */
+	skillsMatrixGuideLink: () => LocalizedString
+	/**
+	 * New to feedback loops in agile? Read the guide
+	 */
+	agileFeedbackGuideLink: () => LocalizedString
 	/**
 	 * Scrum, Kanban or Shape Up? Compare them
 	 */

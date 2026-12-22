@@ -185,6 +185,51 @@ var publicPages = map[string]publicPage{
 		description: "Learn service ownership: what owning a service means, service catalogs, dependencies and handing over.",
 		enabled:     always,
 	},
+	"/guides/feedback-and-growth": {
+		title:       "Feedback and Growth Guides | Thunderdome",
+		description: "Guides to giving and receiving feedback, one-on-ones, reviews, health checks, skills matrices and feedback loops.",
+		enabled:     always,
+	},
+	"/guides/soia-feedback": {
+		title:       "SOIA Feedback Guide | Thunderdome",
+		description: "Learn SOIA feedback: situation, observation, impact and action, with good and poor examples and how it compares with SBI.",
+		enabled:     always,
+	},
+	"/guides/receiving-feedback": {
+		title:       "Receiving Feedback Guide | Thunderdome",
+		description: "Learn to receive feedback: listening without defending, asking for examples, deciding what to act on and following up.",
+		enabled:     always,
+	},
+	"/guides/peer-feedback": {
+		title:       "Peer Feedback and Recognition Guide | Thunderdome",
+		description: "Learn peer feedback and recognition: timely praise, public or private, anonymous or named peer reviews and pitfalls.",
+		enabled:     always,
+	},
+	"/guides/one-on-ones": {
+		title:       "One-on-Ones Guide | Thunderdome",
+		description: "Learn one-on-ones: cadence and length, a shared agenda, questions that open a conversation and following through.",
+		enabled:     always,
+	},
+	"/guides/reviews-and-growth": {
+		title:       "Performance Reviews and Growth Guide | Thunderdome",
+		description: "Learn performance reviews: self, peer and upward reviews, cycles, competencies, personal goals and growth plans.",
+		enabled:     always,
+	},
+	"/guides/team-health-checks": {
+		title:       "Team Health Checks Guide | Thunderdome",
+		description: "Learn team health checks: choosing questions and cadence, anonymity, discussing results and acting on trends.",
+		enabled:     always,
+	},
+	"/guides/skills-matrix": {
+		title:       "Skills Matrices Guide | Thunderdome",
+		description: "Learn skills matrices: choosing skills and levels, self assessment, finding gaps, planning learning and certifications.",
+		enabled:     always,
+	},
+	"/guides/feedback-loops": {
+		title:       "Feedback Loops in Agile Guide | Thunderdome",
+		description: "Learn the feedback loops of agile work, from standup to customer feedback, how to shorten them and spot broken ones.",
+		enabled:     always,
+	},
 	"/for-teams": {
 		title:       "Team Goals, Services and Ways of Working | Thunderdome",
 		description: "Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.",

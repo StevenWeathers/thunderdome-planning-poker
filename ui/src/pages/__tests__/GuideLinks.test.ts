@@ -15,6 +15,15 @@ import Services from '../catalog/Services.svelte';
 import TeamAgreement from '../team/TeamAgreement.svelte';
 import TeamAvailability from '../team/TeamAvailability.svelte';
 import TeamWorkload from '../team/TeamWorkload.svelte';
+import OneOnOnes from '../OneOnOnes.svelte';
+import PrivateFeedback from '../PrivateFeedback.svelte';
+import ReviewTemplates from '../ReviewTemplates.svelte';
+import Shoutouts from '../Shoutouts.svelte';
+import TeamShoutouts from '../team/TeamShoutouts.svelte';
+import MyGrowth from '../MyGrowth.svelte';
+import Review from '../Review.svelte';
+import TeamHealthChecks from '../team/TeamHealthChecks.svelte';
+import OrganizationSkills from '../organization/OrganizationSkills.svelte';
 
 // the links show before anything has loaded, so the API never needs to answer
 const props = () => ({
@@ -39,6 +48,16 @@ describe('links from signed in pages to their guides', () => {
     ['availability', TeamAvailability, { teamId: 't1' }, 'capacity planning', 'capacity-planning'],
     ['workload', TeamWorkload, { teamId: 't1' }, 'capacity planning', 'capacity-planning'],
     ['services', Services, { teamId: 't1' }, 'service ownership', 'service-ownership'],
+    ['one-on-ones', OneOnOnes, {}, 'one-on-ones', 'one-on-ones'],
+    ['private feedback', PrivateFeedback, {}, 'SOIA feedback', 'soia-feedback'],
+    ['private feedback, received', PrivateFeedback, {}, 'receiving feedback', 'receiving-feedback'],
+    ['review templates', ReviewTemplates, { organizationId: 'o1' }, 'SOIA feedback', 'soia-feedback'],
+    ['shoutouts', Shoutouts, {}, 'peer feedback', 'peer-feedback'],
+    ['team shoutouts', TeamShoutouts, { teamId: 't1' }, 'peer feedback', 'peer-feedback'],
+    ['my growth', MyGrowth, {}, 'performance reviews', 'reviews-and-growth'],
+    ['review', Review, { pairingId: 'r1' }, 'performance reviews', 'reviews-and-growth'],
+    ['health checks', TeamHealthChecks, { teamId: 't1' }, 'health checks', 'team-health-checks'],
+    ['skills', OrganizationSkills, { organizationId: 'o1' }, 'skills matrices', 'skills-matrix'],
   ])('%s', async (_, Page: any, ids, topic, slug) => {
     render(Page, { ...props(), ...ids });
 

@@ -721,3 +721,109 @@ test("feedback loop guide", async () => {
     clip: { ...list, height: Math.max(last.y - list.y + 90, 405) },
   });
 });
+
+// the organization the Feedback and Growth guides need, holding the demo team and its people
+let guideOrg = "";
+async function guideOrganization() {
+  if (guideOrg) return guideOrg;
+  const name = "Guide Works";
+  await pool.query(`DELETE FROM thunderdome.organization WHERE name = $1`, [name]);
+  const org = await api(facilitator, "POST", `/api/users/${facilitator.id}/organizations`, {
+    name,
+  });
+  for (const person of people.slice(1)) {
+    await pool.query(
+      `INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+      [org.id, crew[person.key].id],
+    );
+  }
+  guideOrg = org.id;
+  return guideOrg;
+}
+
+test("soia guide", async () => {
+  const orgId = await guideOrganization();
+  const page = facilitator.page;
+  await page.goto(`/organization/${orgId}/review-templates`);
+  await page.getByTestId("review-starter-soia").click();
+  await page.getByRole("button", { name: "Preview" }).first().click();
+  await expect(page.getByText("What did you see or hear?")).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  await page.evaluate(() =>
+    document.querySelectorAll('a[href^="/guides/"]').forEach((a) => a.remove()),
+  );
+  const first = (await page.getByText("When and where did it happen?").boundingBox())!;
+  const last = (await page.getByText("What should happen next?").boundingBox())!;
+  const clip = { x: Math.max(first.x - 32, 0), y: Math.max(first.y - 66, 0), width: 720 };
+  await capture(page, "soia_guide_tile", { clip: { ...clip, height: 405 } });
+  await capture(page, "soia_guide", {
+    clip: {
+      ...clip,
+      // to the right edge of the cards, which the sidebar keeps off center
+      width: page.viewportSize()!.width - clip.x - 16,
+      height: Math.max(last.y - clip.y + 220, 405),
+    },
+  });
+});
+
+test("receiving feedback guide", async () => {
+  for (const [from, message] of [
+    ["sam", "In planning you asked what we were unsure of. It got me to speak up."],
+    [
+      "taylor",
+      "Your review comment on the payments change read as a verdict. A question would help.",
+    ],
+    ["morgan", "The demo notes you sent saved me an hour with the customer."],
+  ] as const) {
+    await api(crew[from], "POST", "/api/private-feedback", {
+      recipientId: facilitator.id,
+      message,
+    });
+  }
+  const received = await api(
+    facilitator,
+    "GET",
+    "/api/private-feedback?box=received&limit=20&offset=0",
+  );
+  for (const entry of Array.isArray(received) ? received : received.items) {
+    await api(facilitator, "POST", `/api/private-feedback/${entry.id}/read`, {});
+  }
+  await facilitator.page.goto("/private-feedback");
+  await captureFrom("private-feedback-entry", "receiving_feedback_guide", 420, 10);
+});
+
+test("one-on-one guide", async () => {
+  const organizationId = await guideOrganization();
+  const day = new Date().toISOString().slice(0, 10);
+  const created = await api(facilitator, "POST", "/api/one-on-ones", {
+    organizationId,
+    userId: crew.sam.id,
+    frequency: "biweekly",
+    date: day,
+  });
+  await api(crew.sam, "POST", `/api/one-on-ones/${created.id}/accept`, {});
+  const detail = await api(facilitator, "GET", `/api/one-on-ones/${created.id}`);
+  const items = `/api/one-on-ones/${created.id}/meetings/${detail.meetings[0].id}/items`;
+  for (const [who, kind, content] of [
+    ["sam", "topic", "Migration work is lonely"],
+    ["sam", "topic", "What would a move to tech lead take?"],
+    ["avery", "topic", "Your demo went down well"],
+    ["avery", "action", "Ask Taylor to pair on the migration twice a week"],
+  ] as const) {
+    await api(who === "sam" ? crew.sam : facilitator, "POST", items, { kind, content });
+  }
+  const page = facilitator.page;
+  await page.goto(`/one-on-ones/${created.id}`);
+  await expect(page.getByText("Migration work is lonely")).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  await page.evaluate(() =>
+    document.querySelectorAll('a[href^="/guides/"]').forEach((a) => a.remove()),
+  );
+  const first = (await page.getByText("Migration work is lonely").boundingBox())!;
+  await capture(page, "one_on_one_guide_tile", {
+    clip: { x: Math.max(first.x - 60, 0), y: Math.max(first.y - 110, 0), width: 720, height: 405 },
+  });
+  await capture(page, "one_on_one_guide", { height: 900 });
+});

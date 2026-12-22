@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import HeroSection from '../components/landing/HeroSection.svelte';
   import FeatureSection from '../components/landing/FeatureSection.svelte';
@@ -194,6 +195,7 @@
         </a>
       </p>
     {/if}
+    <GuideLink slug="feedback-loops" label={$LL.agileFeedbackGuideLink()} />
 
     {#if SubscriptionsEnabled}
       <p class="text-center text-lg text-gray-600 dark:text-gray-400">

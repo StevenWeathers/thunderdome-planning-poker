@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ExternalLink } from '@lucide/svelte';
 
@@ -209,4 +210,5 @@
       {notifications}
     />
   {/if}
+  <GuideLink slug="team-health-checks" label={$LL.healthChecksGuideLink()} />
 </TeamPageLayout>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
 
   import PageLayout from '../components/PageLayout.svelte';
@@ -41,4 +42,5 @@
       {/key}
     </div>
   {/if}
+  <GuideLink slug="reviews-and-growth" label={$LL.reviewsGuideLink()} />
 </PageLayout>
