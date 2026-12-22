@@ -1273,6 +1273,9 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err := keepPitchRules(ctx, tx, projectID, itemID, storedDescription); err != nil {
 		return err
 	}
+	if err := followPitch(ctx, tx, input.ActorID, itemID, storedSprint, sprintID); err != nil {
+		return err
+	}
 
 	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
 		return err

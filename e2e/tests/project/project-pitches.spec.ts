@@ -6,7 +6,7 @@ import { uniqueSuffix } from "@fixtures/random";
 const password = "kentRules!";
 
 test.describe("Project pitches", { tag: ["@project"] }, () => {
-  test("shapes a pitch, which stays off the backlog until it is bet on", async ({
+  test("shapes a pitch, which stays off the backlog until it is bet on, then withdraws the bet", async ({
     page,
     testDatabase,
   }) => {
@@ -60,5 +60,23 @@ test.describe("Project pitches", { tag: ["@project"] }, () => {
 
     await page.goto(`/projects/${projectId}/pitches`);
     await expect(page.getByTestId("pitches-ready")).toContainText("Small batch");
+
+    // betting on it puts it in the sprint, and so on the backlog
+    await pool.query(
+      "INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, 'Autumn')",
+      [projectId],
+    );
+    await page.getByTestId("betting-link").click();
+    await page.getByTestId("betting-bet").click();
+    const sprint = page.getByTestId("betting-sprint");
+    await expect(sprint.getByTestId("betting-bet-pitch")).toContainText("Faster checkout");
+    await expect(sprint.getByTestId("betting-summary")).toContainText("small batches: 1");
+
+    await page.goto(`/projects/${projectId}/backlog`);
+    await expect(page.getByTestId("sprint-planned")).toContainText("Faster checkout");
+
+    await page.goto(`/projects/${projectId}/pitches/betting`);
+    await page.getByTestId("betting-withdraw").click();
+    await expect(page.getByTestId("betting-ready-pitch")).toContainText("Faster checkout");
   });
 });

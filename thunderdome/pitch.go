@@ -57,7 +57,7 @@ type ItemPitchPatch struct {
 	NoGos       *string `json:"noGos"`
 	// Appetite is small, big or empty to clear it
 	Appetite *string `json:"appetite"`
-	// State is shaping or ready
+	// State is shaping, ready or notBet
 	State *string `json:"state"`
 }
 
@@ -71,7 +71,7 @@ func (p ItemPitchPatch) Validate() error {
 	if p.Appetite != nil && !slices.Contains([]string{"", PitchAppetiteSmall, PitchAppetiteBig}, *p.Appetite) {
 		return ErrPitchInvalid
 	}
-	if p.State != nil && *p.State != PitchStateShaping && *p.State != PitchStateReady {
+	if p.State != nil && !slices.Contains([]string{PitchStateShaping, PitchStateReady, PitchStateNotBet}, *p.State) {
 		return ErrPitchInvalid
 	}
 

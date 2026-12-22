@@ -3722,6 +3722,13 @@ off until a project admin turns it on, and is free.
 - A pitch that isn't bet, and everything under it, is left off the backlog and boards. Search and work item lists still
   find it.
 - **Pitches** in the project's menu lists them by state.
+- The **Betting table**, linked from the Pitches page, shows the ready pitches beside each team's running and next
+  planned sprint, with its bets, how many are big and small batches, and its capacity. Nothing is limited.
+- Any project member can bet a pitch into a sprint, withdraw it, or mark a ready one not bet. A pitch is bet by one team
+  in one sprint, so work that needs two teams is two pitches.
+- Betting moves the pitch and its unfinished scopes and tasks into the sprint, and withdrawing takes them out and returns
+  the pitch to ready. Putting a pitch in a sprint any other way (its sprint field, a bulk edit, an import or the API)
+  counts as a bet and does the same. A sprint can still hold other items, such as bugs.
 - The API changes a pitch with `PUT /api/projects/{projectId}/items/{itemId}/pitch`.
 - With the feature turned off, pitches are ordinary items: they show on the backlog and boards, no new ones can be made,
   and the text of a pitch can be read but not changed. Nothing is deleted.

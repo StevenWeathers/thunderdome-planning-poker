@@ -181,6 +181,108 @@ func TestProjectPitches(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrPitchInCycle)
 	})
 
+	t.Run("takes its unfinished scopes and tasks into and out of a cycle", func(t *testing.T) {
+		bet := add("Gift cards", "pitch", "")
+		open := add("Buy one", "story", bet.ID)
+		openTask := add("Price it", "sub-task", open.ID)
+		finished := add("Research", "story", bet.ID)
+		var done string
+		for _, entry := range lookups.Statuses {
+			if entry.Category == thunderdome.ItemCategoryDone {
+				done = entry.ID
+				break
+			}
+		}
+		_, err := items.PatchItem(ctx, p.ID, finished.ID, thunderdome.ItemPatch{StatusID: &done, ActorID: user})
+		require.NoError(t, err)
+		sprintOf := func(id string) string {
+			item, err := items.GetItem(ctx, p.ID, id)
+			require.NoError(t, err)
+			if item.SprintID == nil {
+				return ""
+			}
+
+			return *item.SprintID
+		}
+		stateOf := func() string {
+			item, err := items.GetItem(ctx, p.ID, bet.ID)
+			require.NoError(t, err)
+
+			return item.Pitch.State
+		}
+		next := insertID(t, d,
+			`INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, 'Two') RETURNING id`, p.ID)
+
+		// bet before it is ready, as any other way into a cycle is
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, next, false, "", ""))
+		assert.Equal(t, next, sprintOf(open.ID))
+		assert.Equal(t, next, sprintOf(openTask.ID))
+		assert.Empty(t, sprintOf(finished.ID))
+		assert.Equal(t, thunderdome.PitchStateBet, stateOf())
+
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, "", false, "", ""))
+		assert.Empty(t, sprintOf(open.ID))
+		assert.Empty(t, sprintOf(openTask.ID))
+		assert.Equal(t, thunderdome.PitchStateShaping, stateOf(), "it has no problem or appetite")
+
+		describe := "<p>No way to give one</p>"
+		_, err = items.PatchItem(ctx, p.ID, bet.ID, thunderdome.ItemPatch{Description: &describe, ActorID: user})
+		require.NoError(t, err)
+		_, err = items.SetItemPitch(ctx, p.ID, bet.ID, user,
+			thunderdome.ItemPitchPatch{Appetite: value(thunderdome.PitchAppetiteBig)})
+		require.NoError(t, err)
+		_, err = items.PatchItem(ctx, p.ID, bet.ID, thunderdome.ItemPatch{SprintID: &next, ActorID: user})
+		require.NoError(t, err)
+		assert.Equal(t, next, sprintOf(openTask.ID))
+		_, err = items.SetItemPitch(ctx, p.ID, bet.ID, user,
+			thunderdome.ItemPitchPatch{State: value(thunderdome.PitchStateNotBet)})
+		assert.ErrorIs(t, err, thunderdome.ErrPitchInCycle)
+		none := ""
+		_, err = items.PatchItem(ctx, p.ID, bet.ID, thunderdome.ItemPatch{SprintID: &none, ActorID: user})
+		require.NoError(t, err)
+		assert.Empty(t, sprintOf(openTask.ID))
+		assert.Equal(t, thunderdome.PitchStateReady, stateOf())
+
+		saved, err := items.SetItemPitch(ctx, p.ID, bet.ID, user,
+			thunderdome.ItemPitchPatch{State: value(thunderdome.PitchStateNotBet)})
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.PitchStateNotBet, saved.Pitch.State)
+		_, err = items.SetItemPitch(ctx, p.ID, bet.ID, user,
+			thunderdome.ItemPitchPatch{State: value(thunderdome.PitchStateReady)})
+		assert.ErrorIs(t, err, thunderdome.ErrPitchInvalid)
+
+		// a new one can't be passed over before it is ready
+		early := add("Not shaped", "pitch", "")
+		_, err = items.SetItemPitch(ctx, p.ID, early.ID, user,
+			thunderdome.ItemPitchPatch{State: value(thunderdome.PitchStateNotBet)})
+		assert.ErrorIs(t, err, thunderdome.ErrPitchNotReady)
+	})
+
+	t.Run("takes its work along when an import puts it in a sprint", func(t *testing.T) {
+		imported := add("Imported", "pitch", "")
+		under := add("Under it", "story", imported.ID)
+		sprintID := insertID(t, d,
+			`INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, 'Imported') RETURNING id`, p.ID)
+		_, err := d.DB.ExecContext(ctx,
+			`UPDATE thunderdome.project_item SET sprint_id = $2 WHERE id = $1`, imported.ID, sprintID)
+		require.NoError(t, err)
+		importID := insertID(t, d,
+			`INSERT INTO thunderdome.project_import (project_id, user_id, provider, base_url, container_key, state,
+				structures) VALUES ($1, $2, 'csv', '', '', 'running', '{}') RETURNING id`, p.ID, user)
+		_, err = d.DB.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_import_item (import_id, position, source_key, data, item_id, state)
+			VALUES ($1, 1, 'A', '{}', $2, 'created')`, importID, imported.ID)
+		require.NoError(t, err)
+
+		require.NoError(t, items.WriteImportSprintRecords(ctx,
+			thunderdome.ProjectImport{ID: importID, ProjectID: p.ID, UserID: user}))
+
+		moved, err := items.GetItem(ctx, p.ID, under.ID)
+		require.NoError(t, err)
+		require.NotNil(t, moved.SprintID)
+		assert.Equal(t, sprintID, *moved.SprintID)
+	})
+
 	t.Run("is copied by a clone, to be shaped", func(t *testing.T) {
 		clone, err := items.CloneItem(ctx, p.ID, pitch.ID, user, "")
 		require.NoError(t, err)

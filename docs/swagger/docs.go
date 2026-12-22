@@ -157709,7 +157709,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "state": {
-                    "description": "State is shaping or ready",
+                    "description": "State is shaping, ready or notBet",
                     "type": "string"
                 }
             }

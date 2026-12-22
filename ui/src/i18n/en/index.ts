@@ -7755,8 +7755,21 @@ const en: BaseTranslation = {
   pitchNotReadyError: 'A ready pitch needs a problem and an appetite.',
   pitchInCycleError: 'A pitch in a sprint keeps its problem and appetite.',
   pitchHistoryEdited: 'edited the {name}',
+  bettingTable: 'Betting table',
+  bettingReadyPitches: 'Ready pitches',
+  bettingNoReady: 'No pitches are ready to bet on.',
+  bettingNoSprints: 'Plan a sprint in the backlog to bet in.',
+  bettingBet: 'Bet',
+  bettingMarkNotBet: 'Mark not bet',
+  bettingWithdraw: 'Withdraw',
+  bettingSprintLabel: 'Sprint to bet in',
+  bettingCounts: 'Big batches: {big}, small batches: {small}',
+  bettingCapacity: 'Capacity: {points} points, {hours} hours',
+  bettingNoBets: 'No bets yet.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    bettingNoSprints: 'Plan a cycle in the backlog to bet in.',
+    bettingSprintLabel: 'Cycle to bet in',
     pitchInCycleError: 'A pitch in a cycle keeps its problem and appetite.',
     cooldownLengthHint:
       'The gap counts from the planned end of each cycle, and the next start is suggested after it. Nothing is enforced.',
