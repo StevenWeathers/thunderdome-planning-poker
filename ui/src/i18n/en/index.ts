@@ -7766,6 +7766,19 @@ const en: BaseTranslation = {
   bettingCounts: 'Big batches: {big}, small batches: {small}',
   bettingCapacity: 'Capacity: {points} points, {hours} hours',
   bettingNoBets: 'No bets yet.',
+  niceToHave: 'Nice to have',
+  pitchScopes: 'Scopes',
+  betNotStarted: 'Not started',
+  betDaysLeft: 'Days left: {days}',
+  betOver: 'Over the appetite by {days} days',
+  betDue: 'Due {date}',
+  betMustHavesDone: 'Every must-have scope is done.',
+  betMarkDone: 'Mark the pitch done',
+  appetiteLength: 'Appetite length in weeks',
+  appetiteLengthHint:
+    'Counted from when work first starts on a bet, and no later than it ends. Running over only warns.',
+  appetiteSettingsSaved: 'Appetite length saved.',
+  appetiteSettingsSaveError: 'Failed to save the appetite length.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Plan a cycle in the backlog to bet in.',

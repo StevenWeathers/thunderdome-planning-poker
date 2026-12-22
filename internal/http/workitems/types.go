@@ -88,6 +88,8 @@ type WorkItemDataSvc interface {
 	CreateSessionWorkItem(ctx context.Context, projectID string, userID string, target thunderdome.IssueTarget, pathPrefix string) (*thunderdome.SessionWorkItem, error)
 	SessionWorkItems(ctx context.Context, kind string, sessionID string, viewer thunderdome.ItemViewer) ([]*thunderdome.SessionWorkItem, error)
 	UnlinkSessionWorkItem(ctx context.Context, target thunderdome.IssueTarget) error
+	SetItemNiceToHave(ctx context.Context, projectID string, itemID string, userID string,
+		niceToHave bool) (*thunderdome.Item, error)
 	SetItemPitch(ctx context.Context, projectID string, itemID string, userID string,
 		patch thunderdome.ItemPitchPatch) (*thunderdome.Item, error)
 	SetItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string) (*thunderdome.ItemFlag, error)

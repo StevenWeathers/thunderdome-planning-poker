@@ -7918,6 +7918,19 @@ const de: Translation = {
   bettingCounts: 'Große Pakete: {big}, kleine Pakete: {small}',
   bettingCapacity: 'Kapazität: {points} Punkte, {hours} Stunden',
   bettingNoBets: 'Noch keine Wetten.',
+  niceToHave: 'Nice-to-have',
+  pitchScopes: 'Teilumfänge',
+  betNotStarted: 'Nicht begonnen',
+  betDaysLeft: 'Verbleibende Tage: {days}',
+  betOver: '{days} Tage über dem Appetit',
+  betDue: 'Fällig am {date}',
+  betMustHavesDone: 'Jeder unverzichtbare Teilumfang ist erledigt.',
+  betMarkDone: 'Pitch als erledigt markieren',
+  appetiteLength: 'Länge des Appetits in Wochen',
+  appetiteLengthHint:
+    'Zählt ab dem ersten Arbeitsbeginn an einer Wette, höchstens bis zu deren Ende. Eine Überschreitung warnt nur.',
+  appetiteSettingsSaved: 'Länge des Appetits gespeichert.',
+  appetiteSettingsSaveError: 'Die Länge des Appetits konnte nicht gespeichert werden.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Plane im Backlog einen Zyklus, in den gesetzt werden kann.',

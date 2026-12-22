@@ -38,6 +38,8 @@ type ExportedItem struct {
 	NoGos       string `json:"noGos,omitempty" xml:"noGos,omitempty"`
 	Appetite    string `json:"appetite,omitempty" xml:"appetite,omitempty"`
 	PitchState  string `json:"pitchState,omitempty" xml:"pitchState,omitempty"`
+	// NiceToHave is set on a scope of a pitch that can be cut
+	NiceToHave bool `json:"niceToHave,omitempty" xml:"niceToHave,omitempty"`
 	// ParentKey may name an item that isn't in the export
 	ParentKey string   `json:"parentKey" xml:"parentKey"`
 	Assignees []string `json:"assignees" xml:"assignees>assignee"`

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { tick } from 'svelte';
   import ItemList from './ItemList.svelte';
   import TextInput from '../forms/TextInput.svelte';
@@ -22,6 +23,10 @@
     notifications: NotificationService;
     /** an archived item gets no new children */
     readOnly?: boolean;
+    /** what the items are called here, when not sub-items */
+    title?: string;
+    /** lists the items in place of the usual rows */
+    list?: Snippet;
   }
 
   let {
@@ -35,6 +40,8 @@
     xfetch,
     notifications,
     readOnly = false,
+    title: heading,
+    list,
   }: Props = $props();
 
   const parentLevel = $derived(lookups.types.find(type => type.id === parent.typeId)?.hierarchyLevel);
@@ -94,7 +101,7 @@
   <section aria-labelledby="sub-items" data-testid="sub-items">
     <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
       <h2 id="sub-items" class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
-        {$LL.workItemChildren()}
+        {heading ?? $LL.workItemChildren()}
       </h2>
       {#if childTypes.length}
         <HollowButton onClick={toggleAdding} testid="item-add-child">
@@ -109,7 +116,11 @@
         <span id="sub-items-progress">{$LL.workItemProgress({ done, total: counted })}</span>
       </div>
       <div class="mb-2 rounded-lg bg-white shadow dark:bg-gray-800">
-        <ItemList items={children} {lookups} {projectId} />
+        {#if list}
+          {@render list()}
+        {:else}
+          <ItemList items={children} {lookups} {projectId} />
+        {/if}
       </div>
     {/if}
 

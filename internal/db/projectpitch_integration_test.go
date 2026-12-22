@@ -3,6 +3,7 @@ package db_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -313,6 +314,97 @@ func TestProjectPitches(t *testing.T) {
 		require.NoError(t, err)
 		require.NotNil(t, moved.SprintID)
 		assert.Equal(t, sprintID, *moved.SprintID)
+	})
+
+	t.Run("counts its appetite from when work first begins on it, anew with each bet", func(t *testing.T) {
+		bet := add("Search", "pitch", "")
+		scope := add("Index", "story", bet.ID)
+		task := add("Choose a ranker", "sub-task", scope.ID)
+		var doing, todo string
+		for _, entry := range lookups.Statuses {
+			if entry.Category == thunderdome.ItemCategoryInProgress && doing == "" {
+				doing = entry.ID
+			}
+			if entry.Category == thunderdome.ItemCategoryToDo && todo == "" {
+				todo = entry.ID
+			}
+		}
+		move := func(status string) {
+			_, err := items.PatchItem(ctx, p.ID, task.ID, thunderdome.ItemPatch{StatusID: &status, ActorID: user})
+			require.NoError(t, err)
+		}
+		startedAt := func() *time.Time {
+			item, err := items.GetItem(ctx, p.ID, bet.ID)
+			require.NoError(t, err)
+
+			return item.Pitch.StartedAt
+		}
+		sprintID := insertID(t, d,
+			`INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, 'Five') RETURNING id`, p.ID)
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, sprintID, false, "", ""))
+		assert.Nil(t, startedAt())
+
+		move(doing)
+		first := startedAt()
+		require.NotNil(t, first)
+		move(todo)
+		move(doing)
+		assert.True(t, first.Equal(*startedAt()), "the first start counts")
+
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, "", false, "", ""))
+		assert.Nil(t, startedAt())
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, sprintID, false, "", ""))
+		again := startedAt()
+		require.NotNil(t, again, "work already under way counts at once")
+		assert.True(t, again.After(*first))
+		move(todo)
+	})
+
+	t.Run("marks which scopes can be cut", func(t *testing.T) {
+		bet := add("Exports", "pitch", "")
+		scope := add("CSV", "story", bet.ID)
+		task := add("Escape commas", "sub-task", scope.ID)
+
+		marked, err := items.SetItemNiceToHave(ctx, p.ID, scope.ID, user, true)
+		require.NoError(t, err)
+		assert.True(t, marked.NiceToHave)
+		_, err = items.SetItemNiceToHave(ctx, p.ID, task.ID, user, true)
+		assert.ErrorIs(t, err, thunderdome.ErrItemNotScope)
+		_, err = items.SetItemNiceToHave(ctx, p.ID, other.ID, user, true)
+		assert.ErrorIs(t, err, thunderdome.ErrItemNotScope)
+
+		clone, err := items.CloneItem(ctx, p.ID, scope.ID, user, "")
+		require.NoError(t, err)
+		copied, err := items.GetItem(ctx, p.ID, clone.ID)
+		require.NoError(t, err)
+		assert.True(t, copied.NiceToHave)
+
+		var entries int
+		require.NoError(t, d.DB.QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM thunderdome.project_item_history WHERE item_id = $1 AND field = 'niceToHave'`,
+			scope.ID).Scan(&entries))
+		assert.Equal(t, 1, entries)
+
+		template, err := items.CreateProjectTemplate(ctx, p.ID, user,
+			thunderdome.ProjectTemplateInput{Name: "Cuttable", ItemIDs: []string{scope.ID}})
+		require.NoError(t, err)
+		made := &thunderdome.Project{ProjectKey: "CUT", Name: "cut", TeamID: &f.team}
+		require.NoError(t, items.CreateProjectFromTemplate(ctx, made, template.ID, user, true))
+		found, _, err := items.ListItems(ctx, made.ID, thunderdome.ItemFilter{}, 10, 0)
+		require.NoError(t, err)
+		kept := map[string]bool{}
+		for _, item := range found {
+			kept[item.Title] = item.NiceToHave
+		}
+		assert.Equal(t, map[string]bool{"Exports": false, "CSV": true}, kept)
+	})
+
+	t.Run("keeps the appetite lengths a project sets", func(t *testing.T) {
+		saved, err := projects.SetAppetiteSettings(ctx, p.ID, thunderdome.AppetiteSettings{SmallAppetiteWeeks: 3})
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.AppetiteSettings{BigAppetiteWeeks: 6, SmallAppetiteWeeks: 3}, saved)
+		_, err = projects.SetAppetiteSettings(ctx, p.ID, thunderdome.AppetiteSettings{BigAppetiteWeeks: 30})
+		assert.ErrorIs(t, err, thunderdome.ErrAppetiteSettingsInvalid)
 	})
 
 	t.Run("is copied by a clone, to be shaped", func(t *testing.T) {

@@ -137,6 +137,7 @@
     noGos: $LL.pitchNoGos(),
     appetite: $LL.pitchAppetite(),
     betState: $LL.pitchState(),
+    niceToHave: $LL.niceToHave(),
   });
 
   const isCustom = (field: ItemHistoryField): field is `cf.${string}` => field.startsWith('cf.');
@@ -177,7 +178,7 @@
     if (field === 'project') {
       return value.key ? `${value.name ?? ''} (${value.key})` : (value.name ?? '');
     }
-    if (field === 'techDebt') {
+    if (field === 'techDebt' || field === 'niceToHave') {
       return $LL.yes();
     }
     if (field === 'debtImpact' || field === 'debtEffort') {

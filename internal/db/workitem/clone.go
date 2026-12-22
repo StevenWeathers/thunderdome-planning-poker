@@ -3,6 +3,7 @@ package workitem
 import (
 	"context"
 	"database/sql"
+	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/itemtransfer"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -39,7 +40,7 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 	if err != nil {
 		return nil, err
 	}
-	if source.ChecklistTotal == 0 && source.AcceptanceTotal == 0 && len(source.Skills) == 0 && source.Pitch == nil {
+	if source.ChecklistTotal == 0 && source.AcceptanceTotal == 0 && len(source.Skills) == 0 && source.Pitch == nil && !source.NiceToHave {
 		return clone, nil
 	}
 	// the skills, entries and criteria come along, none of the last two done or met
@@ -47,6 +48,13 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 		if source.Pitch != nil {
 			if err := copyPitch(ctx, tx, source.ID, clone.ID); err != nil {
 				return err
+			}
+		}
+		if source.NiceToHave {
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.project_item SET nice_to_have = TRUE WHERE id = $1`, clone.ID,
+			); err != nil {
+				return fmt.Errorf("copy item nice to have error: %w", err)
 			}
 		}
 		if err := copyItemSkills(ctx, tx, projectID, source.ID, clone.ID); err != nil {

@@ -5224,6 +5224,13 @@ definitions:
       points:
         type: number
     type: object
+  thunderdome.AppetiteSettings:
+    properties:
+      bigAppetiteWeeks:
+        type: integer
+      smallAppetiteWeeks:
+        type: integer
+    type: object
   thunderdome.ApplicationStats:
     properties:
       activeBattleCount:
@@ -6190,6 +6197,9 @@ definitions:
         items:
           type: string
         type: array
+      niceToHave:
+        description: NiceToHave is set on a scope of a pitch that can be cut
+        type: boolean
       originalEstimateHours:
         description: OriginalEstimateHours is how long the work was first expected
           to take, 0 when nobody estimated it
@@ -8367,6 +8377,9 @@ definitions:
         items:
           type: string
         type: array
+      niceToHave:
+        description: NiceToHave is set on a scope of a pitch that can be cut
+        type: boolean
       originalEstimateHours:
         description: OriginalEstimateHours is how long the work was first expected
           to take, 0 when nobody estimated it
@@ -9020,6 +9033,10 @@ definitions:
       rabbitHoles:
         type: string
       solution:
+        type: string
+      startedAt:
+        description: StartedAt is when work first began under the pitch since it was
+          bet on, which its appetite is counted from
         type: string
       state:
         description: State is shaping, ready, notBet or bet
@@ -17476,6 +17493,11 @@ definitions:
         description: Minutes is how long they were there, the length of the ceremony
           when it is left out
         type: integer
+    type: object
+  workitems.itemNiceToHaveRequest:
+    properties:
+      niceToHave:
+        type: boolean
     type: object
   workitems.timeSuggestionConfirmRequestBody:
     properties:
@@ -70127,6 +70149,51 @@ paths:
       summary: Get Project by ID
       tags:
       - project
+  /projects/{projectId}/appetite-settings:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how many weeks the big and small batch appetites of pitches are, keeping one that is left out. The
+        current lengths are in meta.bigAppetiteWeeks and meta.smallAppetiteWeeks of the project. Project admins
+        only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the appetite lengths
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.AppetiteSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.AppetiteSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Appetite Settings
+      tags:
+      - project
   /projects/{projectId}/archive:
     delete:
       description: |-
@@ -77801,6 +77868,63 @@ paths:
       summary: Preview Project Item Move
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/nice-to-have:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks a scope, an item right under a pitch, as nice to have, or as one that must be done. The project
+        must have pitches turned on. Any project member may.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the mark
+        in: body
+        name: mark
+        required: true
+        schema:
+          $ref: '#/definitions/workitems.itemNiceToHaveRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Item Nice To Have
+      tags:
+      - item
   /projects/{projectId}/items/{itemId}/objectives:
     get:
       description: |-

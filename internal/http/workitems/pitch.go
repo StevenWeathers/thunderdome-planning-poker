@@ -50,3 +50,47 @@ func (s *Service) handleSetItemPitch() http.HandlerFunc {
 		web.Success(w, http.StatusOK, item, nil)
 	}
 }
+
+// handleSetItemNiceToHave marks a scope of a pitch as one that can be cut, or takes the mark off
+//
+//	@Summary		Set Item Nice To Have
+//	@Description	marks a scope, an item right under a pitch, as nice to have, or as one that must be done. The project
+//	@Description	must have pitches turned on. Any project member may.
+//	@Tags			item
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			itemId		path		string							true	"the item ID"
+//	@Param			mark		body		workitems.itemNiceToHaveRequest	true	"the mark"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.Item}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/nice-to-have [put]
+func (s *Service) handleSetItemNiceToHave() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		var body itemNiceToHaveRequest
+		if !web.DecodeBody(w, r, &body) {
+			return
+		}
+
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
+		item, err := s.WorkItemDataSvc.SetItemNiceToHave(r.Context(), ids[0], ids[1], userID, body.NiceToHave)
+		if err != nil {
+			s.failures().WorkItem(w, r, "set item nice to have", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, item, nil)
+	}
+}
+
+type itemNiceToHaveRequest struct {
+	NiceToHave bool `json:"niceToHave"`
+}
