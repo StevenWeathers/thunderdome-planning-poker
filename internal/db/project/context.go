@@ -52,7 +52,7 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 	if err != nil {
 		return nil, err
 	}
-	cycleWeeks, err := s.cycleWeeks(ctx, projectID)
+	cycleWeeks, cooldownWeeks, err := s.cycleSettings(ctx, projectID)
 	if err != nil {
 		return nil, err
 	}
@@ -86,6 +86,7 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		Team:                owner(teamID, teamName, teamColor, teamLogo, departmentAdmin || teamRole.Valid),
 		DisabledFeatures:    disabled,
 		CycleWeeks:          cycleWeeks,
+		CooldownWeeks:       cooldownWeeks,
 		RequirementApproval: requirementApproval,
 		ArchivedAt:          archivedAt,
 		ArchivedByName:      archivedByName,

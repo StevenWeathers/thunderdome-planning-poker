@@ -82,6 +82,7 @@ type ProjectTemplateContent struct {
 	Automation       TemplateAutomation `json:"automation"`
 	// CycleWeeks is left out by templates made before projects had a cycle length
 	CycleWeeks    int                    `json:"cycleWeeks,omitempty"`
+	CooldownWeeks int                    `json:"cooldownWeeks,omitempty"`
 	Labels        []ProjectLabelInput    `json:"labels"`
 	ItemTemplates []TemplateItemTemplate `json:"itemTemplates"`
 	// SharedViews are the project's shared saved views, with the filters that fit another project

@@ -9,6 +9,8 @@
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
+  import { cooldownDates } from '../../components/sprint/cooldown';
+  import { featureEnabled } from '../../components/project/projectFeatures';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { guidePath } from '../../components/guides/guides';
   import { itemPageSize, loadItems } from '../../components/workitem/loadItems';
@@ -44,6 +46,11 @@
   let meta = $state<Partial<ProjectMeta>>({});
   let lookups = $state<ItemLookups>(emptyLookups());
   let sprint = $state<Sprint | null>(null);
+  const cooldown = $derived(
+    sprint?.endDate && featureEnabled(meta.disabledFeatures, 'cooldown')
+      ? cooldownDates(sprint.endDate, meta.cooldownWeeks ?? 2)
+      : null,
+  );
   // a completed sprint shows what was recorded, an open one the items in it
   let report = $state<SprintReportItem[]>([]);
   let items = $state<WorkItem[]>([]);
@@ -144,6 +151,11 @@
         {/if}
         {#if sprint.endDate}
           <span>{$LL.workItemEndDate()}: {formatReleaseDate(sprint.endDate)}</span>
+        {/if}
+        {#if cooldown}
+          <span data-testid="sprint-cooldown">
+            {$LL.cooldownPeriod({ start: formatReleaseDate(cooldown.start), end: formatReleaseDate(cooldown.end) })}
+          </span>
         {/if}
       </div>
       {#if sprint.goal}

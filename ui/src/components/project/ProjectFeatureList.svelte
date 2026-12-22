@@ -31,6 +31,7 @@
     feedback: () => $LL.feedback(),
     dependencies: () => $LL.dependencies(),
     cycles: () => $LL.projectFeatureCycles(),
+    cooldown: () => $LL.projectFeatureCooldown(),
   };
 
   // some can't be on without another, such as sprints without the backlog
@@ -67,6 +68,9 @@
 {/if}
 {#if !off.includes('cycles')}
   <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeatureCyclesHint()}</p>
+{/if}
+{#if !off.includes('cooldown')}
+  <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeatureCooldownHint()}</p>
 {/if}
 {#if off.includes('reports')}
   <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeaturesReportsHint()}</p>

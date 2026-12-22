@@ -54,11 +54,11 @@ func TestCreateProjectWithFeaturesOff(t *testing.T) {
 
 	details, err := projects.GetProjectContext(ctx, created.ID, user)
 	require.NoError(t, err)
-	assert.Equal(t, []string{"cycles", "releases", "sprints"}, details.DisabledFeatures)
+	assert.Equal(t, []string{"cooldown", "cycles", "releases", "sprints"}, details.DisabledFeatures)
 
 	plain := &thunderdome.Project{ProjectKey: "PLNFT", Name: "Plain", TeamID: &f.team}
 	require.NoError(t, projects.CreateProject(ctx, plain))
 	details, err = projects.GetProjectContext(ctx, plain.ID, user)
 	require.NoError(t, err)
-	assert.Equal(t, []string{"cycles"}, details.DisabledFeatures)
+	assert.Equal(t, []string{"cooldown", "cycles"}, details.DisabledFeatures)
 }

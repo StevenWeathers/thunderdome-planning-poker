@@ -10,6 +10,8 @@
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
+  import { cooldownDates } from '../../components/sprint/cooldown';
+  import { featureEnabled } from '../../components/project/projectFeatures';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
 
@@ -100,16 +102,35 @@
     completed: 'bg-green-500',
   };
   const sprintRows = $derived<TimelineRow[]>(
-    sprints.map(sprint => ({
-      id: sprint.id,
-      start: sprint.startDate,
-      end: sprint.endDate,
-      label: sprint.name,
-      href: `${appRoutes.projects}/${projectId}/sprints/${sprint.id}`,
-      color: sprintColor[sprint.state] ?? sprintColor.planned,
-      title: dates(sprint.startDate, sprint.endDate),
-      editable: canEdit && sprint.state !== 'completed',
-    })),
+    sprints.flatMap(sprint => {
+      const href = `${appRoutes.projects}/${projectId}/sprints/${sprint.id}`;
+      const row: TimelineRow = {
+        id: sprint.id,
+        start: sprint.startDate,
+        end: sprint.endDate,
+        label: sprint.name,
+        href,
+        color: sprintColor[sprint.state] ?? sprintColor.planned,
+        title: dates(sprint.startDate, sprint.endDate),
+        editable: canEdit && sprint.state !== 'completed',
+      };
+      if (!sprint.endDate || !featureEnabled(meta.disabledFeatures, 'cooldown')) {
+        return [row];
+      }
+      // follows from where the sprint ends, so it isn't moved by itself
+      const { start, end } = cooldownDates(sprint.endDate, meta.cooldownWeeks ?? 2);
+      const cooldown: TimelineRow = {
+        id: `cooldown-${sprint.id}`,
+        start,
+        end,
+        label: $LL.cooldownAfter({ name: sprint.name }),
+        href,
+        color: 'bg-amber-400',
+        title: dates(start, end),
+      };
+
+      return [row, cooldown];
+    }),
   );
 
   // a bar that was dragged keeps its new dates at once, and goes back when the server says no

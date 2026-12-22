@@ -240,7 +240,8 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 	}
 	content.DisabledFeatures = disabled
 	err = s.DB.QueryRowContext(ctx,
-		`SELECT cycle_weeks FROM thunderdome.project_setting WHERE project_id = $1`, projectID).Scan(&content.CycleWeeks)
+		`SELECT cycle_weeks, cooldown_weeks FROM thunderdome.project_setting WHERE project_id = $1`, projectID,
+	).Scan(&content.CycleWeeks, &content.CooldownWeeks)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, 0, fmt.Errorf("get project cycle length error: %w", err)
 	}
@@ -954,6 +955,14 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 			`UPDATE thunderdome.project_setting SET cycle_weeks = $2 WHERE project_id = $1`, projectID, content.CycleWeeks,
 		); err != nil {
 			return fmt.Errorf("set template cycle length error: %w", err)
+		}
+	}
+	if thunderdome.ValidCooldownWeeks(content.CooldownWeeks) {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_setting SET cooldown_weeks = $2 WHERE project_id = $1`,
+			projectID, content.CooldownWeeks,
+		); err != nil {
+			return fmt.Errorf("set template cooldown length error: %w", err)
 		}
 	}
 

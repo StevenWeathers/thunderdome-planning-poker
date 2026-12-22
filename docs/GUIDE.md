@@ -82,6 +82,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Work Items](#work-items)
   - [Sprints and the Backlog](#sprints-and-the-backlog)
   - [Cycles](#cycles)
+  - [Cooldown](#cooldown)
   - [Exporting Work Items](#exporting-work-items)
   - [Export a Project](#export-a-project)
   - [Planning Poker from Work Items](#planning-poker-from-work-items)
@@ -3687,6 +3688,20 @@ the feature list of the create form.
 - Completing a cycle starts with **Drop them as** chosen for the unfinished work. The other choices are still there.
 - Turning Cycles off brings back the sprint wording and defaults. Nothing else changes.
 - Project templates keep whether Cycles is on and the cycle length.
+
+### Cooldown
+
+Shape Up leaves a cooldown after each cycle. Turn on **Cooldown** under **Features** in the project's **Settings**, or
+in the feature list of the create form. It needs Sprints and works with or without Cycles, is off until a project admin
+turns it on, and is free.
+
+- A cooldown is the gap after a sprint, worked out from its end date. It has no dates or items of its own, and work done
+  in it belongs to no sprint.
+- It lasts 2 weeks, or the **Cooldown length** set in the project's settings, from 1 to 26 weeks.
+- The sprint's page shows its cooldown, and the timeline draws one after each sprint that has an end date.
+- Starting a sprint with no start date suggests the day after the cooldown of the team's last started sprint, counted
+  from the date it was planned to end rather than when it was completed. You can pick any other date.
+- Turning Cooldown off hides it. Project templates keep whether it is on and its length.
 
 ### Exporting Work Items
 

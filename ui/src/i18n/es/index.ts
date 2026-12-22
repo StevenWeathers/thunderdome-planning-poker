@@ -7817,8 +7817,20 @@ const es: Translation = {
   cycleLengthHint: 'Un ciclo nuevo toma la duración del anterior, o esta cuando no hay ninguno.',
   cycleSettingsSaved: 'Duración del ciclo guardada.',
   cycleSettingsSaveError: 'No se pudo guardar la duración del ciclo.',
+  projectFeatureCooldown: 'Enfriamiento',
+  projectFeatureCooldownHint:
+    'El enfriamiento deja un descanso entre sprints, o ciclos, y sugiere el siguiente inicio después.',
+  cooldownLength: 'Duración del enfriamiento en semanas',
+  cooldownLengthHint:
+    'El descanso cuenta desde el fin previsto de cada sprint, y el siguiente inicio se sugiere después. No se impone nada.',
+  cooldownSettingsSaved: 'Duración del enfriamiento guardada.',
+  cooldownSettingsSaveError: 'No se pudo guardar la duración del enfriamiento.',
+  cooldownAfter: 'Enfriamiento tras {name}',
+  cooldownPeriod: 'Enfriamiento: {start} – {end}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    cooldownLengthHint:
+      'El descanso cuenta desde el fin previsto de cada ciclo, y el siguiente inicio se sugiere después. No se impone nada.',
     projectActiveSprint: 'Ciclo activo',
     projectNoActiveSprint: 'No hay ningún ciclo activo.',
     projectExportDescription:

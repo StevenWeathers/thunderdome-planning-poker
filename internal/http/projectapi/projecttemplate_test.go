@@ -181,7 +181,7 @@ func TestProjectCreateFromTemplate(t *testing.T) {
 			body: `{"projectKey":"ABC","name":"n","templateId":"` + testTemplateID + `"}`},
 		{name: "an empty feature list is a choice", status: 200, fromTemplate: true, features: []string{},
 			body: `{"projectKey":"ABC","name":"n","templateId":"` + testTemplateID + `","disabledFeatures":[]}`},
-		{name: "chosen features win", status: 200, fromTemplate: true, features: []string{"sprints", "cycles"},
+		{name: "chosen features win", status: 200, fromTemplate: true, features: []string{"sprints", "cycles", "cooldown"},
 			body: `{"projectKey":"ABC","name":"n","templateId":"` + testTemplateID + `","disabledFeatures":["sprints"]}`},
 		{name: "template must be an ID", body: `{"projectKey":"ABC","name":"n","templateId":"nope"}`, status: 400},
 		{name: "template the owner can't use", status: 404, fromTemplate: true, err: thunderdome.ErrProjectTemplateNotFound,

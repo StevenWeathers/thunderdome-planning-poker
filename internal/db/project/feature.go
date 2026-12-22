@@ -65,16 +65,17 @@ func (s *Service) SetProjectFeatures(ctx context.Context, projectID string, disa
 	return nil
 }
 
-// cycleWeeks gets how long the project's cycles are
-func (s *Service) cycleWeeks(ctx context.Context, projectID string) (int, error) {
-	weeks := thunderdome.DefaultCycleWeeks
-	err := s.DB.QueryRowContext(ctx,
-		`SELECT cycle_weeks FROM thunderdome.project_setting WHERE project_id = $1`, projectID).Scan(&weeks)
+// cycleSettings gets how long the project's cycles and the cooldowns after them are
+func (s *Service) cycleSettings(ctx context.Context, projectID string) (cycleWeeks int, cooldownWeeks int, err error) {
+	cycleWeeks, cooldownWeeks = thunderdome.DefaultCycleWeeks, thunderdome.DefaultCooldownWeeks
+	err = s.DB.QueryRowContext(ctx,
+		`SELECT cycle_weeks, cooldown_weeks FROM thunderdome.project_setting WHERE project_id = $1`, projectID,
+	).Scan(&cycleWeeks, &cooldownWeeks)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return 0, fmt.Errorf("get project cycle length error: %w", err)
+		return 0, 0, fmt.Errorf("get project cycle settings error: %w", err)
 	}
 
-	return weeks, nil
+	return cycleWeeks, cooldownWeeks, nil
 }
 
 // SetCycleSettings sets how the project runs its cycles
@@ -88,6 +89,22 @@ func (s *Service) SetCycleSettings(ctx context.Context, projectID string, settin
 		projectID, settings.CycleWeeks,
 	); err != nil {
 		return fmt.Errorf("set project cycle settings error: %w", err)
+	}
+
+	return nil
+}
+
+// SetCooldownSettings sets the gap the project leaves after each sprint
+func (s *Service) SetCooldownSettings(ctx context.Context, projectID string, settings thunderdome.CooldownSettings) error {
+	if !thunderdome.ValidCooldownWeeks(settings.CooldownWeeks) {
+		return thunderdome.ErrCooldownSettingsInvalid
+	}
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_setting (project_id, cooldown_weeks) VALUES ($1, $2)
+		ON CONFLICT (project_id) DO UPDATE SET cooldown_weeks = EXCLUDED.cooldown_weeks, updated_at = NOW()`,
+		projectID, settings.CooldownWeeks,
+	); err != nil {
+		return fmt.Errorf("set project cooldown settings error: %w", err)
 	}
 
 	return nil

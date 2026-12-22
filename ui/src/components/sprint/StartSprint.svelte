@@ -6,6 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
+  import { addDays, today } from './cooldown';
   import type { Sprint } from '../../types/sprint';
 
   interface Props {
@@ -14,34 +15,23 @@
     previous?: Sprint;
     /** how long it is suggested to be when there is none before it */
     defaultDays?: number;
+    /** the day it is suggested to start when it has no start date, today when not given */
+    suggestedStart?: string;
     toggleClose: () => void;
     onStart: (startDate: string, endDate: string) => void;
   }
 
-  let { sprint, previous, defaultDays = 14, toggleClose, onStart }: Props = $props();
-
-  const dayLength = 86400000;
-
-  // in the viewer's time zone
-  function today() {
-    const now = new Date();
-
-    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  }
-
-  // dates alone are read as UTC, so no change of clocks gets in the way of counting days between them
-  const addDays = (date: string, days: number) =>
-    new Date(Date.parse(date) + days * dayLength).toISOString().slice(0, 10);
+  let { sprint, previous, defaultDays = 14, suggestedStart, toggleClose, onStart }: Props = $props();
 
   function suggestedDays() {
     if (!previous?.startDate || !previous.endDate) {
       return defaultDays;
     }
 
-    return Math.round((Date.parse(previous.endDate) - Date.parse(previous.startDate)) / dayLength);
+    return Math.round((Date.parse(previous.endDate) - Date.parse(previous.startDate)) / 86400000);
   }
 
-  let startDate = $state(untrack(() => sprint.startDate) || today());
+  let startDate = $state(untrack(() => sprint.startDate || suggestedStart) || today());
   let endDate = $state(untrack(() => sprint.endDate || addDays(startDate, suggestedDays())));
 
   function onSubmit(event: Event) {

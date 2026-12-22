@@ -7868,8 +7868,20 @@ const de: Translation = {
   cycleLengthHint: 'Ein neuer Zyklus übernimmt die Länge des vorherigen, oder diese, wenn es keinen gibt.',
   cycleSettingsSaved: 'Zykluslänge gespeichert.',
   cycleSettingsSaveError: 'Zykluslänge konnte nicht gespeichert werden.',
+  projectFeatureCooldown: 'Cooldown',
+  projectFeatureCooldownHint:
+    'Der Cooldown lässt zwischen Sprints oder Zyklen eine Pause und schlägt den nächsten Start danach vor.',
+  cooldownLength: 'Länge des Cooldowns in Wochen',
+  cooldownLengthHint:
+    'Die Pause zählt ab dem geplanten Ende jedes Sprints, und der nächste Start wird danach vorgeschlagen. Nichts wird erzwungen.',
+  cooldownSettingsSaved: 'Cooldown-Länge gespeichert.',
+  cooldownSettingsSaveError: 'Die Cooldown-Länge konnte nicht gespeichert werden.',
+  cooldownAfter: 'Cooldown nach {name}',
+  cooldownPeriod: 'Cooldown: {start} – {end}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    cooldownLengthHint:
+      'Die Pause zählt ab dem geplanten Ende jedes Zyklus, und der nächste Start wird danach vorgeschlagen. Nichts wird erzwungen.',
     projectActiveSprint: 'Aktiver Zyklus',
     projectNoActiveSprint: 'Kein Zyklus ist aktiv.',
     projectExportDescription:

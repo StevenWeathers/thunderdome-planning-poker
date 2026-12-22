@@ -14,6 +14,7 @@
   import ItemListKeys from '../../components/workitem/ItemListKeys.svelte';
   import SprintForm from '../../components/sprint/SprintForm.svelte';
   import StartSprint from '../../components/sprint/StartSprint.svelte';
+  import { startAfterCooldown, today } from '../../components/sprint/cooldown';
   import CompleteSprint from '../../components/sprint/CompleteSprint.svelte';
   import { completeSprint } from '../../components/sprint/completeSprint';
   import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
@@ -90,6 +91,7 @@
 
   const sprinting = $derived(featureEnabled(meta.disabledFeatures, 'sprints'));
   const cycling = $derived(featureEnabled(meta.disabledFeatures, 'cycles'));
+  const coolingDown = $derived(featureEnabled(meta.disabledFeatures, 'cooldown'));
   const canEstimate = $derived(AppConfig.FeaturePoker && featureEnabled(meta.disabledFeatures, 'poker'));
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
   // the sprints of one team, all when empty, grouped by team with those of the whole project first
@@ -653,6 +655,9 @@
       <StartSprint
         sprint={starting}
         previous={lastStarted}
+        suggestedStart={coolingDown
+          ? startAfterCooldown(sprints, starting, meta.cooldownWeeks ?? 2, today())
+          : undefined}
         defaultDays={cycling && meta.cycleWeeks ? meta.cycleWeeks * 7 : undefined}
         toggleClose={() => (starting = null)}
         onStart={start}

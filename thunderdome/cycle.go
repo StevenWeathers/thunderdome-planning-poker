@@ -10,6 +10,10 @@ const (
 	DefaultCycleWeeks = 6
 	// MaxCycleWeeks is the longest a project's cycles can be
 	MaxCycleWeeks = 26
+	// DefaultCooldownWeeks is how long a cooldown is until a project says otherwise
+	DefaultCooldownWeeks = 2
+	// MaxCooldownWeeks is the longest a project's cooldowns can be
+	MaxCooldownWeeks = 26
 )
 
 // ErrCycleSettingsInvalid is returned when a cycle length is out of range
@@ -26,8 +30,22 @@ func ValidCycleWeeks(weeks int) bool {
 	return weeks >= 1 && weeks <= MaxCycleWeeks
 }
 
+// ErrCooldownSettingsInvalid is returned when a cooldown length is out of range
+var ErrCooldownSettingsInvalid = errors.New("COOLDOWN_SETTINGS_INVALID")
+
+// CooldownSettings are the gap a project leaves after each of its sprints
+type CooldownSettings struct {
+	// CooldownWeeks is how long the gap is. It is worked out from where a sprint ends, and has no items of its own.
+	CooldownWeeks int `json:"cooldownWeeks"`
+}
+
+// ValidCooldownWeeks reports whether a project's cooldowns can be this long
+func ValidCooldownWeeks(weeks int) bool {
+	return weeks >= 1 && weeks <= MaxCooldownWeeks
+}
+
 // projectOptInFeatures are off unless a project asks for them, unlike the others
-var projectOptInFeatures = []string{ProjectFeatureCycles}
+var projectOptInFeatures = []string{ProjectFeatureCycles, ProjectFeatureCooldown}
 
 // NewProjectDisabledFeatures gets the features a new project starts with turned off, given those it was asked to start
 // without and the opt in ones it was asked to start with

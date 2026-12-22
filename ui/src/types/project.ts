@@ -41,12 +41,14 @@ export type ProjectFeature =
   | 'services'
   | 'feedback'
   | 'dependencies'
-  | 'cycles';
+  | 'cycles'
+  | 'cooldown';
 
 export type ProjectMeta = {
   disabledFeatures?: ProjectFeature[];
   /** how long a cycle is suggested to be when there is none before it */
   cycleWeeks?: number;
+  cooldownWeeks?: number;
   /** whether the project asks for sign-off of its requirements */
   requirementApproval?: boolean;
   role: string;

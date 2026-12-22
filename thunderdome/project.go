@@ -191,6 +191,8 @@ type ProjectContext struct {
 	DisabledFeatures []string `json:"disabledFeatures"`
 	// CycleWeeks is how long a cycle is suggested to be when there is none before it
 	CycleWeeks int `json:"cycleWeeks"`
+	// CooldownWeeks is the gap left after each sprint when the project has cooldown turned on
+	CooldownWeeks int `json:"cooldownWeeks"`
 	// RequirementApproval is whether the project asks for sign off of its requirements
 	RequirementApproval bool `json:"requirementApproval"`
 	// ArchivedAt and ArchivedByName say when and by whom the project was archived, which pages show beside its work
