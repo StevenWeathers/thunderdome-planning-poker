@@ -89,9 +89,9 @@ describe('CreateProject', () => {
       projectName: 'Apollo',
     });
 
-    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).toBeChecked();
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints', exact: true })).toBeChecked();
     await page.getByRole('radio', { name: 'Kanban' }).click();
-    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).not.toBeChecked();
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints', exact: true })).not.toBeChecked();
     await page.getByRole('checkbox', { name: 'Releases' }).click();
     await page.getByRole('button', { name: 'Create Project' }).click();
 
@@ -119,7 +119,7 @@ describe('CreateProject', () => {
       projectName: 'Apollo',
     });
 
-    const cycles = page.getByRole('checkbox', { name: 'Cycles' });
+    const cycles = page.getByRole('checkbox', { name: 'Run sprints as cycles' });
     await expect.element(cycles).not.toBeChecked();
     await cycles.click();
     await page.getByRole('button', { name: 'Create Project' }).click();
@@ -127,6 +127,34 @@ describe('CreateProject', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects', {
       method: 'POST',
       body: expect.objectContaining({ enabledFeatures: ['cycles'] }),
+    });
+  });
+
+  it('starts a Shape Up project with cycles, pitches, hill charts and cooldown, without roadmaps', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
+    render(CreateProject, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/teams/t1',
+      teamId: 't1',
+      projectKey: 'ABC',
+      projectName: 'Apollo',
+    });
+
+    await page.getByRole('radio', { name: 'Shape Up' }).click();
+    await page.getByRole('button', { name: 'Create Project' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects', {
+      method: 'POST',
+      body: {
+        projectKey: 'ABC',
+        name: 'Apollo',
+        isPublic: false,
+        color: 'gray',
+        teamId: 't1',
+        disabledFeatures: ['roadmaps'],
+        enabledFeatures: ['cycles', 'cooldown', 'pitches', 'hillCharts'],
+      },
     });
   });
 
@@ -139,10 +167,10 @@ describe('CreateProject', () => {
     });
 
     await page.getByRole('radio', { name: 'Kanban' }).click();
-    await page.getByRole('checkbox', { name: 'Sprints' }).click();
+    await page.getByRole('checkbox', { name: 'Sprints', exact: true }).click();
     await page.getByRole('radio', { name: 'Scrum' }).click();
 
-    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).toBeChecked();
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints', exact: true })).toBeChecked();
   });
 
   it("doesn't offer patterns when editing", async () => {

@@ -3780,6 +3780,7 @@ const fa: Translation = {
   projectTemplateKept: '{count} از {max} انتخاب شد',
   projectPatternScrum: 'اسکرام',
   projectPatternKanban: 'کانبان',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'الگو',
   projectPatternHint: 'با ویژگی‌های این روش کاری شروع می‌شود. در صورت نیاز، آن‌ها را در پایین تغییر دهید.',
   projectWorkItemsTitle: 'انواع، وضعیت‌ها و اولویت‌های آیتم‌های کاری',
@@ -7692,6 +7693,8 @@ const fa: Translation = {
   selfHostingSelfSsoOrg:
     'LDAP، OpenID Connect یا ورود با سرآیند را برای کل نمونه پیکربندی می‌کنید، یا مدیران سازمان‌ها ارائه‌دهندهٔ خود را متصل می‌کنند',
   projectFeatureCycles: 'چرخه‌ها',
+  projectFeatureCyclesUnderSprints: 'اجرای اسپرینت‌ها به‌صورت چرخه',
+  projectFeatureSprintsLockedHint: 'تا وقتی اسپرینت‌ها به‌صورت چرخه اجرا می‌شوند، روشن می‌مانند.',
   projectFeatureCyclesHint:
     'با چرخه‌ها، اسپرینت‌ها چرخه نامیده می‌شوند، مدت آن‌ها پیشنهاد می‌شود و کار ناتمام به‌طور پیش‌فرض کنار گذاشته می‌شود.',
   cycleLength: 'طول چرخه به هفته',

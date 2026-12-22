@@ -2662,19 +2662,21 @@ A project belongs to an organization, a department or a team. Open its **Project
   webhook, status rules and outbound webhooks) and **Import and export**.
 - To fill a new project from Jira, tick **Import the issues of a Jira project into it** when creating it, and
   [see below](#import-a-jira-project-into-a-project).
-- Pick how the team works when creating a project: **Scrum** has every feature on, **Kanban** has everything on except
-  Sprints. The features are listed below the choice, so tick or untick any of them before creating the project. A
-  pattern only suggests where to start, and admins can [change the features](#turn-off-features-a-project-doesnt-use)
-  later.
-- Through the API, a new project has every feature on unless the request lists some in `disabledFeatures`.
+- Pick how the team works when creating a project: **Scrum** has everything on except Cycles, Pitches and betting,
+  Hill charts and Cooldown. **Kanban** also has Sprints off. **Shape Up** has those four on and Roadmaps off, as it plans one cycle at
+  a time. The
+  features are listed below the choice, so tick or untick any of them before creating the project. A pattern only
+  suggests where to start, and admins can [change the features](#turn-off-features-a-project-doesnt-use) later.
+- Through the API, a new project has every feature on unless the request lists some in `disabledFeatures`, apart from
+  Cycles, Pitches and betting, Hill charts and Cooldown, which the request names in `enabledFeatures`.
 
 ### Project templates
 
 A project's setup can be saved as a template, for new projects to start from. Under **Save as template** in the
 project's **Settings**, name it and save. Saving needs a subscription of the team or organization that owns the project.
 
-- A template belongs to the organization, department or team that owns the project, and is offered beside Scrum and
-  Kanban when creating a project there or anywhere below it. A department's template is offered to its teams, an
+- A template belongs to the organization, department or team that owns the project, and is offered beside the
+  patterns when creating a project there or anywhere below it. A department's template is offered to its teams, an
   organization's to its departments and teams. A team's own template is only offered to that team. When creating a
   project a template replaces the pattern, and its features can still be ticked or unticked before creating.
 - It holds the features that are on, the backlog statuses and board limits, [automation](#automation), labels,
@@ -3264,7 +3266,9 @@ than 200 posts wait for approval at a time. The limits can be changed, see [Conf
 
 Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,
 Timeline, Roadmaps, Reports, Time tracking, Planning Poker, Retrospectives, Story Mapping, Wiki, Traceability, Incidents, Services,
-Feedback, Dependencies and [Cycles](#cycles). Everything except Cycles is on to begin with.
+Feedback, Dependencies,
+[Cycles](#cycles), [Cooldown](#cooldown), [Pitches and betting](#pitches) and [Hill charts](#hill-charts). Everything
+is on to begin with except those last four, which the **Shape Up** pattern turns on.
 
 - A feature that is off loses its sidebar link and pages, and its fields elsewhere. For example, without Releases work
   items have no release field, and without Time tracking there is no logging work or original estimate.
@@ -3677,9 +3681,9 @@ who is actually there. It is a subscribed feature for changing things; the team 
 
 ### Cycles
 
-Teams that work in cycles, as Shape Up teams do, can turn on **Cycles** under **Features** in the project's
-**Settings**. It needs Sprints, is off until a project admin turns it on, and is free. A new project can turn it on in
-the feature list of the create form.
+Teams that work in cycles, as Shape Up teams do, can turn on **Run sprints as cycles**, under **Sprints** in the
+**Features** of the project's **Settings**. Sprints can't be turned off while it is on. It needs Sprints, is off unless a project admin turns it on or the project starts as Shape Up, and is free. A
+new project can also turn it on in the feature list of the create form.
 
 - The project's pages say "cycle" wherever they would say "sprint", including filters, the board, reports and
   notifications. The [API](#api-access), webhooks, the query language, export columns, addresses and pages that cover
@@ -3693,8 +3697,8 @@ the feature list of the create form.
 ### Cooldown
 
 Shape Up leaves a cooldown after each cycle. Turn on **Cooldown** under **Features** in the project's **Settings**, or
-in the feature list of the create form. It needs Sprints and works with or without Cycles, is off until a project admin
-turns it on, and is free.
+in the feature list of the create form. It needs Sprints and works with or without Cycles, is off unless chosen, as
+the Shape Up pattern does, and is free.
 
 - A cooldown is the gap after a sprint, worked out from its end date. It has no dates or items of its own, and work done
   in it belongs to no sprint.
@@ -3708,7 +3712,7 @@ turns it on, and is free.
 
 Shape Up shapes work into pitches before committing to it. Turn on **Pitches and betting** under **Features** in the
 project's **Settings**, or in the feature list of the create form. It needs Sprints and works with or without Cycles, is
-off until a project admin turns it on, and is free.
+off unless chosen, as the Shape Up pattern does, and is free.
 
 - A **Pitch** is a work item type at the epic level. Its scopes are items under it, and their tasks sub-tasks. Epics
   don't change.

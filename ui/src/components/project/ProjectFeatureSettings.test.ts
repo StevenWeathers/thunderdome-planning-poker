@@ -36,6 +36,19 @@ describe('ProjectFeatureSettings', () => {
     await expect.poll(() => onSaved.mock.calls[0]?.[0]).toEqual(['timeline', 'releases']);
   });
 
+  it('keeps sprints on while they run as cycles', async () => {
+    open();
+
+    await expect.element(box('Sprints')).toBeDisabled();
+    await expect.element(box('Sprints')).toBeChecked();
+
+    await userEvent.click(box('Run sprints as cycles'));
+    await userEvent.click(box('Sprints'));
+
+    await expect.element(box('Sprints')).not.toBeChecked();
+    await expect.element(box('Run sprints as cycles')).toBeDisabled();
+  });
+
   it('has no sprints without the backlog', async () => {
     open();
 

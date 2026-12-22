@@ -15151,6 +15151,10 @@ type RootTranslation = {
 	 */
 	projectPatternKanban: string
 	/**
+	 * S​h​a​p​e​ ​U​p
+	 */
+	projectPatternShapeUp: string
+	/**
 	 * P​a​t​t​e​r​n
 	 */
 	projectPattern: string
@@ -30390,6 +30394,14 @@ type RootTranslation = {
 	 * C​y​c​l​e​s
 	 */
 	projectFeatureCycles: string
+	/**
+	 * R​u​n​ ​s​p​r​i​n​t​s​ ​a​s​ ​c​y​c​l​e​s
+	 */
+	projectFeatureCyclesUnderSprints: string
+	/**
+	 * S​p​r​i​n​t​s​ ​s​t​a​y​ ​o​n​ ​w​h​i​l​e​ ​t​h​e​y​ ​r​u​n​ ​a​s​ ​c​y​c​l​e​s​.
+	 */
+	projectFeatureSprintsLockedHint: string
 	/**
 	 * C​y​c​l​e​s​ ​c​a​l​l​ ​s​p​r​i​n​t​s​ ​c​y​c​l​e​s​,​ ​s​u​g​g​e​s​t​ ​t​h​e​i​r​ ​l​e​n​g​t​h​ ​a​n​d​ ​d​r​o​p​ ​u​n​f​i​n​i​s​h​e​d​ ​w​o​r​k​ ​b​y​ ​d​e​f​a​u​l​t​.
 	 */
@@ -45672,6 +45684,10 @@ export type TranslationFunctions = {
 	 */
 	projectPatternKanban: () => LocalizedString
 	/**
+	 * Shape Up
+	 */
+	projectPatternShapeUp: () => LocalizedString
+	/**
 	 * Pattern
 	 */
 	projectPattern: () => LocalizedString
@@ -60379,6 +60395,14 @@ export type TranslationFunctions = {
 	 * Cycles
 	 */
 	projectFeatureCycles: () => LocalizedString
+	/**
+	 * Run sprints as cycles
+	 */
+	projectFeatureCyclesUnderSprints: () => LocalizedString
+	/**
+	 * Sprints stay on while they run as cycles.
+	 */
+	projectFeatureSprintsLockedHint: () => LocalizedString
 	/**
 	 * Cycles call sprints cycles, suggest their length and drop unfinished work by default.
 	 */

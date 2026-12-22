@@ -30,7 +30,7 @@
     services: () => $LL.services(),
     feedback: () => $LL.feedback(),
     dependencies: () => $LL.dependencies(),
-    cycles: () => $LL.projectFeatureCycles(),
+    cycles: () => $LL.projectFeatureCyclesUnderSprints(),
     cooldown: () => $LL.projectFeatureCooldown(),
     pitches: () => $LL.projectFeaturePitches(),
     hillCharts: () => $LL.projectFeatureHillCharts(),
@@ -43,25 +43,44 @@
     return !!parent && !featureEnabled(off, parent);
   };
 
+  // cycles change how sprints behave, so unticking sprints mustn't look like a way to keep only cycles
+  const cyclesOn = $derived(featureEnabled(off, 'cycles'));
+  const locked = (feature: ProjectFeature) => feature === 'sprints' && cyclesOn;
+
   function toggle(feature: ProjectFeature, on: boolean) {
     off = on ? off.filter(other => other !== feature) : [...off, feature];
   }
 </script>
 
+{#snippet checkbox(feature: ProjectFeature)}
+  <label class="flex cursor-pointer items-center gap-2">
+    <input
+      type="checkbox"
+      class="h-4 w-4 disabled:cursor-not-allowed disabled:opacity-50"
+      id={`${idPrefix}-${feature}`}
+      checked={!off.includes(feature) && !needsParent(feature)}
+      disabled={needsParent(feature) || locked(feature)}
+      aria-describedby={locked(feature) ? `${idPrefix}-sprints-locked` : undefined}
+      onchange={event => toggle(feature, event.currentTarget.checked)}
+    />
+    {labels[feature]()}
+  </label>
+{/snippet}
+
 <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-  {#each offeredFeatures() as feature (feature)}
+  {#each offeredFeatures().filter(feature => feature !== 'cycles') as feature (feature)}
     <li>
-      <label class="flex cursor-pointer items-center gap-2">
-        <input
-          type="checkbox"
-          class="h-4 w-4"
-          id={`${idPrefix}-${feature}`}
-          checked={!off.includes(feature) && !needsParent(feature)}
-          disabled={needsParent(feature)}
-          onchange={event => toggle(feature, event.currentTarget.checked)}
-        />
-        {labels[feature]()}
-      </label>
+      {@render checkbox(feature)}
+      {#if feature === 'sprints'}
+        <div class="ms-6 mt-2">
+          {@render checkbox('cycles')}
+          {#if cyclesOn}
+            <p id={`${idPrefix}-sprints-locked`} class="text-sm text-gray-600 dark:text-gray-400">
+              {$LL.projectFeatureSprintsLockedHint()}
+            </p>
+          {/if}
+        </div>
+      {/if}
     </li>
   {/each}
 </ul>

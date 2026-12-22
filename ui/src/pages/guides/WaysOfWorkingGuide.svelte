@@ -30,7 +30,7 @@
   {featureEnabled}
   cta={{
     title: 'Ready to try one?',
-    text: 'Start from Scrum or Kanban, and change what a project uses at any time.',
+    text: 'Start from Scrum, Kanban or Shape Up, and change what a project uses at any time.',
     label: 'Set up a project',
     href: appRoutes.projects,
   }}
@@ -139,8 +139,8 @@
   {#snippet inThunderdome()}
     <ul>
       <li>
-        A new <strong>Project</strong> can start as <em>Scrum</em>, with every feature on, or as <em>Kanban</em>, with
-        everything on except sprints.
+        A new <strong>Project</strong> can start as <em>Scrum</em>, with sprints, as <em>Kanban</em>, without them, or
+        as <em>Shape Up</em>, with cycles, pitches and betting, hill charts and a cooldown, but no roadmaps.
       </li>
       <li>
         The choice only suggests where to start. Project admins can turn features, sprints included, on or off later.
@@ -156,7 +156,7 @@
     A team builds a product and also answers support requests. Planned work goes in two week sprints, and support kept
     breaking them.
   </p>
-  <GuideShot name="ways_of_working_guide" alt="The form for a new project, with Scrum and Kanban to start from">
+  <GuideShot name="ways_of_working_guide" alt="The form for a new project, with the patterns to start from">
     Choosing where a new project starts in Thunderdome.
   </GuideShot>
   <p>

@@ -3819,6 +3819,7 @@ const pt: Translation = {
   projectTemplateKept: '{count} de {max} escolhidos',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'Padrão',
   projectPatternHint: 'Começa com os recursos usados por esta forma de trabalhar. Altere-os abaixo se necessário.',
   reportBurndown: 'Burndown',
@@ -7783,6 +7784,8 @@ const pt: Translation = {
   selfHostingSelfSsoOrg:
     'Você configura LDAP, OpenID Connect ou cabeçalhos para a instância, ou deixa os administradores de organização conectarem o próprio provedor',
   projectFeatureCycles: 'Ciclos',
+  projectFeatureCyclesUnderSprints: 'Conduzir as sprints como ciclos',
+  projectFeatureSprintsLockedHint: 'As sprints continuam ativas enquanto forem conduzidas como ciclos.',
   projectFeatureCyclesHint:
     'Com ciclos, as sprints são chamadas de ciclos, a duração é sugerida e o trabalho inacabado é descartado por padrão.',
   cycleLength: 'Duração do ciclo em semanas',

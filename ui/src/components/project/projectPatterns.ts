@@ -16,4 +16,5 @@ export const projectPatterns: ProjectPattern[] = [
     name: LL => LL.projectPatternKanban(),
     disabled: ['sprints', 'cycles', 'cooldown', 'pitches', 'hillCharts'],
   },
+  { id: 'shapeUp', name: LL => LL.projectPatternShapeUp(), disabled: ['roadmaps'] },
 ];
