@@ -130,6 +130,33 @@ describe('CreateProject', () => {
     });
   });
 
+  it('starts a Shape Up project with cycles, pitches, hill charts and cooldown', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
+    render(CreateProject, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/teams/t1',
+      teamId: 't1',
+      projectKey: 'ABC',
+      projectName: 'Apollo',
+    });
+
+    await page.getByRole('radio', { name: 'Shape Up' }).click();
+    await page.getByRole('button', { name: 'Create Project' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects', {
+      method: 'POST',
+      body: {
+        projectKey: 'ABC',
+        name: 'Apollo',
+        isPublic: false,
+        color: 'gray',
+        teamId: 't1',
+        enabledFeatures: ['cycles', 'cooldown', 'pitches', 'hillCharts'],
+      },
+    });
+  });
+
   it('goes back to the pattern when it is chosen again', async () => {
     render(CreateProject, {
       xfetch: noTemplates(),

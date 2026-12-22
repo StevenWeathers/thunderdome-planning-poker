@@ -15151,6 +15151,10 @@ type RootTranslation = {
 	 */
 	projectPatternKanban: string
 	/**
+	 * S​h​a​p​e​ ​U​p
+	 */
+	projectPatternShapeUp: string
+	/**
 	 * P​a​t​t​e​r​n
 	 */
 	projectPattern: string
@@ -45671,6 +45675,10 @@ export type TranslationFunctions = {
 	 * Kanban
 	 */
 	projectPatternKanban: () => LocalizedString
+	/**
+	 * Shape Up
+	 */
+	projectPatternShapeUp: () => LocalizedString
 	/**
 	 * Pattern
 	 */

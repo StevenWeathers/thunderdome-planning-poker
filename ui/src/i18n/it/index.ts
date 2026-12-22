@@ -3834,6 +3834,7 @@ const it: Translation = {
   projectTemplateKept: '{count} di {max} scelti',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'Modello',
   projectPatternHint: 'Parte con le funzioni usate da questo modo di lavorare. Modificale qui sotto se serve.',
   reportBurndown: 'Burndown',

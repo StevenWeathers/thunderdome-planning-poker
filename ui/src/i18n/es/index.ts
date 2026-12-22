@@ -3825,6 +3825,7 @@ const es: Translation = {
   projectTemplateKept: '{count} de {max} elegidos',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'Patrón',
   projectPatternHint: 'Comienza con las funciones que usa esta forma de trabajar. Cámbialas abajo si hace falta.',
   projectWorkItemsTitle: 'Tipos, estados y prioridades de elementos de trabajo',

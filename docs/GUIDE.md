@@ -2662,19 +2662,20 @@ A project belongs to an organization, a department or a team. Open its **Project
   webhook, status rules and outbound webhooks) and **Import and export**.
 - To fill a new project from Jira, tick **Import the issues of a Jira project into it** when creating it, and
   [see below](#import-a-jira-project-into-a-project).
-- Pick how the team works when creating a project: **Scrum** has every feature on, **Kanban** has everything on except
-  Sprints. The features are listed below the choice, so tick or untick any of them before creating the project. A
-  pattern only suggests where to start, and admins can [change the features](#turn-off-features-a-project-doesnt-use)
-  later.
-- Through the API, a new project has every feature on unless the request lists some in `disabledFeatures`.
+- Pick how the team works when creating a project: **Scrum** has everything on except Cycles, Pitches and betting,
+  Hill charts and Cooldown. **Kanban** also has Sprints off. **Shape Up** has everything on, those four included. The
+  features are listed below the choice, so tick or untick any of them before creating the project. A pattern only
+  suggests where to start, and admins can [change the features](#turn-off-features-a-project-doesnt-use) later.
+- Through the API, a new project has every feature on unless the request lists some in `disabledFeatures`, apart from
+  Cycles, Pitches and betting, Hill charts and Cooldown, which the request names in `enabledFeatures`.
 
 ### Project templates
 
 A project's setup can be saved as a template, for new projects to start from. Under **Save as template** in the
 project's **Settings**, name it and save. Saving needs a subscription of the team or organization that owns the project.
 
-- A template belongs to the organization, department or team that owns the project, and is offered beside Scrum and
-  Kanban when creating a project there or anywhere below it. A department's template is offered to its teams, an
+- A template belongs to the organization, department or team that owns the project, and is offered beside the
+  patterns when creating a project there or anywhere below it. A department's template is offered to its teams, an
   organization's to its departments and teams. A team's own template is only offered to that team. When creating a
   project a template replaces the pattern, and its features can still be ticked or unticked before creating.
 - It holds the features that are on, the backlog statuses and board limits, [automation](#automation), labels,

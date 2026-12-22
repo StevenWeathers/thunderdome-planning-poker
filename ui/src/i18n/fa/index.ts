@@ -3780,6 +3780,7 @@ const fa: Translation = {
   projectTemplateKept: '{count} از {max} انتخاب شد',
   projectPatternScrum: 'اسکرام',
   projectPatternKanban: 'کانبان',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'الگو',
   projectPatternHint: 'با ویژگی‌های این روش کاری شروع می‌شود. در صورت نیاز، آن‌ها را در پایین تغییر دهید.',
   projectWorkItemsTitle: 'انواع، وضعیت‌ها و اولویت‌های آیتم‌های کاری',

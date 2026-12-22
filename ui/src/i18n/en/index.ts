@@ -3795,6 +3795,7 @@ const en: BaseTranslation = {
   projectTemplateKept: '{count} of {max} chosen',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'Pattern',
   projectPatternHint: 'Starts with the features this way of working uses. Change them below if needed.',
   projectWorkItemsTitle: 'Work item types, statuses and priorities',

@@ -3819,6 +3819,7 @@ const pt: Translation = {
   projectTemplateKept: '{count} de {max} escolhidos',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'Padrão',
   projectPatternHint: 'Começa com os recursos usados por esta forma de trabalhar. Altere-os abaixo se necessário.',
   reportBurndown: 'Burndown',

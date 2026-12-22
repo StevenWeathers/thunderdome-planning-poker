@@ -3807,6 +3807,7 @@ const ru: Translation = {
   projectTemplateKept: 'Выбрано {count} из {max}',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Канбан',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'Шаблон',
   projectPatternHint:
     'Начинается с функций, которые использует этот способ работы. При необходимости измените их ниже.',

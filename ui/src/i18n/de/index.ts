@@ -3849,6 +3849,7 @@ const de: Translation = {
   projectTemplateKept: '{count} von {max} ausgewählt',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
+  projectPatternShapeUp: 'Shape Up',
   projectPattern: 'Muster',
   projectPatternHint: 'Startet mit den Funktionen, die diese Arbeitsweise nutzt. Bei Bedarf unten ändern.',
   projectWorkItemsTitle: 'Typen, Status und Prioritäten von Arbeitselementen',
