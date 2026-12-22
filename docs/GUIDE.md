@@ -3748,6 +3748,21 @@ off until a project admin turns it on, and is free.
 - With the feature turned off, pitches are ordinary items: they show on the backlog and boards, no new ones can be made,
   and the text of a pitch can be read but not changed. Nothing is deleted.
 
+### Hill charts
+
+Project admins can turn on **Hill charts** in **Settings** under features. It needs sprints, works without pitches, is
+off unless chosen, and is free.
+
+- A sprint's page charts its standard items, such as stories and bugs. A bet pitch's page charts its scopes.
+- Each dot starts at the foot of the hill. Any project member can drag it, or use the arrow keys, from **Figuring it
+  out** over the top to **Getting it done**, and then **Move** it, with a note if they like. Every move is kept.
+- Moving a dot never changes the item's status. A done item sits at the far end, and a reopened one goes back to where
+  it last was.
+- Turning the feature off only hides the charts; the positions and history are kept.
+- The API moves a dot with `PUT /api/projects/{projectId}/items/{itemId}/hill-position`, and lists its moves at
+  `GET /api/projects/{projectId}/items/{itemId}/hill-moves`. A script that sends
+  `PUT /api/projects/{projectId}/features` a fixed list without `hillCharts` turns it on.
+
 ### Exporting Work Items
 
 - On the **Work items** page, select items, choose **CSV**, **XML** or **JSON**, then **Export**. **Select all on this

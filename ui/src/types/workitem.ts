@@ -259,6 +259,8 @@ export type ItemPitch = {
 export type WorkItem = {
   /** set on a scope of a pitch that can be cut */
   niceToHave?: boolean;
+  /** where its dot is on the hill chart, 0 to 100 */
+  hillPosition?: number;
   pitch?: ItemPitch;
   id: string;
   /** only given for a single item */

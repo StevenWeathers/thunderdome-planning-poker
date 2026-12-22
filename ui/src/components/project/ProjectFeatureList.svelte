@@ -33,6 +33,7 @@
     cycles: () => $LL.projectFeatureCycles(),
     cooldown: () => $LL.projectFeatureCooldown(),
     pitches: () => $LL.projectFeaturePitches(),
+    hillCharts: () => $LL.projectFeatureHillCharts(),
   };
 
   // some can't be on without another, such as sprints without the backlog
@@ -75,6 +76,9 @@
 {/if}
 {#if !off.includes('pitches')}
   <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeaturePitchesHint()}</p>
+{/if}
+{#if !off.includes('hillCharts')}
+  <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeatureHillChartsHint()}</p>
 {/if}
 {#if off.includes('reports')}
   <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeaturesReportsHint()}</p>

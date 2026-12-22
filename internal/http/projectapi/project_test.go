@@ -703,7 +703,7 @@ func TestCreateStartsWithFeaturesOff(t *testing.T) {
 		want []string
 	}{
 		{"none left out", `{"projectKey":"ABC","name":"n"}`, nil},
-		{"settled order, sprints follow the backlog", `{"projectKey":"ABC","name":"n","disabledFeatures":["timeline","backlog"]}`, []string{"backlog", "sprints", "timeline", "cycles", "cooldown", "pitches"}},
+		{"settled order, sprints follow the backlog", `{"projectKey":"ABC","name":"n","disabledFeatures":["timeline","backlog"]}`, []string{"backlog", "sprints", "timeline", "cycles", "cooldown", "pitches", "hillCharts"}},
 	}
 
 	for _, tt := range tests {

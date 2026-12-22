@@ -6189,6 +6189,10 @@ definitions:
         - $ref: '#/definitions/thunderdome.ItemFlag'
         description: Flag says the item needs attention and why, nil when it isn't
           flagged
+      hillPosition:
+        description: HillPosition is where the item's dot was last put on the hill
+          chart, 0 to 100
+        type: integer
       id:
         type: string
       importedAssignee:
@@ -7577,6 +7581,29 @@ definitions:
       stable:
         type: integer
     type: object
+  thunderdome.HillMove:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: string
+      note:
+        type: string
+      position:
+        type: integer
+      userName:
+        description: UserName is who moved it, empty once they are gone
+        type: string
+    type: object
+  thunderdome.HillMoveInput:
+    properties:
+      note:
+        type: string
+      position:
+        description: Position runs from 0, where nothing is figured out, over the
+          top at 50 to 100, done
+        type: integer
+    type: object
   thunderdome.Holiday:
     properties:
       date:
@@ -8369,6 +8396,10 @@ definitions:
         - $ref: '#/definitions/thunderdome.ItemFlag'
         description: Flag says the item needs attention and why, nil when it isn't
           flagged
+      hillPosition:
+        description: HillPosition is where the item's dot was last put on the hill
+          chart, 0 to 100
+        type: integer
       id:
         type: string
       importedAssignee:
@@ -77065,6 +77096,106 @@ paths:
       summary: Flag Item
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/hill-moves:
+    get:
+      description: get the moves of an item's dot on the hill chart, the latest first
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.HillMove'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Hill Moves
+      tags:
+      - item
+  /projects/{projectId}/items/{itemId}/hill-position:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        moves a standard item's dot on the hill chart, from 0, where nothing is figured out, over the top
+        at 50 to 100, done. The move and its note are kept, and the item's status is left as it is. Done
+        items stay at the far end and can't be moved. The project must have hill charts turned on. Any project
+        member may.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: where to, and why
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.HillMoveInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Item On Hill
+      tags:
+      - item
   /projects/{projectId}/items/{itemId}/history:
     get:
       description: get the changes made to a work item, newest first, one entry for

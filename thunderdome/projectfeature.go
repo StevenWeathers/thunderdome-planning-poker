@@ -30,6 +30,8 @@ const (
 	ProjectFeatureCooldown = "cooldown"
 	// ProjectFeaturePitches offers pitches and betting, and is off unless a project asks for it
 	ProjectFeaturePitches = "pitches"
+	// ProjectFeatureHillCharts shows how far along work is on a hill chart, and is off unless a project asks for it
+	ProjectFeatureHillCharts = "hillCharts"
 )
 
 var projectFeatures = []string{
@@ -38,7 +40,7 @@ var projectFeatures = []string{
 	ProjectFeatureRetros, ProjectFeatureStoryboards, ProjectFeatureWiki,
 	ProjectFeatureTraceability, ProjectFeatureIncidents, ProjectFeatureServices, ProjectFeatureFeedback,
 	ProjectFeatureDependencies, ProjectFeatureCycles, ProjectFeatureCooldown,
-	ProjectFeaturePitches,
+	ProjectFeaturePitches, ProjectFeatureHillCharts,
 }
 
 // projectFeatureParents are the features that can't be on without another: sprints are planned from the backlog, and
@@ -49,6 +51,7 @@ var projectFeatureParents = map[string]string{
 	ProjectFeatureCycles:       ProjectFeatureSprints,
 	ProjectFeatureCooldown:     ProjectFeatureSprints,
 	ProjectFeaturePitches:      ProjectFeatureSprints,
+	ProjectFeatureHillCharts:   ProjectFeatureSprints,
 	ProjectFeatureTraceability: ProjectFeatureReports,
 	ProjectFeatureIncidents:    ProjectFeatureReports,
 }

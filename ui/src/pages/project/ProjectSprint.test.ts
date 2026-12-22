@@ -58,6 +58,10 @@ function setup(state: string, sprintId = 's1') {
           averageVelocity: null,
         },
       },
+      '/api/projects/p1/items?sprintId=s1&level=1&limit=1000': {
+        data: [{ id: '1', itemKey: 'APP-1', title: 'Item 1', statusId: 'todo', assignees: [] }],
+        meta: { count: 1 },
+      },
       '/api/projects/p1/items?sprintId=s1&limit=1000': {
         data: [{ id: '1', itemKey: 'APP-1', title: 'Item 1', statusId: 'todo', assignees: [] }],
         meta: { count: 1 },
@@ -103,6 +107,7 @@ describe('ProjectSprint', () => {
     // counted by the server, so it holds however many items have been loaded
     await expect.element(page.getByTestId('sprint-items-todo').getByRole('heading')).toHaveTextContent('1');
     await expect.element(page.getByText('Ship sign in')).toBeVisible();
+    await expect.element(page.getByTestId('hill-dot')).toHaveAttribute('data-position', '0');
     expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/sprints/s1/report');
   });
 

@@ -3,6 +3,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
+  import HillChart from '../../components/hill/HillChart.svelte';
   import SkillGaps from '../../components/workitem/SkillGaps.svelte';
   import SprintReport from '../../components/sprint/SprintReport.svelte';
   import SprintCapacity from '../../components/sprint/SprintCapacity.svelte';
@@ -55,6 +56,11 @@
   let report = $state<SprintReportItem[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
+  // the standard items, each a dot on the hill chart
+  let hillItems = $state<WorkItem[]>([]);
+  const charted = $derived(
+    sprint !== null && sprint.state !== 'completed' && featureEnabled(meta.disabledFeatures, 'hillCharts'),
+  );
   // how many items have been asked for, so that a reload keeps what was shown
   let wanted = itemPageSize;
   let missing = $state(false);
@@ -79,8 +85,18 @@
       report = (await data(`/sprints/${sprintId}/report`)).data;
     } else {
       ({ items, count: itemCount } = await loadItems(xfetch, projectPrefix, `sprintId=${sprintId}`, wanted));
+      if (featureEnabled(meta.disabledFeatures, 'hillCharts')) {
+        loadHill();
+      }
     }
     sprint = found;
+  }
+
+  // the chart is apart from the page, which is worth showing without it
+  function loadHill() {
+    loadItems(xfetch, projectPrefix, `sprintId=${sprintId}&level=1`, Infinity)
+      .then(list => (hillItems = list.items))
+      .catch(() => notifications.danger($PL.sprintError()));
   }
 
   function loadMore() {
@@ -183,6 +199,19 @@
           </div>
           <SprintBurndown {xfetch} {notifications} {projectPrefix} {sprint} {unit} />
         </section>
+      {/if}
+
+      {#if charted}
+        <HillChart
+          items={hillItems}
+          {lookups}
+          {projectId}
+          {projectPrefix}
+          readOnly={!!meta.archivedAt || meta.role === 'VIEWER'}
+          onChanged={loadHill}
+          {xfetch}
+          {notifications}
+        />
       {/if}
 
       {#if sprint.state === 'completed'}

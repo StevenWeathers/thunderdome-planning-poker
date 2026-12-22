@@ -10,6 +10,10 @@ export interface ProjectPattern {
 
 /** the ways of working a new project can start from, they only suggest which features are on */
 export const projectPatterns: ProjectPattern[] = [
-  { id: 'scrum', name: LL => LL.projectPatternScrum(), disabled: ['cycles', 'cooldown', 'pitches'] },
-  { id: 'kanban', name: LL => LL.projectPatternKanban(), disabled: ['sprints', 'cycles', 'cooldown', 'pitches'] },
+  { id: 'scrum', name: LL => LL.projectPatternScrum(), disabled: ['cycles', 'cooldown', 'pitches', 'hillCharts'] },
+  {
+    id: 'kanban',
+    name: LL => LL.projectPatternKanban(),
+    disabled: ['sprints', 'cycles', 'cooldown', 'pitches', 'hillCharts'],
+  },
 ];

@@ -187,6 +187,8 @@ func (s *Service) RegisterProjectRoutes(router *http.ServeMux, prefix string, wr
 	router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/flag", wrap.User(s.handleItemFlagSet()))
 	router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/pitch", wrap.User(s.handleSetItemPitch()))
 	router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/nice-to-have", wrap.User(s.handleSetItemNiceToHave()))
+	router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/hill-position", wrap.User(s.handleMoveItemOnHill()))
+	router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/hill-moves", wrap.User(s.handleGetItemHillMoves()))
 	router.Handle("GET "+prefix+"/api/projects/{projectId}/custom-fields", wrap.User(s.handleGetProjectCustomFields()))
 	router.Handle("POST "+prefix+"/api/projects/{projectId}/custom-fields", wrap.Admin(s.handleProjectCustomFieldCreate()))
 	router.Handle("PUT "+prefix+"/api/projects/{projectId}/custom-fields/{fieldId}", wrap.Admin(s.handleProjectCustomFieldUpdate()))

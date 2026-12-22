@@ -273,6 +273,8 @@ type Item struct {
 	Pitch *ItemPitch `json:"pitch,omitempty"`
 	// NiceToHave is set on a scope of a pitch that can be cut
 	NiceToHave bool `json:"niceToHave"`
+	// HillPosition is where the item's dot was last put on the hill chart, 0 to 100
+	HillPosition int `json:"hillPosition,omitempty"`
 }
 
 // The stages unstarted work goes through

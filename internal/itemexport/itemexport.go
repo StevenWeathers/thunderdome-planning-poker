@@ -47,6 +47,7 @@ var csvHeader = []string{
 	"Assignees", "Reporter", "Labels", "Release", "Sprint", "Start Date", "End Date", "External Reference",
 	"External Link", "Created", "Updated", "Archived", "Acceptance Criteria", "Tech Debt", "Debt Impact", "Debt Effort",
 	"Score", "Solution", "Rabbit Holes", "No-gos", "Appetite", "Pitch State", "Nice To Have",
+	"Hill Position",
 }
 
 // Write puts the items into w in the format
@@ -104,6 +105,7 @@ func writeCSV(w io.Writer, items []*thunderdome.ExportedItem) error {
 			item.ExternalReferenceID, item.ExternalReferenceLink, item.CreatedAt.UTC().Format(time.RFC3339),
 			item.UpdatedAt.UTC().Format(time.RFC3339), archived, criteriaCell(item.AcceptanceCriteria), yesNo(item.TechDebt), item.DebtImpact, item.DebtEffort,
 			scoreCell(item.Score), item.Solution, item.RabbitHoles, item.NoGos, item.Appetite, item.PitchState, strconv.FormatBool(item.NiceToHave),
+			strconv.Itoa(item.HillPosition),
 		}
 		for index := range record {
 			record[index] = cell(record[index])

@@ -92416,6 +92416,163 @@
                 ]
             }
         },
+        "/projects/{projectId}/items/{itemId}/hill-moves": {
+            "get": {
+                "description": "get the moves of an item's dot on the hill chart, the latest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "item"
+                ],
+                "summary": "Get Item Hill Moves",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.HillMove"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/hill-position": {
+            "put": {
+                "description": "moves a standard item's dot on the hill chart, from 0, where nothing is figured out, over the top\nat 50 to 100, done. The move and its note are kept, and the item's status is left as it is. Done\nitems stay at the far end and can't be moved. The project must have hill charts turned on. Any project\nmember may.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "item"
+                ],
+                "summary": "Move Item On Hill",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where to, and why",
+                        "name": "move",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.HillMoveInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Item"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items/{itemId}/history": {
             "get": {
                 "description": "get the changes made to a work item, newest first, one entry for each field changed",
@@ -153909,6 +154066,10 @@
                         }
                     ]
                 },
+                "hillPosition": {
+                    "description": "HillPosition is where the item's dot was last put on the hill chart, 0 to 100",
+                    "type": "integer"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -155881,6 +156042,39 @@
                 }
             }
         },
+        "thunderdome.HillMove": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "userName": {
+                    "description": "UserName is who moved it, empty once they are gone",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.HillMoveInput": {
+            "type": "object",
+            "properties": {
+                "note": {
+                    "type": "string"
+                },
+                "position": {
+                    "description": "Position runs from 0, where nothing is figured out, over the top at 50 to 100, done",
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.Holiday": {
             "type": "object",
             "properties": {
@@ -156946,6 +157140,10 @@
                             "$ref": "#/definitions/thunderdome.ItemFlag"
                         }
                     ]
+                },
+                "hillPosition": {
+                    "description": "HillPosition is where the item's dot was last put on the hill chart, 0 to 100",
+                    "type": "integer"
                 },
                 "id": {
                     "type": "string"

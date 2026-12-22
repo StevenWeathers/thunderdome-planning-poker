@@ -79,6 +79,7 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 		out.TechDebt, out.DebtImpact, out.DebtEffort = item.TechDebt, item.DebtImpact, item.DebtEffort
 		out.Score = item.Score
 		out.NiceToHave = item.NiceToHave
+		out.HillPosition = item.HillPosition
 		out.Description = s.exportedText(item.Description)
 		if pitch := item.Pitch; pitch != nil {
 			out.Solution, out.RabbitHoles = s.exportedText(pitch.Solution), s.exportedText(pitch.RabbitHoles)

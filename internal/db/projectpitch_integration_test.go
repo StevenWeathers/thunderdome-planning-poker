@@ -557,6 +557,58 @@ func TestProjectPitches(t *testing.T) {
 		assert.Nil(t, saved.SprintID)
 	})
 
+	t.Run("keeps where a dot is on the hill and how it got there", func(t *testing.T) {
+		scope := add("Figure out sync", "story", "")
+		task := add("Read the docs", "sub-task", scope.ID)
+		at := func(position int, note string) thunderdome.HillMoveInput {
+			return thunderdome.HillMoveInput{Position: &position, Note: note}
+		}
+		status := func(key string) {
+			for _, entry := range lookups.Statuses {
+				if entry.Key == key {
+					_, err := items.PatchItem(ctx, p.ID, scope.ID,
+						thunderdome.ItemPatch{StatusID: &entry.ID, ActorID: user})
+					require.NoError(t, err)
+				}
+			}
+		}
+
+		_, err := items.MoveItemOnHill(ctx, p.ID, scope.ID, user, at(30, ""))
+		assert.ErrorIs(t, err, thunderdome.ErrHillChartsOff, "off unless asked for")
+		_, err = d.DB.ExecContext(ctx,
+			`DELETE FROM thunderdome.project_disabled_feature WHERE project_id = $1 AND feature = 'hillCharts'`, p.ID)
+		require.NoError(t, err)
+
+		moved, err := items.MoveItemOnHill(ctx, p.ID, scope.ID, user, at(30, "spiked it"))
+		require.NoError(t, err)
+		assert.Equal(t, 30, moved.HillPosition)
+		assert.Equal(t, scope.StatusID, moved.StatusID)
+		_, err = items.MoveItemOnHill(ctx, p.ID, task.ID, user, at(30, ""))
+		assert.ErrorIs(t, err, thunderdome.ErrItemNotOnHill)
+		_, err = items.MoveItemOnHill(ctx, p.ID, pitch.ID, user, at(30, ""))
+		assert.ErrorIs(t, err, thunderdome.ErrItemNotOnHill)
+
+		status("done")
+		_, err = items.MoveItemOnHill(ctx, p.ID, scope.ID, user, at(40, ""))
+		assert.ErrorIs(t, err, thunderdome.ErrItemDone)
+		_, err = items.PatchItem(ctx, p.ID, scope.ID, thunderdome.ItemPatch{StatusID: &scope.StatusID, ActorID: user})
+		require.NoError(t, err)
+		_, err = items.MoveItemOnHill(ctx, p.ID, scope.ID, user, at(55, ""))
+		require.NoError(t, err)
+
+		moves, err := items.ListHillMoves(ctx, p.ID, scope.ID)
+		require.NoError(t, err)
+		require.Len(t, moves, 2)
+		assert.Equal(t, []int{55, 30}, []int{moves[0].Position, moves[1].Position})
+		assert.Equal(t, "spiked it", moves[1].Note)
+
+		clone, err := items.CloneItem(ctx, p.ID, scope.ID, user, "")
+		require.NoError(t, err)
+		copied, err := items.GetItem(ctx, p.ID, clone.ID)
+		require.NoError(t, err)
+		assert.Zero(t, copied.HillPosition)
+	})
+
 	t.Run("is copied by a clone, to be shaped", func(t *testing.T) {
 		clone, err := items.CloneItem(ctx, p.ID, pitch.ID, user, "")
 		require.NoError(t, err)

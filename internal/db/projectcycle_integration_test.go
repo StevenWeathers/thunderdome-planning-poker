@@ -35,10 +35,10 @@ func TestProjectCycles(t *testing.T) {
 	}
 
 	plain := create("PLN")
-	assert.Equal(t, []string{"cooldown", "cycles", "pitches"}, projectContext(plain.ID).DisabledFeatures)
+	assert.Equal(t, []string{"cooldown", "cycles", "hillCharts", "pitches"}, projectContext(plain.ID).DisabledFeatures)
 
 	cycling := create("CYC", "cycles")
-	assert.Equal(t, []string{"cooldown", "pitches"}, projectContext(cycling.ID).DisabledFeatures)
+	assert.Equal(t, []string{"cooldown", "hillCharts", "pitches"}, projectContext(cycling.ID).DisabledFeatures)
 	assert.Equal(t, thunderdome.DefaultCycleWeeks, projectContext(cycling.ID).CycleWeeks)
 
 	require.NoError(t, projects.SetCycleSettings(ctx, cycling.ID, thunderdome.CycleSettings{CycleWeeks: 4}))
@@ -51,11 +51,11 @@ func TestProjectCycles(t *testing.T) {
 	require.NoError(t, err)
 	copied := &thunderdome.Project{ProjectKey: "CPY", Name: "copy", TeamID: &f.team}
 	require.NoError(t, items.CreateProjectFromTemplate(ctx, copied, template.ID, user, true))
-	assert.Equal(t, []string{"cooldown", "pitches"}, projectContext(copied.ID).DisabledFeatures)
+	assert.Equal(t, []string{"cooldown", "hillCharts", "pitches"}, projectContext(copied.ID).DisabledFeatures)
 	assert.Equal(t, 4, projectContext(copied.ID).CycleWeeks)
 
 	// a list of features named when creating wins over the template's, and leaves the opt in ones off
 	without := &thunderdome.Project{ProjectKey: "NOC", Name: "without", TeamID: &f.team, DisabledFeatures: []string{}}
 	require.NoError(t, items.CreateProjectFromTemplate(ctx, without, template.ID, user, true))
-	assert.Equal(t, []string{"cooldown", "cycles", "pitches"}, projectContext(without.ID).DisabledFeatures)
+	assert.Equal(t, []string{"cooldown", "cycles", "hillCharts", "pitches"}, projectContext(without.ID).DisabledFeatures)
 }
