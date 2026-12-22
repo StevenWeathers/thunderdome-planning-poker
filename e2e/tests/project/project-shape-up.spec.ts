@@ -24,7 +24,12 @@ test.describe("Shape Up projects", { tag: ["@project"] }, () => {
     await projects.keyField.fill("SU");
     await projects.nameField.fill(`Shaped ${run}`);
     await page.getByRole("radio", { name: "Shape Up" }).check();
-    for (const feature of ["Cycles", "Pitches and betting", "Hill charts", "Cooldown"]) {
+    for (const feature of [
+      "Run sprints as cycles",
+      "Pitches and betting",
+      "Hill charts",
+      "Cooldown",
+    ]) {
       await expect(page.getByRole("checkbox", { name: feature })).toBeChecked();
     }
     const created = page.waitForResponse(

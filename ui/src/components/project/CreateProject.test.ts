@@ -89,9 +89,9 @@ describe('CreateProject', () => {
       projectName: 'Apollo',
     });
 
-    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).toBeChecked();
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints', exact: true })).toBeChecked();
     await page.getByRole('radio', { name: 'Kanban' }).click();
-    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).not.toBeChecked();
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints', exact: true })).not.toBeChecked();
     await page.getByRole('checkbox', { name: 'Releases' }).click();
     await page.getByRole('button', { name: 'Create Project' }).click();
 
@@ -119,7 +119,7 @@ describe('CreateProject', () => {
       projectName: 'Apollo',
     });
 
-    const cycles = page.getByRole('checkbox', { name: 'Cycles' });
+    const cycles = page.getByRole('checkbox', { name: 'Run sprints as cycles' });
     await expect.element(cycles).not.toBeChecked();
     await cycles.click();
     await page.getByRole('button', { name: 'Create Project' }).click();
@@ -166,10 +166,10 @@ describe('CreateProject', () => {
     });
 
     await page.getByRole('radio', { name: 'Kanban' }).click();
-    await page.getByRole('checkbox', { name: 'Sprints' }).click();
+    await page.getByRole('checkbox', { name: 'Sprints', exact: true }).click();
     await page.getByRole('radio', { name: 'Scrum' }).click();
 
-    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).toBeChecked();
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints', exact: true })).toBeChecked();
   });
 
   it("doesn't offer patterns when editing", async () => {

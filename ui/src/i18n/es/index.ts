@@ -7812,6 +7812,8 @@ const es: Translation = {
   selfHostingSelfSsoOrg:
     'Configuras LDAP, OpenID Connect o cabeceras para la instancia, o dejas que los administradores de cada organización conecten su proveedor',
   projectFeatureCycles: 'Ciclos',
+  projectFeatureCyclesUnderSprints: 'Llevar los sprints como ciclos',
+  projectFeatureSprintsLockedHint: 'Los sprints siguen activos mientras funcionen como ciclos.',
   projectFeatureCyclesHint:
     'Con ciclos, los sprints se llaman ciclos, se sugiere su duración y lo no terminado se descarta por defecto.',
   cycleLength: 'Duración del ciclo en semanas',

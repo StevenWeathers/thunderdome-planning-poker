@@ -7714,6 +7714,8 @@ const en: BaseTranslation = {
   selfHostingSelfSsoOrg:
     'You configure LDAP, OpenID Connect or header sign in for the instance, or let organization admins connect their own provider',
   projectFeatureCycles: 'Cycles',
+  projectFeatureCyclesUnderSprints: 'Run sprints as cycles',
+  projectFeatureSprintsLockedHint: 'Sprints stay on while they run as cycles.',
   projectFeatureCyclesHint: 'Cycles call sprints cycles, suggest their length and drop unfinished work by default.',
   cycleLength: 'Cycle length in weeks',
   cycleLengthHint: 'A new cycle takes the length of the one before it, or this when there is none.',

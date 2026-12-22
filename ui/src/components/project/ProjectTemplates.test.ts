@@ -38,7 +38,7 @@ describe('CreateProject templates', () => {
     });
 
     await page.getByRole('radio', { name: 'Sprint kit' }).click();
-    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).not.toBeChecked();
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints', exact: true })).not.toBeChecked();
     await page.getByRole('checkbox', { name: 'Releases' }).click();
     await page.getByRole('button', { name: 'Create Project' }).click();
 

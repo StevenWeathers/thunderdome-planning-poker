@@ -7759,6 +7759,8 @@ const ru: Translation = {
   selfHostingSelfSsoOrg:
     'Вы настраиваете LDAP, OpenID Connect или заголовки для всего экземпляра, либо администраторы организаций подключают своих провайдеров',
   projectFeatureCycles: 'Циклы',
+  projectFeatureCyclesUnderSprints: 'Вести спринты как циклы',
+  projectFeatureSprintsLockedHint: 'Спринты остаются включёнными, пока они идут как циклы.',
   projectFeatureCyclesHint:
     'С циклами спринты называются циклами, предлагается их длительность, а незавершённое по умолчанию отменяется.',
   cycleLength: 'Длительность цикла в неделях',

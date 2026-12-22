@@ -3680,8 +3680,8 @@ who is actually there. It is a subscribed feature for changing things; the team 
 
 ### Cycles
 
-Teams that work in cycles, as Shape Up teams do, can turn on **Cycles** under **Features** in the project's
-**Settings**. It needs Sprints, is off unless a project admin turns it on or the project starts as Shape Up, and is free. A
+Teams that work in cycles, as Shape Up teams do, can turn on **Run sprints as cycles**, under **Sprints** in the
+**Features** of the project's **Settings**. Sprints can't be turned off while it is on. It needs Sprints, is off unless a project admin turns it on or the project starts as Shape Up, and is free. A
 new project can also turn it on in the feature list of the create form.
 
 - The project's pages say "cycle" wherever they would say "sprint", including filters, the board, reports and

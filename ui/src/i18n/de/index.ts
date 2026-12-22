@@ -7863,6 +7863,8 @@ const de: Translation = {
   selfHostingSelfSsoOrg:
     'Sie richten LDAP, OpenID Connect oder Header-Anmeldung für die Instanz ein, oder Organisationsadmins binden ihren eigenen Anbieter an',
   projectFeatureCycles: 'Zyklen',
+  projectFeatureCyclesUnderSprints: 'Sprints als Zyklen führen',
+  projectFeatureSprintsLockedHint: 'Sprints bleiben an, solange sie als Zyklen laufen.',
   projectFeatureCyclesHint:
     'Mit Zyklen heißen Sprints Zyklen, ihre Länge wird vorgeschlagen und Unerledigtes standardmäßig verworfen.',
   cycleLength: 'Zykluslänge in Wochen',
