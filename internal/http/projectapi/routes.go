@@ -237,6 +237,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/boards/{boardId}/settings", s.ProjectUser(s.handleGetBoardSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/boards/{boardId}/settings", s.ProjectAdmin(s.handleSetBoardSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/features", s.ProjectAdmin(s.handleSetProjectFeatures()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/sprint-settings", s.ProjectAdmin(s.handleSetSprintSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/cycle-settings", s.ProjectAdmin(s.handleSetCycleSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/cooldown-settings", s.ProjectAdmin(s.handleSetCooldownSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/appetite-settings", s.ProjectAdmin(s.handleSetAppetiteSettings()))

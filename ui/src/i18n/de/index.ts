@@ -7878,7 +7878,11 @@ const de: Translation = {
   projectFeatureCyclesHint:
     'Mit Zyklen heißen Sprints Zyklen, ihre Länge wird vorgeschlagen und Unerledigtes standardmäßig verworfen.',
   cycleLength: 'Zykluslänge in Wochen',
-  cycleLengthHint: 'Ein neuer Zyklus übernimmt die Länge des vorherigen, oder diese, wenn es keinen gibt.',
+  cycleLengthHint: 'Für einen neuen Zyklus wird diese Länge vorgeschlagen.',
+  sprintLength: 'Sprintlänge in Wochen',
+  sprintLengthHint: 'Für einen neuen Sprint wird diese Länge vorgeschlagen.',
+  sprintSettingsSaved: 'Sprintlänge gespeichert.',
+  sprintSettingsSaveError: 'Die Sprintlänge konnte nicht gespeichert werden.',
   cycleSettingsSaved: 'Zykluslänge gespeichert.',
   cycleSettingsSaveError: 'Zykluslänge konnte nicht gespeichert werden.',
   projectFeatureCooldown: 'Cooldown',

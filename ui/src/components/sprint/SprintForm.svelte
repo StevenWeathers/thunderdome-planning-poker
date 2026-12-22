@@ -7,7 +7,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
   import { apiErrorCode } from '../workitem/itemLookups';
-  import { suggestedEnd } from './cooldown';
+  import { defaultSprintWeeks, suggestedEnd } from './cooldown';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -21,9 +21,7 @@
     suggestedName?: string;
     /** the day a new sprint of a team is suggested to start */
     suggestStart?: (teamId: string) => string | undefined;
-    /** the sprint last started, whose length a new end date is suggested to give */
-    previous?: Sprint;
-    /** how long it is suggested to be when there is none before it */
+    /** how long it is suggested to be, going by the project's settings */
     defaultDays?: number;
     projectPrefix: string;
     toggleClose: () => void;
@@ -36,8 +34,7 @@
     sprint = null,
     suggestedName = '',
     suggestStart,
-    previous,
-    defaultDays,
+    defaultDays = defaultSprintWeeks * 7,
     projectPrefix,
     toggleClose,
     handleSaved,
@@ -57,7 +54,7 @@
   const endDate = $derived(
     typedEndDate ??
       (initial?.endDate ||
-        (startDate && startDate !== initial?.startDate ? suggestedEnd(startDate, previous, defaultDays) : '')),
+        (startDate && startDate !== initial?.startDate ? suggestedEnd(startDate, defaultDays) : '')),
   );
   // the teams taking part in the project, none for a team's own
   let teams = $state<ProjectTeam[]>([]);

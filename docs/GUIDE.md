@@ -3582,8 +3582,9 @@ complete sprints. Deleting one is limited to project admins.
   `teamId` on a sprint and as a filter on `GET /projects/{projectId}/sprints` and `/velocity`.
   A new sprint is suggested to start the day after the last one of its team ends, after the cooldown when **Cooldown**
   is on, and never before today. Choosing a start date, there or at **Start sprint**, suggests an end date: the same
-  length as the sprint started before it, or two weeks for the first. The suggestion follows the start date until you
-  type an end date. Dates a sprint already has are kept.
+  length as the **Sprint length** set in the project's settings, from 1 to 26 weeks, and 2 weeks until it is set. The
+  suggestion follows the start date until you type an end date. Dates a sprint already has are kept. Project
+  templates keep the sprint length.
 - Moving an item with sub-items offers to move them too. A new sub-item starts in its parent's sprint, unless that is
   completed.
 - Points are counted once: an item's own are skipped when items under it in the same sprint have points. Values that
@@ -3704,8 +3705,8 @@ new project can also turn it on in the feature list of the create form.
 - The project's pages say "cycle" wherever they would say "sprint", including filters, the board, reports and
   notifications. The [API](#api-access), webhooks, the query language, export columns, addresses and pages that cover
   several projects keep "sprint".
-- A new cycle is suggested to be as long as the one before it. The first is 6 weeks, or the **Cycle length** set in the
-  project's settings, from 1 to 26 weeks.
+- A new cycle is suggested to be 6 weeks, or the **Cycle length** set in the project's settings, from 1 to 26 weeks.
+  It takes the place of the sprint length.
 - Completing a cycle starts with **Drop them as** chosen for the unfinished work. The other choices are still there.
 - Turning Cycles off brings back the sprint wording and defaults. Nothing else changes.
 - Project templates keep whether Cycles is on and the cycle length.

@@ -7773,7 +7773,11 @@ const ru: Translation = {
   projectFeatureCyclesHint:
     'С циклами спринты называются циклами, предлагается их длительность, а незавершённое по умолчанию отменяется.',
   cycleLength: 'Длительность цикла в неделях',
-  cycleLengthHint: 'Новый цикл берёт длительность предыдущего, а если его нет — эту.',
+  cycleLengthHint: 'Для нового цикла предлагается эта длительность.',
+  sprintLength: 'Длительность спринта в неделях',
+  sprintLengthHint: 'Для нового спринта предлагается эта длительность.',
+  sprintSettingsSaved: 'Длительность спринта сохранена.',
+  sprintSettingsSaveError: 'Не удалось сохранить длительность спринта.',
   cycleSettingsSaved: 'Длительность цикла сохранена.',
   cycleSettingsSaveError: 'Не удалось сохранить длительность цикла.',
   projectFeatureCooldown: 'Перерыв',

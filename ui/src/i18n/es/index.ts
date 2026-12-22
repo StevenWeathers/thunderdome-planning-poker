@@ -7826,7 +7826,11 @@ const es: Translation = {
   projectFeatureCyclesHint:
     'Con ciclos, los sprints se llaman ciclos, se sugiere su duración y lo no terminado se descarta por defecto.',
   cycleLength: 'Duración del ciclo en semanas',
-  cycleLengthHint: 'Un ciclo nuevo toma la duración del anterior, o esta cuando no hay ninguno.',
+  cycleLengthHint: 'Se sugiere esta duración para un ciclo nuevo.',
+  sprintLength: 'Duración del sprint en semanas',
+  sprintLengthHint: 'Se sugiere esta duración para un sprint nuevo.',
+  sprintSettingsSaved: 'Duración del sprint guardada.',
+  sprintSettingsSaveError: 'No se pudo guardar la duración del sprint.',
   cycleSettingsSaved: 'Duración del ciclo guardada.',
   cycleSettingsSaveError: 'No se pudo guardar la duración del ciclo.',
   projectFeatureCooldown: 'Enfriamiento',

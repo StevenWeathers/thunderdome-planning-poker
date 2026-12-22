@@ -2,6 +2,10 @@ import type { Sprint } from '../../types/sprint';
 
 export const dayLength = 86400000;
 
+/** how long sprints and cycles are until a project says otherwise */
+export const defaultSprintWeeks = 2;
+export const defaultCycleWeeks = 6;
+
 /** how long a cooldown is until a project says otherwise */
 export const defaultCooldownWeeks = 2;
 
@@ -16,21 +20,9 @@ export const localDay = (moment: Date) =>
 /** today in the viewer's time zone */
 export const today = () => localDay(new Date());
 
-/**
- * the day a sprint starting on a date is suggested to end: as long as the one before it, or the default length when
- * there is none. Empty when the date can't be read.
- */
-export function suggestedEnd(startDate: string, previous?: Sprint, defaultDays = 14): string {
-  if (Number.isNaN(Date.parse(startDate))) {
-    return '';
-  }
-  const days =
-    previous?.startDate && previous.endDate
-      ? Math.round((Date.parse(previous.endDate) - Date.parse(previous.startDate)) / dayLength)
-      : defaultDays;
-
-  return addDays(startDate, days);
-}
+/** the day a sprint of some days starting on a date ends, empty when the date can't be read */
+export const suggestedEnd = (startDate: string, days: number) =>
+  Number.isNaN(Date.parse(startDate)) ? '' : addDays(startDate, days);
 
 /** the first and last day of the cooldown after a sprint ending on a date */
 export const cooldownDates = (endDate: string, weeks: number) => ({

@@ -46,13 +46,21 @@ func TestProjectCycles(t *testing.T) {
 	assert.ErrorIs(t, projects.SetCycleSettings(ctx, cycling.ID, thunderdome.CycleSettings{CycleWeeks: 40}),
 		thunderdome.ErrCycleSettingsInvalid)
 
-	// a template keeps both, and starts a project with them
+	assert.Equal(t, thunderdome.DefaultSprintWeeks, projectContext(cycling.ID).SprintWeeks)
+	require.NoError(t, projects.SetSprintSettings(ctx, cycling.ID, thunderdome.SprintSettings{SprintWeeks: 3}))
+	assert.Equal(t, 3, projectContext(cycling.ID).SprintWeeks)
+	assert.Equal(t, 4, projectContext(cycling.ID).CycleWeeks, "saving the sprint length keeps the cycle length")
+	assert.ErrorIs(t, projects.SetSprintSettings(ctx, cycling.ID, thunderdome.SprintSettings{SprintWeeks: 40}),
+		thunderdome.ErrSprintSettingsInvalid)
+
+	// a template keeps the features and lengths, and starts a project with them
 	template, err := items.CreateProjectTemplate(ctx, cycling.ID, user, thunderdome.ProjectTemplateInput{Name: "Shaped"})
 	require.NoError(t, err)
 	copied := &thunderdome.Project{ProjectKey: "CPY", Name: "copy", TeamID: &f.team}
 	require.NoError(t, items.CreateProjectFromTemplate(ctx, copied, template.ID, user, true))
 	assert.Equal(t, []string{"cooldown", "hillCharts", "pitches"}, projectContext(copied.ID).DisabledFeatures)
 	assert.Equal(t, 4, projectContext(copied.ID).CycleWeeks)
+	assert.Equal(t, 3, projectContext(copied.ID).SprintWeeks)
 
 	// a list of features named when creating wins over the template's, and leaves the opt in ones off
 	without := &thunderdome.Project{ProjectKey: "NOC", Name: "without", TeamID: &f.team, DisabledFeatures: []string{}}

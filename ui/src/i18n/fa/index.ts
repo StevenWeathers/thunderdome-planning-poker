@@ -7707,7 +7707,11 @@ const fa: Translation = {
   projectFeatureCyclesHint:
     'با چرخه‌ها، اسپرینت‌ها چرخه نامیده می‌شوند، مدت آن‌ها پیشنهاد می‌شود و کار ناتمام به‌طور پیش‌فرض کنار گذاشته می‌شود.',
   cycleLength: 'طول چرخه به هفته',
-  cycleLengthHint: 'چرخه جدید طول چرخه قبلی را می‌گیرد، یا اگر چرخه‌ای نباشد همین مقدار را.',
+  cycleLengthHint: 'برای چرخهٔ جدید همین مدت پیشنهاد می‌شود.',
+  sprintLength: 'طول اسپرینت به هفته',
+  sprintLengthHint: 'برای اسپرینت جدید همین مدت پیشنهاد می‌شود.',
+  sprintSettingsSaved: 'طول اسپرینت ذخیره شد.',
+  sprintSettingsSaveError: 'ذخیرهٔ طول اسپرینت ناموفق بود.',
   cycleSettingsSaved: 'طول چرخه ذخیره شد.',
   cycleSettingsSaveError: 'ذخیره طول چرخه ناموفق بود.',
   projectFeatureCooldown: 'دوره استراحت',

@@ -42,11 +42,12 @@ function setup({
   backlogStatusIds = [] as string[],
   statuses = [] as any[],
   disabledFeatures = ['cycles', 'pitches'] as string[],
+  sprintWeeks = undefined as number | undefined,
   scoring = '',
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     const responses: Record<string, any> = {
-      '/api/projects/p1': { data: { name: 'App' }, meta: { role, disabledFeatures } },
+      '/api/projects/p1': { data: { name: 'App' }, meta: { role, disabledFeatures, sprintWeeks } },
       '/api/projects/p1/items?open=true&limit=1000': { data: [item('7', 's1')], meta: { count: 1 } },
       '/api/projects/p1/item-options': { data: { types: [], statuses, priorities: [] } },
       '/api/projects/p1/board-settings': { data: { columnMode: 'category', backlogStatusIds } },
@@ -292,22 +293,12 @@ describe('ProjectBacklog', () => {
     });
   });
 
-  it('suggests the length of the sprint started last', async () => {
-    const finished = (id: string, startedAt: string, startDate: string, endDate: string) =>
-      sprint(id, id, 'completed', { startedAt, startDate, endDate });
-    setup({
-      sprints: [
-        sprint('s2', 'Sprint 2', 'planned', { startDate: '2027-01-04' }),
-        // listed first as it was completed last, though it started earlier
-        finished('s0', '2026-01-05T09:00:00Z', '2026-01-05', '2026-01-12'),
-        finished('s1', '2026-02-02T09:00:00Z', '2026-02-02', '2026-03-16'),
-      ],
-    });
+  it("suggests the project's sprint length", async () => {
+    setup({ sprintWeeks: 3, sprints: [sprint('s2', 'Sprint 2', 'planned', { startDate: '2027-01-04' })] });
 
     await userEvent.click(page.getByTestId('sprint-start'));
 
-    // six weeks, as s1 ran
-    await expect.element(page.getByRole('dialog').getByLabelText('End date')).toHaveValue('2027-02-15');
+    await expect.element(page.getByRole('dialog').getByLabelText('End date')).toHaveValue('2027-01-25');
   });
 
   it('reopens a completed sprint', async () => {

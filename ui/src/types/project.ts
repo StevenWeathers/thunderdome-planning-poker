@@ -50,6 +50,7 @@ export type ProjectMeta = {
   disabledFeatures?: ProjectFeature[];
   /** how long a cycle is suggested to be when there is none before it */
   cycleWeeks?: number;
+  sprintWeeks?: number;
   cooldownWeeks?: number;
   bigAppetiteWeeks?: number;
   smallAppetiteWeeks?: number;

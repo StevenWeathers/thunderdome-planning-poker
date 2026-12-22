@@ -6,6 +6,10 @@ import (
 )
 
 const (
+	// DefaultSprintWeeks is how long a sprint is until a project says otherwise
+	DefaultSprintWeeks = 2
+	// MaxSprintWeeks is the longest a project's sprints can be
+	MaxSprintWeeks = 26
 	// DefaultCycleWeeks is how long a cycle is until a project says otherwise
 	DefaultCycleWeeks = 6
 	// MaxCycleWeeks is the longest a project's cycles can be
@@ -16,12 +20,26 @@ const (
 	MaxCooldownWeeks = 26
 )
 
+// ErrSprintSettingsInvalid is returned when a sprint length is out of range
+var ErrSprintSettingsInvalid = errors.New("SPRINT_SETTINGS_INVALID")
+
+// SprintSettings are how a project runs its sprints
+type SprintSettings struct {
+	// SprintWeeks is how long a new sprint is suggested to be
+	SprintWeeks int `json:"sprintWeeks"`
+}
+
+// ValidSprintWeeks reports whether a project's sprints can be this long
+func ValidSprintWeeks(weeks int) bool {
+	return weeks >= 1 && weeks <= MaxSprintWeeks
+}
+
 // ErrCycleSettingsInvalid is returned when a cycle length is out of range
 var ErrCycleSettingsInvalid = errors.New("CYCLE_SETTINGS_INVALID")
 
 // CycleSettings are how a project runs its cycles
 type CycleSettings struct {
-	// CycleWeeks is how long a cycle is suggested to be when there is none before it
+	// CycleWeeks is how long a new cycle is suggested to be
 	CycleWeeks int `json:"cycleWeeks"`
 }
 

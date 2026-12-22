@@ -19,6 +19,8 @@
     nextStart,
     today,
     defaultCooldownWeeks,
+    defaultSprintWeeks,
+    defaultCycleWeeks,
     cooldownSprint,
     cooldownValue,
     openCooldowns,
@@ -99,8 +101,9 @@
 
   const sprinting = $derived(featureEnabled(meta.disabledFeatures, 'sprints'));
   const cycling = $derived(featureEnabled(meta.disabledFeatures, 'cycles'));
-  // a cycle has the project's length, a sprint two weeks
-  const defaultDays = $derived(cycling && meta.cycleWeeks ? meta.cycleWeeks * 7 : undefined);
+  const defaultDays = $derived(
+    7 * (cycling ? (meta.cycleWeeks ?? defaultCycleWeeks) : (meta.sprintWeeks ?? defaultSprintWeeks)),
+  );
   // without a backlog the page plans sprints only
   const backlogged = $derived(featureEnabled(meta.disabledFeatures, 'backlog'));
   const title = $derived(backlogged ? $LL.backlog() : $PL.projectFeatureSprints());
@@ -137,11 +140,6 @@
   const runningFor = (sprint: Sprint) =>
     sprints.some(other => other.state === 'active' && (other.teamId ?? '') === (sprint.teamId ?? ''));
   const planned = $derived(sprints.filter(sprint => sprint.state === 'planned'));
-  const lastStarted = $derived(
-    sprints
-      .filter(sprint => sprint.startedAt)
-      .sort((a, b) => Date.parse(b.startedAt!) - Date.parse(a.startedAt!))[0],
-  );
   // without a sprint to commit work to, its status does: the backlog is split from what is ready to start
   const readySection = 'ready';
   const isSplit = (found: Sprint[], statusIds: string[]) =>
@@ -717,7 +715,6 @@
         sprint={editing}
         suggestedName="{$PL.workItemSprint()} {sprints.length + 1}"
         suggestStart={suggestNewStart}
-        previous={lastStarted}
         {defaultDays}
         {projectPrefix}
         toggleClose={() => {
@@ -732,7 +729,6 @@
     {#if starting}
       <StartSprint
         sprint={starting}
-        previous={lastStarted}
         suggestedStart={suggestStart?.(starting.teamId ?? '', starting.id)}
         {defaultDays}
         toggleClose={() => (starting = null)}

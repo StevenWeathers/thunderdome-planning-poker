@@ -5,7 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import { user } from '../../stores';
 import ProjectSettings from './ProjectSettings.svelte';
 
-function setup(canManage: boolean, paid?: boolean, archivedAt: string | null = null) {
+function setup(canManage: boolean, paid?: boolean, archivedAt: string | null = null, disabledFeatures?: string[]) {
   user.create({ id: 'u1', name: 'Admin', rank: 'REGISTERED' } as any);
   const xfetch = vi.fn((url: string, _options?: { method?: string; body?: unknown }) => {
     if (url.endsWith('/item-lookups')) {
@@ -19,7 +19,13 @@ function setup(canManage: boolean, paid?: boolean, archivedAt: string | null = n
       new Response(
         JSON.stringify({
           data: { id: 'p1', projectKey: 'APP', name: 'Mobile', description: '', departmentId: 'd1', isPublic: true },
-          meta: { canManage, paid, archivedAt, organization: { id: 'o1', name: 'Acme', canView: true } },
+          meta: {
+            canManage,
+            paid,
+            archivedAt,
+            disabledFeatures,
+            organization: { id: 'o1', name: 'Acme', canView: true },
+          },
         }),
       ),
     );
@@ -51,6 +57,20 @@ describe('ProjectSettings', () => {
   });
 
   const openGroup = (id: string) => userEvent.click(page.getByTestId(`settings-group-${id}`));
+
+  it('sets the sprint length, or the cycle length where sprints run as cycles', async () => {
+    setup(true, undefined, null, ['cycles']);
+
+    await expect.element(page.getByLabelText('Sprint length in weeks')).toHaveValue(2);
+    expect(page.getByTestId('cycle-settings').query()).toBeNull();
+  });
+
+  it('has no sprint length for a project with cycles', async () => {
+    setup(true, undefined, null, []);
+
+    await expect.element(page.getByLabelText('Cycle length in weeks')).toHaveValue(6);
+    expect(page.getByTestId('sprint-settings').query()).toBeNull();
+  });
 
   it('shows one group at a time, the first to begin with, and keeps the chosen one in the address', async () => {
     setup(true);

@@ -6,7 +6,7 @@
   import { user } from '../../stores';
   import { appRoutes, AppConfig, PathPrefix } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import { defaultCooldownWeeks } from '../../components/sprint/cooldown';
+  import { defaultCooldownWeeks, defaultCycleWeeks, defaultSprintWeeks } from '../../components/sprint/cooldown';
   import { defaultBigAppetiteWeeks, defaultSmallAppetiteWeeks } from '../../components/pitch/appetite';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
@@ -248,13 +248,30 @@
           />
         {/if}
 
+        {#if meta.disabledFeatures && featureEnabled(meta.disabledFeatures, 'sprints') && !featureEnabled(meta.disabledFeatures, 'cycles')}
+          <WeeksSettings
+            {xfetch}
+            {notifications}
+            url={`/api/projects/${projectId}/sprint-settings`}
+            field="sprintWeeks"
+            weeks={meta.sprintWeeks ?? defaultSprintWeeks}
+            testid="sprint-settings"
+            title={$LL.projectFeatureSprints()}
+            hint={$LL.sprintLengthHint()}
+            label={$LL.sprintLength()}
+            savedMessage={$LL.sprintSettingsSaved()}
+            errorMessage={$LL.sprintSettingsSaveError()}
+            onSaved={sprintWeeks => (meta = { ...meta, sprintWeeks })}
+          />
+        {/if}
+
         {#if meta.disabledFeatures && featureEnabled(meta.disabledFeatures, 'cycles')}
           <WeeksSettings
             {xfetch}
             {notifications}
             url={`/api/projects/${projectId}/cycle-settings`}
             field="cycleWeeks"
-            weeks={meta.cycleWeeks ?? 6}
+            weeks={meta.cycleWeeks ?? defaultCycleWeeks}
             testid="cycle-settings"
             title={$LL.projectFeatureCycles()}
             hint={$PL.cycleLengthHint()}

@@ -38,13 +38,6 @@ describe('SprintForm', () => {
     await expect.element(end).toHaveValue('2027-04-12');
   });
 
-  it('suggests the length of the previous sprint', async () => {
-    const { start, end } = setup({ previous: sprint('2027-01-04', '2027-01-11') });
-
-    await start.fill('2027-03-01');
-    await expect.element(end).toHaveValue('2027-03-08');
-  });
-
   it('keeps an end date that was typed', async () => {
     const { start, end } = setup();
 

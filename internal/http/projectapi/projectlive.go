@@ -20,6 +20,7 @@ var liveSections = map[string]bool{
 	"board-limits": true, "board-settings": true, "boards": true, "item-templates": true, "item-forms": true,
 	"cycle-settings":    true,
 	"cooldown-settings": true,
+	"sprint-settings":   true,
 	"appetite-settings": true,
 }
 

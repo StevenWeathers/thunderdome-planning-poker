@@ -52,7 +52,7 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 	if err != nil {
 		return nil, err
 	}
-	cycleWeeks, cooldownWeeks, err := s.cycleSettings(ctx, projectID)
+	lengths, err := s.sprintLengths(ctx, projectID)
 	if err != nil {
 		return nil, err
 	}
@@ -89,8 +89,9 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		Department:          owner(departmentID, departmentName, departmentColor, departmentLogo, orgAdmin || departmentRole.Valid),
 		Team:                owner(teamID, teamName, teamColor, teamLogo, departmentAdmin || teamRole.Valid),
 		DisabledFeatures:    disabled,
-		CycleWeeks:          cycleWeeks,
-		CooldownWeeks:       cooldownWeeks,
+		SprintWeeks:         lengths.sprint,
+		CycleWeeks:          lengths.cycle,
+		CooldownWeeks:       lengths.cooldown,
 		BigAppetiteWeeks:    appetites.BigAppetiteWeeks,
 		SmallAppetiteWeeks:  appetites.SmallAppetiteWeeks,
 		RequirementApproval: requirementApproval,

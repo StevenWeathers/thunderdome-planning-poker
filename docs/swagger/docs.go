@@ -84764,7 +84764,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/cycle-settings": {
             "put": {
-                "description": "sets how long a cycle is suggested to be, in weeks, when there is none before it. The current length\nis in meta.cycleWeeks of the project. Project admins only.",
+                "description": "sets how long a new cycle is suggested to be, in weeks. The current length is in meta.cycleWeeks of the\nproject. Project admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -100200,6 +100200,76 @@ const docTemplate = `{
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.CatalogService"
                                             }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprint-settings": {
+            "put": {
+                "description": "sets how long a new sprint is suggested to be, in weeks. The current length is in meta.sprintWeeks of\nthe project. Project admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Set Project Sprint Settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the sprint settings",
+                        "name": "settings",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.SprintSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SprintSettings"
                                         }
                                     }
                                 }
@@ -154349,7 +154419,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "cycleWeeks": {
-                    "description": "CycleWeeks is how long a cycle is suggested to be when there is none before it",
+                    "description": "CycleWeeks is how long a new cycle is suggested to be",
                     "type": "integer"
                 }
             }
@@ -165564,6 +165634,15 @@ const docTemplate = `{
                 },
                 "title": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.SprintSettings": {
+            "type": "object",
+            "properties": {
+                "sprintWeeks": {
+                    "description": "SprintWeeks is how long a new sprint is suggested to be",
+                    "type": "integer"
                 }
             }
         },
