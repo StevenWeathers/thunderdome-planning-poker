@@ -56,7 +56,7 @@
   <label class="flex cursor-pointer items-center gap-2">
     <input
       type="checkbox"
-      class="h-4 w-4"
+      class="h-4 w-4 disabled:cursor-not-allowed disabled:opacity-50"
       id={`${idPrefix}-${feature}`}
       checked={!off.includes(feature) && !needsParent(feature)}
       disabled={needsParent(feature) || locked(feature)}
