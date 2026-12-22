@@ -3286,7 +3286,7 @@ definitions:
       enabledFeatures:
         description: |-
           EnabledFeatures starts a new project with these opt in features turned on: cycles. They are off otherwise,
-          unless a template the project starts from has them on. Only used when creating.
+          unless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.
         items:
           type: string
         type: array
