@@ -7737,8 +7737,21 @@ const fa: Translation = {
   pitchNotReadyError: 'طرح آماده به مسئله و اشتها نیاز دارد.',
   pitchInCycleError: 'طرحی که در اسپرینت است مسئله و اشتهای خود را حفظ می‌کند.',
   pitchHistoryEdited: '{name} را ویرایش کرد',
+  bettingTable: 'میز شرط‌بندی',
+  bettingReadyPitches: 'طرح‌های آماده',
+  bettingNoReady: 'هیچ طرحی برای شرط‌بندی آماده نیست.',
+  bettingNoSprints: 'برای شرط‌بندی یک اسپرینت در بک‌لاگ برنامه‌ریزی کنید.',
+  bettingBet: 'شرط‌بندی',
+  bettingMarkNotBet: 'علامت‌گذاری بدون شرط',
+  bettingWithdraw: 'پس گرفتن',
+  bettingSprintLabel: 'اسپرینت برای شرط‌بندی',
+  bettingCounts: 'بسته‌های بزرگ: {big}، بسته‌های کوچک: {small}',
+  bettingCapacity: 'ظرفیت: {points} امتیاز، {hours} ساعت',
+  bettingNoBets: 'هنوز شرطی بسته نشده است.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    bettingNoSprints: 'برای شرط‌بندی یک چرخه در بک‌لاگ برنامه‌ریزی کنید.',
+    bettingSprintLabel: 'چرخه برای شرط‌بندی',
     pitchInCycleError: 'طرحی که در چرخه است مسئله و اشتهای خود را حفظ می‌کند.',
     cooldownLengthHint:
       'این فاصله از پایان برنامه‌ریزی‌شده هر چرخه حساب می‌شود و شروع بعدی پس از آن پیشنهاد می‌شود. چیزی اجباری نیست.',

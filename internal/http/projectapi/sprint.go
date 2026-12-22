@@ -437,7 +437,8 @@ func (s *Service) handleProjectSprintReopen() http.HandlerFunc {
 // handleProjectItemSprint puts work items into a sprint or the backlog
 //
 //	@Summary		Set Project Item Sprint
-//	@Description	puts work items into a sprint that isn't completed, or sends them to the backlog, optionally ranking one
+//	@Description	puts work items into a sprint that isn't completed, or sends them to the backlog, optionally ranking one. In a project with pitches on
+//	@Description	this is how a pitch is bet on and withdrawn: its unfinished scopes and tasks go into the sprint, or out of it.
 //	@Tags			sprint
 //	@Produce		json
 //	@Param			projectId	path		string					true	"the project ID"

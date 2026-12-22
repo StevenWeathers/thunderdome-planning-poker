@@ -7828,8 +7828,21 @@ const pt: Translation = {
   pitchNotReadyError: 'Uma proposta pronta precisa de um problema e um apetite.',
   pitchInCycleError: 'Uma proposta em uma sprint mantém o problema e o apetite.',
   pitchHistoryEdited: 'editou: {name}',
+  bettingTable: 'Mesa de apostas',
+  bettingReadyPitches: 'Propostas prontas',
+  bettingNoReady: 'Nenhuma proposta está pronta para apostar.',
+  bettingNoSprints: 'Planeje uma sprint no backlog para apostar.',
+  bettingBet: 'Apostar',
+  bettingMarkNotBet: 'Marcar como não apostada',
+  bettingWithdraw: 'Retirar',
+  bettingSprintLabel: 'Sprint para apostar',
+  bettingCounts: 'Lotes grandes: {big}, lotes pequenos: {small}',
+  bettingCapacity: 'Capacidade: {points} pontos, {hours} horas',
+  bettingNoBets: 'Ainda não há apostas.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    bettingNoSprints: 'Planeje um ciclo no backlog para apostar.',
+    bettingSprintLabel: 'Ciclo para apostar',
     pitchInCycleError: 'Uma proposta em um ciclo mantém o problema e o apetite.',
     cooldownLengthHint:
       'A pausa conta a partir do fim previsto de cada ciclo, e o próximo início é sugerido depois dela. Nada é imposto.',

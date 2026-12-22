@@ -72,12 +72,23 @@ func itemsToGroup(ctx context.Context, tx *sql.Tx, projectID string, column stri
 }
 
 // setGroup puts items into a group, or into none when it is empty, recording it on each that changes. The column is
-// one of the constants above.
-func setGroup(ctx context.Context, tx *sql.Tx, userID string, column string, itemIDs []string, groupID string) error {
+// one of the constants above. With carry a pitch takes its work with it, which is not wanted when
+// everything in a sprint is being moved anyway.
+func setGroup(ctx context.Context, tx *sql.Tx, userID string, column string, itemIDs []string, groupID string,
+	carry bool,
+) error {
 	for _, itemID := range itemIDs {
 		before, err := readItemState(ctx, tx, itemID)
 		if err != nil {
 			return err
+		}
+		var from string
+		if column == sprintColumn {
+			if err := tx.QueryRowContext(ctx,
+				`SELECT COALESCE(sprint_id::text, '') FROM thunderdome.project_item WHERE id = $1`, itemID,
+			).Scan(&from); err != nil {
+				return fmt.Errorf("get item sprint error: %w", err)
+			}
 		}
 		result, err := tx.ExecContext(ctx, fmt.Sprintf(
 			`UPDATE thunderdome.project_item SET %[1]s = NULLIF($2, '')::uuid, updated_at = NOW()
@@ -93,6 +104,11 @@ func setGroup(ctx context.Context, tx *sql.Tx, userID string, column string, ite
 		}
 		if count == 0 {
 			continue
+		}
+		if column == sprintColumn {
+			if err := followPitch(ctx, tx, userID, itemID, from, groupID, carry); err != nil {
+				return err
+			}
 		}
 		if err := recordChanges(ctx, tx, itemID, userID, before); err != nil {
 			return err

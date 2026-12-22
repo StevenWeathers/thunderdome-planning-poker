@@ -92,9 +92,18 @@
       {projectName}
       <span class="text-gray-500 dark:text-gray-400">{$LL.pitches()}</span>
     </h1>
-    {#if canEdit && pitchType}
-      <SolidButton onClick={() => (creating = true)} testid="pitch-create">{$LL.pitchCreate()}</SolidButton>
-    {/if}
+    <div class="flex flex-wrap items-center gap-4">
+      <a
+        class="text-blue-600 hover:underline dark:text-sky-400"
+        href="{appRoutes.projects}/{projectId}/pitches/betting"
+        data-testid="betting-link"
+      >
+        {$LL.bettingTable()}
+      </a>
+      {#if canEdit && pitchType}
+        <SolidButton onClick={() => (creating = true)} testid="pitch-create">{$LL.pitchCreate()}</SolidButton>
+      {/if}
+    </div>
   </div>
 
   {#if pitches && !pitches.length}

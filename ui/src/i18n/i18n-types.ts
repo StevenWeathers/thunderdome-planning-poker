@@ -30560,7 +30560,63 @@ type RootTranslation = {
 	 * @param {unknown} name
 	 */
 	pitchHistoryEdited: RequiredParams<'name'>
+	/**
+	 * B​e​t​t​i​n​g​ ​t​a​b​l​e
+	 */
+	bettingTable: string
+	/**
+	 * R​e​a​d​y​ ​p​i​t​c​h​e​s
+	 */
+	bettingReadyPitches: string
+	/**
+	 * N​o​ ​p​i​t​c​h​e​s​ ​a​r​e​ ​r​e​a​d​y​ ​t​o​ ​b​e​t​ ​o​n​.
+	 */
+	bettingNoReady: string
+	/**
+	 * P​l​a​n​ ​a​ ​s​p​r​i​n​t​ ​i​n​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​t​o​ ​b​e​t​ ​i​n​.
+	 */
+	bettingNoSprints: string
+	/**
+	 * B​e​t
+	 */
+	bettingBet: string
+	/**
+	 * M​a​r​k​ ​n​o​t​ ​b​e​t
+	 */
+	bettingMarkNotBet: string
+	/**
+	 * W​i​t​h​d​r​a​w
+	 */
+	bettingWithdraw: string
+	/**
+	 * S​p​r​i​n​t​ ​t​o​ ​b​e​t​ ​i​n
+	 */
+	bettingSprintLabel: string
+	/**
+	 * B​i​g​ ​b​a​t​c​h​e​s​:​ ​{​b​i​g​}​,​ ​s​m​a​l​l​ ​b​a​t​c​h​e​s​:​ ​{​s​m​a​l​l​}
+	 * @param {unknown} big
+	 * @param {unknown} small
+	 */
+	bettingCounts: RequiredParams<'big' | 'small'>
+	/**
+	 * C​a​p​a​c​i​t​y​:​ ​{​p​o​i​n​t​s​}​ ​p​o​i​n​t​s​,​ ​{​h​o​u​r​s​}​ ​h​o​u​r​s
+	 * @param {unknown} hours
+	 * @param {unknown} points
+	 */
+	bettingCapacity: RequiredParams<'hours' | 'points'>
+	/**
+	 * N​o​ ​b​e​t​s​ ​y​e​t​.
+	 */
+	bettingNoBets: string
 	cycles: {
+		/**
+		 * P​l​a​n​ ​a​ ​c​y​c​l​e​ ​i​n​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​t​o​ ​b​e​t​ ​i​n​.
+		 */
+		bettingNoSprints: string
+		/**
+		 * C​y​c​l​e​ ​t​o​ ​b​e​t​ ​i​n
+		 */
+		bettingSprintLabel: string
 		/**
 		 * A​ ​p​i​t​c​h​ ​i​n​ ​a​ ​c​y​c​l​e​ ​k​e​e​p​s​ ​i​t​s​ ​p​r​o​b​l​e​m​ ​a​n​d​ ​a​p​p​e​t​i​t​e​.
 		 */
@@ -60363,7 +60419,59 @@ export type TranslationFunctions = {
 	 * edited the {name}
 	 */
 	pitchHistoryEdited: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Betting table
+	 */
+	bettingTable: () => LocalizedString
+	/**
+	 * Ready pitches
+	 */
+	bettingReadyPitches: () => LocalizedString
+	/**
+	 * No pitches are ready to bet on.
+	 */
+	bettingNoReady: () => LocalizedString
+	/**
+	 * Plan a sprint in the backlog to bet in.
+	 */
+	bettingNoSprints: () => LocalizedString
+	/**
+	 * Bet
+	 */
+	bettingBet: () => LocalizedString
+	/**
+	 * Mark not bet
+	 */
+	bettingMarkNotBet: () => LocalizedString
+	/**
+	 * Withdraw
+	 */
+	bettingWithdraw: () => LocalizedString
+	/**
+	 * Sprint to bet in
+	 */
+	bettingSprintLabel: () => LocalizedString
+	/**
+	 * Big batches: {big}, small batches: {small}
+	 */
+	bettingCounts: (arg: { big: unknown, small: unknown }) => LocalizedString
+	/**
+	 * Capacity: {points} points, {hours} hours
+	 */
+	bettingCapacity: (arg: { hours: unknown, points: unknown }) => LocalizedString
+	/**
+	 * No bets yet.
+	 */
+	bettingNoBets: () => LocalizedString
 	cycles: {
+		/**
+		 * Plan a cycle in the backlog to bet in.
+		 */
+		bettingNoSprints: () => LocalizedString
+		/**
+		 * Cycle to bet in
+		 */
+		bettingSprintLabel: () => LocalizedString
 		/**
 		 * A pitch in a cycle keeps its problem and appetite.
 		 */

@@ -154,6 +154,11 @@ func keepPitchRules(ctx context.Context, tx *sql.Tx, projectID string, itemID st
 	return writePitch(ctx, tx, itemID, stored.ItemPitch)
 }
 
+// canBeReady reports whether a pitch has what being ready takes: its problem, the description, and an appetite
+func canBeReady(description string, appetite string) bool {
+	return !thunderdome.RichTextEmpty(description) && appetite != ""
+}
+
 // SetItemPitch changes what a pitch has beside its description, and whether it is being shaped or is ready
 func (s *Service) SetItemPitch(ctx context.Context, projectID string, itemID string, userID string,
 	patch thunderdome.ItemPitchPatch,
@@ -195,7 +200,7 @@ func (s *Service) SetItemPitch(ctx context.Context, projectID string, itemID str
 			}
 			pitch.Appetite = *patch.Appetite
 		}
-		ready := !thunderdome.RichTextEmpty(stored.description) && pitch.Appetite != ""
+		ready := canBeReady(stored.description, pitch.Appetite)
 		if patch.State != nil {
 			if stored.inSprint {
 				return thunderdome.ErrPitchInCycle
@@ -208,6 +213,10 @@ func (s *Service) SetItemPitch(ctx context.Context, projectID string, itemID str
 				if !ready {
 					return thunderdome.ErrPitchNotReady
 				}
+			}
+			// only one that could be bet on is passed over
+			if *patch.State == thunderdome.PitchStateNotBet && stored.State == thunderdome.PitchStateShaping {
+				return thunderdome.ErrPitchNotReady
 			}
 			pitch.State = *patch.State
 		}
@@ -252,6 +261,63 @@ func (s *Service) savePitch(ctx context.Context, tx *sql.Tx, itemID string, user
 	}
 
 	return recordChanges(ctx, tx, itemID, userID, before)
+}
+
+// followPitch follows up on an item changing sprint, which is how a pitch is bet on and withdrawn. With carry what is
+// unfinished under a pitch goes into the sprint it goes to, or out of the one it leaves. from and to are empty for none. It
+// does nothing for other items, or in a project with pitches off. A pitch that leaves is ready again if it can be.
+func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, from string, to string,
+	carry bool,
+) error {
+	if from == to {
+		return nil
+	}
+	var projectID string
+	err := tx.QueryRowContext(ctx,
+		`SELECT i.project_id FROM thunderdome.project_item i
+		JOIN thunderdome.item_type t ON t.id = i.type_id AND t.is_pitch
+		WHERE i.id = $1 AND NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature off
+			WHERE off.project_id = i.project_id AND off.feature = $2)`,
+		itemID, thunderdome.ProjectFeaturePitches,
+	).Scan(&projectID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("get moved pitch error: %w", err)
+	}
+
+	stored, err := readPitch(ctx, tx, projectID, itemID)
+	if err != nil {
+		return err
+	}
+	stored.State = thunderdome.PitchStateShaping
+	if canBeReady(stored.description, stored.Appetite) {
+		stored.State = thunderdome.PitchStateReady
+	}
+	if err := writePitch(ctx, tx, itemID, stored.ItemPitch); err != nil {
+		return err
+	}
+
+	if !carry {
+		return nil
+	}
+	// an item is at most two below a pitch
+	ids, err := queryIDs(ctx, tx,
+		`SELECT i.id FROM thunderdome.project_item i
+		JOIN thunderdome.item_status s ON s.id = i.status_id
+		WHERE i.project_id = $1 AND i.archived_at IS NULL AND s.category <> $3
+			AND (i.parent_id = $2 OR i.parent_id IN
+				(SELECT id FROM thunderdome.project_item WHERE parent_id = $2 AND archived_at IS NULL))
+			AND CASE WHEN $5 = '' THEN i.sprint_id = NULLIF($4, '')::uuid
+				ELSE i.sprint_id IS DISTINCT FROM NULLIF($5, '')::uuid END`,
+		projectID, itemID, thunderdome.ItemCategoryDone, from, to,
+	)
+	if err != nil {
+		return err
+	}
+
+	return setGroup(ctx, tx, userID, sprintColumn, ids, to, false)
 }
 
 // copyPitch gives a clone the texts and appetite of the pitch it is made from, still to be shaped

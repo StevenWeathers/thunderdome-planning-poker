@@ -165,6 +165,12 @@ func (s *Service) WriteImportSprintRecords(ctx context.Context, imp thunderdome.
 		return fmt.Errorf("read import groups: %w", err)
 	}
 
+	// first, as what goes in with a bet pitch is part of what the sprint held
+	carried, err := followImportedPitches(ctx, tx, imp)
+	if err != nil {
+		return err
+	}
+
 	rows, err := tx.QueryContext(ctx,
 		`SELECT ii.item_id, ii.data - 'descriptionHtml' - 'comments', st.category
 		FROM thunderdome.project_import_item ii
@@ -252,5 +258,59 @@ func (s *Service) WriteImportSprintRecords(ctx context.Context, imp thunderdome.
 		}
 	}
 
+	// what went into a running sprint with a pitch is part of what it started with
+	for _, made := range st.Sprints {
+		if made.Reused || made.State != "active" || !carried[made.ID] {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_sprint_item (sprint_id, item_id, at_start, start_points)
+			SELECT $1, live.id, TRUE, live.points FROM (`+sprintMembers("$1")+`) live
+			ON CONFLICT (sprint_id, item_id) DO NOTHING`,
+			made.ID,
+		); err != nil {
+			return fmt.Errorf("record carried sprint items: %w", err)
+		}
+	}
+
 	return tx.Commit()
+}
+
+// followImportedPitches takes the work under the pitches an import put into a sprint in with them, answering which
+// sprints those are
+func followImportedPitches(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImport,
+) (map[string]bool, error) {
+	rows, err := tx.QueryContext(ctx,
+		`SELECT i.id, i.sprint_id FROM thunderdome.project_import_item ii
+		JOIN thunderdome.project_item i ON i.id = ii.item_id
+		JOIN thunderdome.item_type t ON t.id = i.type_id AND t.is_pitch
+		JOIN thunderdome.project_sprint sp ON sp.id = i.sprint_id AND sp.completed_at IS NULL
+		WHERE ii.import_id = $1 AND ii.state = 'created'`, imp.ID)
+	if err != nil {
+		return nil, fmt.Errorf("get imported pitches: %w", err)
+	}
+	defer rows.Close()
+	sprints := map[string]string{}
+	for rows.Next() {
+		var id, sprintID string
+		if err := rows.Scan(&id, &sprintID); err != nil {
+			return nil, fmt.Errorf("get imported pitches: %w", err)
+		}
+		sprints[id] = sprintID
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get imported pitches: %w", err)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, fmt.Errorf("get imported pitches: %w", err)
+	}
+	carried := map[string]bool{}
+	for id, sprintID := range sprints {
+		if err := followPitch(ctx, tx, imp.UserID, id, "", sprintID, true); err != nil {
+			return nil, err
+		}
+		carried[sprintID] = true
+	}
+
+	return carried, nil
 }

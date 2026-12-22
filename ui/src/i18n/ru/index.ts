@@ -7803,8 +7803,21 @@ const ru: Translation = {
   pitchNotReadyError: 'Готовому питчу нужны проблема и аппетит.',
   pitchInCycleError: 'Питч в спринте сохраняет проблему и аппетит.',
   pitchHistoryEdited: 'изменил(а): {name}',
+  bettingTable: 'Стол ставок',
+  bettingReadyPitches: 'Готовые питчи',
+  bettingNoReady: 'Нет питчей, готовых к ставке.',
+  bettingNoSprints: 'Запланируйте спринт в бэклоге, чтобы сделать ставку.',
+  bettingBet: 'Сделать ставку',
+  bettingMarkNotBet: 'Не брать в ставку',
+  bettingWithdraw: 'Отозвать',
+  bettingSprintLabel: 'Спринт для ставки',
+  bettingCounts: 'Большие партии: {big}, малые партии: {small}',
+  bettingCapacity: 'Мощность: {points} баллов, {hours} часов',
+  bettingNoBets: 'Ставок пока нет.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    bettingNoSprints: 'Запланируйте цикл в бэклоге, чтобы сделать ставку.',
+    bettingSprintLabel: 'Цикл для ставки',
     pitchInCycleError: 'Питч в цикле сохраняет проблему и аппетит.',
     cooldownLengthHint:
       'Пауза отсчитывается от запланированного окончания каждого цикла, и следующее начало предлагается после неё. Ничего не навязывается.',

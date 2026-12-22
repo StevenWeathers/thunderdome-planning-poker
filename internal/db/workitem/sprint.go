@@ -291,7 +291,7 @@ func (s *Service) DeleteSprint(ctx context.Context, projectID string, sprintID s
 		if err != nil {
 			return err
 		}
-		if err := setGroup(ctx, tx, userID, sprintColumn, ids, ""); err != nil {
+		if err := setGroup(ctx, tx, userID, sprintColumn, ids, "", false); err != nil {
 			return err
 		}
 
@@ -406,7 +406,7 @@ func (s *Service) finishSprint(ctx context.Context, tx *sql.Tx, projectID string
 	if err != nil {
 		return err
 	}
-	if err := setGroup(ctx, tx, userID, sprintColumn, ids, targetID); err != nil {
+	if err := setGroup(ctx, tx, userID, sprintColumn, ids, targetID, false); err != nil {
 		return err
 	}
 
@@ -461,7 +461,7 @@ func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID s
 		); err != nil {
 			return sprintWriteError("reopen", err)
 		}
-		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID); err != nil {
+		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID, false); err != nil {
 			return err
 		}
 
@@ -554,7 +554,7 @@ func (s *Service) SetItemsSprint(ctx context.Context, projectID string, userID s
 				return err
 			}
 		}
-		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID); err != nil {
+		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID, true); err != nil {
 			return err
 		}
 		if !ranking {

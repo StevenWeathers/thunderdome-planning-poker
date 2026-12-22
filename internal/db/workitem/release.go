@@ -219,7 +219,7 @@ func (s *Service) SetItemsRelease(ctx context.Context, projectID string, userID 
 			}
 		}
 
-		return setGroup(ctx, tx, userID, releaseColumn, ids, releaseID)
+		return setGroup(ctx, tx, userID, releaseColumn, ids, releaseID, false)
 	})
 }
 
@@ -233,7 +233,7 @@ func (s *Service) DeleteRelease(ctx context.Context, projectID string, releaseID
 		if err != nil {
 			return err
 		}
-		if err := setGroup(ctx, tx, userID, releaseColumn, ids, ""); err != nil {
+		if err := setGroup(ctx, tx, userID, releaseColumn, ids, "", false); err != nil {
 			return err
 		}
 
@@ -283,7 +283,7 @@ func (s *Service) ShipRelease(ctx context.Context, projectID string, releaseID s
 			if err != nil {
 				return err
 			}
-			if err := setGroup(ctx, tx, userID, releaseColumn, ids, targetID); err != nil {
+			if err := setGroup(ctx, tx, userID, releaseColumn, ids, targetID, false); err != nil {
 				return err
 			}
 		default:

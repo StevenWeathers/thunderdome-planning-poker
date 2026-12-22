@@ -9037,7 +9037,7 @@ definitions:
       solution:
         type: string
       state:
-        description: State is shaping or ready
+        description: State is shaping, ready or notBet
         type: string
     type: object
   thunderdome.ItemProgress:
@@ -74572,8 +74572,9 @@ paths:
       - workItem
   /projects/{projectId}/item-sprint:
     put:
-      description: puts work items into a sprint that isn't completed, or sends them
-        to the backlog, optionally ranking one
+      description: |-
+        puts work items into a sprint that isn't completed, or sends them to the backlog, optionally ranking one. In a project with pitches on
+        this is how a pitch is bet on and withdrawn: its unfinished scopes and tasks go into the sprint, or out of it.
       parameters:
       - description: the project ID
         in: path
@@ -77850,7 +77851,8 @@ paths:
       description: |-
         changes the solution, rabbit holes, no-gos, appetite or state of a pitch, leaving alone what is left
         out. Its problem is the item's description. The appetite is small, big or empty, and the state shaping or
-        ready. Ready needs a problem and an appetite, and clearing either returns a ready pitch to shaping. A pitch
+        ready, or notBet for a ready one that is passed over. Ready needs a problem and an appetite, and clearing either
+        returns a ready pitch to shaping. A pitch
         in a sprint is bet: its state can't be changed and its appetite and problem can't be cleared. The project
         must have pitches turned on. Any project member may.
       parameters:
