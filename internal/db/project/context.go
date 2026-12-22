@@ -52,6 +52,10 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 	if err != nil {
 		return nil, err
 	}
+	cycleWeeks, err := s.cycleWeeks(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
 	var requirementApproval bool
 	if err := s.DB.QueryRowContext(ctx,
 		`SELECT requirement_approval FROM thunderdome.project WHERE id = $1`, projectID,
@@ -81,6 +85,7 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		Department:          owner(departmentID, departmentName, departmentColor, departmentLogo, orgAdmin || departmentRole.Valid),
 		Team:                owner(teamID, teamName, teamColor, teamLogo, departmentAdmin || teamRole.Valid),
 		DisabledFeatures:    disabled,
+		CycleWeeks:          cycleWeeks,
 		RequirementApproval: requirementApproval,
 		ArchivedAt:          archivedAt,
 		ArchivedByName:      archivedByName,

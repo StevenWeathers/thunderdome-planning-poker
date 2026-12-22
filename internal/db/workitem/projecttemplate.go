@@ -239,6 +239,11 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 		return nil, 0, err
 	}
 	content.DisabledFeatures = disabled
+	err = s.DB.QueryRowContext(ctx,
+		`SELECT cycle_weeks FROM thunderdome.project_setting WHERE project_id = $1`, projectID).Scan(&content.CycleWeeks)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, 0, fmt.Errorf("get project cycle length error: %w", err)
+	}
 
 	lookups, err := s.GetItemLookups(ctx, scope)
 	if errors.Is(err, thunderdome.ErrItemLookupNotFound) {
@@ -549,7 +554,11 @@ func (s *Service) CreateProjectFromTemplate(ctx context.Context, p *thunderdome.
 
 	// features the request names win over those of the template
 	if p.DisabledFeatures == nil {
-		p.DisabledFeatures = content.DisabledFeatures
+		asked := p.EnabledFeatures
+		p.DisabledFeatures = slices.DeleteFunc(slices.Clone(content.DisabledFeatures), func(feature string) bool {
+			return slices.Contains(asked, feature)
+		})
+		p.EnabledFeatures = append(thunderdome.OptInFeaturesOn(content.DisabledFeatures), asked...)
 	}
 	if err := project.InsertProject(ctx, tx, p); err != nil {
 		return err
@@ -939,6 +948,13 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 		projectID, content.Automation.ArchiveDoneAfterDays, content.Automation.CloseParentWhenDone,
 	); err != nil {
 		return fmt.Errorf("set template settings error: %w", err)
+	}
+	if thunderdome.ValidCycleWeeks(content.CycleWeeks) {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_setting SET cycle_weeks = $2 WHERE project_id = $1`, projectID, content.CycleWeeks,
+		); err != nil {
+			return fmt.Errorf("set template cycle length error: %w", err)
+		}
 	}
 
 	ids, err := s.templateIDs(ctx, tx, projectID)

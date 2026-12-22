@@ -21,7 +21,9 @@ const embedColumns = `i.id, i.item_key, i.title, i.project_id, st.name, st.categ
 	COALESCE(sp.name, ''), COALESCE(rel.name, ''),
 	COALESCE((SELECT string_agg(u.name, '` + assigneeSeparator + `' ORDER BY lower(u.name), u.id)
 		FROM thunderdome.project_item_assignee a JOIN thunderdome.users u ON u.id = a.user_id
-		WHERE a.item_id = i.id), '')`
+		WHERE a.item_id = i.id), ''),
+	NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature cf
+		WHERE cf.project_id = i.project_id AND cf.feature IN ('backlog', 'sprints', 'cycles'))`
 
 const embedTables = `FROM thunderdome.project_item i
 	JOIN thunderdome.item_status st ON st.id = i.status_id
@@ -39,7 +41,8 @@ func scanEmbedded(row embedScanner) (*thunderdome.WikiEmbeddedItem, error) {
 	var assignees string
 	if err := row.Scan(&item.ID, &item.Key, &item.Title, &item.ProjectID, &item.Status, &item.StatusCategory,
 		&item.StatusKey, &item.StatusGlobal, &item.Type, &item.TypeKey, &item.TypeGlobal, &item.Priority,
-		&item.PriorityKey, &item.PriorityGlobal, &item.Sprint, &item.Release, &assignees); err != nil {
+		&item.PriorityKey, &item.PriorityGlobal, &item.Sprint, &item.Release, &assignees,
+		&item.Cycles); err != nil {
 		return nil, err
 	}
 	item.Assignees = make([]string, 0)

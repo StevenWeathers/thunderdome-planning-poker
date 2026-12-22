@@ -14,9 +14,9 @@ import (
 //
 //	@Summary		Set Project Features
 //	@Description	sets which features are turned off for the project: board, backlog, sprints, releases, timeline,
-//	@Description	roadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback
-//	@Description	and dependencies. Turning off backlog turns off sprints, and turning off reports turns off
-//	@Description	traceability and incidents.
+//	@Description	roadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,
+//	@Description	dependencies and cycles. Turning off backlog turns off sprints and so cycles, and turning off reports turns
+//	@Description	off traceability and incidents.
 //	@Description	This only hides them from the app, their data is kept and their endpoints keep working. The current
 //	@Description	list is in meta.disabledFeatures of the project. Project admins only.
 //	@Tags			project

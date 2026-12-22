@@ -12,6 +12,7 @@
   import { formatDuration, parseDuration } from '../workitem/worklogTime';
   import { formatDayForInput } from '../../dateUtils';
   import LL, { locale } from '../../i18n/i18n-svelte';
+  import { PL } from './projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -336,9 +337,9 @@
           onchange={(event: Event) => saveSubtract((event.target as HTMLInputElement).checked)}
           data-testid="ceremony-subtract-capacity"
         />
-        <span>{$LL.ceremonySubtractCapacity()}</span>
+        <span>{$PL.ceremonySubtractCapacity()}</span>
       </label>
-      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.ceremonySubtractCapacityHelp()}</p>
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$PL.ceremonySubtractCapacityHelp()}</p>
     </div>
   {/if}
 </div>

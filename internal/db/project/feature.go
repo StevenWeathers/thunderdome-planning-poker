@@ -2,7 +2,11 @@ package project
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // disabledFeatures lists the features the project has turned off
@@ -56,6 +60,34 @@ func (s *Service) SetProjectFeatures(ctx context.Context, projectID string, disa
 
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("set project features commit error: %w", err)
+	}
+
+	return nil
+}
+
+// cycleWeeks gets how long the project's cycles are
+func (s *Service) cycleWeeks(ctx context.Context, projectID string) (int, error) {
+	weeks := thunderdome.DefaultCycleWeeks
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT cycle_weeks FROM thunderdome.project_setting WHERE project_id = $1`, projectID).Scan(&weeks)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return 0, fmt.Errorf("get project cycle length error: %w", err)
+	}
+
+	return weeks, nil
+}
+
+// SetCycleSettings sets how the project runs its cycles
+func (s *Service) SetCycleSettings(ctx context.Context, projectID string, settings thunderdome.CycleSettings) error {
+	if !thunderdome.ValidCycleWeeks(settings.CycleWeeks) {
+		return thunderdome.ErrCycleSettingsInvalid
+	}
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_setting (project_id, cycle_weeks) VALUES ($1, $2)
+		ON CONFLICT (project_id) DO UPDATE SET cycle_weeks = EXCLUDED.cycle_weeks, updated_at = NOW()`,
+		projectID, settings.CycleWeeks,
+	); err != nil {
+		return fmt.Errorf("set project cycle settings error: %w", err)
 	}
 
 	return nil

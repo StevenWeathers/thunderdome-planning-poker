@@ -9,6 +9,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../../components/project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -111,7 +112,7 @@
   const scopeNames = $derived<Record<DependencyScopeKind, string>>({
     project: $LL.dependencyScopeProject(),
     release: $LL.workItemRelease(),
-    sprint: $LL.workItemSprint(),
+    sprint: $PL.workItemSprint(),
     item: $LL.dependencyScopeItem(),
   });
   // a single item is only reached from the item, so it is offered while it is the one drawn
@@ -258,7 +259,7 @@
           <div class="min-w-48">
             <SelectInput
               bind:value={scopeId}
-              aria-label={$LL.workItemSprint()}
+              aria-label={$PL.workItemSprint()}
               data-testid="dependency-sprint"
               onchange={changeScopeId}
             >

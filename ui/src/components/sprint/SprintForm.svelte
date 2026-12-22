@@ -5,6 +5,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import { apiErrorCode } from '../workitem/itemLookups';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -53,23 +54,23 @@
       body: { name, goal, teamId: teamLocked ? (initial?.teamId ?? '') : teamId, startDate, endDate },
     })
       .then(() => {
-        notifications.success($LL.sprintSaved());
+        notifications.success($PL.sprintSaved());
         handleSaved();
       })
       .catch(async error => {
         saving = false;
         const code = await apiErrorCode(error);
         if (code === 'SPRINT_EXISTS') {
-          notifications.danger($LL.sprintExists());
+          notifications.danger($PL.sprintExists());
         } else if (code === 'SPRINT_INVALID') {
           notifications.danger($LL.sprintDatesInvalid());
         } else {
-          notifications.danger($LL.sprintSaveError());
+          notifications.danger($PL.sprintSaveError());
         }
       });
   }
 
-  const formTitle = $derived(sprint ? $LL.sprintEdit() : $LL.sprintCreate());
+  const formTitle = $derived(sprint ? $PL.sprintEdit() : $PL.sprintCreate());
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
 
   onMount(() => {

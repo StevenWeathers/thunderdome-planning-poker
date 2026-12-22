@@ -11,6 +11,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
   import LL, { locale } from '../../i18n/i18n-svelte';
+  import { PL } from '../../components/project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -253,7 +254,7 @@
 
     {#if ready}
       {#if epicRows.length === 0 && releaseRows.length === 0 && sprintRows.length === 0}
-        <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.timelineNone()}</p>
+        <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$PL.timelineNone()}</p>
       {:else}
         {#if epicRows.length}
           <section class="mb-8" aria-labelledby="timeline-epics">
@@ -291,7 +292,7 @@
         {#if sprintRows.length}
           <section class="mb-8" aria-labelledby="timeline-sprints">
             <h2 id="timeline-sprints" class="mb-3 text-2xl font-semibold font-rajdhani uppercase dark:text-white">
-              {$LL.projectFeatureSprints()}
+              {$PL.projectFeatureSprints()}
             </h2>
             <Timeline
               rows={sprintRows}

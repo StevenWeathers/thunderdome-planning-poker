@@ -8,11 +8,15 @@ export type FeatureCheck = (feature: ProjectFeature) => boolean;
 /** the features that can't be on without another, as the API turns them off together */
 export const featureParents: Partial<Record<ProjectFeature, ProjectFeature>> = {
   sprints: 'backlog',
+  cycles: 'sprints',
   traceability: 'reports',
   incidents: 'reports',
 };
 
-/** whether the project has the feature on, everything is until its admins say otherwise */
+/** the features that are off unless a project asks for them */
+export const optInFeatures: ProjectFeature[] = ['cycles'];
+
+/** whether the project has the feature on, going by those it has turned off */
 export const featureEnabled = (disabled: ProjectFeature[] | undefined, feature: ProjectFeature): boolean => {
   const parent = featureParents[feature];
 
@@ -47,6 +51,7 @@ export function offeredFeatures(): ProjectFeature[] {
     'services',
     'feedback',
     'dependencies',
+    'cycles',
   ];
 
   return all.filter(feature => instance[feature] !== false);

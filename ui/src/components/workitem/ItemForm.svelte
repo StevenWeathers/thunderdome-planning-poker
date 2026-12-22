@@ -9,6 +9,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import { apiErrorCode, itemLookupName, workflowErrorMessage } from './itemLookups';
   import { projectImageUploader } from './uploadImage';
   import LabelInput from './LabelInput.svelte';
@@ -254,7 +255,7 @@
     focusInput?.focus();
   }
 
-  const errors = $derived(itemSaveErrors($LL));
+  const errors = $derived(itemSaveErrors($PL));
 
   // keeps what usually stays the same between items, such as the type, status and parent
   function startAnother() {
@@ -451,7 +452,7 @@
       {/if}
       {#if sprintChoices.length}
         <div>
-          <label class={labelClass} for="itemSprint">{$LL.workItemSprint()}</label>
+          <label class={labelClass} for="itemSprint">{$PL.workItemSprint()}</label>
           <SelectInput
             value={sprintId}
             id="itemSprint"

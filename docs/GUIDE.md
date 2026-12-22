@@ -81,6 +81,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Teams and Sessions](#teams-and-sessions)
   - [Work Items](#work-items)
   - [Sprints and the Backlog](#sprints-and-the-backlog)
+  - [Cycles](#cycles)
   - [Exporting Work Items](#exporting-work-items)
   - [Export a Project](#export-a-project)
   - [Planning Poker from Work Items](#planning-poker-from-work-items)
@@ -3261,13 +3262,14 @@ than 200 posts wait for approval at a time. The limits can be changed, see [Conf
 
 Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,
 Timeline, Roadmaps, Reports, Time tracking, Planning Poker, Retrospectives, Story Mapping, Wiki, Traceability, Incidents, Services,
-Feedback and Dependencies. Everything is on to begin with.
+Feedback, Dependencies and [Cycles](#cycles). Everything except Cycles is on to begin with.
 
 - A feature that is off loses its sidebar link and pages, and its fields elsewhere. For example, without Releases work
   items have no release field, and without Time tracking there is no logging work or original estimate.
 - Nothing is deleted. Everything comes back when the feature is turned on again.
 - Without Sprints the backlog lists all unfinished work, including what was left in a sprint.
 - Sprints are planned from the Backlog page, so turning off the Backlog turns off Sprints too.
+- Cycles are a way of running sprints, so turning off Sprints turns them off too.
 - Traceability and Incidents are pages of the Reports, so turning off Reports turns them off too. Turn them back on from
   there, or leave Reports on and turn off just one of them.
 - Without Incidents, incident work items show no response section. Without Dependencies, work items don't link to the
@@ -3670,6 +3672,21 @@ who is actually there. It is a subscribed feature for changing things; the team 
   `DELETE /api/teams/{teamId}/time-off/{timeOffId}` work with people, and `/holidays` of a team, of
   `/api/organizations/{orgId}/departments/{departmentId}` and of `/api/organizations/{orgId}` with holidays. The team
   endpoints are also served under its organization and department paths.
+
+### Cycles
+
+Teams that work in cycles, as Shape Up teams do, can turn on **Cycles** under **Features** in the project's
+**Settings**. It needs Sprints, is off until a project admin turns it on, and is free. A new project can turn it on in
+the feature list of the create form.
+
+- The project's pages say "cycle" wherever they would say "sprint", including filters, the board, reports and
+  notifications. The [API](#api-access), webhooks, the query language, export columns, addresses and pages that cover
+  several projects keep "sprint".
+- A new cycle is suggested to be as long as the one before it. The first is 6 weeks, or the **Cycle length** set in the
+  project's settings, from 1 to 26 weeks.
+- Completing a cycle starts with **Drop them as** chosen for the unfinished work. The other choices are still there.
+- Turning Cycles off brings back the sprint wording and defaults. Nothing else changes.
+- Project templates keep whether Cycles is on and the cycle length.
 
 ### Exporting Work Items
 

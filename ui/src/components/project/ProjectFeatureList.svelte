@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { featureParents, offeredFeatures } from './projectFeatures';
+  import { featureEnabled, featureParents, offeredFeatures } from './projectFeatures';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ProjectFeature } from '../../types/project';
@@ -30,13 +30,14 @@
     services: () => $LL.services(),
     feedback: () => $LL.feedback(),
     dependencies: () => $LL.dependencies(),
+    cycles: () => $LL.projectFeatureCycles(),
   };
 
   // some can't be on without another, such as sprints without the backlog
   const needsParent = (feature: ProjectFeature) => {
     const parent = featureParents[feature];
 
-    return !!parent && off.includes(parent);
+    return !!parent && !featureEnabled(off, parent);
   };
 
   function toggle(feature: ProjectFeature, on: boolean) {
@@ -63,6 +64,9 @@
 </ul>
 {#if off.includes('backlog')}
   <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeaturesSprintsHint()}</p>
+{/if}
+{#if !off.includes('cycles')}
+  <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeatureCyclesHint()}</p>
 {/if}
 {#if off.includes('reports')}
   <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeaturesReportsHint()}</p>

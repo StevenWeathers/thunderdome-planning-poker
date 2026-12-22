@@ -6,10 +6,11 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { watchProject } from './projectLive';
   import { featureEnabled, provideProjectFeatures } from './projectFeatures';
+  import { claimCycleWording } from './projectWords';
   import { AppConfig, appRoutes } from '../../config';
   import { registerActions } from '../work/shortcuts';
   import LL from '../../i18n/i18n-svelte';
@@ -69,6 +70,11 @@
   });
   const on = (name: ProjectFeature) => featureEnabled(disabled, name);
   provideProjectFeatures(on);
+
+  // until the project has loaded, what it calls its sprints isn't known
+  const wording = claimCycleWording();
+  $effect(() => wording.set(disabled !== undefined && on('cycles')));
+  onDestroy(wording.release);
 
   const pageFeatures: Record<string, ProjectFeature> = {
     board: 'board',

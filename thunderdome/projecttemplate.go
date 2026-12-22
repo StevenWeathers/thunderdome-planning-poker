@@ -76,12 +76,14 @@ func (i *ProjectTemplateInput) NormalizeItems() error {
 // ProjectTemplateContent is what a template holds, a snapshot of the project it was made from. Entries of the types,
 // statuses and priorities are named by their key, so that they are found again in the project made from it.
 type ProjectTemplateContent struct {
-	Version          int                    `json:"version"`
-	DisabledFeatures []string               `json:"disabledFeatures"`
-	Board            TemplateBoard          `json:"board"`
-	Automation       TemplateAutomation     `json:"automation"`
-	Labels           []ProjectLabelInput    `json:"labels"`
-	ItemTemplates    []TemplateItemTemplate `json:"itemTemplates"`
+	Version          int                `json:"version"`
+	DisabledFeatures []string           `json:"disabledFeatures"`
+	Board            TemplateBoard      `json:"board"`
+	Automation       TemplateAutomation `json:"automation"`
+	// CycleWeeks is left out by templates made before projects had a cycle length
+	CycleWeeks    int                    `json:"cycleWeeks,omitempty"`
+	Labels        []ProjectLabelInput    `json:"labels"`
+	ItemTemplates []TemplateItemTemplate `json:"itemTemplates"`
 	// SharedViews are the project's shared saved views, with the filters that fit another project
 	SharedViews []TemplateView `json:"sharedViews"`
 	// The entries the project made for itself

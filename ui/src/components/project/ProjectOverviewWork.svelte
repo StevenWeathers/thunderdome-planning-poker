@@ -9,6 +9,7 @@
   import { user } from '../../stores';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from './projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -106,7 +107,7 @@
       {#if featureOn('sprints')}
       <section class={cardClass} aria-labelledby="overview-sprint" data-testid="overview-sprint">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="overview-sprint" class={headingClass}>{$LL.projectActiveSprint()}</h2>
+          <h2 id="overview-sprint" class={headingClass}>{$PL.projectActiveSprint()}</h2>
           <a class={linkClass} href="{appRoutes.projects}/{projectId}/backlog">{$LL.backlog()}</a>
         </div>
         {#if sprint}
@@ -125,7 +126,7 @@
           {/if}
           <ProgressBar progress={sprint.progress} />
         {:else}
-          <p class="text-gray-600 dark:text-gray-400">{$LL.projectNoActiveSprint()}</p>
+          <p class="text-gray-600 dark:text-gray-400">{$PL.projectNoActiveSprint()}</p>
         {/if}
       </section>
       {/if}

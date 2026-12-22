@@ -6,6 +6,7 @@
   import { user } from '../../stores';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -52,7 +53,7 @@
         );
       })
       .catch(() => {
-        notifications.danger($LL.sprintCapacityError());
+        notifications.danger($PL.sprintCapacityError());
       });
   }
 
@@ -146,14 +147,14 @@
       {/if}
       {#if capacity.holidays.length > 0}
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="capacity-holidays">
-          {$LL.sprintCapacityHolidays({ list: capacity.holidays.map(h => `${h.name} (${h.date})`).join(', ') })}
+          {$PL.sprintCapacityHolidays({ list: capacity.holidays.map(h => `${h.name} (${h.date})`).join(', ') })}
         </p>
       {/if}
       {#if (capacity.ceremonyHoursPerPerson ?? 0) > 0}
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="capacity-ceremonies">
           {capacity.ceremoniesSubtracted
-            ? $LL.sprintCapacityCeremoniesApplied({ hours: round(capacity.ceremonyHoursPerPerson ?? 0) })
-            : $LL.sprintCapacityCeremoniesNotApplied({ hours: round(capacity.ceremonyHoursPerPerson ?? 0) })}
+            ? $PL.sprintCapacityCeremoniesApplied({ hours: round(capacity.ceremonyHoursPerPerson ?? 0) })
+            : $PL.sprintCapacityCeremoniesNotApplied({ hours: round(capacity.ceremonyHoursPerPerson ?? 0) })}
         </p>
       {/if}
       {#if overMembers.length > 0}
@@ -173,7 +174,7 @@
         {/if}
       </p>
       {#if capacity.workingDays === 0}
-        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.sprintCapacityNoDates()}</p>
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$PL.sprintCapacityNoDates()}</p>
       {/if}
     </div>
 

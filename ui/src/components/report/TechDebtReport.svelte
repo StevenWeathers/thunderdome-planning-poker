@@ -5,6 +5,7 @@
   import { debtRatingName } from '../workitem/techDebt';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -179,7 +180,7 @@
       </div>
     </details>
 
-    <h3 class="mb-2 mt-6 text-lg font-semibold">{$LL.techDebtPerSprint()}</h3>
+    <h3 class="mb-2 mt-6 text-lg font-semibold">{$PL.techDebtPerSprint()}</h3>
     {#if report.sprints.length}
       <ul class="space-y-2" data-testid="tech-debt-sprints">
         {#each report.sprints as sprint (sprint.id)}
@@ -193,7 +194,7 @@
         {/each}
       </ul>
     {:else}
-      <p class="py-2 text-gray-600 dark:text-gray-400">{$LL.techDebtNoSprints()}</p>
+      <p class="py-2 text-gray-600 dark:text-gray-400">{$PL.techDebtNoSprints()}</p>
     {/if}
   {/if}
 

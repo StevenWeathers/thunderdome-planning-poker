@@ -21,6 +21,7 @@ test.describe("Project timeline", { tag: ["@project"] }, () => {
       [`Timeline ${run}`, team.id],
     );
     const projectId = rows[0].id;
+    await seeder.turnOffOptInFeatures(projectId);
 
     const login = new LoginPage(page);
     await login.goto();

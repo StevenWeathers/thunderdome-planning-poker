@@ -13,6 +13,7 @@
   import ItemQueryBox from './ItemQueryBox.svelte';
   import type { ItemLayout } from './itemTable';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import { itemLookupName } from './itemLookups';
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -193,11 +194,11 @@
   {#if offers('sprintId') && (sprints.length || filters.sprintId)}
     <SelectInput
       value={filters.sprintId}
-      aria-label={$LL.sprintFilter()}
+      aria-label={$PL.sprintFilter()}
       onchange={(event: Event) => set('sprintId', (event.target as HTMLSelectElement).value)}
     >
-      <option value="">{$LL.sprintAll()}</option>
-      <option value="none">{$LL.sprintNone()}</option>
+      <option value="">{$PL.sprintAll()}</option>
+      <option value="none">{$PL.sprintNone()}</option>
       {#each sprints as sprint (sprint.id)}
         <option value={sprint.id}>{sprint.name}</option>
       {/each}

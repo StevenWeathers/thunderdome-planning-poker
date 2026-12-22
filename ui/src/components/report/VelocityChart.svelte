@@ -2,6 +2,7 @@
   import { scaleLinear } from 'd3-scale';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import { round } from './figures';
   import type { ReportUnit, SprintVelocity } from '../../types/report';
 
@@ -35,7 +36,7 @@
 </script>
 
 <p class="mb-2 text-sm font-semibold" data-testid="velocity-average">
-  {$LL.reportAverage({ count: recent.length, value: round(average) })}
+  {$PL.reportAverage({ count: recent.length, value: round(average) })}
 </p>
 
 <!-- time runs left to right in either reading direction -->
@@ -76,7 +77,7 @@
     <table class="mt-2 w-full text-sm" data-testid="velocity-table">
       <thead>
         <tr>
-          <th class="py-1 pe-4 text-start">{$LL.workItemSprint()}</th>
+          <th class="py-1 pe-4 text-start">{$PL.workItemSprint()}</th>
           <th class="py-1 pe-4 text-start">{$LL.sprintCommitted()}</th>
           <th class="py-1 text-start">{$LL.sprintDone()}</th>
         </tr>

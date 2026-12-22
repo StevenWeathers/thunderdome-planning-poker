@@ -20,6 +20,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../../components/project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -200,7 +201,7 @@
           <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 id="report-burndown" class={headingClass}>{$LL.reportBurndown()}</h2>
             <div class="min-w-48">
-              <SelectInput bind:value={sprintId} aria-label={$LL.workItemSprint()}>
+              <SelectInput bind:value={sprintId} aria-label={$PL.workItemSprint()}>
                 {#each started as entry (entry.id)}
                   <option value={entry.id}>{entry.name}</option>
                 {/each}
@@ -217,7 +218,7 @@
           {#if velocity.length}
             <VelocityChart sprints={velocity} {unit} {projectId} />
           {:else}
-            <p class="py-4 text-gray-600 dark:text-gray-400">{$LL.reportNoVelocity()}</p>
+            <p class="py-4 text-gray-600 dark:text-gray-400">{$PL.reportNoVelocity()}</p>
           {/if}
         </section>
       {/if}

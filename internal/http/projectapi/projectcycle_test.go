@@ -1,0 +1,59 @@
+package projectapi
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type cycleSettingsStub struct {
+	ProjectDataSvc
+	err   error
+	saved int
+}
+
+func (s *cycleSettingsStub) SetCycleSettings(_ context.Context, _ string, settings thunderdome.CycleSettings) error {
+	s.saved = settings.CycleWeeks
+	return s.err
+}
+
+func TestHandleSetCycleSettings(t *testing.T) {
+	tests := []struct {
+		name   string
+		body   string
+		err    error
+		status int
+		saved  int
+	}{
+		{name: "saves the length", body: `{"cycleWeeks":4}`, status: http.StatusOK, saved: 4},
+		{name: "too long", body: `{"cycleWeeks":27}`, status: http.StatusBadRequest},
+		{name: "nothing said", body: `{}`, status: http.StatusBadRequest},
+		{name: "failure", body: `{"cycleWeeks":4}`, err: errors.New("boom"), status: http.StatusInternalServerError,
+			saved: 4},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &cycleSettingsStub{err: tt.err}
+			s := &Service{Guard: &access.Guard{}, ProjectDataSvc: stub, Logger: otelzap.New(zap.NewNop())}
+			req := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(tt.body))
+			req.SetPathValue("projectId", testProjectID)
+			rec := httptest.NewRecorder()
+
+			s.handleSetCycleSettings()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+			assert.Equal(t, tt.saved, stub.saved)
+		})
+	}
+}

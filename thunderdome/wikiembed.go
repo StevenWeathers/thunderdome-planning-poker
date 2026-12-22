@@ -50,6 +50,8 @@ type WikiEmbeddedItem struct {
 	Assignees      []string `json:"assignees"`
 	Sprint         string   `json:"sprint"`
 	Release        string   `json:"release"`
+	// Cycles is whether the item's project calls its sprints cycles, which exported headings follow
+	Cycles bool `json:"-"`
 }
 
 // WikiEmbedLookup is a status or type a table can filter by. Name is what the table matches, and a global entry is

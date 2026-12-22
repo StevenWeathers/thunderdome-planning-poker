@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import { embedItemName, type EmbedColumn, type EmbedTable } from './workItemEmbeds';
   import type { WikiEmbeddedItem } from '../../types/wiki';
 
@@ -26,7 +27,7 @@
     type: $LL.workItemType(),
     priority: $LL.workItemPriority(),
     assignee: $LL.assignees(),
-    sprint: $LL.workItemSprint(),
+    sprint: $PL.workItemSprint(),
     release: $LL.workItemRelease(),
   });
 

@@ -31,6 +31,13 @@ describe('StartSprint', () => {
     await setup()('2027-03-01', '2027-03-15');
   });
 
+  it('suggests the length it is given for a first sprint', async () => {
+    const onStart = vi.fn();
+    render(StartSprint, { sprint: sprint(), defaultDays: 42, toggleClose: vi.fn(), onStart });
+
+    await expect.element(page.getByLabelText('End date')).toHaveValue('2027-04-12');
+  });
+
   it('suggests the length of the previous sprint', async () => {
     // six weeks, across a change of clocks in much of the world
     await setup(sprint(), sprint('2026-03-02', '2026-04-13'))('2027-03-01', '2027-04-12');

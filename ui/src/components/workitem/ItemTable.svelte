@@ -18,6 +18,7 @@
   import { formatHours } from './worklogTime';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import type { CustomField, ItemLookups, LinkedItem, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -64,7 +65,7 @@
     points: () => $LL.workItemStoryPoints(),
     assignee: () => $LL.workItemAssignees(),
     reporter: () => $LL.workItemReporter(),
-    sprint: () => $LL.workItemSprint(),
+    sprint: () => $PL.workItemSprint(),
     release: () => $LL.workItemRelease(),
     parent: () => $LL.workItemParent(),
     labels: () => $LL.workItemLabels(),
@@ -78,7 +79,7 @@
   const emptyLabels = {
     priority: () => $LL.workItemTableNoPriority(),
     assignee: () => $LL.workItemBoardLaneUnassigned(),
-    sprint: () => $LL.workItemTableNoSprint(),
+    sprint: () => $PL.workItemTableNoSprint(),
     release: () => $LL.workItemTableNoRelease(),
     parent: () => $LL.workItemTableNoParent(),
   };

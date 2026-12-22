@@ -8,6 +8,7 @@
   import { formatHours } from './worklogTime';
   import { debtRatingName } from './techDebt';
   import LL, { locale } from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -119,7 +120,7 @@
     priority: $LL.workItemPriority(),
     parent: $LL.workItemParent(),
     release: $LL.workItemRelease(),
-    sprint: $LL.workItemSprint(),
+    sprint: $PL.workItemSprint(),
     storyPoints: $LL.workItemStoryPoints(),
     originalEstimate: $LL.workItemOriginalEstimate(),
     startDate: $LL.workItemStartDate(),

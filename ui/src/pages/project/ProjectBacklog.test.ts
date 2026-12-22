@@ -40,7 +40,7 @@ function setup({
   backlogCount = 2,
   backlogStatusIds = [] as string[],
   statuses = [] as any[],
-  disabledFeatures = [] as string[],
+  disabledFeatures = ['cycles'] as string[],
   scoring = '',
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
@@ -165,6 +165,13 @@ describe('ProjectBacklog', () => {
     // one is running, and deleting is for admins
     expect(page.getByTestId('sprint-start').query()).toBeNull();
     expect(page.getByTestId('sprint-delete').query()).toBeNull();
+  });
+
+  it('calls sprints cycles in a project with cycles on', async () => {
+    setup({ disabledFeatures: [] });
+
+    await expect.element(page.getByText('Completed cycles (1)')).toBeVisible();
+    await expect.element(page.getByTestId('sprint-planned').getByText('plan this cycle')).toBeVisible();
   });
 
   it('moves an item with the keyboard control and offers what is under it', async () => {

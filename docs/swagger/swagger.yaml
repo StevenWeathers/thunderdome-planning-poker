@@ -2766,6 +2766,12 @@ definitions:
         items:
           type: string
         type: array
+      enabledFeatures:
+        description: EnabledFeatures starts a new project with these opt in features
+          turned on
+        items:
+          type: string
+        type: array
       isPublic:
         type: boolean
       name:
@@ -3274,6 +3280,13 @@ definitions:
         description: |-
           DisabledFeatures starts a new project with these features turned off, leaving it out turns none off. Only used
           when creating.
+        items:
+          type: string
+        type: array
+      enabledFeatures:
+        description: |-
+          EnabledFeatures starts a new project with these opt in features turned on: cycles. They are off otherwise,
+          unless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.
         items:
           type: string
         type: array
@@ -6323,6 +6336,13 @@ definitions:
       values:
         additionalProperties: {}
         type: object
+    type: object
+  thunderdome.CycleSettings:
+    properties:
+      cycleWeeks:
+        description: CycleWeeks is how long a cycle is suggested to be when there
+          is none before it
+        type: integer
     type: object
   thunderdome.CycleTimeItem:
     properties:
@@ -71875,6 +71895,50 @@ paths:
       summary: Update Project Custom Field
       tags:
       - workItem
+  /projects/{projectId}/cycle-settings:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how long a cycle is suggested to be, in weeks, when there is none before it. The current length
+        is in meta.cycleWeeks of the project. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the cycle settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CycleSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CycleSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Cycle Settings
+      tags:
+      - project
   /projects/{projectId}/cycle-time:
     get:
       description: |-
@@ -72409,9 +72473,9 @@ paths:
       - application/json
       description: |-
         sets which features are turned off for the project: board, backlog, sprints, releases, timeline,
-        roadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback
-        and dependencies. Turning off backlog turns off sprints, and turning off reports turns off
-        traceability and incidents.
+        roadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,
+        dependencies and cycles. Turning off backlog turns off sprints and so cycles, and turning off reports turns
+        off traceability and incidents.
         This only hides them from the app, their data is kept and their endpoints keep working. The current
         list is in meta.disabledFeatures of the project. Project admins only.
       parameters:

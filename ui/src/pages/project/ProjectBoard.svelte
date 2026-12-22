@@ -47,6 +47,7 @@
   } from '../../components/workitem/itemLookups';
   import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../../components/project/projectWords';
   import { guidePath } from '../../components/guides/guides';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -205,7 +206,7 @@
         }
       })
       .catch(() => {
-        notifications.danger($LL.sprintError());
+        notifications.danger($PL.sprintError());
       });
   }
 
@@ -457,15 +458,15 @@
     completing = false;
     completeSprint(xfetch, `${projectPrefix}/sprints/${view}`, completion)
       .then(kept => {
-        notifications.success($LL.sprintCompletedMessage());
+        notifications.success($PL.sprintCompletedMessage());
         if (kept.length) {
-          notifications.warning($LL.sprintDropRefused({ items: kept.map(item => item.itemKey).join(', ') }), 15000);
+          notifications.warning($PL.sprintDropRefused({ items: kept.map(item => item.itemKey).join(', ') }), 15000);
         }
         // with nothing running the board goes back to everything
         view = '';
       })
       .catch(() => {
-        notifications.danger($LL.sprintSaveError());
+        notifications.danger($PL.sprintSaveError());
       })
       .then(getSprints)
       .then(getItems);
@@ -569,7 +570,7 @@
           {/if}
           {#if openSprints.length}
             <div class="min-w-48">
-              <SelectInput value={view} aria-label={$LL.sprintBoardShow()} onchange={handleView}>
+              <SelectInput value={view} aria-label={$PL.sprintBoardShow()} onchange={handleView}>
                 {#each openSprints as sprint (sprint.id)}
                   <option value={sprint.id}>
                     {(sprint.state === 'active' ? `${sprint.name} (${$LL.sprintActive()})` : sprint.name) +
@@ -752,6 +753,7 @@
     {/if}
     {#if completing && shown}
       <CompleteSprint
+        dropByDefault={featureEnabled(meta.disabledFeatures, 'cycles')}
         {xfetch}
         {projectPrefix}
         sprint={shown}

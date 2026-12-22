@@ -1,6 +1,7 @@
 <script lang="ts">
   import { scaleLinear } from 'd3-scale';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import { round, shortDate } from './figures';
   import type { Amount, ReportUnit, SprintBurndown } from '../../types/report';
 
@@ -91,7 +92,7 @@
     <span class="inline-block h-1 w-6 bg-indigo-600 dark:bg-indigo-400" aria-hidden="true"></span>{$LL.reportRemaining()}
   </li>
   <li class="flex items-center gap-2">
-    <span class="inline-block w-6 border-t-2 border-dotted border-amber-500" aria-hidden="true"></span>{$LL.reportTotal()}
+    <span class="inline-block w-6 border-t-2 border-dotted border-amber-500" aria-hidden="true"></span>{$PL.reportTotal()}
   </li>
   <li class="flex items-center gap-2">
     <span class="inline-block w-6 border-t-2 border-dashed border-gray-400" aria-hidden="true"></span>{$LL.reportIdeal()}
@@ -106,7 +107,7 @@
         <tr>
           <th class="py-1 pe-4 text-start">{$LL.reportDate()}</th>
           <th class="py-1 pe-4 text-start">{$LL.reportRemaining()}</th>
-          <th class="py-1 pe-4 text-start">{$LL.reportTotal()}</th>
+          <th class="py-1 pe-4 text-start">{$PL.reportTotal()}</th>
           <th class="py-1 text-start">{$LL.reportIdeal()}</th>
         </tr>
       </thead>
