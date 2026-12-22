@@ -30680,6 +30680,58 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​t​h​e​ ​u​n​f​i​n​i​s​h​e​d​ ​b​e​t​s​.​ ​C​l​o​s​e​ ​t​h​i​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
 	 */
 	betLoadError: string
+	/**
+	 * H​i​l​l​ ​c​h​a​r​t​s
+	 */
+	projectFeatureHillCharts: string
+	/**
+	 * S​h​o​w​s​ ​h​o​w​ ​f​a​r​ ​a​l​o​n​g​ ​w​o​r​k​ ​i​s​,​ ​f​r​o​m​ ​f​i​g​u​r​i​n​g​ ​i​t​ ​o​u​t​ ​t​o​ ​g​e​t​t​i​n​g​ ​i​t​ ​d​o​n​e​.
+	 */
+	projectFeatureHillChartsHint: string
+	/**
+	 * H​i​l​l​ ​c​h​a​r​t
+	 */
+	hillChart: string
+	/**
+	 * F​i​g​u​r​i​n​g​ ​i​t​ ​o​u​t
+	 */
+	hillFiguring: string
+	/**
+	 * G​e​t​t​i​n​g​ ​i​t​ ​d​o​n​e
+	 */
+	hillDoing: string
+	/**
+	 * P​o​s​i​t​i​o​n​ ​o​n​ ​t​h​e​ ​h​i​l​l
+	 */
+	hillPosition: string
+	/**
+	 * N​o​t​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	hillNote: string
+	/**
+	 * M​o​v​e
+	 */
+	hillSave: string
+	/**
+	 * M​o​v​e​s
+	 */
+	hillHistory: string
+	/**
+	 * N​o​t​ ​m​o​v​e​d​ ​y​e​t​.
+	 */
+	hillNoMoves: string
+	/**
+	 * D​o​n​e​ ​w​o​r​k​ ​s​t​a​y​s​ ​a​t​ ​t​h​e​ ​f​a​r​ ​e​n​d​.
+	 */
+	hillDoneHint: string
+	/**
+	 * N​o​ ​i​t​e​m​s​ ​t​o​ ​c​h​a​r​t​ ​y​e​t​.
+	 */
+	hillEmpty: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​m​o​v​e​ ​t​h​e​ ​i​t​e​m​.
+	 */
+	hillSaveError: string
 	cycles: {
 		/**
 		 * P​l​a​n​ ​a​ ​c​y​c​l​e​ ​i​n​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​t​o​ ​b​e​t​ ​i​n​.
@@ -60603,6 +60655,58 @@ export type TranslationFunctions = {
 	 * Couldn’t load the unfinished bets. Close this and try again.
 	 */
 	betLoadError: () => LocalizedString
+	/**
+	 * Hill charts
+	 */
+	projectFeatureHillCharts: () => LocalizedString
+	/**
+	 * Shows how far along work is, from figuring it out to getting it done.
+	 */
+	projectFeatureHillChartsHint: () => LocalizedString
+	/**
+	 * Hill chart
+	 */
+	hillChart: () => LocalizedString
+	/**
+	 * Figuring it out
+	 */
+	hillFiguring: () => LocalizedString
+	/**
+	 * Getting it done
+	 */
+	hillDoing: () => LocalizedString
+	/**
+	 * Position on the hill
+	 */
+	hillPosition: () => LocalizedString
+	/**
+	 * Note (optional)
+	 */
+	hillNote: () => LocalizedString
+	/**
+	 * Move
+	 */
+	hillSave: () => LocalizedString
+	/**
+	 * Moves
+	 */
+	hillHistory: () => LocalizedString
+	/**
+	 * Not moved yet.
+	 */
+	hillNoMoves: () => LocalizedString
+	/**
+	 * Done work stays at the far end.
+	 */
+	hillDoneHint: () => LocalizedString
+	/**
+	 * No items to chart yet.
+	 */
+	hillEmpty: () => LocalizedString
+	/**
+	 * Failed to move the item.
+	 */
+	hillSaveError: () => LocalizedString
 	cycles: {
 		/**
 		 * Plan a cycle in the backlog to bet in.

@@ -90,6 +90,9 @@ type WorkItemDataSvc interface {
 	UnlinkSessionWorkItem(ctx context.Context, target thunderdome.IssueTarget) error
 	SetItemNiceToHave(ctx context.Context, projectID string, itemID string, userID string,
 		niceToHave bool) (*thunderdome.Item, error)
+	MoveItemOnHill(ctx context.Context, projectID string, itemID string, userID string,
+		move thunderdome.HillMoveInput) (*thunderdome.Item, error)
+	ListHillMoves(ctx context.Context, projectID string, itemID string) ([]*thunderdome.HillMove, error)
 	SetItemPitch(ctx context.Context, projectID string, itemID string, userID string,
 		patch thunderdome.ItemPitchPatch) (*thunderdome.Item, error)
 	SetItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string) (*thunderdome.ItemFlag, error)

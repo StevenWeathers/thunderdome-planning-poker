@@ -34,6 +34,7 @@
   import PitchPanel from '../pitch/PitchPanel.svelte';
   import BetProgress from '../pitch/BetProgress.svelte';
   import BetScopes from '../pitch/BetScopes.svelte';
+  import HillChart from '../hill/HillChart.svelte';
   import { defaultBigAppetiteWeeks, defaultSmallAppetiteWeeks } from '../pitch/appetite';
   import { hasPitchText } from '../pitch/pitch';
   import ItemWebLinks from './ItemWebLinks.svelte';
@@ -738,6 +739,19 @@
             sprintEnd={context.sprints.find(sprint => sprint.id === item?.sprintId)?.endDate ?? ''}
             readOnly={locked}
             onDone={statusId => save({ statusId })}
+          />
+        {/if}
+
+        {#if shaped && item.pitch?.state === 'bet' && featureOn('hillCharts')}
+          <HillChart
+            items={children}
+            {lookups}
+            {projectId}
+            {projectPrefix}
+            readOnly={locked}
+            onChanged={changed}
+            {xfetch}
+            {notifications}
           />
         {/if}
 

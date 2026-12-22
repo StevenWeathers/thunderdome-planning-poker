@@ -107,7 +107,7 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
 	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, ''), i.custom_fields,
 	i.original_estimate_hours, i.checklist_total, i.checklist_done, i.approval_status, i.approval_changed,
-	i.acceptance_total, i.acceptance_met, i.tech_debt, i.tech_debt_at, i.debt_impact, i.debt_effort, i.score, i.nice_to_have`
+	i.acceptance_total, i.acceptance_met, i.tech_debt, i.tech_debt_at, i.debt_impact, i.debt_effort, i.score, i.nice_to_have, i.hill_position`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
@@ -140,7 +140,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName, &customFields, &item.OriginalEstimateHours,
 		&item.ChecklistTotal, &item.ChecklistDone, &item.ApprovalStatus, &item.ApprovalChanged,
 		&item.AcceptanceTotal, &item.AcceptanceMet,
-		&item.TechDebt, &item.TechDebtAt, &item.DebtImpact, &item.DebtEffort, &item.Score, &item.NiceToHave,
+		&item.TechDebt, &item.TechDebtAt, &item.DebtImpact, &item.DebtEffort, &item.Score, &item.NiceToHave, &item.HillPosition,
 	}, extra...)...); err != nil {
 		return err
 	}

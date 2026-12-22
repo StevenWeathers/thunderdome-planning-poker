@@ -43,7 +43,8 @@ export type ProjectFeature =
   | 'dependencies'
   | 'cycles'
   | 'cooldown'
-  | 'pitches';
+  | 'pitches'
+  | 'hillCharts';
 
 export type ProjectMeta = {
   disabledFeatures?: ProjectFeature[];

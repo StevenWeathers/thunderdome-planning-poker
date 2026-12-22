@@ -91,6 +91,8 @@ var exportQueries = []exportQuery{
 	{"storyboards", `SELECT to_jsonb(t) FROM thunderdome.project_storyboard t WHERE t.project_id = $1 ORDER BY t.created_at`},
 	{"item_former_keys", `SELECT to_jsonb(t) FROM thunderdome.project_item_former_key t WHERE t.project_id = $1 ORDER BY t.moved_at`},
 	{"items", `SELECT to_jsonb(t) - 'search_text' FROM thunderdome.project_item t WHERE t.project_id = $1 ORDER BY t.rank, t.id`},
+	{"hill_moves", `SELECT to_jsonb(t) FROM thunderdome.project_item_hill_move t
+		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id, t.created_at`},
 	{"pitches", `SELECT to_jsonb(t) - 'search_text' FROM thunderdome.project_item_pitch t
 		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id`},
 	{"item_assignees", `SELECT to_jsonb(t) FROM thunderdome.project_item_assignee t
