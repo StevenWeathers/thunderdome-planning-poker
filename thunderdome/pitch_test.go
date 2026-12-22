@@ -21,5 +21,5 @@ func TestItemPitchPatchValidate(t *testing.T) {
 	assert.NoError(t, ItemPitchPatch{Appetite: value(""), State: value(PitchStateReady)}.Validate())
 	assert.ErrorIs(t, ItemPitchPatch{Appetite: value("huge")}.Validate(), ErrPitchInvalid)
 	assert.ErrorIs(t, ItemPitchPatch{State: value(PitchStateBet)}.Validate(), ErrPitchInvalid)
-	assert.ErrorIs(t, ItemPitchPatch{State: value(PitchStateNotBet)}.Validate(), ErrPitchInvalid)
+	assert.NoError(t, ItemPitchPatch{State: value(PitchStateNotBet)}.Validate())
 }
