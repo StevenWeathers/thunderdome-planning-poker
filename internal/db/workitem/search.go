@@ -14,7 +14,9 @@ import (
 const termIn = `(strpos(lower(i.item_key), term) > 0 OR strpos(lower(i.title), term) > 0
 	OR strpos(lower(COALESCE(i.external_reference_id, '')), term) > 0 OR strpos(lower(i.search_text), term) > 0
 	OR EXISTS (SELECT 1 FROM thunderdome.project_item_comment c
-		WHERE c.item_id = i.id AND c.deleted_at IS NULL AND strpos(lower(c.search_text), term) > 0))`
+		WHERE c.item_id = i.id AND c.deleted_at IS NULL AND strpos(lower(c.search_text), term) > 0)
+	OR EXISTS (SELECT 1 FROM thunderdome.project_item_pitch pp
+		WHERE pp.item_id = i.id AND strpos(lower(pp.search_text), term) > 0))`
 
 // searchCondition matches items i holding every one of the lowercased terms of the parameter, wherever each is
 func searchCondition(param int) string {
@@ -159,7 +161,9 @@ func (s *Service) SearchItems(ctx context.Context, viewer thunderdome.ItemViewer
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT `+foundColumns+`, COALESCE(i.external_reference_id, ''), i.search_text, COALESCE((SELECT c.search_text
+		`SELECT `+foundColumns+`, COALESCE(i.external_reference_id, ''),
+			concat_ws(' ', i.search_text, (SELECT pp.search_text FROM thunderdome.project_item_pitch pp
+				WHERE pp.item_id = i.id)), COALESCE((SELECT c.search_text
 				FROM thunderdome.project_item_comment c
 				WHERE c.item_id = i.id AND c.deleted_at IS NULL
 					AND EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE strpos(lower(c.search_text), term) > 0)

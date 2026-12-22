@@ -235,6 +235,9 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			if description, err = images.Rewrite(description); err != nil {
 				return err
 			}
+			if err := movePitchImages(ctx, tx, m.ID, images.Rewrite); err != nil {
+				return err
+			}
 
 			labels, err := labelsOf(ctx, tx, m.ID)
 			if err != nil {

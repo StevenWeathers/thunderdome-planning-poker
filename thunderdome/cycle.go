@@ -45,7 +45,7 @@ func ValidCooldownWeeks(weeks int) bool {
 }
 
 // projectOptInFeatures are off unless a project asks for them, unlike the others
-var projectOptInFeatures = []string{ProjectFeatureCycles, ProjectFeatureCooldown}
+var projectOptInFeatures = []string{ProjectFeatureCycles, ProjectFeatureCooldown, ProjectFeaturePitches}
 
 // NewProjectDisabledFeatures gets the features a new project starts with turned off, given those it was asked to start
 // without and the opt in ones it was asked to start with

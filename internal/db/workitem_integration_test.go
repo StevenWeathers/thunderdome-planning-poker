@@ -53,11 +53,11 @@ func TestItemLookups(t *testing.T) {
 
 	t.Run("global defaults", func(t *testing.T) {
 		got := lookups(solo)
-		assert.Len(t, got.Types, 8)
+		assert.Len(t, got.Types, 9)
 		assert.Len(t, got.Statuses, 18)
 		assert.Len(t, got.Priorities, 7)
 		assert.Equal(t, "epic", got.Types[0].Key)
-		assert.Equal(t, thunderdome.ItemLevelSubTask, got.Types[7].HierarchyLevel)
+		assert.Equal(t, thunderdome.ItemLevelSubTask, got.Types[8].HierarchyLevel)
 		assert.Equal(t, "not-started", got.Statuses[0].Key)
 		assert.Equal(t, "blocker", got.Priorities[0].Key)
 		assert.True(t, got.Statuses[0].IsGlobal)

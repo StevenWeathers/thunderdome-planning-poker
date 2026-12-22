@@ -477,40 +477,41 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Description	get a project's work items in rank order unless sorted otherwise, without their descriptions
 //	@Tags			workItem
 //	@Produce		json
-//	@Param			projectId		path		string	true	"the project ID"
-//	@Param			limit			query		int		false	"Max number of results to return, at most 1000"
-//	@Param			offset			query		int		false	"Starting point to return rows from"
-//	@Param			typeId			query		string	false	"only items of this type"
-//	@Param			statusId		query		string	false	"only items with this status"
-//	@Param			priorityId		query		string	false	"only items with this priority"
-//	@Param			assigneeId		query		string	false	"only items assigned to this user"
-//	@Param			reporterId		query		string	false	"only items raised by this user"
-//	@Param			parentId		query		string	false	"only children of this item"
-//	@Param			level			query		int		false	"only items of types on this level: 0 epic, 1 standard, 2 sub-task"
-//	@Param			label			query		string	false	"only items with this label"
-//	@Param			search			query		string	false	"words in the key, title, external reference, description or comments"
-//	@Param			archived		query		bool	false	"the archived items instead of the active ones"
-//	@Param			open			query		bool	false	"only unfinished items"
-//	@Param			flagged			query		bool	false	"only flagged items"
-//	@Param			unmetAcceptance	query		bool	false	"only items with acceptance criteria that are not met"
-//	@Param			techDebt		query		bool	false	"only items flagged as tech debt"
-//	@Param			approval		query		string	false	"only requirements in this state of sign off: draft, in_review, approved or changes_requested"
-//	@Param			scheduledFrom	query		string	false	"only items planned on or after this day, YYYY-MM-DD, by their start and end dates"
-//	@Param			scheduledTo		query		string	false	"only items planned on or before this day, YYYY-MM-DD"
-//	@Param			unscheduled		query		bool	false	"only items with no start or end date"
-//	@Param			hideOldDone		query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
-//	@Param			hideBacklog		query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
-//	@Param			boardId			query		string	false	"the board whose settings hideOldDone, hideBacklog and stage follow, the default board when not given. Its filters narrow the list over those asked for."
-//	@Param			stage			query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
-//	@Param			cf.{fieldId}	query		string	false	"only items whose custom field has this value: a word for text or a web address, a choice or one of several choices, a user ID for a person, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once"
-//	@Param			query			query		string	false	"a query for what the filters can't say, such as type in (Bug, Story) AND (assignee = me() OR reporter = me()) AND updated >= -7d ORDER BY priority DESC. It narrows the list beside the other parameters, and its ORDER BY replaces sort. At most 1000 characters. See the Projects guide."
-//	@Param			tz				query		string	false	"the IANA time zone, such as Europe/Paris, that the days of a query are in, UTC when not given"
-//	@Param			sort			query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first, or cf.{fieldId} for a custom field"
-//	@Param			order			query		string	false	"asc or desc, for the sort"
-//	@Param			groupBy			query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first, or cf.{fieldId} for a choice or checkbox custom field"
-//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.Item}
-//	@Failure		400				{object}	http.standardJsonResponse{}
-//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Param			projectId			path		string	true	"the project ID"
+//	@Param			limit				query		int		false	"Max number of results to return, at most 1000"
+//	@Param			offset				query		int		false	"Starting point to return rows from"
+//	@Param			typeId				query		string	false	"only items of this type"
+//	@Param			statusId			query		string	false	"only items with this status"
+//	@Param			priorityId			query		string	false	"only items with this priority"
+//	@Param			assigneeId			query		string	false	"only items assigned to this user"
+//	@Param			reporterId			query		string	false	"only items raised by this user"
+//	@Param			parentId			query		string	false	"only children of this item"
+//	@Param			level				query		int		false	"only items of types on this level: 0 epic, 1 standard, 2 sub-task"
+//	@Param			label				query		string	false	"only items with this label"
+//	@Param			search				query		string	false	"words in the key, title, external reference, description or comments"
+//	@Param			archived			query		bool	false	"the archived items instead of the active ones"
+//	@Param			open				query		bool	false	"only unfinished items"
+//	@Param			flagged				query		bool	false	"only flagged items"
+//	@Param			unmetAcceptance		query		bool	false	"only items with acceptance criteria that are not met"
+//	@Param			techDebt			query		bool	false	"only items flagged as tech debt"
+//	@Param			approval			query		string	false	"only requirements in this state of sign off: draft, in_review, approved or changes_requested"
+//	@Param			scheduledFrom		query		string	false	"only items planned on or after this day, YYYY-MM-DD, by their start and end dates"
+//	@Param			scheduledTo			query		string	false	"only items planned on or before this day, YYYY-MM-DD"
+//	@Param			unscheduled			query		bool	false	"only items with no start or end date"
+//	@Param			hideOldDone			query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
+//	@Param			hideBacklog			query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
+//	@Param			hideUnbetPitches	query		bool	false	"leave out the pitches that are in no sprint, and everything under them, as backlogs and boards do"
+//	@Param			boardId				query		string	false	"the board whose settings hideOldDone, hideBacklog and stage follow, the default board when not given. Its filters narrow the list over those asked for."
+//	@Param			stage				query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
+//	@Param			cf.{fieldId}		query		string	false	"only items whose custom field has this value: a word for text or a web address, a choice or one of several choices, a user ID for a person, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once"
+//	@Param			query				query		string	false	"a query for what the filters can't say, such as type in (Bug, Story) AND (assignee = me() OR reporter = me()) AND updated >= -7d ORDER BY priority DESC. It narrows the list beside the other parameters, and its ORDER BY replaces sort. At most 1000 characters. See the Projects guide."
+//	@Param			tz					query		string	false	"the IANA time zone, such as Europe/Paris, that the days of a query are in, UTC when not given"
+//	@Param			sort				query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first, or cf.{fieldId} for a custom field"
+//	@Param			order				query		string	false	"asc or desc, for the sort"
+//	@Param			groupBy				query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first, or cf.{fieldId} for a choice or checkbox custom field"
+//	@Success		200					{object}	http.standardJsonResponse{data=[]thunderdome.Item}
+//	@Failure		400					{object}	http.standardJsonResponse{}
+//	@Failure		500					{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/items [get]
 func (s *Service) handleGetProjectItems() http.HandlerFunc {
@@ -551,7 +552,8 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Flagged: query.Get("flagged") == "true", TechDebt: query.Get("techDebt") == "true", UnmetAcceptance: query.Get("unmetAcceptance") == "true", Approval: query.Get("approval"), Scored: query.Get("scored"), MinScore: strings.TrimSpace(query.Get("minScore")), Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
 			Descending: query.Get("order") == "desc", HideOldDone: query.Get("hideOldDone") == "true",
 			HideBacklog: query.Get("hideBacklog") == "true", Stage: query.Get("stage"),
-			ScheduledFrom: query.Get("scheduledFrom"), ScheduledTo: query.Get("scheduledTo"),
+			HideUnbetPitches: query.Get("hideUnbetPitches") == "true",
+			ScheduledFrom:    query.Get("scheduledFrom"), ScheduledTo: query.Get("scheduledTo"),
 			Unscheduled: query.Get("unscheduled") == "true",
 		}
 		filter.Query = strings.TrimSpace(query.Get("query"))

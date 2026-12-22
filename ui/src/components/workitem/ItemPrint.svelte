@@ -88,6 +88,12 @@
 
     return { destroy: () => node.remove() };
   }
+  const pitchTexts = (printed: typeof item) =>
+    [
+      { label: $LL.pitchSolution(), html: printed.pitch?.solution ?? '' },
+      { label: $LL.pitchRabbitHoles(), html: printed.pitch?.rabbitHoles ?? '' },
+      { label: $LL.pitchNoGos(), html: printed.pitch?.noGos ?? '' },
+    ].filter(text => text.html !== '');
 </script>
 
 <svelte:window onbeforeprint={handleBeforePrint} onafterprint={finish} />
@@ -110,9 +116,15 @@
         {/each}
       </dl>
       {#if item.description}
-        <h2 class="mb-1 text-xl font-semibold break-after-avoid">{$LL.description()}</h2>
+        <h2 class="mb-1 text-xl font-semibold break-after-avoid">
+          {item.pitch ? $LL.pitchProblem() : $LL.description()}
+        </h2>
         <RichText html={item.description} class="mb-4" />
       {/if}
+      {#each pitchTexts(item) as text (text.label)}
+        <h2 class="mb-1 text-xl font-semibold break-after-avoid">{text.label}</h2>
+        <RichText html={text.html} class="mb-4" />
+      {/each}
       {#if childItems.length}
         <h2 class="mb-1 text-xl font-semibold break-after-avoid">{$LL.workItemChildren()}</h2>
         <ul class="mb-4">

@@ -31,6 +31,8 @@
   import ItemAcceptance from './ItemAcceptance.svelte';
   import ItemChecklist from './ItemChecklist.svelte';
   import ItemIncident from './ItemIncident.svelte';
+  import PitchPanel from '../pitch/PitchPanel.svelte';
+  import { hasPitchText } from '../pitch/pitch';
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
   import ItemObjectives from '../objective/ItemObjectives.svelte';
@@ -67,7 +69,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { WorkItem } from '../../types/workitem';
+  import type { ItemPitch, WorkItem } from '../../types/workitem';
 
   interface Props {
     projectId: string;
@@ -114,6 +116,8 @@
   const featureOn = (feature: ProjectFeature) => featureEnabled(context?.meta.disabledFeatures, feature);
   provideProjectFeatures(featureOn);
   const timeTracked = $derived(featureOn('timeTracking'));
+  // a project with pitches off makes no new ones
+  const cloneable = $derived(!item?.pitch || featureOn('pitches'));
   let item = $state<WorkItem | null>(null);
   let children = $state<WorkItem[]>([]);
   let failed = $state(false);
@@ -273,7 +277,7 @@
         testId: 'item-flag-action',
       });
     }
-    if (!viewOnly) {
+    if (!viewOnly && cloneable) {
       actions.push({ label: $LL.workItemClone(), icon: Copy, onclick: cloneItem, testId: 'item-clone', disabled: cloning });
     }
     if (isAdmin && !viewOnly) {
@@ -446,6 +450,31 @@
     return result;
   }
 
+  /** saves what is given of a pitch, answering whether it could */
+  function savePitch(changes: Partial<ItemPitch>): Promise<boolean> {
+    const id = itemId;
+    const result = queue.then(() =>
+      xfetch(`${projectPrefix}/items/${id}/pitch`, { method: 'PUT', body: changes })
+        .then(res => res.json())
+        .then(answer => {
+          onChanged();
+          if (id === itemId && item) {
+            item = answer.data;
+            onItem(answer.data);
+          }
+          return true;
+        })
+        .catch(async error => {
+          const message = saveErrors[await apiErrorCode(error)];
+          notifications.danger(message ? message() : $LL.pitchSaveError());
+          return false;
+        }),
+    );
+    queue = result;
+
+    return result;
+  }
+
   function offerChildren(before: WorkItem, after: WorkItem, changes: Record<string, unknown>) {
     offers = offersAfterSave(before, after, changes, children, offers);
   }
@@ -539,7 +568,7 @@
         run: () => copy(itemKey, $LL.itemKeyCopied()),
       }),
     ];
-    if (!viewOnly) {
+    if (!viewOnly && cloneable) {
       removers.push(registerAction({ id: 'clone-item', label: $LL.workItemClone(), run: cloneItem }));
     }
 
@@ -677,6 +706,7 @@
         </div>
 
         <ItemDescription
+          title={item.pitch && featureOn('pitches') ? $LL.pitchProblem() : undefined}
           html={item.description}
           people={context.users}
           {projectPrefix}
@@ -686,6 +716,22 @@
           {xfetch}
           {notifications}
         />
+
+        {#if item.pitch && (featureOn('pitches') || hasPitchText(item.pitch))}
+          {#key item.id}
+            <PitchPanel
+              pitch={item.pitch}
+              on={featureOn('pitches')}
+              readOnly={locked}
+              people={context.users}
+              {projectPrefix}
+              onSave={savePitch}
+              onDirty={setDirty}
+              {xfetch}
+              {notifications}
+            />
+          {/key}
+        {/if}
 
         {#if featureOn('incidents') && lookups.types.find(entry => entry.id === item.typeId)?.isIncident}
           <ItemIncident

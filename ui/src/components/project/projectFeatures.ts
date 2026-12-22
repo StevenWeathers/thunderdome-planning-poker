@@ -10,12 +10,13 @@ export const featureParents: Partial<Record<ProjectFeature, ProjectFeature>> = {
   sprints: 'backlog',
   cycles: 'sprints',
   cooldown: 'sprints',
+  pitches: 'sprints',
   traceability: 'reports',
   incidents: 'reports',
 };
 
 /** the features that are off unless a project asks for them */
-export const optInFeatures: ProjectFeature[] = ['cycles', 'cooldown'];
+export const optInFeatures: ProjectFeature[] = ['cycles', 'cooldown', 'pitches'];
 
 /** whether the project has the feature on, going by those it has turned off */
 export const featureEnabled = (disabled: ProjectFeature[] | undefined, feature: ProjectFeature): boolean => {
@@ -54,6 +55,7 @@ export function offeredFeatures(): ProjectFeature[] {
     'dependencies',
     'cycles',
     'cooldown',
+    'pitches',
   ];
 
   return all.filter(feature => instance[feature] !== false);

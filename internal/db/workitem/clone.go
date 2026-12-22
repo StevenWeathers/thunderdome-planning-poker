@@ -19,6 +19,17 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 		return nil, err
 	}
 
+	// a project with pitches off makes no new ones
+	if source.Pitch != nil {
+		on, err := pitchesOn(ctx, s.DB, projectID)
+		if err != nil {
+			return nil, err
+		}
+		if !on {
+			return nil, thunderdome.ErrPitchesOff
+		}
+	}
+
 	input, err := itemtransfer.CloneInput(source, userID, title)
 	if err != nil {
 		return nil, err
@@ -28,11 +39,16 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 	if err != nil {
 		return nil, err
 	}
-	if source.ChecklistTotal == 0 && source.AcceptanceTotal == 0 && len(source.Skills) == 0 {
+	if source.ChecklistTotal == 0 && source.AcceptanceTotal == 0 && len(source.Skills) == 0 && source.Pitch == nil {
 		return clone, nil
 	}
 	// the skills, entries and criteria come along, none of the last two done or met
 	if err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if source.Pitch != nil {
+			if err := copyPitch(ctx, tx, source.ID, clone.ID); err != nil {
+				return err
+			}
+		}
 		if err := copyItemSkills(ctx, tx, projectID, source.ID, clone.ID); err != nil {
 			return err
 		}

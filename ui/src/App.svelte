@@ -781,6 +781,10 @@
     router.on(`${appRoutes.projects}/:projectId/incidents`, params => {
       showPage(() => import('./pages/project/ProjectIncidents.svelte'), params, 'project-incidents');
     });
+
+    router.on(`${appRoutes.projects}/:projectId/pitches`, params => {
+      showPage(() => import('./pages/project/ProjectPitches.svelte'), params, 'project-pitches');
+    });
     router.on(`${appRoutes.projects}/:projectId/timesheet`, params => {
       showPage(() => import('./pages/project/ProjectTimesheet.svelte'), params, 'project-timesheet');
     });

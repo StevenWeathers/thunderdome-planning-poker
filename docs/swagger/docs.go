@@ -89580,6 +89580,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "boolean",
+                        "description": "leave out the pitches that are in no sprint, and everything under them, as backlogs and boards do",
+                        "name": "hideUnbetPitches",
+                        "in": "query"
+                    },
+                    {
                         "type": "string",
                         "description": "the board whose settings hideOldDone, hideBacklog and stage follow, the default board when not given. Its filters narrow the list over those asked for.",
                         "name": "boardId",
@@ -93680,6 +93686,95 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/pitch": {
+            "put": {
+                "description": "changes the solution, rabbit holes, no-gos, appetite or state of a pitch, leaving alone what is left\nout. Its problem is the item's description. The appetite is small, big or empty, and the state shaping or\nready. Ready needs a problem and an appetite, and clearing either returns a ready pitch to shaping. A pitch\nin a sprint is bet: its state can't be changed and its appetite and problem can't be cleared. The project\nmust have pitches turned on. Any project member may.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Set Item Pitch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to change",
+                        "name": "pitch",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ItemPitchPatch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Item"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -153676,6 +153771,14 @@ const docTemplate = `{
                 "parentTitle": {
                     "type": "string"
                 },
+                "pitch": {
+                    "description": "Pitch is what a pitch has beside its description, left out for other items. Lists leave its texts empty.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ItemPitch"
+                        }
+                    ]
+                },
                 "priority": {
                     "$ref": "#/definitions/thunderdome.LookupSummary"
                 },
@@ -156702,6 +156805,14 @@ const docTemplate = `{
                 "parentTitle": {
                     "type": "string"
                 },
+                "pitch": {
+                    "description": "Pitch is what a pitch has beside its description, left out for other items. Lists leave its texts empty.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ItemPitch"
+                        }
+                    ]
+                },
                 "priorityId": {
                     "type": "string"
                 },
@@ -157380,6 +157491,10 @@ const docTemplate = `{
                     "description": "IsIncident is set on the type incidents are made with",
                     "type": "boolean"
                 },
+                "isPitch": {
+                    "description": "IsPitch is set on the type pitches are made with",
+                    "type": "boolean"
+                },
                 "isRequirement": {
                     "description": "IsRequirement is set on the type requirements are made with",
                     "type": "boolean"
@@ -157487,6 +157602,10 @@ const docTemplate = `{
                     "description": "IsIncident is set on the type incidents are made with",
                     "type": "boolean"
                 },
+                "isPitch": {
+                    "description": "IsPitch is set on the type pitches are made with",
+                    "type": "boolean"
+                },
                 "isRequirement": {
                     "description": "IsRequirement is set on the type requirements are made with",
                     "type": "boolean"
@@ -157548,6 +157667,50 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.ItemMoveLookup"
                     }
+                }
+            }
+        },
+        "thunderdome.ItemPitch": {
+            "type": "object",
+            "properties": {
+                "appetite": {
+                    "description": "Appetite is small or big, empty when not chosen",
+                    "type": "string"
+                },
+                "noGos": {
+                    "type": "string"
+                },
+                "rabbitHoles": {
+                    "type": "string"
+                },
+                "solution": {
+                    "type": "string"
+                },
+                "state": {
+                    "description": "State is shaping, ready, notBet or bet",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemPitchPatch": {
+            "type": "object",
+            "properties": {
+                "appetite": {
+                    "description": "Appetite is small, big or empty to clear it",
+                    "type": "string"
+                },
+                "noGos": {
+                    "type": "string"
+                },
+                "rabbitHoles": {
+                    "type": "string"
+                },
+                "solution": {
+                    "type": "string"
+                },
+                "state": {
+                    "description": "State is shaping or ready",
+                    "type": "string"
                 }
             }
         },

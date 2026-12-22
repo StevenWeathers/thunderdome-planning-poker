@@ -106,7 +106,7 @@ func choose(kind thunderdome.ItemLookupKind, source *thunderdome.ItemLookup,
 		return result, thunderdome.ErrItemMoveInvalid
 	}
 	entry := find(target, choice.ID)
-	if entry == nil || entry.Hidden {
+	if entry == nil || !usable(source, entry) {
 		return result, thunderdome.ErrItemMoveInvalid
 	}
 	result.TargetID = entry.ID
@@ -191,13 +191,19 @@ func used(entries []*thunderdome.ItemLookup, items []*Item, kind thunderdome.Ite
 // suggestedMatch finds the entry of the target offered under the same key, as the item would be kept
 func suggestedMatch(entry *thunderdome.ItemLookup, target []*thunderdome.ItemLookup) string {
 	index := slices.IndexFunc(target, func(e *thunderdome.ItemLookup) bool {
-		return !e.Hidden && e.Key == entry.Key && e.HierarchyLevel == entry.HierarchyLevel
+		return usable(entry, e) && e.Key == entry.Key && e.HierarchyLevel == entry.HierarchyLevel
 	})
 	if index < 0 {
 		return ""
 	}
 
 	return target[index].ID
+}
+
+// usable reports whether an item using the source can become the target. A pitch stays one in a project that makes no
+// new ones.
+func usable(source *thunderdome.ItemLookup, target *thunderdome.ItemLookup) bool {
+	return !target.Hidden || (source.IsPitch && target.IsPitch)
 }
 
 func find(entries []*thunderdome.ItemLookup, id string) *thunderdome.ItemLookup {

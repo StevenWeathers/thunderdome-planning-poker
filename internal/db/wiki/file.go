@@ -32,6 +32,9 @@ const pruneFiles = `DELETE FROM thunderdome.wiki_file f
 				AND (strpos(v.body_html, f.id::text) > 0 OR strpos(v.markdown, f.id::text) > 0))
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item i
 			WHERE i.project_id = w.project_id AND strpos(i.description, f.id::text) > 0)
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item_pitch pp
+			JOIN thunderdome.project_item pi ON pi.id = pp.item_id
+			WHERE pi.project_id = w.project_id AND strpos(pp.solution || pp.rabbit_holes || pp.no_gos, f.id::text) > 0)
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item_comment c
 			JOIN thunderdome.project_item ci ON ci.id = c.item_id
 			WHERE ci.project_id = w.project_id AND strpos(c.content, f.id::text) > 0)

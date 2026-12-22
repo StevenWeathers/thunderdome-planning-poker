@@ -89,7 +89,7 @@ function setup({
       return Promise.resolve({ json: () => Promise.resolve({ data: items[0] }) } as Response);
     }
     const responses: Record<string, any> = {
-      '/api/projects/p1': { data: { name: 'App' }, meta: { canManage } },
+      '/api/projects/p1': { data: { name: 'App' }, meta: { canManage, disabledFeatures: ['cycles', 'pitches'] } },
       '/api/projects/p1/board-limits': { data: limits },
       '/api/projects/p1/boards': { data: boards },
       '/api/projects/p1/boards/b2/limits': { data: { done: 4 } },

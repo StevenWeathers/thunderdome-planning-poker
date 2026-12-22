@@ -6200,6 +6200,11 @@ definitions:
         type: string
       parentTitle:
         type: string
+      pitch:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemPitch'
+        description: Pitch is what a pitch has beside its description, left out for
+          other items. Lists leave its texts empty.
       priority:
         $ref: '#/definitions/thunderdome.LookupSummary'
       priorityId:
@@ -8372,6 +8377,11 @@ definitions:
         type: string
       parentTitle:
         type: string
+      pitch:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemPitch'
+        description: Pitch is what a pitch has beside its description, left out for
+          other items. Lists leave its texts empty.
       priorityId:
         type: string
       projectId:
@@ -8861,6 +8871,9 @@ definitions:
       isIncident:
         description: IsIncident is set on the type incidents are made with
         type: boolean
+      isPitch:
+        description: IsPitch is set on the type pitches are made with
+        type: boolean
       isRequirement:
         description: IsRequirement is set on the type requirements are made with
         type: boolean
@@ -8945,6 +8958,9 @@ definitions:
       isIncident:
         description: IsIncident is set on the type incidents are made with
         type: boolean
+      isPitch:
+        description: IsPitch is set on the type pitches are made with
+        type: boolean
       isRequirement:
         description: IsRequirement is set on the type requirements are made with
         type: boolean
@@ -8993,6 +9009,36 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ItemMoveLookup'
         type: array
+    type: object
+  thunderdome.ItemPitch:
+    properties:
+      appetite:
+        description: Appetite is small or big, empty when not chosen
+        type: string
+      noGos:
+        type: string
+      rabbitHoles:
+        type: string
+      solution:
+        type: string
+      state:
+        description: State is shaping, ready, notBet or bet
+        type: string
+    type: object
+  thunderdome.ItemPitchPatch:
+    properties:
+      appetite:
+        description: Appetite is small, big or empty to clear it
+        type: string
+      noGos:
+        type: string
+      rabbitHoles:
+        type: string
+      solution:
+        type: string
+      state:
+        description: State is shaping or ready
+        type: string
     type: object
   thunderdome.ItemProgress:
     properties:
@@ -75111,6 +75157,11 @@ paths:
         in: query
         name: hideBacklog
         type: boolean
+      - description: leave out the pitches that are in no sprint, and everything under
+          them, as backlogs and boards do
+        in: query
+        name: hideUnbetPitches
+        type: boolean
       - description: the board whose settings hideOldDone, hideBacklog and stage follow,
           the default board when not given. Its filters narrow the list over those
           asked for.
@@ -77792,6 +77843,66 @@ paths:
       summary: Get Project Item Objectives
       tags:
       - objective
+  /projects/{projectId}/items/{itemId}/pitch:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes the solution, rabbit holes, no-gos, appetite or state of a pitch, leaving alone what is left
+        out. Its problem is the item's description. The appetite is small, big or empty, and the state shaping or
+        ready. Ready needs a problem and an appetite, and clearing either returns a ready pitch to shaping. A pitch
+        in a sprint is bet: its state can't be changed and its appetite and problem can't be cleared. The project
+        must have pitches turned on. Any project member may.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: what to change
+        in: body
+        name: pitch
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ItemPitchPatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Item Pitch
+      tags:
+      - workItem
   /projects/{projectId}/items/{itemId}/project:
     put:
       consumes:

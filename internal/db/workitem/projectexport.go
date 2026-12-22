@@ -25,6 +25,8 @@ Everything in this file is the project's own data, in open formats.
   camelCase is not applied. Rows refer to each other by id. Names of people are in data/people.jsonl, without email
   addresses.
 - data/items.jsonl: the work items, archived ones too. Descriptions are HTML.
+- data/pitches.jsonl: the solution, rabbit holes, no-gos and appetite of the pitches among the items, whose problem is
+  their description.
 - data/time_entries.jsonl: time logged that isn't on a work item, each against one of data/time_categories.jsonl. Time
   on work items is in data/worklogs.jsonl.
 - data/ceremonies.jsonl: the scheduled ceremonies. weekdays is one bit for each day, from Sunday (1) to Saturday (64).
@@ -86,6 +88,8 @@ var exportQueries = []exportQuery{
 	{"storyboards", `SELECT to_jsonb(t) FROM thunderdome.project_storyboard t WHERE t.project_id = $1 ORDER BY t.created_at`},
 	{"item_former_keys", `SELECT to_jsonb(t) FROM thunderdome.project_item_former_key t WHERE t.project_id = $1 ORDER BY t.moved_at`},
 	{"items", `SELECT to_jsonb(t) - 'search_text' FROM thunderdome.project_item t WHERE t.project_id = $1 ORDER BY t.rank, t.id`},
+	{"pitches", `SELECT to_jsonb(t) - 'search_text' FROM thunderdome.project_item_pitch t
+		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id`},
 	{"item_assignees", `SELECT to_jsonb(t) FROM thunderdome.project_item_assignee t
 		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id, t.created_at, t.user_id`},
 	// a deleted comment keeps its place in the thread without its words

@@ -250,6 +250,9 @@
     const query = new URLSearchParams({ limit: String(itemLimit) });
     // the server leaves these out, so they don't count toward the limit; a sprint keeps its backlog items
     query.set('hideBacklog', 'true');
+    if (featureEnabled(meta.disabledFeatures, 'pitches')) {
+      query.set('hideUnbetPitches', 'true');
+    }
     if (!boardView.older) {
       query.set('hideOldDone', 'true');
     }

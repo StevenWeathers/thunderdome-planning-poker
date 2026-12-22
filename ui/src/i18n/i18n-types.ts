@@ -30445,7 +30445,126 @@ type RootTranslation = {
 	 * @param {string} start
 	 */
 	cooldownPeriod: RequiredParams<'end' | 'start'>
+	/**
+	 * P​i​t​c​h​e​s
+	 */
+	pitches: string
+	/**
+	 * P​i​t​c​h
+	 */
+	workItemTypePitch: string
+	/**
+	 * P​i​t​c​h​e​s​ ​a​n​d​ ​b​e​t​t​i​n​g
+	 */
+	projectFeaturePitches: string
+	/**
+	 * P​i​t​c​h​e​s​ ​a​r​e​ ​s​h​a​p​e​d​,​ ​t​h​e​n​ ​b​e​t​ ​o​n​.​ ​A​ ​p​i​t​c​h​ ​s​t​a​y​s​ ​o​f​f​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​a​n​d​ ​b​o​a​r​d​s​ ​u​n​t​i​l​ ​i​t​ ​i​s​.
+	 */
+	projectFeaturePitchesHint: string
+	/**
+	 * P​r​o​b​l​e​m
+	 */
+	pitchProblem: string
+	/**
+	 * S​o​l​u​t​i​o​n
+	 */
+	pitchSolution: string
+	/**
+	 * R​a​b​b​i​t​ ​h​o​l​e​s
+	 */
+	pitchRabbitHoles: string
+	/**
+	 * N​o​-​g​o​s
+	 */
+	pitchNoGos: string
+	/**
+	 * A​d​d​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	pitchAddText: RequiredParams<'name'>
+	/**
+	 * E​d​i​t​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	pitchEditText: RequiredParams<'name'>
+	/**
+	 * A​p​p​e​t​i​t​e
+	 */
+	pitchAppetite: string
+	/**
+	 * S​m​a​l​l​ ​b​a​t​c​h
+	 */
+	pitchAppetiteSmall: string
+	/**
+	 * B​i​g​ ​b​a​t​c​h
+	 */
+	pitchAppetiteBig: string
+	/**
+	 * N​o​t​ ​c​h​o​s​e​n
+	 */
+	pitchAppetiteNone: string
+	/**
+	 * P​i​t​c​h​ ​s​t​a​t​e
+	 */
+	pitchState: string
+	/**
+	 * S​h​a​p​i​n​g
+	 */
+	pitchShaping: string
+	/**
+	 * R​e​a​d​y
+	 */
+	pitchReady: string
+	/**
+	 * N​o​t​ ​b​e​t
+	 */
+	pitchNotBet: string
+	/**
+	 * B​e​t
+	 */
+	pitchBet: string
+	/**
+	 * M​a​r​k​ ​r​e​a​d​y
+	 */
+	pitchMarkReady: string
+	/**
+	 * B​a​c​k​ ​t​o​ ​s​h​a​p​i​n​g
+	 */
+	pitchBackToShaping: string
+	/**
+	 * N​e​w​ ​p​i​t​c​h
+	 */
+	pitchCreate: string
+	/**
+	 * N​o​ ​p​i​t​c​h​e​s​ ​y​e​t​.
+	 */
+	pitchesNone: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​p​i​t​c​h​e​s​.
+	 */
+	pitchesLoadError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​p​i​t​c​h​.
+	 */
+	pitchSaveError: string
+	/**
+	 * A​ ​r​e​a​d​y​ ​p​i​t​c​h​ ​n​e​e​d​s​ ​a​ ​p​r​o​b​l​e​m​ ​a​n​d​ ​a​n​ ​a​p​p​e​t​i​t​e​.
+	 */
+	pitchNotReadyError: string
+	/**
+	 * A​ ​p​i​t​c​h​ ​i​n​ ​a​ ​s​p​r​i​n​t​ ​k​e​e​p​s​ ​i​t​s​ ​p​r​o​b​l​e​m​ ​a​n​d​ ​a​p​p​e​t​i​t​e​.
+	 */
+	pitchInCycleError: string
+	/**
+	 * e​d​i​t​e​d​ ​t​h​e​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	pitchHistoryEdited: RequiredParams<'name'>
 	cycles: {
+		/**
+		 * A​ ​p​i​t​c​h​ ​i​n​ ​a​ ​c​y​c​l​e​ ​k​e​e​p​s​ ​i​t​s​ ​p​r​o​b​l​e​m​ ​a​n​d​ ​a​p​p​e​t​i​t​e​.
+		 */
+		pitchInCycleError: string
 		/**
 		 * T​h​e​ ​g​a​p​ ​c​o​u​n​t​s​ ​f​r​o​m​ ​t​h​e​ ​p​l​a​n​n​e​d​ ​e​n​d​ ​o​f​ ​e​a​c​h​ ​c​y​c​l​e​,​ ​a​n​d​ ​t​h​e​ ​n​e​x​t​ ​s​t​a​r​t​ ​i​s​ ​s​u​g​g​e​s​t​e​d​ ​a​f​t​e​r​ ​i​t​.​ ​N​o​t​h​i​n​g​ ​i​s​ ​e​n​f​o​r​c​e​d​.
 		 */
@@ -60132,7 +60251,123 @@ export type TranslationFunctions = {
 	 * Cooldown: {start} – {end}
 	 */
 	cooldownPeriod: (arg: { end: string, start: string }) => LocalizedString
+	/**
+	 * Pitches
+	 */
+	pitches: () => LocalizedString
+	/**
+	 * Pitch
+	 */
+	workItemTypePitch: () => LocalizedString
+	/**
+	 * Pitches and betting
+	 */
+	projectFeaturePitches: () => LocalizedString
+	/**
+	 * Pitches are shaped, then bet on. A pitch stays off the backlog and boards until it is.
+	 */
+	projectFeaturePitchesHint: () => LocalizedString
+	/**
+	 * Problem
+	 */
+	pitchProblem: () => LocalizedString
+	/**
+	 * Solution
+	 */
+	pitchSolution: () => LocalizedString
+	/**
+	 * Rabbit holes
+	 */
+	pitchRabbitHoles: () => LocalizedString
+	/**
+	 * No-gos
+	 */
+	pitchNoGos: () => LocalizedString
+	/**
+	 * Add {name}
+	 */
+	pitchAddText: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Edit {name}
+	 */
+	pitchEditText: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Appetite
+	 */
+	pitchAppetite: () => LocalizedString
+	/**
+	 * Small batch
+	 */
+	pitchAppetiteSmall: () => LocalizedString
+	/**
+	 * Big batch
+	 */
+	pitchAppetiteBig: () => LocalizedString
+	/**
+	 * Not chosen
+	 */
+	pitchAppetiteNone: () => LocalizedString
+	/**
+	 * Pitch state
+	 */
+	pitchState: () => LocalizedString
+	/**
+	 * Shaping
+	 */
+	pitchShaping: () => LocalizedString
+	/**
+	 * Ready
+	 */
+	pitchReady: () => LocalizedString
+	/**
+	 * Not bet
+	 */
+	pitchNotBet: () => LocalizedString
+	/**
+	 * Bet
+	 */
+	pitchBet: () => LocalizedString
+	/**
+	 * Mark ready
+	 */
+	pitchMarkReady: () => LocalizedString
+	/**
+	 * Back to shaping
+	 */
+	pitchBackToShaping: () => LocalizedString
+	/**
+	 * New pitch
+	 */
+	pitchCreate: () => LocalizedString
+	/**
+	 * No pitches yet.
+	 */
+	pitchesNone: () => LocalizedString
+	/**
+	 * Failed to load the pitches.
+	 */
+	pitchesLoadError: () => LocalizedString
+	/**
+	 * Failed to save the pitch.
+	 */
+	pitchSaveError: () => LocalizedString
+	/**
+	 * A ready pitch needs a problem and an appetite.
+	 */
+	pitchNotReadyError: () => LocalizedString
+	/**
+	 * A pitch in a sprint keeps its problem and appetite.
+	 */
+	pitchInCycleError: () => LocalizedString
+	/**
+	 * edited the {name}
+	 */
+	pitchHistoryEdited: (arg: { name: unknown }) => LocalizedString
 	cycles: {
+		/**
+		 * A pitch in a cycle keeps its problem and appetite.
+		 */
+		pitchInCycleError: () => LocalizedString
 		/**
 		 * The gap counts from the planned end of each cycle, and the next start is suggested after it. Nothing is enforced.
 		 */

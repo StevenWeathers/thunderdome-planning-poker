@@ -12,5 +12,7 @@ export const itemSaveErrors = (LL: TranslationFunctions): Record<string, () => s
   ITEM_REPORTER_INVALID: () => LL.workItemReporterInvalid(),
   RELEASE_RELEASED: () => LL.releaseReleasedError(),
   SPRINT_COMPLETED: () => LL.sprintClosedError(),
+  PITCH_IN_CYCLE: () => LL.pitchInCycleError(),
+  PITCH_NOT_READY: () => LL.pitchNotReadyError(),
   REQUEST_TOO_LARGE: () => LL.workItemTooLarge(),
 });
