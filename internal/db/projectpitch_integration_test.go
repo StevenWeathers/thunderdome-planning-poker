@@ -103,6 +103,39 @@ func TestProjectPitches(t *testing.T) {
 		require.NoError(t, err)
 	})
 
+	t.Run("comes back shaping when it lost its problem as another type", func(t *testing.T) {
+		retype := func(key string) {
+			id := typeOf(key).ID
+			_, err := items.PatchItem(ctx, p.ID, pitch.ID, thunderdome.ItemPatch{TypeID: &id, ActorID: user})
+			require.NoError(t, err)
+		}
+		retype("epic")
+		require.NoError(t, problem(""))
+		retype("pitch")
+		saved, err := items.GetItem(ctx, p.ID, pitch.ID)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.PitchStateShaping, saved.Pitch.State)
+
+		require.NoError(t, problem("<p>Checkout is slow</p>"))
+		_, err = set(thunderdome.ItemPitchPatch{State: value(thunderdome.PitchStateReady)})
+		require.NoError(t, err)
+	})
+
+	t.Run("records no change of state on a first save", func(t *testing.T) {
+		fresh := add("Fresh", "pitch", "")
+		_, err := items.SetItemPitch(ctx, p.ID, fresh.ID, user,
+			thunderdome.ItemPitchPatch{Appetite: value(thunderdome.PitchAppetiteSmall)})
+		require.NoError(t, err)
+
+		var states int
+		require.NoError(t, d.DB.QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM thunderdome.project_item_history WHERE item_id = $1 AND field = 'betState'`,
+			fresh.ID).Scan(&states))
+		assert.Zero(t, states)
+		_, err = d.DB.ExecContext(ctx, `DELETE FROM thunderdome.project_item WHERE id = $1`, fresh.ID)
+		require.NoError(t, err)
+	})
+
 	t.Run("is searched and in history", func(t *testing.T) {
 		found, _, err := items.ListItems(ctx, p.ID, thunderdome.ItemFilter{Search: "zebra"}, 10, 0)
 		require.NoError(t, err)
@@ -178,11 +211,26 @@ func TestProjectPitches(t *testing.T) {
 			assert.Equal(t, entry.IsPitch, entry.Hidden, entry.Key)
 		}
 
+		// an epic can't become a pitch there
+		epic := add("Big theme", "epic", "")
+		var plainPitch string
+		for _, entry := range offered.Types {
+			if entry.IsPitch {
+				plainPitch = entry.ID
+			}
+		}
+		_, err = items.MoveItemToProject(ctx, p.ID, epic.ID, user, plain.ID, thunderdome.ItemMoveMapping{
+			Types: map[string]thunderdome.ItemMoveChoice{typeOf("epic").ID: {ID: plainPitch}},
+		}, false)
+		assert.ErrorIs(t, err, thunderdome.ErrItemMoveInvalid)
+
 		moved, err := items.MoveItemToProject(ctx, p.ID, pitch.ID, user, plain.ID, thunderdome.ItemMoveMapping{}, false)
 		require.NoError(t, err)
 		require.NotNil(t, moved.Pitch)
 		assert.Equal(t, "<p>Remember the zebra card</p>", moved.Pitch.Solution)
 		_, err = items.SetItemPitch(ctx, plain.ID, moved.ID, user, thunderdome.ItemPitchPatch{Solution: value("x")})
+		assert.ErrorIs(t, err, thunderdome.ErrPitchesOff)
+		_, err = items.CloneItem(ctx, plain.ID, moved.ID, user, "")
 		assert.ErrorIs(t, err, thunderdome.ErrPitchesOff)
 		// with pitches off it is an ordinary item
 		found, _, err := items.ListItems(ctx, plain.ID, thunderdome.ItemFilter{HideUnbetPitches: true}, 10, 0)

@@ -161,7 +161,7 @@
             return `${unfinished}&stage=ready`;
           }
           if (id) {
-            return `sprintId=${id}`;
+            return `sprintId=${id}${shaped}`;
           }
 
           return splitting ? `${unfinished}&stage=backlog` : unfinished;

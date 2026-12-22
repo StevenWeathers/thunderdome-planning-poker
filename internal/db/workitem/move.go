@@ -69,8 +69,6 @@ func (s *Service) PreviewItemMove(ctx context.Context, projectID string, itemID 
 	if err != nil {
 		return nil, err
 	}
-	// a pitch keeps its type, whether or not the project it goes to makes new ones
-	offerPitches(target, true)
 
 	return itemtransfer.Preview(items, source, target), nil
 }
@@ -143,8 +141,6 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		if err != nil {
 			return err
 		}
-		// a pitch keeps its type, whether or not the project it goes to makes new ones
-		offerPitches(target, true)
 		c, err := projectChain(ctx, tx, targetProjectID)
 		if err != nil {
 			return err
@@ -176,8 +172,6 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		if err != nil {
 			return err
 		}
-		// a pitch keeps its type, whether or not the project it goes to makes new ones
-		offerPitches(target, true)
 
 		if err := itemtransfer.CheckLevels(items, target.Types, becomes[thunderdome.ItemLookupType]); err != nil {
 			return err

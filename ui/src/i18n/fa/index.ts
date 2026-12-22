@@ -7717,7 +7717,8 @@ const fa: Translation = {
   pitchSolution: 'راه‌حل',
   pitchRabbitHoles: 'دام‌ها',
   pitchNoGos: 'خارج از محدوده',
-  pitchAddText: 'افزودن',
+  pitchAddText: 'افزودن {name}',
+  pitchEditText: 'ویرایش {name}',
   pitchAppetite: 'اشتها',
   pitchAppetiteSmall: 'بسته کوچک',
   pitchAppetiteBig: 'بسته بزرگ',
@@ -7735,7 +7736,7 @@ const fa: Translation = {
   pitchSaveError: 'ذخیره طرح ناموفق بود.',
   pitchNotReadyError: 'طرح آماده به مسئله و اشتها نیاز دارد.',
   pitchInCycleError: 'طرحی که در اسپرینت است مسئله و اشتهای خود را حفظ می‌کند.',
-  pitchHistoryEdited: 'ویرایش کرد',
+  pitchHistoryEdited: '{name} را ویرایش کرد',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     pitchInCycleError: 'طرحی که در چرخه است مسئله و اشتهای خود را حفظ می‌کند.',

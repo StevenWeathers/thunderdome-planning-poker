@@ -98,7 +98,7 @@
       <button
         type="button"
         class="text-sm text-blue-600 hover:underline dark:text-sky-400"
-        aria-label={title ? `${$LL.edit()} ${title}` : $LL.workItemEditDescription()}
+        aria-label={title ? $LL.pitchEditText({ name: title }) : $LL.workItemEditDescription()}
         data-testid="item-{name}-edit"
         onclick={edit}
       >
@@ -151,7 +151,7 @@
       data-testid="item-{name}-edit"
       onclick={edit}
     >
-      {title ? `${$LL.pitchAddText()} ${title}` : $LL.workItemAddDescription()}
+      {title ? $LL.pitchAddText({ name: title }) : $LL.workItemAddDescription()}
     </button>
   {/if}
 </section>

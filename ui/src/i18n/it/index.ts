@@ -7843,7 +7843,8 @@ const it: Translation = {
   pitchSolution: 'Soluzione',
   pitchRabbitHoles: 'Insidie',
   pitchNoGos: 'Fuori ambito',
-  pitchAddText: 'Aggiungi',
+  pitchAddText: 'Aggiungi {name}',
+  pitchEditText: 'Modifica {name}',
   pitchAppetite: 'Appetito',
   pitchAppetiteSmall: 'Lotto piccolo',
   pitchAppetiteBig: 'Lotto grande',
@@ -7861,7 +7862,7 @@ const it: Translation = {
   pitchSaveError: 'Impossibile salvare la proposta.',
   pitchNotReadyError: 'Una proposta pronta richiede un problema e un appetito.',
   pitchInCycleError: 'Una proposta in uno sprint mantiene il problema e l’appetito.',
-  pitchHistoryEdited: 'ha modificato',
+  pitchHistoryEdited: 'ha modificato: {name}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     pitchInCycleError: 'Una proposta in un ciclo mantiene il problema e l’appetito.',

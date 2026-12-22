@@ -306,8 +306,7 @@
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}
                 {:else if entry.field === 'solution' || entry.field === 'rabbitHoles' || entry.field === 'noGos'}
-                  {$LL.pitchHistoryEdited()}
-                  <span class="font-semibold">{fieldName(entry.field)}</span>
+                  {$LL.pitchHistoryEdited({ name: fieldName(entry.field) })}
                 {:else}
                   <span class="font-semibold text-gray-600 dark:text-gray-400">{fieldName(entry.field)}:</span>
                   {#if entry.field === 'assignees' || entry.field === 'labels' || entry.field === 'skills'}

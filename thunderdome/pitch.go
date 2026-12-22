@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // The states of a pitch. People set shaping and ready, the betting table sets not bet, and bet means the pitch is in a
@@ -63,7 +64,7 @@ type ItemPitchPatch struct {
 // Validate reports whether the values given can be set
 func (p ItemPitchPatch) Validate() error {
 	for _, text := range []*string{p.Solution, p.RabbitHoles, p.NoGos} {
-		if text != nil && len(*text) > PitchTextMaxLength {
+		if text != nil && utf8.RuneCountInString(*text) > PitchTextMaxLength {
 			return ErrPitchInvalid
 		}
 	}

@@ -80,7 +80,7 @@ var itemStateQuery = `SELECT jsonb_build_object(
 		'rabbitHoles', ` + textValue("md5(NULLIF(pitch.rabbit_holes, ''))") + `,
 		'noGos', ` + textValue("md5(NULLIF(pitch.no_gos, ''))") + `,
 		'appetite', ` + textValue("pitch.appetite") + `,
-		'betState', ` + textValue("pitch.bet_state") + `
+		'betState', ` + textValue("CASE WHEN t.is_pitch THEN COALESCE(pitch.bet_state, 'shaping') ELSE pitch.bet_state END") + `
 	)
 	FROM thunderdome.project_item i
 	JOIN thunderdome.item_type t ON t.id = i.type_id

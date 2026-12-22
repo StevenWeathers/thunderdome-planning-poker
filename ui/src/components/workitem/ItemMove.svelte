@@ -203,7 +203,8 @@
                   {:else if !used.suggestedId}
                     <option value="" disabled>{$LL.workItemMoveChoose()}</option>
                   {/if}
-                  {#each offered(preview.target[kind]) as entry (entry.id)}
+                  <!-- a pitch stays one where no new ones are made -->
+                  {#each preview.target[kind].filter(entry => !entry.hidden || (entry.isPitch && used.isPitch)) as entry (entry.id)}
                     <option value={entry.id}>{itemLookupName(entry, kind, $LL)}</option>
                   {/each}
                   {#if preview.canCreate && (kind !== 'types' || used.hierarchyLevel === 1)}

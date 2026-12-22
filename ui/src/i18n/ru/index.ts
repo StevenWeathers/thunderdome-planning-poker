@@ -7783,7 +7783,8 @@ const ru: Translation = {
   pitchSolution: 'Решение',
   pitchRabbitHoles: 'Подводные камни',
   pitchNoGos: 'Вне рамок',
-  pitchAddText: 'Добавить:',
+  pitchAddText: 'Добавить: {name}',
+  pitchEditText: 'Изменить: {name}',
   pitchAppetite: 'Аппетит',
   pitchAppetiteSmall: 'Малая партия',
   pitchAppetiteBig: 'Большая партия',
@@ -7801,7 +7802,7 @@ const ru: Translation = {
   pitchSaveError: 'Не удалось сохранить питч.',
   pitchNotReadyError: 'Готовому питчу нужны проблема и аппетит.',
   pitchInCycleError: 'Питч в спринте сохраняет проблему и аппетит.',
-  pitchHistoryEdited: 'изменил(а)',
+  pitchHistoryEdited: 'изменил(а): {name}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     pitchInCycleError: 'Питч в цикле сохраняет проблему и аппетит.',

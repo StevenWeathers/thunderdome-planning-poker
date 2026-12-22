@@ -30478,9 +30478,15 @@ type RootTranslation = {
 	 */
 	pitchNoGos: string
 	/**
-	 * A​d​d
+	 * A​d​d​ ​{​n​a​m​e​}
+	 * @param {unknown} name
 	 */
-	pitchAddText: string
+	pitchAddText: RequiredParams<'name'>
+	/**
+	 * E​d​i​t​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	pitchEditText: RequiredParams<'name'>
 	/**
 	 * A​p​p​e​t​i​t​e
 	 */
@@ -30550,9 +30556,10 @@ type RootTranslation = {
 	 */
 	pitchInCycleError: string
 	/**
-	 * e​d​i​t​e​d​ ​t​h​e
+	 * e​d​i​t​e​d​ ​t​h​e​ ​{​n​a​m​e​}
+	 * @param {unknown} name
 	 */
-	pitchHistoryEdited: string
+	pitchHistoryEdited: RequiredParams<'name'>
 	cycles: {
 		/**
 		 * A​ ​p​i​t​c​h​ ​i​n​ ​a​ ​c​y​c​l​e​ ​k​e​e​p​s​ ​i​t​s​ ​p​r​o​b​l​e​m​ ​a​n​d​ ​a​p​p​e​t​i​t​e​.
@@ -60277,9 +60284,13 @@ export type TranslationFunctions = {
 	 */
 	pitchNoGos: () => LocalizedString
 	/**
-	 * Add
+	 * Add {name}
 	 */
-	pitchAddText: () => LocalizedString
+	pitchAddText: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Edit {name}
+	 */
+	pitchEditText: (arg: { name: unknown }) => LocalizedString
 	/**
 	 * Appetite
 	 */
@@ -60349,9 +60360,9 @@ export type TranslationFunctions = {
 	 */
 	pitchInCycleError: () => LocalizedString
 	/**
-	 * edited the
+	 * edited the {name}
 	 */
-	pitchHistoryEdited: () => LocalizedString
+	pitchHistoryEdited: (arg: { name: unknown }) => LocalizedString
 	cycles: {
 		/**
 		 * A pitch in a cycle keeps its problem and appetite.

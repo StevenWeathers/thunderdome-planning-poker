@@ -7735,7 +7735,8 @@ const en: BaseTranslation = {
   pitchSolution: 'Solution',
   pitchRabbitHoles: 'Rabbit holes',
   pitchNoGos: 'No-gos',
-  pitchAddText: 'Add',
+  pitchAddText: 'Add {name}',
+  pitchEditText: 'Edit {name}',
   pitchAppetite: 'Appetite',
   pitchAppetiteSmall: 'Small batch',
   pitchAppetiteBig: 'Big batch',
@@ -7753,7 +7754,7 @@ const en: BaseTranslation = {
   pitchSaveError: 'Failed to save the pitch.',
   pitchNotReadyError: 'A ready pitch needs a problem and an appetite.',
   pitchInCycleError: 'A pitch in a sprint keeps its problem and appetite.',
-  pitchHistoryEdited: 'edited the',
+  pitchHistoryEdited: 'edited the {name}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     pitchInCycleError: 'A pitch in a cycle keeps its problem and appetite.',

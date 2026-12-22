@@ -19,6 +19,17 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 		return nil, err
 	}
 
+	// a project with pitches off makes no new ones
+	if source.Pitch != nil {
+		on, err := pitchesOn(ctx, s.DB, projectID)
+		if err != nil {
+			return nil, err
+		}
+		if !on {
+			return nil, thunderdome.ErrPitchesOff
+		}
+	}
+
 	input, err := itemtransfer.CloneInput(source, userID, title)
 	if err != nil {
 		return nil, err

@@ -116,6 +116,8 @@
   const featureOn = (feature: ProjectFeature) => featureEnabled(context?.meta.disabledFeatures, feature);
   provideProjectFeatures(featureOn);
   const timeTracked = $derived(featureOn('timeTracking'));
+  // a project with pitches off makes no new ones
+  const cloneable = $derived(!item?.pitch || featureOn('pitches'));
   let item = $state<WorkItem | null>(null);
   let children = $state<WorkItem[]>([]);
   let failed = $state(false);
@@ -275,7 +277,7 @@
         testId: 'item-flag-action',
       });
     }
-    if (!viewOnly) {
+    if (!viewOnly && cloneable) {
       actions.push({ label: $LL.workItemClone(), icon: Copy, onclick: cloneItem, testId: 'item-clone', disabled: cloning });
     }
     if (isAdmin && !viewOnly) {
@@ -566,7 +568,7 @@
         run: () => copy(itemKey, $LL.itemKeyCopied()),
       }),
     ];
-    if (!viewOnly) {
+    if (!viewOnly && cloneable) {
       removers.push(registerAction({ id: 'clone-item', label: $LL.workItemClone(), run: cloneItem }));
     }
 

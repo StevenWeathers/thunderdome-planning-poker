@@ -133,18 +133,17 @@ func writePitch(ctx context.Context, tx *sql.Tx, itemID string, pitch thunderdom
 	return nil
 }
 
-// keepPitchRules follows up on a pitch's description, its problem, being saved: one that is bet can't lose it, and a
-// ready one goes back to shaping
+// keepPitchRules follows up on an item being saved. A pitch in a sprint can't lose its description, its problem, and a
+// ready one without one, however it lost it, goes back to shaping.
 func keepPitchRules(ctx context.Context, tx *sql.Tx, projectID string, itemID string, oldDescription string) error {
 	stored, err := readPitch(ctx, tx, projectID, itemID)
 	if err != nil {
 		return err
 	}
-	if !stored.isPitch || !thunderdome.RichTextEmpty(stored.description) ||
-		thunderdome.RichTextEmpty(oldDescription) {
+	if !stored.isPitch || !thunderdome.RichTextEmpty(stored.description) {
 		return nil
 	}
-	if stored.inSprint {
+	if stored.inSprint && !thunderdome.RichTextEmpty(oldDescription) {
 		return thunderdome.ErrPitchInCycle
 	}
 	if stored.State != thunderdome.PitchStateReady {
