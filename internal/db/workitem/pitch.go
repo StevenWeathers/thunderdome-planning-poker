@@ -61,7 +61,8 @@ func addPitches(ctx context.Context, q querier, items []*thunderdome.Item, texts
 	rows, err := q.QueryContext(ctx,
 		`SELECT i.id, CASE WHEN $2 THEN COALESCE(p.solution, '') ELSE '' END,
 			CASE WHEN $2 THEN COALESCE(p.rabbit_holes, '') ELSE '' END,
-			CASE WHEN $2 THEN COALESCE(p.no_gos, '') ELSE '' END, COALESCE(p.appetite, ''), `+pitchState+`
+			CASE WHEN $2 THEN COALESCE(p.no_gos, '') ELSE '' END, COALESCE(p.appetite, ''), `+pitchState+`,
+			CASE WHEN i.sprint_id IS NOT NULL THEN p.started_at END
 		FROM thunderdome.project_item i
 		JOIN thunderdome.item_type t ON t.id = i.type_id AND t.is_pitch
 		LEFT JOIN thunderdome.project_item_pitch p ON p.item_id = i.id
@@ -77,7 +78,7 @@ func addPitches(ctx context.Context, q querier, items []*thunderdome.Item, texts
 		var id string
 		pitch := &thunderdome.ItemPitch{}
 		if err := rows.Scan(&id, &pitch.Solution, &pitch.RabbitHoles, &pitch.NoGos, &pitch.Appetite,
-			&pitch.State); err != nil {
+			&pitch.State, &pitch.StartedAt); err != nil {
 			return fmt.Errorf("scan item pitch error: %w", err)
 		}
 		if item := byID[id]; item != nil {
@@ -298,7 +299,18 @@ func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, 
 	if err := writePitch(ctx, tx, itemID, stored.ItemPitch); err != nil {
 		return err
 	}
-
+	// a new bet starts counting its appetite again, at once when work under the pitch is already under way
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.project_item_pitch SET started_at = CASE WHEN $2 <> '' AND EXISTS (
+			SELECT 1 FROM thunderdome.project_item i
+			JOIN thunderdome.item_status s ON s.id = i.status_id AND s.category = $3
+			WHERE i.archived_at IS NULL AND (i.parent_id = $1 OR i.parent_id IN
+				(SELECT id FROM thunderdome.project_item WHERE parent_id = $1))
+		) THEN NOW() END WHERE item_id = $1`,
+		itemID, to, thunderdome.ItemCategoryInProgress,
+	); err != nil {
+		return fmt.Errorf("restart pitch appetite error: %w", err)
+	}
 	if !carry {
 		return nil
 	}
@@ -318,6 +330,77 @@ func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, 
 	}
 
 	return setGroup(ctx, tx, userID, sprintColumn, ids, to, false)
+}
+
+// markBetStarted notes that work has begun under a bet pitch, when the item given, or one right under it, is such work
+// and is under way
+func markBetStarted(ctx context.Context, tx *sql.Tx, itemID string) error {
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_item_pitch (item_id, started_at)
+		SELECT DISTINCT pitch.id, NOW() FROM thunderdome.project_item i
+		JOIN thunderdome.item_status s ON s.id = i.status_id AND s.category = $2
+		JOIN thunderdome.project_item pitch ON pitch.sprint_id IS NOT NULL AND pitch.id IN (i.parent_id,
+			(SELECT up.parent_id FROM thunderdome.project_item up WHERE up.id = i.parent_id))
+		JOIN thunderdome.item_type pt ON pt.id = pitch.type_id AND pt.is_pitch
+		WHERE (i.id = $1 OR i.parent_id = $1) AND i.archived_at IS NULL
+		ON CONFLICT (item_id) DO UPDATE SET
+			started_at = COALESCE(thunderdome.project_item_pitch.started_at, EXCLUDED.started_at)`,
+		itemID, thunderdome.ItemCategoryInProgress,
+	); err != nil {
+		return fmt.Errorf("start pitch appetite error: %w", err)
+	}
+
+	return nil
+}
+
+// SetItemNiceToHave marks a scope, an item right under a pitch, as one that can be cut, or as one that must be done
+func (s *Service) SetItemNiceToHave(ctx context.Context, projectID string, itemID string, userID string,
+	niceToHave bool,
+) (*thunderdome.Item, error) {
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
+		on, err := pitchesOn(ctx, tx, projectID)
+		if err != nil {
+			return err
+		}
+		if !on {
+			return thunderdome.ErrPitchesOff
+		}
+		var scope bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.project_item i
+				JOIN thunderdome.project_item pitch ON pitch.id = i.parent_id
+				JOIN thunderdome.item_type pt ON pt.id = pitch.type_id AND pt.is_pitch
+				WHERE i.project_id = $1 AND i.id = $2)`,
+			projectID, itemID,
+		).Scan(&scope); err != nil {
+			return fmt.Errorf("get item scope error: %w", err)
+		}
+		if !scope {
+			return thunderdome.ErrItemNotScope
+		}
+
+		before, err := readItemState(ctx, tx, itemID)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_item SET nice_to_have = $3, updated_at = NOW()
+			WHERE project_id = $1 AND id = $2 AND nice_to_have <> $3`,
+			projectID, itemID, niceToHave,
+		); err != nil {
+			return fmt.Errorf("set item nice to have error: %w", err)
+		}
+
+		return recordChanges(ctx, tx, itemID, userID, before)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetItem(ctx, projectID, itemID)
 }
 
 // copyPitch gives a clone the texts and appetite of the pitch it is made from, still to be shaped

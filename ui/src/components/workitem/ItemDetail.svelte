@@ -32,6 +32,9 @@
   import ItemChecklist from './ItemChecklist.svelte';
   import ItemIncident from './ItemIncident.svelte';
   import PitchPanel from '../pitch/PitchPanel.svelte';
+  import BetProgress from '../pitch/BetProgress.svelte';
+  import BetScopes from '../pitch/BetScopes.svelte';
+  import { defaultBigAppetiteWeeks, defaultSmallAppetiteWeeks } from '../pitch/appetite';
   import { hasPitchText } from '../pitch/pitch';
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
@@ -118,6 +121,15 @@
   const timeTracked = $derived(featureOn('timeTracking'));
   // a project with pitches off makes no new ones
   const cloneable = $derived(!item?.pitch || featureOn('pitches'));
+  // a pitch with pitches on is the page of its bet, listing its scopes
+  const shaped = $derived(!!item?.pitch && featureOn('pitches'));
+  const appetiteWeeks = $derived(
+    {
+      '': 0,
+      big: context?.meta.bigAppetiteWeeks ?? defaultBigAppetiteWeeks,
+      small: context?.meta.smallAppetiteWeeks ?? defaultSmallAppetiteWeeks,
+    }[item?.pitch?.appetite ?? ''],
+  );
   let item = $state<WorkItem | null>(null);
   let children = $state<WorkItem[]>([]);
   let failed = $state(false);
@@ -717,6 +729,18 @@
           {notifications}
         />
 
+        {#if shaped && item.pitch?.state === 'bet'}
+          <BetProgress
+            pitch={item}
+            scopes={children}
+            {lookups}
+            weeks={appetiteWeeks}
+            sprintEnd={context.sprints.find(sprint => sprint.id === item?.sprintId)?.endDate ?? ''}
+            readOnly={locked}
+            onDone={statusId => save({ statusId })}
+          />
+        {/if}
+
         {#if item.pitch && (featureOn('pitches') || hasPitchText(item.pitch))}
           {#key item.id}
             <PitchPanel
@@ -769,6 +793,19 @@
           onChange={changed}
         />
 
+        {#snippet scopeList()}
+          <BetScopes
+            scopes={children}
+            {lookups}
+            {projectId}
+            {projectPrefix}
+            readOnly={locked}
+            onChanged={changed}
+            {xfetch}
+            {notifications}
+          />
+        {/snippet}
+
         <SubItems
           parent={item}
           {children}
@@ -780,6 +817,8 @@
           {xfetch}
           {notifications}
           readOnly={locked}
+          title={shaped ? $LL.pitchScopes() : undefined}
+          list={shaped ? scopeList : undefined}
         />
 
         {#if lookups.types.find(entry => entry.id === item.typeId)?.isRequirement}

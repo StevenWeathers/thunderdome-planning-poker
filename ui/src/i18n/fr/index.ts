@@ -7919,6 +7919,19 @@ const fr: Translation = {
   bettingCounts: 'Gros lots : {big}, petits lots : {small}',
   bettingCapacity: 'Capacité : {points} points, {hours} heures',
   bettingNoBets: 'Aucun pari pour le moment.',
+  niceToHave: 'Souhaitable',
+  pitchScopes: 'Périmètres',
+  betNotStarted: 'Pas commencé',
+  betDaysLeft: 'Jours restants : {days}',
+  betOver: 'Appétit dépassé de {days} jours',
+  betDue: 'Échéance le {date}',
+  betMustHavesDone: 'Tous les périmètres indispensables sont terminés.',
+  betMarkDone: 'Marquer le pitch comme terminé',
+  appetiteLength: 'Durée de l’appétit en semaines',
+  appetiteLengthHint:
+    'Comptée à partir du début du travail sur un pari, sans dépasser sa fin. Un dépassement ne fait qu’avertir.',
+  appetiteSettingsSaved: 'Durée de l’appétit enregistrée.',
+  appetiteSettingsSaveError: 'Impossible d’enregistrer la durée de l’appétit.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Planifiez un cycle dans le backlog pour parier.',

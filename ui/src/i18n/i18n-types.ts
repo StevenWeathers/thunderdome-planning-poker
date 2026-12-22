@@ -30608,6 +30608,57 @@ type RootTranslation = {
 	 * N​o​ ​b​e​t​s​ ​y​e​t​.
 	 */
 	bettingNoBets: string
+	/**
+	 * N​i​c​e​ ​t​o​ ​h​a​v​e
+	 */
+	niceToHave: string
+	/**
+	 * S​c​o​p​e​s
+	 */
+	pitchScopes: string
+	/**
+	 * N​o​t​ ​s​t​a​r​t​e​d
+	 */
+	betNotStarted: string
+	/**
+	 * D​a​y​s​ ​l​e​f​t​:​ ​{​d​a​y​s​}
+	 * @param {unknown} days
+	 */
+	betDaysLeft: RequiredParams<'days'>
+	/**
+	 * O​v​e​r​ ​t​h​e​ ​a​p​p​e​t​i​t​e​ ​b​y​ ​{​d​a​y​s​}​ ​d​a​y​s
+	 * @param {unknown} days
+	 */
+	betOver: RequiredParams<'days'>
+	/**
+	 * D​u​e​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	betDue: RequiredParams<'date'>
+	/**
+	 * E​v​e​r​y​ ​m​u​s​t​-​h​a​v​e​ ​s​c​o​p​e​ ​i​s​ ​d​o​n​e​.
+	 */
+	betMustHavesDone: string
+	/**
+	 * M​a​r​k​ ​t​h​e​ ​p​i​t​c​h​ ​d​o​n​e
+	 */
+	betMarkDone: string
+	/**
+	 * A​p​p​e​t​i​t​e​ ​l​e​n​g​t​h​ ​i​n​ ​w​e​e​k​s
+	 */
+	appetiteLength: string
+	/**
+	 * C​o​u​n​t​e​d​ ​f​r​o​m​ ​w​h​e​n​ ​w​o​r​k​ ​f​i​r​s​t​ ​s​t​a​r​t​s​ ​o​n​ ​a​ ​b​e​t​,​ ​a​n​d​ ​n​o​ ​l​a​t​e​r​ ​t​h​a​n​ ​i​t​ ​e​n​d​s​.​ ​R​u​n​n​i​n​g​ ​o​v​e​r​ ​o​n​l​y​ ​w​a​r​n​s​.
+	 */
+	appetiteLengthHint: string
+	/**
+	 * A​p​p​e​t​i​t​e​ ​l​e​n​g​t​h​ ​s​a​v​e​d​.
+	 */
+	appetiteSettingsSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​a​p​p​e​t​i​t​e​ ​l​e​n​g​t​h​.
+	 */
+	appetiteSettingsSaveError: string
 	cycles: {
 		/**
 		 * P​l​a​n​ ​a​ ​c​y​c​l​e​ ​i​n​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​t​o​ ​b​e​t​ ​i​n​.
@@ -60463,6 +60514,54 @@ export type TranslationFunctions = {
 	 * No bets yet.
 	 */
 	bettingNoBets: () => LocalizedString
+	/**
+	 * Nice to have
+	 */
+	niceToHave: () => LocalizedString
+	/**
+	 * Scopes
+	 */
+	pitchScopes: () => LocalizedString
+	/**
+	 * Not started
+	 */
+	betNotStarted: () => LocalizedString
+	/**
+	 * Days left: {days}
+	 */
+	betDaysLeft: (arg: { days: unknown }) => LocalizedString
+	/**
+	 * Over the appetite by {days} days
+	 */
+	betOver: (arg: { days: unknown }) => LocalizedString
+	/**
+	 * Due {date}
+	 */
+	betDue: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Every must-have scope is done.
+	 */
+	betMustHavesDone: () => LocalizedString
+	/**
+	 * Mark the pitch done
+	 */
+	betMarkDone: () => LocalizedString
+	/**
+	 * Appetite length in weeks
+	 */
+	appetiteLength: () => LocalizedString
+	/**
+	 * Counted from when work first starts on a bet, and no later than it ends. Running over only warns.
+	 */
+	appetiteLengthHint: () => LocalizedString
+	/**
+	 * Appetite length saved.
+	 */
+	appetiteSettingsSaved: () => LocalizedString
+	/**
+	 * Failed to save the appetite length.
+	 */
+	appetiteSettingsSaveError: () => LocalizedString
 	cycles: {
 		/**
 		 * Plan a cycle in the backlog to bet in.

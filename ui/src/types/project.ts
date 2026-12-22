@@ -50,6 +50,8 @@ export type ProjectMeta = {
   /** how long a cycle is suggested to be when there is none before it */
   cycleWeeks?: number;
   cooldownWeeks?: number;
+  bigAppetiteWeeks?: number;
+  smallAppetiteWeeks?: number;
   /** whether the project asks for sign-off of its requirements */
   requirementApproval?: boolean;
   role: string;

@@ -23,3 +23,11 @@ func TestItemPitchPatchValidate(t *testing.T) {
 	assert.ErrorIs(t, ItemPitchPatch{State: value(PitchStateBet)}.Validate(), ErrPitchInvalid)
 	assert.NoError(t, ItemPitchPatch{State: value(PitchStateNotBet)}.Validate())
 }
+
+func TestAppetiteSettingsValid(t *testing.T) {
+	assert.True(t, AppetiteSettings{BigAppetiteWeeks: 4}.Valid())
+	assert.True(t, AppetiteSettings{BigAppetiteWeeks: 26, SmallAppetiteWeeks: 1}.Valid())
+	assert.False(t, AppetiteSettings{}.Valid())
+	assert.False(t, AppetiteSettings{BigAppetiteWeeks: 27}.Valid())
+	assert.False(t, AppetiteSettings{BigAppetiteWeeks: 6, SmallAppetiteWeeks: -1}.Valid())
+}

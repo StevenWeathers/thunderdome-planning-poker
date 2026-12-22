@@ -89,3 +89,45 @@ func (s *Service) handleSetCooldownSettings() http.HandlerFunc {
 		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
+
+// handleSetAppetiteSettings sets how long the appetites of a project's pitches are
+//
+//	@Summary		Set Project Appetite Settings
+//	@Description	sets how many weeks the big and small batch appetites of pitches are, keeping one that is left out. The
+//	@Description	current lengths are in meta.bigAppetiteWeeks and meta.smallAppetiteWeeks of the project. Project admins
+//	@Description	only.
+//	@Tags			project
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			settings	body		thunderdome.AppetiteSettings	true	"the appetite lengths"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.AppetiteSettings}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/appetite-settings [put]
+func (s *Service) handleSetAppetiteSettings() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		settings := thunderdome.AppetiteSettings{}
+		if !web.DecodeBody(w, r, &settings) {
+			return
+		}
+		if !settings.Valid() {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrAppetiteSettingsInvalid.Error()))
+			return
+		}
+
+		saved, err := s.ProjectDataSvc.SetAppetiteSettings(r.Context(), ids[0], settings)
+		if err != nil {
+			failure.Reporter{Logger: s.Logger}.Project(w, r, "set project appetite settings", err,
+				zap.String("project_id", ids[0]))
+			return
+		}
+
+		web.Success(w, http.StatusOK, saved, nil)
+	}
+}

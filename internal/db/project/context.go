@@ -56,6 +56,10 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 	if err != nil {
 		return nil, err
 	}
+	appetites, err := s.appetiteSettings(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
 	var requirementApproval bool
 	if err := s.DB.QueryRowContext(ctx,
 		`SELECT requirement_approval FROM thunderdome.project WHERE id = $1`, projectID,
@@ -87,6 +91,8 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		DisabledFeatures:    disabled,
 		CycleWeeks:          cycleWeeks,
 		CooldownWeeks:       cooldownWeeks,
+		BigAppetiteWeeks:    appetites.BigAppetiteWeeks,
+		SmallAppetiteWeeks:  appetites.SmallAppetiteWeeks,
 		RequirementApproval: requirementApproval,
 		ArchivedAt:          archivedAt,
 		ArchivedByName:      archivedByName,

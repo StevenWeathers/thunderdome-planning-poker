@@ -154,6 +154,7 @@ type ProjectDataSvc interface {
 	SetProjectFeatures(ctx context.Context, projectID string, disabled []string) error
 	SetCycleSettings(ctx context.Context, projectID string, settings thunderdome.CycleSettings) error
 	SetCooldownSettings(ctx context.Context, projectID string, settings thunderdome.CooldownSettings) error
+	SetAppetiteSettings(ctx context.Context, projectID string, settings thunderdome.AppetiteSettings) (thunderdome.AppetiteSettings, error)
 	GetUserProjects(ctx context.Context, userID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.UserProject, int, error)
 	GetProjectUsers(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.ProjectUser, int, error)
 	ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error

@@ -25,7 +25,7 @@ var historyFields = []string{
 	thunderdome.ItemHistoryEndDate,
 	thunderdome.ItemHistoryExternalReferenceID, thunderdome.ItemHistoryExternalReferenceLink,
 	thunderdome.ItemHistorySolution, thunderdome.ItemHistoryRabbitHoles, thunderdome.ItemHistoryNoGos,
-	thunderdome.ItemHistoryAppetite, thunderdome.ItemHistoryBetState,
+	thunderdome.ItemHistoryAppetite, thunderdome.ItemHistoryBetState, thunderdome.ItemHistoryNiceToHave,
 }
 
 // itemState holds the values of an item's fields as history records them
@@ -80,7 +80,8 @@ var itemStateQuery = `SELECT jsonb_build_object(
 		'rabbitHoles', ` + textValue("md5(NULLIF(pitch.rabbit_holes, ''))") + `,
 		'noGos', ` + textValue("md5(NULLIF(pitch.no_gos, ''))") + `,
 		'appetite', ` + textValue("pitch.appetite") + `,
-		'betState', ` + textValue("CASE WHEN t.is_pitch THEN COALESCE(pitch.bet_state, 'shaping') ELSE pitch.bet_state END") + `
+		'betState', ` + textValue("CASE WHEN t.is_pitch THEN COALESCE(pitch.bet_state, 'shaping') ELSE pitch.bet_state END") + `,
+		'niceToHave', ` + textValue("CASE WHEN i.nice_to_have THEN 'true' END") + `
 	)
 	FROM thunderdome.project_item i
 	JOIN thunderdome.item_type t ON t.id = i.type_id
@@ -190,6 +191,9 @@ func recordCreated(ctx context.Context, tx *sql.Tx, itemID string, userID string
 		state[thunderdome.ItemHistoryStatus]); err != nil {
 		return err
 	}
+	if err := markBetStarted(ctx, tx, itemID); err != nil {
+		return err
+	}
 
 	return queueItemWebhook(ctx, tx, itemID, userID, exactly(thunderdome.WebhookEventItemCreated), nil, nil)
 }
@@ -214,6 +218,12 @@ func recordChanges(ctx context.Context, tx *sql.Tx, itemID string, userID string
 		}
 		if err := addHistory(ctx, tx, itemID, userID, field, from, to); err != nil {
 			return err
+		}
+		// work starts on a bet, or work already started comes under it
+		if field == thunderdome.ItemHistoryStatus || field == thunderdome.ItemHistoryParent {
+			if err := markBetStarted(ctx, tx, itemID); err != nil {
+				return err
+			}
 		}
 		changes = append(changes, webhookChange{Field: field, From: orEmpty(from), To: orEmpty(to)})
 	}

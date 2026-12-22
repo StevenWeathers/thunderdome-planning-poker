@@ -152,7 +152,8 @@ export type ItemHistoryBuiltInField =
   | 'rabbitHoles'
   | 'noGos'
   | 'appetite'
-  | 'betState';
+  | 'betState'
+  | 'niceToHave';
 
 /** a custom field's value is recorded under its reference, cf.<fieldId> */
 export type ItemHistoryField = ItemHistoryBuiltInField | `cf.${string}`;
@@ -251,9 +252,13 @@ export type ItemPitch = {
   noGos: string;
   appetite: PitchAppetite;
   state: PitchState;
+  /** when work first began under the pitch since it was bet on */
+  startedAt?: string;
 };
 
 export type WorkItem = {
+  /** set on a scope of a pitch that can be cut */
+  niceToHave?: boolean;
   pitch?: ItemPitch;
   id: string;
   /** only given for a single item */

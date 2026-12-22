@@ -240,8 +240,9 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 	}
 	content.DisabledFeatures = disabled
 	err = s.DB.QueryRowContext(ctx,
-		`SELECT cycle_weeks, cooldown_weeks FROM thunderdome.project_setting WHERE project_id = $1`, projectID,
-	).Scan(&content.CycleWeeks, &content.CooldownWeeks)
+		`SELECT cycle_weeks, cooldown_weeks, big_appetite_weeks, small_appetite_weeks
+		FROM thunderdome.project_setting WHERE project_id = $1`, projectID,
+	).Scan(&content.CycleWeeks, &content.CooldownWeeks, &content.BigAppetiteWeeks, &content.SmallAppetiteWeeks)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, 0, fmt.Errorf("get project sprint settings error: %w", err)
 	}
@@ -412,7 +413,7 @@ func (s *Service) snapshotItems(ctx context.Context, projectID string, itemIDs [
 		`SELECT i.id, COALESCE(i.parent_id::text, ''), i.title, COALESCE(i.description, ''), t.type_key,
 			st.status_key, COALESCE(p.priority_key, ''), COALESCE(i.story_points, ''),
 			COALESCE(i.original_estimate_hours, 0), array_to_json(i.labels), COALESCE(pp.solution, ''),
-			COALESCE(pp.rabbit_holes, ''), COALESCE(pp.no_gos, ''), COALESCE(pp.appetite, '')
+			COALESCE(pp.rabbit_holes, ''), COALESCE(pp.no_gos, ''), COALESCE(pp.appetite, ''), i.nice_to_have
 		FROM thunderdome.project_item i
 		JOIN thunderdome.item_type t ON t.id = i.type_id
 		LEFT JOIN thunderdome.project_item_pitch pp ON pp.item_id = i.id AND t.is_pitch
@@ -436,7 +437,7 @@ func (s *Service) snapshotItems(ctx context.Context, projectID string, itemIDs [
 		var labels []byte
 		if err := rows.Scan(&f.id, &f.parent, &f.item.Title, &f.item.Description, &f.item.Type, &f.item.Status,
 			&f.item.Priority, &f.item.StoryPoints, &f.item.OriginalEstimateHours, &labels, &f.item.Solution,
-			&f.item.RabbitHoles, &f.item.NoGos, &f.item.Appetite); err != nil {
+			&f.item.RabbitHoles, &f.item.NoGos, &f.item.Appetite, &f.item.NiceToHave); err != nil {
 			return nil, fmt.Errorf("scan template item error: %w", err)
 		}
 		if err := json.Unmarshal(labels, &f.item.Labels); err != nil {
@@ -826,6 +827,13 @@ func (s *Service) applyTemplateItems(ctx context.Context, tx *sql.Tx, projectID 
 				return err
 			}
 		}
+		if saved.NiceToHave {
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.project_item SET nice_to_have = TRUE WHERE id = $1`, id,
+			); err != nil {
+				return fmt.Errorf("apply template item nice to have error: %w", err)
+			}
+		}
 		made[saved.Ref] = id
 	}
 
@@ -968,6 +976,20 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 			`UPDATE thunderdome.project_setting SET cycle_weeks = $2 WHERE project_id = $1`, projectID, content.CycleWeeks,
 		); err != nil {
 			return fmt.Errorf("set template cycle length error: %w", err)
+		}
+	}
+	appetites := thunderdome.AppetiteSettings{
+		BigAppetiteWeeks: content.BigAppetiteWeeks, SmallAppetiteWeeks: content.SmallAppetiteWeeks,
+	}
+	if appetites.Valid() {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_setting SET
+				big_appetite_weeks = COALESCE(NULLIF($2::int, 0), big_appetite_weeks),
+				small_appetite_weeks = COALESCE(NULLIF($3::int, 0), small_appetite_weeks)
+			WHERE project_id = $1`,
+			projectID, appetites.BigAppetiteWeeks, appetites.SmallAppetiteWeeks,
+		); err != nil {
+			return fmt.Errorf("apply template appetite settings error: %w", err)
 		}
 	}
 	if thunderdome.ValidCooldownWeeks(content.CooldownWeeks) {

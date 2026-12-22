@@ -3729,6 +3729,14 @@ off until a project admin turns it on, and is free.
 - Betting moves the pitch and its unfinished scopes and tasks into the sprint, and withdrawing takes them out and returns
   the pitch to ready. Putting a pitch in a sprint any other way (its sprint field, a bulk edit, an import or the API)
   counts as a bet and does the same. A sprint can still hold other items, such as bugs.
+- A pitch's page lists its **Scopes** and their tasks. Any project member can mark a scope **Nice to have**.
+- A bet pitch shows the time left against its appetite: 6 weeks for a big batch and 2 for a small one, which project
+  admins can change in **Settings**. It counts from when work under the pitch first moves to in progress, starts again
+  with each new bet, and ends no later than the sprint. Before then it is not started. Running over only warns. Appetite
+  has nothing to do with story points.
+- Once every scope that isn't nice to have is done, the page offers to mark the pitch done.
+- The API marks a scope with `PUT /api/projects/{projectId}/items/{itemId}/nice-to-have`, and sets the lengths with
+  `PUT /api/projects/{projectId}/appetite-settings`.
 - The API changes a pitch with `PUT /api/projects/{projectId}/items/{itemId}/pitch`.
 - With the feature turned off, pitches are ordinary items: they show on the backlog and boards, no new ones can be made,
   and the text of a pitch can be read but not changed. Nothing is deleted.

@@ -7,6 +7,7 @@
   import { appRoutes, AppConfig, PathPrefix } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { defaultCooldownWeeks } from '../../components/sprint/cooldown';
+  import { defaultBigAppetiteWeeks, defaultSmallAppetiteWeeks } from '../../components/pitch/appetite';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
@@ -152,6 +153,20 @@
     }
     getProject();
   });
+  const appetiteCards = $derived([
+    {
+      size: 'big',
+      field: 'bigAppetiteWeeks' as const,
+      weeks: defaultBigAppetiteWeeks,
+      title: $LL.pitchAppetiteBig(),
+    },
+    {
+      size: 'small',
+      field: 'smallAppetiteWeeks' as const,
+      weeks: defaultSmallAppetiteWeeks,
+      title: $LL.pitchAppetiteSmall(),
+    },
+  ]);
 </script>
 
 <svelte:head>
@@ -265,6 +280,25 @@
             errorMessage={$LL.cooldownSettingsSaveError()}
             onSaved={cooldownWeeks => (meta = { ...meta, cooldownWeeks })}
           />
+        {/if}
+
+        {#if meta.disabledFeatures && featureEnabled(meta.disabledFeatures, 'pitches')}
+          {#each appetiteCards as card (card.field)}
+            <WeeksSettings
+              {xfetch}
+              {notifications}
+              url={`/api/projects/${projectId}/appetite-settings`}
+              field={card.field}
+              weeks={meta[card.field] ?? card.weeks}
+              testid="appetite-settings-{card.size}"
+              title={card.title}
+              hint={$LL.appetiteLengthHint()}
+              label={$LL.appetiteLength()}
+              savedMessage={$LL.appetiteSettingsSaved()}
+              errorMessage={$LL.appetiteSettingsSaveError()}
+              onSaved={weeks => (meta = { ...meta, [card.field]: weeks })}
+            />
+          {/each}
         {/if}
 
         <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-archive-card">

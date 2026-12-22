@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -48,6 +49,8 @@ type ItemPitch struct {
 	Appetite string `json:"appetite"`
 	// State is shaping, ready, notBet or bet
 	State string `json:"state"`
+	// StartedAt is when work first began under the pitch since it was bet on, which its appetite is counted from
+	StartedAt *time.Time `json:"startedAt,omitempty"`
 }
 
 // ItemPitchPatch changes some of what a pitch has, leaving out what stays as it is
@@ -84,4 +87,32 @@ var markup = regexp.MustCompile(`(?i)<(/?[a-hj-z]|/?i[a-ln-z])[^>]*>`)
 // RichTextEmpty reports whether sanitized HTML has neither words nor pictures
 func RichTextEmpty(html string) bool {
 	return strings.TrimSpace(strings.ReplaceAll(markup.ReplaceAllString(html, ""), "&nbsp;", " ")) == ""
+}
+
+const (
+	// DefaultBigAppetiteWeeks and DefaultSmallAppetiteWeeks are how long the appetites are until a project says otherwise
+	DefaultBigAppetiteWeeks   = 6
+	DefaultSmallAppetiteWeeks = 2
+	// MaxAppetiteWeeks is the longest an appetite can be
+	MaxAppetiteWeeks = 26
+)
+
+var (
+	// ErrAppetiteSettingsInvalid is returned when an appetite length is out of range
+	ErrAppetiteSettingsInvalid = errors.New("APPETITE_SETTINGS_INVALID")
+	// ErrItemNotScope is returned when only a scope, an item right under a pitch, can be changed so
+	ErrItemNotScope = errors.New("ITEM_NOT_SCOPE")
+)
+
+// AppetiteSettings are how long a project's big and small batches are. One left out keeps its length.
+type AppetiteSettings struct {
+	BigAppetiteWeeks   int `json:"bigAppetiteWeeks"`
+	SmallAppetiteWeeks int `json:"smallAppetiteWeeks"`
+}
+
+// Valid reports whether the lengths given can be set
+func (a AppetiteSettings) Valid() bool {
+	valid := func(weeks int) bool { return weeks >= 0 && weeks <= MaxAppetiteWeeks }
+
+	return valid(a.BigAppetiteWeeks) && valid(a.SmallAppetiteWeeks) && (a.BigAppetiteWeeks > 0 || a.SmallAppetiteWeeks > 0)
 }

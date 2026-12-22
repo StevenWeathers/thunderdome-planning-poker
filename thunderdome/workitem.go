@@ -271,6 +271,8 @@ type Item struct {
 	UpdatedAt  time.Time  `json:"updatedAt"`
 	// Pitch is what a pitch has beside its description, left out for other items. Lists leave its texts empty.
 	Pitch *ItemPitch `json:"pitch,omitempty"`
+	// NiceToHave is set on a scope of a pitch that can be cut
+	NiceToHave bool `json:"niceToHave"`
 }
 
 // The stages unstarted work goes through

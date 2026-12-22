@@ -129,7 +129,7 @@ func (s *Service) RestoreItem(ctx context.Context, projectID string, itemID stri
 			return thunderdome.ErrItemParentArchived
 		}
 
-		return recordForTree(ctx, tx,
+		if err := recordForTree(ctx, tx,
 			`WITH RECURSIVE tree AS (
 				SELECT id, archived_at FROM thunderdome.project_item WHERE id = $1
 				UNION SELECT child.id, child.archived_at FROM thunderdome.project_item child
@@ -139,6 +139,11 @@ func (s *Service) RestoreItem(ctx context.Context, projectID string, itemID stri
 			WHERE id IN (SELECT id FROM tree)
 			RETURNING id`,
 			itemID, state.key, userID, thunderdome.ItemHistoryRestored, thunderdome.NotificationTypeItemRestored,
-		)
+		); err != nil {
+			return err
+		}
+
+		// work under way may be back under a bet
+		return markBetStarted(ctx, tx, itemID)
 	})
 }

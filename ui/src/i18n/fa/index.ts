@@ -7748,6 +7748,18 @@ const fa: Translation = {
   bettingCounts: 'بسته‌های بزرگ: {big}، بسته‌های کوچک: {small}',
   bettingCapacity: 'ظرفیت: {points} امتیاز، {hours} ساعت',
   bettingNoBets: 'هنوز شرطی بسته نشده است.',
+  niceToHave: 'خوب است باشد',
+  pitchScopes: 'محدوده‌ها',
+  betNotStarted: 'شروع نشده',
+  betDaysLeft: 'روزهای باقی‌مانده: {days}',
+  betOver: '{days} روز فراتر از اشتها',
+  betDue: 'سررسید {date}',
+  betMustHavesDone: 'همه محدوده‌های ضروری انجام شده‌اند.',
+  betMarkDone: 'طرح را انجام‌شده علامت بزنید',
+  appetiteLength: 'طول اشتها به هفته',
+  appetiteLengthHint: 'از زمان شروع کار روی شرط شمرده می‌شود و از پایان آن فراتر نمی‌رود. گذشتن از آن فقط هشدار می‌دهد.',
+  appetiteSettingsSaved: 'طول اشتها ذخیره شد.',
+  appetiteSettingsSaveError: 'ذخیره طول اشتها ناموفق بود.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'برای شرط‌بندی یک چرخه در بک‌لاگ برنامه‌ریزی کنید.',

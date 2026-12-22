@@ -94,6 +94,44 @@ func (s *Service) SetCycleSettings(ctx context.Context, projectID string, settin
 	return nil
 }
 
+// appetiteSettings gets how long the appetites of the project's pitches are
+func (s *Service) appetiteSettings(ctx context.Context, projectID string) (thunderdome.AppetiteSettings, error) {
+	settings := thunderdome.AppetiteSettings{
+		BigAppetiteWeeks:   thunderdome.DefaultBigAppetiteWeeks,
+		SmallAppetiteWeeks: thunderdome.DefaultSmallAppetiteWeeks,
+	}
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT big_appetite_weeks, small_appetite_weeks FROM thunderdome.project_setting WHERE project_id = $1`,
+		projectID,
+	).Scan(&settings.BigAppetiteWeeks, &settings.SmallAppetiteWeeks)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return settings, fmt.Errorf("get project appetite settings error: %w", err)
+	}
+
+	return settings, nil
+}
+
+// SetAppetiteSettings sets how long the appetites of the project's pitches are, answering with both
+func (s *Service) SetAppetiteSettings(ctx context.Context, projectID string, settings thunderdome.AppetiteSettings,
+) (thunderdome.AppetiteSettings, error) {
+	if !settings.Valid() {
+		return settings, thunderdome.ErrAppetiteSettingsInvalid
+	}
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_setting AS p (project_id, big_appetite_weeks, small_appetite_weeks)
+		VALUES ($1, COALESCE(NULLIF($2::int, 0), $4::int), COALESCE(NULLIF($3::int, 0), $5::int))
+		ON CONFLICT (project_id) DO UPDATE SET
+			big_appetite_weeks = COALESCE(NULLIF($2::int, 0), p.big_appetite_weeks),
+			small_appetite_weeks = COALESCE(NULLIF($3::int, 0), p.small_appetite_weeks), updated_at = NOW()`,
+		projectID, settings.BigAppetiteWeeks, settings.SmallAppetiteWeeks,
+		thunderdome.DefaultBigAppetiteWeeks, thunderdome.DefaultSmallAppetiteWeeks,
+	); err != nil {
+		return settings, fmt.Errorf("set project appetite settings error: %w", err)
+	}
+
+	return s.appetiteSettings(ctx, projectID)
+}
+
 // SetCooldownSettings sets the gap the project leaves after each sprint
 func (s *Service) SetCooldownSettings(ctx context.Context, projectID string, settings thunderdome.CooldownSettings) error {
 	if !thunderdome.ValidCooldownWeeks(settings.CooldownWeeks) {

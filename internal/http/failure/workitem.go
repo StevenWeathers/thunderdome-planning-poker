@@ -134,6 +134,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemLinkInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrItemTypeUnavailable, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrItemNotPitch, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrItemNotScope, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrPitchInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrPitchNotReady, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrPitchesOff, http.StatusConflict, web.ECONFLICT},

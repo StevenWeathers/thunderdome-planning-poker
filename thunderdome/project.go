@@ -193,6 +193,9 @@ type ProjectContext struct {
 	CycleWeeks int `json:"cycleWeeks"`
 	// CooldownWeeks is the gap left after each sprint when the project has cooldown turned on
 	CooldownWeeks int `json:"cooldownWeeks"`
+	// BigAppetiteWeeks and SmallAppetiteWeeks are how long the appetites of pitches are
+	BigAppetiteWeeks   int `json:"bigAppetiteWeeks"`
+	SmallAppetiteWeeks int `json:"smallAppetiteWeeks"`
 	// RequirementApproval is whether the project asks for sign off of its requirements
 	RequirementApproval bool `json:"requirementApproval"`
 	// ArchivedAt and ArchivedByName say when and by whom the project was archived, which pages show beside its work

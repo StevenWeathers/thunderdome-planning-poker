@@ -7814,6 +7814,18 @@ const ru: Translation = {
   bettingCounts: 'Большие партии: {big}, малые партии: {small}',
   bettingCapacity: 'Мощность: {points} баллов, {hours} часов',
   bettingNoBets: 'Ставок пока нет.',
+  niceToHave: 'Желательно',
+  pitchScopes: 'Части',
+  betNotStarted: 'Не начато',
+  betDaysLeft: 'Осталось дней: {days}',
+  betOver: 'Аппетит превышен на {days} дн.',
+  betDue: 'Срок: {date}',
+  betMustHavesDone: 'Все обязательные части выполнены.',
+  betMarkDone: 'Отметить питч выполненным',
+  appetiteLength: 'Длительность аппетита в неделях',
+  appetiteLengthHint: 'Отсчитывается с начала работы по ставке и не дальше её конца. Превышение только предупреждает.',
+  appetiteSettingsSaved: 'Длительность аппетита сохранена.',
+  appetiteSettingsSaveError: 'Не удалось сохранить длительность аппетита.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Запланируйте цикл в бэклоге, чтобы сделать ставку.',

@@ -81,10 +81,13 @@ type ProjectTemplateContent struct {
 	Board            TemplateBoard      `json:"board"`
 	Automation       TemplateAutomation `json:"automation"`
 	// CycleWeeks is left out by templates made before projects had a cycle length
-	CycleWeeks    int                    `json:"cycleWeeks,omitempty"`
-	CooldownWeeks int                    `json:"cooldownWeeks,omitempty"`
-	Labels        []ProjectLabelInput    `json:"labels"`
-	ItemTemplates []TemplateItemTemplate `json:"itemTemplates"`
+	CycleWeeks    int `json:"cycleWeeks,omitempty"`
+	CooldownWeeks int `json:"cooldownWeeks,omitempty"`
+	// BigAppetiteWeeks and SmallAppetiteWeeks are how long the appetites of pitches are
+	BigAppetiteWeeks   int                    `json:"bigAppetiteWeeks,omitempty"`
+	SmallAppetiteWeeks int                    `json:"smallAppetiteWeeks,omitempty"`
+	Labels             []ProjectLabelInput    `json:"labels"`
+	ItemTemplates      []TemplateItemTemplate `json:"itemTemplates"`
 	// SharedViews are the project's shared saved views, with the filters that fit another project
 	SharedViews []TemplateView `json:"sharedViews"`
 	// The entries the project made for itself
@@ -192,6 +195,8 @@ type TemplateItem struct {
 	RabbitHoles string `json:"rabbitHoles,omitempty"`
 	NoGos       string `json:"noGos,omitempty"`
 	Appetite    string `json:"appetite,omitempty"`
+	// NiceToHave is set on a scope of a pitch that can be cut
+	NiceToHave bool `json:"niceToHave,omitempty"`
 }
 
 // TemplateDefinition is the criteria and rules of a project's definitions of done and ready

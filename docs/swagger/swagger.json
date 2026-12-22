@@ -81763,6 +81763,76 @@
                 ]
             }
         },
+        "/projects/{projectId}/appetite-settings": {
+            "put": {
+                "description": "sets how many weeks the big and small batch appetites of pitches are, keeping one that is left out. The\ncurrent lengths are in meta.bigAppetiteWeeks and meta.smallAppetiteWeeks of the project. Project admins\nonly.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Set Project Appetite Settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the appetite lengths",
+                        "name": "settings",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.AppetiteSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.AppetiteSettings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/archive": {
             "put": {
                 "description": "archives a project, which makes it read only and leaves it out of project lists, search, notifications\nand the work across projects until it is restored. Nothing is deleted. Archiving an archived project\nchanges nothing. For project admins, and the admins of its owner.",
@@ -93610,6 +93680,95 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/nice-to-have": {
+            "put": {
+                "description": "marks a scope, an item right under a pitch, as nice to have, or as one that must be done. The project\nmust have pitches turned on. Any project member may.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "item"
+                ],
+                "summary": "Set Item Nice To Have",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the mark",
+                        "name": "mark",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/workitems.itemNiceToHaveRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Item"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -152383,6 +152542,17 @@
                 }
             }
         },
+        "thunderdome.AppetiteSettings": {
+            "type": "object",
+            "properties": {
+                "bigAppetiteWeeks": {
+                    "type": "integer"
+                },
+                "smallAppetiteWeeks": {
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.ApplicationStats": {
             "type": "object",
             "properties": {
@@ -153749,6 +153919,10 @@
                     "items": {
                         "type": "string"
                     }
+                },
+                "niceToHave": {
+                    "description": "NiceToHave is set on a scope of a pitch that can be cut",
+                    "type": "boolean"
                 },
                 "originalEstimateHours": {
                     "description": "OriginalEstimateHours is how long the work was first expected to take, 0 when nobody estimated it",
@@ -156784,6 +156958,10 @@
                         "type": "string"
                     }
                 },
+                "niceToHave": {
+                    "description": "NiceToHave is set on a scope of a pitch that can be cut",
+                    "type": "boolean"
+                },
                 "originalEstimateHours": {
                     "description": "OriginalEstimateHours is how long the work was first expected to take, 0 when nobody estimated it",
                     "type": "number"
@@ -157676,6 +157854,10 @@
                     "type": "string"
                 },
                 "solution": {
+                    "type": "string"
+                },
+                "startedAt": {
+                    "description": "StartedAt is when work first began under the pitch since it was bet on, which its appetite is counted from",
                     "type": "string"
                 },
                 "state": {
@@ -169558,6 +169740,14 @@
                 "minutes": {
                     "description": "Minutes is how long they were there, the length of the ceremony when it is left out",
                     "type": "integer"
+                }
+            }
+        },
+        "workitems.itemNiceToHaveRequest": {
+            "type": "object",
+            "properties": {
+                "niceToHave": {
+                    "type": "boolean"
                 }
             }
         },
