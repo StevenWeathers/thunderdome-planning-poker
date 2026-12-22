@@ -49,6 +49,26 @@ describe('HillChart', () => {
     expect(page.getByTestId('hill-save').query()).toBeNull();
   });
 
+  it('follows an item reopened or moved by someone else while selected', async () => {
+    const props = {
+      items: [{ ...items[0], statusId: 'done' }] as any,
+      lookups,
+      projectId: 'p1',
+      projectPrefix: '/api/projects/p1',
+      onChanged: vi.fn(),
+      xfetch: vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: [] }) })) as any,
+      notifications: { danger: vi.fn() } as any,
+    };
+    const { rerender } = render(HillChart, props);
+    await userEvent.click(page.getByTestId('hill-item'));
+    await expect.element(page.getByTestId('hill-dot')).toHaveAttribute('data-position', '100');
+
+    await rerender({ ...props, items: [items[0]] as any });
+
+    await expect.element(page.getByTestId('hill-dot')).toHaveAttribute('data-position', '30');
+    await expect.element(page.getByRole('slider')).toHaveValue('30');
+  });
+
   it('moves a dot with a note, from the keyboard too', async () => {
     const { xfetch, onChanged } = open();
     const dot = page.getByRole('button', { name: 'APP-1 Sync' }).first();

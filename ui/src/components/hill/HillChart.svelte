@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import { itemPath } from '../workitem/itemModal';
@@ -27,8 +28,8 @@
     $props();
 
   let selectedId = $state('');
-  // where the selected dot is being moved to, until saved
-  let draft = $state(0);
+  // where the selected dot is being moved to, until saved; null while it hasn't been
+  let draft = $state<number | null>(null);
   let note = $state('');
   let moves = $state<HillMove[]>([]);
   let dragging = false;
@@ -40,18 +41,35 @@
   const selected = $derived(items.find(item => item.id === selectedId));
   const movable = (item: WorkItem) => !readOnly && !isDone(item);
 
-  // dots at the same place are stacked, so that each can be reached
+  // how near two dots have to be to cover each other
+  const reach = 4;
+
+  // dots near each other are stacked, so that each can be reached
   const dots = $derived.by(() => {
-    const taken: Record<number, number> = {};
+    const stacks: { position: number; count: number }[] = [];
 
     return items.map(item => {
-      const position = item.id === selectedId && movable(item) ? draft : placeOf(item);
-      const slot = Math.round(position / 4);
-      const stack = taken[slot] ?? 0;
-      taken[slot] = stack + 1;
+      const position = item.id === selectedId && movable(item) && draft !== null ? draft : placeOf(item);
+      let near = stacks.find(stack => Math.abs(stack.position - position) < reach);
+      if (!near) {
+        near = { position, count: 0 };
+        stacks.push(near);
+      }
 
-      return { item, position, stack };
+      return { item, position, stack: near.count++ };
     });
+  });
+  const tallest = $derived(Math.max(0, ...dots.map(dot => dot.stack)));
+  // where the selected dot shows, moved or not
+  const shownAt = $derived(dots.find(dot => dot.item.id === selectedId)?.position ?? 0);
+
+  // read again when the selected dot is moved, here or by someone else
+  $effect(() => {
+    const id = selected?.id;
+    void selected?.hillPosition;
+    if (id) {
+      untrack(() => loadMoves(id));
+    }
   });
 
   const curve = Array.from({ length: hillEnd + 1 }, (_, x) => `${x},${(1 - hillHeight(x)) * 100}`).join(' ');
@@ -73,10 +91,9 @@
   function select(item: WorkItem) {
     if (item.id !== selectedId) {
       selectedId = item.id;
-      draft = placeOf(item);
+      draft = null;
       note = '';
       moves = [];
-      loadMoves(item.id);
     }
   }
 
@@ -100,20 +117,22 @@
     if (step && movable(item)) {
       event.preventDefault();
       select(item);
-      draft = Math.min(Math.max(draft + step, 0), hillEnd);
+      draft = Math.min(Math.max(shownAt + step, 0), hillEnd);
     }
   }
 
   function save(event: Event) {
     event.preventDefault();
     const id = selectedId;
-    xfetch(`${projectPrefix}/items/${id}/hill-position`, { method: 'PUT', body: { position: draft, note } })
+    xfetch(`${projectPrefix}/items/${id}/hill-position`, { method: 'PUT', body: { position: shownAt, note } })
       .then(() => {
         note = '';
+        // the same place saved again changes nothing to read it again for
         loadMoves(id);
         onChanged();
       })
       .catch(() => {
+        draft = null;
         notifications.danger($LL.hillSaveError());
         onChanged();
       });
@@ -131,7 +150,7 @@
   {:else}
     <!-- the hill is climbed from left to right in every language -->
     <div dir="ltr">
-      <div class="px-4 pb-2 pt-4">
+      <div class="px-4 pb-2" style="padding-top: {1 + tallest * 1.75}rem">
         <div class="relative h-40" bind:this={chart}>
           <svg
             class="h-full w-full overflow-visible text-gray-300 dark:text-gray-600"
@@ -195,7 +214,14 @@
           <form class="mt-2 flex flex-wrap items-end gap-3" onsubmit={save}>
             <label class="flex min-w-48 flex-1 flex-col text-sm">
               {$LL.hillPosition()}
-              <input type="range" min="0" max={hillEnd} dir="ltr" bind:value={draft} />
+              <input
+                type="range"
+                min="0"
+                max={hillEnd}
+                dir="ltr"
+                value={shownAt}
+                oninput={event => (draft = event.currentTarget.valueAsNumber)}
+              />
             </label>
             <label class="flex min-w-48 flex-1 flex-col text-sm">
               {$LL.hillNote()}

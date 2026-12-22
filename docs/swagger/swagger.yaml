@@ -6190,9 +6190,8 @@ definitions:
         description: Flag says the item needs attention and why, nil when it isn't
           flagged
       hillPosition:
-        description: |-
-          NiceToHave is set on a scope of a pitch that can be cut
-          HillPosition is where the item's dot was last put on the hill chart, 0 to 100
+        description: HillPosition is where the item's dot was last put on the hill
+          chart, 0 to 100
         type: integer
       id:
         type: string
@@ -6210,6 +6209,7 @@ definitions:
           type: string
         type: array
       niceToHave:
+        description: NiceToHave is set on a scope of a pitch that can be cut
         type: boolean
       originalEstimateHours:
         description: OriginalEstimateHours is how long the work was first expected
@@ -8397,9 +8397,8 @@ definitions:
         description: Flag says the item needs attention and why, nil when it isn't
           flagged
       hillPosition:
-        description: |-
-          NiceToHave is set on a scope of a pitch that can be cut
-          HillPosition is where the item's dot was last put on the hill chart, 0 to 100
+        description: HillPosition is where the item's dot was last put on the hill
+          chart, 0 to 100
         type: integer
       id:
         type: string
@@ -8417,6 +8416,7 @@ definitions:
           type: string
         type: array
       niceToHave:
+        description: NiceToHave is set on a scope of a pitch that can be cut
         type: boolean
       originalEstimateHours:
         description: OriginalEstimateHours is how long the work was first expected

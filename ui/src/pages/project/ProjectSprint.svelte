@@ -86,15 +86,17 @@
     } else {
       ({ items, count: itemCount } = await loadItems(xfetch, projectPrefix, `sprintId=${sprintId}`, wanted));
       if (featureEnabled(meta.disabledFeatures, 'hillCharts')) {
-        // the page is worth showing without its chart
-        loadHill().catch(() => notifications.danger($PL.sprintError()));
+        loadHill();
       }
     }
     sprint = found;
   }
 
-  async function loadHill() {
-    ({ items: hillItems } = await loadItems(xfetch, projectPrefix, `sprintId=${sprintId}&level=1`, Infinity));
+  // the chart is apart from the page, which is worth showing without it
+  function loadHill() {
+    loadItems(xfetch, projectPrefix, `sprintId=${sprintId}&level=1`, Infinity)
+      .then(list => (hillItems = list.items))
+      .catch(() => notifications.danger($PL.sprintError()));
   }
 
   function loadMore() {
@@ -206,7 +208,7 @@
           {projectId}
           {projectPrefix}
           readOnly={!!meta.archivedAt || meta.role === 'VIEWER'}
-          onChanged={() => loadHill().catch(() => notifications.danger($PL.sprintError()))}
+          onChanged={loadHill}
           {xfetch}
           {notifications}
         />

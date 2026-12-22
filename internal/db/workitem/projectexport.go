@@ -25,7 +25,8 @@ Everything in this file is the project's own data, in open formats.
   camelCase is not applied. Rows refer to each other by id. Names of people are in data/people.jsonl, without email
   addresses.
 - data/items.jsonl: the work items, archived ones too. Descriptions are HTML. nice_to_have marks a scope of a pitch
-  that can be cut.
+  that can be cut, and hill_position is where its dot is on the hill chart, 0 to 100; data/hill_moves.jsonl
+  has how it got there.
 - data/pitches.jsonl: the solution, rabbit holes, no-gos and appetite of the pitches among the items, whose problem is
   their description.
 - data/time_entries.jsonl: time logged that isn't on a work item, each against one of data/time_categories.jsonl. Time

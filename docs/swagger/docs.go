@@ -154075,7 +154075,7 @@ const docTemplate = `{
                     ]
                 },
                 "hillPosition": {
-                    "description": "NiceToHave is set on a scope of a pitch that can be cut\nHillPosition is where the item's dot was last put on the hill chart, 0 to 100",
+                    "description": "HillPosition is where the item's dot was last put on the hill chart, 0 to 100",
                     "type": "integer"
                 },
                 "id": {
@@ -154098,6 +154098,7 @@ const docTemplate = `{
                     }
                 },
                 "niceToHave": {
+                    "description": "NiceToHave is set on a scope of a pitch that can be cut",
                     "type": "boolean"
                 },
                 "originalEstimateHours": {
@@ -157149,7 +157150,7 @@ const docTemplate = `{
                     ]
                 },
                 "hillPosition": {
-                    "description": "NiceToHave is set on a scope of a pitch that can be cut\nHillPosition is where the item's dot was last put on the hill chart, 0 to 100",
+                    "description": "HillPosition is where the item's dot was last put on the hill chart, 0 to 100",
                     "type": "integer"
                 },
                 "id": {
@@ -157172,6 +157173,7 @@ const docTemplate = `{
                     }
                 },
                 "niceToHave": {
+                    "description": "NiceToHave is set on a scope of a pitch that can be cut",
                     "type": "boolean"
                 },
                 "originalEstimateHours": {

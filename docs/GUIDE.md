@@ -3750,8 +3750,8 @@ off until a project admin turns it on, and is free.
 
 ### Hill charts
 
-Project admins can turn on **Hill charts** in **Settings** under features. It needs sprints, works without pitches, and
-is off unless chosen.
+Project admins can turn on **Hill charts** in **Settings** under features. It needs sprints, works without pitches, is
+off unless chosen, and is free.
 
 - A sprint's page charts its standard items, such as stories and bugs. A bet pitch's page charts its scopes.
 - Each dot starts at the foot of the hill. Any project member can drag it, or use the arrow keys, from **Figuring it
