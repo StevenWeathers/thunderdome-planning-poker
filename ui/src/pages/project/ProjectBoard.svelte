@@ -756,6 +756,7 @@
     {/if}
     {#if completing && shown}
       <CompleteSprint
+        pitches={featureEnabled(meta.disabledFeatures, 'pitches')}
         dropByDefault={featureEnabled(meta.disabledFeatures, 'cycles')}
         {xfetch}
         {projectPrefix}

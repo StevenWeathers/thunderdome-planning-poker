@@ -31,6 +31,8 @@ type sprintCompleteRequestBody struct {
 	TargetSprintID string `json:"targetSprintId" validate:"required_if=Unfinished move,omitempty,uuid"`
 	// StatusID is the status dropped items are given
 	StatusID string `json:"statusId" validate:"required_if=Unfinished drop,omitempty,uuid"`
+	// Extend carries unfinished bets on into planned sprints, the others are dropped
+	Extend []thunderdome.SprintExtension `json:"extend" validate:"omitempty,max=200,dive"`
 } //	@name	http.sprintCompleteRequestBody
 
 type sprintDropResponse struct {
@@ -319,12 +321,16 @@ func (s *Service) handleProjectSprintStart() http.HandlerFunc {
 //	@Description	dropping them. Dropping gives them, and the unfinished items under them, the status given by statusId,
 //	@Description	a Done status that isn't delivered. Those whose workflow doesn't allow it are returned in notDropped,
 //	@Description	and those of the sprint go to the backlog.
+//	@Description	With pitches on, a pitch in the sprint that isn't done is an unfinished bet. Unless extend names a
+//	@Description	planned sprint of the same team for it, it returns to shaping and leaves the sprint, and the unfinished
+//	@Description	work under it is closed as not delivered. So is the unfinished work under a finished pitch. What
+//	@Description	couldn't be closed is returned in notDropped.
 //	@Tags			sprint
 //	@Produce		json
 //	@Param			projectId	path		string												true	"the project ID"
 //	@Param			sprintId	path		string												true	"the sprint ID"
 //	@Param			completion	body		sprintCompleteRequestBody							true	"where unfinished items go"
-//	@Success		200			{object}	http.standardJsonResponse{data=sprintDropResponse}	"data is only given when dropping"
+//	@Success		200			{object}	http.standardJsonResponse{data=sprintDropResponse}	"data is only given when something was to be dropped"
 //	@Failure		400			{object}	http.standardJsonResponse{}
 //	@Failure		404			{object}	http.standardJsonResponse{}
 //	@Failure		409			{object}	http.standardJsonResponse{}
@@ -348,7 +354,7 @@ func (s *Service) handleProjectSprintComplete() http.HandlerFunc {
 		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
 
 		if body.Unfinished == thunderdome.SprintUnfinishedDrop {
-			kept, err := s.WorkItemDataSvc.DropSprint(r.Context(), ids[0], ids[1], userID, body.StatusID)
+			kept, err := s.WorkItemDataSvc.DropSprint(r.Context(), ids[0], ids[1], userID, body.StatusID, body.Extend...)
 			if err != nil {
 				failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "complete sprint", err)
 				return
@@ -358,10 +364,14 @@ func (s *Service) handleProjectSprintComplete() http.HandlerFunc {
 			return
 		}
 
-		err := s.WorkItemDataSvc.CompleteSprint(r.Context(), ids[0], ids[1], userID, body.Unfinished,
-			body.TargetSprintID)
+		kept, err := s.WorkItemDataSvc.CompleteSprint(r.Context(), ids[0], ids[1], userID, body.Unfinished,
+			body.TargetSprintID, body.Extend...)
 		if err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "complete sprint", err)
+			return
+		}
+		if len(kept) > 0 {
+			web.Success(w, http.StatusOK, sprintDropResponse{NotDropped: kept}, nil)
 			return
 		}
 
@@ -373,7 +383,7 @@ func (s *Service) handleProjectSprintComplete() http.HandlerFunc {
 //
 //	@Summary		Preview Dropping Sprint Work
 //	@Description	get how many unfinished sub-items outside the active sprint would be dropped along with its
-//	@Description	unfinished work items
+//	@Description	unfinished work items, and the unfinished bets of the sprint
 //	@Tags			sprint
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"

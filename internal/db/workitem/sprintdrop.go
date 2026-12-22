@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -19,7 +20,7 @@ type dropCandidate struct {
 
 // dropCandidates gets the unfinished items of a sprint and everything under them, each after what it is under
 func dropCandidates(ctx context.Context, q querier, projectID string, sprintID string) ([]dropCandidate, error) {
-	rows, err := q.QueryContext(ctx,
+	return scanCandidates(ctx, q,
 		`WITH RECURSIVE tree AS (
 			SELECT i.id, 0 AS depth FROM thunderdome.project_item i
 			JOIN thunderdome.item_status s ON s.id = i.status_id
@@ -38,6 +39,11 @@ func dropCandidates(ctx context.Context, q querier, projectID string, sprintID s
 		ORDER BY deepest.depth, i.rank, i.id`,
 		projectID, sprintID, thunderdome.ItemCategoryDone,
 	)
+}
+
+// scanCandidates runs a query for items that may be dropped
+func scanCandidates(ctx context.Context, q querier, query string, args ...any) ([]dropCandidate, error) {
+	rows, err := q.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list items to drop error: %w", err)
 	}
@@ -73,9 +79,23 @@ func (s *Service) GetSprintDropPreview(ctx context.Context, projectID string, sp
 	if err != nil {
 		return nil, err
 	}
-	preview := &thunderdome.SprintDropPreview{}
+	bets, err := sprintBets(ctx, s.DB, projectID, sprintID)
+	if err != nil {
+		return nil, err
+	}
+	preview := &thunderdome.SprintDropPreview{Bets: make([]*thunderdome.SprintDropItem, 0)}
+	underBets := make(map[string]bool)
+	for _, bet := range bets {
+		if !bet.finished {
+			item := bet.SprintDropItem
+			preview.Bets = append(preview.Bets, &item)
+		}
+		for _, c := range bet.under {
+			underBets[c.ID] = true
+		}
+	}
 	for _, c := range candidates {
-		if !c.inSprint && !c.done {
+		if !c.inSprint && !c.done && !underBets[c.ID] {
 			preview.SubItems++
 		}
 	}
@@ -87,6 +107,7 @@ func (s *Service) GetSprintDropPreview(ctx context.Context, projectID string, sp
 // that closes work without delivering it. Items whose workflow doesn't allow the status are returned: those of the
 // sprint go to the backlog, others are left as they are, along with what is under them.
 func (s *Service) DropSprint(ctx context.Context, projectID string, sprintID string, userID string, statusID string,
+	extend ...thunderdome.SprintExtension,
 ) ([]*thunderdome.SprintDropItem, error) {
 	var kept []*thunderdome.SprintDropItem
 
@@ -107,13 +128,23 @@ func (s *Service) DropSprint(ctx context.Context, projectID string, sprintID str
 			return thunderdome.ErrSprintInvalid
 		}
 
-		kept, err = s.dropUnfinished(ctx, tx, projectID, sprintID, userID, statusID)
+		breaker, err := s.breakBets(ctx, tx, projectID, sprintID, userID, statusID, extend)
 		if err != nil {
 			return err
 		}
+		candidates, err := dropCandidates(ctx, tx, projectID, sprintID)
+		if err != nil {
+			return err
+		}
+		others := slices.DeleteFunc(candidates, func(c dropCandidate) bool { return breaker.handled[c.ID] })
+		kept, err = s.dropItems(ctx, tx, projectID, sprintID, userID, statusID, others, map[string]bool{})
+		if err != nil {
+			return err
+		}
+		kept = append(breaker.kept, kept...)
 
 		// whatever is still unfinished goes to the backlog
-		return s.finishSprint(ctx, tx, projectID, sprintID, userID, "")
+		return s.finishSprint(ctx, tx, projectID, sprintID, userID, "", breaker)
 	})
 	if err != nil {
 		return nil, err
@@ -122,20 +153,13 @@ func (s *Service) DropSprint(ctx context.Context, projectID string, sprintID str
 	return kept, nil
 }
 
-// dropUnfinished drops what it can of a sprint's unfinished work, returning what it couldn't
-func (s *Service) dropUnfinished(ctx context.Context, tx *sql.Tx, projectID string, sprintID string, userID string,
-	statusID string,
+// dropItems drops what it can of some unfinished work, returning what it couldn't. An item is dropped for being in the
+// sprint, or for being under one of those reaches names, which gains the items the drop goes on under.
+func (s *Service) dropItems(ctx context.Context, tx *sql.Tx, projectID string, sprintID string, userID string,
+	statusID string, candidates []dropCandidate, reaches map[string]bool,
 ) ([]*thunderdome.SprintDropItem, error) {
-	candidates, err := dropCandidates(ctx, tx, projectID, sprintID)
-	if err != nil {
-		return nil, err
-	}
-
 	kept := make([]*thunderdome.SprintDropItem, 0)
-	// the items whose unfinished sub-items go with them: those dropped, and finished ones under those
-	reaches := make(map[string]bool)
 	for _, c := range candidates {
-		// an item is dropped for being in the sprint, or for being under one that was
 		if !c.inSprint && !reaches[c.parentID] {
 			continue
 		}
@@ -149,6 +173,7 @@ func (s *Service) dropUnfinished(ctx context.Context, tx *sql.Tx, projectID stri
 		).Scan(&previous, &done); err != nil {
 			return nil, fmt.Errorf("get item to drop error: %w", err)
 		}
+		// finished ones under those dropped pass the drop on
 		if done {
 			reaches[c.ID] = reaches[c.parentID]
 			continue

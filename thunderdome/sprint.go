@@ -84,10 +84,18 @@ type SprintDropItem struct {
 	Title   string `json:"title"`
 }
 
+// SprintExtension carries an unfinished bet on into a planned sprint of the same team, rather than dropping it
+type SprintExtension struct {
+	ItemID         string `json:"itemId" validate:"required,uuid"`
+	TargetSprintID string `json:"targetSprintId" validate:"required,uuid"`
+} //	@name	thunderdome.SprintExtension
+
 // SprintDropPreview is what dropping a sprint's unfinished work would reach beyond the sprint
 type SprintDropPreview struct {
 	// SubItems is how many unfinished items under those of the sprint, but not in it, would be dropped too
 	SubItems int `json:"subItems"`
+	// Bets are the pitches bet in the sprint that aren't done, which are dropped unless extended
+	Bets []*SprintDropItem `json:"bets"`
 }
 
 // SprintReportItem is what was recorded of a work item in a completed sprint

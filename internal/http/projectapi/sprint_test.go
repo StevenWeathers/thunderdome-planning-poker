@@ -18,6 +18,7 @@ import (
 )
 
 type sprintStub struct {
+	extend []thunderdome.SprintExtension
 	WorkItemDataSvc
 	err        error
 	input      thunderdome.SprintInput
@@ -53,13 +54,14 @@ func (s *sprintStub) DeleteSprint(context.Context, string, string, string) error
 func (s *sprintStub) StartSprint(context.Context, string, string, string, string) error { return s.err }
 
 func (s *sprintStub) CompleteSprint(_ context.Context, _ string, _ string, _ string, unfinished string,
-	target string,
-) error {
-	s.unfinished, s.sprintID = unfinished, target
-	return s.err
+	target string, extend ...thunderdome.SprintExtension,
+) ([]*thunderdome.SprintDropItem, error) {
+	s.unfinished, s.sprintID, s.extend = unfinished, target, extend
+	return nil, s.err
 }
 
 func (s *sprintStub) DropSprint(_ context.Context, _ string, _ string, _ string, statusID string,
+	_ ...thunderdome.SprintExtension,
 ) ([]*thunderdome.SprintDropItem, error) {
 	s.unfinished, s.statusID = "drop", statusID
 	return []*thunderdome.SprintDropItem{{ItemKey: "APP-1"}}, s.err
@@ -119,6 +121,13 @@ func TestSprintHandlers(t *testing.T) {
 		{name: "drops with a status", handler: (*Service).handleProjectSprintComplete,
 			body: `{"unfinished":"drop","statusId":"` + scopeLookupID + `"}`, status: http.StatusOK,
 			check: func(t *testing.T, s *sprintStub) { assert.Equal(t, scopeLookupID, s.statusID) }},
+		{name: "extends a bet", handler: (*Service).handleProjectSprintComplete,
+			body: `{"unfinished":"backlog","extend":[{"itemId":"` + scopeLookupID + `","targetSprintId":"` +
+				scopeLookupID + `"}]}`, status: http.StatusOK,
+			check: func(t *testing.T, s *sprintStub) { assert.Len(t, s.extend, 1) }},
+		{name: "extending needs somewhere to go", handler: (*Service).handleProjectSprintComplete,
+			body:   `{"unfinished":"backlog","extend":[{"itemId":"` + scopeLookupID + `"}]}`,
+			status: http.StatusBadRequest},
 		{name: "dropping needs a status", handler: (*Service).handleProjectSprintComplete,
 			body: `{"unfinished":"drop"}`, status: http.StatusBadRequest},
 		{name: "previews a drop", handler: (*Service).handleGetProjectSprintDropPreview, status: http.StatusOK},

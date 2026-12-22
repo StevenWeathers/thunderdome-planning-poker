@@ -103,7 +103,7 @@ func TestWorkItemTeamSprints(t *testing.T) {
 	})
 
 	t.Run("a team completes its sprint and starts the next", func(t *testing.T) {
-		require.NoError(t, items.CompleteSprint(ctx, project, redOne.ID, author, thunderdome.SprintUnfinishedBacklog, ""))
+		require.NoError(t, completeSprint(items, ctx, project, redOne.ID, author, thunderdome.SprintUnfinishedBacklog, ""))
 		require.NoError(t, start(redTwo))
 
 		// the sprint of another team was left running

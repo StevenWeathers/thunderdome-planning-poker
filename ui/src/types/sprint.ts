@@ -88,6 +88,8 @@ export type SprintCompletion = {
   targetSprintId: string;
   /** the status dropped items are given */
   statusId?: string;
+  /** the unfinished bets carried on into another sprint, the others are dropped */
+  extend?: { itemId: string; targetSprintId: string }[];
 };
 
 /** a work item that couldn't be dropped */

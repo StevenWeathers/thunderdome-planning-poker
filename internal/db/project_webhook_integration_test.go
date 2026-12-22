@@ -149,7 +149,7 @@ func TestProjectWebhooks(t *testing.T) {
 			thunderdome.SprintInput{Name: "Sprint 1", StartDate: "2027-01-04", EndDate: "2027-01-15"})
 		require.NoError(t, err)
 		require.NoError(t, items.StartSprint(ctx, project, sprint.ID, "2027-01-04", "2027-01-15"))
-		require.NoError(t, items.CompleteSprint(ctx, project, sprint.ID, user, thunderdome.SprintUnfinishedBacklog, ""))
+		require.NoError(t, completeSprint(items, ctx, project, sprint.ID, user, thunderdome.SprintUnfinishedBacklog, ""))
 		release, err := items.CreateRelease(ctx, project, user, thunderdome.ReleaseInput{Name: "1.0"})
 		require.NoError(t, err)
 		require.NoError(t, items.ShipRelease(ctx, project, release.ID, user, thunderdome.ReleaseUnfinishedKeep, ""))

@@ -7760,6 +7760,12 @@ const fa: Translation = {
   appetiteLengthHint: 'از زمان شروع کار روی شرط شمرده می‌شود و از پایان آن فراتر نمی‌رود. گذشتن از آن فقط هشدار می‌دهد.',
   appetiteSettingsSaved: 'طول اشتها ذخیره شد.',
   appetiteSettingsSaveError: 'ذخیره طول اشتها ناموفق بود.',
+  betUnfinished: 'شرط‌های ناتمام',
+  betUnfinishedHint:
+    'شرط کنارگذاشته‌شده به شکل‌دهی بازمی‌گردد و کار ناتمام آن به‌عنوان تحویل‌نشده بسته می‌شود. سایر موارد طبق انتخاب بالا عمل می‌کنند.',
+  betDrop: 'کنار گذاشتن',
+  betExtend: 'تمدید در {name}',
+  betLoadError: 'بارگذاری شرط‌های ناتمام ناموفق بود. این پنجره را ببندید و دوباره تلاش کنید.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'برای شرط‌بندی یک چرخه در بک‌لاگ برنامه‌ریزی کنید.',

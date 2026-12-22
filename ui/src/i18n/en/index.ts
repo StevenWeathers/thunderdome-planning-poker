@@ -7779,6 +7779,12 @@ const en: BaseTranslation = {
     'Counted from when work first starts on a bet, and no later than it ends. Running over only warns.',
   appetiteSettingsSaved: 'Appetite length saved.',
   appetiteSettingsSaveError: 'Failed to save the appetite length.',
+  betUnfinished: 'Unfinished bets',
+  betUnfinishedHint:
+    'A dropped bet returns to shaping, and its unfinished work is closed as not delivered. Other items follow the choice above.',
+  betDrop: 'Drop',
+  betExtend: 'Extend into {name}',
+  betLoadError: 'Couldn’t load the unfinished bets. Close this and try again.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Plan a cycle in the backlog to bet in.',

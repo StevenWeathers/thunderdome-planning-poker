@@ -7852,6 +7852,12 @@ const pt: Translation = {
     'Contada a partir do início do trabalho em uma aposta, sem passar do fim dela. Exceder apenas avisa.',
   appetiteSettingsSaved: 'Duração do apetite salva.',
   appetiteSettingsSaveError: 'Falha ao salvar a duração do apetite.',
+  betUnfinished: 'Apostas inacabadas',
+  betUnfinishedHint:
+    'Uma aposta descartada volta à modelagem e seu trabalho inacabado é fechado como não entregue. Os outros itens seguem a opção acima.',
+  betDrop: 'Descartar',
+  betExtend: 'Estender para {name}',
+  betLoadError: 'Não foi possível carregar as apostas inacabadas. Feche e tente novamente.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Planeje um ciclo no backlog para apostar.',

@@ -7931,6 +7931,12 @@ const de: Translation = {
     'Zählt ab dem ersten Arbeitsbeginn an einer Wette, höchstens bis zu deren Ende. Eine Überschreitung warnt nur.',
   appetiteSettingsSaved: 'Länge des Appetits gespeichert.',
   appetiteSettingsSaveError: 'Die Länge des Appetits konnte nicht gespeichert werden.',
+  betUnfinished: 'Unfertige Wetten',
+  betUnfinishedHint:
+    'Eine fallengelassene Wette geht zurück ins Shaping, und ihre unfertige Arbeit wird als nicht geliefert geschlossen. Andere Elemente folgen der Auswahl oben.',
+  betDrop: 'Fallen lassen',
+  betExtend: 'Verlängern in {name}',
+  betLoadError: 'Die unfertigen Wetten konnten nicht geladen werden. Schließe dies und versuche es erneut.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Plane im Backlog einen Zyklus, in den gesetzt werden kann.',

@@ -52,13 +52,14 @@ func (s *sprintStub) DeleteSprint(context.Context, string, string, string) error
 func (s *sprintStub) StartSprint(context.Context, string, string, string, string) error { return s.err }
 
 func (s *sprintStub) CompleteSprint(_ context.Context, _ string, _ string, _ string, unfinished string,
-	target string,
-) error {
+	target string, _ ...thunderdome.SprintExtension,
+) ([]*thunderdome.SprintDropItem, error) {
 	s.unfinished, s.sprintID = unfinished, target
-	return s.err
+	return nil, s.err
 }
 
 func (s *sprintStub) DropSprint(_ context.Context, _ string, _ string, _ string, statusID string,
+	_ ...thunderdome.SprintExtension,
 ) ([]*thunderdome.SprintDropItem, error) {
 	s.unfinished, s.statusID = "drop", statusID
 	return []*thunderdome.SprintDropItem{{ItemKey: "APP-1"}}, s.err

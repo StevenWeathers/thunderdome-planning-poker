@@ -143,4 +143,63 @@ test.describe("Project pitches", { tag: ["@project"] }, () => {
     await page.getByTestId("bet-mark-done").click();
     await expect(page.getByTestId("bet-done-offer")).toHaveCount(0);
   });
+
+  test("drops an unfinished bet unless it is extended", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `c${uniqueSuffix()}`;
+    const member = await seeder.createUser(`CB ${run}`, `breaker-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
+    const team = await seeder.createUserTeam(`Breaker Team ${run}`, member.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('CB', $1, $2) RETURNING id`,
+      [`Breaker ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+    const sprint = async (name: string) =>
+      (
+        await pool.query(
+          `INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, $2) RETURNING id`,
+          [projectId, name],
+        )
+      ).rows[0].id as string;
+    const now = await sprint("Now");
+    await sprint("Later");
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(member.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const api = `/api/projects/${projectId}`;
+    const options = (await (await page.request.get(`${api}/item-options`)).json()).data;
+    const typeId = options.types.find((type: any) => type.key === "pitch").id;
+    const bet = async (title: string) => {
+      const made = await page.request.post(`${api}/items`, { data: { title, typeId } });
+      const id = (await made.json()).data.id as string;
+      const placed = await page.request.put(`${api}/item-sprint`, {
+        data: { itemIds: [id], sprintId: now },
+      });
+      expect(placed.ok()).toBeTruthy();
+    };
+    await bet("Abandoned idea");
+    await bet("Worth more time");
+    const started = await page.request.post(`${api}/sprints/${now}/start`, {
+      data: { startDate: "2027-03-01", endDate: "2027-04-09" },
+    });
+    expect(started.ok()).toBeTruthy();
+
+    await page.goto(`/projects/${projectId}/backlog`);
+    await page.getByTestId("sprint-complete").click();
+    await expect(page.getByTestId("sprint-bet")).toHaveCount(2);
+    await page
+      .getByTestId("sprint-bet")
+      .filter({ hasText: "Worth more time" })
+      .getByRole("combobox")
+      .selectOption({ label: "Extend into Later" });
+    await page.getByTestId("sprint-complete-confirm").click();
+
+    const later = page.getByRole("region", { name: "Later" });
+    await expect(later).toContainText("Worth more time");
+    await expect(later).not.toContainText("Abandoned idea");
+  });
 });

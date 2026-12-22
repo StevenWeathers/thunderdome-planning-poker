@@ -93,6 +93,9 @@ func defaultAssignee(ctx context.Context, tx *sql.Tx, projectID string) (string,
 	return id, nil
 }
 
+// keptOpen names, in a context, an item that closing what is under it must not close
+type keptOpen struct{}
+
 // closeParentIfDone gives the parent of an item the first done status its workflow allows, when the item has just been
 // done and nothing else under the parent is open. The status counts as delivered when anything under the parent was,
 // and otherwise doesn't. A parent that the workflow won't let be done is left as it is, and that is put in its history. Giving the parent a status closes the one above it in turn, a project having three levels
@@ -124,7 +127,7 @@ func (s *Service) closeParentIfDone(ctx context.Context, tx *sql.Tx, projectID s
 	if err != nil {
 		return fmt.Errorf("get item to close parent error: %w", err)
 	}
-	if !itemDone || parentID == "" || parentDone || parentArchived {
+	if !itemDone || parentID == "" || parentDone || parentArchived || ctx.Value(keptOpen{}) == parentID {
 		return nil
 	}
 

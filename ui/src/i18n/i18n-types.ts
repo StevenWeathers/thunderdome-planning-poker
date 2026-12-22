@@ -30659,6 +30659,27 @@ type RootTranslation = {
 	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​a​p​p​e​t​i​t​e​ ​l​e​n​g​t​h​.
 	 */
 	appetiteSettingsSaveError: string
+	/**
+	 * U​n​f​i​n​i​s​h​e​d​ ​b​e​t​s
+	 */
+	betUnfinished: string
+	/**
+	 * A​ ​d​r​o​p​p​e​d​ ​b​e​t​ ​r​e​t​u​r​n​s​ ​t​o​ ​s​h​a​p​i​n​g​,​ ​a​n​d​ ​i​t​s​ ​u​n​f​i​n​i​s​h​e​d​ ​w​o​r​k​ ​i​s​ ​c​l​o​s​e​d​ ​a​s​ ​n​o​t​ ​d​e​l​i​v​e​r​e​d​.​ ​O​t​h​e​r​ ​i​t​e​m​s​ ​f​o​l​l​o​w​ ​t​h​e​ ​c​h​o​i​c​e​ ​a​b​o​v​e​.
+	 */
+	betUnfinishedHint: string
+	/**
+	 * D​r​o​p
+	 */
+	betDrop: string
+	/**
+	 * E​x​t​e​n​d​ ​i​n​t​o​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	betExtend: RequiredParams<'name'>
+	/**
+	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​t​h​e​ ​u​n​f​i​n​i​s​h​e​d​ ​b​e​t​s​.​ ​C​l​o​s​e​ ​t​h​i​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	betLoadError: string
 	cycles: {
 		/**
 		 * P​l​a​n​ ​a​ ​c​y​c​l​e​ ​i​n​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​t​o​ ​b​e​t​ ​i​n​.
@@ -60562,6 +60583,26 @@ export type TranslationFunctions = {
 	 * Failed to save the appetite length.
 	 */
 	appetiteSettingsSaveError: () => LocalizedString
+	/**
+	 * Unfinished bets
+	 */
+	betUnfinished: () => LocalizedString
+	/**
+	 * A dropped bet returns to shaping, and its unfinished work is closed as not delivered. Other items follow the choice above.
+	 */
+	betUnfinishedHint: () => LocalizedString
+	/**
+	 * Drop
+	 */
+	betDrop: () => LocalizedString
+	/**
+	 * Extend into {name}
+	 */
+	betExtend: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Couldn’t load the unfinished bets. Close this and try again.
+	 */
+	betLoadError: () => LocalizedString
 	cycles: {
 		/**
 		 * Plan a cycle in the backlog to bet in.
