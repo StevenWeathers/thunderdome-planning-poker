@@ -521,6 +521,42 @@ func TestProjectPitches(t *testing.T) {
 		assert.True(t, started.Equal(*found(longer).Pitch.StartedAt))
 	})
 
+	t.Run("keeps a dropped bet open and out of the way of what was decided since", func(t *testing.T) {
+		_, err := d.DB.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_setting (project_id, close_parent_when_done) VALUES ($1, TRUE)
+			ON CONFLICT (project_id) DO UPDATE SET close_parent_when_done = TRUE`, p.ID)
+		require.NoError(t, err)
+		sprint := func(name string) string {
+			return insertID(t, d,
+				`INSERT INTO thunderdome.project_sprint (project_id, name, team_id) VALUES ($1, $2, $3) RETURNING id`,
+				p.ID, name, f.team)
+		}
+		// the sprint reopened above is still running
+		_, err = d.DB.ExecContext(ctx,
+			`UPDATE thunderdome.project_sprint SET completed_at = NOW()
+			WHERE project_id = $1 AND started_at IS NOT NULL AND completed_at IS NULL`, p.ID)
+		require.NoError(t, err)
+		now, later := sprint("Nine"), sprint("Ten")
+		bet := add("Dropped then bet again", "pitch", "")
+		add("Only scope", "story", bet.ID)
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, now, false, "", ""))
+		require.NoError(t, items.StartSprint(ctx, p.ID, now, "2027-07-05", "2027-08-13"))
+		_, err = items.CompleteSprint(ctx, p.ID, now, user, thunderdome.SprintUnfinishedBacklog, "")
+		require.NoError(t, err)
+
+		saved, err := items.GetItem(ctx, p.ID, bet.ID)
+		require.NoError(t, err)
+		assert.Equal(t, bet.StatusID, saved.StatusID, "closing its work doesn't close it")
+
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, later, false, "", ""))
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, "", false, "", ""))
+		require.NoError(t, items.ReopenSprint(ctx, p.ID, now, user))
+
+		saved, err = items.GetItem(ctx, p.ID, bet.ID)
+		require.NoError(t, err)
+		assert.Nil(t, saved.SprintID)
+	})
+
 	t.Run("is copied by a clone, to be shaped", func(t *testing.T) {
 		clone, err := items.CloneItem(ctx, p.ID, pitch.ID, user, "")
 		require.NoError(t, err)

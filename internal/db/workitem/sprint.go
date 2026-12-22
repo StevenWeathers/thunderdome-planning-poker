@@ -470,6 +470,10 @@ func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID s
 		if err := restoreDropped(ctx, tx, projectID, sprintID, userID); err != nil {
 			return err
 		}
+		// while the sprint still says when it was completed
+		if err := restoreBets(ctx, tx, projectID, sprintID, userID); err != nil {
+			return err
+		}
 
 		// refused by the index when another sprint is running
 		if _, err := tx.ExecContext(ctx,
@@ -480,9 +484,6 @@ func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID s
 			return sprintWriteError("reopen", err)
 		}
 		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID, false); err != nil {
-			return err
-		}
-		if err := restoreBets(ctx, tx, sprintID, userID); err != nil {
 			return err
 		}
 

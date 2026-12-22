@@ -7892,6 +7892,7 @@ const it: Translation = {
     'Una scommessa abbandonata torna alla definizione e il suo lavoro incompiuto viene chiuso come non consegnato. Gli altri elementi seguono la scelta sopra.',
   betDrop: 'Abbandona',
   betExtend: 'Estendi in {name}',
+  betLoadError: 'Impossibile caricare le scommesse non concluse. Chiudi e riprova.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Pianifica un ciclo nel backlog su cui scommettere.',

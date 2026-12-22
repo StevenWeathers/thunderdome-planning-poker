@@ -134,7 +134,8 @@ func (s *Service) breakBets(ctx context.Context, tx *sql.Tx, projectID string, s
 			}
 			continue
 		}
-		kept, err := s.dropItems(ctx, tx, projectID, sprintID, userID, statusID, bet.under,
+		// a dropped pitch stays open, however the project treats parents
+		kept, err := s.dropItems(context.WithValue(ctx, keptOpen{}, bet.ID), tx, projectID, sprintID, userID, statusID, bet.under,
 			map[string]bool{bet.ID: true})
 		if err != nil {
 			return nil, err
@@ -194,23 +195,18 @@ func (b *betCircuitBreaker) move(ctx context.Context, tx *sql.Tx, sprintID strin
 	for _, bet := range b.bets {
 		target := b.targets[bet.ID]
 		if !bet.finished {
-			previous := ""
+			previous, shaping := "", ""
 			// an extended bet carries on as it was, a dropped one is to be shaped again
 			if target == "" {
+				shaping = thunderdome.PitchStateShaping
 				if err := tx.QueryRowContext(ctx,
-					`WITH was AS (
-						SELECT COALESCE((SELECT bet_state FROM thunderdome.project_item_pitch WHERE item_id = $1), $2) AS state
-					), shaping AS (
-						INSERT INTO thunderdome.project_item_pitch (item_id, bet_state) VALUES ($1, $2)
-						ON CONFLICT (item_id) DO UPDATE SET bet_state = EXCLUDED.bet_state
-					)
-					SELECT state FROM was`,
-					bet.ID, thunderdome.PitchStateShaping,
+					`SELECT COALESCE((SELECT bet_state FROM thunderdome.project_item_pitch WHERE item_id = $1), $2)`,
+					bet.ID, shaping,
 				).Scan(&previous); err != nil {
-					return fmt.Errorf("return pitch to shaping error: %w", err)
+					return fmt.Errorf("get pitch state error: %w", err)
 				}
 			}
-			if err := moveBetItem(ctx, tx, sprintID, bet.ID, userID, sprintID, target, previous); err != nil {
+			if err := moveBetItem(ctx, tx, sprintID, bet.ID, userID, sprintID, target, previous, shaping); err != nil {
 				return err
 			}
 		}
@@ -230,7 +226,7 @@ func (b *betCircuitBreaker) move(ctx context.Context, tx *sql.Tx, sprintID strin
 			if done || (from != sprintID && (from != "" || target == "")) {
 				continue
 			}
-			if err := moveBetItem(ctx, tx, sprintID, c.ID, userID, from, target, ""); err != nil {
+			if err := moveBetItem(ctx, tx, sprintID, c.ID, userID, from, target, "", ""); err != nil {
 				return err
 			}
 		}
@@ -241,7 +237,7 @@ func (b *betCircuitBreaker) move(ctx context.Context, tx *sql.Tx, sprintID strin
 
 // moveBetItem moves an item of a bet between sprints, either of which may be none, and notes it for reopening
 func moveBetItem(ctx context.Context, tx *sql.Tx, sprintID string, itemID string, userID string, from string,
-	to string, previousState string,
+	to string, previousState string, state string,
 ) error {
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.project_sprint_bet_move
@@ -252,11 +248,12 @@ func moveBetItem(ctx context.Context, tx *sql.Tx, sprintID string, itemID string
 		return fmt.Errorf("record moved bet error: %w", err)
 	}
 
-	return writeSprint(ctx, tx, itemID, userID, to)
+	return writeSprint(ctx, tx, itemID, userID, to, state)
 }
 
-// writeSprint moves an item without what follows a pitch into or out of a sprint, keeping its state and appetite
-func writeSprint(ctx context.Context, tx *sql.Tx, itemID string, userID string, sprintID string) error {
+// writeSprint moves an item into or out of a sprint without what usually follows a pitch, giving a pitch the stored
+// state named, if any, and keeping its appetite
+func writeSprint(ctx context.Context, tx *sql.Tx, itemID string, userID string, sprintID string, state string) error {
 	before, err := readItemState(ctx, tx, itemID)
 	if err != nil {
 		return err
@@ -267,21 +264,36 @@ func writeSprint(ctx context.Context, tx *sql.Tx, itemID string, userID string, 
 	); err != nil {
 		return fmt.Errorf("move bet item error: %w", err)
 	}
+	if state != "" {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_pitch (item_id, bet_state) VALUES ($1, $2)
+			ON CONFLICT (item_id) DO UPDATE SET bet_state = EXCLUDED.bet_state`,
+			itemID, state,
+		); err != nil {
+			return fmt.Errorf("set pitch state error: %w", err)
+		}
+	}
 
 	return recordChanges(ctx, tx, itemID, userID, before)
 }
 
 // restoreBets puts back what completing a sprint moved of its bets, other than what has been moved since or went to a
 // sprint that has started
-func restoreBets(ctx context.Context, tx *sql.Tx, sprintID string, userID string) error {
+func restoreBets(ctx context.Context, tx *sql.Tx, projectID string, sprintID string, userID string) error {
 	rows, err := tx.QueryContext(ctx,
 		`SELECT m.item_id, COALESCE(m.from_sprint_id::text, ''), COALESCE(m.previous_state, '')
 		FROM thunderdome.project_sprint_bet_move m
 		JOIN thunderdome.project_item i ON i.id = m.item_id AND i.archived_at IS NULL
 			AND i.sprint_id IS NOT DISTINCT FROM m.to_sprint_id
+		JOIN thunderdome.project_sprint sp ON sp.id = m.sprint_id
 		LEFT JOIN thunderdome.project_sprint target ON target.id = m.to_sprint_id
-		WHERE m.sprint_id = $1 AND target.started_at IS NULL`,
-		sprintID,
+		WHERE m.sprint_id = $1 AND i.project_id = $2 AND target.started_at IS NULL
+			-- a dropped pitch that has been bet, or decided about, since stays as it is
+			AND NOT (m.previous_state IS NOT NULL AND EXISTS (
+				SELECT 1 FROM thunderdome.project_item_history h
+				WHERE h.item_id = i.id AND h.field = ANY($3::text[]) AND h.created_at > sp.completed_at
+			))`,
+		sprintID, projectID, []string{thunderdome.ItemHistorySprint, thunderdome.ItemHistoryBetState},
 	)
 	if err != nil {
 		return fmt.Errorf("list moved bets error: %w", err)
@@ -303,14 +315,7 @@ func restoreBets(ctx context.Context, tx *sql.Tx, sprintID string, userID string
 	rows.Close()
 
 	for _, m := range items {
-		if m.state != "" {
-			if _, err := tx.ExecContext(ctx,
-				`UPDATE thunderdome.project_item_pitch SET bet_state = $2 WHERE item_id = $1`, m.itemID, m.state,
-			); err != nil {
-				return fmt.Errorf("restore pitch state error: %w", err)
-			}
-		}
-		if err := writeSprint(ctx, tx, m.itemID, userID, m.from); err != nil {
+		if err := writeSprint(ctx, tx, m.itemID, userID, m.from, m.state); err != nil {
 			return err
 		}
 	}

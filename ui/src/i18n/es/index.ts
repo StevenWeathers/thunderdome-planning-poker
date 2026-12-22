@@ -7885,6 +7885,7 @@ const es: Translation = {
     'Una apuesta descartada vuelve a definición y su trabajo sin terminar se cierra como no entregado. Los demás elementos siguen la opción de arriba.',
   betDrop: 'Descartar',
   betExtend: 'Extender a {name}',
+  betLoadError: 'No se pudieron cargar las apuestas sin terminar. Cierra esto e inténtalo de nuevo.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Planifica un ciclo en el backlog para apostar.',

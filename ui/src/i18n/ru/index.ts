@@ -7831,6 +7831,7 @@ const ru: Translation = {
     'Отменённая ставка возвращается на проработку, а её незавершённая работа закрывается как не поставленная. Остальные элементы следуют выбору выше.',
   betDrop: 'Отменить',
   betExtend: 'Продлить в {name}',
+  betLoadError: 'Не удалось загрузить незавершённые ставки. Закройте это окно и повторите попытку.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Запланируйте цикл в бэклоге, чтобы сделать ставку.',

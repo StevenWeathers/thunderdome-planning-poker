@@ -7765,6 +7765,7 @@ const fa: Translation = {
     'شرط کنارگذاشته‌شده به شکل‌دهی بازمی‌گردد و کار ناتمام آن به‌عنوان تحویل‌نشده بسته می‌شود. سایر موارد طبق انتخاب بالا عمل می‌کنند.',
   betDrop: 'کنار گذاشتن',
   betExtend: 'تمدید در {name}',
+  betLoadError: 'بارگذاری شرط‌های ناتمام ناموفق بود. این پنجره را ببندید و دوباره تلاش کنید.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'برای شرط‌بندی یک چرخه در بک‌لاگ برنامه‌ریزی کنید.',

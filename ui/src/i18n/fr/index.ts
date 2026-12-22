@@ -7937,6 +7937,7 @@ const fr: Translation = {
     'Un pari abandonné retourne au façonnage et son travail inachevé est clos comme non livré. Les autres éléments suivent le choix ci-dessus.',
   betDrop: 'Abandonner',
   betExtend: 'Prolonger dans {name}',
+  betLoadError: 'Impossible de charger les paris inachevés. Fermez ceci et réessayez.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Planifiez un cycle dans le backlog pour parier.',

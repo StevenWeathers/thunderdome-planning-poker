@@ -21,11 +21,13 @@
     statuses: ItemLookup[];
     /** whether dropping the unfinished items is chosen to start with */
     dropByDefault?: boolean;
+    /** whether there may be bets, which have to be seen before completing */
+    pitches?: boolean;
     toggleClose: () => void;
     onComplete: (completion: SprintCompletion) => void;
   }
 
-  let { xfetch, projectPrefix, sprint, targets, statuses, dropByDefault = false, toggleClose, onComplete }: Props =
+  let { xfetch, projectPrefix, sprint, targets, statuses, dropByDefault = false, pitches = false, toggleClose, onComplete }: Props =
     $props();
 
   const unfinishedCount = $derived(sprint.progress.toDo + sprint.progress.inProgress);
@@ -40,6 +42,8 @@
     untrack(() => (dropStatuses.find(status => status.key === 'wont-do') ?? dropStatuses[0])?.id ?? ''),
   );
   let subItems = $state(0);
+  let loading = $state(false);
+  let loadFailed = $state(false);
   let bets = $state<SprintDropItem[]>([]);
   // the sprint each bet is extended into by its ID, the others are dropped
   let extensions = $state<Record<string, string>>({});
@@ -50,14 +54,18 @@
     if (!unfinishedCount) {
       return;
     }
+    loading = true;
     xfetch(`${projectPrefix}/sprints/${sprint.id}/drop-preview`)
       .then(res => res.json())
       .then(result => {
         subItems = result.data?.subItems ?? 0;
         bets = result.data?.bets ?? [];
+        loading = false;
       })
       .catch(() => {
-        // only a help, completing works without it and drops every unfinished bet
+        // otherwise only a help, but bets would be dropped without having been seen
+        loading = false;
+        loadFailed = pitches;
       });
   });
 
@@ -138,7 +146,7 @@
               <span class="font-semibold">{bet.itemKey}</span> <bdi dir="auto">{bet.title}</bdi>
             </span>
             <div class="min-w-48">
-              <SelectInput bind:value={() => extensions[bet.id] ?? '', value => (extensions[bet.id] = value)} aria-label={bet.itemKey}>
+              <SelectInput bind:value={() => extensions[bet.id] ?? '', value => (extensions[bet.id] = value)} aria-label={`${$LL.betUnfinished()}: ${bet.itemKey}`}>
                 <option value="">{$LL.betDrop()}</option>
                 {#each extensionTargets as target (target.id)}
                   <option value={target.id}>{$LL.betExtend({ name: target.name })}</option>
@@ -149,9 +157,12 @@
         {/each}
       </fieldset>
     {/if}
+    {#if loadFailed}
+      <p class="text-sm text-red-700 dark:text-red-400" role="alert">{$LL.betLoadError()}</p>
+    {/if}
     <div class="flex justify-end gap-2">
       <HollowButton onClick={toggleClose}>{$LL.cancel()}</HollowButton>
-      <SolidButton type="submit" testid="sprint-complete-confirm">{$PL.sprintComplete()}</SolidButton>
+      <SolidButton type="submit" testid="sprint-complete-confirm" disabled={loading || loadFailed}>{$PL.sprintComplete()}</SolidButton>
     </div>
   </form>
 </Modal>

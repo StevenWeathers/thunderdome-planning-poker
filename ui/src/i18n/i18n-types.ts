@@ -30676,6 +30676,10 @@ type RootTranslation = {
 	 * @param {unknown} name
 	 */
 	betExtend: RequiredParams<'name'>
+	/**
+	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​t​h​e​ ​u​n​f​i​n​i​s​h​e​d​ ​b​e​t​s​.​ ​C​l​o​s​e​ ​t​h​i​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	betLoadError: string
 	cycles: {
 		/**
 		 * P​l​a​n​ ​a​ ​c​y​c​l​e​ ​i​n​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​t​o​ ​b​e​t​ ​i​n​.
@@ -60595,6 +60599,10 @@ export type TranslationFunctions = {
 	 * Extend into {name}
 	 */
 	betExtend: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Couldn’t load the unfinished bets. Close this and try again.
+	 */
+	betLoadError: () => LocalizedString
 	cycles: {
 		/**
 		 * Plan a cycle in the backlog to bet in.
