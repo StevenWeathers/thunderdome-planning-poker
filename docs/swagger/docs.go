@@ -149986,7 +149986,7 @@ const docTemplate = `{
                     }
                 },
                 "enabledFeatures": {
-                    "description": "EnabledFeatures starts a new project with these opt in features turned on: cycles and cooldown. They are off otherwise,\nunless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.",
+                    "description": "EnabledFeatures starts a new project with these opt in features turned on: cycles, cooldown, pitches and hillCharts. They are off otherwise,\nunless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.",
                     "type": "array",
                     "items": {
                         "type": "string"

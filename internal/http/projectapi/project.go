@@ -27,7 +27,7 @@ type scopedProjectRequestBody struct {
 	// DisabledFeatures starts a new project with these features turned off, leaving it out turns none off. Only used
 	// when creating.
 	DisabledFeatures []string `json:"disabledFeatures"`
-	// EnabledFeatures starts a new project with these opt in features turned on: cycles and cooldown. They are off otherwise,
+	// EnabledFeatures starts a new project with these opt in features turned on: cycles, cooldown, pitches and hillCharts. They are off otherwise,
 	// unless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.
 	EnabledFeatures []string `json:"enabledFeatures"`
 	// TemplateID starts a new project from a project template its owner has. Without disabledFeatures, the project

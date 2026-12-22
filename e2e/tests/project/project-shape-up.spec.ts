@@ -1,12 +1,14 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
+import { ProjectPage } from "@fixtures/pages/project-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 const password = "kentRules!";
 
 test.describe("Shape Up projects", { tag: ["@project"] }, () => {
   test("a new project can start as Shape Up", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `s${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const run = `s${uniqueSuffix()}`;
     const member = await seeder.createUser(`SU ${run}`, `shape-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
     const team = await seeder.createUserTeam(`Shape Team ${run}`, member.id);
@@ -17,9 +19,10 @@ test.describe("Shape Up projects", { tag: ["@project"] }, () => {
     await expect(page.locator("h1")).toContainText("Welcome back");
 
     await page.goto(`/team/${team.id}/projects`);
-    await page.getByTestId("project-create").click();
-    await page.getByLabel("Project Key").fill("SU");
-    await page.getByLabel("Name", { exact: true }).fill(`Shaped ${run}`);
+    const projects = new ProjectPage(page);
+    await projects.createButton.click();
+    await projects.keyField.fill("SU");
+    await projects.nameField.fill(`Shaped ${run}`);
     await page.getByRole("radio", { name: "Shape Up" }).check();
     for (const feature of ["Cycles", "Pitches and betting", "Hill charts", "Cooldown"]) {
       await expect(page.getByRole("checkbox", { name: feature })).toBeChecked();
@@ -27,7 +30,7 @@ test.describe("Shape Up projects", { tag: ["@project"] }, () => {
     const created = page.waitForResponse(
       (response) => response.request().method() === "POST" && response.url().endsWith("/projects"),
     );
-    await page.getByRole("dialog").getByRole("button", { name: "Create Project" }).click();
+    await projects.submitProjectButton.click();
     const projectId = (await (await created).json()).data.id;
 
     await page.goto(`/projects/${projectId}/pitches`);

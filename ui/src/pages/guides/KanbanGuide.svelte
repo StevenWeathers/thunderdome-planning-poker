@@ -123,7 +123,7 @@
   {#snippet inThunderdome()}
     <ol>
       <li>
-        <strong>Create a project</strong> and pick <em>Kanban</em>, which starts with every feature on except sprints.
+        <strong>Create a project</strong> and pick <em>Kanban</em>, which starts without sprints.
       </li>
       <li>
         <strong>Choose the columns</strong> of the board, by category or one for each status, and add swimlanes by assignee
