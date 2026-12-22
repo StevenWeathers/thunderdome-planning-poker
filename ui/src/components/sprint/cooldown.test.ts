@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cooldownDates, startAfterCooldown } from './cooldown';
+import { cooldownDates, startAfterCooldown, openCooldowns, runningCooldowns } from './cooldown';
 import type { Sprint } from '../../types/sprint';
 
 const sprint = (id: string, values: Partial<Sprint>) => ({ id, teamId: null, ...values }) as Sprint;
@@ -26,5 +26,25 @@ describe('cooldown', () => {
   it('suggests today once the cooldown is over, and nothing when there is no sprint before', () => {
     expect(startAfterCooldown([started('a', '2026-02-13')], sprint('next', {}), 2, '2026-06-01')).toBe('2026-06-01');
     expect(startAfterCooldown([], sprint('next', {}), 2, '2026-06-01')).toBeUndefined();
+  });
+});
+
+describe('openCooldowns', () => {
+  const sprints = [
+    { id: 'over', state: 'completed', endDate: '2027-01-01', cooldownEndDate: '2027-01-15' },
+    { id: 'running', state: 'completed', endDate: '2027-02-01', cooldownEndDate: '2027-02-15' },
+    { id: 'planned', state: 'planned', endDate: '2027-03-01', cooldownEndDate: '2027-03-15' },
+    { id: 'undated', state: 'planned', endDate: '', cooldownEndDate: '' },
+  ] as any[];
+  const ids = (found: { id: string }[]) => found.map(sprint => sprint.id);
+
+  it('offers those not over, and the one an item is already in', () => {
+    expect(ids(openCooldowns(sprints, true, null, '2027-02-10'))).toEqual(['running', 'planned']);
+    expect(ids(openCooldowns(sprints, true, 'over', '2027-02-10'))).toEqual(['over', 'running', 'planned']);
+    expect(ids(openCooldowns(sprints, false, 'over', '2027-02-10'))).toEqual([]);
+  });
+
+  it('counts as running once the sprint is over', () => {
+    expect(ids(runningCooldowns(sprints, true, '2027-02-10'))).toEqual(['running']);
   });
 });

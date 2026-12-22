@@ -104,7 +104,7 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	i.created_by, COALESCE(i.external_reference_id, ''), COALESCE(i.external_reference_link, ''),
 	i.created_at, i.updated_at, i.archived_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
-	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
+	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), i.cooldown_sprint_id, COALESCE(cooldown.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
 	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, ''), i.custom_fields,
 	i.original_estimate_hours, i.checklist_total, i.checklist_done, i.approval_status, i.approval_changed,
 	i.acceptance_total, i.acceptance_met, i.tech_debt, i.tech_debt_at, i.debt_impact, i.debt_effort, i.score, i.nice_to_have, i.hill_position`
@@ -114,6 +114,7 @@ const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.users reporter ON reporter.id = i.reporter_id
 	LEFT JOIN thunderdome.project_release rel ON rel.id = i.release_id
 	LEFT JOIN thunderdome.project_sprint sprint ON sprint.id = i.sprint_id
+	LEFT JOIN thunderdome.project_sprint cooldown ON cooldown.id = i.cooldown_sprint_id
 	LEFT JOIN thunderdome.users flagger ON flagger.id = i.flagged_by`
 
 func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, extra ...any) error {
@@ -135,7 +136,8 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&item.StartDate, &item.EndDate,
 		&item.CreatedBy, &item.ExternalReferenceID, &item.ExternalReferenceLink,
 		&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
-		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName, &item.ParentTitle,
+		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName,
+		&item.CooldownSprintID, &item.CooldownSprintName, &item.ParentTitle,
 		&item.ImportedReporter, &item.ImportedAssignee,
 		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName, &customFields, &item.OriginalEstimateHours,
 		&item.ChecklistTotal, &item.ChecklistDone, &item.ApprovalStatus, &item.ApprovalChanged,
@@ -410,6 +412,7 @@ func itemConditions(projectID string, filter thunderdome.ItemFilter) ([]string, 
 	} else {
 		add("i.sprint_id = ?", filter.SprintID)
 	}
+	add("i.cooldown_sprint_id = ?", filter.CooldownSprintID)
 	if filter.Flagged {
 		conditions = append(conditions, "i.flagged_at IS NOT NULL")
 	}
@@ -451,7 +454,7 @@ func itemConditions(projectID string, filter thunderdome.ItemFilter) ([]string, 
 		conditions = append(conditions, boardBound(notOldDone))
 	}
 	// work put in a sprint is committed to, so a sprint shows all of its own
-	oneSprint := filter.SprintID != "" && filter.SprintID != thunderdome.ItemFilterNoSprint
+	oneSprint := filter.CooldownSprintID != "" || filter.SprintID != "" && filter.SprintID != thunderdome.ItemFilterNoSprint
 	if filter.HideBacklog && !oneSprint {
 		conditions = append(conditions, "NOT "+boardBound(inBacklog))
 	}
@@ -464,7 +467,10 @@ func itemConditions(projectID string, filter thunderdome.ItemFilter) ([]string, 
 	if filter.Backlog {
 		conditions = append(conditions,
 			`NOT EXISTS (SELECT 1 FROM thunderdome.project_sprint sp
-				WHERE sp.id = i.sprint_id AND sp.completed_at IS NULL)`)
+				WHERE sp.id = i.sprint_id AND sp.completed_at IS NULL)`,
+			// work picked for a cooldown that isn't over is planned too
+			`NOT EXISTS (SELECT 1 FROM thunderdome.project_sprint sp
+				WHERE sp.id = i.cooldown_sprint_id AND `+cooldownNotOver+`)`)
 	}
 	add(`EXISTS (SELECT 1 FROM thunderdome.project_item_assignee a WHERE a.item_id = i.id AND a.user_id = ?)`,
 		filter.AssigneeID)
@@ -988,6 +994,20 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		return "", err
 	}
 
+	var cooldownID string
+	if input.CooldownSprintID != nil {
+		cooldownID = *input.CooldownSprintID
+	}
+	if cooldownID != "" {
+		if input.SprintID != nil && *input.SprintID != "" {
+			return "", thunderdome.ErrCooldownInvalid
+		}
+		// naming a cooldown keeps a sub-item out of its parent's sprint
+		input.SprintID = new(string)
+		if err := checkCooldown(ctx, tx, projectID, cooldownID, ""); err != nil {
+			return "", err
+		}
+	}
 	sprintID, err := newItemSprint(ctx, tx, projectID, input)
 	if err != nil {
 		return "", err
@@ -1023,15 +1043,15 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id,
 			status_id, priority_id, story_points, rank, start_date, end_date, created_by, external_reference_id,
 			external_reference_link, reporter_id, labels, release_id, sprint_id, original_estimate_hours, tech_debt,
-			tech_debt_at, debt_impact, debt_effort)
+			tech_debt_at, debt_impact, debt_effort, cooldown_sprint_id)
 		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10,
 			NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid, NULLIF($19, '')::uuid, $20, $21,
-			CASE WHEN $21 THEN NOW() END, $22, $23)
+			CASE WHEN $21 THEN NOW() END, $22, $23, NULLIF($24, '')::uuid)
 		RETURNING id`,
 		projectID, input.ParentID, newKey, input.Title, s.sanitize(input.Description),
 		input.TypeID, values.statusID, input.PriorityID, input.StoryPoints, rank, input.StartDate, input.EndDate,
 		userID, input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
-		sprintID, input.OriginalEstimateHours, input.TechDebt, input.DebtImpact, input.DebtEffort,
+		sprintID, input.OriginalEstimateHours, input.TechDebt, input.DebtImpact, input.DebtEffort, cooldownID,
 	).Scan(&itemID); err != nil {
 		return "", fmt.Errorf("create item error: %w", err)
 	}
@@ -1162,15 +1182,15 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	// values for custom fields are set apart from the item, and only count for a new one
 	input.CustomFields = nil
 	var stored current
-	var storedReporter, storedDescription, storedRelease, storedSprint string
+	var storedReporter, storedDescription, storedRelease, storedSprint, storedCooldown string
 	err := tx.QueryRowContext(ctx,
 		`SELECT type_id, status_id, COALESCE(priority_id::text, ''), COALESCE(reporter_id::text, ''),
 				COALESCE(description, ''), COALESCE(release_id::text, ''),
-				COALESCE(sprint_id::text, '')
+				COALESCE(sprint_id::text, ''), COALESCE(cooldown_sprint_id::text, '')
 			FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`,
 		projectID, itemID,
 	).Scan(&stored.typeID, &stored.statusID, &stored.priorityID, &storedReporter, &storedDescription,
-		&storedRelease, &storedSprint)
+		&storedRelease, &storedSprint, &storedCooldown)
 	if errors.Is(err, sql.ErrNoRows) {
 		return thunderdome.ErrItemNotFound
 	}
@@ -1245,6 +1265,26 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		}
 	}
 
+	cooldownID := storedCooldown
+	if input.CooldownSprintID != nil {
+		cooldownID = *input.CooldownSprintID
+	}
+	switch {
+	case cooldownID != "" && cooldownID != storedCooldown:
+		if input.SprintID != nil && *input.SprintID != "" && *input.SprintID != storedSprint {
+			return thunderdome.ErrCooldownInvalid
+		}
+		sprintID = ""
+		if err := checkCooldown(ctx, tx, projectID, cooldownID, itemID); err != nil {
+			return err
+		}
+		if err := checkDefinitionReady(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
+	case sprintID != "":
+		cooldownID = ""
+	}
+
 	before, err := readItemState(ctx, tx, itemID)
 	if err != nil {
 		return err
@@ -1260,13 +1300,14 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 				start_date = NULLIF($10, '')::date, end_date = NULLIF($11, '')::date, external_reference_id = $12,
 				external_reference_link = $13, reporter_id = NULLIF($14, '')::uuid, labels = $15::text[],
 				release_id = NULLIF($16, '')::uuid, sprint_id = NULLIF($17, '')::uuid,
-				original_estimate_hours = $18, tech_debt_at = CASE WHEN NOT $19 THEN NULL WHEN tech_debt THEN tech_debt_at
+				cooldown_sprint_id = NULLIF($22, '')::uuid, original_estimate_hours = $18, tech_debt_at = CASE WHEN NOT $19 THEN NULL WHEN tech_debt THEN tech_debt_at
 					ELSE NOW() END, tech_debt = $19, debt_impact = $20, debt_effort = $21, updated_at = NOW()
 			WHERE project_id = $1 AND id = $2`,
 		projectID, itemID, input.ParentID, input.Title, description, input.TypeID,
 		values.statusID, input.PriorityID, input.StoryPoints, input.StartDate, input.EndDate,
 		input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
 		sprintID, input.OriginalEstimateHours, input.TechDebt, input.DebtImpact, input.DebtEffort,
+		cooldownID,
 	); err != nil {
 		return fmt.Errorf("update item error: %w", err)
 	}

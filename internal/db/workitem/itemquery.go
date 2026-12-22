@@ -239,6 +239,9 @@ func (c *queryCompiler) cond(cond itemquery.Cond) (string, error) {
 	case "sprint":
 		return c.namedCond(cond, "sprint", "project_sprint", "name", "i.sprint_id",
 			"started_at IS NOT NULL AND completed_at IS NULL", "activesprint")
+	case "cooldown":
+		return c.namedCond(cond, "cooldown", "project_sprint", "name", "i.cooldown_sprint_id",
+			"end_date < CURRENT_DATE AND end_date + 7 * COALESCE((SELECT setting.cooldown_weeks FROM thunderdome.project_setting setting WHERE setting.project_id = project_sprint.project_id), 2) >= CURRENT_DATE", "activecooldown")
 	case "key":
 		return c.textCond(cond, "i.item_key")
 	case "title":
@@ -277,7 +280,7 @@ func (c *queryCompiler) cond(cond itemquery.Cond) (string, error) {
 func builtInQueryField(name string) bool {
 	return slices.Contains([]string{
 		"type", "status", "statuscategory", "priority", "assignee", "reporter", "watcher", "parent", "label", "labels", "release",
-		"sprint", "key", "title", "text", "created", "updated", "startdate", "enddate", "points", "estimate", "score",
+		"sprint", "cooldown", "key", "title", "text", "created", "updated", "startdate", "enddate", "points", "estimate", "score",
 		"flagged", "techdebt", "archived",
 	}, strings.ToLower(name))
 }

@@ -30452,6 +30452,25 @@ type RootTranslation = {
 	 */
 	projectFeatureCooldown: string
 	/**
+	 * C​o​o​l​d​o​w​n​ ​a​f​t​e​r​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	cooldownAfter: RequiredParams<'name'>
+	/**
+	 * D​r​a​g​ ​i​t​e​m​s​ ​h​e​r​e​ ​t​o​ ​p​i​c​k​ ​t​h​e​m​ ​u​p​ ​i​n​ ​t​h​i​s​ ​c​o​o​l​d​o​w​n​.
+	 */
+	cooldownEmpty: string
+	/**
+	 * C​o​o​l​d​o​w​n​ ​w​o​r​k
+	 */
+	cooldownWork: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	cooldownWorkDone: RequiredParams<'done' | 'total'>
+	/**
 	 * C​o​o​l​d​o​w​n​ ​l​e​a​v​e​s​ ​a​ ​g​a​p​ ​b​e​t​w​e​e​n​ ​s​p​r​i​n​t​s​,​ ​o​r​ ​c​y​c​l​e​s​,​ ​a​n​d​ ​s​u​g​g​e​s​t​s​ ​t​h​e​ ​n​e​x​t​ ​s​t​a​r​t​ ​a​f​t​e​r​ ​i​t​.
 	 */
 	projectFeatureCooldownHint: string
@@ -30471,11 +30490,6 @@ type RootTranslation = {
 	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​o​o​l​d​o​w​n​ ​l​e​n​g​t​h​.
 	 */
 	cooldownSettingsSaveError: string
-	/**
-	 * C​o​o​l​d​o​w​n​ ​a​f​t​e​r​ ​{​n​a​m​e​}
-	 * @param {string} name
-	 */
-	cooldownAfter: RequiredParams<'name'>
 	/**
 	 * C​o​o​l​d​o​w​n​:​ ​{​s​t​a​r​t​}​ ​–​ ​{​e​n​d​}
 	 * @param {string} end
@@ -60506,6 +60520,22 @@ export type TranslationFunctions = {
 	 */
 	projectFeatureCooldown: () => LocalizedString
 	/**
+	 * Cooldown after {name}
+	 */
+	cooldownAfter: (arg: { name: string }) => LocalizedString
+	/**
+	 * Drag items here to pick them up in this cooldown.
+	 */
+	cooldownEmpty: () => LocalizedString
+	/**
+	 * Cooldown work
+	 */
+	cooldownWork: () => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	cooldownWorkDone: (arg: { done: number, total: number }) => LocalizedString
+	/**
 	 * Cooldown leaves a gap between sprints, or cycles, and suggests the next start after it.
 	 */
 	projectFeatureCooldownHint: () => LocalizedString
@@ -60525,10 +60555,6 @@ export type TranslationFunctions = {
 	 * Failed to save the cooldown length.
 	 */
 	cooldownSettingsSaveError: () => LocalizedString
-	/**
-	 * Cooldown after {name}
-	 */
-	cooldownAfter: (arg: { name: string }) => LocalizedString
 	/**
 	 * Cooldown: {start} – {end}
 	 */

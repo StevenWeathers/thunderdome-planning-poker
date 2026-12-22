@@ -7881,6 +7881,10 @@ const de: Translation = {
   cycleSettingsSaved: 'Zykluslänge gespeichert.',
   cycleSettingsSaveError: 'Zykluslänge konnte nicht gespeichert werden.',
   projectFeatureCooldown: 'Cooldown',
+  cooldownAfter: 'Cooldown nach {name:string}',
+  cooldownEmpty: 'Ziehen Sie Elemente hierher, um sie in diesem Cooldown anzugehen.',
+  cooldownWork: 'Arbeit im Cooldown',
+  cooldownWorkDone: '{done:number} von {total:number} erledigt',
   projectFeatureCooldownHint:
     'Der Cooldown lässt zwischen Sprints oder Zyklen eine Pause und schlägt den nächsten Start danach vor.',
   cooldownLength: 'Länge des Cooldowns in Wochen',

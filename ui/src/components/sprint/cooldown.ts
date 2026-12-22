@@ -45,3 +45,22 @@ export function startAfterCooldown(
 
   return after > today ? after : today;
 }
+
+// a cooldown is chosen wherever a sprint is, told apart by the start of the value
+const cooldownPrefix = 'cooldown:';
+
+export const cooldownValue = (sprintId: string) => cooldownPrefix + sprintId;
+
+/** the sprint whose cooldown a chosen value names, empty when it names a sprint or nothing */
+export const cooldownSprint = (value: string) =>
+  value.startsWith(cooldownPrefix) ? value.slice(cooldownPrefix.length) : '';
+
+/** the sprints whose cooldown can still take work, along with the one an item is already in */
+export const openCooldowns = (sprints: Sprint[], enabled: boolean, keep?: string | null, day = today()) =>
+  enabled
+    ? sprints.filter(sprint => sprint.id === keep || (!!sprint.cooldownEndDate && sprint.cooldownEndDate >= day))
+    : [];
+
+/** the open cooldowns that have begun, their sprint being over */
+export const runningCooldowns = (sprints: Sprint[], enabled: boolean, day = today()) =>
+  openCooldowns(sprints, enabled, null, day).filter(sprint => sprint.state === 'completed' || sprint.endDate < day);

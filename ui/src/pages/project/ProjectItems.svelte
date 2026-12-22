@@ -51,6 +51,7 @@
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import { apiErrorCode, workflowErrorMessage } from '../../components/workitem/itemLookups';
   import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
+  import { cooldownSprint } from '../../components/sprint/cooldown';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
   import { provideViewOnly } from '../../components/global/viewOnly';
@@ -162,7 +163,10 @@
       offset: String((currentPage - 1) * pageLimit),
     });
     for (const [key, value] of Object.entries({ ...filters, ...layoutQuery(layout) })) {
-      if (value !== '') {
+      const cooldown = key === 'sprintId' ? cooldownSprint(value) : '';
+      if (cooldown) {
+        query.set('cooldownSprintId', cooldown);
+      } else if (value !== '') {
         query.set(key, value);
       }
     }

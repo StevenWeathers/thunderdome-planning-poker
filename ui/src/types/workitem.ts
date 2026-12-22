@@ -138,6 +138,7 @@ export type ItemHistoryBuiltInField =
   | 'parent'
   | 'release'
   | 'sprint'
+  | 'cooldown'
   | 'storyPoints'
   | 'originalEstimate'
   | 'startDate'
@@ -303,6 +304,9 @@ export type WorkItem = {
   /** null when in no release */
   releaseId?: string | null;
   releaseName?: string;
+  /** the sprint whose cooldown the item is in, never set along with a sprint */
+  cooldownSprintId?: string | null;
+  cooldownSprintName?: string;
   sprintId?: string | null;
   sprintName?: string;
   /** null when the item isn't flagged */

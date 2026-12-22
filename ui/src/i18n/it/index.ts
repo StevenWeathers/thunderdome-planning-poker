@@ -7837,6 +7837,10 @@ const it: Translation = {
   cycleSettingsSaved: 'Durata del ciclo salvata.',
   cycleSettingsSaveError: 'Impossibile salvare la durata del ciclo.',
   projectFeatureCooldown: 'Pausa',
+  cooldownAfter: 'Cooldown dopo {name:string}',
+  cooldownEmpty: 'Trascina qui gli elementi per occupartene in questo cooldown.',
+  cooldownWork: 'Lavoro del cooldown',
+  cooldownWorkDone: '{done:number} di {total:number} completati',
   projectFeatureCooldownHint:
     'La pausa lascia uno stacco tra gli sprint, o i cicli, e suggerisce l’inizio successivo dopo di essa.',
   cooldownLength: 'Durata della pausa in settimane',

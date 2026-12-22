@@ -60,6 +60,7 @@ function setup({
       '/api/projects/p1/items?sprintId=s2&limit=1000': { data: [], meta: { count: 0 } },
       '/api/projects/p1/items?sprintId=s3&limit=1000': { data: [], meta: { count: 0 } },
       '/api/projects/p1/items?sprintId=s4&limit=1000': { data: [], meta: { count: 0 } },
+      '/api/projects/p1/items?cooldownSprintId=s1&limit=1000': { data: [], meta: { count: 0 } },
       '/api/projects/p1/items?backlog=true&limit=1000': {
         data: [{ ...item('2'), score: 12.5 }, item('3', null, '2')],
         meta: { count: backlogCount },
@@ -100,6 +101,30 @@ describe('ProjectBacklog', () => {
     setup({ disabledFeatures: ['cycles', 'pitches', 'backlog'], sprints: [] });
 
     await expect.element(page.getByText('No sprints yet.')).toBeVisible();
+  });
+
+  it('lists the cooldown of a sprint under it until it is over', async () => {
+    const { xfetch } = setup({
+      disabledFeatures: ['cycles', 'pitches'],
+      sprints: [
+        sprint('s1', 'Sprint 1', 'completed', { cooldownEndDate: '2999-01-01' }),
+        sprint('s0', 'Sprint 0', 'completed', { cooldownEndDate: '2000-01-01' }),
+      ],
+    });
+
+    await expect.element(page.getByTestId('cooldown')).toHaveTextContent('Cooldown after Sprint 1');
+    expect(page.getByTestId('cooldown').elements()).toHaveLength(1);
+    expect(xfetch.mock.calls.some(([url]) => url.includes('cooldownSprintId=s1'))).toBe(true);
+  });
+
+  it('lists no cooldown when cooldown is turned off', async () => {
+    setup({
+      disabledFeatures: ['cycles', 'pitches', 'cooldown'],
+      sprints: [sprint('s1', 'Sprint 1', 'completed', { cooldownEndDate: '2999-01-01' })],
+    });
+
+    await expect.element(page.getByTestId('backlog')).toBeVisible();
+    expect(page.getByTestId('cooldown').query()).toBeNull();
   });
 
   it('shows everything unfinished in the backlog when sprints are turned off', async () => {

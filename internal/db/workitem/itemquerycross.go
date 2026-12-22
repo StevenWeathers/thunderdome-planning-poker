@@ -99,6 +99,10 @@ func (c *queryCompiler) crossCond(cond itemquery.Cond) (string, bool, error) {
 		sql, err := c.crossNamed(cond, "project_sprint", "i.sprint_id", "activesprint",
 			"x.started_at IS NOT NULL AND x.completed_at IS NULL")
 		return sql, true, err
+	case "cooldown":
+		sql, err := c.crossNamed(cond, "project_sprint", "i.cooldown_sprint_id", "activecooldown",
+			"x.end_date < CURRENT_DATE AND x.end_date + 7 * COALESCE((SELECT setting.cooldown_weeks FROM thunderdome.project_setting setting WHERE setting.project_id = x.project_id), 2) >= CURRENT_DATE")
+		return sql, true, err
 	case "release":
 		sql, err := c.crossNamed(cond, "project_release", "i.release_id", "unreleased", "x.released_at IS NULL")
 		return sql, true, err

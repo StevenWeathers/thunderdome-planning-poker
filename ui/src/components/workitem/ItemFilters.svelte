@@ -12,6 +12,8 @@
   import { emptyItemFilters, fieldRef, type ItemFilterName, type ItemFilterValues } from './itemFilters';
   import ItemQueryBox from './ItemQueryBox.svelte';
   import type { ItemLayout } from './itemTable';
+  import { cooldownSprint, cooldownValue, openCooldowns } from '../sprint/cooldown';
+  import { useProjectFeatures } from '../project/projectFeatures';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
   import { itemLookupName } from './itemLookups';
@@ -125,6 +127,8 @@
     event.preventDefault();
     set('search', search.trim());
   }
+
+  const featureOn = useProjectFeatures();
 </script>
 
 <div class="grid items-center gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
@@ -201,6 +205,9 @@
       <option value="none">{$PL.sprintNone()}</option>
       {#each sprints as sprint (sprint.id)}
         <option value={sprint.id}>{sprint.name}</option>
+      {/each}
+      {#each openCooldowns(sprints, featureOn('cooldown'), cooldownSprint(filters.sprintId)) as sprint (sprint.id)}
+        <option value={cooldownValue(sprint.id)}>{$LL.cooldownAfter({ name: sprint.name })}</option>
       {/each}
     </SelectInput>
   {/if}

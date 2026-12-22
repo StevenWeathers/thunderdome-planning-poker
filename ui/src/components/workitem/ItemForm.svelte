@@ -8,6 +8,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import { cooldownValue, openCooldowns } from '../sprint/cooldown';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
   import { apiErrorCode, itemLookupName, workflowErrorMessage } from './itemLookups';
@@ -139,6 +140,8 @@
   let chosenSprint = $state<string | null>(untrack(() => initialSprintId) || null);
   // completed sprints take nothing new
   const sprintChoices = untrack(() => sprints.filter(sprint => sprint.state !== 'completed'));
+  const featureOn = useProjectFeatures();
+  const cooldowns = untrack(() => openCooldowns(sprints, featureOn('cooldown')));
 
   const uploadImage = projectImageUploader(
     untrack(() => xfetch),
@@ -343,7 +346,6 @@
     focusInput?.focus();
   });
 
-  const featureOn = useProjectFeatures();
 </script>
 
 <Modal closeModal={toggleClose} ariaLabel={$LL.workItemCreate()} widthClasses="md:w-11/12 xl:w-5/6 2xl:max-w-7xl">
@@ -457,7 +459,7 @@
           </SelectInput>
         </div>
       {/if}
-      {#if sprintChoices.length}
+      {#if sprintChoices.length || cooldowns.length}
         <div>
           <label class={labelClass} for="itemSprint">{$PL.workItemSprint()}</label>
           <SelectInput
@@ -468,6 +470,9 @@
             <option value="">{$LL.workItemNone()}</option>
             {#each sprintChoices as sprint (sprint.id)}
               <option value={sprint.id}>{sprint.name}</option>
+            {/each}
+            {#each cooldowns as sprint (sprint.id)}
+              <option value={cooldownValue(sprint.id)}>{$LL.cooldownAfter({ name: sprint.name })}</option>
             {/each}
           </SelectInput>
         </div>

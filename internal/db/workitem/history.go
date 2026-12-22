@@ -17,7 +17,7 @@ import (
 var historyFields = []string{
 	thunderdome.ItemHistoryType, thunderdome.ItemHistoryStatus, thunderdome.ItemHistoryPriority,
 	thunderdome.ItemHistoryTitle, thunderdome.ItemHistoryDescription, thunderdome.ItemHistoryParent,
-	thunderdome.ItemHistoryRelease, thunderdome.ItemHistorySprint,
+	thunderdome.ItemHistoryRelease, thunderdome.ItemHistorySprint, thunderdome.ItemHistoryCooldown,
 	thunderdome.ItemHistoryAssignees, thunderdome.ItemHistoryReporter, thunderdome.ItemHistoryLabels,
 	thunderdome.ItemHistorySkills,
 	thunderdome.ItemHistoryStoryPoints, thunderdome.ItemHistoryOriginalEstimate, thunderdome.ItemHistoryTechDebt,
@@ -57,6 +57,8 @@ var itemStateQuery = `SELECT jsonb_build_object(
 			ELSE jsonb_build_array(jsonb_build_object('id', rel.id, 'name', rel.name)) END,
 		'sprint', CASE WHEN sprint.id IS NULL THEN '[]'::jsonb
 			ELSE jsonb_build_array(jsonb_build_object('id', sprint.id, 'name', sprint.name)) END,
+		'cooldown', CASE WHEN cooldown.id IS NULL THEN '[]'::jsonb
+			ELSE jsonb_build_array(jsonb_build_object('id', cooldown.id, 'name', cooldown.name)) END,
 		'assignees', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', a.user_id) ORDER BY a.user_id), '[]'::jsonb)
 			FROM thunderdome.project_item_assignee a WHERE a.item_id = i.id),
 		'reporter', CASE WHEN i.reporter_id IS NULL THEN '[]'::jsonb
@@ -90,6 +92,7 @@ var itemStateQuery = `SELECT jsonb_build_object(
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
 	LEFT JOIN thunderdome.project_release rel ON rel.id = i.release_id
 	LEFT JOIN thunderdome.project_sprint sprint ON sprint.id = i.sprint_id
+	LEFT JOIN thunderdome.project_sprint cooldown ON cooldown.id = i.cooldown_sprint_id
 	LEFT JOIN thunderdome.project_item_pitch pitch ON pitch.item_id = i.id
 	WHERE i.id = $1`
 

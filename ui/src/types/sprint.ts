@@ -23,6 +23,8 @@ export type SprintReportItem = {
 
 export type Sprint = {
   id: string;
+  /** the last day of the cooldown after it, empty without an end date */
+  cooldownEndDate?: string;
   projectId: string;
   name: string;
   goal: string;

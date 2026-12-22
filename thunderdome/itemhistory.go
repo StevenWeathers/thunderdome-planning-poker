@@ -16,6 +16,7 @@ const (
 	ItemHistoryParent                = "parent"
 	ItemHistoryRelease               = "release"
 	ItemHistorySprint                = "sprint"
+	ItemHistoryCooldown              = "cooldown"
 	ItemHistoryStoryPoints           = "storyPoints"
 	ItemHistoryOriginalEstimate      = "originalEstimate"
 	ItemHistoryTechDebt              = "techDebt"

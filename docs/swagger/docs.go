@@ -89638,6 +89638,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "string",
+                        "description": "items in the cooldown after this sprint",
+                        "name": "cooldownSprintId",
+                        "in": "query"
+                    },
+                    {
                         "type": "boolean",
                         "description": "leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say",
                         "name": "hideOldDone",
@@ -147314,6 +147320,10 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "cooldownSprintId": {
+                    "description": "CooldownSprintID is empty to take the item out of its cooldown",
+                    "type": "string"
+                },
                 "customFields": {
                     "description": "CustomFields are the values to set by field ID, null clearing a field",
                     "type": "object",
@@ -147536,6 +147546,10 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "cooldownSprintId": {
+                    "description": "CooldownSprintID is empty to take the item out of its cooldown",
+                    "type": "string"
+                },
                 "debtEffort": {
                     "type": "string"
                 },
@@ -147719,6 +147733,10 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "cooldownSprintId": {
+                    "description": "CooldownSprintID is the sprint whose cooldown the item is in, kept when left out. It takes the item out of its\nsprint.",
+                    "type": "string"
+                },
                 "customFields": {
                     "description": "CustomFields are the values of the project's custom fields for a new item, by field ID. Updating ignores them.",
                     "type": "object",
@@ -147825,6 +147843,10 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "beforeId": {
+                    "type": "string"
+                },
+                "cooldownSprintId": {
+                    "description": "CooldownSprintID puts the items in the cooldown after that sprint instead, taking them out of any sprint",
                     "type": "string"
                 },
                 "includeChildren": {
@@ -154037,6 +154059,13 @@ const docTemplate = `{
                     "description": "ChecklistTotal and ChecklistDone count the entries of the item's checklist, and those that are checked",
                     "type": "integer"
                 },
+                "cooldownSprintId": {
+                    "description": "CooldownSprintID is the sprint whose cooldown the item is in, nil when in none. An item is in a sprint or a\ncooldown, never both.",
+                    "type": "string"
+                },
+                "cooldownSprintName": {
+                    "type": "string"
+                },
                 "createdAt": {
                     "type": "string"
                 },
@@ -157111,6 +157140,13 @@ const docTemplate = `{
                 "checklistTotal": {
                     "description": "ChecklistTotal and ChecklistDone count the entries of the item's checklist, and those that are checked",
                     "type": "integer"
+                },
+                "cooldownSprintId": {
+                    "description": "CooldownSprintID is the sprint whose cooldown the item is in, nil when in none. An item is in a sprint or a\ncooldown, never both.",
+                    "type": "string"
+                },
+                "cooldownSprintName": {
+                    "type": "string"
                 },
                 "createdAt": {
                     "type": "string"
@@ -165236,6 +165272,10 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "completedAt": {
+                    "type": "string"
+                },
+                "cooldownEndDate": {
+                    "description": "CooldownEndDate is the last day of the cooldown after the sprint, empty without an end date",
                     "type": "string"
                 },
                 "createdAt": {

@@ -10,6 +10,7 @@
   import { debtRatingName, debtRatings } from './techDebt';
   import { onMount } from 'svelte';
   import { offeredReleases } from '../release/releases';
+  import { cooldownSprint, cooldownValue, openCooldowns } from '../sprint/cooldown';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
 
@@ -83,6 +84,12 @@
 
   const statuses = $derived(lookups.statuses.filter(status => !status.hidden));
   const openSprints = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
+  const featureOn = useProjectFeatures();
+  const cooldowns = $derived(openCooldowns(sprints, featureOn('cooldown')));
+  const sprintChange = (value: string) =>
+    cooldownSprint(value)
+      ? { cooldownSprintId: cooldownSprint(value) }
+      : { sprintId: value, ...(cooldowns.length ? { cooldownSprintId: '' } : {}) };
   const types = $derived(lookups.types.filter(entry => !entry.hidden));
   const priorities = $derived(lookups.priorities.filter(entry => !entry.hidden));
   const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel;
@@ -117,7 +124,7 @@
   const changes = $derived({
     ...(statusId === KEEP ? {} : { statusId }),
     ...(assigneeId === KEEP ? {} : { assigneeIds: assigneeId === UNASSIGNED ? [] : [assigneeId] }),
-    ...(sprintId === KEEP ? {} : { sprintId }),
+    ...(sprintId === KEEP ? {} : sprintChange(sprintId)),
     ...(releaseId === KEEP ? {} : { releaseId }),
     ...(typeId === KEEP ? {} : { typeId }),
     ...(priorityId === KEEP ? {} : { priorityId }),
@@ -179,7 +186,6 @@
 
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
 
-  const featureOn = useProjectFeatures();
 </script>
 
 <Modal closeModal={toggleClose} ariaLabel={$LL.workItemsBulkEdit()}>
@@ -248,7 +254,7 @@
         {/each}
       </SelectInput>
     </div>
-    {#if openSprints.length}
+    {#if openSprints.length || cooldowns.length}
       <div>
         <label class={labelClass} for="bulkSprint">{$PL.workItemSprint()}</label>
         <SelectInput bind:value={sprintId} id="bulkSprint">
@@ -256,6 +262,9 @@
           <option value="">{$LL.backlog()}</option>
           {#each openSprints as sprint (sprint.id)}
             <option value={sprint.id}>{sprint.name}</option>
+          {/each}
+          {#each cooldowns as sprint (sprint.id)}
+            <option value={cooldownValue(sprint.id)}>{$LL.cooldownAfter({ name: sprint.name })}</option>
           {/each}
         </SelectInput>
       </div>

@@ -7776,6 +7776,10 @@ const ru: Translation = {
   cycleSettingsSaved: 'Длительность цикла сохранена.',
   cycleSettingsSaveError: 'Не удалось сохранить длительность цикла.',
   projectFeatureCooldown: 'Перерыв',
+  cooldownAfter: 'Кулдаун после {name:string}',
+  cooldownEmpty: 'Перетащите сюда элементы, чтобы заняться ими в этот кулдаун.',
+  cooldownWork: 'Работа в кулдауне',
+  cooldownWorkDone: 'Готово {done:number} из {total:number}',
   projectFeatureCooldownHint:
     'Перерыв оставляет паузу между спринтами или циклами и предлагает следующее начало после неё.',
   cooldownLength: 'Длительность перерыва в неделях',

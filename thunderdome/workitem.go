@@ -242,6 +242,10 @@ type Item struct {
 	// SprintID is the sprint the item is in, nil when in none
 	SprintID   *string `json:"sprintId"`
 	SprintName string  `json:"sprintName"`
+	// CooldownSprintID is the sprint whose cooldown the item is in, nil when in none. An item is in a sprint or a
+	// cooldown, never both.
+	CooldownSprintID   *string `json:"cooldownSprintId"`
+	CooldownSprintName string  `json:"cooldownSprintName"`
 	// ApprovalStatus is where a requirement is in its sign off, empty when it has no reviewers, and ApprovalChanged
 	// whether it was changed since it was approved
 	ApprovalStatus  string `json:"approvalStatus"`
@@ -317,6 +321,8 @@ type ItemInput struct {
 	ReleaseID *string
 	// SprintID is kept, inherited or cleared as ReleaseID is, a new item taking its parent's sprint unless completed
 	SprintID *string
+	// CooldownSprintID is kept when nil. Naming a sprint's cooldown takes the item out of its sprint.
+	CooldownSprintID *string
 	// ActorID is who is saving, which decides who they may name as reporter
 	ActorID string
 	// ActorIsAdmin is set for global admins
@@ -336,7 +342,7 @@ type ItemInput struct {
 type ItemPatch struct {
 	ParentID, Title, Description, TypeID, StatusID, PriorityID, StoryPoints *string
 	StartDate, EndDate, ExternalReferenceID, ExternalReferenceLink          *string
-	ReporterID, ReleaseID, SprintID                                         *string
+	ReporterID, ReleaseID, SprintID, CooldownSprintID                       *string
 	AssigneeIDs, Labels, SkillIDs                                           *[]string
 	// OriginalEstimateHours is 0 to clear the estimate
 	OriginalEstimateHours *float64
@@ -382,6 +388,9 @@ func (p ItemPatch) Apply(in *ItemInput) {
 	if p.SprintID != nil {
 		in.SprintID = p.SprintID
 	}
+	if p.CooldownSprintID != nil {
+		in.CooldownSprintID = p.CooldownSprintID
+	}
 	if p.AssigneeIDs != nil {
 		in.AssigneeIDs = *p.AssigneeIDs
 	}
@@ -400,6 +409,8 @@ type ItemBulkChange struct {
 	// ReleaseID and SprintID are empty to take the items out of their release or sprint
 	ReleaseID *string
 	SprintID  *string
+	// CooldownSprintID is empty to take the items out of their cooldown
+	CooldownSprintID *string
 	// AssigneeIDs replaces the assignees, empty unassigns everyone
 	AssigneeIDs *[]string
 	// TypeID is the type to give the items, which must fit where each sits in its hierarchy
@@ -430,7 +441,7 @@ type ItemBulkChange struct {
 
 // Edits gets whether any field of the items is to change
 func (c ItemBulkChange) Edits() bool {
-	return c.StatusID != nil || c.ReleaseID != nil || c.SprintID != nil || c.AssigneeIDs != nil || c.TypeID != nil ||
+	return c.StatusID != nil || c.ReleaseID != nil || c.SprintID != nil || c.CooldownSprintID != nil || c.AssigneeIDs != nil || c.TypeID != nil ||
 		c.PriorityID != nil || c.ParentID != nil || c.StartDate != nil || c.EndDate != nil ||
 		c.OriginalEstimateHours != nil || c.TechDebt != nil || c.DebtImpact != nil || c.DebtEffort != nil ||
 		len(c.CustomFields) > 0 || len(c.AddLabels) > 0 || len(c.RemoveLabels) > 0
@@ -455,6 +466,8 @@ type ItemFilter struct {
 	ReleaseID string
 	// SprintID is a sprint, or ItemFilterNoSprint for the items in none
 	SprintID string
+	// CooldownSprintID lists the items in the cooldown after a sprint
+	CooldownSprintID string
 	// Backlog lists the unfinished items that aren't in a planned or active sprint
 	Backlog bool
 	// Level lists the items whose type is on this hierarchy level, as when choosing a parent
