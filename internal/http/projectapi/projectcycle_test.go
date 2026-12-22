@@ -95,3 +95,43 @@ func TestHandleSetCooldownSettings(t *testing.T) {
 		})
 	}
 }
+
+type appetiteSettingsStub struct {
+	ProjectDataSvc
+	saved thunderdome.AppetiteSettings
+}
+
+func (s *appetiteSettingsStub) SetAppetiteSettings(_ context.Context, _ string, settings thunderdome.AppetiteSettings,
+) (thunderdome.AppetiteSettings, error) {
+	s.saved = settings
+	return settings, nil
+}
+
+func TestHandleSetAppetiteSettings(t *testing.T) {
+	tests := []struct {
+		name   string
+		body   string
+		status int
+		saved  thunderdome.AppetiteSettings
+	}{
+		{name: "saves one length", body: `{"smallAppetiteWeeks":3}`, status: http.StatusOK,
+			saved: thunderdome.AppetiteSettings{SmallAppetiteWeeks: 3}},
+		{name: "too long", body: `{"bigAppetiteWeeks":27}`, status: http.StatusBadRequest},
+		{name: "nothing said", body: `{}`, status: http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &appetiteSettingsStub{}
+			s := &Service{Guard: &access.Guard{}, ProjectDataSvc: stub, Logger: otelzap.New(zap.NewNop())}
+			req := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(tt.body))
+			req.SetPathValue("projectId", testProjectID)
+			rec := httptest.NewRecorder()
+
+			s.handleSetAppetiteSettings()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+			assert.Equal(t, tt.saved, stub.saved)
+		})
+	}
+}

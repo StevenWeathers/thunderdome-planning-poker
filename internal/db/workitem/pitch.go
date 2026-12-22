@@ -332,16 +332,17 @@ func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, 
 	return setGroup(ctx, tx, userID, sprintColumn, ids, to, false)
 }
 
-// markBetStarted notes that work has begun under a bet pitch, when the item given is such work and is under way
+// markBetStarted notes that work has begun under a bet pitch, when the item given, or one right under it, is such work
+// and is under way
 func markBetStarted(ctx context.Context, tx *sql.Tx, itemID string) error {
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.project_item_pitch (item_id, started_at)
-		SELECT pitch.id, NOW() FROM thunderdome.project_item i
+		SELECT DISTINCT pitch.id, NOW() FROM thunderdome.project_item i
 		JOIN thunderdome.item_status s ON s.id = i.status_id AND s.category = $2
 		JOIN thunderdome.project_item pitch ON pitch.sprint_id IS NOT NULL AND pitch.id IN (i.parent_id,
 			(SELECT up.parent_id FROM thunderdome.project_item up WHERE up.id = i.parent_id))
 		JOIN thunderdome.item_type pt ON pt.id = pitch.type_id AND pt.is_pitch
-		WHERE i.id = $1
+		WHERE (i.id = $1 OR i.parent_id = $1) AND i.archived_at IS NULL
 		ON CONFLICT (item_id) DO UPDATE SET
 			started_at = COALESCE(thunderdome.project_item_pitch.started_at, EXCLUDED.started_at)`,
 		itemID, thunderdome.ItemCategoryInProgress,

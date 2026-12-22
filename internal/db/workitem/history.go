@@ -219,7 +219,8 @@ func recordChanges(ctx context.Context, tx *sql.Tx, itemID string, userID string
 		if err := addHistory(ctx, tx, itemID, userID, field, from, to); err != nil {
 			return err
 		}
-		if field == thunderdome.ItemHistoryStatus {
+		// work starts on a bet, or work already started comes under it
+		if field == thunderdome.ItemHistoryStatus || field == thunderdome.ItemHistoryParent {
 			if err := markBetStarted(ctx, tx, itemID); err != nil {
 				return err
 			}

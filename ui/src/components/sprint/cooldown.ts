@@ -9,12 +9,12 @@ export const defaultCooldownWeeks = 2;
 export const addDays = (date: string, days: number) =>
   new Date(Date.parse(date) + days * dayLength).toISOString().slice(0, 10);
 
-/** today in the viewer's time zone */
-export function today() {
-  const now = new Date();
+/** the day a moment falls on in the viewer's time zone */
+export const localDay = (moment: Date) =>
+  new Date(moment.getTime() - moment.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
+/** today in the viewer's time zone */
+export const today = () => localDay(new Date());
 
 /** the first and last day of the cooldown after a sprint ending on a date */
 export const cooldownDates = (endDate: string, weeks: number) => ({

@@ -1,4 +1,4 @@
-import { addDays, dayLength } from '../sprint/cooldown';
+import { addDays, dayLength, localDay } from '../sprint/cooldown';
 
 /** how long the appetites are until a project says otherwise */
 export const defaultBigAppetiteWeeks = 6;
@@ -24,10 +24,7 @@ export function timeLeft(
   if (!startedAt) {
     return null;
   }
-  // the day it started on where the viewer is
-  const started = new Date(startedAt);
-  const startDay = new Date(started.getTime() - started.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  let due = addDays(startDay, weeks * 7 - 1);
+  let due = addDays(localDay(new Date(startedAt)), weeks * 7 - 1);
   if (sprintEnd && sprintEnd < due) {
     due = sprintEnd;
   }

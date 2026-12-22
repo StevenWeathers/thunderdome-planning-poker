@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import ItemAssignees from '../workitem/ItemAssignees.svelte';
   import { loadItems } from '../workitem/loadItems';
   import { itemPath } from '../workitem/itemModal';
   import { itemLookupName } from '../workitem/itemLookups';
@@ -38,7 +39,7 @@
             tasks = Object.fromEntries(ids.map((id, index) => [id, lists[index].items]));
           }
         })
-        .catch(() => notifications.danger($LL.workItemSaveError()));
+        .catch(() => notifications.danger($LL.workItemError()));
     });
   });
 
@@ -68,6 +69,7 @@
     <bdi dir="auto" class={statusOf(item)?.category === 'done' ? 'line-through' : ''}>{item.title}</bdi>
   </a>
   <span class="text-sm text-gray-600 dark:text-gray-400">{statusName(item)}</span>
+  <ItemAssignees assignees={item.assignees ?? []} />
 {/snippet}
 
 <ul class="divide-y divide-gray-200 dark:divide-gray-700" data-testid="bet-scopes">

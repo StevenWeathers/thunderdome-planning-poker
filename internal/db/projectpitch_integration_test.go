@@ -360,6 +360,30 @@ func TestProjectPitches(t *testing.T) {
 		move(todo)
 	})
 
+	t.Run("starts counting for work already under way that comes under it", func(t *testing.T) {
+		bet := add("Imports", "pitch", "")
+		scope := add("Parse files", "story", "")
+		var doing string
+		for _, entry := range lookups.Statuses {
+			if entry.Category == thunderdome.ItemCategoryInProgress {
+				doing = entry.ID
+				break
+			}
+		}
+		sprintID := insertID(t, d,
+			`INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, 'Six') RETURNING id`, p.ID)
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, sprintID, false, "", ""))
+		_, err := items.PatchItem(ctx, p.ID, scope.ID, thunderdome.ItemPatch{StatusID: &doing, ActorID: user})
+		require.NoError(t, err)
+
+		_, err = items.PatchItem(ctx, p.ID, scope.ID, thunderdome.ItemPatch{ParentID: &bet.ID, ActorID: user})
+		require.NoError(t, err)
+
+		saved, err := items.GetItem(ctx, p.ID, bet.ID)
+		require.NoError(t, err)
+		assert.NotNil(t, saved.Pitch.StartedAt)
+	})
+
 	t.Run("marks which scopes can be cut", func(t *testing.T) {
 		bet := add("Exports", "pitch", "")
 		scope := add("CSV", "story", bet.ID)
