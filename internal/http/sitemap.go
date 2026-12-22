@@ -22,7 +22,7 @@ func (s *Service) publicPagePaths() []string {
 		"/", "/for-teams", "/daily-standup", "/guides", "/guides/agile-ceremonies",
 		"/guides/story-mapping", "/guides/planning-poker", "/guides/retrospectives", "/guides/daily-standup",
 		"/guides/sprint-planning", "/guides/sprint-review", "/guides/backlog-refinement",
-		"/guides/ways-of-working", "/guides/scrum", "/guides/kanban", "/guides/choosing-a-way-of-working",
+		"/guides/ways-of-working", "/guides/scrum", "/guides/kanban", "/guides/shape-up", "/guides/choosing-a-way-of-working",
 		"/guides/project-management",
 		"/guides/release-planning",
 		"/guides/prioritization",

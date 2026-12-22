@@ -1019,6 +1019,7 @@ const en: BaseTranslation = {
   backlogRefinementGuideLink: 'New to backlog refinement? Read the guide',
   scrumGuideLink: 'New to Scrum? Read the guide',
   kanbanGuideLink: 'New to Kanban? Read the guide',
+  shapeUpGuideLink: 'New to Shape Up? Read the guide',
   releaseGuideLink: 'New to release planning? Read the guide',
   prioritizationGuideLink: 'New to prioritization? Read the guide',
   objectivesGuideLink: 'New to objectives and key results? Read the guide',

@@ -1030,6 +1030,7 @@ const fr: Translation = {
   backlogRefinementGuideLink: 'Vous découvrez l’affinage du backlog ? Lisez le guide',
   scrumGuideLink: 'Vous découvrez Scrum ? Lisez le guide',
   kanbanGuideLink: 'Vous découvrez Kanban ? Lisez le guide',
+  shapeUpGuideLink: 'Vous découvrez Shape Up ? Lisez le guide',
   releaseGuideLink: 'Vous découvrez la planification des versions ? Lisez le guide',
   prioritizationGuideLink: 'Vous découvrez la priorisation ? Lisez le guide',
   objectivesGuideLink: 'Vous découvrez les objectifs et résultats clés ? Lisez le guide',

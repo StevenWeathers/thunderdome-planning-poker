@@ -23,7 +23,13 @@
 >
   {#snippet whatItIs()}
     <p>
-      Story Mapping, popularized by Jeff Patton, arranges user stories on two axes instead of in one long list. Across
+      Story Mapping, popularized by
+      <a
+        href="https://jpattonassociates.com/story-mapping/"
+        class="text-indigo-600 dark:text-indigo-400 hover:underline"
+        target="_blank"
+        rel="noopener noreferrer">Jeff Patton</a
+      >, arranges user stories on two axes instead of in one long list. Across
       the top, left to right, is what people do with your product, in roughly the order they do it. Down from each of
       those are the stories that would let them do it, with the most essential at the top.
     </p>

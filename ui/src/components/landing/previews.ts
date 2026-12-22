@@ -13,6 +13,8 @@ export const previewStamps: Record<string, string> = {
   kanban_guide_tile: '20261221',
   ways_of_working_guide: '20261221',
   ways_of_working_guide_tile: '20261221',
+  shape_up_guide: '20261222',
+  shape_up_guide_tile: '20261222',
   soia_guide: '20261221',
   soia_guide_tile: '20261221',
   receiving_feedback_guide: '20261221',

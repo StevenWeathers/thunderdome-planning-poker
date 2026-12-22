@@ -125,6 +125,11 @@ var publicPages = map[string]publicPage{
 		description: "Learn Kanban: visualizing work, pull, WIP limits, cycle time, throughput, card age, cumulative flow and forecasting.",
 		enabled:     always,
 	},
+	"/guides/shape-up": {
+		title:       "Shape Up Guide | Thunderdome",
+		description: "Learn Shape Up: appetite, shaping and pitches, the betting table, six week cycles, cooldown, scopes and hill charts.",
+		enabled:     always,
+	},
 	"/guides/choosing-a-way-of-working": {
 		title:       "Choosing a Way of Working Guide | Thunderdome",
 		description: "Compare Scrum, Kanban and Shape Up: cadence, commitment, roles and planning, which suits which work, and mixing them.",

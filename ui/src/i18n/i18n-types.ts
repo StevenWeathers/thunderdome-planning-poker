@@ -4004,6 +4004,10 @@ type RootTranslation = {
 	 */
 	kanbanGuideLink: string
 	/**
+	 * N​e​w​ ​t​o​ ​S​h​a​p​e​ ​U​p​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	shapeUpGuideLink: string
+	/**
 	 * N​e​w​ ​t​o​ ​r​e​l​e​a​s​e​ ​p​l​a​n​n​i​n​g​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
 	 */
 	releaseGuideLink: string
@@ -34977,6 +34981,10 @@ export type TranslationFunctions = {
 	 * New to Kanban? Read the guide
 	 */
 	kanbanGuideLink: () => LocalizedString
+	/**
+	 * New to Shape Up? Read the guide
+	 */
+	shapeUpGuideLink: () => LocalizedString
 	/**
 	 * New to release planning? Read the guide
 	 */

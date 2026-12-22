@@ -179,6 +179,7 @@
     { slug: 'capacity-planning', label: $LL.capacityGuideLink() },
     { slug: 'scrum', label: $LL.scrumGuideLink() },
     { slug: 'kanban', label: $LL.kanbanGuideLink() },
+    { slug: 'shape-up', label: $LL.shapeUpGuideLink() },
     { slug: 'choosing-a-way-of-working', label: $LL.waysOfWorkingGuideLink() },
   ]);
 

@@ -16,7 +16,7 @@ export const categories = [
   {
     slug: 'ways-of-working',
     title: 'Ways of Working',
-    intro: 'Scrum, Kanban and choosing how to work, agile or not.',
+    intro: 'Scrum, Kanban, Shape Up and choosing how to work, agile or not.',
     label: 'guidesWaysOfWorking',
   },
   {
@@ -119,6 +119,14 @@ export const guides: Guide[] = [
     summary: 'Make work visible, limit how much is underway, and measure how it flows to done.',
     picture: 'kanban_guide_tile',
     load: () => import('../../pages/guides/KanbanGuide.svelte'),
+  },
+  {
+    slug: 'shape-up',
+    category: 'ways-of-working',
+    title: 'Shape Up',
+    summary: 'Shape the work, bet a fixed time on it, and give small teams room to build in six week cycles.',
+    picture: 'shape_up_guide_tile',
+    load: () => import('../../pages/guides/ShapeUpGuide.svelte'),
   },
   {
     slug: 'choosing-a-way-of-working',

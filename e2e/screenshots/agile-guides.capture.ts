@@ -559,6 +559,67 @@ test("kanban guide", async () => {
   await captureBoard(project.id, "kanban_guide", boardCards[0][0]);
 });
 
+test("shape up guide", async () => {
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey: "BET",
+    name: "Saved card payments",
+    disabledFeatures: ["backlog", "roadmaps"],
+    enabledFeatures: ["cycles", "cooldown", "pitches", "hillCharts"],
+  });
+  const base = `/api/projects/${project.id}`;
+  const options = await api(facilitator, "GET", `${base}/item-options`);
+  const typeId = (key: string) => options.types.find((t) => t.key === key).id;
+  const day = (offset: number) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+  const cycle = await api(facilitator, "POST", `${base}/sprints`, {
+    name: "Cycle 4",
+    startDate: day(-14),
+    endDate: day(27),
+  });
+  const make = (title: string, key: string, more: Record<string, unknown> = {}) =>
+    api(facilitator, "POST", `${base}/items`, {
+      title,
+      typeId: typeId(key),
+      assigneeIds: [],
+      labels: [],
+      ...more,
+    });
+  const pitch = await make("Pay with a saved card", "pitch", {
+    description: "<p>Returning customers retype their card on every order.</p>",
+  });
+  await api(facilitator, "PUT", `${base}/items/${pitch.id}/pitch`, {
+    appetite: "big",
+    state: "ready",
+  });
+  await api(facilitator, "PUT", `${base}/item-sprint`, {
+    itemIds: [pitch.id],
+    sprintId: cycle.id,
+  });
+  const scopes: [string, number][] = [
+    ["Save a card", 74],
+    ["Pay with it", 28],
+    ["Forget a card", 56],
+    ["Show the card's brand", 12],
+  ];
+  for (const [title, position] of scopes) {
+    const scope = await make(title, "story", { parentId: pitch.id, sprintId: cycle.id });
+    await api(facilitator, "PUT", `${base}/items/${scope.id}/hill-position`, { position });
+  }
+
+  const page = facilitator.page;
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto(`/projects/${project.id}/items/${pitch.id}`);
+  const chart = page.getByTestId("hill-chart");
+  await expect(chart).toBeVisible();
+  await page.waitForTimeout(1000);
+  await tidy(page);
+  const box = (await chart.boundingBox())!;
+  const clip = { x: box.x - 16, y: box.y - 16, width: box.width + 32 };
+  await capture(page, "shape_up_guide_tile", {
+    clip: { ...clip, height: Math.round((clip.width * 9) / 16) },
+  });
+  await capture(page, "shape_up_guide", { clip: { ...clip, height: box.height + 32 } });
+});
+
 test("ways of working guide", async () => {
   const page = facilitator.page;
   await page.goto(`/team/${teamId}/projects`);
