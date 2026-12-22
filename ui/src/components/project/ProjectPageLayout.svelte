@@ -17,6 +17,7 @@
   import {
     Users,
     User,
+    Lightbulb,
     Package,
     Settings,
     ListTodo,
@@ -79,6 +80,7 @@
   const pageFeatures: Record<string, ProjectFeature> = {
     board: 'board',
     backlog: 'backlog',
+    pitches: 'pitches',
     releases: 'releases',
     timeline: 'timeline',
     roadmaps: 'roadmaps',
@@ -138,6 +140,14 @@
             path: `${appRoutes.projects}/${projectId}/backlog`,
             icon: ListOrdered,
             enabled: on('backlog'),
+          },
+          {
+            name: 'pitches',
+            section: 'delivery',
+            label: $LL.pitches(),
+            path: `${appRoutes.projects}/${projectId}/pitches`,
+            icon: Lightbulb,
+            enabled: on('pitches'),
           },
           {
             name: 'releases',

@@ -83,6 +83,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Sprints and the Backlog](#sprints-and-the-backlog)
   - [Cycles](#cycles)
   - [Cooldown](#cooldown)
+  - [Pitches](#pitches)
   - [Exporting Work Items](#exporting-work-items)
   - [Export a Project](#export-a-project)
   - [Planning Poker from Work Items](#planning-poker-from-work-items)
@@ -3702,6 +3703,28 @@ turns it on, and is free.
 - Creating a sprint, or starting one with no dates, suggests the day after the cooldown of the team's last started sprint, counted
   from the date it was planned to end rather than when it was completed. You can pick any other date.
 - Turning Cooldown off hides it. Project templates keep whether it is on and its length.
+
+### Pitches
+
+Shape Up shapes work into pitches before committing to it. Turn on **Pitches and betting** under **Features** in the
+project's **Settings**, or in the feature list of the create form. It needs Sprints and works with or without Cycles, is
+off until a project admin turns it on, and is free.
+
+- A **Pitch** is a work item type at the epic level. Its scopes are items under it, and their tasks sub-tasks. Epics
+  don't change.
+- A pitch has a **Problem** (its description), a **Solution**, **Rabbit holes**, **No-gos** and an **Appetite** of a
+  small or big batch. The texts take images and mentions, are searched, kept in history, and go with exports, clones and
+  moves.
+- Any project member can shape a pitch and mark it ready, which needs a problem and an appetite. Clearing either returns
+  it to shaping.
+- A pitch in a sprint is **Bet**, and keeps its problem and appetite while it is there. One that is **Not bet** stays so
+  until someone sends it back to shaping.
+- A pitch that isn't bet, and everything under it, is left off the backlog and boards. Search and work item lists still
+  find it.
+- **Pitches** in the project's menu lists them by state.
+- The API changes a pitch with `PUT /api/projects/{projectId}/items/{itemId}/pitch`.
+- With the feature turned off, pitches are ordinary items: they show on the backlog and boards, no new ones can be made,
+  and the text of a pitch can be read but not changed. Nothing is deleted.
 
 ### Exporting Work Items
 

@@ -207,7 +207,9 @@ func recordChanges(ctx context.Context, tx *sql.Tx, itemID string, userID string
 		if sameValues(from, to) {
 			continue
 		}
-		if field == thunderdome.ItemHistoryDescription {
+		// rich text is told only to have changed
+		if slices.Contains([]string{thunderdome.ItemHistoryDescription, thunderdome.ItemHistorySolution,
+			thunderdome.ItemHistoryRabbitHoles, thunderdome.ItemHistoryNoGos}, field) {
 			from, to = nil, nil
 		}
 		if err := addHistory(ctx, tx, itemID, userID, field, from, to); err != nil {

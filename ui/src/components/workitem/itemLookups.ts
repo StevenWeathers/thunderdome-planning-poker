@@ -76,6 +76,7 @@ export function itemLookupName(entry: ItemLookup, kind: ItemLookupKind, LL: Tran
       'sub-task': LL.workItemTypeSubTask,
       requirement: LL.workItemTypeRequirement,
       incident: LL.workItemTypeIncident,
+      pitch: LL.workItemTypePitch,
     },
     statuses: {
       'not-started': LL.workItemStatusNotStarted,

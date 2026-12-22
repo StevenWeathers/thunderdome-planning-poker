@@ -146,7 +146,9 @@
       .then(async ([result, settings]) => {
         // with sprints off everything unfinished is in the backlog, including what a sprint was left with
         const found: Sprint[] = sprinting ? result.data : [];
-        const unfinished = sprinting ? 'backlog=true' : 'open=true';
+        // pitches that aren't bet on are not yet work to plan
+        const shaped = featureEnabled(meta.disabledFeatures, 'pitches') ? '&hideUnbetPitches=true' : '';
+        const unfinished = `${sprinting ? 'backlog=true' : 'open=true'}${shaped}`;
         const statusIds: string[] = settings.data?.backlogStatusIds ?? [];
         const splitting = isSplit(found, statusIds);
         const sections = [

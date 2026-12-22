@@ -40,7 +40,7 @@ function setup({
   backlogCount = 2,
   backlogStatusIds = [] as string[],
   statuses = [] as any[],
-  disabledFeatures = ['cycles'] as string[],
+  disabledFeatures = ['cycles', 'pitches'] as string[],
   scoring = '',
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
@@ -93,6 +93,14 @@ describe('ProjectBacklog', () => {
     expect(page.getByTestId('sprint-active').query()).toBeNull();
     expect(page.getByTestId('sprint-create').query()).toBeNull();
     expect(page.getByTestId('sprints-completed').query()).toBeNull();
+  });
+
+  it('asks for the backlog without the pitches that are not bet on', async () => {
+    const { xfetch } = setup({ disabledFeatures: ['cycles'] });
+
+    await expect
+      .poll(() => xfetch.mock.calls.map(call => call[0]))
+      .toContain('/api/projects/p1/items?backlog=true&hideUnbetPitches=true&limit=1000');
   });
 
   it('ranks the backlog by score for an administrator of a project that scores its work', async () => {
@@ -168,7 +176,7 @@ describe('ProjectBacklog', () => {
   });
 
   it('calls sprints cycles in a project with cycles on', async () => {
-    setup({ disabledFeatures: [] });
+    setup({ disabledFeatures: ['pitches'] });
 
     await expect.element(page.getByText('Completed cycles (1)')).toBeVisible();
     await expect.element(page.getByTestId('sprint-planned').getByText('plan this cycle')).toBeVisible();

@@ -23,9 +23,27 @@
     onDirty: (dirty: boolean) => void;
     xfetch: ApiClient;
     notifications: NotificationService;
+    /** tells apart the other rich text an item can have, such as that of a pitch */
+    name?: string;
+    /** what the text is called, when not the description */
+    title?: string;
   }
 
-  let { html, people, projectPrefix, readOnly = false, onSave, onDirty, xfetch, notifications }: Props = $props();
+  let {
+    html,
+    people,
+    projectPrefix,
+    readOnly = false,
+    onSave,
+    onDirty,
+    xfetch,
+    notifications,
+    name = 'description',
+    title,
+  }: Props = $props();
+
+  const heading = $derived(title ?? $LL.description());
+  const editorId = $derived(`item${name.charAt(0).toUpperCase()}${name.slice(1)}`);
 
   const uploadImage = projectImageUploader(
     untrack(() => xfetch),
@@ -71,17 +89,17 @@
   }
 </script>
 
-<section aria-labelledby="item-description-heading">
+<section aria-labelledby="item-{name}-heading">
   <div class="mb-1 flex items-center gap-3">
-    <h2 id="item-description-heading" class="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">
-      {$LL.description()}
+    <h2 id="item-{name}-heading" class="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">
+      {heading}
     </h2>
     {#if !readOnly && !editing && html}
       <button
         type="button"
         class="text-sm text-blue-600 hover:underline dark:text-sky-400"
-        aria-label={$LL.workItemEditDescription()}
-        data-testid="item-description-edit"
+        aria-label={title ? `${$LL.edit()} ${title}` : $LL.workItemEditDescription()}
+        data-testid="item-{name}-edit"
         onclick={edit}
       >
         {$LL.edit()}
@@ -97,8 +115,8 @@
         <RichTextEditor
           people={people.filter(person => person.id !== $user.id)}
           content={initial}
-          label={$LL.description()}
-          id="itemDescription"
+          label={heading}
+          id={editorId}
           autofocus={true}
           onChange={(value: string) => (draft = value)}
           {uploadImage}
@@ -107,8 +125,8 @@
         />
       {/await}
       <div class="flex justify-end gap-2">
-        <HollowButton onClick={() => (editing = false)} testid="item-description-cancel">{$LL.cancel()}</HollowButton>
-        <SolidButton onClick={save} disabled={saving || uploading} testid="item-description-save">
+        <HollowButton onClick={() => (editing = false)} testid="item-{name}-cancel">{$LL.cancel()}</HollowButton>
+        <SolidButton onClick={save} disabled={saving || uploading} testid="item-{name}-save">
           {$LL.save()}
         </SolidButton>
       </div>
@@ -122,7 +140,7 @@
         : '-mx-2 cursor-text rounded border border-transparent px-2 hover:border-gray-300 dark:hover:border-gray-600'}
       onclick={readOnly ? undefined : handleClick}
     >
-      <RichText {html} testid="item-description" />
+      <RichText {html} testid="item-{name}" />
     </div>
   {:else if readOnly}
     <p class="text-gray-500 dark:text-gray-400">{$LL.workItemNone()}</p>
@@ -130,10 +148,10 @@
     <button
       type="button"
       class="w-full rounded-lg border border-dashed border-gray-300 px-4 py-3 text-start text-gray-500 hover:border-gray-400 dark:border-gray-600 dark:text-gray-400"
-      data-testid="item-description-edit"
+      data-testid="item-{name}-edit"
       onclick={edit}
     >
-      {$LL.workItemAddDescription()}
+      {title ? `${$LL.pitchAddText()} ${title}` : $LL.workItemAddDescription()}
     </button>
   {/if}
 </section>

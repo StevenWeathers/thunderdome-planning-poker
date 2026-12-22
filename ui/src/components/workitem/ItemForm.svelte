@@ -41,6 +41,8 @@
   interface Props {
     /** the status a new item starts with, the first one offered when empty */
     initialStatusId?: string;
+    /** the type a new item starts as, a story when empty */
+    initialTypeId?: string;
     /** the sprint a new item starts in, empty to leave it to its parent */
     initialSprintId?: string;
     /** the parent a new child starts under */
@@ -67,6 +69,7 @@
 
   let {
     initialStatusId = '',
+    initialTypeId = '',
     initialSprintId = '',
     initialParent = null,
     initialTitle = '',
@@ -101,7 +104,7 @@
   );
   const standard = types.filter(entry => entry.hierarchyLevel === startLevel);
   const defaultType = standard.find(entry => entry.isGlobal && entry.key === 'story') ?? standard[0] ?? types[0];
-  let typeId = $state(defaultType?.id ?? '');
+  let typeId = $state(untrack(() => initialTypeId) || (defaultType?.id ?? ''));
   let statusId = $state(untrack(() => initialStatusId) || (statuses[0]?.id ?? ''));
   // until chosen, a requirement starts as a draft, an incident as investigating and other items in the first status
   let statusChosen = $state(!!untrack(() => initialStatusId));
@@ -154,6 +157,10 @@
 
   const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel ?? 1;
   const level = $derived(levelOf(typeId));
+  // a pitch's description is its problem
+  const descriptionName = $derived(
+    types.find(entry => entry.id === typeId)?.isPitch ? $LL.pitchProblem() : $LL.description(),
+  );
   // a field limited to some item types is only asked for items of those
   const customFields = $derived(allCustomFields.filter(field => customFieldAppliesTo(field, typeId)));
   // what was typed for a field the chosen type doesn't have is left out
@@ -373,7 +380,7 @@
     </div>
 
     <div>
-      <div class={labelClass}>{$LL.description()}</div>
+      <div class={labelClass}>{descriptionName}</div>
       <!-- loaded when first needed, so that reading items doesn't download the editor -->
       {#await editorModule}
         <div class="min-h-40"></div>
@@ -383,7 +390,7 @@
           <RichTextEditor
             people={users.filter(person => person.id !== $user.id)}
             content={startingDescription}
-            label={$LL.description()}
+            label={descriptionName}
             id="itemDescription"
             onChange={(html: string) => (description = html)}
             {uploadImage}

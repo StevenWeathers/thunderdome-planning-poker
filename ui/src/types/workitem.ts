@@ -21,6 +21,8 @@ export type ItemLookup = {
   isRequirement?: boolean;
   /** the type incidents are made with */
   isIncident?: boolean;
+  /** the type pitches are made with */
+  isPitch?: boolean;
   isGlobal: boolean;
   inherited: boolean;
   /** hidden entries are not offered for new use */
@@ -145,7 +147,12 @@ export type ItemHistoryBuiltInField =
   | 'labels'
   | 'skills'
   | 'externalReferenceId'
-  | 'externalReferenceLink';
+  | 'externalReferenceLink'
+  | 'solution'
+  | 'rabbitHoles'
+  | 'noGos'
+  | 'appetite'
+  | 'betState';
 
 /** a custom field's value is recorded under its reference, cf.<fieldId> */
 export type ItemHistoryField = ItemHistoryBuiltInField | `cf.${string}`;
@@ -233,7 +240,21 @@ export type ItemSkillHolder = {
   level: string;
 };
 
+export type PitchState = 'shaping' | 'ready' | 'notBet' | 'bet';
+export type PitchAppetite = '' | 'small' | 'big';
+
+/** what a pitch has beside its description, which is its problem */
+export type ItemPitch = {
+  /** empty in lists, as the other texts */
+  solution: string;
+  rabbitHoles: string;
+  noGos: string;
+  appetite: PitchAppetite;
+  state: PitchState;
+};
+
 export type WorkItem = {
+  pitch?: ItemPitch;
   id: string;
   /** only given for a single item */
   skills?: ItemSkill[];

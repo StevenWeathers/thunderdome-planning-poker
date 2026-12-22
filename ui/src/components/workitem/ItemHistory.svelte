@@ -7,6 +7,7 @@
   import { formatAge } from '../../dateUtils';
   import { formatHours } from './worklogTime';
   import { debtRatingName } from './techDebt';
+  import { pitchAppetiteName, pitchStateName } from '../pitch/pitch';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
 
@@ -131,6 +132,11 @@
     skills: $LL.workItemSkills(),
     externalReferenceId: $LL.workItemReferenceId(),
     externalReferenceLink: $LL.workItemReferenceLink(),
+    solution: $LL.pitchSolution(),
+    rabbitHoles: $LL.pitchRabbitHoles(),
+    noGos: $LL.pitchNoGos(),
+    appetite: $LL.pitchAppetite(),
+    betState: $LL.pitchState(),
   });
 
   const isCustom = (field: ItemHistoryField): field is `cf.${string}` => field.startsWith('cf.');
@@ -176,6 +182,12 @@
     }
     if (field === 'debtImpact' || field === 'debtEffort') {
       return debtRatingName($LL, value.name);
+    }
+    if (field === 'appetite') {
+      return pitchAppetiteName($LL, value.name ?? '');
+    }
+    if (field === 'betState') {
+      return pitchStateName($LL, value.name ?? '');
     }
     if (field === 'originalEstimate') {
       return formatHours(Number(value.name));
@@ -293,6 +305,9 @@
                   {#if why}<bdi dir="auto">{why}</bdi>{/if}
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}
+                {:else if entry.field === 'solution' || entry.field === 'rabbitHoles' || entry.field === 'noGos'}
+                  {$LL.pitchHistoryEdited()}
+                  <span class="font-semibold">{fieldName(entry.field)}</span>
                 {:else}
                   <span class="font-semibold text-gray-600 dark:text-gray-400">{fieldName(entry.field)}:</span>
                   {#if entry.field === 'assignees' || entry.field === 'labels' || entry.field === 'skills'}
