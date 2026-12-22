@@ -43,11 +43,10 @@ var projectFeatures = []string{
 	ProjectFeaturePitches, ProjectFeatureHillCharts,
 }
 
-// projectFeatureParents are the features that can't be on without another: sprints are planned from the backlog, and
-// cycles are a way of running sprints, and traceability and incidents were pages of the reports before they could be
-// turned off on their own
+// projectFeatureParents are the features that can't be on without another: cycles, cooldown, pitches and hill charts
+// are ways of running sprints, and traceability and incidents were pages of the reports before they could be turned off
+// on their own
 var projectFeatureParents = map[string]string{
-	ProjectFeatureSprints:      ProjectFeatureBacklog,
 	ProjectFeatureCycles:       ProjectFeatureSprints,
 	ProjectFeatureCooldown:     ProjectFeatureSprints,
 	ProjectFeaturePitches:      ProjectFeatureSprints,
@@ -64,7 +63,7 @@ type ProjectFeatures struct {
 }
 
 // Normalize checks the features and puts them in a settled order. Turning a feature off turns off those that need it,
-// such as sprints without the backlog.
+// such as cycles without sprints.
 func (f *ProjectFeatures) Normalize() error {
 	if f.Disabled == nil {
 		return ErrProjectFeatureInvalid

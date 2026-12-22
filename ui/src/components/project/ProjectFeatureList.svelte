@@ -36,7 +36,7 @@
     hillCharts: () => $LL.projectFeatureHillCharts(),
   };
 
-  // some can't be on without another, such as sprints without the backlog
+  // some can't be on without another, such as cooldown without sprints
   const needsParent = (feature: ProjectFeature) => {
     const parent = featureParents[feature];
 
@@ -84,9 +84,6 @@
     </li>
   {/each}
 </ul>
-{#if off.includes('backlog')}
-  <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeaturesSprintsHint()}</p>
-{/if}
 {#if !off.includes('cycles')}
   <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeatureCyclesHint()}</p>
 {/if}

@@ -522,7 +522,9 @@
       return asked.groupId ? $LL.releaseChildrenMove({ name: asked.name }) : $LL.releaseChildrenRemove();
     }
 
-    return asked.groupId ? $LL.sprintChildrenMove({ name: asked.name }) : $LL.sprintChildrenRemove();
+    return asked.groupId ? $LL.sprintChildrenMove({ name: asked.name }) : featureOn('backlog')
+        ? $LL.sprintChildrenRemove()
+        : $PL.sprintChildrenRemoveUnplanned();
   }
 
   function changeArchive(action: 'archive' | 'restore') {

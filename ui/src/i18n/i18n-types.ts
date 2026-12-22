@@ -14513,6 +14513,35 @@ type RootTranslation = {
 	 */
 	sprintChildrenRemove: string
 	/**
+	 * N​o​ ​s​p​r​i​n​t​s​ ​y​e​t​.
+	 */
+	sprintsNone: string
+	/**
+	 * T​a​k​e​ ​t​h​e​m​ ​o​u​t​ ​o​f​ ​t​h​e​ ​s​p​r​i​n​t
+	 */
+	sprintUnfinishedLeave: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​s​p​r​i​n​t​ ​a​n​d​ ​i​t​s​ ​r​e​c​o​r​d​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​l​e​f​t​ ​i​n​ ​n​o​ ​s​p​r​i​n​t​.
+	 */
+	sprintDeleteConfirmUnplanned: string
+	/**
+	 * T​h​e​ ​w​o​r​k​f​l​o​w​ ​d​i​d​n​'​t​ ​a​l​l​o​w​ ​d​r​o​p​p​i​n​g​ ​{​i​t​e​m​s​}​.​ ​T​h​o​s​e​ ​t​h​a​t​ ​w​e​r​e​ ​i​n​ ​t​h​e​ ​s​p​r​i​n​t​ ​a​r​e​ ​n​o​ ​l​o​n​g​e​r​ ​i​n​ ​o​n​e​.
+	 * @param {string} items
+	 */
+	sprintDropRefusedUnplanned: RequiredParams<'items'>
+	/**
+	 * P​l​a​n​ ​a​ ​s​p​r​i​n​t​ ​o​n​ ​t​h​e​ ​S​p​r​i​n​t​s​ ​p​a​g​e​ ​t​o​ ​b​e​t​ ​i​n​.
+	 */
+	bettingNoSprintsUnplanned: string
+	/**
+	 * W​o​r​k​ ​i​n​ ​t​h​e​s​e​ ​s​t​a​t​u​s​e​s​ ​i​s​n​'​t​ ​c​o​m​m​i​t​t​e​d​ ​t​o​ ​y​e​t​,​ ​s​o​ ​t​h​e​ ​b​o​a​r​d​ ​h​i​d​e​s​ ​i​t​ ​u​n​l​e​s​s​ ​i​t​ ​i​s​ ​i​n​ ​t​h​e​ ​s​p​r​i​n​t​ ​s​h​o​w​n​.
+	 */
+	boardSettingsBacklogStatusesHintUnplanned: string
+	/**
+	 * T​a​k​e​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​i​t​ ​o​u​t​ ​o​f​ ​t​h​e​ ​s​p​r​i​n​t​ ​t​o​o​?
+	 */
+	sprintChildrenRemoveUnplanned: string
+	/**
 	 * S​p​r​i​n​t​ ​s​a​v​e​d​.
 	 */
 	sprintSaved: string
@@ -15005,10 +15034,6 @@ type RootTranslation = {
 	 * T​i​m​e​ ​t​r​a​c​k​i​n​g
 	 */
 	projectFeatureTimeTracking: string
-	/**
-	 * S​p​r​i​n​t​s​ ​a​r​e​ ​p​l​a​n​n​e​d​ ​f​r​o​m​ ​t​h​e​ ​b​a​c​k​l​o​g​,​ ​s​o​ ​n​e​e​d​ ​i​t​ ​o​n​.
-	 */
-	projectFeaturesSprintsHint: string
 	/**
 	 * T​r​a​c​e​a​b​i​l​i​t​y​ ​a​n​d​ ​I​n​c​i​d​e​n​t​s​ ​a​r​e​ ​p​a​r​t​ ​o​f​ ​t​h​e​ ​r​e​p​o​r​t​s​,​ ​s​o​ ​n​e​e​d​ ​t​h​e​m​ ​o​n​.
 	 */
@@ -30470,7 +30495,7 @@ type RootTranslation = {
 	 */
 	projectFeaturePitches: string
 	/**
-	 * P​i​t​c​h​e​s​ ​a​r​e​ ​s​h​a​p​e​d​,​ ​t​h​e​n​ ​b​e​t​ ​o​n​.​ ​A​ ​p​i​t​c​h​ ​s​t​a​y​s​ ​o​f​f​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​a​n​d​ ​b​o​a​r​d​s​ ​u​n​t​i​l​ ​i​t​ ​i​s​.
+	 * P​i​t​c​h​e​s​ ​a​r​e​ ​s​h​a​p​e​d​,​ ​t​h​e​n​ ​b​e​t​ ​o​n​.​ ​A​ ​p​i​t​c​h​ ​i​s​n​'​t​ ​p​l​a​n​n​e​d​ ​w​o​r​k​ ​u​n​t​i​l​ ​i​t​ ​i​s​.
 	 */
 	projectFeaturePitchesHint: string
 	/**
@@ -30745,6 +30770,35 @@ type RootTranslation = {
 	 */
 	hillSaveError: string
 	cycles: {
+		/**
+		 * N​o​ ​c​y​c​l​e​s​ ​y​e​t​.
+		 */
+		sprintsNone: string
+		/**
+		 * T​a​k​e​ ​t​h​e​m​ ​o​u​t​ ​o​f​ ​t​h​e​ ​c​y​c​l​e
+		 */
+		sprintUnfinishedLeave: string
+		/**
+		 * D​e​l​e​t​e​ ​t​h​i​s​ ​c​y​c​l​e​ ​a​n​d​ ​i​t​s​ ​r​e​c​o​r​d​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​l​e​f​t​ ​i​n​ ​n​o​ ​c​y​c​l​e​.
+		 */
+		sprintDeleteConfirmUnplanned: string
+		/**
+		 * T​h​e​ ​w​o​r​k​f​l​o​w​ ​d​i​d​n​'​t​ ​a​l​l​o​w​ ​d​r​o​p​p​i​n​g​ ​{​i​t​e​m​s​}​.​ ​T​h​o​s​e​ ​t​h​a​t​ ​w​e​r​e​ ​i​n​ ​t​h​e​ ​c​y​c​l​e​ ​a​r​e​ ​n​o​ ​l​o​n​g​e​r​ ​i​n​ ​o​n​e​.
+		 * @param {string} items
+		 */
+		sprintDropRefusedUnplanned: RequiredParams<'items'>
+		/**
+		 * P​l​a​n​ ​a​ ​c​y​c​l​e​ ​o​n​ ​t​h​e​ ​C​y​c​l​e​s​ ​p​a​g​e​ ​t​o​ ​b​e​t​ ​i​n​.
+		 */
+		bettingNoSprintsUnplanned: string
+		/**
+		 * W​o​r​k​ ​i​n​ ​t​h​e​s​e​ ​s​t​a​t​u​s​e​s​ ​i​s​n​'​t​ ​c​o​m​m​i​t​t​e​d​ ​t​o​ ​y​e​t​,​ ​s​o​ ​t​h​e​ ​b​o​a​r​d​ ​h​i​d​e​s​ ​i​t​ ​u​n​l​e​s​s​ ​i​t​ ​i​s​ ​i​n​ ​t​h​e​ ​c​y​c​l​e​ ​s​h​o​w​n​.
+		 */
+		boardSettingsBacklogStatusesHintUnplanned: string
+		/**
+		 * T​a​k​e​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​i​t​ ​o​u​t​ ​o​f​ ​t​h​e​ ​c​y​c​l​e​ ​t​o​o​?
+		 */
+		sprintChildrenRemoveUnplanned: string
 		/**
 		 * P​l​a​n​ ​a​ ​c​y​c​l​e​ ​i​n​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​t​o​ ​b​e​t​ ​i​n​.
 		 */
@@ -45068,6 +45122,34 @@ export type TranslationFunctions = {
 	 */
 	sprintChildrenRemove: () => LocalizedString
 	/**
+	 * No sprints yet.
+	 */
+	sprintsNone: () => LocalizedString
+	/**
+	 * Take them out of the sprint
+	 */
+	sprintUnfinishedLeave: () => LocalizedString
+	/**
+	 * Delete this sprint and its record? Its work items are left in no sprint.
+	 */
+	sprintDeleteConfirmUnplanned: () => LocalizedString
+	/**
+	 * The workflow didn't allow dropping {items}. Those that were in the sprint are no longer in one.
+	 */
+	sprintDropRefusedUnplanned: (arg: { items: string }) => LocalizedString
+	/**
+	 * Plan a sprint on the Sprints page to bet in.
+	 */
+	bettingNoSprintsUnplanned: () => LocalizedString
+	/**
+	 * Work in these statuses isn't committed to yet, so the board hides it unless it is in the sprint shown.
+	 */
+	boardSettingsBacklogStatusesHintUnplanned: () => LocalizedString
+	/**
+	 * Take the items under it out of the sprint too?
+	 */
+	sprintChildrenRemoveUnplanned: () => LocalizedString
+	/**
 	 * Sprint saved.
 	 */
 	sprintSaved: () => LocalizedString
@@ -45543,10 +45625,6 @@ export type TranslationFunctions = {
 	 * Time tracking
 	 */
 	projectFeatureTimeTracking: () => LocalizedString
-	/**
-	 * Sprints are planned from the backlog, so need it on.
-	 */
-	projectFeaturesSprintsHint: () => LocalizedString
 	/**
 	 * Traceability and Incidents are part of the reports, so need them on.
 	 */
@@ -60468,7 +60546,7 @@ export type TranslationFunctions = {
 	 */
 	projectFeaturePitches: () => LocalizedString
 	/**
-	 * Pitches are shaped, then bet on. A pitch stays off the backlog and boards until it is.
+	 * Pitches are shaped, then bet on. A pitch isn't planned work until it is.
 	 */
 	projectFeaturePitchesHint: () => LocalizedString
 	/**
@@ -60732,6 +60810,34 @@ export type TranslationFunctions = {
 	 */
 	hillSaveError: () => LocalizedString
 	cycles: {
+		/**
+		 * No cycles yet.
+		 */
+		sprintsNone: () => LocalizedString
+		/**
+		 * Take them out of the cycle
+		 */
+		sprintUnfinishedLeave: () => LocalizedString
+		/**
+		 * Delete this cycle and its record? Its work items are left in no cycle.
+		 */
+		sprintDeleteConfirmUnplanned: () => LocalizedString
+		/**
+		 * The workflow didn't allow dropping {items}. Those that were in the cycle are no longer in one.
+		 */
+		sprintDropRefusedUnplanned: (arg: { items: string }) => LocalizedString
+		/**
+		 * Plan a cycle on the Cycles page to bet in.
+		 */
+		bettingNoSprintsUnplanned: () => LocalizedString
+		/**
+		 * Work in these statuses isn't committed to yet, so the board hides it unless it is in the cycle shown.
+		 */
+		boardSettingsBacklogStatusesHintUnplanned: () => LocalizedString
+		/**
+		 * Take the items under it out of the cycle too?
+		 */
+		sprintChildrenRemoveUnplanned: () => LocalizedString
 		/**
 		 * Plan a cycle in the backlog to bet in.
 		 */

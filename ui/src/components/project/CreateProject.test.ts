@@ -152,7 +152,7 @@ describe('CreateProject', () => {
         isPublic: false,
         color: 'gray',
         teamId: 't1',
-        disabledFeatures: ['roadmaps'],
+        disabledFeatures: ['backlog', 'roadmaps'],
         enabledFeatures: ['cycles', 'cooldown', 'pitches', 'hillCharts'],
       },
     });

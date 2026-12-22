@@ -3639,6 +3639,15 @@ const ru: Translation = {
   sprintNone: 'Без спринта',
   sprintChildrenMove: 'Переместить дочерние элементы в {name:string}?',
   sprintChildrenRemove: 'Вернуть в бэклог и дочерние элементы?',
+  sprintsNone: 'Спринтов пока нет.',
+  sprintUnfinishedLeave: 'Убрать из спринта',
+  sprintDeleteConfirmUnplanned: 'Удалить этот спринт и его запись? Его рабочие элементы не будут ни в одном спринте.',
+  sprintDropRefusedUnplanned:
+    'Рабочий процесс не позволил отменить {items:string}. Те, что были в спринте, больше не входят ни в один.',
+  bettingNoSprintsUnplanned: 'Запланируйте спринт на странице «Спринты», чтобы делать ставки.',
+  boardSettingsBacklogStatusesHintUnplanned:
+    'Работа в этих статусах ещё не взята в обязательства, поэтому доска скрывает её, если она не в показанном спринте.',
+  sprintChildrenRemoveUnplanned: 'Убрать из спринта и вложенные элементы?',
   sprintSaved: 'Спринт сохранён.',
   sprintDeleted: 'Спринт удалён.',
   sprintStarted: 'Спринт начат.',
@@ -3765,7 +3774,6 @@ const ru: Translation = {
   projectFeaturesHint: 'Отключите то, чем проект не пользуется. Ничего не удаляется и вернётся после включения.',
   projectFeatureSprints: 'Спринты',
   projectFeatureTimeTracking: 'Учёт времени',
-  projectFeaturesSprintsHint: 'Спринты планируются из бэклога, поэтому он должен быть включён.',
   projectFeaturesReportsHint: 'Трассируемость и инциденты входят в отчёты, поэтому они должны быть включены.',
   projectFeaturesSaved: 'Возможности сохранены.',
   projectFeaturesSaveError: 'Не удалось сохранить возможности.',
@@ -7781,7 +7789,7 @@ const ru: Translation = {
   workItemTypePitch: 'Питч',
   projectFeaturePitches: 'Питчи и ставки',
   projectFeaturePitchesHint:
-    'Питчи прорабатываются, а затем на них делают ставку. До этого питч не виден в бэклоге и на досках.',
+    'Питчи прорабатываются, затем на них делают ставки. До этого питч не является запланированной работой.',
   pitchProblem: 'Проблема',
   pitchSolution: 'Решение',
   pitchRabbitHoles: 'Подводные камни',
@@ -7850,6 +7858,15 @@ const ru: Translation = {
   hillSaveError: 'Не удалось переместить элемент.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    sprintsNone: 'Циклов пока нет.',
+    sprintUnfinishedLeave: 'Убрать из цикла',
+    sprintDeleteConfirmUnplanned: 'Удалить этот цикл и его запись? Его рабочие элементы не будут ни в одном цикле.',
+    sprintDropRefusedUnplanned:
+      'Рабочий процесс не позволил отменить {items:string}. Те, что были в цикле, больше не входят ни в один.',
+    bettingNoSprintsUnplanned: 'Запланируйте цикл на странице «Циклы», чтобы делать ставки.',
+    boardSettingsBacklogStatusesHintUnplanned:
+      'Работа в этих статусах ещё не взята в обязательства, поэтому доска скрывает её, если она не в показанном цикле.',
+    sprintChildrenRemoveUnplanned: 'Убрать из цикла и вложенные элементы?',
     bettingNoSprints: 'Запланируйте цикл в бэклоге, чтобы сделать ставку.',
     bettingSprintLabel: 'Цикл для ставки',
     pitchInCycleError: 'Питч в цикле сохраняет проблему и аппетит.',

@@ -16,7 +16,7 @@ func TestProjectFeaturesNormalize(t *testing.T) {
 		{name: "everything on", disabled: []string{}, want: []string{}},
 		{name: "orders and drops repeats", disabled: []string{"retros", "board", "retros"},
 			want: []string{"board", "retros"}},
-		{name: "no backlog means no sprints", disabled: []string{"backlog"}, want: []string{"backlog", "sprints", "cycles", "cooldown", "pitches", "hillCharts"}},
+		{name: "sprints don't need the backlog", disabled: []string{"backlog"}, want: []string{"backlog"}},
 		{name: "sprints can go on their own", disabled: []string{"sprints"}, want: []string{"sprints", "cycles", "cooldown", "pitches", "hillCharts"}},
 		{name: "no reports means no traceability or incidents", disabled: []string{"reports"},
 			want: []string{"reports", "traceability", "incidents"}},

@@ -769,6 +769,9 @@
     router.on(`${appRoutes.projects}/:projectId/backlog`, params => {
       showPage(() => import('./pages/project/ProjectBacklog.svelte'), params, 'project-backlog');
     });
+    router.on(`${appRoutes.projects}/:projectId/sprints`, params => {
+      showPage(() => import('./pages/project/ProjectBacklog.svelte'), params, 'project-sprints');
+    });
     router.on(`${appRoutes.projects}/:projectId/sprints/:sprintId`, params => {
       showPage(() => import('./pages/project/ProjectSprint.svelte'), params, 'project-sprint');
     });

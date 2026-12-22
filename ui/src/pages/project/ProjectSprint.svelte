@@ -134,20 +134,24 @@
   const stateName = (state: Sprint['state']) =>
     ({ planned: $LL.sprintPlanned(), active: $LL.sprintActive(), completed: '' })[state];
   const linkClass = 'text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600';
+
+  const backlogged = $derived(featureEnabled(meta.disabledFeatures, 'backlog'));
 </script>
 
 <svelte:head>
   <title>{sprint?.name ?? $PL.workItemSprint()} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+<ProjectPageLayout activePage={backlogged ? 'backlog' : 'sprints'} {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
   archivedAt={meta.archivedAt}
   archivedByName={meta.archivedByName} feature="sprints">
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
     <nav class="mb-4 text-sm">
       <a class={linkClass} href="{appRoutes.projects}/{projectId}">{projectName}</a>
       <span class="mx-1" aria-hidden="true">/</span>
-      <a class={linkClass} href="{appRoutes.projects}/{projectId}/backlog">{$LL.backlog()}</a>
+      <a class={linkClass} href="{appRoutes.projects}/{projectId}/{backlogged ? 'backlog' : 'sprints'}">
+        {backlogged ? $LL.backlog() : $PL.projectFeatureSprints()}
+      </a>
     </nav>
 
     {#if missing}

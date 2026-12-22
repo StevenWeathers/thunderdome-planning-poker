@@ -49,13 +49,13 @@ describe('ProjectFeatureSettings', () => {
     await expect.element(box('Run sprints as cycles')).toBeDisabled();
   });
 
-  it('has no sprints without the backlog', async () => {
-    open();
+  it('keeps sprints without the backlog', async () => {
+    open(['cycles']);
 
     await userEvent.click(box('Backlog'));
 
-    await expect.element(box('Sprints')).toBeDisabled();
-    await expect.element(box('Sprints')).not.toBeChecked();
+    await expect.element(box('Sprints')).toBeEnabled();
+    await expect.element(box('Sprints')).toBeChecked();
   });
 
   it('offers the newer features, each on its own', async () => {

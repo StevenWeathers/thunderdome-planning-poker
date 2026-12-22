@@ -3619,6 +3619,15 @@ const fa: Translation = {
   sprintNone: 'بدون اسپرینت',
   sprintChildrenMove: 'موارد زیرمجموعه نیز به {name:string} منتقل شوند؟',
   sprintChildrenRemove: 'موارد زیرمجموعه نیز به بک‌لاگ بروند؟',
+  sprintsNone: 'هنوز اسپرینتی نیست.',
+  sprintUnfinishedLeave: 'خارج کردن از اسپرینت',
+  sprintDeleteConfirmUnplanned: 'این اسپرینت و سابقه آن حذف شود؟ موارد کاری آن در هیچ اسپرینتی نخواهند بود.',
+  sprintDropRefusedUnplanned:
+    'گردش کار اجازه کنار گذاشتن {items:string} را نداد. آن‌هایی که در اسپرینت بودند دیگر در هیچ اسپرینتی نیستند.',
+  bettingNoSprintsUnplanned: 'برای شرط‌بندی، در صفحه «اسپرینت‌ها» یک اسپرینت برنامه‌ریزی کنید.',
+  boardSettingsBacklogStatusesHintUnplanned:
+    'کار در این وضعیت‌ها هنوز تعهد نشده است، بنابراین برد آن را پنهان می‌کند مگر در اسپرینت نمایش‌داده‌شده باشد.',
+  sprintChildrenRemoveUnplanned: 'موارد زیرمجموعه آن هم از اسپرینت خارج شوند؟',
   sprintSaved: 'اسپرینت ذخیره شد.',
   sprintDeleted: 'اسپرینت حذف شد.',
   sprintStarted: 'اسپرینت شروع شد.',
@@ -3742,7 +3751,6 @@ const fa: Translation = {
   projectFeaturesHint: 'هر چه این پروژه استفاده نمی‌کند را خاموش کنید. چیزی حذف نمی‌شود و با روشن کردن دوباره برمی‌گردد.',
   projectFeatureSprints: 'اسپرینت‌ها',
   projectFeatureTimeTracking: 'ثبت زمان',
-  projectFeaturesSprintsHint: 'اسپرینت‌ها از بک‌لاگ برنامه‌ریزی می‌شوند و به آن نیاز دارند.',
   projectFeaturesReportsHint: 'ردیابی و رخدادها بخشی از گزارش‌ها هستند و به آن نیاز دارند.',
   projectFeaturesSaved: 'قابلیت‌ها ذخیره شدند.',
   projectFeaturesSaveError: 'ذخیره قابلیت‌ها ممکن نشد.',
@@ -7715,7 +7723,7 @@ const fa: Translation = {
   workItemTypePitch: 'طرح پیشنهادی',
   projectFeaturePitches: 'طرح‌ها و شرط‌بندی',
   projectFeaturePitchesHint:
-    'طرح‌ها ابتدا شکل می‌گیرند و سپس روی آن‌ها شرط‌بندی می‌شود. تا آن زمان طرح در بک‌لاگ و تابلوها دیده نمی‌شود.',
+    'پیچ‌ها شکل داده می‌شوند و سپس روی آن‌ها شرط‌بندی می‌شود. تا آن زمان، پیچ کار برنامه‌ریزی‌شده نیست.',
   pitchProblem: 'مسئله',
   pitchSolution: 'راه‌حل',
   pitchRabbitHoles: 'دام‌ها',
@@ -7784,6 +7792,15 @@ const fa: Translation = {
   hillSaveError: 'جابه‌جایی مورد ناموفق بود.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    sprintsNone: 'هنوز چرخه‌ای نیست.',
+    sprintUnfinishedLeave: 'خارج کردن از چرخه',
+    sprintDeleteConfirmUnplanned: 'این چرخه و سابقه آن حذف شود؟ موارد کاری آن در هیچ چرخه‌ای نخواهند بود.',
+    sprintDropRefusedUnplanned:
+      'گردش کار اجازه کنار گذاشتن {items:string} را نداد. آن‌هایی که در چرخه بودند دیگر در هیچ چرخه‌ای نیستند.',
+    bettingNoSprintsUnplanned: 'برای شرط‌بندی، در صفحه «چرخه‌ها» یک چرخه برنامه‌ریزی کنید.',
+    boardSettingsBacklogStatusesHintUnplanned:
+      'کار در این وضعیت‌ها هنوز تعهد نشده است، بنابراین برد آن را پنهان می‌کند مگر در چرخه نمایش‌داده‌شده باشد.',
+    sprintChildrenRemoveUnplanned: 'موارد زیرمجموعه آن هم از چرخه خارج شوند؟',
     bettingNoSprints: 'برای شرط‌بندی یک چرخه در بک‌لاگ برنامه‌ریزی کنید.',
     bettingSprintLabel: 'چرخه برای شرط‌بندی',
     pitchInCycleError: 'طرحی که در چرخه است مسئله و اشتهای خود را حفظ می‌کند.',

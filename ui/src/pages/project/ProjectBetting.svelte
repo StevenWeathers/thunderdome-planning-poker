@@ -16,6 +16,7 @@
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
+  import { featureEnabled } from '../../components/project/projectFeatures';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -186,7 +187,7 @@
 
       <div class="space-y-6">
         {#if !open.length}
-          <p class="text-gray-600 dark:text-gray-400">{$PL.bettingNoSprints()}</p>
+          <p class="text-gray-600 dark:text-gray-400">{featureEnabled(meta.disabledFeatures, 'backlog') ? $PL.bettingNoSprints() : $PL.bettingNoSprintsUnplanned()}</p>
         {/if}
         {#each open as sprint (sprint.id)}
           {@const bets = betIn(sprint.id)}

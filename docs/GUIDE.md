@@ -2663,8 +2663,8 @@ A project belongs to an organization, a department or a team. Open its **Project
 - To fill a new project from Jira, tick **Import the issues of a Jira project into it** when creating it, and
   [see below](#import-a-jira-project-into-a-project).
 - Pick how the team works when creating a project: **Scrum** has everything on except Cycles, Pitches and betting,
-  Hill charts and Cooldown. **Kanban** also has Sprints off. **Shape Up** has those four on and Roadmaps off, as it plans one cycle at
-  a time. The
+  Hill charts and Cooldown. **Kanban** also has Sprints off. **Shape Up** has those four on, and the Backlog and Roadmaps off, as it
+  plans one cycle at a time. The
   features are listed below the choice, so tick or untick any of them before creating the project. A pattern only
   suggests where to start, and admins can [change the features](#turn-off-features-a-project-doesnt-use) later.
 - Through the API, a new project has every feature on unless the request lists some in `disabledFeatures`, apart from
@@ -3274,7 +3274,7 @@ is on to begin with except those last four, which the **Shape Up** pattern turns
   items have no release field, and without Time tracking there is no logging work or original estimate.
 - Nothing is deleted. Everything comes back when the feature is turned on again.
 - Without Sprints the backlog lists all unfinished work, including what was left in a sprint.
-- Sprints are planned from the Backlog page, so turning off the Backlog turns off Sprints too.
+- Without the Backlog, sprints are planned on a [Sprints page](#without-a-backlog) of their own.
 - Cycles are a way of running sprints, so turning off Sprints turns them off too.
 - Traceability and Incidents are pages of the Reports, so turning off Reports turns them off too. Turn them back on from
   there, or leave Reports on and turn off just one of them.
@@ -3614,6 +3614,20 @@ complete sprints. Deleting one is limited to project admins.
   recorded then. Items closed [without being delivered](#closed-without-being-delivered) are listed as **Dropped**.
   Items deleted since are missing from it.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
+
+#### Without a backlog
+
+Turn off **Backlog** to run sprints, or cycles, with no list of everything unplanned, as Shape Up does. A **Sprints**
+page, **Cycles** in a project with cycles, takes its place in the project's menu.
+
+- It lists the running, planned and completed sprints, to create, edit, start, complete, delete and estimate as on the
+  Backlog page, with the same team filter. Items can be moved between the listed sprints and into order.
+- Work that isn't in a sprint is found under **Work items**, and put in one from its sprint field.
+- Completing a sprint offers to move unfinished work to a planned sprint or drop it, and chooses neither for you
+  without a planned sprint, unless cycles are on, which drop by default. Only when there is neither a planned sprint nor
+  a status to drop into can the work be taken out of the sprint and left in none.
+- There is no ranking by score, which orders the backlog. Turning the Backlog back on brings everything back.
+- Through the API, `"unfinished": "backlog"` on completing a sprint still works and leaves the items in no sprint.
 
 #### Sprint Capacity
 

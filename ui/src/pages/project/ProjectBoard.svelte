@@ -463,7 +463,9 @@
       .then(kept => {
         notifications.success($PL.sprintCompletedMessage());
         if (kept.length) {
-          notifications.warning($PL.sprintDropRefused({ items: kept.map(item => item.itemKey).join(', ') }), 15000);
+          const items = kept.map(item => item.itemKey).join(', ');
+          const backlogged = featureEnabled(meta.disabledFeatures, 'backlog');
+          notifications.warning((backlogged ? $PL.sprintDropRefused : $PL.sprintDropRefusedUnplanned)({ items }), 15000);
         }
         // with nothing running the board goes back to everything
         view = '';
@@ -758,6 +760,7 @@
       <CompleteSprint
         pitches={featureEnabled(meta.disabledFeatures, 'pitches')}
         dropByDefault={featureEnabled(meta.disabledFeatures, 'cycles')}
+        backlogged={featureEnabled(meta.disabledFeatures, 'backlog')}
         {xfetch}
         {projectPrefix}
         sprint={shown}

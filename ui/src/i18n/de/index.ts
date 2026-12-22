@@ -3682,6 +3682,16 @@ const de: Translation = {
   sprintNone: 'Ohne Sprint',
   sprintChildrenMove: 'Auch die untergeordneten Elemente nach {name:string} verschieben?',
   sprintChildrenRemove: 'Auch die untergeordneten Elemente in den Backlog verschieben?',
+  sprintsNone: 'Noch keine Sprints.',
+  sprintUnfinishedLeave: 'Aus dem Sprint nehmen',
+  sprintDeleteConfirmUnplanned:
+    'Diesen Sprint und seine Aufzeichnung löschen? Seine Arbeitselemente gehören dann zu keinem Sprint.',
+  sprintDropRefusedUnplanned:
+    'Der Workflow hat das Verwerfen von {items:string} nicht erlaubt. Die Elemente aus dem Sprint gehören jetzt zu keinem Sprint.',
+  bettingNoSprintsUnplanned: 'Planen Sie auf der Seite „Sprints“ einen Sprint, um darin zu wetten.',
+  boardSettingsBacklogStatusesHintUnplanned:
+    'Arbeit in diesen Status ist noch nicht zugesagt, daher blendet das Board sie aus, sofern sie nicht im angezeigten Sprint ist.',
+  sprintChildrenRemoveUnplanned: 'Auch die untergeordneten Elemente aus dem Sprint nehmen?',
   sprintSaved: 'Sprint gespeichert.',
   sprintDeleted: 'Sprint gelöscht.',
   sprintStarted: 'Sprint gestartet.',
@@ -3809,7 +3819,6 @@ const de: Translation = {
     'Schalte aus, was dieses Projekt nicht nutzt. Nichts wird gelöscht, beim Einschalten ist alles wieder da.',
   projectFeatureSprints: 'Sprints',
   projectFeatureTimeTracking: 'Zeiterfassung',
-  projectFeaturesSprintsHint: 'Sprints werden aus dem Backlog geplant und benötigen es daher.',
   projectFeaturesReportsHint: 'Rückverfolgbarkeit und Vorfälle gehören zu den Berichten und benötigen sie daher.',
   projectFeaturesSaved: 'Funktionen gespeichert.',
   projectFeaturesSaveError: 'Die Funktionen konnten nicht gespeichert werden.',
@@ -7885,7 +7894,7 @@ const de: Translation = {
   workItemTypePitch: 'Pitch',
   projectFeaturePitches: 'Pitches und Wetten',
   projectFeaturePitchesHint:
-    'Pitches werden ausgearbeitet und dann wird auf sie gesetzt. Bis dahin erscheint ein Pitch nicht in Backlog und Boards.',
+    'Pitches werden ausgearbeitet, dann wird darauf gewettet. Vorher ist ein Pitch keine geplante Arbeit.',
   pitchProblem: 'Problem',
   pitchSolution: 'Lösung',
   pitchRabbitHoles: 'Fallstricke',
@@ -7955,6 +7964,16 @@ const de: Translation = {
   hillSaveError: 'Das Element konnte nicht verschoben werden.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    sprintsNone: 'Noch keine Zyklen.',
+    sprintUnfinishedLeave: 'Aus dem Zyklus nehmen',
+    sprintDeleteConfirmUnplanned:
+      'Diesen Zyklus und seine Aufzeichnung löschen? Seine Arbeitselemente gehören dann zu keinem Zyklus.',
+    sprintDropRefusedUnplanned:
+      'Der Workflow hat das Verwerfen von {items:string} nicht erlaubt. Die Elemente aus dem Zyklus gehören jetzt zu keinem Zyklus.',
+    bettingNoSprintsUnplanned: 'Planen Sie auf der Seite „Zyklen“ einen Zyklus, um darin zu wetten.',
+    boardSettingsBacklogStatusesHintUnplanned:
+      'Arbeit in diesen Status ist noch nicht zugesagt, daher blendet das Board sie aus, sofern sie nicht im angezeigten Zyklus ist.',
+    sprintChildrenRemoveUnplanned: 'Auch die untergeordneten Elemente aus dem Zyklus nehmen?',
     bettingNoSprints: 'Plane im Backlog einen Zyklus, in den gesetzt werden kann.',
     bettingSprintLabel: 'Zyklus für die Wette',
     pitchInCycleError: 'Ein Pitch in einem Zyklus behält sein Problem und seinen Appetit.',

@@ -23,19 +23,27 @@
     dropByDefault?: boolean;
     /** whether there may be bets, which have to be seen before completing */
     pitches?: boolean;
+    /** whether there is a backlog for unfinished items to go back to */
+    backlogged?: boolean;
     toggleClose: () => void;
     onComplete: (completion: SprintCompletion) => void;
   }
 
-  let { xfetch, projectPrefix, sprint, targets, statuses, dropByDefault = false, pitches = false, toggleClose, onComplete }: Props =
+  let { xfetch, projectPrefix, sprint, targets, statuses, dropByDefault = false, pitches = false, backlogged = true, toggleClose, onComplete }: Props =
     $props();
 
   const unfinishedCount = $derived(sprint.progress.toDo + sprint.progress.inProgress);
   const dropStatuses = $derived(
     statuses.filter(status => status.category === 'done' && status.notDelivered && !status.hidden),
   );
-  let unfinished = $state<SprintCompletion['unfinished']>(
-    untrack(() => (dropByDefault && dropStatuses.length ? 'drop' : targets.length ? 'move' : 'backlog')),
+  // without a backlog, dropping work is never chosen for someone who didn't ask for it
+  let unfinished = $state<SprintCompletion['unfinished'] | ''>(
+    untrack(() => {
+      if (dropByDefault && dropStatuses.length) {
+        return 'drop';
+      }
+      return targets.length ? 'move' : backlogged ? 'backlog' : '';
+    }),
   );
   let targetId = $state(untrack(() => targets[0]?.id ?? ''));
   let statusId = $state(
@@ -71,7 +79,7 @@
 
   function onSubmit(event: Event) {
     event.preventDefault();
-    const choice = unfinishedCount ? unfinished : 'backlog';
+    const choice = (unfinishedCount && unfinished) || 'backlog';
     onComplete({
       unfinished: choice,
       targetSprintId: choice === 'move' ? targetId : '',
@@ -110,10 +118,12 @@
             </div>
           </div>
         {/if}
-        <label class={choiceClass}>
-          <input type="radio" value="backlog" bind:group={unfinished} />
-          {$LL.sprintUnfinishedBacklog()}
-        </label>
+        {#if backlogged || (!targets.length && !dropStatuses.length)}
+          <label class={choiceClass}>
+            <input type="radio" value="backlog" bind:group={unfinished} />
+            {backlogged ? $LL.sprintUnfinishedBacklog() : $PL.sprintUnfinishedLeave()}
+          </label>
+        {/if}
         {#if dropStatuses.length}
           <div class="flex flex-wrap items-center gap-2">
             <label class={choiceClass}>
@@ -162,7 +172,7 @@
     {/if}
     <div class="flex justify-end gap-2">
       <HollowButton onClick={toggleClose}>{$LL.cancel()}</HollowButton>
-      <SolidButton type="submit" testid="sprint-complete-confirm" disabled={loading || loadFailed}>{$PL.sprintComplete()}</SolidButton>
+      <SolidButton type="submit" testid="sprint-complete-confirm" disabled={loading || loadFailed || (unfinishedCount > 0 && !unfinished)}>{$PL.sprintComplete()}</SolidButton>
     </div>
   </form>
 </Modal>

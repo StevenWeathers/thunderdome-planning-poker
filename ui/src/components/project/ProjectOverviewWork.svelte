@@ -108,7 +108,9 @@
       <section class={cardClass} aria-labelledby="overview-sprint" data-testid="overview-sprint">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="overview-sprint" class={headingClass}>{$PL.projectActiveSprint()}</h2>
-          <a class={linkClass} href="{appRoutes.projects}/{projectId}/backlog">{$LL.backlog()}</a>
+          <a class={linkClass} href="{appRoutes.projects}/{projectId}/{featureOn('backlog') ? 'backlog' : 'sprints'}">
+            {featureOn('backlog') ? $LL.backlog() : $PL.projectFeatureSprints()}
+          </a>
         </div>
         {#if sprint}
           <div class="mb-2 flex flex-wrap items-baseline gap-x-3">
