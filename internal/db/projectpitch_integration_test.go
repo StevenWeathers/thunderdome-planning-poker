@@ -258,6 +258,38 @@ func TestProjectPitches(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrPitchNotReady)
 	})
 
+	t.Run("leaves alone what was moved elsewhere when a sprint is completed and reopened", func(t *testing.T) {
+		bet := add("Returns", "pitch", "")
+		stays := add("Label", "story", bet.ID)
+		leaves := add("Refund", "story", bet.ID)
+		sprint := func(name string) string {
+			return insertID(t, d,
+				`INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, $2) RETURNING id`, p.ID, name)
+		}
+		first, next := sprint("Three"), sprint("Four")
+		sprintOf := func(id string) string {
+			item, err := items.GetItem(ctx, p.ID, id)
+			require.NoError(t, err)
+			if item.SprintID == nil {
+				return ""
+			}
+
+			return *item.SprintID
+		}
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, first, false, "", ""))
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{leaves.ID}, "", false, "", ""))
+		require.NoError(t, items.StartSprint(ctx, p.ID, first, "2027-01-04", "2027-01-15"))
+
+		require.NoError(t, items.CompleteSprint(ctx, p.ID, first, user, thunderdome.SprintUnfinishedMove, next))
+		assert.Equal(t, next, sprintOf(stays.ID))
+		assert.Empty(t, sprintOf(leaves.ID))
+
+		require.NoError(t, items.ReopenSprint(ctx, p.ID, first, user))
+		assert.Equal(t, first, sprintOf(stays.ID))
+		assert.Empty(t, sprintOf(leaves.ID))
+		require.NoError(t, items.CompleteSprint(ctx, p.ID, first, user, thunderdome.SprintUnfinishedBacklog, ""))
+	})
+
 	t.Run("takes its work along when an import puts it in a sprint", func(t *testing.T) {
 		imported := add("Imported", "pitch", "")
 		under := add("Under it", "story", imported.ID)

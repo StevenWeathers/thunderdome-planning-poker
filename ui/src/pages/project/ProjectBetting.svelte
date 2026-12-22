@@ -45,7 +45,9 @@
 
   const canEdit = $derived(!meta.archivedAt && meta.role !== 'VIEWER');
   const open = $derived(bettingSprints(sprints));
-  const ready = $derived((pitches ?? []).filter(item => item.pitch?.state === 'ready'));
+  const done = $derived(new Set(lookups.statuses.filter(status => status.category === 'done').map(status => status.id)));
+  // finished work is not bet on again
+  const ready = $derived((pitches ?? []).filter(item => item.pitch?.state === 'ready' && !done.has(item.statusId)));
   const betIn = (sprintId: string) => (pitches ?? []).filter(item => item.sprintId === sprintId);
   const sized = (bets: WorkItem[], appetite: string) => bets.filter(item => item.pitch?.appetite === appetite).length;
   const sprintName = (sprint: Sprint) => (sprint.teamName ? `${sprint.teamName}: ${sprint.name}` : sprint.name);

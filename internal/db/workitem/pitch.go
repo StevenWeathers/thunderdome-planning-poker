@@ -263,10 +263,12 @@ func (s *Service) savePitch(ctx context.Context, tx *sql.Tx, itemID string, user
 	return recordChanges(ctx, tx, itemID, userID, before)
 }
 
-// followPitch carries a pitch's work with it when it changes sprint, which is how it is bet on and withdrawn: what is
-// unfinished under it goes into the sprint it goes to, or out of the one it leaves. from and to are empty for none. It
+// followPitch follows up on an item changing sprint, which is how a pitch is bet on and withdrawn. With carry what is
+// unfinished under a pitch goes into the sprint it goes to, or out of the one it leaves. from and to are empty for none. It
 // does nothing for other items, or in a project with pitches off. A pitch that leaves is ready again if it can be.
-func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, from string, to string) error {
+func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, from string, to string,
+	carry bool,
+) error {
 	if from == to {
 		return nil
 	}
@@ -297,6 +299,9 @@ func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, 
 		return err
 	}
 
+	if !carry {
+		return nil
+	}
 	// an item is at most two below a pitch
 	ids, err := queryIDs(ctx, tx,
 		`SELECT i.id FROM thunderdome.project_item i
@@ -312,7 +317,7 @@ func followPitch(ctx context.Context, tx *sql.Tx, userID string, itemID string, 
 		return err
 	}
 
-	return setGroup(ctx, tx, userID, sprintColumn, ids, to)
+	return setGroup(ctx, tx, userID, sprintColumn, ids, to, false)
 }
 
 // copyPitch gives a clone the texts and appetite of the pitch it is made from, still to be shaped

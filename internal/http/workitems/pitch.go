@@ -12,7 +12,8 @@ import (
 //	@Summary		Set Item Pitch
 //	@Description	changes the solution, rabbit holes, no-gos, appetite or state of a pitch, leaving alone what is left
 //	@Description	out. Its problem is the item's description. The appetite is small, big or empty, and the state shaping or
-//	@Description	ready. Ready needs a problem and an appetite, and clearing either returns a ready pitch to shaping. A pitch
+//	@Description	ready, or notBet for a ready one that is passed over. Ready needs a problem and an appetite, and clearing either
+//	@Description	returns a ready pitch to shaping. A pitch
 //	@Description	in a sprint is bet: its state can't be changed and its appetite and problem can't be cleared. The project
 //	@Description	must have pitches turned on. Any project member may.
 //	@Tags			workItem

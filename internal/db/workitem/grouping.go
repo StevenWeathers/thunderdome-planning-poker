@@ -72,8 +72,11 @@ func itemsToGroup(ctx context.Context, tx *sql.Tx, projectID string, column stri
 }
 
 // setGroup puts items into a group, or into none when it is empty, recording it on each that changes. The column is
-// one of the constants above.
-func setGroup(ctx context.Context, tx *sql.Tx, userID string, column string, itemIDs []string, groupID string) error {
+// one of the constants above. With carry a pitch takes its work with it, which is not wanted when
+// everything in a sprint is being moved anyway.
+func setGroup(ctx context.Context, tx *sql.Tx, userID string, column string, itemIDs []string, groupID string,
+	carry bool,
+) error {
 	for _, itemID := range itemIDs {
 		before, err := readItemState(ctx, tx, itemID)
 		if err != nil {
@@ -103,7 +106,7 @@ func setGroup(ctx context.Context, tx *sql.Tx, userID string, column string, ite
 			continue
 		}
 		if column == sprintColumn {
-			if err := followPitch(ctx, tx, userID, itemID, from, groupID); err != nil {
+			if err := followPitch(ctx, tx, userID, itemID, from, groupID, carry); err != nil {
 				return err
 			}
 		}
