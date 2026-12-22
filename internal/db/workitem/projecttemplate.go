@@ -411,9 +411,11 @@ func (s *Service) snapshotItems(ctx context.Context, projectID string, itemIDs [
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT i.id, COALESCE(i.parent_id::text, ''), i.title, COALESCE(i.description, ''), t.type_key,
 			st.status_key, COALESCE(p.priority_key, ''), COALESCE(i.story_points, ''),
-			COALESCE(i.original_estimate_hours, 0), array_to_json(i.labels)
+			COALESCE(i.original_estimate_hours, 0), array_to_json(i.labels), COALESCE(pp.solution, ''),
+			COALESCE(pp.rabbit_holes, ''), COALESCE(pp.no_gos, ''), COALESCE(pp.appetite, '')
 		FROM thunderdome.project_item i
 		JOIN thunderdome.item_type t ON t.id = i.type_id
+		LEFT JOIN thunderdome.project_item_pitch pp ON pp.item_id = i.id AND t.is_pitch
 		JOIN thunderdome.item_status st ON st.id = i.status_id
 		LEFT JOIN thunderdome.item_priority p ON p.id = i.priority_id
 		WHERE i.project_id = $1 AND i.archived_at IS NULL
@@ -433,13 +435,16 @@ func (s *Service) snapshotItems(ctx context.Context, projectID string, itemIDs [
 		var f found
 		var labels []byte
 		if err := rows.Scan(&f.id, &f.parent, &f.item.Title, &f.item.Description, &f.item.Type, &f.item.Status,
-			&f.item.Priority, &f.item.StoryPoints, &f.item.OriginalEstimateHours, &labels); err != nil {
+			&f.item.Priority, &f.item.StoryPoints, &f.item.OriginalEstimateHours, &labels, &f.item.Solution,
+			&f.item.RabbitHoles, &f.item.NoGos, &f.item.Appetite); err != nil {
 			return nil, fmt.Errorf("scan template item error: %w", err)
 		}
 		if err := json.Unmarshal(labels, &f.item.Labels); err != nil {
 			return nil, fmt.Errorf("decode template item labels error: %w", err)
 		}
-		f.item.Description = projectImages.ReplaceAllString(f.item.Description, "")
+		for _, text := range []*string{&f.item.Description, &f.item.Solution, &f.item.RabbitHoles, &f.item.NoGos} {
+			*text = projectImages.ReplaceAllString(*text, "")
+		}
 		parents[f.id] = f.parent
 		all = append(all, f)
 	}
@@ -812,6 +817,14 @@ func (s *Service) applyTemplateItems(ctx context.Context, tx *sql.Tx, projectID 
 		}
 		if err != nil {
 			return err
+		}
+		if saved.Solution != "" || saved.RabbitHoles != "" || saved.NoGos != "" || saved.Appetite != "" {
+			if err := writePitch(ctx, tx, id, thunderdome.ItemPitch{
+				Solution: s.sanitize(saved.Solution), RabbitHoles: s.sanitize(saved.RabbitHoles),
+				NoGos: s.sanitize(saved.NoGos), Appetite: saved.Appetite, State: thunderdome.PitchStateShaping,
+			}); err != nil {
+				return err
+			}
 		}
 		made[saved.Ref] = id
 	}

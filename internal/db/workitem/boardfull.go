@@ -90,6 +90,7 @@ func checkColumnLimit(ctx context.Context, tx *sql.Tx, projectID string, itemID 
 		return err
 	}
 	filter.BoardID, filter.SprintID, filter.HideOldDone, filter.HideBacklog = c.boardID, sprintID, true, true
+	filter.HideUnbetPitches = true
 	conditions, args := itemConditions(projectID, filter)
 	args = append(args, itemID)
 	item := fmt.Sprintf("$%d", len(args))

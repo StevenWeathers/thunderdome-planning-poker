@@ -24,6 +24,8 @@ var historyFields = []string{
 	thunderdome.ItemHistoryDebtImpact, thunderdome.ItemHistoryDebtEffort, thunderdome.ItemHistoryStartDate,
 	thunderdome.ItemHistoryEndDate,
 	thunderdome.ItemHistoryExternalReferenceID, thunderdome.ItemHistoryExternalReferenceLink,
+	thunderdome.ItemHistorySolution, thunderdome.ItemHistoryRabbitHoles, thunderdome.ItemHistoryNoGos,
+	thunderdome.ItemHistoryAppetite, thunderdome.ItemHistoryBetState,
 }
 
 // itemState holds the values of an item's fields as history records them
@@ -73,7 +75,12 @@ var itemStateQuery = `SELECT jsonb_build_object(
 		'startDate', ` + textValue("to_char(i.start_date, 'YYYY-MM-DD')") + `,
 		'endDate', ` + textValue("to_char(i.end_date, 'YYYY-MM-DD')") + `,
 		'externalReferenceId', ` + textValue("i.external_reference_id") + `,
-		'externalReferenceLink', ` + textValue("i.external_reference_link") + `
+		'externalReferenceLink', ` + textValue("i.external_reference_link") + `,
+		'solution', ` + textValue("md5(NULLIF(pitch.solution, ''))") + `,
+		'rabbitHoles', ` + textValue("md5(NULLIF(pitch.rabbit_holes, ''))") + `,
+		'noGos', ` + textValue("md5(NULLIF(pitch.no_gos, ''))") + `,
+		'appetite', ` + textValue("pitch.appetite") + `,
+		'betState', ` + textValue("pitch.bet_state") + `
 	)
 	FROM thunderdome.project_item i
 	JOIN thunderdome.item_type t ON t.id = i.type_id
@@ -82,6 +89,7 @@ var itemStateQuery = `SELECT jsonb_build_object(
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
 	LEFT JOIN thunderdome.project_release rel ON rel.id = i.release_id
 	LEFT JOIN thunderdome.project_sprint sprint ON sprint.id = i.sprint_id
+	LEFT JOIN thunderdome.project_item_pitch pitch ON pitch.item_id = i.id
 	WHERE i.id = $1`
 
 func readItemState(ctx context.Context, tx *sql.Tx, itemID string) (itemState, error) {

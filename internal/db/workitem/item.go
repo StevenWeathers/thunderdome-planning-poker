@@ -64,8 +64,19 @@ func (s *Service) projectLookups(ctx context.Context, q querier, projectID strin
 		return nil, err
 	}
 	lookups, err := allLookups(ctx, q, c)
-	if err != nil || !s.SubscriptionsEnabled {
-		return lookups, err
+	if err != nil {
+		return nil, err
+	}
+	pitches, err := pitchesOn(ctx, q, projectID)
+	if err != nil {
+		return nil, err
+	}
+	if !s.SubscriptionsEnabled {
+		if !pitches {
+			offerPitches(lookups, false)
+		}
+
+		return lookups, nil
 	}
 
 	var subscribed bool
@@ -79,6 +90,9 @@ func (s *Service) projectLookups(ctx context.Context, q querier, projectID strin
 		for _, entry := range slices.Concat(lookups.Types, lookups.Statuses, lookups.Priorities) {
 			entry.Hidden, entry.HiddenByParent = !entry.IsGlobal, false
 		}
+	}
+	if !pitches {
+		offerPitches(lookups, false)
 	}
 
 	return lookups, nil
@@ -376,6 +390,9 @@ func itemConditions(projectID string, filter thunderdome.ItemFilter) ([]string, 
 		args = append(args, value)
 		conditions = append(conditions, strings.ReplaceAll(condition, "?", fmt.Sprintf("$%d", len(args))))
 	}
+	if filter.HideUnbetPitches {
+		conditions = append(conditions, outsideUnbetPitches)
+	}
 	add("i.type_id = ?", filter.TypeID)
 	add("i.status_id = ?", filter.StatusID)
 	add("i.priority_id = ?", filter.PriorityID)
@@ -540,6 +557,9 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	if err := s.addAssignees(ctx, items); err != nil {
 		return nil, 0, err
 	}
+	if err := addPitches(ctx, s.DB, items, false); err != nil {
+		return nil, 0, err
+	}
 
 	return items, count, nil
 }
@@ -562,6 +582,9 @@ func (s *Service) GetItem(ctx context.Context, projectID string, itemID string) 
 		return nil, err
 	}
 	if err := s.addItemSkills(ctx, item); err != nil {
+		return nil, err
+	}
+	if err := addPitches(ctx, s.DB, []*thunderdome.Item{item}, true); err != nil {
 		return nil, err
 	}
 
@@ -1246,6 +1269,9 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		sprintID, input.OriginalEstimateHours, input.TechDebt, input.DebtImpact, input.DebtEffort,
 	); err != nil {
 		return fmt.Errorf("update item error: %w", err)
+	}
+	if err := keepPitchRules(ctx, tx, projectID, itemID, storedDescription); err != nil {
+		return err
 	}
 
 	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {

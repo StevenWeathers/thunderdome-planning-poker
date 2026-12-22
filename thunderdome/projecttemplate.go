@@ -187,6 +187,11 @@ type TemplateItem struct {
 	StoryPoints           string   `json:"storyPoints"`
 	OriginalEstimateHours float64  `json:"originalEstimateHours"`
 	Labels                []string `json:"labels"`
+	// Solution, RabbitHoles, NoGos and Appetite are what a pitch has beside its description
+	Solution    string `json:"solution,omitempty"`
+	RabbitHoles string `json:"rabbitHoles,omitempty"`
+	NoGos       string `json:"noGos,omitempty"`
+	Appetite    string `json:"appetite,omitempty"`
 }
 
 // TemplateDefinition is the criteria and rules of a project's definitions of done and ready

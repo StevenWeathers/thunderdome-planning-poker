@@ -148,6 +148,8 @@ type ItemLookup struct {
 	HierarchyLevel int `json:"hierarchyLevel"`
 	// IsIncident is set on the type incidents are made with
 	IsIncident bool `json:"isIncident"`
+	// IsPitch is set on the type pitches are made with
+	IsPitch bool `json:"isPitch"`
 	// IsRequirement is set on the type requirements are made with
 	IsRequirement bool `json:"isRequirement"`
 	IsGlobal      bool `json:"isGlobal"`
@@ -267,6 +269,8 @@ type Item struct {
 	ArchivedAt *time.Time `json:"archivedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`
 	UpdatedAt  time.Time  `json:"updatedAt"`
+	// Pitch is what a pitch has beside its description, left out for other items. Lists leave its texts empty.
+	Pitch *ItemPitch `json:"pitch,omitempty"`
 }
 
 // The stages unstarted work goes through
@@ -497,6 +501,8 @@ type ItemFilter struct {
 	QueryUserID string
 	// QueryTimeZone is the IANA zone the query's days are in, UTC when empty
 	QueryTimeZone string
+	// HideUnbetPitches leaves out pitches that are in no sprint and everything under them, as backlogs and boards do
+	HideUnbetPitches bool
 }
 
 // ItemSorts are the orders a list of items can be asked for

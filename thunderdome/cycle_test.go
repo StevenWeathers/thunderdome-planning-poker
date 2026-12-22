@@ -19,14 +19,14 @@ func TestNewProjectDisabledFeatures(t *testing.T) {
 		enabled  []string
 		want     []string
 	}{
-		{name: "opt in features start off", want: []string{"cycles", "cooldown"}},
-		{name: "one asked for starts on", enabled: []string{"cycles"}, want: []string{"cooldown"}},
-		{name: "others are kept", disabled: []string{"wiki"}, want: []string{"wiki", "cycles", "cooldown"}},
-		{name: "not listed twice", disabled: []string{"cycles"}, want: []string{"cycles", "cooldown"}},
+		{name: "opt in features start off", want: []string{"cycles", "cooldown", "pitches"}},
+		{name: "one asked for starts on", enabled: []string{"cycles"}, want: []string{"cooldown", "pitches"}},
+		{name: "others are kept", disabled: []string{"wiki"}, want: []string{"wiki", "cycles", "cooldown", "pitches"}},
+		{name: "not listed twice", disabled: []string{"cycles"}, want: []string{"cycles", "cooldown", "pitches"}},
 		{name: "asked for but sprints are off", disabled: []string{"sprints"}, enabled: []string{"cycles"},
-			want: []string{"sprints", "cycles", "cooldown"}},
+			want: []string{"sprints", "cycles", "cooldown", "pitches"}},
 		{name: "asked for but the backlog is off", disabled: []string{"backlog"}, enabled: []string{"cycles"},
-			want: []string{"backlog", "sprints", "cycles", "cooldown"}},
+			want: []string{"backlog", "sprints", "cycles", "cooldown", "pitches"}},
 	}
 
 	for _, tt := range tests {

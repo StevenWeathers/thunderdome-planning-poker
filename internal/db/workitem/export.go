@@ -58,6 +58,9 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 	if err := s.addAssignees(ctx, items); err != nil {
 		return nil, err
 	}
+	if err := addPitches(ctx, s.DB, items, true); err != nil {
+		return nil, err
+	}
 
 	fields, err := s.GetProjectCustomFields(ctx, projectID)
 	if err != nil {
@@ -75,8 +78,11 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 		out.Approval = item.ApprovalStatus
 		out.TechDebt, out.DebtImpact, out.DebtEffort = item.TechDebt, item.DebtImpact, item.DebtEffort
 		out.Score = item.Score
-		out.Description = imageTags.ReplaceAllString(
-			mentionAttributes.ReplaceAllString(s.sanitize(item.Description), ""), "")
+		out.Description = s.exportedText(item.Description)
+		if pitch := item.Pitch; pitch != nil {
+			out.Solution, out.RabbitHoles = s.exportedText(pitch.Solution), s.exportedText(pitch.RabbitHoles)
+			out.NoGos, out.Appetite, out.PitchState = s.exportedText(pitch.NoGos), pitch.Appetite, pitch.State
+		}
 		out.Assignees = make([]string, 0, len(item.Assignees))
 		for _, assignee := range item.Assignees {
 			out.Assignees = append(out.Assignees, assignee.Name)
@@ -103,6 +109,11 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 	}
 
 	return exported, nil
+}
+
+// exportedText is rich text as it leaves the project: without its pictures, and with those mentioned as plain names
+func (s *Service) exportedText(html string) string {
+	return imageTags.ReplaceAllString(mentionAttributes.ReplaceAllString(s.sanitize(html), ""), "")
 }
 
 // exportedCustomFields lists every field with the value the item holds, so that each item has the same columns

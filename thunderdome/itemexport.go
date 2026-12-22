@@ -31,6 +31,13 @@ type ExportedItem struct {
 	// Score is what the project's scoring model gives the item, left out when it has none. The inputs are among the
 	// custom fields.
 	Score *float64 `json:"score,omitempty" xml:"score,omitempty"`
+	// Solution, RabbitHoles, NoGos, Appetite and PitchState are what a pitch has, left out for other items. Its problem
+	// is the description.
+	Solution    string `json:"solution,omitempty" xml:"solution,omitempty"`
+	RabbitHoles string `json:"rabbitHoles,omitempty" xml:"rabbitHoles,omitempty"`
+	NoGos       string `json:"noGos,omitempty" xml:"noGos,omitempty"`
+	Appetite    string `json:"appetite,omitempty" xml:"appetite,omitempty"`
+	PitchState  string `json:"pitchState,omitempty" xml:"pitchState,omitempty"`
 	// ParentKey may name an item that isn't in the export
 	ParentKey string   `json:"parentKey" xml:"parentKey"`
 	Assignees []string `json:"assignees" xml:"assignees>assignee"`
