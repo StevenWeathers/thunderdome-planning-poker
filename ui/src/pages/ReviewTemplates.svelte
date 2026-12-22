@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
 
@@ -70,6 +71,7 @@
       <ReviewTemplates {xfetch} {notifications} apiPrefix={prefix} {subscribed} />
     {/key}
   {/if}
+  <GuideLink slug="soia-feedback" label={$LL.soiaGuideLink()} />
 {/snippet}
 
 {#if teamId}

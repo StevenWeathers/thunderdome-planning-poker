@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
 
   import { user } from '../stores';
@@ -39,4 +40,5 @@
       <ShoutoutBoard {xfetch} {notifications} />
     {/if}
   </div>
+  <GuideLink slug="peer-feedback" label={$LL.peerFeedbackGuideLink()} />
 </PageLayout>

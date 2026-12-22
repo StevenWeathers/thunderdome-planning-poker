@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
 
   import { user } from '../stores';
@@ -45,4 +46,5 @@
       {/if}
     {/if}
   </div>
+  <GuideLink slug="one-on-ones" label={$LL.oneOnOnesGuideLink()} />
 </PageLayout>

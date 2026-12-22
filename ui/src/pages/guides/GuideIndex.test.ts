@@ -68,8 +68,7 @@ describe('Guides index', () => {
 
     const category = page.getByRole('link', { name: 'Agile Ceremonies', exact: true });
     await expect.element(category).toHaveAttribute('href', '/guides/agile-ceremonies');
-    expect(page.getByRole('heading', { level: 2 }).elements()).toHaveLength(3);
-    expect(page.getByText('Feedback and Growth').query()).toBeNull();
+    expect(page.getByRole('heading', { level: 2 }).elements()).toHaveLength(4);
   });
 
   it('reads as English, left to right, whatever language the app is in', async () => {

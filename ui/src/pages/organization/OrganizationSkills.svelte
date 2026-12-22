@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
 
@@ -58,4 +59,5 @@
 
   <OrgSkillCatalog {xfetch} {notifications} apiPrefix={orgPrefix} />
   <OrgCredentialCatalog {xfetch} {notifications} apiPrefix={orgPrefix} />
+  <GuideLink slug="skills-matrix" label={$LL.skillsMatrixGuideLink()} />
 </OrgPageLayout>

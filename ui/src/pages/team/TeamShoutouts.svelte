@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
 
@@ -61,4 +62,5 @@
   {#key teamId}
     <ShoutoutBoard {xfetch} {notifications} audience={{ type: 'team', id: teamId }} />
   {/key}
+  <GuideLink slug="peer-feedback" label={$LL.peerFeedbackGuideLink()} />
 </TeamPageLayout>

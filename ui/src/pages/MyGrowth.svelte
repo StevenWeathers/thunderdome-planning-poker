@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ClipboardCheck, GraduationCap, MessageSquareLock, PartyPopper, Sprout, Target, Users } from '@lucide/svelte';
 
@@ -184,4 +185,5 @@
       {/if}
     </div>
   {/if}
+  <GuideLink slug="reviews-and-growth" label={$LL.reviewsGuideLink()} />
 </PageLayout>

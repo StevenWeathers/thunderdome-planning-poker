@@ -34,6 +34,15 @@ func (s *Service) publicPagePaths() []string {
 		"/guides/decision-records",
 		"/guides/capacity-planning",
 		"/guides/service-ownership",
+		"/guides/feedback-and-growth",
+		"/guides/soia-feedback",
+		"/guides/receiving-feedback",
+		"/guides/peer-feedback",
+		"/guides/one-on-ones",
+		"/guides/reviews-and-growth",
+		"/guides/team-health-checks",
+		"/guides/skills-matrix",
+		"/guides/feedback-loops",
 	}
 	if s.Config.FeaturePoker {
 		paths = append(paths, "/games")
