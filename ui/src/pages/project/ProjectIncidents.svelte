@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { Check } from '@lucide/svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
@@ -243,5 +244,6 @@
         </section>
       {/if}
     {/if}
+    <GuideLink slug="blameless-postmortems" label={$LL.postmortemGuideLink()} />
   </div>
 </ProjectPageLayout>

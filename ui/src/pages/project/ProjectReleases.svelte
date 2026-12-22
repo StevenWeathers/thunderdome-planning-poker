@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
@@ -122,5 +123,6 @@
         {notifications}
       />
     {/if}
+    <GuideLink slug="release-planning" label={$LL.releaseGuideLink()} />
   </div>
 </ProjectPageLayout>

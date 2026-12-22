@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import FeedbackPortalSettings from '../../components/feedback/FeedbackPortalSettings.svelte';
@@ -100,5 +101,6 @@
         {sprints}
       />
     {/if}
+    <GuideLink slug="customer-feedback-loops" label={$LL.feedbackLoopsGuideLink()} />
   </div>
 </ProjectPageLayout>

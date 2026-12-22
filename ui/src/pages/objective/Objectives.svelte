@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
@@ -94,6 +95,7 @@
       {/if}
     {/if}
   </div>
+  <GuideLink slug="objectives-and-key-results" label={$LL.objectivesGuideLink()} />
 {/snippet}
 
 {#if owner.kind === 'team'}

@@ -4004,6 +4004,46 @@ type RootTranslation = {
 	 */
 	kanbanGuideLink: string
 	/**
+	 * N​e​w​ ​t​o​ ​r​e​l​e​a​s​e​ ​p​l​a​n​n​i​n​g​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	releaseGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​p​r​i​o​r​i​t​i​z​a​t​i​o​n​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	prioritizationGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​o​b​j​e​c​t​i​v​e​s​ ​a​n​d​ ​k​e​y​ ​r​e​s​u​l​t​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	objectivesGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​t​e​a​m​ ​a​g​r​e​e​m​e​n​t​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	agreementsGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​t​e​c​h​ ​d​e​b​t​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	techDebtGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​b​l​a​m​e​l​e​s​s​ ​p​o​s​t​m​o​r​t​e​m​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	postmortemGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​f​e​e​d​b​a​c​k​ ​l​o​o​p​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	feedbackLoopsGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​d​e​c​i​s​i​o​n​ ​r​e​c​o​r​d​s​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	decisionRecordsGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​c​a​p​a​c​i​t​y​ ​p​l​a​n​n​i​n​g​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	capacityGuideLink: string
+	/**
+	 * N​e​w​ ​t​o​ ​s​e​r​v​i​c​e​ ​o​w​n​e​r​s​h​i​p​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	serviceOwnershipGuideLink: string
+	/**
 	 * S​c​r​u​m​,​ ​K​a​n​b​a​n​ ​o​r​ ​S​h​a​p​e​ ​U​p​?​ ​C​o​m​p​a​r​e​ ​t​h​e​m
 	 */
 	waysOfWorkingGuideLink: string
@@ -34205,6 +34245,46 @@ export type TranslationFunctions = {
 	 * New to Kanban? Read the guide
 	 */
 	kanbanGuideLink: () => LocalizedString
+	/**
+	 * New to release planning? Read the guide
+	 */
+	releaseGuideLink: () => LocalizedString
+	/**
+	 * New to prioritization? Read the guide
+	 */
+	prioritizationGuideLink: () => LocalizedString
+	/**
+	 * New to objectives and key results? Read the guide
+	 */
+	objectivesGuideLink: () => LocalizedString
+	/**
+	 * New to team agreements? Read the guide
+	 */
+	agreementsGuideLink: () => LocalizedString
+	/**
+	 * New to tech debt? Read the guide
+	 */
+	techDebtGuideLink: () => LocalizedString
+	/**
+	 * New to blameless postmortems? Read the guide
+	 */
+	postmortemGuideLink: () => LocalizedString
+	/**
+	 * New to feedback loops? Read the guide
+	 */
+	feedbackLoopsGuideLink: () => LocalizedString
+	/**
+	 * New to decision records? Read the guide
+	 */
+	decisionRecordsGuideLink: () => LocalizedString
+	/**
+	 * New to capacity planning? Read the guide
+	 */
+	capacityGuideLink: () => LocalizedString
+	/**
+	 * New to service ownership? Read the guide
+	 */
+	serviceOwnershipGuideLink: () => LocalizedString
 	/**
 	 * Scrum, Kanban or Shape Up? Compare them
 	 */

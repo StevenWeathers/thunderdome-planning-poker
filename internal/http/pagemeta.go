@@ -130,6 +130,61 @@ var publicPages = map[string]publicPage{
 		description: "Compare Scrum, Kanban and Shape Up: cadence, commitment, roles and planning, which suits which work, and mixing them.",
 		enabled:     always,
 	},
+	"/guides/project-management": {
+		title:       "Project Management Guides | Thunderdome",
+		description: "Guides to release planning, prioritization, objectives, team agreements, tech debt, incidents, capacity and more.",
+		enabled:     always,
+	},
+	"/guides/release-planning": {
+		title:       "Release Planning and Forecasting Guide | Thunderdome",
+		description: "Learn release planning: slicing releases, forecasting from throughput, confidence levels, roadmaps and changes of plan.",
+		enabled:     always,
+	},
+	"/guides/prioritization": {
+		title:       "Prioritization Techniques Guide | Thunderdome",
+		description: "Learn prioritization: value against effort, RICE, WSJF, MoSCoW, cost of delay, who decides and how to say no.",
+		enabled:     always,
+	},
+	"/guides/objectives-and-key-results": {
+		title:       "Objectives and Key Results Guide | Thunderdome",
+		description: "Learn OKRs: writing objectives and key results, check-ins and confidence, alignment across teams and pitfalls.",
+		enabled:     always,
+	},
+	"/guides/team-agreements": {
+		title:       "Definition of Ready, Done and Working Agreements Guide | Thunderdome",
+		description: "Learn working agreements, Definition of Done and Definition of Ready, with examples, how to write them and pitfalls.",
+		enabled:     always,
+	},
+	"/guides/tech-debt": {
+		title:       "Managing Tech Debt Guide | Thunderdome",
+		description: "Learn to manage tech debt: what it is and is not, recording its cost, showing stakeholders and making room to repay it.",
+		enabled:     always,
+	},
+	"/guides/blameless-postmortems": {
+		title:       "Incidents and Blameless Postmortems Guide | Thunderdome",
+		description: "Learn incident response and blameless postmortems: roles, timelines, contributing factors and follow up actions.",
+		enabled:     always,
+	},
+	"/guides/customer-feedback-loops": {
+		title:       "Customer Feedback Loops Guide | Thunderdome",
+		description: "Learn to close customer feedback loops: collecting, voting, triage, moderation, saying no and weighing votes.",
+		enabled:     always,
+	},
+	"/guides/decision-records": {
+		title:       "Decision Records and Team Documentation Guide | Thunderdome",
+		description: "Learn decision records and team documentation: writing a record, runbooks, keeping pages current and superseding.",
+		enabled:     always,
+	},
+	"/guides/capacity-planning": {
+		title:       "Capacity Planning Guide | Thunderdome",
+		description: "Learn capacity planning: capacity and velocity, availability, time off, holidays, workload across projects.",
+		enabled:     always,
+	},
+	"/guides/service-ownership": {
+		title:       "Service Ownership Guide | Thunderdome",
+		description: "Learn service ownership: what owning a service means, service catalogs, dependencies and handing over.",
+		enabled:     always,
+	},
 	"/for-teams": {
 		title:       "Team Goals, Services and Ways of Working | Thunderdome",
 		description: "Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.",

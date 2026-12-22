@@ -23,6 +23,17 @@ func (s *Service) publicPagePaths() []string {
 		"/guides/story-mapping", "/guides/planning-poker", "/guides/retrospectives", "/guides/daily-standup",
 		"/guides/sprint-planning", "/guides/sprint-review", "/guides/backlog-refinement",
 		"/guides/ways-of-working", "/guides/scrum", "/guides/kanban", "/guides/choosing-a-way-of-working",
+		"/guides/project-management",
+		"/guides/release-planning",
+		"/guides/prioritization",
+		"/guides/objectives-and-key-results",
+		"/guides/team-agreements",
+		"/guides/tech-debt",
+		"/guides/blameless-postmortems",
+		"/guides/customer-feedback-loops",
+		"/guides/decision-records",
+		"/guides/capacity-planning",
+		"/guides/service-ownership",
 	}
 	if s.Config.FeaturePoker {
 		paths = append(paths, "/games")

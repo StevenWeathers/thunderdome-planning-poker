@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuideLink from '../../components/guides/GuideLink.svelte';
   import { onMount } from 'svelte';
   import { ChevronRight } from '@lucide/svelte';
   import DepartmentPageLayout from '../../components/organization/DepartmentPageLayout.svelte';
@@ -102,6 +103,7 @@
       {/if}
     {/if}
   </div>
+  <GuideLink slug="release-planning" label={$LL.releaseGuideLink()} />
 {/snippet}
 
 {#if owner.kind === 'project'}
