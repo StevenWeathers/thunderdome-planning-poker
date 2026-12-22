@@ -58,6 +58,44 @@ func TestHandleSetCycleSettings(t *testing.T) {
 	}
 }
 
+type sprintSettingsStub struct {
+	ProjectDataSvc
+	saved int
+}
+
+func (s *sprintSettingsStub) SetSprintSettings(_ context.Context, _ string, settings thunderdome.SprintSettings) error {
+	s.saved = settings.SprintWeeks
+	return nil
+}
+
+func TestHandleSetSprintSettings(t *testing.T) {
+	tests := []struct {
+		name   string
+		body   string
+		status int
+		saved  int
+	}{
+		{name: "saves the length", body: `{"sprintWeeks":3}`, status: http.StatusOK, saved: 3},
+		{name: "too long", body: `{"sprintWeeks":27}`, status: http.StatusBadRequest},
+		{name: "nothing said", body: `{}`, status: http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &sprintSettingsStub{}
+			s := &Service{Guard: &access.Guard{}, ProjectDataSvc: stub, Logger: otelzap.New(zap.NewNop())}
+			req := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(tt.body))
+			req.SetPathValue("projectId", testProjectID)
+			rec := httptest.NewRecorder()
+
+			s.handleSetSprintSettings()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+			assert.Equal(t, tt.saved, stub.saved)
+		})
+	}
+}
+
 type cooldownSettingsStub struct {
 	ProjectDataSvc
 	saved int

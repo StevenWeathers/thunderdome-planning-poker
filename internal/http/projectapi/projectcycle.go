@@ -10,11 +10,51 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
+// handleSetSprintSettings sets how a project runs its sprints
+//
+//	@Summary		Set Project Sprint Settings
+//	@Description	sets how long a new sprint is suggested to be, in weeks. The current length is in meta.sprintWeeks of
+//	@Description	the project. Project admins only.
+//	@Tags			project
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string						true	"the project ID"
+//	@Param			settings	body		thunderdome.SprintSettings	true	"the sprint settings"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.SprintSettings}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sprint-settings [put]
+func (s *Service) handleSetSprintSettings() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		settings := thunderdome.SprintSettings{}
+		if !web.DecodeBody(w, r, &settings) {
+			return
+		}
+		if !thunderdome.ValidSprintWeeks(settings.SprintWeeks) {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrSprintSettingsInvalid.Error()))
+			return
+		}
+
+		if err := s.ProjectDataSvc.SetSprintSettings(r.Context(), ids[0], settings); err != nil {
+			failure.Reporter{Logger: s.Logger}.Project(w, r, "set project sprint settings", err,
+				zap.String("project_id", ids[0]))
+			return
+		}
+
+		web.Success(w, http.StatusOK, settings, nil)
+	}
+}
+
 // handleSetCycleSettings sets how a project runs its cycles
 //
 //	@Summary		Set Project Cycle Settings
-//	@Description	sets how long a cycle is suggested to be, in weeks, when there is none before it. The current length
-//	@Description	is in meta.cycleWeeks of the project. Project admins only.
+//	@Description	sets how long a new cycle is suggested to be, in weeks. The current length is in meta.cycleWeeks of the
+//	@Description	project. Project admins only.
 //	@Tags			project
 //	@Accept			json
 //	@Produce		json

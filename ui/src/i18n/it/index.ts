@@ -7834,7 +7834,11 @@ const it: Translation = {
   projectFeatureCyclesHint:
     'Con i cicli, gli sprint si chiamano cicli, ne viene suggerita la durata e il lavoro non finito viene scartato per impostazione predefinita.',
   cycleLength: 'Durata del ciclo in settimane',
-  cycleLengthHint: 'Un nuovo ciclo prende la durata del precedente, o questa se non ce n’è uno.',
+  cycleLengthHint: 'Per un nuovo ciclo viene proposta questa durata.',
+  sprintLength: 'Durata dello sprint in settimane',
+  sprintLengthHint: 'Per un nuovo sprint viene proposta questa durata.',
+  sprintSettingsSaved: 'Durata dello sprint salvata.',
+  sprintSettingsSaveError: 'Impossibile salvare la durata dello sprint.',
   cycleSettingsSaved: 'Durata del ciclo salvata.',
   cycleSettingsSaveError: 'Impossibile salvare la durata del ciclo.',
   projectFeatureCooldown: 'Pausa',

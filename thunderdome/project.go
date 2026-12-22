@@ -189,7 +189,9 @@ type ProjectContext struct {
 	Team           *ProjectOwner `json:"team"`
 	// DisabledFeatures are those the project's admins have turned off
 	DisabledFeatures []string `json:"disabledFeatures"`
-	// CycleWeeks is how long a cycle is suggested to be when there is none before it
+	// SprintWeeks is how long a new sprint is suggested to be
+	SprintWeeks int `json:"sprintWeeks"`
+	// CycleWeeks is how long a new cycle is suggested to be, in place of SprintWeeks when the project has cycles on
 	CycleWeeks int `json:"cycleWeeks"`
 	// CooldownWeeks is the gap left after each sprint when the project has cooldown turned on
 	CooldownWeeks int `json:"cooldownWeeks"`

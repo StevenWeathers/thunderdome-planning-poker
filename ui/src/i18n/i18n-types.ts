@@ -30440,9 +30440,25 @@ type RootTranslation = {
 	 */
 	cycleLength: string
 	/**
-	 * A​ ​n​e​w​ ​c​y​c​l​e​ ​t​a​k​e​s​ ​t​h​e​ ​l​e​n​g​t​h​ ​o​f​ ​t​h​e​ ​o​n​e​ ​b​e​f​o​r​e​ ​i​t​,​ ​o​r​ ​t​h​i​s​ ​w​h​e​n​ ​t​h​e​r​e​ ​i​s​ ​n​o​n​e​.
+	 * A​ ​n​e​w​ ​c​y​c​l​e​ ​i​s​ ​s​u​g​g​e​s​t​e​d​ ​t​o​ ​b​e​ ​t​h​i​s​ ​l​o​n​g​.
 	 */
 	cycleLengthHint: string
+	/**
+	 * S​p​r​i​n​t​ ​l​e​n​g​t​h​ ​i​n​ ​w​e​e​k​s
+	 */
+	sprintLength: string
+	/**
+	 * A​ ​n​e​w​ ​s​p​r​i​n​t​ ​i​s​ ​s​u​g​g​e​s​t​e​d​ ​t​o​ ​b​e​ ​t​h​i​s​ ​l​o​n​g​.
+	 */
+	sprintLengthHint: string
+	/**
+	 * S​p​r​i​n​t​ ​l​e​n​g​t​h​ ​s​a​v​e​d​.
+	 */
+	sprintSettingsSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​s​p​r​i​n​t​ ​l​e​n​g​t​h​.
+	 */
+	sprintSettingsSaveError: string
 	/**
 	 * C​y​c​l​e​ ​l​e​n​g​t​h​ ​s​a​v​e​d​.
 	 */
@@ -60512,9 +60528,25 @@ export type TranslationFunctions = {
 	 */
 	cycleLength: () => LocalizedString
 	/**
-	 * A new cycle takes the length of the one before it, or this when there is none.
+	 * A new cycle is suggested to be this long.
 	 */
 	cycleLengthHint: () => LocalizedString
+	/**
+	 * Sprint length in weeks
+	 */
+	sprintLength: () => LocalizedString
+	/**
+	 * A new sprint is suggested to be this long.
+	 */
+	sprintLengthHint: () => LocalizedString
+	/**
+	 * Sprint length saved.
+	 */
+	sprintSettingsSaved: () => LocalizedString
+	/**
+	 * Failed to save the sprint length.
+	 */
+	sprintSettingsSaveError: () => LocalizedString
 	/**
 	 * Cycle length saved.
 	 */

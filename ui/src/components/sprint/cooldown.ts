@@ -2,6 +2,10 @@ import type { Sprint } from '../../types/sprint';
 
 export const dayLength = 86400000;
 
+/** how long sprints and cycles are until a project says otherwise */
+export const defaultSprintWeeks = 2;
+export const defaultCycleWeeks = 6;
+
 /** how long a cooldown is until a project says otherwise */
 export const defaultCooldownWeeks = 2;
 
@@ -15,6 +19,10 @@ export const localDay = (moment: Date) =>
 
 /** today in the viewer's time zone */
 export const today = () => localDay(new Date());
+
+/** the day a sprint of some days starting on a date ends, empty when the date can't be read */
+export const suggestedEnd = (startDate: string, days: number) =>
+  Number.isNaN(Date.parse(startDate)) ? '' : addDays(startDate, days);
 
 /** the first and last day of the cooldown after a sprint ending on a date */
 export const cooldownDates = (endDate: string, weeks: number) => ({
@@ -42,6 +50,24 @@ export function startAfterCooldown(
     return undefined;
   }
   const after = addDays(cooldownDates(last, weeks).end, 1);
+
+  return after > today ? after : today;
+}
+
+/**
+ * the day a new sprint is suggested to start: following the last of its team's by end date, planned ones included, and
+ * the cooldown after it if there are cooldowns. Today when there is none to follow, and never before it.
+ */
+export function nextStart(sprints: Sprint[], teamId: string, cooldownWeeks: number, today: string): string {
+  const last = sprints
+    .filter(sprint => sprint.endDate && (sprint.teamId ?? '') === teamId)
+    .map(sprint => sprint.endDate)
+    .sort()
+    .at(-1);
+  if (!last) {
+    return today;
+  }
+  const after = addDays(last, cooldownWeeks * 7 + 1);
 
   return after > today ? after : today;
 }

@@ -16,8 +16,11 @@
   import StartSprint from '../../components/sprint/StartSprint.svelte';
   import {
     startAfterCooldown,
+    nextStart,
     today,
     defaultCooldownWeeks,
+    defaultSprintWeeks,
+    defaultCycleWeeks,
     cooldownSprint,
     cooldownValue,
     openCooldowns,
@@ -98,6 +101,9 @@
 
   const sprinting = $derived(featureEnabled(meta.disabledFeatures, 'sprints'));
   const cycling = $derived(featureEnabled(meta.disabledFeatures, 'cycles'));
+  const defaultDays = $derived(
+    7 * (cycling ? (meta.cycleWeeks ?? defaultCycleWeeks) : (meta.sprintWeeks ?? defaultSprintWeeks)),
+  );
   // without a backlog the page plans sprints only
   const backlogged = $derived(featureEnabled(meta.disabledFeatures, 'backlog'));
   const title = $derived(backlogged ? $LL.backlog() : $PL.projectFeatureSprints());
@@ -107,6 +113,9 @@
       ? (teamId: string, sprintId = '') =>
           startAfterCooldown(sprints, { id: sprintId, teamId }, meta.cooldownWeeks ?? defaultCooldownWeeks, today())
       : undefined,
+  );
+  const suggestNewStart = $derived((teamId: string) =>
+    nextStart(sprints, teamId, coolingDown ? (meta.cooldownWeeks ?? defaultCooldownWeeks) : 0, today()),
   );
   // the cooldowns that can still be planned, each listed with its sprint
   const cooldowns = $derived(openCooldowns(sprints, coolingDown).filter(inView));
@@ -131,11 +140,6 @@
   const runningFor = (sprint: Sprint) =>
     sprints.some(other => other.state === 'active' && (other.teamId ?? '') === (sprint.teamId ?? ''));
   const planned = $derived(sprints.filter(sprint => sprint.state === 'planned'));
-  const lastStarted = $derived(
-    sprints
-      .filter(sprint => sprint.startedAt)
-      .sort((a, b) => Date.parse(b.startedAt!) - Date.parse(a.startedAt!))[0],
-  );
   // without a sprint to commit work to, its status does: the backlog is split from what is ready to start
   const readySection = 'ready';
   const isSplit = (found: Sprint[], statusIds: string[]) =>
@@ -710,7 +714,8 @@
       <SprintForm
         sprint={editing}
         suggestedName="{$PL.workItemSprint()} {sprints.length + 1}"
-        {suggestStart}
+        suggestStart={suggestNewStart}
+        {defaultDays}
         {projectPrefix}
         toggleClose={() => {
           showCreate = false;
@@ -724,9 +729,8 @@
     {#if starting}
       <StartSprint
         sprint={starting}
-        previous={lastStarted}
         suggestedStart={suggestStart?.(starting.teamId ?? '', starting.id)}
-        defaultDays={cycling && meta.cycleWeeks ? meta.cycleWeeks * 7 : undefined}
+        {defaultDays}
         toggleClose={() => (starting = null)}
         onStart={start}
       />

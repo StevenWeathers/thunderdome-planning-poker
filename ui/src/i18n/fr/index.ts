@@ -7879,7 +7879,11 @@ const fr: Translation = {
   projectFeatureCyclesHint:
     'Avec les cycles, les sprints s’appellent des cycles, leur durée est suggérée et le travail inachevé est abandonné par défaut.',
   cycleLength: 'Durée du cycle en semaines',
-  cycleLengthHint: 'Un nouveau cycle reprend la durée du précédent, ou celle-ci s’il n’y en a pas.',
+  cycleLengthHint: 'Cette durée est proposée pour un nouveau cycle.',
+  sprintLength: 'Durée du sprint en semaines',
+  sprintLengthHint: 'Cette durée est proposée pour un nouveau sprint.',
+  sprintSettingsSaved: 'Durée du sprint enregistrée.',
+  sprintSettingsSaveError: "Échec de l'enregistrement de la durée du sprint.",
   cycleSettingsSaved: 'Durée du cycle enregistrée.',
   cycleSettingsSaveError: 'Impossible d’enregistrer la durée du cycle.',
   projectFeatureCooldown: 'Récupération',

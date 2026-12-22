@@ -80,6 +80,8 @@ type ProjectTemplateContent struct {
 	DisabledFeatures []string           `json:"disabledFeatures"`
 	Board            TemplateBoard      `json:"board"`
 	Automation       TemplateAutomation `json:"automation"`
+	// SprintWeeks is left out by templates made before projects had a sprint length
+	SprintWeeks int `json:"sprintWeeks,omitempty"`
 	// CycleWeeks is left out by templates made before projects had a cycle length
 	CycleWeeks    int `json:"cycleWeeks,omitempty"`
 	CooldownWeeks int `json:"cooldownWeeks,omitempty"`

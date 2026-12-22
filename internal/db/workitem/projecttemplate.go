@@ -240,9 +240,9 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 	}
 	content.DisabledFeatures = disabled
 	err = s.DB.QueryRowContext(ctx,
-		`SELECT cycle_weeks, cooldown_weeks, big_appetite_weeks, small_appetite_weeks
+		`SELECT sprint_weeks, cycle_weeks, cooldown_weeks, big_appetite_weeks, small_appetite_weeks
 		FROM thunderdome.project_setting WHERE project_id = $1`, projectID,
-	).Scan(&content.CycleWeeks, &content.CooldownWeeks, &content.BigAppetiteWeeks, &content.SmallAppetiteWeeks)
+	).Scan(&content.SprintWeeks, &content.CycleWeeks, &content.CooldownWeeks, &content.BigAppetiteWeeks, &content.SmallAppetiteWeeks)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, 0, fmt.Errorf("get project sprint settings error: %w", err)
 	}
@@ -970,6 +970,13 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 		projectID, content.Automation.ArchiveDoneAfterDays, content.Automation.CloseParentWhenDone,
 	); err != nil {
 		return fmt.Errorf("set template settings error: %w", err)
+	}
+	if thunderdome.ValidSprintWeeks(content.SprintWeeks) {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_setting SET sprint_weeks = $2 WHERE project_id = $1`, projectID, content.SprintWeeks,
+		); err != nil {
+			return fmt.Errorf("set template sprint length error: %w", err)
+		}
 	}
 	if thunderdome.ValidCycleWeeks(content.CycleWeeks) {
 		if _, err := tx.ExecContext(ctx,

@@ -6,14 +6,12 @@
   import TextInput from '../forms/TextInput.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
-  import { addDays, dayLength, today } from './cooldown';
+  import { defaultSprintWeeks, suggestedEnd, today } from './cooldown';
   import type { Sprint } from '../../types/sprint';
 
   interface Props {
     sprint: Sprint;
-    /** the sprint last started, whose length this one is suggested to have */
-    previous?: Sprint;
-    /** how long it is suggested to be when there is none before it */
+    /** how long it is suggested to be, going by the project's settings */
     defaultDays?: number;
     /** the day it is suggested to start when it has no dates, today when not given */
     suggestedStart?: string;
@@ -21,18 +19,12 @@
     onStart: (startDate: string, endDate: string) => void;
   }
 
-  let { sprint, previous, defaultDays = 14, suggestedStart, toggleClose, onStart }: Props = $props();
-
-  function suggestedDays() {
-    if (!previous?.startDate || !previous.endDate) {
-      return defaultDays;
-    }
-
-    return Math.round((Date.parse(previous.endDate) - Date.parse(previous.startDate)) / dayLength);
-  }
+  let { sprint, defaultDays = defaultSprintWeeks * 7, suggestedStart, toggleClose, onStart }: Props = $props();
 
   let startDate = $state(untrack(() => sprint.startDate || (!sprint.endDate && suggestedStart)) || today());
-  let endDate = $state(untrack(() => sprint.endDate || addDays(startDate, suggestedDays())));
+  // the end date follows the start date until one is typed
+  let typedEndDate = $state<string>();
+  const endDate = $derived(typedEndDate ?? (sprint.endDate || suggestedEnd(startDate, defaultDays)));
 
   function onSubmit(event: Event) {
     event.preventDefault();
@@ -54,7 +46,13 @@
       </div>
       <div>
         <label class={labelClass} for="startSprintTo">{$LL.workItemEndDate()}</label>
-        <TextInput bind:value={endDate} id="startSprintTo" type="date" min={startDate || undefined} required />
+        <TextInput
+          bind:value={() => endDate, value => (typedEndDate = value)}
+          id="startSprintTo"
+          type="date"
+          min={startDate || undefined}
+          required
+        />
       </div>
     </div>
     <div class="flex justify-end gap-2">
