@@ -7932,6 +7932,11 @@ const fr: Translation = {
     'Comptée à partir du début du travail sur un pari, sans dépasser sa fin. Un dépassement ne fait qu’avertir.',
   appetiteSettingsSaved: 'Durée de l’appétit enregistrée.',
   appetiteSettingsSaveError: 'Impossible d’enregistrer la durée de l’appétit.',
+  betUnfinished: 'Paris inachevés',
+  betUnfinishedHint:
+    'Un pari abandonné retourne au façonnage et son travail inachevé est clos comme non livré. Les autres éléments suivent le choix ci-dessus.',
+  betDrop: 'Abandonner',
+  betExtend: 'Prolonger dans {name}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Planifiez un cycle dans le backlog pour parier.',

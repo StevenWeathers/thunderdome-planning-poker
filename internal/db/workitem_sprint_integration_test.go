@@ -163,7 +163,7 @@ func TestWorkItemSprints(t *testing.T) {
 	t.Run("one sprint runs at a time, from dates in order", func(t *testing.T) {
 		assert.ErrorIs(t, items.StartSprint(ctx, f.teamProject, one.ID, "2027-01-01", ""),
 			thunderdome.ErrSprintInvalid)
-		assert.ErrorIs(t, items.CompleteSprint(ctx, f.teamProject, one.ID, author,
+		assert.ErrorIs(t, completeSprint(items, ctx, f.teamProject, one.ID, author,
 			thunderdome.SprintUnfinishedBacklog, ""), thunderdome.ErrSprintNotActive)
 		require.NoError(t, items.StartSprint(ctx, f.teamProject, one.ID, "2027-01-01", "2027-01-14"))
 		assert.Equal(t, thunderdome.SprintActive, found(one).State)
@@ -185,7 +185,7 @@ func TestWorkItemSprints(t *testing.T) {
 
 	t.Run("completing records the sprint and moves the unfinished on", func(t *testing.T) {
 		complete := func(unfinished string, target string) error {
-			return items.CompleteSprint(ctx, f.teamProject, one.ID, author, unfinished, target)
+			return completeSprint(items, ctx, f.teamProject, one.ID, author, unfinished, target)
 		}
 		assert.ErrorIs(t, complete(thunderdome.SprintUnfinishedMove, one.ID), thunderdome.ErrSprintInvalid)
 		require.NoError(t, complete(thunderdome.SprintUnfinishedMove, two.ID))
@@ -278,7 +278,7 @@ func TestWorkItemSprints(t *testing.T) {
 		}
 		assert.ErrorIs(t, reopen(three), thunderdome.ErrSprintNotCompleted)
 
-		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, three.ID, author,
+		require.NoError(t, completeSprint(items, ctx, f.teamProject, three.ID, author,
 			thunderdome.SprintUnfinishedMove, four.ID))
 		// one is moved on by hand afterwards
 		set("", false, moved)
@@ -294,34 +294,34 @@ func TestWorkItemSprints(t *testing.T) {
 		assert.Equal(t, [2]bool{true, false}, [2]bool{atStart, atEnd})
 
 		// to the backlog this time, then not while another runs
-		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, three.ID, author,
+		require.NoError(t, completeSprint(items, ctx, f.teamProject, three.ID, author,
 			thunderdome.SprintUnfinishedBacklog, ""))
 		require.NoError(t, items.StartSprint(ctx, f.teamProject, four.ID, "2027-03-15", "2027-03-28"))
 		assert.ErrorIs(t, reopen(three), thunderdome.ErrSprintActive)
 		assert.Equal(t, thunderdome.SprintCompleted, found(three).State)
 		assert.Equal(t, "", sprintOf(open))
-		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, four.ID, author,
+		require.NoError(t, completeSprint(items, ctx, f.teamProject, four.ID, author,
 			thunderdome.SprintUnfinishedBacklog, ""))
 		require.NoError(t, reopen(three))
 		assert.Equal(t, "Sprint 3", sprintOf(open))
 
 		// what went to a sprint that has since run stays with it
 		five := newSprint("Sprint 5")
-		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, three.ID, author,
+		require.NoError(t, completeSprint(items, ctx, f.teamProject, three.ID, author,
 			thunderdome.SprintUnfinishedMove, five.ID))
 		require.NoError(t, items.StartSprint(ctx, f.teamProject, five.ID, "2027-04-01", "2027-04-14"))
 		move(open, "done")
-		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, five.ID, author,
+		require.NoError(t, completeSprint(items, ctx, f.teamProject, five.ID, author,
 			thunderdome.SprintUnfinishedBacklog, ""))
 		require.NoError(t, reopen(three))
 		assert.Equal(t, "Sprint 5", sprintOf(open))
-		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, three.ID, author,
+		require.NoError(t, completeSprint(items, ctx, f.teamProject, three.ID, author,
 			thunderdome.SprintUnfinishedBacklog, ""))
 	})
 
 	t.Run("completing to the backlog, then deleting, keeps the items", func(t *testing.T) {
 		require.NoError(t, items.StartSprint(ctx, f.teamProject, two.ID, "2027-01-15", "2027-01-28"))
-		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, two.ID, author,
+		require.NoError(t, completeSprint(items, ctx, f.teamProject, two.ID, author,
 			thunderdome.SprintUnfinishedBacklog, ""))
 		assert.Equal(t, "", sprintOf(bare))
 		entries, _, err := items.ListItemHistory(ctx, f.teamProject, bare.ID, 1, 0)
@@ -333,4 +333,13 @@ func TestWorkItemSprints(t *testing.T) {
 		assert.Equal(t, "", sprintOf(stays))
 		assert.ErrorIs(t, items.DeleteSprint(ctx, f.teamProject, one.ID, author), thunderdome.ErrSprintNotFound)
 	})
+}
+
+// completeSprint is for tests that don't care what a completion couldn't drop
+func completeSprint(items *workitem.Service, ctx context.Context, projectID string, sprintID string, userID string,
+	unfinished string, targetID string,
+) error {
+	_, err := items.CompleteSprint(ctx, projectID, sprintID, userID, unfinished, targetID)
+
+	return err
 }

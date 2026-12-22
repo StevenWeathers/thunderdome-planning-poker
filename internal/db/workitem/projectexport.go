@@ -70,6 +70,8 @@ var exportQueries = []exportQuery{
 		JOIN thunderdome.project_sprint s ON s.id = t.sprint_id WHERE s.project_id = $1 ORDER BY t.sprint_id, t.item_id`},
 	{"sprint_drops", `SELECT to_jsonb(t) FROM thunderdome.project_sprint_drop t
 		JOIN thunderdome.project_sprint s ON s.id = t.sprint_id WHERE s.project_id = $1 ORDER BY t.sprint_id, t.item_id`},
+	{"sprint_bet_moves", `SELECT to_jsonb(t) FROM thunderdome.project_sprint_bet_move t
+		JOIN thunderdome.project_sprint s ON s.id = t.sprint_id WHERE s.project_id = $1 ORDER BY t.sprint_id, t.item_id`},
 	{"boards", `SELECT to_jsonb(t) FROM thunderdome.project_board t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"backlog_statuses", `SELECT to_jsonb(t) FROM thunderdome.project_backlog_status t
 		JOIN thunderdome.project_board b ON b.id = t.board_id WHERE b.project_id = $1 ORDER BY t.board_id, t.status_id`},

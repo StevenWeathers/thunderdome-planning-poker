@@ -152,7 +152,7 @@ func TestWorkItemHideOldDone(t *testing.T) {
 		assert.Zero(t, *settings.HideDoneAfterDays)
 	})
 
-	require.NoError(t, items.CompleteSprint(ctx, f.teamProject, running.ID, author,
+	require.NoError(t, completeSprint(items, ctx, f.teamProject, running.ID, author,
 		thunderdome.SprintUnfinishedBacklog, ""))
 
 	t.Run("completing a sprint hides its done work, however the days are set", func(t *testing.T) {

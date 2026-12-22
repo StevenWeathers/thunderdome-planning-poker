@@ -3392,6 +3392,13 @@ definitions:
     type: object
   http.sprintCompleteRequestBody:
     properties:
+      extend:
+        description: Extend carries unfinished bets on into planned sprints, the others
+          are dropped
+        items:
+          $ref: '#/definitions/thunderdome.SprintExtension'
+        maxItems: 200
+        type: array
       statusId:
         description: StatusID is the status dropped items are given
         type: string
@@ -14281,10 +14288,26 @@ definitions:
     type: object
   thunderdome.SprintDropPreview:
     properties:
+      bets:
+        description: Bets are the pitches bet in the sprint that aren't done, which
+          are dropped unless extended
+        items:
+          $ref: '#/definitions/thunderdome.SprintDropItem'
+        type: array
       subItems:
         description: SubItems is how many unfinished items under those of the sprint,
           but not in it, would be dropped too
         type: integer
+    type: object
+  thunderdome.SprintExtension:
+    properties:
+      itemId:
+        type: string
+      targetSprintId:
+        type: string
+    required:
+    - itemId
+    - targetSprintId
     type: object
   thunderdome.SprintReportItem:
     properties:
@@ -82328,6 +82351,10 @@ paths:
         dropping them. Dropping gives them, and the unfinished items under them, the status given by statusId,
         a Done status that isn't delivered. Those whose workflow doesn't allow it are returned in notDropped,
         and those of the sprint go to the backlog.
+        With pitches on, a pitch in the sprint that isn't done is an unfinished bet. Unless extend names a
+        planned sprint of the same team for it, it returns to shaping and leaves the sprint, and the unfinished
+        work under it is closed as not delivered. So is the unfinished work under a finished pitch. What
+        couldn't be closed is returned in notDropped.
       parameters:
       - description: the project ID
         in: path
@@ -82349,7 +82376,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: data is only given when dropping
+          description: data is only given when something was to be dropped
           schema:
             allOf:
             - $ref: '#/definitions/http.standardJsonResponse'
@@ -82382,7 +82409,7 @@ paths:
     get:
       description: |-
         get how many unfinished sub-items outside the active sprint would be dropped along with its
-        unfinished work items
+        unfinished work items, and the unfinished bets of the sprint
       parameters:
       - description: the project ID
         in: path

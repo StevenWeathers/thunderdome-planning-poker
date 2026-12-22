@@ -8,9 +8,7 @@ export async function completeSprint(
   completion: SprintCompletion,
 ): Promise<SprintDropItem[]> {
   const response = await xfetch(`${sprintUrl}/complete`, { method: 'POST', body: completion });
-  if (completion.unfinished !== 'drop') {
-    return [];
-  }
-  const result = await response.json();
-  return result.data?.notDropped ?? [];
+  // there is only something to read when something was to be dropped
+  const result = await response.json().catch(() => null);
+  return result?.data?.notDropped ?? [];
 }

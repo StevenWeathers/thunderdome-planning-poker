@@ -3735,6 +3735,13 @@ off until a project admin turns it on, and is free.
   with each new bet, and ends no later than the sprint. Before then it is not started. Running over only warns. Appetite
   has nothing to do with story points.
 - Once every scope that isn't nice to have is done, the page offers to mark the pitch done.
+- Completing a sprint treats each pitch that isn't done as an unfinished bet, set to **Drop** unless you choose
+  **Extend**. A dropped bet returns to shaping and leaves the sprint, and its unfinished scopes and tasks are closed as
+  not delivered; finished ones stay done. Work a workflow won't let close is reported. Extend moves the bet and its
+  unfinished work into a planned sprint of the same team, and leaves the finished sprint's dates alone. Finishing a
+  pitch drops any scopes it left unfinished, must-haves included. Reopening the sprint undoes all of this.
+- The API takes the bets to extend as `extend` in the body of
+  `POST /api/projects/{projectId}/sprints/{sprintId}/complete`.
 - The API marks a scope with `PUT /api/projects/{projectId}/items/{itemId}/nice-to-have`, and sets the lengths with
   `PUT /api/projects/{projectId}/appetite-settings`.
 - The API changes a pitch with `PUT /api/projects/{projectId}/items/{itemId}/pitch`.

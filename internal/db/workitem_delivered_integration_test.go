@@ -119,7 +119,7 @@ func TestWorkItemNotDelivered(t *testing.T) {
 		assert.Equal(t, delivered.ID, times[0].ID)
 	})
 
-	require.NoError(t, items.CompleteSprint(ctx, f.teamProject, sprint.ID, author,
+	require.NoError(t, completeSprint(items, ctx, f.teamProject, sprint.ID, author,
 		thunderdome.SprintUnfinishedBacklog, ""))
 
 	t.Run("velocity counts it as committed but not completed", func(t *testing.T) {

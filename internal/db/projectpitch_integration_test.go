@@ -267,7 +267,7 @@ func TestProjectPitches(t *testing.T) {
 			return insertID(t, d,
 				`INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, $2) RETURNING id`, p.ID, name)
 		}
-		first, next := sprint("Three"), sprint("Four")
+		first, next, elsewhere := sprint("Three"), sprint("Four"), sprint("Elsewhere")
 		sprintOf := func(id string) string {
 			item, err := items.GetItem(ctx, p.ID, id)
 			require.NoError(t, err)
@@ -278,17 +278,19 @@ func TestProjectPitches(t *testing.T) {
 			return *item.SprintID
 		}
 		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{bet.ID}, first, false, "", ""))
-		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{leaves.ID}, "", false, "", ""))
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user, []string{leaves.ID}, elsewhere, false, "", ""))
 		require.NoError(t, items.StartSprint(ctx, p.ID, first, "2027-01-04", "2027-01-15"))
 
-		require.NoError(t, items.CompleteSprint(ctx, p.ID, first, user, thunderdome.SprintUnfinishedMove, next))
+		_, err := items.CompleteSprint(ctx, p.ID, first, user, thunderdome.SprintUnfinishedMove, next,
+			thunderdome.SprintExtension{ItemID: bet.ID, TargetSprintID: next})
+		require.NoError(t, err)
 		assert.Equal(t, next, sprintOf(stays.ID))
-		assert.Empty(t, sprintOf(leaves.ID))
+		assert.Equal(t, elsewhere, sprintOf(leaves.ID))
 
 		require.NoError(t, items.ReopenSprint(ctx, p.ID, first, user))
 		assert.Equal(t, first, sprintOf(stays.ID))
-		assert.Empty(t, sprintOf(leaves.ID))
-		require.NoError(t, items.CompleteSprint(ctx, p.ID, first, user, thunderdome.SprintUnfinishedBacklog, ""))
+		assert.Equal(t, elsewhere, sprintOf(leaves.ID))
+		require.NoError(t, completeSprint(items, ctx, p.ID, first, user, thunderdome.SprintUnfinishedBacklog, ""))
 	})
 
 	t.Run("takes its work along when an import puts it in a sprint", func(t *testing.T) {
@@ -429,6 +431,94 @@ func TestProjectPitches(t *testing.T) {
 		assert.Equal(t, thunderdome.AppetiteSettings{BigAppetiteWeeks: 6, SmallAppetiteWeeks: 3}, saved)
 		_, err = projects.SetAppetiteSettings(ctx, p.ID, thunderdome.AppetiteSettings{BigAppetiteWeeks: 30})
 		assert.ErrorIs(t, err, thunderdome.ErrAppetiteSettingsInvalid)
+	})
+
+	t.Run("breaks the circuit on bets a sprint leaves unfinished", func(t *testing.T) {
+		statuses := map[string]string{}
+		for _, entry := range lookups.Statuses {
+			statuses[entry.Key] = entry.ID
+		}
+		move := func(item *thunderdome.Item, key string) {
+			status := statuses[key]
+			_, err := items.PatchItem(ctx, p.ID, item.ID, thunderdome.ItemPatch{StatusID: &status, ActorID: user})
+			require.NoError(t, err)
+		}
+		sprint := func(name string) string {
+			return insertID(t, d,
+				`INSERT INTO thunderdome.project_sprint (project_id, name, team_id) VALUES ($1, $2, $3) RETURNING id`,
+				p.ID, name, f.team)
+		}
+		found := func(item *thunderdome.Item) *thunderdome.Item {
+			saved, err := items.GetItem(ctx, p.ID, item.ID)
+			require.NoError(t, err)
+
+			return saved
+		}
+		sprintOf := func(item *thunderdome.Item) string {
+			if id := found(item).SprintID; id != nil {
+				return *id
+			}
+
+			return ""
+		}
+		now, next := sprint("Seven"), sprint("Eight")
+		lost := add("Lost bet", "pitch", "")
+		lostDone := add("Built", "story", lost.ID)
+		lostOpen := add("Half built", "story", lost.ID)
+		lostTask := add("Its task", "sub-task", lostOpen.ID)
+		longer := add("Longer bet", "pitch", "")
+		longerOpen := add("Still going", "story", longer.ID)
+		won := add("Won bet", "pitch", "")
+		wonOpen := add("Never needed", "story", won.ID)
+		bug := add("A bug", "story", "")
+		require.NoError(t, items.SetItemsSprint(ctx, p.ID, user,
+			[]string{lost.ID, longer.ID, won.ID, bug.ID}, now, false, "", ""))
+		require.NoError(t, items.StartSprint(ctx, p.ID, now, "2027-05-03", "2027-06-11"))
+		move(lostDone, "done")
+		move(longerOpen, "in-progress")
+		move(won, "done")
+		started := found(longer).Pitch.StartedAt
+		require.NotNil(t, started)
+
+		preview, err := items.GetSprintDropPreview(ctx, p.ID, now)
+		require.NoError(t, err)
+		var listed []string
+		for _, bet := range preview.Bets {
+			listed = append(listed, bet.ID)
+		}
+		assert.ElementsMatch(t, []string{lost.ID, longer.ID}, listed)
+		_, err = items.CompleteSprint(ctx, p.ID, now, user, thunderdome.SprintUnfinishedMove, next,
+			thunderdome.SprintExtension{ItemID: won.ID, TargetSprintID: next})
+		assert.ErrorIs(t, err, thunderdome.ErrSprintInvalid, "a finished bet isn't extended")
+
+		kept, err := items.CompleteSprint(ctx, p.ID, now, user, thunderdome.SprintUnfinishedMove, next,
+			thunderdome.SprintExtension{ItemID: longer.ID, TargetSprintID: next})
+		require.NoError(t, err)
+		assert.Empty(t, kept)
+
+		dropped := found(lost)
+		assert.Nil(t, dropped.SprintID)
+		assert.Equal(t, thunderdome.PitchStateShaping, dropped.Pitch.State)
+		assert.Equal(t, pitch.StatusID, dropped.StatusID, "it stays open")
+		assert.Equal(t, statuses["done"], found(lostDone).StatusID)
+		assert.Equal(t, statuses["wont-do"], found(lostOpen).StatusID)
+		assert.Equal(t, statuses["wont-do"], found(lostTask).StatusID)
+		assert.Equal(t, statuses["wont-do"], found(wonOpen).StatusID)
+		assert.Equal(t, now, sprintOf(won))
+		assert.Equal(t, next, sprintOf(longer))
+		assert.Equal(t, next, sprintOf(longerOpen))
+		assert.True(t, started.Equal(*found(longer).Pitch.StartedAt), "the same bet carries on")
+		assert.Equal(t, next, sprintOf(bug))
+
+		require.NoError(t, items.ReopenSprint(ctx, p.ID, now, user))
+		for _, item := range []*thunderdome.Item{lost, longer, won, bug} {
+			assert.Equal(t, now, sprintOf(item), item.Title)
+		}
+		assert.Equal(t, statuses["in-progress"], found(longerOpen).StatusID)
+		assert.Equal(t, lostOpen.StatusID, found(lostOpen).StatusID)
+		assert.Equal(t, wonOpen.StatusID, found(wonOpen).StatusID)
+		assert.Equal(t, now, sprintOf(longerOpen), "carried in when bet")
+		assert.True(t, started.Equal(*found(longer).Pitch.StartedAt))
 	})
 
 	t.Run("is copied by a clone, to be shaped", func(t *testing.T) {

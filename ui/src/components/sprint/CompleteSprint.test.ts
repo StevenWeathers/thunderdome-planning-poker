@@ -76,7 +76,40 @@ describe('CompleteSprint', () => {
     expect(page.getByRole('radio', { name: 'Drop them as' }).query()).toBeNull();
     await userEvent.click(page.getByTestId('sprint-complete-confirm'));
 
-    expect(xfetch).not.toHaveBeenCalled();
     expect(onComplete).toHaveBeenCalledWith({ unfinished: 'backlog', targetSprintId: '' });
+  });
+
+  it('drops unfinished bets unless one is extended into a sprint of the same team', async () => {
+    const onComplete = vi.fn();
+    const bets = [
+      { id: 'b1', itemKey: 'PIT-1', title: 'Search' },
+      { id: 'b2', itemKey: 'PIT-2', title: 'Imports' },
+    ];
+    render(CompleteSprint, {
+      props: {
+        xfetch: vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: { subItems: 0, bets } }) })),
+        projectPrefix: '/api/projects/p1',
+        sprint: { id: 's1', name: 'Cycle 1', teamId: 'red', progress: { toDo: 2, inProgress: 0, done: 0 } },
+        targets: [
+          { id: 's2', name: 'Cycle 2', teamId: 'red' },
+          { id: 's3', name: 'Theirs', teamId: 'blue' },
+        ],
+        statuses,
+        toggleClose: vi.fn(),
+        onComplete,
+      } as any,
+    });
+    const choice = page.getByRole('combobox', { name: 'PIT-2' });
+
+    await expect.element(choice).toHaveValue('');
+    expect(choice.getByRole('option').elements()).toHaveLength(2);
+    await userEvent.selectOptions(choice, 's2');
+    await userEvent.click(page.getByTestId('sprint-complete-confirm'));
+
+    expect(onComplete).toHaveBeenCalledWith({
+      unfinished: 'move',
+      targetSprintId: 's2',
+      extend: [{ itemId: 'b2', targetSprintId: 's2' }],
+    });
   });
 });

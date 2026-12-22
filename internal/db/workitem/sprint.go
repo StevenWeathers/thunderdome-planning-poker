@@ -349,9 +349,11 @@ func (s *Service) StartSprint(ctx context.Context, projectID string, sprintID st
 // CompleteSprint completes the running sprint, recording what is in it. Unfinished items move to a planned sprint or
 // back to the backlog, finished ones stay.
 func (s *Service) CompleteSprint(ctx context.Context, projectID string, sprintID string, userID string,
-	unfinished string, targetID string,
-) error {
-	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+	unfinished string, targetID string, extend ...thunderdome.SprintExtension,
+) ([]*thunderdome.SprintDropItem, error) {
+	var kept []*thunderdome.SprintDropItem
+
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		state, err := sprintState(ctx, tx, projectID, sprintID)
 		if err != nil {
 			return err
@@ -374,14 +376,25 @@ func (s *Service) CompleteSprint(ctx context.Context, projectID string, sprintID
 			return thunderdome.ErrSprintInvalid
 		}
 
-		return s.finishSprint(ctx, tx, projectID, sprintID, userID, targetID)
+		breaker, err := s.breakBets(ctx, tx, projectID, sprintID, userID, "", extend)
+		if err != nil {
+			return err
+		}
+		kept = breaker.kept
+
+		return s.finishSprint(ctx, tx, projectID, sprintID, userID, targetID, breaker)
 	})
+	if err != nil {
+		return nil, err
+	}
+
+	return kept, nil
 }
 
 // finishSprint records what is in the running sprint, moves what is unfinished to the target, the backlog when empty,
 // and completes it
 func (s *Service) finishSprint(ctx context.Context, tx *sql.Tx, projectID string, sprintID string, userID string,
-	targetID string,
+	targetID string, breaker *betCircuitBreaker,
 ) error {
 	// recorded before anything moves out
 	if _, err := tx.ExecContext(ctx,
@@ -397,6 +410,9 @@ func (s *Service) finishSprint(ctx context.Context, tx *sql.Tx, projectID string
 		return fmt.Errorf("record sprint completion error: %w", err)
 	}
 
+	if err := breaker.move(ctx, tx, sprintID, userID); err != nil {
+		return err
+	}
 	ids, err := queryIDs(ctx, tx,
 		`SELECT i.id FROM thunderdome.project_item i
 			JOIN thunderdome.item_status s ON s.id = i.status_id
@@ -442,7 +458,9 @@ func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID s
 			JOIN thunderdome.project_item i ON i.id = r.item_id AND i.archived_at IS NULL
 				AND i.sprint_id IS NOT DISTINCT FROM sp.completed_to
 			LEFT JOIN thunderdome.project_sprint target ON target.id = sp.completed_to
-			WHERE sp.id = $1 AND target.started_at IS NULL`,
+			WHERE sp.id = $1 AND target.started_at IS NULL AND NOT EXISTS (
+				SELECT 1 FROM thunderdome.project_sprint_bet_move m WHERE m.sprint_id = sp.id AND m.item_id = i.id
+			)`,
 			sprintID, thunderdome.ItemCategoryDone,
 		)
 		if err != nil {
@@ -462,6 +480,9 @@ func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID s
 			return sprintWriteError("reopen", err)
 		}
 		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID, false); err != nil {
+			return err
+		}
+		if err := restoreBets(ctx, tx, sprintID, userID); err != nil {
 			return err
 		}
 

@@ -111,7 +111,7 @@ func TestWorkItemReports(t *testing.T) {
 		assert.Nil(t, byDate[date(-1)].Remaining)
 	})
 
-	require.NoError(t, items.CompleteSprint(ctx, f.teamProject, sprint.ID, author,
+	require.NoError(t, completeSprint(items, ctx, f.teamProject, sprint.ID, author,
 		thunderdome.SprintUnfinishedBacklog, ""))
 
 	t.Run("a completed sprint ends as it was before moving the unfinished out", func(t *testing.T) {

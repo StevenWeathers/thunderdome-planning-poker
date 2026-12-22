@@ -7880,6 +7880,11 @@ const es: Translation = {
     'Se cuenta desde que empieza el trabajo de una apuesta, sin pasar de su final. Excederse solo avisa.',
   appetiteSettingsSaved: 'Duración del apetito guardada.',
   appetiteSettingsSaveError: 'No se pudo guardar la duración del apetito.',
+  betUnfinished: 'Apuestas sin terminar',
+  betUnfinishedHint:
+    'Una apuesta descartada vuelve a definición y su trabajo sin terminar se cierra como no entregado. Los demás elementos siguen la opción de arriba.',
+  betDrop: 'Descartar',
+  betExtend: 'Extender a {name}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
     bettingNoSprints: 'Planifica un ciclo en el backlog para apostar.',

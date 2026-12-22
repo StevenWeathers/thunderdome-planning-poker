@@ -100691,7 +100691,7 @@
         },
         "/projects/{projectId}/sprints/{sprintId}/complete": {
             "post": {
-                "description": "completes the active sprint, moving its unfinished work items to a planned sprint or the backlog, or\ndropping them. Dropping gives them, and the unfinished items under them, the status given by statusId,\na Done status that isn't delivered. Those whose workflow doesn't allow it are returned in notDropped,\nand those of the sprint go to the backlog.",
+                "description": "completes the active sprint, moving its unfinished work items to a planned sprint or the backlog, or\ndropping them. Dropping gives them, and the unfinished items under them, the status given by statusId,\na Done status that isn't delivered. Those whose workflow doesn't allow it are returned in notDropped,\nand those of the sprint go to the backlog.\nWith pitches on, a pitch in the sprint that isn't done is an unfinished bet. Unless extend names a\nplanned sprint of the same team for it, it returns to shaping and leaves the sprint, and the unfinished\nwork under it is closed as not delivered. So is the unfinished work under a finished pitch. What\ncouldn't be closed is returned in notDropped.",
                 "produces": [
                     "application/json"
                 ],
@@ -100726,7 +100726,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "data is only given when dropping",
+                        "description": "data is only given when something was to be dropped",
                         "schema": {
                             "allOf": [
                                 {
@@ -100777,7 +100777,7 @@
         },
         "/projects/{projectId}/sprints/{sprintId}/drop-preview": {
             "get": {
-                "description": "get how many unfinished sub-items outside the active sprint would be dropped along with its\nunfinished work items",
+                "description": "get how many unfinished sub-items outside the active sprint would be dropped along with its\nunfinished work items, and the unfinished bets of the sprint",
                 "produces": [
                     "application/json"
                 ],
@@ -149968,6 +149968,14 @@
                 "unfinished"
             ],
             "properties": {
+                "extend": {
+                    "description": "Extend carries unfinished bets on into planned sprints, the others are dropped",
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SprintExtension"
+                    }
+                },
                 "statusId": {
                     "description": "StatusID is the status dropped items are given",
                     "type": "string"
@@ -165248,9 +165256,31 @@
         "thunderdome.SprintDropPreview": {
             "type": "object",
             "properties": {
+                "bets": {
+                    "description": "Bets are the pitches bet in the sprint that aren't done, which are dropped unless extended",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SprintDropItem"
+                    }
+                },
                 "subItems": {
                     "description": "SubItems is how many unfinished items under those of the sprint, but not in it, would be dropped too",
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.SprintExtension": {
+            "type": "object",
+            "required": [
+                "itemId",
+                "targetSprintId"
+            ],
+            "properties": {
+                "itemId": {
+                    "type": "string"
+                },
+                "targetSprintId": {
+                    "type": "string"
                 }
             }
         },

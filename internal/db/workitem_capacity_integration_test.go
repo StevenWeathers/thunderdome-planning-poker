@@ -83,7 +83,7 @@ func TestWorkItemSprintCapacity(t *testing.T) {
 
 	t.Run("a completed sprint is left as it was", func(t *testing.T) {
 		require.NoError(t, items.StartSprint(ctx, f.teamProject, sprint.ID, "2027-01-04", "2027-01-15"))
-		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, sprint.ID, author, thunderdome.SprintUnfinishedBacklog, ""))
+		require.NoError(t, completeSprint(items, ctx, f.teamProject, sprint.ID, author, thunderdome.SprintUnfinishedBacklog, ""))
 		assert.ErrorIs(t, items.SetSprintCapacity(ctx, f.teamProject, sprint.ID, member,
 			thunderdome.SprintCapacityInput{AllocationPercent: 100}), thunderdome.ErrSprintCompleted)
 		assert.ErrorIs(t, items.ClearSprintCapacity(ctx, f.teamProject, sprint.ID, author), thunderdome.ErrSprintCompleted)
