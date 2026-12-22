@@ -57,3 +57,41 @@ func TestHandleSetCycleSettings(t *testing.T) {
 		})
 	}
 }
+
+type cooldownSettingsStub struct {
+	ProjectDataSvc
+	saved int
+}
+
+func (s *cooldownSettingsStub) SetCooldownSettings(_ context.Context, _ string, settings thunderdome.CooldownSettings) error {
+	s.saved = settings.CooldownWeeks
+	return nil
+}
+
+func TestHandleSetCooldownSettings(t *testing.T) {
+	tests := []struct {
+		name   string
+		body   string
+		status int
+		saved  int
+	}{
+		{name: "saves the length", body: `{"cooldownWeeks":1}`, status: http.StatusOK, saved: 1},
+		{name: "too long", body: `{"cooldownWeeks":27}`, status: http.StatusBadRequest},
+		{name: "nothing said", body: `{}`, status: http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &cooldownSettingsStub{}
+			s := &Service{Guard: &access.Guard{}, ProjectDataSvc: stub, Logger: otelzap.New(zap.NewNop())}
+			req := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(tt.body))
+			req.SetPathValue("projectId", testProjectID)
+			rec := httptest.NewRecorder()
+
+			s.handleSetCooldownSettings()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+			assert.Equal(t, tt.saved, stub.saved)
+		})
+	}
+}

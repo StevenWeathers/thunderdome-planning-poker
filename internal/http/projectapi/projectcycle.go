@@ -49,3 +49,43 @@ func (s *Service) handleSetCycleSettings() http.HandlerFunc {
 		web.Success(w, http.StatusOK, settings, nil)
 	}
 }
+
+// handleSetCooldownSettings sets the gap a project leaves after each sprint
+//
+//	@Summary		Set Project Cooldown Settings
+//	@Description	sets how long the cooldown after each sprint is, in weeks. The current length is in
+//	@Description	meta.cooldownWeeks of the project. Project admins only.
+//	@Tags			project
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			settings	body		thunderdome.CooldownSettings	true	"the cooldown settings"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.CooldownSettings}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/cooldown-settings [put]
+func (s *Service) handleSetCooldownSettings() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		settings := thunderdome.CooldownSettings{}
+		if !web.DecodeBody(w, r, &settings) {
+			return
+		}
+		if !thunderdome.ValidCooldownWeeks(settings.CooldownWeeks) {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrCooldownSettingsInvalid.Error()))
+			return
+		}
+
+		if err := s.ProjectDataSvc.SetCooldownSettings(r.Context(), ids[0], settings); err != nil {
+			failure.Reporter{Logger: s.Logger}.Project(w, r, "set project cooldown settings", err,
+				zap.String("project_id", ids[0]))
+			return
+		}
+
+		web.Success(w, http.StatusOK, settings, nil)
+	}
+}

@@ -3285,7 +3285,7 @@ definitions:
         type: array
       enabledFeatures:
         description: |-
-          EnabledFeatures starts a new project with these opt in features turned on: cycles. They are off otherwise,
+          EnabledFeatures starts a new project with these opt in features turned on: cycles and cooldown. They are off otherwise,
           unless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.
         items:
           type: string
@@ -6073,6 +6073,13 @@ definitions:
         type: string
       name:
         type: string
+    type: object
+  thunderdome.CooldownSettings:
+    properties:
+      cooldownWeeks:
+        description: CooldownWeeks is how long the gap is. It is worked out from where
+          a sprint ends, and has no items of its own.
+        type: integer
     type: object
   thunderdome.CreatedResolved:
     properties:
@@ -71598,6 +71605,50 @@ paths:
       summary: Set Code Status Rules
       tags:
       - workItem
+  /projects/{projectId}/cooldown-settings:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how long the cooldown after each sprint is, in weeks. The current length is in
+        meta.cooldownWeeks of the project. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the cooldown settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CooldownSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CooldownSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Cooldown Settings
+      tags:
+      - project
   /projects/{projectId}/created-resolved:
     get:
       description: |-
@@ -72474,8 +72525,8 @@ paths:
       description: |-
         sets which features are turned off for the project: board, backlog, sprints, releases, timeline,
         roadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,
-        dependencies and cycles. Turning off backlog turns off sprints and so cycles, and turning off reports turns
-        off traceability and incidents.
+        dependencies, cycles and cooldown. Turning off backlog turns off sprints, turning off sprints turns off
+        cycles and cooldown, and turning off reports turns off traceability and incidents.
         This only hides them from the app, their data is kept and their endpoints keep working. The current
         list is in meta.disabledFeatures of the project. Project admins only.
       parameters:

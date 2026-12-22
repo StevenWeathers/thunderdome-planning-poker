@@ -7789,8 +7789,20 @@ const pt: Translation = {
   cycleLengthHint: 'Um ciclo novo usa a duração do anterior, ou esta quando não há nenhum.',
   cycleSettingsSaved: 'Duração do ciclo salva.',
   cycleSettingsSaveError: 'Falha ao salvar a duração do ciclo.',
+  projectFeatureCooldown: 'Intervalo',
+  projectFeatureCooldownHint:
+    'O intervalo deixa uma pausa entre sprints, ou ciclos, e sugere o próximo início depois dela.',
+  cooldownLength: 'Duração do intervalo em semanas',
+  cooldownLengthHint:
+    'A pausa conta a partir do fim previsto de cada sprint, e o próximo início é sugerido depois dela. Nada é imposto.',
+  cooldownSettingsSaved: 'Duração do intervalo salva.',
+  cooldownSettingsSaveError: 'Falha ao salvar a duração do intervalo.',
+  cooldownAfter: 'Intervalo após {name}',
+  cooldownPeriod: 'Intervalo: {start} – {end}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    cooldownLengthHint:
+      'A pausa conta a partir do fim previsto de cada ciclo, e o próximo início é sugerido depois dela. Nada é imposto.',
     projectActiveSprint: 'Ciclo ativo',
     projectNoActiveSprint: 'Nenhum ciclo está ativo.',
     projectExportDescription:

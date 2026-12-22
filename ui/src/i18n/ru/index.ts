@@ -7764,8 +7764,20 @@ const ru: Translation = {
   cycleLengthHint: 'Новый цикл берёт длительность предыдущего, а если его нет — эту.',
   cycleSettingsSaved: 'Длительность цикла сохранена.',
   cycleSettingsSaveError: 'Не удалось сохранить длительность цикла.',
+  projectFeatureCooldown: 'Перерыв',
+  projectFeatureCooldownHint:
+    'Перерыв оставляет паузу между спринтами или циклами и предлагает следующее начало после неё.',
+  cooldownLength: 'Длительность перерыва в неделях',
+  cooldownLengthHint:
+    'Пауза отсчитывается от запланированного окончания каждого спринта, и следующее начало предлагается после неё. Ничего не навязывается.',
+  cooldownSettingsSaved: 'Длительность перерыва сохранена.',
+  cooldownSettingsSaveError: 'Не удалось сохранить длительность перерыва.',
+  cooldownAfter: 'Перерыв после: {name}',
+  cooldownPeriod: 'Перерыв: {start} – {end}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    cooldownLengthHint:
+      'Пауза отсчитывается от запланированного окончания каждого цикла, и следующее начало предлагается после неё. Ничего не навязывается.',
     projectActiveSprint: 'Активный цикл',
     projectNoActiveSprint: 'Нет активного цикла.',
     projectExportDescription:

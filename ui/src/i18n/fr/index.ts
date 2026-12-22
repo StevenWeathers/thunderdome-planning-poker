@@ -7869,8 +7869,20 @@ const fr: Translation = {
   cycleLengthHint: 'Un nouveau cycle reprend la durée du précédent, ou celle-ci s’il n’y en a pas.',
   cycleSettingsSaved: 'Durée du cycle enregistrée.',
   cycleSettingsSaveError: 'Impossible d’enregistrer la durée du cycle.',
+  projectFeatureCooldown: 'Récupération',
+  projectFeatureCooldownHint:
+    'La récupération laisse une pause entre les sprints, ou les cycles, et suggère le début suivant après elle.',
+  cooldownLength: 'Durée de la récupération en semaines',
+  cooldownLengthHint:
+    'La pause compte à partir de la fin prévue de chaque sprint, et le début suivant est suggéré après elle. Rien n’est imposé.',
+  cooldownSettingsSaved: 'Durée de la récupération enregistrée.',
+  cooldownSettingsSaveError: 'Impossible d’enregistrer la durée de la récupération.',
+  cooldownAfter: 'Récupération après {name}',
+  cooldownPeriod: 'Récupération : {start} – {end}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    cooldownLengthHint:
+      'La pause compte à partir de la fin prévue de chaque cycle, et le début suivant est suggéré après elle. Rien n’est imposé.',
     projectActiveSprint: 'Cycle actif',
     projectNoActiveSprint: "Aucun cycle n'est actif.",
     projectExportDescription:

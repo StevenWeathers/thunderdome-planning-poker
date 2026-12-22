@@ -7698,8 +7698,20 @@ const fa: Translation = {
   cycleLengthHint: 'چرخه جدید طول چرخه قبلی را می‌گیرد، یا اگر چرخه‌ای نباشد همین مقدار را.',
   cycleSettingsSaved: 'طول چرخه ذخیره شد.',
   cycleSettingsSaveError: 'ذخیره طول چرخه ناموفق بود.',
+  projectFeatureCooldown: 'دوره استراحت',
+  projectFeatureCooldownHint:
+    'دوره استراحت بین اسپرینت‌ها یا چرخه‌ها فاصله می‌گذارد و شروع بعدی را پس از آن پیشنهاد می‌دهد.',
+  cooldownLength: 'طول دوره استراحت به هفته',
+  cooldownLengthHint:
+    'این فاصله از پایان برنامه‌ریزی‌شده هر اسپرینت حساب می‌شود و شروع بعدی پس از آن پیشنهاد می‌شود. چیزی اجباری نیست.',
+  cooldownSettingsSaved: 'طول دوره استراحت ذخیره شد.',
+  cooldownSettingsSaveError: 'ذخیره طول دوره استراحت ناموفق بود.',
+  cooldownAfter: 'استراحت پس از {name}',
+  cooldownPeriod: 'استراحت: {start} – {end}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    cooldownLengthHint:
+      'این فاصله از پایان برنامه‌ریزی‌شده هر چرخه حساب می‌شود و شروع بعدی پس از آن پیشنهاد می‌شود. چیزی اجباری نیست.',
     projectActiveSprint: 'چرخه فعال',
     projectNoActiveSprint: 'هیچ چرخه‌ای فعال نیست.',
     projectExportDescription:

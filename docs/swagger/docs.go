@@ -84159,6 +84159,76 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/cooldown-settings": {
+            "put": {
+                "description": "sets how long the cooldown after each sprint is, in weeks. The current length is in\nmeta.cooldownWeeks of the project. Project admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Set Project Cooldown Settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the cooldown settings",
+                        "name": "settings",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.CooldownSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CooldownSettings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/created-resolved": {
             "get": {
                 "description": "get how many work items were created, and how many were moved into a done status that delivers the\nwork, on each of the last 30, 90 or 180 days",
@@ -85519,7 +85589,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/features": {
             "put": {
-                "description": "sets which features are turned off for the project: board, backlog, sprints, releases, timeline,\nroadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,\ndependencies and cycles. Turning off backlog turns off sprints and so cycles, and turning off reports turns\noff traceability and incidents.\nThis only hides them from the app, their data is kept and their endpoints keep working. The current\nlist is in meta.disabledFeatures of the project. Project admins only.",
+                "description": "sets which features are turned off for the project: board, backlog, sprints, releases, timeline,\nroadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,\ndependencies, cycles and cooldown. Turning off backlog turns off sprints, turning off sprints turns off\ncycles and cooldown, and turning off reports turns off traceability and incidents.\nThis only hides them from the app, their data is kept and their endpoints keep working. The current\nlist is in meta.disabledFeatures of the project. Project admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -149505,7 +149575,7 @@ const docTemplate = `{
                     }
                 },
                 "enabledFeatures": {
-                    "description": "EnabledFeatures starts a new project with these opt in features turned on: cycles. They are off otherwise,\nunless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.",
+                    "description": "EnabledFeatures starts a new project with these opt in features turned on: cycles and cooldown. They are off otherwise,\nunless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.",
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -153431,6 +153501,15 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.CooldownSettings": {
+            "type": "object",
+            "properties": {
+                "cooldownWeeks": {
+                    "description": "CooldownWeeks is how long the gap is. It is worked out from where a sprint ends, and has no items of its own.",
+                    "type": "integer"
                 }
             }
         },

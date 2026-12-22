@@ -6,6 +6,7 @@ import type { TranslationFunctions } from '../../i18n/i18n-types';
 
 /** the words a project with cycles says differently, each with a translation of the same key under cycles */
 export const cycleKeys = [
+  'cooldownLengthHint',
   'projectActiveSprint',
   'projectNoActiveSprint',
   'projectExportDescription',

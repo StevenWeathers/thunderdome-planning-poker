@@ -18,6 +18,8 @@
     sprint?: Sprint | null;
     /** the name a new sprint starts with */
     suggestedName?: string;
+    /** the day a new sprint of a team is suggested to start, when there is one */
+    suggestStart?: (teamId: string) => string | undefined;
     projectPrefix: string;
     toggleClose: () => void;
     handleSaved: () => void;
@@ -25,15 +27,24 @@
     notifications: NotificationService;
   }
 
-  let { sprint = null, suggestedName = '', projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props =
-    $props();
+  let {
+    sprint = null,
+    suggestedName = '',
+    suggestStart,
+    projectPrefix,
+    toggleClose,
+    handleSaved,
+    xfetch,
+    notifications,
+  }: Props = $props();
 
   const initial = untrack(() => sprint);
   let name = $state(initial?.name ?? untrack(() => suggestedName));
   let goal = $state(initial?.goal ?? '');
-  let startDate = $state(initial?.startDate ?? '');
   let endDate = $state(initial?.endDate ?? '');
   let teamId = $state(initial?.teamId ?? '');
+  // a new one takes the suggestion for its team, which can be typed over
+  let startDate = $derived(initial ? initial.startDate : (suggestStart?.(teamId) ?? ''));
   // the teams taking part in the project, none for a team's own
   let teams = $state<ProjectTeam[]>([]);
   let saving = $state(false);

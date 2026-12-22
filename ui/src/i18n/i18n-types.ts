@@ -30410,7 +30410,46 @@ type RootTranslation = {
 	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​y​c​l​e​ ​l​e​n​g​t​h​.
 	 */
 	cycleSettingsSaveError: string
+	/**
+	 * C​o​o​l​d​o​w​n
+	 */
+	projectFeatureCooldown: string
+	/**
+	 * C​o​o​l​d​o​w​n​ ​l​e​a​v​e​s​ ​a​ ​g​a​p​ ​b​e​t​w​e​e​n​ ​s​p​r​i​n​t​s​,​ ​o​r​ ​c​y​c​l​e​s​,​ ​a​n​d​ ​s​u​g​g​e​s​t​s​ ​t​h​e​ ​n​e​x​t​ ​s​t​a​r​t​ ​a​f​t​e​r​ ​i​t​.
+	 */
+	projectFeatureCooldownHint: string
+	/**
+	 * C​o​o​l​d​o​w​n​ ​l​e​n​g​t​h​ ​i​n​ ​w​e​e​k​s
+	 */
+	cooldownLength: string
+	/**
+	 * T​h​e​ ​g​a​p​ ​c​o​u​n​t​s​ ​f​r​o​m​ ​t​h​e​ ​p​l​a​n​n​e​d​ ​e​n​d​ ​o​f​ ​e​a​c​h​ ​s​p​r​i​n​t​,​ ​a​n​d​ ​t​h​e​ ​n​e​x​t​ ​s​t​a​r​t​ ​i​s​ ​s​u​g​g​e​s​t​e​d​ ​a​f​t​e​r​ ​i​t​.​ ​N​o​t​h​i​n​g​ ​i​s​ ​e​n​f​o​r​c​e​d​.
+	 */
+	cooldownLengthHint: string
+	/**
+	 * C​o​o​l​d​o​w​n​ ​l​e​n​g​t​h​ ​s​a​v​e​d​.
+	 */
+	cooldownSettingsSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​o​o​l​d​o​w​n​ ​l​e​n​g​t​h​.
+	 */
+	cooldownSettingsSaveError: string
+	/**
+	 * C​o​o​l​d​o​w​n​ ​a​f​t​e​r​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	cooldownAfter: RequiredParams<'name'>
+	/**
+	 * C​o​o​l​d​o​w​n​:​ ​{​s​t​a​r​t​}​ ​–​ ​{​e​n​d​}
+	 * @param {string} end
+	 * @param {string} start
+	 */
+	cooldownPeriod: RequiredParams<'end' | 'start'>
 	cycles: {
+		/**
+		 * T​h​e​ ​g​a​p​ ​c​o​u​n​t​s​ ​f​r​o​m​ ​t​h​e​ ​p​l​a​n​n​e​d​ ​e​n​d​ ​o​f​ ​e​a​c​h​ ​c​y​c​l​e​,​ ​a​n​d​ ​t​h​e​ ​n​e​x​t​ ​s​t​a​r​t​ ​i​s​ ​s​u​g​g​e​s​t​e​d​ ​a​f​t​e​r​ ​i​t​.​ ​N​o​t​h​i​n​g​ ​i​s​ ​e​n​f​o​r​c​e​d​.
+		 */
+		cooldownLengthHint: string
 		/**
 		 * A​c​t​i​v​e​ ​c​y​c​l​e
 		 */
@@ -60061,7 +60100,43 @@ export type TranslationFunctions = {
 	 * Failed to save the cycle length.
 	 */
 	cycleSettingsSaveError: () => LocalizedString
+	/**
+	 * Cooldown
+	 */
+	projectFeatureCooldown: () => LocalizedString
+	/**
+	 * Cooldown leaves a gap between sprints, or cycles, and suggests the next start after it.
+	 */
+	projectFeatureCooldownHint: () => LocalizedString
+	/**
+	 * Cooldown length in weeks
+	 */
+	cooldownLength: () => LocalizedString
+	/**
+	 * The gap counts from the planned end of each sprint, and the next start is suggested after it. Nothing is enforced.
+	 */
+	cooldownLengthHint: () => LocalizedString
+	/**
+	 * Cooldown length saved.
+	 */
+	cooldownSettingsSaved: () => LocalizedString
+	/**
+	 * Failed to save the cooldown length.
+	 */
+	cooldownSettingsSaveError: () => LocalizedString
+	/**
+	 * Cooldown after {name}
+	 */
+	cooldownAfter: (arg: { name: string }) => LocalizedString
+	/**
+	 * Cooldown: {start} – {end}
+	 */
+	cooldownPeriod: (arg: { end: string, start: string }) => LocalizedString
 	cycles: {
+		/**
+		 * The gap counts from the planned end of each cycle, and the next start is suggested after it. Nothing is enforced.
+		 */
+		cooldownLengthHint: () => LocalizedString
 		/**
 		 * Active cycle
 		 */

@@ -7718,8 +7718,19 @@ const en: BaseTranslation = {
   cycleLengthHint: 'A new cycle takes the length of the one before it, or this when there is none.',
   cycleSettingsSaved: 'Cycle length saved.',
   cycleSettingsSaveError: 'Failed to save the cycle length.',
+  projectFeatureCooldown: 'Cooldown',
+  projectFeatureCooldownHint: 'Cooldown leaves a gap between sprints, or cycles, and suggests the next start after it.',
+  cooldownLength: 'Cooldown length in weeks',
+  cooldownLengthHint:
+    'The gap counts from the planned end of each sprint, and the next start is suggested after it. Nothing is enforced.',
+  cooldownSettingsSaved: 'Cooldown length saved.',
+  cooldownSettingsSaveError: 'Failed to save the cooldown length.',
+  cooldownAfter: 'Cooldown after {name:string}',
+  cooldownPeriod: 'Cooldown: {start:string} – {end:string}',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    cooldownLengthHint:
+      'The gap counts from the planned end of each cycle, and the next start is suggested after it. Nothing is enforced.',
     projectActiveSprint: 'Active cycle',
     projectNoActiveSprint: 'No cycle is active.',
     projectExportDescription:

@@ -1,11 +1,12 @@
 <script lang="ts">
-  import CycleSettings from '../../components/project/CycleSettings.svelte';
+  import WeeksSettings from '../../components/project/WeeksSettings.svelte';
   import ProjectFeatureSettings from '../../components/project/ProjectFeatureSettings.svelte';
   import { featureEnabled } from '../../components/project/projectFeatures';
   import { onMount } from 'svelte';
   import { user } from '../../stores';
   import { appRoutes, AppConfig, PathPrefix } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
+  import { defaultCooldownWeeks } from '../../components/sprint/cooldown';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
@@ -233,12 +234,36 @@
         {/if}
 
         {#if meta.disabledFeatures && featureEnabled(meta.disabledFeatures, 'cycles')}
-          <CycleSettings
+          <WeeksSettings
             {xfetch}
             {notifications}
-            {projectId}
-            cycleWeeks={meta.cycleWeeks ?? 6}
+            url={`/api/projects/${projectId}/cycle-settings`}
+            field="cycleWeeks"
+            weeks={meta.cycleWeeks ?? 6}
+            testid="cycle-settings"
+            title={$LL.projectFeatureCycles()}
+            hint={$PL.cycleLengthHint()}
+            label={$LL.cycleLength()}
+            savedMessage={$LL.cycleSettingsSaved()}
+            errorMessage={$LL.cycleSettingsSaveError()}
             onSaved={cycleWeeks => (meta = { ...meta, cycleWeeks })}
+          />
+        {/if}
+
+        {#if meta.disabledFeatures && featureEnabled(meta.disabledFeatures, 'cooldown')}
+          <WeeksSettings
+            {xfetch}
+            {notifications}
+            url={`/api/projects/${projectId}/cooldown-settings`}
+            field="cooldownWeeks"
+            weeks={meta.cooldownWeeks ?? defaultCooldownWeeks}
+            testid="cooldown-settings"
+            title={$LL.projectFeatureCooldown()}
+            hint={$PL.cooldownLengthHint()}
+            label={$LL.cooldownLength()}
+            savedMessage={$LL.cooldownSettingsSaved()}
+            errorMessage={$LL.cooldownSettingsSaveError()}
+            onSaved={cooldownWeeks => (meta = { ...meta, cooldownWeeks })}
           />
         {/if}
 

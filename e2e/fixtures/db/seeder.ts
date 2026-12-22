@@ -204,7 +204,7 @@ export class ThunderdomeSeeder {
   // the features that are off unless asked for, which a project inserted straight into the database has on
   async turnOffOptInFeatures(projectId) {
     await this.pool.query(
-      `INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, 'cycles')`,
+      `INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, 'cycles'), ($1, 'cooldown')`,
       [projectId],
     );
   }
