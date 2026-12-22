@@ -52,6 +52,11 @@ test.describe("Project cooldown", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("timeline-sprints-chart")).toContainText("Cooldown after First");
 
     await page.goto(`/projects/${projectId}/backlog`);
+    // planning a sprint suggests it too
+    await page.getByTestId("sprint-create").click();
+    await expect(page.getByRole("dialog").getByLabel("Start date")).toHaveValue("2099-03-21");
+    await page.keyboard.press("Escape");
+
     await page.getByTestId("sprint-start").click();
     await expect(page.getByRole("dialog").getByLabel("Start date")).toHaveValue("2099-03-21");
   });

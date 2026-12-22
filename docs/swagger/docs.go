@@ -85589,7 +85589,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/features": {
             "put": {
-                "description": "sets which features are turned off for the project: board, backlog, sprints, releases, timeline,\nroadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,\ndependencies and cycles. Turning off backlog turns off sprints and so cycles, and turning off reports turns\noff traceability and incidents.\nThis only hides them from the app, their data is kept and their endpoints keep working. The current\nlist is in meta.disabledFeatures of the project. Project admins only.",
+                "description": "sets which features are turned off for the project: board, backlog, sprints, releases, timeline,\nroadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,\ndependencies, cycles and cooldown. Turning off backlog turns off sprints, turning off sprints turns off\ncycles and cooldown, and turning off reports turns off traceability and incidents.\nThis only hides them from the app, their data is kept and their endpoints keep working. The current\nlist is in meta.disabledFeatures of the project. Project admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -149575,7 +149575,7 @@ const docTemplate = `{
                     }
                 },
                 "enabledFeatures": {
-                    "description": "EnabledFeatures starts a new project with these opt in features turned on: cycles. They are off otherwise,\nunless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.",
+                    "description": "EnabledFeatures starts a new project with these opt in features turned on: cycles and cooldown. They are off otherwise,\nunless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.",
                     "type": "array",
                     "items": {
                         "type": "string"

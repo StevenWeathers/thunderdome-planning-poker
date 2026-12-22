@@ -243,7 +243,7 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 		`SELECT cycle_weeks, cooldown_weeks FROM thunderdome.project_setting WHERE project_id = $1`, projectID,
 	).Scan(&content.CycleWeeks, &content.CooldownWeeks)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, 0, fmt.Errorf("get project cycle length error: %w", err)
+		return nil, 0, fmt.Errorf("get project sprint settings error: %w", err)
 	}
 
 	lookups, err := s.GetItemLookups(ctx, scope)

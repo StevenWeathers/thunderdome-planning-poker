@@ -43,8 +43,8 @@ func TestProjectCooldown(t *testing.T) {
 	require.NoError(t, err)
 	copied := &thunderdome.Project{ProjectKey: "CPY", Name: "copy", TeamID: &f.team}
 	require.NoError(t, items.CreateProjectFromTemplate(ctx, copied, template.ID, user, true))
-	context, err := projects.GetProjectContext(ctx, copied.ID, user)
+	result, err := projects.GetProjectContext(ctx, copied.ID, user)
 	require.NoError(t, err)
-	assert.NotContains(t, context.DisabledFeatures, thunderdome.ProjectFeatureCooldown)
-	assert.Equal(t, 3, context.CooldownWeeks)
+	assert.NotContains(t, result.DisabledFeatures, thunderdome.ProjectFeatureCooldown)
+	assert.Equal(t, 3, result.CooldownWeeks)
 }

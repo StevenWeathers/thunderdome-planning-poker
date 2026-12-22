@@ -6,6 +6,7 @@
   import { user } from '../../stores';
   import { appRoutes, AppConfig, PathPrefix } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
+  import { defaultCooldownWeeks } from '../../components/sprint/cooldown';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
@@ -255,7 +256,7 @@
             {notifications}
             url={`/api/projects/${projectId}/cooldown-settings`}
             field="cooldownWeeks"
-            weeks={meta.cooldownWeeks ?? 2}
+            weeks={meta.cooldownWeeks ?? defaultCooldownWeeks}
             testid="cooldown-settings"
             title={$LL.projectFeatureCooldown()}
             hint={$PL.cooldownLengthHint()}

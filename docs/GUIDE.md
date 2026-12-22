@@ -3699,7 +3699,7 @@ turns it on, and is free.
   in it belongs to no sprint.
 - It lasts 2 weeks, or the **Cooldown length** set in the project's settings, from 1 to 26 weeks.
 - The sprint's page shows its cooldown, and the timeline draws one after each sprint that has an end date.
-- Starting a sprint with no start date suggests the day after the cooldown of the team's last started sprint, counted
+- Creating a sprint, or starting one with no dates, suggests the day after the cooldown of the team's last started sprint, counted
   from the date it was planned to end rather than when it was completed. You can pick any other date.
 - Turning Cooldown off hides it. Project templates keep whether it is on and its length.
 

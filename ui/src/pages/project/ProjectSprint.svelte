@@ -9,7 +9,7 @@
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
-  import { cooldownDates } from '../../components/sprint/cooldown';
+  import { cooldownDates, defaultCooldownWeeks } from '../../components/sprint/cooldown';
   import { featureEnabled } from '../../components/project/projectFeatures';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { guidePath } from '../../components/guides/guides';
@@ -48,7 +48,7 @@
   let sprint = $state<Sprint | null>(null);
   const cooldown = $derived(
     sprint?.endDate && featureEnabled(meta.disabledFeatures, 'cooldown')
-      ? cooldownDates(sprint.endDate, meta.cooldownWeeks ?? 2)
+      ? cooldownDates(sprint.endDate, meta.cooldownWeeks ?? defaultCooldownWeeks)
       : null,
   );
   // a completed sprint shows what was recorded, an open one the items in it

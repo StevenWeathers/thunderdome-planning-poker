@@ -10,7 +10,7 @@
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
-  import { cooldownDates } from '../../components/sprint/cooldown';
+  import { cooldownDates, defaultCooldownWeeks } from '../../components/sprint/cooldown';
   import { featureEnabled } from '../../components/project/projectFeatures';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
@@ -118,7 +118,7 @@
         return [row];
       }
       // follows from where the sprint ends, so it isn't moved by itself
-      const { start, end } = cooldownDates(sprint.endDate, meta.cooldownWeeks ?? 2);
+      const { start, end } = cooldownDates(sprint.endDate, meta.cooldownWeeks ?? defaultCooldownWeeks);
       const cooldown: TimelineRow = {
         id: `cooldown-${sprint.id}`,
         start,

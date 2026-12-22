@@ -1,6 +1,9 @@
 import type { Sprint } from '../../types/sprint';
 
-const dayLength = 86400000;
+export const dayLength = 86400000;
+
+/** how long a cooldown is until a project says otherwise */
+export const defaultCooldownWeeks = 2;
 
 // dates alone are read as UTC, so no change of clocks gets in the way of counting days between them
 export const addDays = (date: string, days: number) =>
@@ -23,7 +26,12 @@ export const cooldownDates = (endDate: string, weeks: number) => ({
  * the day a sprint is suggested to start so that it follows the cooldown of those its team has started, going by when
  * they were planned to end. Never before today, and undefined when there is none to follow.
  */
-export function startAfterCooldown(sprints: Sprint[], next: Sprint, weeks: number, today: string): string | undefined {
+export function startAfterCooldown(
+  sprints: Sprint[],
+  next: Pick<Sprint, 'id' | 'teamId'>,
+  weeks: number,
+  today: string,
+): string | undefined {
   const ends = sprints
     .filter(sprint => sprint.id !== next.id && sprint.startedAt && sprint.endDate)
     .filter(sprint => (sprint.teamId ?? '') === (next.teamId ?? ''))

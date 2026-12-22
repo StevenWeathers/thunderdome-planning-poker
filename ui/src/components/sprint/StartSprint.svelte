@@ -6,7 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
-  import { addDays, today } from './cooldown';
+  import { addDays, dayLength, today } from './cooldown';
   import type { Sprint } from '../../types/sprint';
 
   interface Props {
@@ -15,7 +15,7 @@
     previous?: Sprint;
     /** how long it is suggested to be when there is none before it */
     defaultDays?: number;
-    /** the day it is suggested to start when it has no start date, today when not given */
+    /** the day it is suggested to start when it has no dates, today when not given */
     suggestedStart?: string;
     toggleClose: () => void;
     onStart: (startDate: string, endDate: string) => void;
@@ -28,10 +28,10 @@
       return defaultDays;
     }
 
-    return Math.round((Date.parse(previous.endDate) - Date.parse(previous.startDate)) / 86400000);
+    return Math.round((Date.parse(previous.endDate) - Date.parse(previous.startDate)) / dayLength);
   }
 
-  let startDate = $state(untrack(() => sprint.startDate || suggestedStart) || today());
+  let startDate = $state(untrack(() => sprint.startDate || (!sprint.endDate && suggestedStart)) || today());
   let endDate = $state(untrack(() => sprint.endDate || addDays(startDate, suggestedDays())));
 
   function onSubmit(event: Event) {

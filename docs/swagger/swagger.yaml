@@ -3285,7 +3285,7 @@ definitions:
         type: array
       enabledFeatures:
         description: |-
-          EnabledFeatures starts a new project with these opt in features turned on: cycles. They are off otherwise,
+          EnabledFeatures starts a new project with these opt in features turned on: cycles and cooldown. They are off otherwise,
           unless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.
         items:
           type: string
@@ -72525,8 +72525,8 @@ paths:
       description: |-
         sets which features are turned off for the project: board, backlog, sprints, releases, timeline,
         roadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,
-        dependencies and cycles. Turning off backlog turns off sprints and so cycles, and turning off reports turns
-        off traceability and incidents.
+        dependencies, cycles and cooldown. Turning off backlog turns off sprints, turning off sprints turns off
+        cycles and cooldown, and turning off reports turns off traceability and incidents.
         This only hides them from the app, their data is kept and their endpoints keep working. The current
         list is in meta.disabledFeatures of the project. Project admins only.
       parameters:
