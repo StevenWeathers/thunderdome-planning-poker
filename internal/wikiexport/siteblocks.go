@@ -484,7 +484,12 @@ func (r *pageRender) itemRows(query thunderdome.WikiEmbedQuery, columns []string
 	}
 	titles := make([]string, 0, len(columns))
 	for _, column := range columns {
-		titles = append(titles, columnTitles[column])
+		title := columnTitles[column]
+		// a table is of one project, so any item tells what it calls its sprints
+		if column == "sprint" && found[0].Cycles {
+			title = "Cycle"
+		}
+		titles = append(titles, title)
 	}
 	rows := make([][]*xhtml.Node, 0, len(found))
 	for _, item := range found {

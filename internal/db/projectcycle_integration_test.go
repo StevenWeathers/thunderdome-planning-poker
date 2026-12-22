@@ -21,7 +21,7 @@ func TestProjectCycles(t *testing.T) {
 	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
 	user := insertUser(t, d)
 
-	context := func(projectID string) *thunderdome.ProjectContext {
+	projectContext := func(projectID string) *thunderdome.ProjectContext {
 		result, err := projects.GetProjectContext(ctx, projectID, user)
 		require.NoError(t, err)
 
@@ -35,14 +35,14 @@ func TestProjectCycles(t *testing.T) {
 	}
 
 	plain := create("PLN")
-	assert.Equal(t, []string{"cycles"}, context(plain.ID).DisabledFeatures)
+	assert.Equal(t, []string{"cycles"}, projectContext(plain.ID).DisabledFeatures)
 
 	cycling := create("CYC", "cycles")
-	assert.Empty(t, context(cycling.ID).DisabledFeatures)
-	assert.Equal(t, thunderdome.DefaultCycleWeeks, context(cycling.ID).CycleWeeks)
+	assert.Empty(t, projectContext(cycling.ID).DisabledFeatures)
+	assert.Equal(t, thunderdome.DefaultCycleWeeks, projectContext(cycling.ID).CycleWeeks)
 
 	require.NoError(t, projects.SetCycleSettings(ctx, cycling.ID, thunderdome.CycleSettings{CycleWeeks: 4}))
-	assert.Equal(t, 4, context(cycling.ID).CycleWeeks)
+	assert.Equal(t, 4, projectContext(cycling.ID).CycleWeeks)
 	assert.ErrorIs(t, projects.SetCycleSettings(ctx, cycling.ID, thunderdome.CycleSettings{CycleWeeks: 40}),
 		thunderdome.ErrCycleSettingsInvalid)
 
@@ -51,11 +51,11 @@ func TestProjectCycles(t *testing.T) {
 	require.NoError(t, err)
 	copied := &thunderdome.Project{ProjectKey: "CPY", Name: "copy", TeamID: &f.team}
 	require.NoError(t, items.CreateProjectFromTemplate(ctx, copied, template.ID, user, true))
-	assert.Empty(t, context(copied.ID).DisabledFeatures)
-	assert.Equal(t, 4, context(copied.ID).CycleWeeks)
+	assert.Empty(t, projectContext(copied.ID).DisabledFeatures)
+	assert.Equal(t, 4, projectContext(copied.ID).CycleWeeks)
 
 	// a list of features named when creating wins over the template's, and leaves the opt in ones off
 	without := &thunderdome.Project{ProjectKey: "NOC", Name: "without", TeamID: &f.team, DisabledFeatures: []string{}}
 	require.NoError(t, items.CreateProjectFromTemplate(ctx, without, template.ID, user, true))
-	assert.Equal(t, []string{"cycles"}, context(without.ID).DisabledFeatures)
+	assert.Equal(t, []string{"cycles"}, projectContext(without.ID).DisabledFeatures)
 }

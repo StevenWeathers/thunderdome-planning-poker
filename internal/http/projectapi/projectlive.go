@@ -18,6 +18,7 @@ type Broadcaster interface {
 var liveSections = map[string]bool{
 	"items": true, "item-bulk": true, "item-release": true, "item-sprint": true, "sprints": true, "releases": true,
 	"board-limits": true, "board-settings": true, "boards": true, "item-templates": true, "item-forms": true,
+	"cycle-settings": true,
 }
 
 // statusRecorder notes the status a handler answers with

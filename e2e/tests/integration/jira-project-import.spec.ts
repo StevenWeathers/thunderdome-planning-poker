@@ -337,6 +337,7 @@ test.describe(
         [`Sprints ${run}`, team.id],
       );
       const projectId = created.rows[0].id;
+      await seeder.turnOffOptInFeatures(projectId);
 
       const first = {
         id: 1,

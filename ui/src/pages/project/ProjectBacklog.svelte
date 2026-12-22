@@ -650,7 +650,13 @@
       />
     {/if}
     {#if starting}
-      <StartSprint sprint={starting} previous={lastStarted} defaultDays={cycling && meta.cycleWeeks ? meta.cycleWeeks * 7 : undefined} toggleClose={() => (starting = null)} onStart={start} />
+      <StartSprint
+        sprint={starting}
+        previous={lastStarted}
+        defaultDays={cycling && meta.cycleWeeks ? meta.cycleWeeks * 7 : undefined}
+        toggleClose={() => (starting = null)}
+        onStart={start}
+      />
     {/if}
     {#if completing}
       <CompleteSprint

@@ -198,6 +198,14 @@ func TestSiteContent(t *testing.T) {
 		assert.Contains(t, out, "These work items aren&#39;t available")
 	})
 
+	t.Run("heads the sprint column as the project calls its sprints", func(t *testing.T) {
+		source := "<pre data-language=\"work-items\">project: TD\ncolumns: key, sprint</pre>"
+		for cycles, heading := range map[bool]string{false: "<th>Sprint</th>", true: "<th>Cycle</th>"} {
+			data := &blockStub{items: []*thunderdome.WikiEmbeddedItem{{Key: "TD-1", Sprint: "One", Cycles: cycles}}}
+			assert.Contains(t, render(t, pageA, source, data), heading)
+		}
+	})
+
 	t.Run("takes a snapshot of reports, decisions and included pages", func(t *testing.T) {
 		data := &blockStub{
 			report: []*thunderdome.WikiReportRow{

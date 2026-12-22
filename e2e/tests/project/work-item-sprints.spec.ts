@@ -41,6 +41,7 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
       [`Sprint ${run}`, team.id],
     );
     const projectId = rows[0].id;
+    await seeder.turnOffOptInFeatures(projectId);
 
     const login = new LoginPage(page);
     await login.goto();
