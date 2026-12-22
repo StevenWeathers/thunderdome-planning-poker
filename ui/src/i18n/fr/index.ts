@@ -3683,6 +3683,16 @@ const fr: Translation = {
   sprintNone: 'Sans sprint',
   sprintChildrenMove: 'Déplacer aussi les éléments enfants vers {name:string} ?',
   sprintChildrenRemove: 'Renvoyer aussi les éléments enfants au backlog ?',
+  sprintsNone: 'Aucun sprint pour l’instant.',
+  sprintUnfinishedLeave: 'Les retirer du sprint',
+  sprintDeleteConfirmUnplanned:
+    'Supprimer ce sprint et son historique ? Ses éléments de travail ne seront plus dans aucun sprint.',
+  sprintDropRefusedUnplanned:
+    'Le workflow n’a pas permis d’abandonner {items:string}. Ceux qui étaient dans le sprint ne sont plus dans aucun.',
+  bettingNoSprintsUnplanned: 'Planifiez un sprint sur la page Sprints pour y parier.',
+  boardSettingsBacklogStatusesHintUnplanned:
+    'Le travail dans ces statuts n’est pas encore engagé : le tableau le masque sauf s’il est dans le sprint affiché.',
+  sprintChildrenRemoveUnplanned: 'Retirer aussi du sprint les éléments qu’il contient ?',
   sprintSaved: 'Sprint enregistré.',
   sprintDeleted: 'Sprint supprimé.',
   sprintStarted: 'Sprint démarré.',
@@ -3810,7 +3820,6 @@ const fr: Translation = {
     "Désactivez ce que ce projet n'utilise pas. Rien n'est supprimé et tout revient à la réactivation.",
   projectFeatureSprints: 'Sprints',
   projectFeatureTimeTracking: 'Suivi du temps',
-  projectFeaturesSprintsHint: 'Les sprints se planifient depuis le backlog, il doit donc être activé.',
   projectFeaturesReportsHint:
     'La traçabilité et les incidents font partie des rapports, ils doivent donc être activés.',
   projectFeaturesSaved: 'Fonctionnalités enregistrées.',
@@ -7886,7 +7895,7 @@ const fr: Translation = {
   workItemTypePitch: 'Pitch',
   projectFeaturePitches: 'Pitchs et paris',
   projectFeaturePitchesHint:
-    'Les pitchs sont façonnés, puis on parie dessus. Jusque-là, un pitch n’apparaît ni dans le backlog ni sur les tableaux.',
+    'Les pitchs sont façonnés, puis on parie dessus. Avant cela, un pitch n’est pas du travail planifié.',
   pitchProblem: 'Problème',
   pitchSolution: 'Solution',
   pitchRabbitHoles: 'Pièges',
@@ -7956,6 +7965,16 @@ const fr: Translation = {
   hillSaveError: 'Impossible de déplacer l’élément.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    sprintsNone: 'Aucun cycle pour l’instant.',
+    sprintUnfinishedLeave: 'Les retirer du cycle',
+    sprintDeleteConfirmUnplanned:
+      'Supprimer ce cycle et son historique ? Ses éléments de travail ne seront plus dans aucun cycle.',
+    sprintDropRefusedUnplanned:
+      'Le workflow n’a pas permis d’abandonner {items:string}. Ceux qui étaient dans le cycle ne sont plus dans aucun.',
+    bettingNoSprintsUnplanned: 'Planifiez un cycle sur la page Cycles pour y parier.',
+    boardSettingsBacklogStatusesHintUnplanned:
+      'Le travail dans ces statuts n’est pas encore engagé : le tableau le masque sauf s’il est dans le cycle affiché.',
+    sprintChildrenRemoveUnplanned: 'Retirer aussi du cycle les éléments qu’il contient ?',
     bettingNoSprints: 'Planifiez un cycle dans le backlog pour parier.',
     bettingSprintLabel: 'Cycle sur lequel parier',
     pitchInCycleError: 'Un pitch dans un cycle conserve son problème et son appétit.',

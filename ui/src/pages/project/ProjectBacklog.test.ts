@@ -85,6 +85,23 @@ describe('ProjectBacklog', () => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
   });
 
+  it('plans only sprints when the backlog is turned off', async () => {
+    const { xfetch } = setup({ disabledFeatures: ['cycles', 'pitches', 'backlog'], scoring: 'rice', role: 'ADMIN' });
+
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('App Sprints');
+    await expect.element(page.getByTestId('sprint-active')).toHaveTextContent('Sprint 1');
+    await expect.element(page.getByTestId('sprint-planned')).toBeVisible();
+    expect(page.getByTestId('backlog').query()).toBeNull();
+    expect(page.getByTestId('rank-by-score').query()).toBeNull();
+    expect(xfetch.mock.calls.some(([url]) => url.includes('backlog=true'))).toBe(false);
+  });
+
+  it('says when there are no sprints and no backlog', async () => {
+    setup({ disabledFeatures: ['cycles', 'pitches', 'backlog'], sprints: [] });
+
+    await expect.element(page.getByText('No sprints yet.')).toBeVisible();
+  });
+
   it('shows everything unfinished in the backlog when sprints are turned off', async () => {
     setup({ disabledFeatures: ['sprints'] });
 

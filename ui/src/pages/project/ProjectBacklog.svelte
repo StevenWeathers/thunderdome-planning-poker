@@ -91,6 +91,9 @@
 
   const sprinting = $derived(featureEnabled(meta.disabledFeatures, 'sprints'));
   const cycling = $derived(featureEnabled(meta.disabledFeatures, 'cycles'));
+  // without a backlog the page plans sprints only
+  const backlogged = $derived(featureEnabled(meta.disabledFeatures, 'backlog'));
+  const title = $derived(backlogged ? $LL.backlog() : $PL.projectFeatureSprints());
   const coolingDown = $derived(featureEnabled(meta.disabledFeatures, 'cooldown'));
   const suggestStart = $derived(
     coolingDown
@@ -132,7 +135,7 @@
     [
       ...open.map(sprint => ({ id: sprint.id, name: sprint.name })),
       ...(split ? [{ id: readySection, name: $LL.backlogReady() }] : []),
-      { id: '', name: $LL.backlog() },
+      ...(backlogged ? [{ id: '', name: $LL.backlog() }] : []),
     ].filter(destination => destination.id !== current);
 
   // a slower, older response must not replace a newer one
@@ -149,12 +152,12 @@
         // pitches that aren't bet on are not yet work to plan
         const shaped = featureEnabled(meta.disabledFeatures, 'pitches') ? '&hideUnbetPitches=true' : '';
         const unfinished = `${sprinting ? 'backlog=true' : 'open=true'}${shaped}`;
-        const statusIds: string[] = settings.data?.backlogStatusIds ?? [];
+        const statusIds: string[] = backlogged ? (settings.data?.backlogStatusIds ?? []) : [];
         const splitting = isSplit(found, statusIds);
         const sections = [
           ...found.filter(sprint => sprint.state !== 'completed').map(sprint => sprint.id),
           ...(splitting ? [readySection] : []),
-          '',
+          ...(backlogged ? [''] : []),
         ];
         const query = (id: string) => {
           if (id === readySection) {
@@ -334,7 +337,9 @@
       .then(kept => {
         notifications.success($PL.sprintCompletedMessage());
         if (kept.length) {
-          notifications.warning($PL.sprintDropRefused({ items: kept.map(item => item.itemKey).join(', ') }), 15000);
+          const items = kept.map(item => item.itemKey).join(', ');
+          const refused = backlogged ? $PL.sprintDropRefused : $PL.sprintDropRefusedUnplanned;
+          notifications.warning(refused({ items }), 15000);
         }
       })
       .catch(error => sprintFailure(error, $PL.sprintSaveError()))
@@ -456,19 +461,19 @@
 {/snippet}
 
 <svelte:head>
-  <title>{$LL.backlog()} {projectName} | {$LL.appName()}</title>
+  <title>{title} {projectName} | {$LL.appName()}</title>
 </svelte:head>
 
 <ItemListKeys selectable={!viewOnly} selectedCount={chosenIds.length} onClear={() => (chosenIds = [])} />
 
-<ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+<ProjectPageLayout activePage={projectName ? (backlogged ? 'backlog' : 'sprints') : ''} {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
   archivedAt={meta.archivedAt}
   archivedByName={meta.archivedByName}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h1 class="min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white">
         <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
-        <span class="text-gray-500 dark:text-gray-400">{$LL.backlog()}</span>
+        <span class="text-gray-500 dark:text-gray-400">{title}</span>
       </h1>
       <div class="flex flex-wrap items-center gap-3">
         {#if ready && teamNames.length}
@@ -482,7 +487,7 @@
             </SelectInput>
           </div>
         {/if}
-      {#if ready && !viewOnly && isAdmin && scoring}
+      {#if ready && !viewOnly && isAdmin && scoring && backlogged}
           <HollowButton color="blue" onClick={rankByScore} disabled={ranking} testid="rank-by-score">
             {$LL.scoringRank()}
           </HollowButton>
@@ -580,7 +585,11 @@
       {#if split}
         {@render unsprinted(readySection, 'ready', $LL.backlogReady(), $LL.backlogReadyEmpty())}
       {/if}
-      {@render unsprinted('', 'backlog', $LL.backlog(), $LL.backlogEmpty())}
+      {#if backlogged}
+        {@render unsprinted('', 'backlog', $LL.backlog(), $LL.backlogEmpty())}
+      {:else if !open.length && !completed.length}
+        <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$PL.sprintsNone()}</p>
+      {/if}
 
       {#if completed.length}
         <details data-testid="sprints-completed">
@@ -674,6 +683,7 @@
       <CompleteSprint
         pitches={featureEnabled(meta.disabledFeatures, 'pitches')}
         dropByDefault={cycling}
+        {backlogged}
         {xfetch}
         {projectPrefix}
         sprint={completing}
@@ -695,16 +705,18 @@
       <DeleteConfirmation
         toggleDelete={() => (deleting = null)}
         {handleDelete}
-        confirmText={$PL.sprintDeleteConfirm()}
+        confirmText={backlogged ? $PL.sprintDeleteConfirm() : $PL.sprintDeleteConfirmUnplanned()}
         confirmBtnText={$LL.delete()}
       />
     {/if}
 
-    <p class="mt-8 text-center">
-      <a href={guidePath('backlog-refinement')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
-        {$LL.backlogRefinementGuideLink()}
-      </a>
-    </p>
+    {#if backlogged}
+      <p class="mt-8 text-center">
+        <a href={guidePath('backlog-refinement')} class="text-indigo-600 dark:text-indigo-400 hover:underline">
+          {$LL.backlogRefinementGuideLink()}
+        </a>
+      </p>
+    {/if}
     <GuideLink slug="prioritization" label={$LL.prioritizationGuideLink()} />
   </div>
 </ProjectPageLayout>

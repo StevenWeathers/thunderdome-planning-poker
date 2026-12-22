@@ -3660,6 +3660,15 @@ const es: Translation = {
   sprintNone: 'Sin sprint',
   sprintChildrenMove: '¿Mover también sus elementos inferiores a {name:string}?',
   sprintChildrenRemove: '¿Enviar también sus elementos inferiores al backlog?',
+  sprintsNone: 'Todavía no hay sprints.',
+  sprintUnfinishedLeave: 'Sacarlos del sprint',
+  sprintDeleteConfirmUnplanned: '¿Eliminar este sprint y su registro? Sus elementos de trabajo quedarán sin sprint.',
+  sprintDropRefusedUnplanned:
+    'El flujo de trabajo no permitió descartar {items:string}. Los que estaban en el sprint ya no están en ninguno.',
+  bettingNoSprintsUnplanned: 'Planifica un sprint en la página Sprints para apostar en él.',
+  boardSettingsBacklogStatusesHintUnplanned:
+    'El trabajo en estos estados aún no está comprometido, así que el tablero lo oculta salvo que esté en el sprint mostrado.',
+  sprintChildrenRemoveUnplanned: '¿Sacar también del sprint los elementos que tiene debajo?',
   sprintSaved: 'Sprint guardado.',
   sprintDeleted: 'Sprint eliminado.',
   sprintStarted: 'Sprint iniciado.',
@@ -3786,7 +3795,6 @@ const es: Translation = {
   projectFeaturesHint: 'Desactiva lo que este proyecto no use. No se borra nada y todo vuelve al activarlo de nuevo.',
   projectFeatureSprints: 'Sprints',
   projectFeatureTimeTracking: 'Registro de tiempo',
-  projectFeaturesSprintsHint: 'Los sprints se planifican desde el backlog, así que lo necesitan.',
   projectFeaturesReportsHint: 'Trazabilidad e Incidentes forman parte de los informes, así que los necesitan.',
   projectFeaturesSaved: 'Funciones guardadas.',
   projectFeaturesSaveError: 'No se pudieron guardar las funciones.',
@@ -7834,7 +7842,7 @@ const es: Translation = {
   workItemTypePitch: 'Propuesta',
   projectFeaturePitches: 'Propuestas y apuestas',
   projectFeaturePitchesHint:
-    'Las propuestas se moldean y después se apuesta por ellas. Hasta entonces, una propuesta no aparece en el backlog ni en los tableros.',
+    'Los pitches se moldean y después se apuesta por ellos. Hasta entonces, un pitch no es trabajo planificado.',
   pitchProblem: 'Problema',
   pitchSolution: 'Solución',
   pitchRabbitHoles: 'Trampas',
@@ -7904,6 +7912,15 @@ const es: Translation = {
   hillSaveError: 'No se pudo mover el elemento.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    sprintsNone: 'Todavía no hay ciclos.',
+    sprintUnfinishedLeave: 'Sacarlos del ciclo',
+    sprintDeleteConfirmUnplanned: '¿Eliminar este ciclo y su registro? Sus elementos de trabajo quedarán sin ciclo.',
+    sprintDropRefusedUnplanned:
+      'El flujo de trabajo no permitió descartar {items:string}. Los que estaban en el ciclo ya no están en ninguno.',
+    bettingNoSprintsUnplanned: 'Planifica un ciclo en la página Ciclos para apostar en él.',
+    boardSettingsBacklogStatusesHintUnplanned:
+      'El trabajo en estos estados aún no está comprometido, así que el tablero lo oculta salvo que esté en el ciclo mostrado.',
+    sprintChildrenRemoveUnplanned: '¿Sacar también del ciclo los elementos que tiene debajo?',
     bettingNoSprints: 'Planifica un ciclo en el backlog para apostar.',
     bettingSprintLabel: 'Ciclo en el que apostar',
     pitchInCycleError: 'Una propuesta en un ciclo conserva su problema y su apetito.',

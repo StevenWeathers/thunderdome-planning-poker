@@ -5,6 +5,7 @@
   import { itemLookupName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from './projectWords';
+  import { useProjectFeatures } from './projectFeatures';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -19,6 +20,8 @@
   }
 
   let { xfetch, notifications, projectId, boardId = '' }: Props = $props();
+
+  const featureOn = useProjectFeatures();
 
   const defaultDays = 14;
   const maxDays = 365;
@@ -118,7 +121,7 @@
       {#if toDo.length}
         <fieldset data-testid="board-settings-backlog">
           <legend class="font-bold text-gray-700 dark:text-gray-300">{$LL.boardSettingsBacklogStatuses()}</legend>
-          <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{$PL.boardSettingsBacklogStatusesHint()}</p>
+          <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{featureOn('backlog') ? $PL.boardSettingsBacklogStatusesHint() : $PL.boardSettingsBacklogStatusesHintUnplanned()}</p>
           <div class="flex flex-wrap gap-x-5 gap-y-2">
             {#each toDo as status (status.id)}
               <label class="flex items-center gap-2 text-gray-700 dark:text-gray-300">

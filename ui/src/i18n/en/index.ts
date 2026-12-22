@@ -3630,6 +3630,15 @@ const en: BaseTranslation = {
   sprintNone: 'No sprint',
   sprintChildrenMove: 'Move the items under it to {name:string} too?',
   sprintChildrenRemove: 'Send the items under it to the backlog too?',
+  sprintsNone: 'No sprints yet.',
+  sprintUnfinishedLeave: 'Take them out of the sprint',
+  sprintDeleteConfirmUnplanned: 'Delete this sprint and its record? Its work items are left in no sprint.',
+  sprintDropRefusedUnplanned:
+    "The workflow didn't allow dropping {items:string}. Those that were in the sprint are no longer in one.",
+  bettingNoSprintsUnplanned: 'Plan a sprint on the Sprints page to bet in.',
+  boardSettingsBacklogStatusesHintUnplanned:
+    "Work in these statuses isn't committed to yet, so the board hides it unless it is in the sprint shown.",
+  sprintChildrenRemoveUnplanned: 'Take the items under it out of the sprint too?',
   sprintSaved: 'Sprint saved.',
   sprintDeleted: 'Sprint deleted.',
   sprintStarted: 'Sprint started.',
@@ -3757,7 +3766,6 @@ const en: BaseTranslation = {
     "Turn off what this project doesn't use. Nothing is deleted, and it all comes back when turned on again.",
   projectFeatureSprints: 'Sprints',
   projectFeatureTimeTracking: 'Time tracking',
-  projectFeaturesSprintsHint: 'Sprints are planned from the backlog, so need it on.',
   projectFeaturesReportsHint: 'Traceability and Incidents are part of the reports, so need them on.',
   projectFeaturesSaved: 'Features saved.',
   projectFeaturesSaveError: "The features couldn't be saved.",
@@ -7733,7 +7741,7 @@ const en: BaseTranslation = {
   pitches: 'Pitches',
   workItemTypePitch: 'Pitch',
   projectFeaturePitches: 'Pitches and betting',
-  projectFeaturePitchesHint: 'Pitches are shaped, then bet on. A pitch stays off the backlog and boards until it is.',
+  projectFeaturePitchesHint: "Pitches are shaped, then bet on. A pitch isn't planned work until it is.",
   pitchProblem: 'Problem',
   pitchSolution: 'Solution',
   pitchRabbitHoles: 'Rabbit holes',
@@ -7803,6 +7811,15 @@ const en: BaseTranslation = {
   hillSaveError: 'Failed to move the item.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    sprintsNone: 'No cycles yet.',
+    sprintUnfinishedLeave: 'Take them out of the cycle',
+    sprintDeleteConfirmUnplanned: 'Delete this cycle and its record? Its work items are left in no cycle.',
+    sprintDropRefusedUnplanned:
+      "The workflow didn't allow dropping {items:string}. Those that were in the cycle are no longer in one.",
+    bettingNoSprintsUnplanned: 'Plan a cycle on the Cycles page to bet in.',
+    boardSettingsBacklogStatusesHintUnplanned:
+      "Work in these statuses isn't committed to yet, so the board hides it unless it is in the cycle shown.",
+    sprintChildrenRemoveUnplanned: 'Take the items under it out of the cycle too?',
     bettingNoSprints: 'Plan a cycle in the backlog to bet in.',
     bettingSprintLabel: 'Cycle to bet in',
     pitchInCycleError: 'A pitch in a cycle keeps its problem and appetite.',

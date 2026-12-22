@@ -34,7 +34,7 @@ func TestHandleSetProjectFeatures(t *testing.T) {
 		saved  []string
 	}{
 		{name: "saves what is turned off", body: `{"disabled":["backlog"]}`, status: http.StatusOK,
-			saved: []string{"backlog", "sprints", "cycles", "cooldown", "pitches", "hillCharts"}},
+			saved: []string{"backlog"}},
 		{name: "turns everything back on", body: `{"disabled":[]}`, status: http.StatusOK, saved: []string{}},
 		{name: "unknown feature", body: `{"disabled":["users"]}`, status: http.StatusBadRequest},
 		{name: "no list", body: `{}`, status: http.StatusBadRequest},

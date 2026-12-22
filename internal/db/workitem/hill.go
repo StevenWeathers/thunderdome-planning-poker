@@ -20,14 +20,14 @@ func (s *Service) MoveItemOnHill(ctx context.Context, projectID string, itemID s
 		var on, standard, done bool
 		if err := tx.QueryRowContext(ctx,
 			`SELECT NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature off
-					WHERE off.project_id = i.project_id AND off.feature IN ($3, $4, $5)),
-				t.hierarchy_level = $6, s.category = $7
+					WHERE off.project_id = i.project_id AND off.feature IN ($3, $4)),
+				t.hierarchy_level = $5, s.category = $6
 			FROM thunderdome.project_item i
 			JOIN thunderdome.item_type t ON t.id = i.type_id
 			JOIN thunderdome.item_status s ON s.id = i.status_id
 			WHERE i.project_id = $1 AND i.id = $2`,
 			projectID, itemID, thunderdome.ProjectFeatureHillCharts, thunderdome.ProjectFeatureSprints,
-			thunderdome.ProjectFeatureBacklog, thunderdome.ItemLevelStandard, thunderdome.ItemCategoryDone,
+			thunderdome.ItemLevelStandard, thunderdome.ItemCategoryDone,
 		).Scan(&on, &standard, &done); err != nil {
 			return fmt.Errorf("get item to move on the hill error: %w", err)
 		}

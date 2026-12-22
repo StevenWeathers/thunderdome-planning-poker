@@ -10,7 +10,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { watchProject } from './projectLive';
   import { featureEnabled, provideProjectFeatures } from './projectFeatures';
-  import { claimCycleWording } from './projectWords';
+  import { claimCycleWording, PL } from './projectWords';
   import { AppConfig, appRoutes } from '../../config';
   import { registerActions } from '../work/shortcuts';
   import LL from '../../i18n/i18n-svelte';
@@ -29,6 +29,7 @@
     Route,
     Boxes,
     ListOrdered,
+    CalendarRange,
     ChartLine,
     Workflow,
     ClipboardClock,
@@ -80,6 +81,7 @@
   const pageFeatures: Record<string, ProjectFeature> = {
     board: 'board',
     backlog: 'backlog',
+    sprints: 'sprints',
     pitches: 'pitches',
     releases: 'releases',
     timeline: 'timeline',
@@ -140,6 +142,15 @@
             path: `${appRoutes.projects}/${projectId}/backlog`,
             icon: ListOrdered,
             enabled: on('backlog'),
+          },
+          {
+            // without a backlog, sprints are planned on a page of their own
+            name: 'sprints',
+            section: 'delivery',
+            label: $PL.projectFeatureSprints(),
+            path: `${appRoutes.projects}/${projectId}/sprints`,
+            icon: CalendarRange,
+            enabled: on('sprints') && !on('backlog'),
           },
           {
             name: 'pitches',
@@ -302,6 +313,7 @@
     items: 'i',
     board: 'b',
     backlog: 'l',
+    sprints: 'l',
     releases: 'r',
     timeline: 't',
     Settings: 's',

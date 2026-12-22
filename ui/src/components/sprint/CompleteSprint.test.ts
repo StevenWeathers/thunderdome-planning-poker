@@ -20,7 +20,7 @@ const statuses = [
   status('old', 'old', true, true),
 ];
 
-const open = (offered: object[] = statuses, dropByDefault = false) => {
+const open = (offered: object[] = statuses, dropByDefault = false, extra: object = {}) => {
   const onComplete = vi.fn();
   const xfetch = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: { subItems: 3 } }) }));
   render(CompleteSprint, {
@@ -33,6 +33,7 @@ const open = (offered: object[] = statuses, dropByDefault = false) => {
       dropByDefault,
       toggleClose: vi.fn(),
       onComplete,
+      ...extra,
     } as any,
   });
   return { onComplete, xfetch };
@@ -48,6 +49,27 @@ describe('CompleteSprint', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1/drop-preview');
     expect(onComplete).toHaveBeenCalledWith({ unfinished: 'drop', targetSprintId: '', statusId: 'wont-do' });
+  });
+
+  it('has nowhere unplanned to send work without a backlog, and picks nothing itself', async () => {
+    const { onComplete } = open(statuses, false, { backlogged: false });
+
+    expect(page.getByRole('radio', { name: 'Back to the backlog' }).query()).toBeNull();
+    await expect.element(page.getByTestId('sprint-complete-confirm')).toBeDisabled();
+
+    await userEvent.click(page.getByRole('radio', { name: 'Drop them as' }));
+    await userEvent.click(page.getByTestId('sprint-complete-confirm'));
+
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ unfinished: 'drop' }));
+  });
+
+  it('can still be completed without a backlog when there is nowhere to move or drop to', async () => {
+    const { onComplete } = open([], false, { backlogged: false });
+
+    await userEvent.click(page.getByRole('radio', { name: 'Take them out of the sprint' }));
+    await userEvent.click(page.getByTestId('sprint-complete-confirm'));
+
+    expect(onComplete).toHaveBeenCalledWith({ unfinished: 'backlog', targetSprintId: '' });
   });
 
   it('starts on dropping when asked to', async () => {

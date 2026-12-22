@@ -26,7 +26,7 @@ func TestNewProjectDisabledFeatures(t *testing.T) {
 		{name: "asked for but sprints are off", disabled: []string{"sprints"}, enabled: []string{"cycles"},
 			want: []string{"sprints", "cycles", "cooldown", "pitches", "hillCharts"}},
 		{name: "asked for but the backlog is off", disabled: []string{"backlog"}, enabled: []string{"cycles"},
-			want: []string{"backlog", "sprints", "cycles", "cooldown", "pitches", "hillCharts"}},
+			want: []string{"backlog", "cooldown", "pitches", "hillCharts"}},
 	}
 
 	for _, tt := range tests {

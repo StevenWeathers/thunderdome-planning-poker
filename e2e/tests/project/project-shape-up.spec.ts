@@ -33,11 +33,20 @@ test.describe("Shape Up projects", { tag: ["@project"] }, () => {
       await expect(page.getByRole("checkbox", { name: feature })).toBeChecked();
     }
     await expect(page.getByRole("checkbox", { name: "Roadmaps" })).not.toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Backlog" })).not.toBeChecked();
     const created = page.waitForResponse(
       (response) => response.request().method() === "POST" && response.url().endsWith("/projects"),
     );
     await projects.submitProjectButton.click();
     const projectId = (await (await created).json()).data.id;
+
+    // without a backlog, cycles are planned on a page of their own
+    await page.goto(`/projects/${projectId}/sprints`);
+    await expect(page.getByRole("link", { name: "Cycles", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Backlog", exact: true })).toHaveCount(0);
+    await page.getByTestId("sprint-create").click();
+    await page.getByTestId("sprint-save").click();
+    await expect(page.getByTestId("sprint-planned")).toContainText("Cycle 1");
 
     await page.goto(`/projects/${projectId}/pitches`);
     await expect(page.getByRole("link", { name: "Pitches", exact: true })).toBeVisible();
@@ -45,6 +54,6 @@ test.describe("Shape Up projects", { tag: ["@project"] }, () => {
       "SELECT feature FROM thunderdome.project_disabled_feature WHERE project_id = $1",
       [projectId],
     );
-    expect(rows).toEqual([{ feature: "roadmaps" }]);
+    expect(rows.map((row) => row.feature).sort()).toEqual(["backlog", "roadmaps"]);
   });
 });

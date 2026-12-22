@@ -54,6 +54,14 @@ describe('ProjectPageLayout', () => {
     expect(link('items')).not.toBeNull();
   });
 
+  it('links to the sprints in place of a backlog that is turned off', async () => {
+    render(ProjectPageLayout, { projectId: 'p1', disabledFeatures: ['backlog'], children } as any);
+
+    await expect.element(page.getByText('The page')).toBeVisible();
+    expect(link('backlog')).toBeNull();
+    expect(link('sprints')).not.toBeNull();
+  });
+
   it('turns off traceability, incidents, services, feedback and dependencies on their own', async () => {
     Object.assign(AppConfig, { FeatureFeedbackPortal: true });
     render(ProjectPageLayout, {

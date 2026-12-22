@@ -7,7 +7,6 @@ export type FeatureCheck = (feature: ProjectFeature) => boolean;
 
 /** the features that can't be on without another, as the API turns them off together */
 export const featureParents: Partial<Record<ProjectFeature, ProjectFeature>> = {
-  sprints: 'backlog',
   cycles: 'sprints',
   cooldown: 'sprints',
   pitches: 'sprints',
