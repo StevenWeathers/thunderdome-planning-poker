@@ -6,6 +6,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import { itemLookupName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import type { ApiClient } from '../../types/apiclient';
   import type { Sprint, SprintCompletion } from '../../types/sprint';
   import type { ItemLookup } from '../../types/workitem';
@@ -18,17 +19,22 @@
     targets: Sprint[];
     /** the project's statuses, unfinished items can be dropped into those that don't deliver */
     statuses: ItemLookup[];
+    /** whether dropping the unfinished items is chosen to start with */
+    dropByDefault?: boolean;
     toggleClose: () => void;
     onComplete: (completion: SprintCompletion) => void;
   }
 
-  let { xfetch, projectPrefix, sprint, targets, statuses, toggleClose, onComplete }: Props = $props();
+  let { xfetch, projectPrefix, sprint, targets, statuses, dropByDefault = false, toggleClose, onComplete }: Props =
+    $props();
 
   const unfinishedCount = $derived(sprint.progress.toDo + sprint.progress.inProgress);
   const dropStatuses = $derived(
     statuses.filter(status => status.category === 'done' && status.notDelivered && !status.hidden),
   );
-  let unfinished = $state<SprintCompletion['unfinished']>(untrack(() => (targets.length ? 'move' : 'backlog')));
+  let unfinished = $state<SprintCompletion['unfinished']>(
+    untrack(() => (dropByDefault && dropStatuses.length ? 'drop' : targets.length ? 'move' : 'backlog')),
+  );
   let targetId = $state(untrack(() => targets[0]?.id ?? ''));
   let statusId = $state(
     untrack(() => (dropStatuses.find(status => status.key === 'wont-do') ?? dropStatuses[0])?.id ?? ''),
@@ -62,7 +68,7 @@
   const choiceClass = 'flex items-center gap-2';
 </script>
 
-<Modal closeModal={toggleClose} ariaLabel={$LL.sprintComplete()} widthClasses="md:w-1/2">
+<Modal closeModal={toggleClose} ariaLabel={$PL.sprintComplete()} widthClasses="md:w-1/2">
   <form onsubmit={onSubmit} class="space-y-4 text-gray-800 dark:text-gray-200">
     <p class="text-lg font-semibold">{$LL.sprintCompletePrompt({ name: sprint.name })}</p>
     {#if unfinishedCount}
@@ -103,7 +109,7 @@
           </div>
           {#if unfinished === 'drop' && subItems}
             <p class="text-sm text-gray-600 dark:text-gray-400" data-testid="sprint-drop-sub-items">
-              {$LL.sprintDropSubItems({ count: subItems })}
+              {$PL.sprintDropSubItems({ count: subItems })}
             </p>
           {/if}
         {/if}
@@ -111,7 +117,7 @@
     {/if}
     <div class="flex justify-end gap-2">
       <HollowButton onClick={toggleClose}>{$LL.cancel()}</HollowButton>
-      <SolidButton type="submit" testid="sprint-complete-confirm">{$LL.sprintComplete()}</SolidButton>
+      <SolidButton type="submit" testid="sprint-complete-confirm">{$PL.sprintComplete()}</SolidButton>
     </div>
   </form>
 </Modal>

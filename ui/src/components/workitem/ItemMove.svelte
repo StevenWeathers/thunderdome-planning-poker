@@ -7,6 +7,7 @@
   import { apiErrorCode, itemLookupName } from './itemLookups';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -180,7 +181,7 @@
     {/if}
 
     {#if preview && target}
-      <p data-testid="item-move-summary">{$LL.workItemMoveSummary({ count: preview.count })}</p>
+      <p data-testid="item-move-summary">{$PL.workItemMoveSummary({ count: preview.count })}</p>
 
       {#each kinds as { kind, preview: key, label } (kind)}
         {#if preview[key].length}

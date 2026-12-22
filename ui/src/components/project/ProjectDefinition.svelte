@@ -6,6 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import { apiErrorCode, itemLookupName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from './projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -137,7 +138,7 @@
             {kind === 'done' ? $LL.definitionDoneTitle() : $LL.definitionReadyTitle()}
           </h3>
           <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">
-            {kind === 'done' ? $LL.definitionDoneHint() : $LL.definitionReadyHint()}
+            {kind === 'done' ? $LL.definitionDoneHint() : $PL.definitionReadyHint()}
           </p>
 
           {#if ofKind(kind).length}
@@ -197,7 +198,7 @@
         <div class="grid max-w-xl gap-3">
           <div class="flex items-center justify-between gap-3">
             <label class="font-bold text-gray-700 dark:text-gray-300" for="definition-rule-ready">
-              {$LL.definitionReadyTitle()}: {$LL.definitionReadyRule()}
+              {$LL.definitionReadyTitle()}: {$PL.definitionReadyRule()}
             </label>
             <SelectInput
               id="definition-rule-ready"

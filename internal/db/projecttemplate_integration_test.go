@@ -141,7 +141,7 @@ func TestProjectTemplates(t *testing.T) {
 
 		details, err := projects.GetProjectContext(ctx, id, user)
 		require.NoError(t, err)
-		assert.Equal(t, []string{"sprints", "timeline"}, details.DisabledFeatures)
+		assert.Equal(t, []string{"cycles", "sprints", "timeline"}, details.DisabledFeatures)
 
 		own, err := items.GetItemLookups(ctx, thunderdome.ItemScope{ProjectID: id})
 		require.NoError(t, err)
@@ -237,7 +237,7 @@ func TestProjectTemplates(t *testing.T) {
 
 		details, err := projects.GetProjectContext(ctx, own.ID, user)
 		require.NoError(t, err)
-		assert.Empty(t, details.DisabledFeatures)
+		assert.Equal(t, []string{"cycles"}, details.DisabledFeatures)
 	})
 
 	t.Run("an unsubscribed owner can't start from a template unless that is waived", func(t *testing.T) {

@@ -11,6 +11,7 @@
   import { onMount } from 'svelte';
   import { offeredReleases } from '../release/releases';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -138,7 +139,7 @@
     ITEM_LABEL_INVALID: () => $LL.workItemLabelInvalid(),
     RELEASE_RELEASED: () => $LL.releaseReleasedError(),
     RELEASE_REMOVE_FORBIDDEN: () => $LL.releaseRemoveForbidden(),
-    SPRINT_COMPLETED: () => $LL.sprintClosedError(),
+    SPRINT_COMPLETED: () => $PL.sprintClosedError(),
   };
 
   function onSubmit(event: Event) {
@@ -249,7 +250,7 @@
     </div>
     {#if openSprints.length}
       <div>
-        <label class={labelClass} for="bulkSprint">{$LL.workItemSprint()}</label>
+        <label class={labelClass} for="bulkSprint">{$PL.workItemSprint()}</label>
         <SelectInput bind:value={sprintId} id="bulkSprint">
           <option value={KEEP}>{$LL.workItemsBulkKeep()}</option>
           <option value="">{$LL.backlog()}</option>

@@ -21,6 +21,8 @@ type projectRequestBody struct {
 	IsPublic       *bool   `json:"isPublic"`
 	// DisabledFeatures starts a new project with these features turned off, leaving it out turns none off
 	DisabledFeatures []string `json:"disabledFeatures"`
+	// EnabledFeatures starts a new project with these opt in features turned on
+	EnabledFeatures []string `json:"enabledFeatures"`
 	// TemplateID starts a new project from a project template its owner has
 	TemplateID string `json:"templateId"`
 } //	@name	http.projectRequestBody
@@ -30,6 +32,7 @@ func (b projectRequestBody) toProject(isUpdate bool) (*thunderdome.Project, erro
 	project, err := scopedProjectRequestBody{
 		ProjectKey: b.ProjectKey, Name: b.Name, Color: b.Color, Description: b.Description, IsPublic: b.IsPublic,
 		DisabledFeatures: b.DisabledFeatures, TemplateID: b.TemplateID,
+		EnabledFeatures: b.EnabledFeatures,
 	}.toProject(isUpdate)
 	if err != nil {
 		return nil, err

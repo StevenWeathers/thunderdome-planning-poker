@@ -7817,6 +7817,90 @@ const it: Translation = {
     'Con email e password, le organizzazioni possono anche collegare il proprio provider OpenID Connect, una volta attivato',
   selfHostingSelfSsoOrg:
     'Configuri LDAP, OpenID Connect o header per l’istanza, oppure gli amministratori di organizzazione collegano il proprio provider',
+  projectFeatureCycles: 'Cicli',
+  projectFeatureCyclesHint:
+    'Con i cicli, gli sprint si chiamano cicli, ne viene suggerita la durata e il lavoro non finito viene scartato per impostazione predefinita.',
+  cycleLength: 'Durata del ciclo in settimane',
+  cycleLengthHint: 'Un nuovo ciclo prende la durata del precedente, o questa se non ce n’è uno.',
+  cycleSettingsSaved: 'Durata del ciclo salvata.',
+  cycleSettingsSaveError: 'Impossibile salvare la durata del ciclo.',
+  // what a project that calls its sprints cycles says instead, by the key it takes the place of
+  cycles: {
+    projectActiveSprint: 'Ciclo attivo',
+    projectNoActiveSprint: 'Nessun ciclo è attivo.',
+    projectExportDescription:
+      'Scarica tutto ciò che il progetto contiene in un file ZIP: elementi di lavoro con commenti, collegamenti, cronologia e registrazioni di tempo, allegati, immagini, cicli, rilasci, etichette, impostazioni della bacheca e del flusso di lavoro e aggiornamenti di stato. Segreti, chiavi API e indirizzi e-mail sono esclusi. Si possono esportare anche i progetti archiviati.',
+    boardSettingsHideDoneHint:
+      'Gli elementi completati di un ciclo in corso restano fino alla sua chiusura, quelli di un ciclo concluso sono sempre nascosti. Gli elementi nascosti restano negli elenchi, nella ricerca e nei report.',
+    boardSettingsBacklogStatusesHint:
+      'Il lavoro in questi stati non è ancora un impegno, quindi la bacheca lo nasconde a meno che non sia nel ciclo mostrato. Senza un ciclo attivo o pianificato, la pagina Backlog è divisa in Pronto e Backlog.',
+    timelineNone: 'Ancora nessun epic, rilascio o ciclo con date. Assegna date di inizio e fine per vederli qui.',
+    workItemSprint: 'Ciclo',
+    sprintCreate: 'Crea ciclo',
+    sprintEdit: 'Modifica ciclo',
+    sprintStart: 'Avvia ciclo',
+    sprintComplete: 'Completa ciclo',
+    sprintsCompleted: 'Cicli completati ({count:number})',
+    sprintEmpty: 'Trascina qui gli elementi per pianificare il ciclo.',
+    sprintDropSubItems:
+      'Verr{{à scartato|anno scartati}} anche {count:number} {{sottoelemento non completato|sottoelementi non completati}} fuori dal ciclo.',
+    sprintDropRefused:
+      'Il flusso di lavoro non ha consentito di scartare {items:string}. Quelli che erano nel ciclo sono tornati nel backlog.',
+    sprintDeleteConfirm: 'Eliminare questo ciclo e la sua registrazione? I suoi elementi vanno nel backlog.',
+    sprintFilter: 'Filtra per ciclo',
+    sprintAll: 'Tutti i cicli',
+    sprintNone: 'Senza ciclo',
+    sprintSaved: 'Ciclo salvato.',
+    sprintDeleted: 'Ciclo eliminato.',
+    sprintStarted: 'Ciclo avviato.',
+    sprintCompletedMessage: 'Ciclo completato.',
+    sprintItemsUpdated: 'Elementi del ciclo aggiornati.',
+    sprintError: 'Impossibile caricare i cicli.',
+    sprintSaveError: 'Impossibile modificare il ciclo.',
+    sprintExists: 'Questo progetto ha già un ciclo con quel nome.',
+    sprintItemsError: 'Impossibile modificare gli elementi del ciclo.',
+    sprintClosedError: 'Quel ciclo è già completato.',
+    sprintOtherActive: "C'è già un altro ciclo in corso.",
+    sprintTeamFilter: 'Filtra i cicli per team',
+    sprintReopened: 'Ciclo riaperto.',
+    sprintBoardShow: 'Ciclo mostrato sulla lavagna',
+    sprintNoItems: 'Ancora nessun elemento in questo ciclo.',
+    sprintNotFound: 'Ciclo non trovato.',
+    sprintCapacityError: 'Impossibile caricare la capacità del ciclo.',
+    sprintCapacityNoDates: 'Imposta le date del ciclo per tenere conto dei giorni di assenza.',
+    sprintCapacityHolidays: 'Festività in questo ciclo: {list}',
+    wikiItemsCurrentSprint: 'Il ciclo in corso',
+    projectFeatureSprints: 'Cicli',
+    projectTemplateSaveHint:
+      'Salva le funzionalità, le impostazioni della bacheca, l’automazione, le etichette, le impostazioni degli elementi di lavoro e gli elementi di esempio di questo progetto, perché i nuovi progetti partano da essi. Persone, cicli, commenti, allegati e integrazioni sono esclusi.',
+    reportTotal: 'Totale nel ciclo',
+    reportNoVelocity: 'Completa un ciclo per vedere la velocità.',
+    reportAverage: 'Media completata, {count:number} {{ultimo ciclo|ultimi cicli}}: {value:number}',
+    sprintCapacityCeremoniesApplied:
+      'Le cerimonie occupano circa {hours:number} h a persona in questo ciclo e vengono sottratte dalla capacità qui sopra.',
+    sprintCapacityCeremoniesNotApplied:
+      'Le cerimonie occupano circa {hours:number} h a persona in questo ciclo. Non vengono sottratte dalla capacità qui sopra. Un amministratore può attivarlo nelle impostazioni del progetto.',
+    ceremonySubtractCapacity: 'Sottrai il tempo delle cerimonie dalla capacità del ciclo',
+    ceremonySubtractCapacityHelp:
+      'Disattivato per impostazione predefinita. Se attivo, le ore delle cerimonie programmate a cui ogni persona partecipa nei giorni lavorativi del ciclo vengono sottratte da ciò che offre, e i punti si riducono nella stessa proporzione. Il tempo registrato non viene usato.',
+    workItemTableNoSprint: 'Nessun ciclo',
+    projectImportSprintsReleases: 'Cicli e release',
+    projectImportSprints: 'Cicli',
+    projectImportFindingSprintsNotStarted:
+      '{count} cicli sono in corso in Jira accanto a un altro. Un progetto esegue un ciclo alla volta, quindi vengono creati come pianificati.',
+    projectImportPreviewGroups:
+      'Verranno creati {sprints} cicli e {releases} release. Quelli con un nome che il progetto ha già vengono uniti.',
+    definitionReadyHint: 'Verificata quando un elemento viene pianificato in un ciclo.',
+    definitionReadyRule: 'Alla pianificazione in un ciclo',
+    projectWebhooksDescription:
+      'Avvisa un altro strumento quando gli elementi di lavoro vengono creati, modificati o eliminati, o quando un ciclo o una release inizia o finisce. Ogni evento viene inviato come richiesta JSON firmata e riprovato se fallisce.',
+    projectWebhookEventSprintStarted: 'Ciclo avviato',
+    projectWebhookEventSprintCompleted: 'Ciclo completato',
+    workItemMoveSummary:
+      'Sposta {count:number} elemento/i, sotto-elementi inclusi, con commenti, file, collegamenti e cronologia. Ricevono nuove chiavi e le vecchie chiavi e i vecchi link portano ancora a loro. Ciclo e release vengono rimossi e le persone che non possono aprire il progetto non sono più assegnate né seguono.',
+    techDebtPerSprint: 'Consegnato per ciclo',
+    techDebtNoSprints: 'Nessun ciclo è stato ancora completato.',
+  },
 };
 
 export default it;

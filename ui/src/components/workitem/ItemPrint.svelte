@@ -3,6 +3,7 @@
   import RichText from './RichText.svelte';
   import { itemLookupName } from './itemLookups';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import type { ItemLookupKind, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -40,7 +41,7 @@
       ],
       [$LL.workItemParent(), item.parentKey],
       [$LL.workItemRelease(), item.releaseName],
-      [$LL.workItemSprint(), item.sprintName],
+      [$PL.workItemSprint(), item.sprintName],
       [$LL.workItemStoryPoints(), item.storyPoints],
       [$LL.workItemLabels(), item.labels?.join(', ')],
       [$LL.workItemStartDate(), item.startDate && formatDate(item.startDate)],

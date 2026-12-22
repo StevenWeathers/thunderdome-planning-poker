@@ -14,6 +14,7 @@
   import { user } from '../../stores';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -90,7 +91,7 @@
       status: $LL.workItemStatus(),
       priority: $LL.workItemPriority(),
       assignee: $LL.workItemAssignees(),
-      sprint: $LL.workItemSprint(),
+      sprint: $PL.workItemSprint(),
       release: $LL.workItemRelease(),
     })[group];
 

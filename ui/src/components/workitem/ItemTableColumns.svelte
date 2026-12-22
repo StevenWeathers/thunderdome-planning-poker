@@ -7,6 +7,7 @@
   import { defaultColumns, tableColumns, type BuiltInColumn, type ItemTableColumn } from './itemTable';
   import { isFieldRef } from './itemFilters';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import type { CustomField } from '../../types/workitem';
 
   // as many as the server shows in a view
@@ -35,7 +36,7 @@
       estimate: $LL.workItemOriginalEstimate(),
       assignee: $LL.workItemAssignees(),
       reporter: $LL.workItemReporter(),
-      sprint: $LL.workItemSprint(),
+      sprint: $PL.workItemSprint(),
       release: $LL.workItemRelease(),
       parent: $LL.workItemParent(),
       labels: $LL.workItemLabels(),

@@ -8,7 +8,7 @@
   import ColorPicker from '../forms/ColorPicker.svelte';
   import ProjectFeatureList from './ProjectFeatureList.svelte';
   import { projectPatterns } from './projectPatterns';
-  import { offeredFeatures } from './projectFeatures';
+  import { offeredFeatures, featureEnabled, optInFeatures } from './projectFeatures';
   import JiraProjectPicker from './import/JiraProjectPicker.svelte';
   import { importErrorMessage } from './import/importErrors';
   import { appRoutes } from '../../config';
@@ -176,9 +176,15 @@
     if (teamId) body.teamId = teamId;
 
     // a project with everything on doesn't need to say so, unless a template would turn some off
-    const disabledFeatures = off.filter(feature => offeredFeatures().includes(feature));
+    // the server leaves the opt in ones off unless they are named, so only those to start on are sent
+    const disabledFeatures = off.filter(
+      feature => offeredFeatures().includes(feature) && !optInFeatures.includes(feature),
+    );
     if (projectId === '' && templateId) body.templateId = templateId;
     if (projectId === '' && (disabledFeatures.length > 0 || templateId)) body.disabledFeatures = disabledFeatures;
+    // those off unless asked for are named when they are to start on
+    const enabledFeatures = optInFeatures.filter(feature => featureEnabled(off, feature));
+    if (projectId === '' && enabledFeatures.length > 0) body.enabledFeatures = enabledFeatures;
 
     const url = projectId !== '' ? `${apiPrefix}/projects/${projectId}` : `${apiPrefix}/projects`;
 

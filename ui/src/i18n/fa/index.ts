@@ -7691,6 +7691,88 @@ const fa: Translation = {
     'در کنار ایمیل و گذرواژه، سازمان‌ها هم می‌توانند ارائه‌دهندهٔ OpenID Connect خود را متصل کنند، پس از آنکه آن را فعال کنید',
   selfHostingSelfSsoOrg:
     'LDAP، OpenID Connect یا ورود با سرآیند را برای کل نمونه پیکربندی می‌کنید، یا مدیران سازمان‌ها ارائه‌دهندهٔ خود را متصل می‌کنند',
+  projectFeatureCycles: 'چرخه‌ها',
+  projectFeatureCyclesHint:
+    'با چرخه‌ها، اسپرینت‌ها چرخه نامیده می‌شوند، مدت آن‌ها پیشنهاد می‌شود و کار ناتمام به‌طور پیش‌فرض کنار گذاشته می‌شود.',
+  cycleLength: 'طول چرخه به هفته',
+  cycleLengthHint: 'چرخه جدید طول چرخه قبلی را می‌گیرد، یا اگر چرخه‌ای نباشد همین مقدار را.',
+  cycleSettingsSaved: 'طول چرخه ذخیره شد.',
+  cycleSettingsSaveError: 'ذخیره طول چرخه ناموفق بود.',
+  // what a project that calls its sprints cycles says instead, by the key it takes the place of
+  cycles: {
+    projectActiveSprint: 'چرخه فعال',
+    projectNoActiveSprint: 'هیچ چرخه‌ای فعال نیست.',
+    projectExportDescription:
+      'همه آنچه پروژه دارد را به‌صورت فایل ZIP دانلود کنید: آیتم‌های کاری با نظرات، پیوندها، تاریخچه و زمان‌ثبت‌ها، پیوست‌ها، تصاویر، چرخه‌ها، انتشارها، برچسب‌ها، تنظیمات برد و گردش‌کار و به‌روزرسانی‌های وضعیت. رازها، کلیدهای API و نشانی‌های ایمیل شامل نمی‌شوند. پروژه‌های بایگانی‌شده نیز قابل برون‌بری هستند.',
+    boardSettingsHideDoneHint:
+      'موارد انجام‌شده در چرخه در حال اجرا تا پایان آن باقی می‌مانند و موارد چرخه پایان‌یافته همیشه پنهان‌اند. موارد پنهان همچنان در فهرست‌ها، جستجو و گزارش‌ها هستند.',
+    boardSettingsBacklogStatusesHint:
+      'کارهای این وضعیت‌ها هنوز تعهد نشده‌اند، بنابراین تخته آن‌ها را پنهان می‌کند مگر اینکه در چرخه نمایش‌داده‌شده باشند. بدون چرخه فعال یا برنامه‌ریزی‌شده، صفحه بک‌لاگ به آماده و بک‌لاگ تقسیم می‌شود.',
+    timelineNone: 'هنوز هیچ اپیک، انتشار یا چرخه‌ای با تاریخ وجود ندارد. برای دیدن آن‌ها اینجا تاریخ شروع و پایان بدهید.',
+    workItemSprint: 'چرخه',
+    sprintCreate: 'ایجاد چرخه',
+    sprintEdit: 'ویرایش چرخه',
+    sprintStart: 'شروع چرخه',
+    sprintComplete: 'تکمیل چرخه',
+    sprintsCompleted: 'چرخه‌های تکمیل شده ({count:number})',
+    sprintEmpty: 'برای برنامه‌ریزی چرخه موارد را اینجا بکشید.',
+    sprintDropSubItems: '{count:number} زیرمورد ناتمام خارج از چرخه نیز کنار گذاشته می‌شود.',
+    sprintDropRefused: 'گردش کار اجازه کنار گذاشتن {items:string} را نداد. مواردی که در چرخه بودند به بک‌لاگ بازگشتند.',
+    sprintDeleteConfirm: 'این چرخه و سابقه آن حذف شود؟ موارد آن به بک‌لاگ می‌روند.',
+    sprintFilter: 'فیلتر بر اساس چرخه',
+    sprintAll: 'همه چرخه‌ها',
+    sprintNone: 'بدون چرخه',
+    sprintSaved: 'چرخه ذخیره شد.',
+    sprintDeleted: 'چرخه حذف شد.',
+    sprintStarted: 'چرخه شروع شد.',
+    sprintCompletedMessage: 'چرخه تکمیل شد.',
+    sprintItemsUpdated: 'موارد چرخه به‌روز شد.',
+    sprintError: 'بارگیری چرخه‌ها ناموفق بود.',
+    sprintSaveError: 'تغییر چرخه ناموفق بود.',
+    sprintExists: 'این پروژه از قبل چرخه‌ای با این نام دارد.',
+    sprintItemsError: 'تغییر موارد چرخه ناموفق بود.',
+    sprintClosedError: 'آن چرخه قبلاً تکمیل شده است.',
+    sprintOtherActive: 'چرخه دیگری در حال اجراست.',
+    sprintTeamFilter: 'فیلتر چرخه‌ها بر اساس تیم',
+    sprintReopened: 'چرخه بازگشایی شد.',
+    sprintBoardShow: 'چرخه نمایش داده شده روی تخته',
+    sprintNoItems: 'هنوز موردی در این چرخه نیست.',
+    sprintNotFound: 'چرخه یافت نشد.',
+    sprintCapacityError: 'بارگیری ظرفیت چرخه ناموفق بود.',
+    sprintCapacityNoDates: 'برای در نظر گرفتن روزهای مرخصی، تاریخ‌های چرخه را تعیین کنید.',
+    sprintCapacityHolidays: 'تعطیلات این چرخه: {list}',
+    wikiItemsCurrentSprint: 'چرخه جاری',
+    projectFeatureSprints: 'چرخه‌ها',
+    projectTemplateSaveHint:
+      'ویژگی‌ها، تنظیمات برد، خودکارسازی، برچسب‌ها، تنظیمات موارد کاری و موارد کاری نمونه این پروژه را برای شروع پروژه‌های جدید ذخیره می‌کند. افراد، چرخه‌ها، نظرها، پیوست‌ها و یکپارچه‌سازی‌ها شامل نمی‌شوند.',
+    reportTotal: 'کل در چرخه',
+    reportNoVelocity: 'برای دیدن سرعت تیم، چرخه‌ای را تکمیل کنید.',
+    reportAverage: 'میانگین تکمیل شده در {count:number} چرخه اخیر: {value:number}',
+    sprintCapacityCeremoniesApplied:
+      'مراسم‌ها در این چرخه حدود {hours:number} ساعت از هر نفر می‌گیرند و از ظرفیت بالا کم می‌شوند.',
+    sprintCapacityCeremoniesNotApplied:
+      'مراسم‌ها در این چرخه حدود {hours:number} ساعت از هر نفر می‌گیرند. از ظرفیت بالا کم نمی‌شوند. مدیر می‌تواند آن را در تنظیمات پروژه روشن کند.',
+    ceremonySubtractCapacity: 'کم کردن زمان مراسم از ظرفیت چرخه',
+    ceremonySubtractCapacityHelp:
+      'به‌طور پیش‌فرض خاموش است. در حالت روشن، ساعت‌های مراسم برنامه‌ریزی‌شده‌ای که هر فرد در روزهای کاری چرخه در آن‌ها شرکت می‌کند از سهم او کم می‌شود و امتیازها به همان نسبت کاهش می‌یابند. زمان ثبت‌شده استفاده نمی‌شود.',
+    workItemTableNoSprint: 'بدون چرخه',
+    projectImportSprintsReleases: 'چرخه‌ها و انتشارها',
+    projectImportSprints: 'چرخه‌ها',
+    projectImportFindingSprintsNotStarted:
+      '{count} چرخه در Jira در کنار دیگری در حال اجراست. یک پروژه هم‌زمان یک چرخه اجرا می‌کند، پس به‌صورت برنامه‌ریزی‌شده ساخته می‌شوند.',
+    projectImportPreviewGroups:
+      '{sprints} چرخه و {releases} انتشار ساخته می‌شود. مواردی که نامشان در پروژه هست متصل می‌شوند.',
+    definitionReadyHint: 'هنگام برنامه‌ریزی مورد در یک چرخه بررسی می‌شود.',
+    definitionReadyRule: 'هنگام برنامه‌ریزی در چرخه',
+    projectWebhooksDescription:
+      'وقتی آیتم‌های کاری ساخته، تغییر یا حذف می‌شوند، یا چرخه یا انتشاری شروع یا تمام می‌شود، ابزار دیگری را باخبر کنید. هر رویداد به‌صورت درخواست JSON امضاشده فرستاده می‌شود و در صورت شکست دوباره تلاش می‌شود.',
+    projectWebhookEventSprintStarted: 'چرخه شروع شد',
+    projectWebhookEventSprintCompleted: 'چرخه تکمیل شد',
+    workItemMoveSummary:
+      '{count:number} مورد را همراه با زیرمورد‌ها، نظرها، فایل‌ها، پیوندها و تاریخچه منتقل می‌کند. کلیدهای جدید می‌گیرند و کلیدها و پیوندهای قدیمی همچنان به آن‌ها می‌رسند. چرخه و نسخه پاک می‌شود و افرادی که به پروژه دسترسی ندارند دیگر مسئول یا دنبال‌کننده نیستند.',
+    techDebtPerSprint: 'تحویل‌شده در هر چرخه',
+    techDebtNoSprints: 'هنوز چرخه‌ای تکمیل نشده است.',
+  },
 };
 
 export default fa;

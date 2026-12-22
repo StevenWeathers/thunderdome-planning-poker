@@ -20,7 +20,7 @@ const statuses = [
   status('old', 'old', true, true),
 ];
 
-const open = (offered: object[] = statuses) => {
+const open = (offered: object[] = statuses, dropByDefault = false) => {
   const onComplete = vi.fn();
   const xfetch = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: { subItems: 3 } }) }));
   render(CompleteSprint, {
@@ -30,6 +30,7 @@ const open = (offered: object[] = statuses) => {
       sprint: { id: 's1', name: 'Sprint 1', progress: { toDo: 2, inProgress: 0, done: 1 } },
       targets: [],
       statuses: offered,
+      dropByDefault,
       toggleClose: vi.fn(),
       onComplete,
     } as any,
@@ -46,6 +47,14 @@ describe('CompleteSprint', () => {
     await userEvent.click(page.getByTestId('sprint-complete-confirm'));
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1/drop-preview');
+    expect(onComplete).toHaveBeenCalledWith({ unfinished: 'drop', targetSprintId: '', statusId: 'wont-do' });
+  });
+
+  it('starts on dropping when asked to', async () => {
+    const { onComplete } = open(statuses, true);
+
+    await userEvent.click(page.getByTestId('sprint-complete-confirm'));
+
     expect(onComplete).toHaveBeenCalledWith({ unfinished: 'drop', targetSprintId: '', statusId: 'wont-do' });
   });
 

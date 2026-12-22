@@ -70,6 +70,8 @@ type Project struct {
 	IsPublic bool `json:"isPublic" db:"is_public"`
 	// DisabledFeatures are the features a new project starts with turned off, it is only read when creating
 	DisabledFeatures []string `json:"-" db:"-"`
+	// EnabledFeatures are the opt in features a new project starts with turned on, it is only read when creating
+	EnabledFeatures []string `json:"-" db:"-"`
 	// TemplateID is the project template a new project starts from, it is only read when creating
 	TemplateID string `json:"-" db:"-"`
 	// ArchivedAt is when the project was archived, empty while it is active. An archived project is read only.
@@ -187,6 +189,8 @@ type ProjectContext struct {
 	Team           *ProjectOwner `json:"team"`
 	// DisabledFeatures are those the project's admins have turned off
 	DisabledFeatures []string `json:"disabledFeatures"`
+	// CycleWeeks is how long a cycle is suggested to be when there is none before it
+	CycleWeeks int `json:"cycleWeeks"`
 	// RequirementApproval is whether the project asks for sign off of its requirements
 	RequirementApproval bool `json:"requirementApproval"`
 	// ArchivedAt and ArchivedByName say when and by whom the project was archived, which pages show beside its work

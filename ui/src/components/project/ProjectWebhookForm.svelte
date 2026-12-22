@@ -7,6 +7,7 @@
   import { apiErrorCode } from '../workitem/itemLookups';
   import { webhookEvents } from './projectWebhookEvents';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from './projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -62,8 +63,8 @@
     'item.status_changed': () => $LL.projectWebhookEventItemStatusChanged(),
     'item.deleted': () => $LL.projectWebhookEventItemDeleted(),
     'item.commented': () => $LL.projectWebhookEventItemCommented(),
-    'sprint.started': () => $LL.projectWebhookEventSprintStarted(),
-    'sprint.completed': () => $LL.projectWebhookEventSprintCompleted(),
+    'sprint.started': () => $PL.projectWebhookEventSprintStarted(),
+    'sprint.completed': () => $PL.projectWebhookEventSprintCompleted(),
     'release.released': () => $LL.projectWebhookEventReleaseReleased(),
     'wiki.page_created': () => $LL.projectWebhookEventWikiPageCreated(),
     'wiki.page_updated': () => $LL.projectWebhookEventWikiPageUpdated(),

@@ -201,6 +201,14 @@ export class ThunderdomeSeeder {
     );
   }
 
+  // the features that are off unless asked for, which a project inserted straight into the database has on
+  async turnOffOptInFeatures(projectId) {
+    await this.pool.query(
+      `INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, 'cycles')`,
+      [projectId],
+    );
+  }
+
   // Helper function to generate unique project keys with better uniqueness
   generateUniqueProjectKey(baseKey) {
     const timestamp = Date.now().toString();

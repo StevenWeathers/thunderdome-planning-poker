@@ -7861,6 +7861,91 @@ const de: Translation = {
     'Mit E-Mail und Passwort können Organisationen auch ihren eigenen OpenID-Connect-Anbieter anbinden, sobald Sie das aktivieren',
   selfHostingSelfSsoOrg:
     'Sie richten LDAP, OpenID Connect oder Header-Anmeldung für die Instanz ein, oder Organisationsadmins binden ihren eigenen Anbieter an',
+  projectFeatureCycles: 'Zyklen',
+  projectFeatureCyclesHint:
+    'Mit Zyklen heißen Sprints Zyklen, ihre Länge wird vorgeschlagen und Unerledigtes standardmäßig verworfen.',
+  cycleLength: 'Zykluslänge in Wochen',
+  cycleLengthHint: 'Ein neuer Zyklus übernimmt die Länge des vorherigen, oder diese, wenn es keinen gibt.',
+  cycleSettingsSaved: 'Zykluslänge gespeichert.',
+  cycleSettingsSaveError: 'Zykluslänge konnte nicht gespeichert werden.',
+  // what a project that calls its sprints cycles says instead, by the key it takes the place of
+  cycles: {
+    projectActiveSprint: 'Aktiver Zyklus',
+    projectNoActiveSprint: 'Kein Zyklus ist aktiv.',
+    projectExportDescription:
+      'Lade alles, was das Projekt enthält, als ZIP-Datei herunter: Arbeitselemente mit Kommentaren, Verknüpfungen, Verlauf und Zeiterfassung, Anhänge, Bilder, Zyklen, Releases, Labels, Board- und Workflow-Einstellungen sowie Status-Updates. Geheimnisse, API-Schlüssel und E-Mail-Adressen sind nicht enthalten. Auch archivierte Projekte können exportiert werden.',
+    boardSettingsHideDoneHint:
+      'Erledigte Elemente eines laufenden Zyklus bleiben bis zu dessen Abschluss, die eines abgeschlossenen Zyklus sind immer ausgeblendet. Ausgeblendete Elemente bleiben in Listen, Suche und Berichten.',
+    boardSettingsBacklogStatusesHint:
+      'Arbeit in diesen Status ist noch nicht zugesagt, daher blendet das Board sie aus, außer sie gehört zum angezeigten Zyklus. Ohne aktiven oder geplanten Zyklus wird die Backlog-Seite in Bereit und Backlog geteilt.',
+    timelineNone:
+      'Noch keine Epics, Releases oder Zyklen mit Terminen. Gib ihnen Start- und Enddatum, um sie hier zu sehen.',
+    workItemSprint: 'Zyklus',
+    sprintCreate: 'Zyklus erstellen',
+    sprintEdit: 'Zyklus bearbeiten',
+    sprintStart: 'Zyklus starten',
+    sprintComplete: 'Zyklus abschließen',
+    sprintsCompleted: 'Abgeschlossene Zyklen ({count:number})',
+    sprintEmpty: 'Elemente hierher ziehen, um den Zyklus zu planen.',
+    sprintDropSubItems:
+      '{count:number} {{unerledigter Untereintrag|unerledigte Untereinträge}} außerhalb des Zyklus {{wird|werden}} ebenfalls verworfen.',
+    sprintDropRefused:
+      'Der Workflow ließ das Verwerfen von {items:string} nicht zu. Die Einträge aus dem Zyklus wurden ins Backlog verschoben.',
+    sprintDeleteConfirm: 'Diesen Zyklus samt Aufzeichnung löschen? Seine Arbeitselemente gehen in den Backlog.',
+    sprintFilter: 'Nach Zyklus filtern',
+    sprintAll: 'Alle Zyklen',
+    sprintNone: 'Ohne Zyklus',
+    sprintSaved: 'Zyklus gespeichert.',
+    sprintDeleted: 'Zyklus gelöscht.',
+    sprintStarted: 'Zyklus gestartet.',
+    sprintCompletedMessage: 'Zyklus abgeschlossen.',
+    sprintItemsUpdated: 'Elemente des Zyklus aktualisiert.',
+    sprintError: 'Zyklen konnten nicht geladen werden.',
+    sprintSaveError: 'Zyklus konnte nicht geändert werden.',
+    sprintExists: 'In diesem Projekt gibt es bereits einen Zyklus mit diesem Namen.',
+    sprintItemsError: 'Elemente des Zyklus konnten nicht verschoben werden.',
+    sprintClosedError: 'Dieser Zyklus wurde bereits abgeschlossen.',
+    sprintOtherActive: 'Es läuft bereits ein anderer Zyklus.',
+    sprintTeamFilter: 'Zyklen nach Team filtern',
+    sprintReopened: 'Zyklus wieder geöffnet.',
+    sprintBoardShow: 'Auf dem Board angezeigter Zyklus',
+    sprintNoItems: 'Noch keine Arbeitselemente in diesem Zyklus.',
+    sprintNotFound: 'Zyklus nicht gefunden.',
+    sprintCapacityError: 'Zyklus-Kapazität konnte nicht geladen werden.',
+    sprintCapacityNoDates: 'Lege die Zyklus-Daten fest, um freie Tage zu berücksichtigen.',
+    sprintCapacityHolidays: 'Feiertage in diesem Zyklus: {list}',
+    wikiItemsCurrentSprint: 'Der laufende Zyklus',
+    projectFeatureSprints: 'Zyklen',
+    projectTemplateSaveHint:
+      'Speichert die Funktionen, Board-Einstellungen, Automatisierung, Labels, Einstellungen für Arbeitselemente und Beispiel-Arbeitselemente dieses Projekts als Ausgangspunkt für neue Projekte. Personen, Zyklen, Kommentare, Anhänge und Integrationen bleiben außen vor.',
+    reportTotal: 'Gesamt im Zyklus',
+    reportNoVelocity: 'Schließen Sie einen Zyklus ab, um die Velocity zu sehen.',
+    reportAverage: 'Durchschnitt erledigt, letzte {count:number} {{Zyklus|Zyklen}}: {value:number}',
+    sprintCapacityCeremoniesApplied:
+      'Zeremonien nehmen in diesem Zyklus etwa {hours:number} Std. pro Person in Anspruch und werden von der obigen Kapazität abgezogen.',
+    sprintCapacityCeremoniesNotApplied:
+      'Zeremonien nehmen in diesem Zyklus etwa {hours:number} Std. pro Person in Anspruch. Sie werden nicht von der obigen Kapazität abgezogen. Ein Admin kann das in den Projekteinstellungen aktivieren.',
+    ceremonySubtractCapacity: 'Zeremonienzeit von der Zykluskapazität abziehen',
+    ceremonySubtractCapacityHelp:
+      'Standardmäßig aus. Wenn aktiv, werden die Stunden der geplanten Zeremonien, an denen jede Person an den Arbeitstagen des Zyklus teilnimmt, von ihrem Beitrag abgezogen, und die Punkte schrumpfen um denselben Anteil. Erfasste Zeit wird nicht verwendet.',
+    workItemTableNoSprint: 'Kein Zyklus',
+    projectImportSprintsReleases: 'Zyklen und Releases',
+    projectImportSprints: 'Zyklen',
+    projectImportFindingSprintsNotStarted:
+      '{count} Zyklen laufen in Jira neben einem anderen. Ein Projekt führt einen Zyklus zur Zeit aus, daher werden sie als geplant angelegt.',
+    projectImportPreviewGroups:
+      '{sprints} Zyklen und {releases} Releases werden angelegt. Solche mit einem Namen, den das Projekt hat, werden verknüpft.',
+    definitionReadyHint: 'Wird geprüft, wenn ein Element in einen Zyklus eingeplant wird.',
+    definitionReadyRule: 'Beim Einplanen in einen Zyklus',
+    projectWebhooksDescription:
+      'Informiere ein anderes Tool, wenn Arbeitselemente erstellt, geändert oder gelöscht werden oder ein Zyklus oder Release beginnt oder endet. Jedes Ereignis wird als signierte JSON-Anfrage gesendet und bei einem Fehler erneut versucht.',
+    projectWebhookEventSprintStarted: 'Zyklus gestartet',
+    projectWebhookEventSprintCompleted: 'Zyklus abgeschlossen',
+    workItemMoveSummary:
+      'Verschiebt {count:number} Eintrag/Einträge samt Unterelementen, Kommentaren, Dateien, Verknüpfungen und Verlauf. Sie erhalten neue Schlüssel, die alten Schlüssel und Links führen weiterhin zu ihnen. Zyklus und Release werden entfernt, und Personen ohne Zugriff auf das Projekt sind nicht mehr zugewiesen oder beobachten nicht mehr.',
+    techDebtPerSprint: 'Geliefert pro Zyklus',
+    techDebtNoSprints: 'Noch kein Zyklus wurde abgeschlossen.',
+  },
 };
 
 export default de;

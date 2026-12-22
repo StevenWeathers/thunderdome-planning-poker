@@ -7,6 +7,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from './projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -103,7 +104,7 @@
 
 <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-template-save">
   <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectTemplateSaveTitle()}</h2>
-  <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectTemplateSaveHint()}</p>
+  <p class="mb-4 text-gray-700 dark:text-gray-300">{$PL.projectTemplateSaveHint()}</p>
 
   {#if paid}
     <form onsubmit={submit} class="mb-4 flex flex-wrap items-end gap-3" name="saveProjectTemplate">

@@ -52,6 +52,7 @@
   import { apiErrorCode, workflowErrorMessage } from '../../components/workitem/itemLookups';
   import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../../components/project/projectWords';
   import { provideViewOnly } from '../../components/global/viewOnly';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -119,7 +120,7 @@
       status: $LL.workItemStatus(),
       priority: $LL.workItemPriority(),
       assignee: $LL.workItemAssignees(),
-      sprint: $LL.workItemSprint(),
+      sprint: $PL.workItemSprint(),
       release: $LL.workItemRelease(),
       parent: $LL.workItemParent(),
     })[grouping];

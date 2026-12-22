@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CycleSettings from '../../components/project/CycleSettings.svelte';
   import ProjectFeatureSettings from '../../components/project/ProjectFeatureSettings.svelte';
   import { featureEnabled } from '../../components/project/projectFeatures';
   import { onMount } from 'svelte';
@@ -6,6 +7,7 @@
   import { appRoutes, AppConfig, PathPrefix } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../../components/project/projectWords';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import CreateProject from '../../components/project/CreateProject.svelte';
   import ProjectCodeWebhook from '../../components/project/ProjectCodeWebhook.svelte';
@@ -230,6 +232,16 @@
           />
         {/if}
 
+        {#if meta.disabledFeatures && featureEnabled(meta.disabledFeatures, 'cycles')}
+          <CycleSettings
+            {xfetch}
+            {notifications}
+            {projectId}
+            cycleWeeks={meta.cycleWeeks ?? 6}
+            onSaved={cycleWeeks => (meta = { ...meta, cycleWeeks })}
+          />
+        {/if}
+
         <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-archive-card">
           <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">
             {meta.archivedAt ? $LL.projectRestore() : $LL.projectArchive()}
@@ -302,7 +314,7 @@
 
         <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-export-card">
           <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectExportTitle()}</h2>
-          <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectExportDescription()}</p>
+          <p class="mb-4 text-gray-700 dark:text-gray-300">{$PL.projectExportDescription()}</p>
           <!-- a streamed download the server names, so no copy of it is held in the page. A target keeps the app's router from taking the click. -->
           <SolidButton
             href="{PathPrefix}/api/projects/{projectId}/export"

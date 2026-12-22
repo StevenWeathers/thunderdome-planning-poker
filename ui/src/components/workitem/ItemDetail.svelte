@@ -63,6 +63,7 @@
   import { provideViewOnly } from '../global/viewOnly';
   import ViewOnlyNotice from '../global/ViewOnlyNotice.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -406,7 +407,7 @@
   };
 
   const saveErrors = $derived({
-    ...itemSaveErrors($LL),
+    ...itemSaveErrors($PL),
     RELEASE_REMOVE_FORBIDDEN: () => $LL.releaseRemoveForbidden(),
   });
 
@@ -464,9 +465,9 @@
       }),
     );
     if (failed) {
-      notifications.danger(release ? $LL.releaseItemsError() : $LL.sprintItemsError());
+      notifications.danger(release ? $LL.releaseItemsError() : $PL.sprintItemsError());
     } else {
-      notifications.success(release ? $LL.releaseItemsUpdated() : $LL.sprintItemsUpdated());
+      notifications.success(release ? $LL.releaseItemsUpdated() : $PL.sprintItemsUpdated());
     }
     // earlier requests stand when a later one fails
     if (moved > 0) {

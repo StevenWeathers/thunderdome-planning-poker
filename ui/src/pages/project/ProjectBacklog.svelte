@@ -36,6 +36,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../../components/project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -88,6 +89,7 @@
   let offer = $state<{ itemIds: string[]; sprintId: string; name: string } | null>(null);
 
   const sprinting = $derived(featureEnabled(meta.disabledFeatures, 'sprints'));
+  const cycling = $derived(featureEnabled(meta.disabledFeatures, 'cycles'));
   const canEstimate = $derived(AppConfig.FeaturePoker && featureEnabled(meta.disabledFeatures, 'poker'));
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
   // the sprints of one team, all when empty, grouped by team with those of the whole project first
@@ -164,16 +166,16 @@
         ready = true;
       })
       .catch(() => {
-        notifications.danger($LL.sprintError());
+        notifications.danger($PL.sprintError());
       });
   }
 
   const sprintFailure = async (error: unknown, fallback: string) => {
     const code = await apiErrorCode(error);
     if (code === 'SPRINT_COMPLETED') {
-      notifications.danger($LL.sprintClosedError());
+      notifications.danger($PL.sprintClosedError());
     } else if (code === 'SPRINT_ACTIVE') {
-      notifications.danger($LL.sprintOtherActive());
+      notifications.danger($PL.sprintOtherActive());
     } else if (code === 'ITEM_LOCKED') {
       notifications.warning($LL.workItemInUse());
     } else if (parseDefinitionUnmet(code) || code.startsWith('BOARD_COLUMN_FULL:')) {
@@ -278,7 +280,7 @@
       'PUT',
       { itemIds: [item.id], sprintId: to, includeChildren: false, afterId, beforeId },
       '',
-      $LL.sprintItemsError(),
+      $PL.sprintItemsError(),
     );
   }
 
@@ -304,15 +306,15 @@
       '/item-sprint',
       'PUT',
       { itemIds, sprintId, includeChildren: true },
-      $LL.sprintItemsUpdated(),
-      $LL.sprintItemsError(),
+      $PL.sprintItemsUpdated(),
+      $PL.sprintItemsError(),
     );
   }
 
   function start(startDate: string, endDate: string) {
     const sprint = starting!;
     starting = null;
-    change(`/sprints/${sprint.id}/start`, 'POST', { startDate, endDate }, $LL.sprintStarted(), $LL.sprintSaveError());
+    change(`/sprints/${sprint.id}/start`, 'POST', { startDate, endDate }, $PL.sprintStarted(), $PL.sprintSaveError());
   }
 
   function complete(completion: SprintCompletion) {
@@ -320,23 +322,23 @@
     completing = null;
     completeSprint(xfetch, `${projectPrefix}/sprints/${sprint.id}`, completion)
       .then(kept => {
-        notifications.success($LL.sprintCompletedMessage());
+        notifications.success($PL.sprintCompletedMessage());
         if (kept.length) {
-          notifications.warning($LL.sprintDropRefused({ items: kept.map(item => item.itemKey).join(', ') }), 15000);
+          notifications.warning($PL.sprintDropRefused({ items: kept.map(item => item.itemKey).join(', ') }), 15000);
         }
       })
-      .catch(error => sprintFailure(error, $LL.sprintSaveError()))
+      .catch(error => sprintFailure(error, $PL.sprintSaveError()))
       .then(refresh);
   }
 
   function reopen(sprint: Sprint) {
-    change(`/sprints/${sprint.id}/reopen`, 'POST', undefined, $LL.sprintReopened(), $LL.sprintSaveError());
+    change(`/sprints/${sprint.id}/reopen`, 'POST', undefined, $PL.sprintReopened(), $PL.sprintSaveError());
   }
 
   function handleDelete() {
     const sprint = deleting!;
     deleting = null;
-    change(`/sprints/${sprint.id}`, 'DELETE', undefined, $LL.sprintDeleted(), $LL.sprintSaveError());
+    change(`/sprints/${sprint.id}`, 'DELETE', undefined, $PL.sprintDeleted(), $PL.sprintSaveError());
   }
 
   function estimate(section: string, name: string) {
@@ -375,7 +377,7 @@
         }
       })
       .catch(function () {
-        notifications.danger($LL.sprintError());
+        notifications.danger($PL.sprintError());
       });
   });
 
@@ -461,7 +463,7 @@
       <div class="flex flex-wrap items-center gap-3">
         {#if ready && teamNames.length}
           <div class="min-w-40">
-            <SelectInput bind:value={teamView} aria-label={$LL.sprintTeamFilter()} data-testid="sprint-team-filter">
+            <SelectInput bind:value={teamView} aria-label={$PL.sprintTeamFilter()} data-testid="sprint-team-filter">
               <option value="">{$LL.sprintTeamAll()}</option>
               <option value="none">{$LL.sprintTeamNone()}</option>
               {#each teamNames as [id, name] (id)}
@@ -476,7 +478,7 @@
           </HollowButton>
         {/if}
         {#if ready && !viewOnly && sprinting}
-        <SolidButton onClick={() => (showCreate = true)} testid="sprint-create">{$LL.sprintCreate()}</SolidButton>
+        <SolidButton onClick={() => (showCreate = true)} testid="sprint-create">{$PL.sprintCreate()}</SolidButton>
       {/if}
       </div>
     </div>
@@ -524,11 +526,11 @@
             <div class="flex flex-wrap gap-2">
               {#if sprint.state === 'active'}
                 <SolidButton onClick={() => (completing = sprint)} testid="sprint-complete">
-                  {$LL.sprintComplete()}
+                  {$PL.sprintComplete()}
                 </SolidButton>
               {:else if !runningFor(sprint)}
                 <SolidButton onClick={() => (starting = sprint)} testid="sprint-start">
-                  {$LL.sprintStart()}
+                  {$PL.sprintStart()}
                 </SolidButton>
               {/if}
               {#if canEstimate && lists[sprint.id]?.items.length}
@@ -554,7 +556,7 @@
             {lookups}
             {projectId}
             label={sprint.name}
-            emptyText={$LL.sprintEmpty()}
+            emptyText={$PL.sprintEmpty()}
             destinations={destinations(sprint.id)}
             onDrop={(itemId, afterId, beforeId) => handleDrop(sprint.id, itemId, afterId, beforeId)}
             onMove={moveItem}
@@ -573,7 +575,7 @@
       {#if completed.length}
         <details data-testid="sprints-completed">
           <summary class="cursor-pointer text-xl font-semibold font-rajdhani uppercase dark:text-white">
-            {$LL.sprintsCompleted({ count: completed.length })}
+            {$PL.sprintsCompleted({ count: completed.length })}
           </summary>
           <ul class="mt-3 space-y-3">
             {#each completed as sprint (sprint.id)}
@@ -636,7 +638,7 @@
     {#if showCreate || editing}
       <SprintForm
         sprint={editing}
-        suggestedName="{$LL.workItemSprint()} {sprints.length + 1}"
+        suggestedName="{$PL.workItemSprint()} {sprints.length + 1}"
         {projectPrefix}
         toggleClose={() => {
           showCreate = false;
@@ -648,10 +650,11 @@
       />
     {/if}
     {#if starting}
-      <StartSprint sprint={starting} previous={lastStarted} toggleClose={() => (starting = null)} onStart={start} />
+      <StartSprint sprint={starting} previous={lastStarted} defaultDays={cycling && meta.cycleWeeks ? meta.cycleWeeks * 7 : undefined} toggleClose={() => (starting = null)} onStart={start} />
     {/if}
     {#if completing}
       <CompleteSprint
+        dropByDefault={cycling}
         {xfetch}
         {projectPrefix}
         sprint={completing}
@@ -673,7 +676,7 @@
       <DeleteConfirmation
         toggleDelete={() => (deleting = null)}
         {handleDelete}
-        confirmText={$LL.sprintDeleteConfirm()}
+        confirmText={$PL.sprintDeleteConfirm()}
         confirmBtnText={$LL.delete()}
       />
     {/if}

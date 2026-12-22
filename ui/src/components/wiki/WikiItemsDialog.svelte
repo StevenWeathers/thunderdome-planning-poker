@@ -6,6 +6,7 @@
   import WikiItemTable from './WikiItemTable.svelte';
   import { EMBED_COLUMNS, embedLookupName, formatEmbed, parseEmbed, type EmbedColumn } from './workItemEmbeds';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
 
   import type { WikiEmbedOptions } from '../../types/wiki';
 
@@ -71,7 +72,7 @@
     type: $LL.workItemType(),
     priority: $LL.workItemPriority(),
     assignee: $LL.assignees(),
-    sprint: $LL.workItemSprint(),
+    sprint: $PL.workItemSprint(),
     release: $LL.workItemRelease(),
   });
 
@@ -142,10 +143,10 @@
       </label>
 
       <label class="block">
-        <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.workItemSprint()}</span>
+        <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$PL.workItemSprint()}</span>
         <select class={field} bind:value={sprint} disabled={!project} data-testid="wiki-items-sprint">
           <option value="">{$LL.wikiItemsAny()}</option>
-          <option value="current">{$LL.wikiItemsCurrentSprint()}</option>
+          <option value="current">{$PL.wikiItemsCurrentSprint()}</option>
           {#each withCurrent(options?.sprints, sprint.toLowerCase() === 'current' ? '' : sprint) as name (name)}
             <option value={name}>{name}</option>
           {/each}

@@ -285,7 +285,7 @@ func (s *Service) CreateProject(ctx context.Context, project *thunderdome.Projec
 }
 
 // InsertProject adds a new project, and the features it starts with turned off, in the transaction. It fills the
-// project with the stored values.
+// project with the stored values. The opt in features are turned off unless the project names them.
 func InsertProject(ctx context.Context, tx *sql.Tx, project *thunderdome.Project) error {
 	err := scanProject(tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project (
@@ -304,7 +304,7 @@ func InsertProject(ctx context.Context, tx *sql.Tx, project *thunderdome.Project
 	if err != nil {
 		return writeError("create project", err)
 	}
-	for _, feature := range project.DisabledFeatures {
+	for _, feature := range thunderdome.NewProjectDisabledFeatures(project.DisabledFeatures, project.EnabledFeatures) {
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, $2)`,
 			project.ID, feature); err != nil {

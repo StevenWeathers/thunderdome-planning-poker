@@ -108,6 +108,28 @@ describe('CreateProject', () => {
     });
   });
 
+  it('names the features that are off unless asked for when they are chosen', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
+    render(CreateProject, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/teams/t1',
+      teamId: 't1',
+      projectKey: 'ABC',
+      projectName: 'Apollo',
+    });
+
+    const cycles = page.getByRole('checkbox', { name: 'Cycles' });
+    await expect.element(cycles).not.toBeChecked();
+    await cycles.click();
+    await page.getByRole('button', { name: 'Create Project' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects', {
+      method: 'POST',
+      body: expect.objectContaining({ enabledFeatures: ['cycles'] }),
+    });
+  });
+
   it('goes back to the pattern when it is chosen again', async () => {
     render(CreateProject, {
       xfetch: noTemplates(),

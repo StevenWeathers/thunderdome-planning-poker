@@ -20,6 +20,7 @@
   import { offeredReleases } from '../release/releases';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { Release } from '../../types/release';
@@ -361,7 +362,7 @@
       {#if featureOn('sprints') && (sprintChoices.length || item.sprintId)}
         <ItemScheduleField
           id="fieldSprint"
-          label={$LL.workItemSprint()}
+          label={$PL.workItemSprint()}
           choices={sprintChoices}
           currentId={item.sprintId}
           currentName={item.sprintName}

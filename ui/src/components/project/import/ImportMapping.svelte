@@ -9,6 +9,7 @@
   import { AppConfig } from '../../../config';
   import { importErrorMessage } from './importErrors';
   import LL, { locale } from '../../../i18n/i18n-svelte';
+  import { PL } from '../projectWords';
 
   import type { ApiClient } from '../../../types/apiclient';
   import type { NotificationService } from '../../../types/notifications';
@@ -144,7 +145,7 @@
     LINK_CONVERTED: count => $LL.projectImportFindingLinkConverted({ count }),
     LINK_NOT_IN_IMPORT: count => $LL.projectImportFindingLinkMissing({ count }),
     RELEASES_DROPPED: count => $LL.projectImportFindingReleasesDropped({ count }),
-    SPRINTS_NOT_STARTED: count => $LL.projectImportFindingSprintsNotStarted({ count }),
+    SPRINTS_NOT_STARTED: count => $PL.projectImportFindingSprintsNotStarted({ count }),
     COMMENTS_RESTRICTED: count => $LL.projectImportFindingCommentsRestricted({ count }),
     COMMENTS_OVER: count => $LL.projectImportFindingCommentsOver({ count }),
     COMMENTS_MISSING: count => $LL.projectImportFindingCommentsMissing({ count }),
@@ -337,11 +338,11 @@
 
     {#if sprints.length + releases.length > 0}
       <section data-testid="import-groups">
-        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportSprintsReleases()}</h3>
+        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$PL.projectImportSprintsReleases()}</h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectImportGroupHint()}</p>
         {#if sprints.length > 0}
           <p class="mt-1 text-gray-700 dark:text-gray-300">
-            <span class="font-medium">{$LL.projectImportSprints()}:</span>
+            <span class="font-medium">{$PL.projectImportSprints()}:</span>
             {groupList(sprints)}
           </p>
         {/if}
@@ -377,7 +378,7 @@
         {/if}
         {#if preview.newSprints + preview.newReleases > 0}
           <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-groups">
-            {$LL.projectImportPreviewGroups({ sprints: preview.newSprints, releases: preview.newReleases })}
+            {$PL.projectImportPreviewGroups({ sprints: preview.newSprints, releases: preview.newReleases })}
           </p>
         {/if}
         {#if preview.comments > 0}

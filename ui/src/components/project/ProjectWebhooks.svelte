@@ -7,6 +7,7 @@
   import ProjectWebhookForm from './ProjectWebhookForm.svelte';
   import ProjectWebhookDeliveries from './ProjectWebhookDeliveries.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from './projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -121,7 +122,7 @@
 
 <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-webhooks">
   <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{title ?? $LL.projectWebhooksTitle()}</h2>
-  <p class="mb-4 text-gray-700 dark:text-gray-300">{description ?? $LL.projectWebhooksDescription()}</p>
+  <p class="mb-4 text-gray-700 dark:text-gray-300">{description ?? $PL.projectWebhooksDescription()}</p>
 
   {#if !paid}
     <FeatureSubscribeBanner salesPitch={subscribe ?? $LL.projectWebhooksSubscribe()} />

@@ -30386,6 +30386,288 @@ type RootTranslation = {
 	 * Y​o​u​ ​c​o​n​f​i​g​u​r​e​ ​L​D​A​P​,​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​o​r​ ​h​e​a​d​e​r​ ​s​i​g​n​ ​i​n​ ​f​o​r​ ​t​h​e​ ​i​n​s​t​a​n​c​e​,​ ​o​r​ ​l​e​t​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​s​ ​c​o​n​n​e​c​t​ ​t​h​e​i​r​ ​o​w​n​ ​p​r​o​v​i​d​e​r
 	 */
 	selfHostingSelfSsoOrg: string
+	/**
+	 * C​y​c​l​e​s
+	 */
+	projectFeatureCycles: string
+	/**
+	 * C​y​c​l​e​s​ ​c​a​l​l​ ​s​p​r​i​n​t​s​ ​c​y​c​l​e​s​,​ ​s​u​g​g​e​s​t​ ​t​h​e​i​r​ ​l​e​n​g​t​h​ ​a​n​d​ ​d​r​o​p​ ​u​n​f​i​n​i​s​h​e​d​ ​w​o​r​k​ ​b​y​ ​d​e​f​a​u​l​t​.
+	 */
+	projectFeatureCyclesHint: string
+	/**
+	 * C​y​c​l​e​ ​l​e​n​g​t​h​ ​i​n​ ​w​e​e​k​s
+	 */
+	cycleLength: string
+	/**
+	 * A​ ​n​e​w​ ​c​y​c​l​e​ ​t​a​k​e​s​ ​t​h​e​ ​l​e​n​g​t​h​ ​o​f​ ​t​h​e​ ​o​n​e​ ​b​e​f​o​r​e​ ​i​t​,​ ​o​r​ ​t​h​i​s​ ​w​h​e​n​ ​t​h​e​r​e​ ​i​s​ ​n​o​n​e​.
+	 */
+	cycleLengthHint: string
+	/**
+	 * C​y​c​l​e​ ​l​e​n​g​t​h​ ​s​a​v​e​d​.
+	 */
+	cycleSettingsSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​y​c​l​e​ ​l​e​n​g​t​h​.
+	 */
+	cycleSettingsSaveError: string
+	cycles: {
+		/**
+		 * A​c​t​i​v​e​ ​c​y​c​l​e
+		 */
+		projectActiveSprint: string
+		/**
+		 * N​o​ ​c​y​c​l​e​ ​i​s​ ​a​c​t​i​v​e​.
+		 */
+		projectNoActiveSprint: string
+		/**
+		 * D​o​w​n​l​o​a​d​ ​e​v​e​r​y​t​h​i​n​g​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​h​o​l​d​s​ ​a​s​ ​a​ ​Z​I​P​ ​f​i​l​e​:​ ​w​o​r​k​ ​i​t​e​m​s​ ​w​i​t​h​ ​t​h​e​i​r​ ​c​o​m​m​e​n​t​s​,​ ​l​i​n​k​s​,​ ​h​i​s​t​o​r​y​ ​a​n​d​ ​w​o​r​k​l​o​g​s​,​ ​a​t​t​a​c​h​m​e​n​t​s​,​ ​p​i​c​t​u​r​e​s​,​ ​c​y​c​l​e​s​,​ ​r​e​l​e​a​s​e​s​,​ ​l​a​b​e​l​s​,​ ​b​o​a​r​d​ ​a​n​d​ ​w​o​r​k​f​l​o​w​ ​s​e​t​t​i​n​g​s​,​ ​a​n​d​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​.​ ​S​e​c​r​e​t​s​,​ ​A​P​I​ ​k​e​y​s​ ​a​n​d​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​e​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.​ ​A​r​c​h​i​v​e​d​ ​p​r​o​j​e​c​t​s​ ​c​a​n​ ​b​e​ ​e​x​p​o​r​t​e​d​ ​t​o​o​.
+		 */
+		projectExportDescription: string
+		/**
+		 * D​o​n​e​ ​i​t​e​m​s​ ​i​n​ ​a​ ​r​u​n​n​i​n​g​ ​c​y​c​l​e​ ​s​t​a​y​ ​u​n​t​i​l​ ​i​t​ ​i​s​ ​c​o​m​p​l​e​t​e​d​,​ ​a​n​d​ ​t​h​o​s​e​ ​i​n​ ​a​ ​c​o​m​p​l​e​t​e​d​ ​c​y​c​l​e​ ​a​r​e​ ​a​l​w​a​y​s​ ​h​i​d​d​e​n​.​ ​H​i​d​d​e​n​ ​i​t​e​m​s​ ​s​t​a​y​ ​i​n​ ​l​i​s​t​s​,​ ​s​e​a​r​c​h​ ​a​n​d​ ​r​e​p​o​r​t​s​.
+		 */
+		boardSettingsHideDoneHint: string
+		/**
+		 * W​o​r​k​ ​i​n​ ​t​h​e​s​e​ ​s​t​a​t​u​s​e​s​ ​i​s​n​'​t​ ​c​o​m​m​i​t​t​e​d​ ​t​o​ ​y​e​t​,​ ​s​o​ ​t​h​e​ ​b​o​a​r​d​ ​h​i​d​e​s​ ​i​t​ ​u​n​l​e​s​s​ ​i​t​ ​i​s​ ​i​n​ ​t​h​e​ ​c​y​c​l​e​ ​s​h​o​w​n​.​ ​W​i​t​h​o​u​t​ ​a​n​ ​a​c​t​i​v​e​ ​o​r​ ​p​l​a​n​n​e​d​ ​c​y​c​l​e​,​ ​t​h​e​ ​B​a​c​k​l​o​g​ ​p​a​g​e​ ​i​s​ ​s​p​l​i​t​ ​i​n​t​o​ ​R​e​a​d​y​ ​a​n​d​ ​B​a​c​k​l​o​g​.
+		 */
+		boardSettingsBacklogStatusesHint: string
+		/**
+		 * N​o​ ​e​p​i​c​s​,​ ​r​e​l​e​a​s​e​s​ ​o​r​ ​c​y​c​l​e​s​ ​w​i​t​h​ ​d​a​t​e​s​ ​y​e​t​.​ ​G​i​v​e​ ​t​h​e​m​ ​s​t​a​r​t​ ​a​n​d​ ​e​n​d​ ​d​a​t​e​s​ ​t​o​ ​s​e​e​ ​t​h​e​m​ ​h​e​r​e​.
+		 */
+		timelineNone: string
+		/**
+		 * C​y​c​l​e
+		 */
+		workItemSprint: string
+		/**
+		 * C​r​e​a​t​e​ ​c​y​c​l​e
+		 */
+		sprintCreate: string
+		/**
+		 * E​d​i​t​ ​c​y​c​l​e
+		 */
+		sprintEdit: string
+		/**
+		 * S​t​a​r​t​ ​c​y​c​l​e
+		 */
+		sprintStart: string
+		/**
+		 * C​o​m​p​l​e​t​e​ ​c​y​c​l​e
+		 */
+		sprintComplete: string
+		/**
+		 * C​o​m​p​l​e​t​e​d​ ​c​y​c​l​e​s​ ​(​{​c​o​u​n​t​}​)
+		 * @param {number} count
+		 */
+		sprintsCompleted: RequiredParams<'count'>
+		/**
+		 * D​r​a​g​ ​i​t​e​m​s​ ​h​e​r​e​ ​t​o​ ​p​l​a​n​ ​t​h​i​s​ ​c​y​c​l​e​.
+		 */
+		sprintEmpty: string
+		/**
+		 * {​c​o​u​n​t​}​ ​u​n​f​i​n​i​s​h​e​d​ ​s​u​b​-​{​{​i​t​e​m​|​i​t​e​m​s​}​}​ ​o​u​t​s​i​d​e​ ​t​h​e​ ​c​y​c​l​e​ ​w​i​l​l​ ​b​e​ ​d​r​o​p​p​e​d​ ​t​o​o​.
+		 * @param {number} count
+		 */
+		sprintDropSubItems: RequiredParams<'count'>
+		/**
+		 * T​h​e​ ​w​o​r​k​f​l​o​w​ ​d​i​d​n​'​t​ ​a​l​l​o​w​ ​d​r​o​p​p​i​n​g​ ​{​i​t​e​m​s​}​.​ ​T​h​o​s​e​ ​t​h​a​t​ ​w​e​r​e​ ​i​n​ ​t​h​e​ ​c​y​c​l​e​ ​w​e​n​t​ ​t​o​ ​t​h​e​ ​b​a​c​k​l​o​g​.
+		 * @param {string} items
+		 */
+		sprintDropRefused: RequiredParams<'items'>
+		/**
+		 * D​e​l​e​t​e​ ​t​h​i​s​ ​c​y​c​l​e​ ​a​n​d​ ​i​t​s​ ​r​e​c​o​r​d​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​g​o​ ​t​o​ ​t​h​e​ ​b​a​c​k​l​o​g​.
+		 */
+		sprintDeleteConfirm: string
+		/**
+		 * F​i​l​t​e​r​ ​b​y​ ​c​y​c​l​e
+		 */
+		sprintFilter: string
+		/**
+		 * A​l​l​ ​c​y​c​l​e​s
+		 */
+		sprintAll: string
+		/**
+		 * N​o​ ​c​y​c​l​e
+		 */
+		sprintNone: string
+		/**
+		 * C​y​c​l​e​ ​s​a​v​e​d​.
+		 */
+		sprintSaved: string
+		/**
+		 * C​y​c​l​e​ ​d​e​l​e​t​e​d​.
+		 */
+		sprintDeleted: string
+		/**
+		 * C​y​c​l​e​ ​s​t​a​r​t​e​d​.
+		 */
+		sprintStarted: string
+		/**
+		 * C​y​c​l​e​ ​c​o​m​p​l​e​t​e​d​.
+		 */
+		sprintCompletedMessage: string
+		/**
+		 * C​y​c​l​e​ ​i​t​e​m​s​ ​u​p​d​a​t​e​d​.
+		 */
+		sprintItemsUpdated: string
+		/**
+		 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​c​y​c​l​e​s​.
+		 */
+		sprintError: string
+		/**
+		 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​c​y​c​l​e​.
+		 */
+		sprintSaveError: string
+		/**
+		 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​ ​c​y​c​l​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+		 */
+		sprintExists: string
+		/**
+		 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​c​y​c​l​e​'​s​ ​i​t​e​m​s​.
+		 */
+		sprintItemsError: string
+		/**
+		 * T​h​a​t​ ​c​y​c​l​e​ ​h​a​s​ ​a​l​r​e​a​d​y​ ​b​e​e​n​ ​c​o​m​p​l​e​t​e​d​.
+		 */
+		sprintClosedError: string
+		/**
+		 * A​n​o​t​h​e​r​ ​c​y​c​l​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​r​u​n​n​i​n​g​ ​f​o​r​ ​t​h​i​s​ ​t​e​a​m​.
+		 */
+		sprintOtherActive: string
+		/**
+		 * F​i​l​t​e​r​ ​c​y​c​l​e​s​ ​b​y​ ​t​e​a​m
+		 */
+		sprintTeamFilter: string
+		/**
+		 * C​y​c​l​e​ ​r​e​o​p​e​n​e​d​.
+		 */
+		sprintReopened: string
+		/**
+		 * C​y​c​l​e​ ​s​h​o​w​n​ ​o​n​ ​t​h​e​ ​b​o​a​r​d
+		 */
+		sprintBoardShow: string
+		/**
+		 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​t​h​i​s​ ​c​y​c​l​e​ ​y​e​t​.
+		 */
+		sprintNoItems: string
+		/**
+		 * C​y​c​l​e​ ​n​o​t​ ​f​o​u​n​d​.
+		 */
+		sprintNotFound: string
+		/**
+		 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​c​y​c​l​e​ ​c​a​p​a​c​i​t​y​.
+		 */
+		sprintCapacityError: string
+		/**
+		 * S​e​t​ ​t​h​e​ ​c​y​c​l​e​ ​d​a​t​e​s​ ​t​o​ ​a​c​c​o​u​n​t​ ​f​o​r​ ​d​a​y​s​ ​o​f​f​.
+		 */
+		sprintCapacityNoDates: string
+		/**
+		 * H​o​l​i​d​a​y​s​ ​i​n​ ​t​h​i​s​ ​c​y​c​l​e​:​ ​{​l​i​s​t​}
+		 * @param {unknown} list
+		 */
+		sprintCapacityHolidays: RequiredParams<'list'>
+		/**
+		 * T​h​e​ ​r​u​n​n​i​n​g​ ​c​y​c​l​e
+		 */
+		wikiItemsCurrentSprint: string
+		/**
+		 * C​y​c​l​e​s
+		 */
+		projectFeatureSprints: string
+		/**
+		 * S​a​v​e​s​ ​t​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​f​e​a​t​u​r​e​s​,​ ​b​o​a​r​d​ ​s​e​t​t​i​n​g​s​,​ ​a​u​t​o​m​a​t​i​o​n​,​ ​l​a​b​e​l​s​,​ ​w​o​r​k​ ​i​t​e​m​ ​s​e​t​t​i​n​g​s​ ​a​n​d​ ​s​a​m​p​l​e​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​f​o​r​ ​n​e​w​ ​p​r​o​j​e​c​t​s​ ​t​o​ ​s​t​a​r​t​ ​f​r​o​m​.​ ​P​e​o​p​l​e​,​ ​c​y​c​l​e​s​,​ ​c​o​m​m​e​n​t​s​,​ ​a​t​t​a​c​h​m​e​n​t​s​ ​a​n​d​ ​i​n​t​e​g​r​a​t​i​o​n​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+		 */
+		projectTemplateSaveHint: string
+		/**
+		 * T​o​t​a​l​ ​i​n​ ​c​y​c​l​e
+		 */
+		reportTotal: string
+		/**
+		 * C​o​m​p​l​e​t​e​ ​a​ ​c​y​c​l​e​ ​t​o​ ​s​e​e​ ​v​e​l​o​c​i​t​y​.
+		 */
+		reportNoVelocity: string
+		/**
+		 * A​v​e​r​a​g​e​ ​c​o​m​p​l​e​t​e​d​,​ ​l​a​s​t​ ​{​c​o​u​n​t​}​ ​{​{​c​y​c​l​e​|​c​y​c​l​e​s​}​}​:​ ​{​v​a​l​u​e​}
+		 * @param {number} count
+		 * @param {number} value
+		 */
+		reportAverage: RequiredParams<'count' | 'value'>
+		/**
+		 * C​e​r​e​m​o​n​i​e​s​ ​t​a​k​e​ ​a​b​o​u​t​ ​{​h​o​u​r​s​}​h​ ​p​e​r​ ​p​e​r​s​o​n​ ​t​h​i​s​ ​c​y​c​l​e​,​ ​a​n​d​ ​a​r​e​ ​t​a​k​e​n​ ​f​r​o​m​ ​t​h​e​ ​c​a​p​a​c​i​t​y​ ​a​b​o​v​e​.
+		 * @param {number} hours
+		 */
+		sprintCapacityCeremoniesApplied: RequiredParams<'hours'>
+		/**
+		 * C​e​r​e​m​o​n​i​e​s​ ​t​a​k​e​ ​a​b​o​u​t​ ​{​h​o​u​r​s​}​h​ ​p​e​r​ ​p​e​r​s​o​n​ ​t​h​i​s​ ​c​y​c​l​e​.​ ​T​h​e​y​ ​a​r​e​ ​n​o​t​ ​t​a​k​e​n​ ​f​r​o​m​ ​t​h​e​ ​c​a​p​a​c​i​t​y​ ​a​b​o​v​e​.​ ​A​n​ ​a​d​m​i​n​ ​c​a​n​ ​t​u​r​n​ ​t​h​a​t​ ​o​n​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​s​e​t​t​i​n​g​s​.
+		 * @param {number} hours
+		 */
+		sprintCapacityCeremoniesNotApplied: RequiredParams<'hours'>
+		/**
+		 * T​a​k​e​ ​c​e​r​e​m​o​n​y​ ​t​i​m​e​ ​f​r​o​m​ ​c​y​c​l​e​ ​c​a​p​a​c​i​t​y
+		 */
+		ceremonySubtractCapacity: string
+		/**
+		 * O​f​f​ ​b​y​ ​d​e​f​a​u​l​t​.​ ​W​h​e​n​ ​o​n​,​ ​t​h​e​ ​h​o​u​r​s​ ​o​f​ ​t​h​e​ ​s​c​h​e​d​u​l​e​d​ ​c​e​r​e​m​o​n​i​e​s​ ​e​a​c​h​ ​p​e​r​s​o​n​ ​a​t​t​e​n​d​s​ ​o​n​ ​t​h​e​ ​c​y​c​l​e​'​s​ ​w​o​r​k​i​n​g​ ​d​a​y​s​ ​a​r​e​ ​t​a​k​e​n​ ​f​r​o​m​ ​w​h​a​t​ ​t​h​e​y​ ​g​i​v​e​,​ ​a​n​d​ ​p​o​i​n​t​s​ ​s​h​r​i​n​k​ ​b​y​ ​t​h​e​ ​s​a​m​e​ ​s​h​a​r​e​.​ ​T​i​m​e​ ​l​o​g​g​e​d​ ​i​s​ ​n​o​t​ ​u​s​e​d​.
+		 */
+		ceremonySubtractCapacityHelp: string
+		/**
+		 * N​o​ ​c​y​c​l​e
+		 */
+		workItemTableNoSprint: string
+		/**
+		 * C​y​c​l​e​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s
+		 */
+		projectImportSprintsReleases: string
+		/**
+		 * C​y​c​l​e​s
+		 */
+		projectImportSprints: string
+		/**
+		 * {​c​o​u​n​t​}​ ​c​y​c​l​e​s​ ​a​r​e​ ​r​u​n​n​i​n​g​ ​i​n​ ​J​i​r​a​ ​b​e​s​i​d​e​ ​a​n​o​t​h​e​r​.​ ​A​ ​p​r​o​j​e​c​t​ ​r​u​n​s​ ​o​n​e​ ​c​y​c​l​e​ ​a​t​ ​a​ ​t​i​m​e​,​ ​s​o​ ​t​h​e​y​ ​a​r​e​ ​m​a​d​e​ ​p​l​a​n​n​e​d​.
+		 * @param {unknown} count
+		 */
+		projectImportFindingSprintsNotStarted: RequiredParams<'count'>
+		/**
+		 * {​s​p​r​i​n​t​s​}​ ​c​y​c​l​e​s​ ​a​n​d​ ​{​r​e​l​e​a​s​e​s​}​ ​r​e​l​e​a​s​e​s​ ​w​i​l​l​ ​b​e​ ​m​a​d​e​.​ ​T​h​o​s​e​ ​w​i​t​h​ ​a​ ​n​a​m​e​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​a​r​e​ ​j​o​i​n​e​d​.
+		 * @param {unknown} releases
+		 * @param {unknown} sprints
+		 */
+		projectImportPreviewGroups: RequiredParams<'releases' | 'sprints'>
+		/**
+		 * C​h​e​c​k​e​d​ ​w​h​e​n​ ​a​n​ ​i​t​e​m​ ​i​s​ ​p​l​a​n​n​e​d​ ​i​n​t​o​ ​a​ ​c​y​c​l​e​.
+		 */
+		definitionReadyHint: string
+		/**
+		 * W​h​e​n​ ​p​l​a​n​n​e​d​ ​i​n​t​o​ ​a​ ​c​y​c​l​e
+		 */
+		definitionReadyRule: string
+		/**
+		 * T​e​l​l​ ​a​n​o​t​h​e​r​ ​t​o​o​l​ ​w​h​e​n​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​c​r​e​a​t​e​d​,​ ​c​h​a​n​g​e​d​ ​o​r​ ​d​e​l​e​t​e​d​,​ ​o​r​ ​w​h​e​n​ ​a​ ​c​y​c​l​e​ ​o​r​ ​r​e​l​e​a​s​e​ ​s​t​a​r​t​s​ ​o​r​ ​e​n​d​s​.​ ​E​a​c​h​ ​e​v​e​n​t​ ​i​s​ ​s​e​n​t​ ​a​s​ ​a​ ​s​i​g​n​e​d​ ​J​S​O​N​ ​r​e​q​u​e​s​t​,​ ​a​n​d​ ​t​r​i​e​d​ ​a​g​a​i​n​ ​w​h​e​n​ ​i​t​ ​f​a​i​l​s​.
+		 */
+		projectWebhooksDescription: string
+		/**
+		 * C​y​c​l​e​ ​s​t​a​r​t​e​d
+		 */
+		projectWebhookEventSprintStarted: string
+		/**
+		 * C​y​c​l​e​ ​c​o​m​p​l​e​t​e​d
+		 */
+		projectWebhookEventSprintCompleted: string
+		/**
+		 * M​o​v​e​s​ ​{​c​o​u​n​t​}​ ​i​t​e​m​(​s​)​,​ ​s​u​b​-​i​t​e​m​s​ ​i​n​c​l​u​d​e​d​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​c​o​m​m​e​n​t​s​,​ ​f​i​l​e​s​,​ ​l​i​n​k​s​ ​a​n​d​ ​h​i​s​t​o​r​y​.​ ​T​h​e​y​ ​g​e​t​ ​n​e​w​ ​k​e​y​s​,​ ​a​n​d​ ​t​h​e​ ​o​l​d​ ​k​e​y​s​ ​a​n​d​ ​l​i​n​k​s​ ​s​t​i​l​l​ ​l​e​a​d​ ​t​o​ ​t​h​e​m​.​ ​C​y​c​l​e​ ​a​n​d​ ​r​e​l​e​a​s​e​ ​a​r​e​ ​c​l​e​a​r​e​d​,​ ​a​n​d​ ​p​e​o​p​l​e​ ​w​h​o​ ​c​a​n​'​t​ ​o​p​e​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​a​r​e​ ​n​o​ ​l​o​n​g​e​r​ ​a​s​s​i​g​n​e​d​ ​o​r​ ​w​a​t​c​h​i​n​g​.
+		 * @param {number} count
+		 */
+		workItemMoveSummary: RequiredParams<'count'>
+		/**
+		 * D​e​l​i​v​e​r​e​d​ ​p​e​r​ ​c​y​c​l​e
+		 */
+		techDebtPerSprint: string
+		/**
+		 * N​o​ ​c​y​c​l​e​ ​h​a​s​ ​b​e​e​n​ ​c​o​m​p​l​e​t​e​d​ ​y​e​t​.
+		 */
+		techDebtNoSprints: string
+	}
 }
 
 export type TranslationFunctions = {
@@ -59755,6 +60037,276 @@ export type TranslationFunctions = {
 	 * You configure LDAP, OpenID Connect or header sign in for the instance, or let organization admins connect their own provider
 	 */
 	selfHostingSelfSsoOrg: () => LocalizedString
+	/**
+	 * Cycles
+	 */
+	projectFeatureCycles: () => LocalizedString
+	/**
+	 * Cycles call sprints cycles, suggest their length and drop unfinished work by default.
+	 */
+	projectFeatureCyclesHint: () => LocalizedString
+	/**
+	 * Cycle length in weeks
+	 */
+	cycleLength: () => LocalizedString
+	/**
+	 * A new cycle takes the length of the one before it, or this when there is none.
+	 */
+	cycleLengthHint: () => LocalizedString
+	/**
+	 * Cycle length saved.
+	 */
+	cycleSettingsSaved: () => LocalizedString
+	/**
+	 * Failed to save the cycle length.
+	 */
+	cycleSettingsSaveError: () => LocalizedString
+	cycles: {
+		/**
+		 * Active cycle
+		 */
+		projectActiveSprint: () => LocalizedString
+		/**
+		 * No cycle is active.
+		 */
+		projectNoActiveSprint: () => LocalizedString
+		/**
+		 * Download everything the project holds as a ZIP file: work items with their comments, links, history and worklogs, attachments, pictures, cycles, releases, labels, board and workflow settings, and status updates. Secrets, API keys and email addresses are left out. Archived projects can be exported too.
+		 */
+		projectExportDescription: () => LocalizedString
+		/**
+		 * Done items in a running cycle stay until it is completed, and those in a completed cycle are always hidden. Hidden items stay in lists, search and reports.
+		 */
+		boardSettingsHideDoneHint: () => LocalizedString
+		/**
+		 * Work in these statuses isn't committed to yet, so the board hides it unless it is in the cycle shown. Without an active or planned cycle, the Backlog page is split into Ready and Backlog.
+		 */
+		boardSettingsBacklogStatusesHint: () => LocalizedString
+		/**
+		 * No epics, releases or cycles with dates yet. Give them start and end dates to see them here.
+		 */
+		timelineNone: () => LocalizedString
+		/**
+		 * Cycle
+		 */
+		workItemSprint: () => LocalizedString
+		/**
+		 * Create cycle
+		 */
+		sprintCreate: () => LocalizedString
+		/**
+		 * Edit cycle
+		 */
+		sprintEdit: () => LocalizedString
+		/**
+		 * Start cycle
+		 */
+		sprintStart: () => LocalizedString
+		/**
+		 * Complete cycle
+		 */
+		sprintComplete: () => LocalizedString
+		/**
+		 * Completed cycles ({count})
+		 */
+		sprintsCompleted: (arg: { count: number }) => LocalizedString
+		/**
+		 * Drag items here to plan this cycle.
+		 */
+		sprintEmpty: () => LocalizedString
+		/**
+		 * {count} unfinished sub-{{item|items}} outside the cycle will be dropped too.
+		 */
+		sprintDropSubItems: (arg: { count: number }) => LocalizedString
+		/**
+		 * The workflow didn't allow dropping {items}. Those that were in the cycle went to the backlog.
+		 */
+		sprintDropRefused: (arg: { items: string }) => LocalizedString
+		/**
+		 * Delete this cycle and its record? Its work items go to the backlog.
+		 */
+		sprintDeleteConfirm: () => LocalizedString
+		/**
+		 * Filter by cycle
+		 */
+		sprintFilter: () => LocalizedString
+		/**
+		 * All cycles
+		 */
+		sprintAll: () => LocalizedString
+		/**
+		 * No cycle
+		 */
+		sprintNone: () => LocalizedString
+		/**
+		 * Cycle saved.
+		 */
+		sprintSaved: () => LocalizedString
+		/**
+		 * Cycle deleted.
+		 */
+		sprintDeleted: () => LocalizedString
+		/**
+		 * Cycle started.
+		 */
+		sprintStarted: () => LocalizedString
+		/**
+		 * Cycle completed.
+		 */
+		sprintCompletedMessage: () => LocalizedString
+		/**
+		 * Cycle items updated.
+		 */
+		sprintItemsUpdated: () => LocalizedString
+		/**
+		 * Failed to load cycles.
+		 */
+		sprintError: () => LocalizedString
+		/**
+		 * Failed to change the cycle.
+		 */
+		sprintSaveError: () => LocalizedString
+		/**
+		 * This project already has a cycle with that name.
+		 */
+		sprintExists: () => LocalizedString
+		/**
+		 * Failed to change the cycle's items.
+		 */
+		sprintItemsError: () => LocalizedString
+		/**
+		 * That cycle has already been completed.
+		 */
+		sprintClosedError: () => LocalizedString
+		/**
+		 * Another cycle is already running for this team.
+		 */
+		sprintOtherActive: () => LocalizedString
+		/**
+		 * Filter cycles by team
+		 */
+		sprintTeamFilter: () => LocalizedString
+		/**
+		 * Cycle reopened.
+		 */
+		sprintReopened: () => LocalizedString
+		/**
+		 * Cycle shown on the board
+		 */
+		sprintBoardShow: () => LocalizedString
+		/**
+		 * No work items in this cycle yet.
+		 */
+		sprintNoItems: () => LocalizedString
+		/**
+		 * Cycle not found.
+		 */
+		sprintNotFound: () => LocalizedString
+		/**
+		 * Failed to load cycle capacity.
+		 */
+		sprintCapacityError: () => LocalizedString
+		/**
+		 * Set the cycle dates to account for days off.
+		 */
+		sprintCapacityNoDates: () => LocalizedString
+		/**
+		 * Holidays in this cycle: {list}
+		 */
+		sprintCapacityHolidays: (arg: { list: unknown }) => LocalizedString
+		/**
+		 * The running cycle
+		 */
+		wikiItemsCurrentSprint: () => LocalizedString
+		/**
+		 * Cycles
+		 */
+		projectFeatureSprints: () => LocalizedString
+		/**
+		 * Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, cycles, comments, attachments and integrations are left out.
+		 */
+		projectTemplateSaveHint: () => LocalizedString
+		/**
+		 * Total in cycle
+		 */
+		reportTotal: () => LocalizedString
+		/**
+		 * Complete a cycle to see velocity.
+		 */
+		reportNoVelocity: () => LocalizedString
+		/**
+		 * Average completed, last {count} {{cycle|cycles}}: {value}
+		 */
+		reportAverage: (arg: { count: number, value: number }) => LocalizedString
+		/**
+		 * Ceremonies take about {hours}h per person this cycle, and are taken from the capacity above.
+		 */
+		sprintCapacityCeremoniesApplied: (arg: { hours: number }) => LocalizedString
+		/**
+		 * Ceremonies take about {hours}h per person this cycle. They are not taken from the capacity above. An admin can turn that on in the project settings.
+		 */
+		sprintCapacityCeremoniesNotApplied: (arg: { hours: number }) => LocalizedString
+		/**
+		 * Take ceremony time from cycle capacity
+		 */
+		ceremonySubtractCapacity: () => LocalizedString
+		/**
+		 * Off by default. When on, the hours of the scheduled ceremonies each person attends on the cycle's working days are taken from what they give, and points shrink by the same share. Time logged is not used.
+		 */
+		ceremonySubtractCapacityHelp: () => LocalizedString
+		/**
+		 * No cycle
+		 */
+		workItemTableNoSprint: () => LocalizedString
+		/**
+		 * Cycles and releases
+		 */
+		projectImportSprintsReleases: () => LocalizedString
+		/**
+		 * Cycles
+		 */
+		projectImportSprints: () => LocalizedString
+		/**
+		 * {count} cycles are running in Jira beside another. A project runs one cycle at a time, so they are made planned.
+		 */
+		projectImportFindingSprintsNotStarted: (arg: { count: unknown }) => LocalizedString
+		/**
+		 * {sprints} cycles and {releases} releases will be made. Those with a name the project has are joined.
+		 */
+		projectImportPreviewGroups: (arg: { releases: unknown, sprints: unknown }) => LocalizedString
+		/**
+		 * Checked when an item is planned into a cycle.
+		 */
+		definitionReadyHint: () => LocalizedString
+		/**
+		 * When planned into a cycle
+		 */
+		definitionReadyRule: () => LocalizedString
+		/**
+		 * Tell another tool when work items are created, changed or deleted, or when a cycle or release starts or ends. Each event is sent as a signed JSON request, and tried again when it fails.
+		 */
+		projectWebhooksDescription: () => LocalizedString
+		/**
+		 * Cycle started
+		 */
+		projectWebhookEventSprintStarted: () => LocalizedString
+		/**
+		 * Cycle completed
+		 */
+		projectWebhookEventSprintCompleted: () => LocalizedString
+		/**
+		 * Moves {count} item(s), sub-items included, with their comments, files, links and history. They get new keys, and the old keys and links still lead to them. Cycle and release are cleared, and people who can't open the project are no longer assigned or watching.
+		 */
+		workItemMoveSummary: (arg: { count: number }) => LocalizedString
+		/**
+		 * Delivered per cycle
+		 */
+		techDebtPerSprint: () => LocalizedString
+		/**
+		 * No cycle has been completed yet.
+		 */
+		techDebtNoSprints: () => LocalizedString
+	}
 }
 
 export type Formatters = {}

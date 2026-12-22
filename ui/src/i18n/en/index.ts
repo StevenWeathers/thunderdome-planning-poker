@@ -7712,6 +7712,88 @@ const en: BaseTranslation = {
     'With email and password, organizations can also connect their own OpenID Connect provider, once you turn it on',
   selfHostingSelfSsoOrg:
     'You configure LDAP, OpenID Connect or header sign in for the instance, or let organization admins connect their own provider',
+  projectFeatureCycles: 'Cycles',
+  projectFeatureCyclesHint: 'Cycles call sprints cycles, suggest their length and drop unfinished work by default.',
+  cycleLength: 'Cycle length in weeks',
+  cycleLengthHint: 'A new cycle takes the length of the one before it, or this when there is none.',
+  cycleSettingsSaved: 'Cycle length saved.',
+  cycleSettingsSaveError: 'Failed to save the cycle length.',
+  // what a project that calls its sprints cycles says instead, by the key it takes the place of
+  cycles: {
+    projectActiveSprint: 'Active cycle',
+    projectNoActiveSprint: 'No cycle is active.',
+    projectExportDescription:
+      'Download everything the project holds as a ZIP file: work items with their comments, links, history and worklogs, attachments, pictures, cycles, releases, labels, board and workflow settings, and status updates. Secrets, API keys and email addresses are left out. Archived projects can be exported too.',
+    boardSettingsHideDoneHint:
+      'Done items in a running cycle stay until it is completed, and those in a completed cycle are always hidden. Hidden items stay in lists, search and reports.',
+    boardSettingsBacklogStatusesHint:
+      "Work in these statuses isn't committed to yet, so the board hides it unless it is in the cycle shown. Without an active or planned cycle, the Backlog page is split into Ready and Backlog.",
+    timelineNone: 'No epics, releases or cycles with dates yet. Give them start and end dates to see them here.',
+    workItemSprint: 'Cycle',
+    sprintCreate: 'Create cycle',
+    sprintEdit: 'Edit cycle',
+    sprintStart: 'Start cycle',
+    sprintComplete: 'Complete cycle',
+    sprintsCompleted: 'Completed cycles ({count:number})',
+    sprintEmpty: 'Drag items here to plan this cycle.',
+    sprintDropSubItems: '{count:number} unfinished sub-{{item|items}} outside the cycle will be dropped too.',
+    sprintDropRefused:
+      "The workflow didn't allow dropping {items:string}. Those that were in the cycle went to the backlog.",
+    sprintDeleteConfirm: 'Delete this cycle and its record? Its work items go to the backlog.',
+    sprintFilter: 'Filter by cycle',
+    sprintAll: 'All cycles',
+    sprintNone: 'No cycle',
+    sprintSaved: 'Cycle saved.',
+    sprintDeleted: 'Cycle deleted.',
+    sprintStarted: 'Cycle started.',
+    sprintCompletedMessage: 'Cycle completed.',
+    sprintItemsUpdated: 'Cycle items updated.',
+    sprintError: 'Failed to load cycles.',
+    sprintSaveError: 'Failed to change the cycle.',
+    sprintExists: 'This project already has a cycle with that name.',
+    sprintItemsError: "Failed to change the cycle's items.",
+    sprintClosedError: 'That cycle has already been completed.',
+    sprintOtherActive: 'Another cycle is already running for this team.',
+    sprintTeamFilter: 'Filter cycles by team',
+    sprintReopened: 'Cycle reopened.',
+    sprintBoardShow: 'Cycle shown on the board',
+    sprintNoItems: 'No work items in this cycle yet.',
+    sprintNotFound: 'Cycle not found.',
+    sprintCapacityError: 'Failed to load cycle capacity.',
+    sprintCapacityNoDates: 'Set the cycle dates to account for days off.',
+    sprintCapacityHolidays: 'Holidays in this cycle: {list}',
+    wikiItemsCurrentSprint: 'The running cycle',
+    projectFeatureSprints: 'Cycles',
+    projectTemplateSaveHint:
+      "Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, cycles, comments, attachments and integrations are left out.",
+    reportTotal: 'Total in cycle',
+    reportNoVelocity: 'Complete a cycle to see velocity.',
+    reportAverage: 'Average completed, last {count:number} {{cycle|cycles}}: {value:number}',
+    sprintCapacityCeremoniesApplied:
+      'Ceremonies take about {hours:number}h per person this cycle, and are taken from the capacity above.',
+    sprintCapacityCeremoniesNotApplied:
+      'Ceremonies take about {hours:number}h per person this cycle. They are not taken from the capacity above. An admin can turn that on in the project settings.',
+    ceremonySubtractCapacity: 'Take ceremony time from cycle capacity',
+    ceremonySubtractCapacityHelp:
+      "Off by default. When on, the hours of the scheduled ceremonies each person attends on the cycle's working days are taken from what they give, and points shrink by the same share. Time logged is not used.",
+    workItemTableNoSprint: 'No cycle',
+    projectImportSprintsReleases: 'Cycles and releases',
+    projectImportSprints: 'Cycles',
+    projectImportFindingSprintsNotStarted:
+      '{count} cycles are running in Jira beside another. A project runs one cycle at a time, so they are made planned.',
+    projectImportPreviewGroups:
+      '{sprints} cycles and {releases} releases will be made. Those with a name the project has are joined.',
+    definitionReadyHint: 'Checked when an item is planned into a cycle.',
+    definitionReadyRule: 'When planned into a cycle',
+    projectWebhooksDescription:
+      'Tell another tool when work items are created, changed or deleted, or when a cycle or release starts or ends. Each event is sent as a signed JSON request, and tried again when it fails.',
+    projectWebhookEventSprintStarted: 'Cycle started',
+    projectWebhookEventSprintCompleted: 'Cycle completed',
+    workItemMoveSummary:
+      "Moves {count:number} item(s), sub-items included, with their comments, files, links and history. They get new keys, and the old keys and links still lead to them. Cycle and release are cleared, and people who can't open the project are no longer assigned or watching.",
+    techDebtPerSprint: 'Delivered per cycle',
+    techDebtNoSprints: 'No cycle has been completed yet.',
+  },
 };
 
 export default en;

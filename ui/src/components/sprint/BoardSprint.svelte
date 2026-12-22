@@ -5,6 +5,7 @@
   import { formatReleaseDate } from '../release/releases';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../project/projectWords';
   import type { Sprint } from '../../types/sprint';
 
   interface Props {
@@ -58,7 +59,7 @@
       </div>
     </div>
     {#if sprint.state === 'active' && !viewOnly()}
-      <SolidButton onClick={onComplete} testid="sprint-complete">{$LL.sprintComplete()}</SolidButton>
+      <SolidButton onClick={onComplete} testid="sprint-complete">{$PL.sprintComplete()}</SolidButton>
     {/if}
   </div>
   {#if sprint.goal}

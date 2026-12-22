@@ -24,6 +24,8 @@ const (
 	ProjectFeatureServices     = "services"
 	ProjectFeatureFeedback     = "feedback"
 	ProjectFeatureDependencies = "dependencies"
+	// ProjectFeatureCycles calls sprints cycles, and is off unless a project asks for it
+	ProjectFeatureCycles = "cycles"
 )
 
 var projectFeatures = []string{
@@ -31,13 +33,15 @@ var projectFeatures = []string{
 	ProjectFeatureRoadmaps, ProjectFeatureReports, ProjectFeatureTimeTracking, ProjectFeaturePoker,
 	ProjectFeatureRetros, ProjectFeatureStoryboards, ProjectFeatureWiki,
 	ProjectFeatureTraceability, ProjectFeatureIncidents, ProjectFeatureServices, ProjectFeatureFeedback,
-	ProjectFeatureDependencies,
+	ProjectFeatureDependencies, ProjectFeatureCycles,
 }
 
 // projectFeatureParents are the features that can't be on without another: sprints are planned from the backlog, and
-// traceability and incidents were pages of the reports before they could be turned off on their own
+// cycles are a way of running sprints, and traceability and incidents were pages of the reports before they could be
+// turned off on their own
 var projectFeatureParents = map[string]string{
 	ProjectFeatureSprints:      ProjectFeatureBacklog,
+	ProjectFeatureCycles:       ProjectFeatureSprints,
 	ProjectFeatureTraceability: ProjectFeatureReports,
 	ProjectFeatureIncidents:    ProjectFeatureReports,
 }
@@ -60,9 +64,11 @@ func (f *ProjectFeatures) Normalize() error {
 			return ErrProjectFeatureInvalid
 		}
 	}
-	off := func(feature string) bool {
-		return slices.Contains(f.Disabled, feature) ||
-			slices.Contains(f.Disabled, projectFeatureParents[feature])
+	var off func(feature string) bool
+	off = func(feature string) bool {
+		parent, needs := projectFeatureParents[feature]
+
+		return slices.Contains(f.Disabled, feature) || (needs && off(parent))
 	}
 
 	disabled := make([]string, 0, len(f.Disabled)+1)

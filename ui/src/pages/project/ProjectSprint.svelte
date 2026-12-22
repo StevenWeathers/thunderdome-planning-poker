@@ -19,6 +19,7 @@
   import { appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from '../../components/project/projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -79,7 +80,7 @@
     wanted += itemPageSize;
     loadItems(xfetch, projectPrefix, `sprintId=${sprintId}`, wanted)
       .then(list => ({ items, count: itemCount } = list))
-      .catch(() => notifications.danger($LL.sprintError()));
+      .catch(() => notifications.danger($PL.sprintError()));
   }
 
   // work items changed in the dialog over this page
@@ -87,7 +88,7 @@
     if (sprint) {
       loadProjectItemContext(xfetch, projectPrefix)
         .then(load)
-        .catch(() => notifications.danger($LL.sprintError()));
+        .catch(() => notifications.danger($PL.sprintError()));
     }
   });
 
@@ -103,7 +104,7 @@
         return load(context);
       })
       .catch(function () {
-        notifications.danger($LL.sprintError());
+        notifications.danger($PL.sprintError());
       });
   });
 
@@ -113,7 +114,7 @@
 </script>
 
 <svelte:head>
-  <title>{sprint?.name ?? $LL.workItemSprint()} | {$LL.appName()}</title>
+  <title>{sprint?.name ?? $PL.workItemSprint()} | {$LL.appName()}</title>
 </svelte:head>
 
 <ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
@@ -127,7 +128,7 @@
     </nav>
 
     {#if missing}
-      <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.sprintNotFound()}</p>
+      <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$PL.sprintNotFound()}</p>
     {:else if sprint}
       <h1 class="mb-2 break-words text-3xl font-semibold font-rajdhani dark:text-white" data-testid="sprint-title">
         {sprint.name}
@@ -176,7 +177,7 @@
         <SprintReport items={report} {projectId} />
       {:else}
         {#if items.length === 0}
-          <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.sprintNoItems()}</p>
+          <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$PL.sprintNoItems()}</p>
         {/if}
         {#each groups as group (group.category)}
           <section class="mb-4" aria-labelledby="sprint-{group.category}" data-testid="sprint-items-{group.category}">

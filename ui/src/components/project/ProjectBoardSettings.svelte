@@ -4,6 +4,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import { itemLookupName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
+  import { PL } from './projectWords';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -95,7 +96,7 @@
           <input type="checkbox" bind:checked={hide} data-testid="board-settings-hide-done" />
           {$LL.boardSettingsHideDone()}
         </label>
-        <p class="ms-6 text-sm text-gray-600 dark:text-gray-400">{$LL.boardSettingsHideDoneHint()}</p>
+        <p class="ms-6 text-sm text-gray-600 dark:text-gray-400">{$PL.boardSettingsHideDoneHint()}</p>
         {#if hide}
           <div class="ms-6 mt-2 max-w-xs">
             <label class="mb-2 block font-bold text-gray-700 dark:text-gray-400" for="boardHideDoneDays">
@@ -117,7 +118,7 @@
       {#if toDo.length}
         <fieldset data-testid="board-settings-backlog">
           <legend class="font-bold text-gray-700 dark:text-gray-300">{$LL.boardSettingsBacklogStatuses()}</legend>
-          <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{$LL.boardSettingsBacklogStatusesHint()}</p>
+          <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{$PL.boardSettingsBacklogStatusesHint()}</p>
           <div class="flex flex-wrap gap-x-5 gap-y-2">
             {#each toDo as status (status.id)}
               <label class="flex items-center gap-2 text-gray-700 dark:text-gray-300">
