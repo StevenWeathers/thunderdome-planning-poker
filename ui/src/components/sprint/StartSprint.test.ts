@@ -47,6 +47,19 @@ describe('StartSprint', () => {
     await setup(sprint('2027-04-05'), sprint('2027-01-04', '2027-01-11'))('2027-04-05', '2027-04-12');
   });
 
+  it('moves the end date with the start date, until one is typed', async () => {
+    setup();
+    const start = page.getByLabelText('Start date');
+    const end = page.getByLabelText('End date');
+
+    await start.fill('2027-03-08');
+    await expect.element(end).toHaveValue('2027-03-22');
+
+    await end.fill('2027-03-31');
+    await start.fill('2027-03-09');
+    await expect.element(end).toHaveValue('2027-03-31');
+  });
+
   it('keeps the dates a sprint already has', async () => {
     await setup(sprint('2027-04-05', '2027-04-30'), sprint('2027-01-04', '2027-01-11'))('2027-04-05', '2027-04-30');
   });

@@ -7,6 +7,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
   import { apiErrorCode } from '../workitem/itemLookups';
+  import { suggestedEnd } from './cooldown';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -18,8 +19,12 @@
     sprint?: Sprint | null;
     /** the name a new sprint starts with */
     suggestedName?: string;
-    /** the day a new sprint of a team is suggested to start, when there is one */
+    /** the day a new sprint of a team is suggested to start */
     suggestStart?: (teamId: string) => string | undefined;
+    /** the sprint last started, whose length a new end date is suggested to give */
+    previous?: Sprint;
+    /** how long it is suggested to be when there is none before it */
+    defaultDays?: number;
     projectPrefix: string;
     toggleClose: () => void;
     handleSaved: () => void;
@@ -31,6 +36,8 @@
     sprint = null,
     suggestedName = '',
     suggestStart,
+    previous,
+    defaultDays,
     projectPrefix,
     toggleClose,
     handleSaved,
@@ -41,10 +48,17 @@
   const initial = untrack(() => sprint);
   let name = $state(initial?.name ?? untrack(() => suggestedName));
   let goal = $state(initial?.goal ?? '');
-  let endDate = $state(initial?.endDate ?? '');
   let teamId = $state(initial?.teamId ?? '');
   // a new one takes the suggestion for its team, which can be typed over
-  let startDate = $derived(initial ? initial.startDate : (suggestStart?.(teamId) ?? ''));
+  let typedStartDate = $state<string>();
+  const startDate = $derived(typedStartDate ?? (initial ? initial.startDate : (suggestStart?.(teamId) ?? '')));
+  // a new start date brings an end date with it, leaving alone one that was saved or typed
+  let typedEndDate = $state<string>();
+  const endDate = $derived(
+    typedEndDate ??
+      (initial?.endDate ||
+        (startDate && startDate !== initial?.startDate ? suggestedEnd(startDate, previous, defaultDays) : '')),
+  );
   // the teams taking part in the project, none for a team's own
   let teams = $state<ProjectTeam[]>([]);
   let saving = $state(false);
@@ -122,12 +136,17 @@
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
         <label class={labelClass} for="sprintStartDate">{$LL.workItemStartDate()}</label>
-        <TextInput bind:value={startDate} id="sprintStartDate" type="date" required={datesRequired} />
+        <TextInput
+          bind:value={() => startDate, value => (typedStartDate = value)}
+          id="sprintStartDate"
+          type="date"
+          required={datesRequired}
+        />
       </div>
       <div>
         <label class={labelClass} for="sprintEndDate">{$LL.workItemEndDate()}</label>
         <TextInput
-          bind:value={endDate}
+          bind:value={() => endDate, value => (typedEndDate = value)}
           id="sprintEndDate"
           type="date"
           min={startDate || undefined}

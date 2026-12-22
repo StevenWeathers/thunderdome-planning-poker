@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProjectBacklog from './ProjectBacklog.svelte';
 import { user } from '../../stores';
+import { addDays, today } from '../../components/sprint/cooldown';
 
 const progress = { toDo: 2, inProgress: 1, done: 1, points: 8, donePoints: 3, unestimated: 0 };
 const sprint = (id: string, name: string, state: string, extra: Record<string, any> = {}) => ({
@@ -324,9 +325,11 @@ describe('ProjectBacklog', () => {
     await userEvent.click(page.getByTestId('sprint-create'));
     await expect.element(page.getByRole('dialog').getByLabelText('Name')).toHaveValue('Sprint 4');
     await userEvent.click(page.getByTestId('sprint-save'));
+    // with no dated sprint to follow, two weeks from today
+    const day = today();
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints', {
       method: 'POST',
-      body: { name: 'Sprint 4', goal: '', teamId: '', startDate: '', endDate: '' },
+      body: { name: 'Sprint 4', goal: '', teamId: '', startDate: day, endDate: addDays(day, 14) },
     });
 
     await userEvent.click(page.getByTestId('sprint-delete').first());

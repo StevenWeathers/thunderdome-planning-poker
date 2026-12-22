@@ -16,6 +16,7 @@
   import StartSprint from '../../components/sprint/StartSprint.svelte';
   import {
     startAfterCooldown,
+    nextStart,
     today,
     defaultCooldownWeeks,
     cooldownSprint,
@@ -98,6 +99,8 @@
 
   const sprinting = $derived(featureEnabled(meta.disabledFeatures, 'sprints'));
   const cycling = $derived(featureEnabled(meta.disabledFeatures, 'cycles'));
+  // a cycle has the project's length, a sprint two weeks
+  const defaultDays = $derived(cycling && meta.cycleWeeks ? meta.cycleWeeks * 7 : undefined);
   // without a backlog the page plans sprints only
   const backlogged = $derived(featureEnabled(meta.disabledFeatures, 'backlog'));
   const title = $derived(backlogged ? $LL.backlog() : $PL.projectFeatureSprints());
@@ -107,6 +110,9 @@
       ? (teamId: string, sprintId = '') =>
           startAfterCooldown(sprints, { id: sprintId, teamId }, meta.cooldownWeeks ?? defaultCooldownWeeks, today())
       : undefined,
+  );
+  const suggestNewStart = $derived((teamId: string) =>
+    nextStart(sprints, teamId, coolingDown ? (meta.cooldownWeeks ?? defaultCooldownWeeks) : 0, today()),
   );
   // the cooldowns that can still be planned, each listed with its sprint
   const cooldowns = $derived(openCooldowns(sprints, coolingDown).filter(inView));
@@ -710,7 +716,9 @@
       <SprintForm
         sprint={editing}
         suggestedName="{$PL.workItemSprint()} {sprints.length + 1}"
-        {suggestStart}
+        suggestStart={suggestNewStart}
+        previous={lastStarted}
+        {defaultDays}
         {projectPrefix}
         toggleClose={() => {
           showCreate = false;
@@ -726,7 +734,7 @@
         sprint={starting}
         previous={lastStarted}
         suggestedStart={suggestStart?.(starting.teamId ?? '', starting.id)}
-        defaultDays={cycling && meta.cycleWeeks ? meta.cycleWeeks * 7 : undefined}
+        {defaultDays}
         toggleClose={() => (starting = null)}
         onStart={start}
       />

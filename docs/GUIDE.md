@@ -3580,8 +3580,10 @@ complete sprints. Deleting one is limited to project admins.
   runs for the sprints without a team. A team can't be changed once its sprint has started. Capacity for a team's sprint
   lists that team's members, and velocity counts its sprints. The backlog can be filtered to one team, and the API takes
   `teamId` on a sprint and as a filter on `GET /projects/{projectId}/sprints` and `/velocity`.
-  **Start sprint** asks for its dates, suggesting the same length as the sprint
-  started before it, or two weeks for the first. Dates a planned sprint already has are kept.
+  A new sprint is suggested to start the day after the last one of its team ends, after the cooldown when **Cooldown**
+  is on, and never before today. Choosing a start date, there or at **Start sprint**, suggests an end date: the same
+  length as the sprint started before it, or two weeks for the first. The suggestion follows the start date until you
+  type an end date. Dates a sprint already has are kept.
 - Moving an item with sub-items offers to move them too. A new sub-item starts in its parent's sprint, unless that is
   completed.
 - Points are counted once: an item's own are skipped when items under it in the same sprint have points. Values that
@@ -3727,8 +3729,9 @@ the Shape Up pattern does, and is free.
   `GET /api/projects/{projectId}/items`.
 - It lasts 2 weeks, or the **Cooldown length** set in the project's settings, from 1 to 26 weeks.
 - The sprint's page shows its cooldown, and the timeline draws one after each sprint that has an end date.
-- Creating a sprint, or starting one with no dates, suggests the day after the cooldown of the team's last started sprint, counted
-  from the date it was planned to end rather than when it was completed. You can pick any other date.
+- Starting a sprint with no dates suggests the day after the cooldown of the team's last started sprint. Creating one
+  suggests the day after the cooldown of the team's last sprint by end date, planned ones included. Both count from the
+  date the sprint was planned to end rather than when it was completed. You can pick any other date.
 - Turning Cooldown off hides it and keeps what was in it. Deleting a sprint takes the items out of its cooldown.
   Project templates keep whether it is on and its length.
 

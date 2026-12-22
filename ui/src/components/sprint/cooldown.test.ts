@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cooldownDates, startAfterCooldown, openCooldowns, runningCooldowns } from './cooldown';
+import { cooldownDates, startAfterCooldown, openCooldowns, runningCooldowns, nextStart } from './cooldown';
 import type { Sprint } from '../../types/sprint';
 
 const sprint = (id: string, values: Partial<Sprint>) => ({ id, teamId: null, ...values }) as Sprint;
@@ -46,5 +46,24 @@ describe('openCooldowns', () => {
 
   it('counts as running once the sprint is over', () => {
     expect(ids(runningCooldowns(sprints, true, '2027-02-10'))).toEqual(['running']);
+  });
+});
+
+describe('nextStart', () => {
+  const ending = (endDate: string, teamId = '') => ({ endDate, teamId }) as any;
+
+  it('follows the last sprint of the team, planned ones included', () => {
+    const sprints = [ending('2027-03-15'), ending('2027-03-29'), ending('2027-06-01', 't1')];
+
+    expect(nextStart(sprints, '', 0, '2027-03-01')).toBe('2027-03-30');
+  });
+
+  it('leaves room for the cooldown', () => {
+    expect(nextStart([ending('2027-03-15')], '', 2, '2027-03-01')).toBe('2027-03-30');
+  });
+
+  it('is never before today, which it is with none to follow', () => {
+    expect(nextStart([ending('2027-01-15')], '', 0, '2027-03-01')).toBe('2027-03-01');
+    expect(nextStart([ending('')], '', 2, '2027-03-01')).toBe('2027-03-01');
   });
 });
