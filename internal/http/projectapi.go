@@ -30,6 +30,7 @@ func (s *Service) projectAPI() *projectapi.Service {
 		Drags:                       s.projectDrags,
 		InviteByCode:                s.orgAPI().InviteByCode,
 		OwnInvites:                  s.orgAPI().OwnInvitesAccess(),
+		DiagramDataSvc:              s.DiagramDataSvc,
 		WorkItemDataSvc:             s.WorkItemDataSvc,
 		CatalogDataSvc:              s.CatalogDataSvc,
 		PersonaTemplateDataSvc:      s.PersonaTemplateDataSvc,

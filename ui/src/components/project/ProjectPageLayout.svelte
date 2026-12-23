@@ -40,6 +40,7 @@
     BookOpen,
     MessageSquareText,
     ClipboardCheck,
+    Shapes,
   } from '@lucide/svelte';
 
   interface Props {
@@ -57,7 +58,11 @@
     archivedByName?: string;
   }
 
-  let { activePage = 'Team', children, projectId, canManage = false,
+  let {
+    activePage = 'Team',
+    children,
+    projectId,
+    canManage = false,
     disabledFeatures,
     feature,
     archivedAt = null,
@@ -98,6 +103,7 @@
     retros: 'retros',
     storyboards: 'storyboards',
     wiki: 'wiki',
+    diagrams: 'diagrams',
   };
   const pageFeature = $derived(feature ?? pageFeatures[activePage]);
   const turnedOff = $derived(pageFeature !== undefined && !on(pageFeature));
@@ -273,6 +279,14 @@
             enabled: !!FeatureWiki && on('wiki'),
           },
           {
+            name: 'diagrams',
+            section: 'knowledge',
+            label: $LL.diagrams(),
+            path: `${appRoutes.projects}/${projectId}/diagrams`,
+            icon: Shapes,
+            enabled: on('diagrams'),
+          },
+          {
             name: 'peerReviews',
             section: 'collaboration',
             label: $LL.projectReviews(),
@@ -356,8 +370,10 @@
       {#if canManage}
         <a
           class="font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-          href="{appRoutes.projects}/{projectId}/settings">{$LL.projectSettings()}</a
+          href="{appRoutes.projects}/{projectId}/settings"
         >
+          {$LL.projectSettings()}
+        </a>
       {/if}
     </div>
   {:else}

@@ -766,6 +766,27 @@ definitions:
         type: array
         uniqueItems: true
     type: object
+  http.diagramPublishRequestBody:
+    properties:
+      note:
+        type: string
+      revision:
+        description: Revision is that of the saved diagram to publish
+        minimum: 1
+        type: integer
+    required:
+    - revision
+    type: object
+  http.diagramRequestBody:
+    properties:
+      data:
+        $ref: '#/definitions/thunderdome.DiagramData'
+      name:
+        type: string
+      revision:
+        description: Revision is the one the change started from, not used when creating
+        type: integer
+    type: object
   http.digestMemberRequestBody:
     properties:
       frequency:
@@ -6641,6 +6662,94 @@ definitions:
       type:
         description: Type is the name of the item's type
         type: string
+    type: object
+  thunderdome.Diagram:
+    properties:
+      createdAt:
+        type: string
+      data:
+        allOf:
+        - $ref: '#/definitions/thunderdome.DiagramData'
+        description: Data is left out of lists only where nothing draws it
+      id:
+        type: string
+      name:
+        type: string
+      projectId:
+        type: string
+      revision:
+        description: Revision goes up with each save, which must say the one it started
+          from
+        type: integer
+      updatedAt:
+        type: string
+      version:
+        description: Version is the newest published version, 0 when none has been
+        type: integer
+    type: object
+  thunderdome.DiagramData:
+    properties:
+      edges:
+        items:
+          $ref: '#/definitions/thunderdome.DiagramEdge'
+        type: array
+      nodes:
+        items:
+          $ref: '#/definitions/thunderdome.DiagramNode'
+        type: array
+    type: object
+  thunderdome.DiagramEdge:
+    properties:
+      arrows:
+        type: string
+      dashed:
+        type: boolean
+      from:
+        type: string
+      id:
+        type: string
+      route:
+        type: string
+      text:
+        type: string
+      to:
+        type: string
+    type: object
+  thunderdome.DiagramNode:
+    properties:
+      color:
+        type: string
+      h:
+        type: number
+      id:
+        type: string
+      text:
+        type: string
+      type:
+        type: string
+      w:
+        type: number
+      x:
+        type: number
+      "y":
+        type: number
+    type: object
+  thunderdome.DiagramVersion:
+    properties:
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      data:
+        allOf:
+        - $ref: '#/definitions/thunderdome.DiagramData'
+        description: Data is only sent with a single version
+      name:
+        type: string
+      note:
+        type: string
+      version:
+        type: integer
     type: object
   thunderdome.DigestCheckin:
     properties:
@@ -72514,6 +72623,339 @@ paths:
       summary: Get Project Dependency Graph
       tags:
       - workItem
+  /projects/{projectId}/diagrams:
+    get:
+      description: get a project's diagrams, the last changed first
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Diagram'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Diagrams
+      tags:
+      - diagram
+    post:
+      description: creates a diagram in the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram
+        in: body
+        name: diagram
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Diagram'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Diagram
+      tags:
+      - diagram
+  /projects/{projectId}/diagrams/{diagramId}:
+    delete:
+      description: deletes a diagram and its versions, for project admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Diagram
+      tags:
+      - diagram
+    get:
+      description: get a diagram as it is being worked on
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Diagram'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Diagram
+      tags:
+      - diagram
+    put:
+      description: saves a diagram, refused when it was saved since the revision given
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: the diagram
+        in: body
+        name: diagram
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Diagram'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Diagram
+      tags:
+      - diagram
+  /projects/{projectId}/diagrams/{diagramId}/versions:
+    get:
+      description: get a diagram's published versions, newest first, without what
+        they draw
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DiagramVersion'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Diagram Versions
+      tags:
+      - diagram
+    post:
+      description: keeps the saved diagram as a version that never changes
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: what to publish
+        in: body
+        name: version
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramPublishRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  type: integer
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Publish Project Diagram Version
+      tags:
+      - diagram
+  /projects/{projectId}/diagrams/{diagramId}/versions/{version}:
+    get:
+      description: get a published version with what it draws
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DiagramVersion'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Diagram Version
+      tags:
+      - diagram
   /projects/{projectId}/epic-timeline:
     get:
       description: gives the progress of the work directly under each epic and which

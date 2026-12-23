@@ -8,6 +8,22 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
+// DiagramDataSvc stores the diagrams of projects
+type DiagramDataSvc interface {
+	ListDiagrams(ctx context.Context, projectID string) ([]*thunderdome.Diagram, error)
+	GetDiagram(ctx context.Context, projectID string, diagramID string) (*thunderdome.Diagram, error)
+	CreateDiagram(ctx context.Context, projectID string, userID string, name string,
+		data thunderdome.DiagramData) (*thunderdome.Diagram, error)
+	UpdateDiagram(ctx context.Context, projectID string, diagramID string, userID string, name string,
+		data thunderdome.DiagramData, revision int) (*thunderdome.Diagram, error)
+	DeleteDiagram(ctx context.Context, projectID string, diagramID string) error
+	PublishDiagram(ctx context.Context, projectID string, diagramID string, userID string, note string,
+		revision int) (int, error)
+	ListDiagramVersions(ctx context.Context, projectID string, diagramID string) ([]*thunderdome.DiagramVersion, error)
+	GetDiagramVersion(ctx context.Context, projectID string, diagramID string,
+		version int) (*thunderdome.DiagramVersion, error)
+}
+
 // WorkItemDataSvc is what these handlers need of it
 type WorkItemDataSvc interface {
 	CheckGameItems(ctx context.Context, projectID string, userID string, itemIDs []string) error

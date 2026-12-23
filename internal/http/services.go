@@ -75,6 +75,7 @@ type SessionServices struct {
 type ProjectServices struct {
 	ProjectDataSvc    ProjectDataSvc
 	WorkItemDataSvc   WorkItemDataSvc
+	DiagramDataSvc    DiagramDataSvc
 	RoadmapDataSvc    RoadmapDataSvc
 	CatalogDataSvc    CatalogDataSvc
 	FeedbackDataSvc   FeedbackDataSvc

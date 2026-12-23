@@ -1,0 +1,147 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
+  import SolidButton from '../../components/global/SolidButton.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
+  import { diagramSvg } from '../../components/diagram/diagramRender';
+  import { user } from '../../stores';
+  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
+  import { appRoutes } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ProjectMeta } from '../../types/project';
+  import type { Diagram } from '../../types/diagram';
+
+  interface Props {
+    xfetch: ApiClient;
+    router: any;
+    notifications: NotificationService;
+    projectId: string;
+  }
+
+  let { xfetch, router, notifications, projectId }: Props = $props();
+
+  const projectPrefix = $derived(`/api/projects/${projectId}`);
+
+  let projectName = $state('');
+  let meta = $state<Partial<ProjectMeta>>({});
+  let diagrams = $state<Diagram[]>([]);
+  let ready = $state(false);
+  let creating = $state(false);
+  let deleting = $state<Diagram | null>(null);
+
+  const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
+  const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
+
+  const thumbnail = (diagram: Diagram) =>
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(diagramSvg(diagram.data).svg)}`;
+
+  function load() {
+    const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
+
+    Promise.all([data(''), data('/diagrams')])
+      .then(([project, result]) => {
+        projectName = project.data.name;
+        meta = project.meta ?? {};
+        diagrams = result.data;
+        ready = true;
+      })
+      .catch(() => notifications.danger($LL.diagramLoadError()));
+  }
+
+  function create() {
+    creating = true;
+    xfetch(`${projectPrefix}/diagrams`, { body: { name: $LL.diagramUntitled(), data: { nodes: [], edges: [] } } })
+      .then(res => res.json())
+      .then(result => router.route(`${appRoutes.projects}/${projectId}/diagrams/${result.data.id}`))
+      .catch(error => {
+        creating = false;
+        notifications.danger(error?.[1]?.status === 409 ? $LL.diagramLimit() : $LL.diagramSaveError());
+      });
+  }
+
+  function remove(diagram: Diagram) {
+    xfetch(`${projectPrefix}/diagrams/${diagram.id}`, { method: 'DELETE' })
+      .then(() => {
+        deleting = null;
+        load();
+      })
+      .catch(() => notifications.danger($LL.diagramSaveError()));
+  }
+
+  onMount(() => {
+    if (!$user.id || !validateUserIsRegistered($user)) {
+      router.route(appRoutes.login);
+      return;
+    }
+    load();
+  });
+</script>
+
+<svelte:head>
+  <title>{$LL.diagrams()} {projectName} | {$LL.appName()}</title>
+</svelte:head>
+
+<ProjectPageLayout
+  activePage="diagrams"
+  {projectId}
+  canManage={meta.canManage}
+  disabledFeatures={meta.disabledFeatures}
+  archivedAt={meta.archivedAt}
+  archivedByName={meta.archivedByName}
+>
+  <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white">
+        <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
+        <span class="text-gray-500 dark:text-gray-400">{$LL.diagrams()}</span>
+      </h1>
+      {#if ready && canEdit}
+        <SolidButton onClick={create} disabled={creating} testid="diagram-create">{$LL.diagramCreate()}</SolidButton>
+      {/if}
+    </div>
+
+    {#if ready && diagrams.length === 0}
+      <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.diagramsNone()}</p>
+    {/if}
+    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {#each diagrams as diagram (diagram.id)}
+        <li class="overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800" data-testid="diagram-row">
+          <a href="{appRoutes.projects}/{projectId}/diagrams/{diagram.id}" class="block">
+            <div class="flex h-40 items-center justify-center bg-white p-2">
+              <img src={thumbnail(diagram)} alt="" class="max-h-full max-w-full" />
+            </div>
+            <span class="block break-words px-4 pt-3 text-lg font-semibold text-blue-600 dark:text-sky-400">
+              {diagram.name}
+            </span>
+          </a>
+          <div class="flex items-center justify-between gap-2 px-4 pb-3 text-sm text-gray-600 dark:text-gray-400">
+            <span>
+              {diagram.version ? $LL.diagramVersionNumber({ version: diagram.version }) : $LL.diagramUnpublished()}
+            </span>
+            {#if isAdmin && canEdit}
+              <button
+                type="button"
+                class="text-red-600 hover:underline dark:text-red-400"
+                onclick={() => (deleting = diagram)}
+              >
+                {$LL.delete()}
+              </button>
+            {/if}
+          </div>
+        </li>
+      {/each}
+    </ul>
+
+    {#if deleting}
+      <DeleteConfirmation
+        confirmText={$LL.diagramDeleteConfirm({ name: deleting.name })}
+        confirmBtnText={$LL.delete()}
+        toggleDelete={() => (deleting = null)}
+        handleDelete={() => remove(deleting!)}
+      />
+    {/if}
+  </div>
+</ProjectPageLayout>

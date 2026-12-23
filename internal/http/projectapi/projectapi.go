@@ -36,6 +36,7 @@ type Service struct {
 	Config *Config
 	Logger *otelzap.Logger
 
+	DiagramDataSvc         DiagramDataSvc
 	WorkItemDataSvc        WorkItemDataSvc
 	CatalogDataSvc         CatalogDataSvc
 	PersonaTemplateDataSvc PersonaTemplateDataSvc
