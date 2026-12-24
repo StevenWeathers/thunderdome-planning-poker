@@ -13691,9 +13691,14 @@ type RootTranslation = {
 	 */
 	diagramLabelsNone: string
 	/**
-	 * S​e​a​r​c​h​ ​d​i​a​g​r​a​m​s
+	 * S​e​a​r​c​h​ ​n​a​m​e​s​,​ ​d​e​s​c​r​i​p​t​i​o​n​s​ ​a​n​d​ ​s​h​a​p​e​s
 	 */
 	diagramSearch: string
+	/**
+	 * +​{​c​o​u​n​t​}​ ​m​o​r​e
+	 * @param {number} count
+	 */
+	diagramMoreMatches: RequiredParams<'count'>
 	/**
 	 * F​i​l​t​e​r​ ​b​y​ ​l​a​b​e​l
 	 */
@@ -45606,9 +45611,13 @@ export type TranslationFunctions = {
 	 */
 	diagramLabelsNone: () => LocalizedString
 	/**
-	 * Search diagrams
+	 * Search names, descriptions and shapes
 	 */
 	diagramSearch: () => LocalizedString
+	/**
+	 * +{count} more
+	 */
+	diagramMoreMatches: (arg: { count: number }) => LocalizedString
 	/**
 	 * Filter by label
 	 */

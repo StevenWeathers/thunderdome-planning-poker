@@ -327,6 +327,15 @@
         void readComments();
         await tick();
         editor?.fitView();
+        // a search of the list opens on what it matched
+        const show = new URLSearchParams(window.location.search).get('show');
+        if (show) {
+          // twice: after the editor has fitted itself, then again once the properties panel has taken its room
+          for (let i = 0; i < 2; i++) {
+            await new Promise(requestAnimationFrame);
+            editor?.choose(show, 1);
+          }
+        }
       })
       .catch(gone);
   }

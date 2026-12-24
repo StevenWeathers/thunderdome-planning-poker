@@ -252,14 +252,14 @@
   }
 
   /** selects a shape or connector and brings it to the middle */
-  export function choose(id: string) {
+  export function choose(id: string, zoom = view.zoom) {
     const node = data.nodes.find(n => n.id === id);
     const edge = data.edges.find(e => e.id === id);
     const at = node ?? data.nodes.find(n => n.id === edge?.from);
     if (!at) return;
     unfollow();
     select([id]);
-    view = { ...view, x: width / 2 - (at.x + at.w / 2) * view.zoom, y: height / 2 - (at.y + at.h / 2) * view.zoom };
+    view = { zoom, x: width / 2 - (at.x + at.w / 2) * zoom, y: height / 2 - (at.y + at.h / 2) * zoom };
   }
 
   function step(from: 'past' | 'future') {

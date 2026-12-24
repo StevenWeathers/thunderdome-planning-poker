@@ -10,6 +10,7 @@
   import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import FavoriteButton from '../../components/global/FavoriteButton.svelte';
+  import { matchShapes, type DiagramMatch } from '../../components/diagram/diagramSearch';
   import { diagramSvg } from '../../components/diagram/diagramRender';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -51,6 +52,12 @@
       (a, b) => a.name.localeCompare(b.name),
     ),
   );
+  // what of each drawing mentions what is searched for
+  const matches = $derived.by(() => {
+    const words = search.trim().toLocaleLowerCase();
+
+    return new Map<string, DiagramMatch[]>(diagrams.map(d => [d.id, matchShapes(d.data, words)]));
+  });
   const shown = $derived.by(() => {
     const words = search.trim().toLocaleLowerCase();
 
@@ -59,7 +66,9 @@
       diagram =>
         (!favoritesOnly || diagram.favorite) &&
         (!labelId || diagram.labels?.some(label => label.id === labelId)) &&
-        (!words || `${diagram.name}\n${diagram.description ?? ''}`.toLocaleLowerCase().includes(words)),
+        (!words ||
+          `${diagram.name}\n${diagram.description ?? ''}`.toLocaleLowerCase().includes(words) ||
+          !!matches.get(diagram.id)?.length),
     );
   });
 
@@ -183,6 +192,8 @@
     {/if}
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each shown as diagram (diagram.id)}
+        {@const found = matches.get(diagram.id) ?? []}
+        {@const show = found.length ? `?show=${encodeURIComponent(found[0].id)}` : ''}
         <li class="relative overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800" data-testid="diagram-row">
           <div class="absolute end-2 top-2 rounded bg-white/90 dark:bg-gray-800/90">
             <FavoriteButton
@@ -197,7 +208,7 @@
               onChange={favorite => (diagram.favorite = favorite)}
             />
           </div>
-          <a href="{appRoutes.projects}/{projectId}/diagrams/{diagram.id}" class="block">
+          <a href="{appRoutes.projects}/{projectId}/diagrams/{diagram.id}{show}" class="block">
             <div class="flex h-40 items-center justify-center bg-white p-2">
               <img src={thumbnail(diagram)} alt="" class="max-h-full max-w-full" />
             </div>
@@ -208,6 +219,16 @@
           {#if diagram.description}
             <p class="line-clamp-2 break-words px-4 text-sm text-gray-700 dark:text-gray-300" dir="auto">
               {diagram.description}
+            </p>
+          {/if}
+          {#if found.length}
+            <p class="break-words px-4 py-1 text-sm text-gray-700 dark:text-gray-300" data-testid="diagram-match">
+              <mark class="bg-yellow-200 text-gray-900 dark:bg-yellow-700 dark:text-white" dir="auto"
+                >{found[0].line}</mark
+              >
+              {#if found.length > 1}
+                <span class="text-gray-600 dark:text-gray-400">{$LL.diagramMoreMatches({ count: found.length - 1 })}</span>
+              {/if}
             </p>
           {/if}
           {#if diagram.labels?.length}
