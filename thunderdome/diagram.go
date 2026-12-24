@@ -21,6 +21,9 @@ const (
 	DiagramsMax = 200
 	// DiagramVersionsMax is the most versions of a diagram that can be published
 	DiagramVersionsMax = 100
+	// DiagramMinFontSize and DiagramMaxFontSize bound the size of a label
+	DiagramMinFontSize = 8
+	DiagramMaxFontSize = 72
 	// diagramMaxCoordinate keeps shapes on a canvas that can still be drawn
 	diagramMaxCoordinate = 100000
 )
@@ -41,7 +44,9 @@ var (
 		"database", "cache", "queue", "storage", "server", "container", "function",
 		"gateway", "loadbalancer", "firewall", "cloud", "browser", "mobile", "user", "document",
 	}
-	diagramColors = []string{"default", "gray", "blue", "green", "yellow", "red", "purple"}
+	diagramColors = []string{
+		"default", "gray", "red", "orange", "yellow", "green", "teal", "blue", "indigo", "purple", "pink",
+	}
 	diagramRoutes = []string{"straight", "elbow"}
 	diagramArrows = []string{"none", "end", "both"}
 )
@@ -56,6 +61,9 @@ type DiagramNode struct {
 	H     float64 `json:"h"`
 	Text  string  `json:"text"`
 	Color string  `json:"color"`
+	// FontSize and TextColor are left out for the usual size and color
+	FontSize  int    `json:"fontSize,omitempty"`
+	TextColor string `json:"textColor,omitempty"`
 }
 
 // DiagramEdge is a connector between two shapes
@@ -67,6 +75,10 @@ type DiagramEdge struct {
 	Route  string `json:"route"`
 	Arrows string `json:"arrows"`
 	Dashed bool   `json:"dashed"`
+	// Color, FontSize and TextColor are left out for the usual size and colors
+	Color     string `json:"color,omitempty"`
+	FontSize  int    `json:"fontSize,omitempty"`
+	TextColor string `json:"textColor,omitempty"`
 }
 
 // DiagramData is what is drawn on a diagram, shapes in the order they are stacked
@@ -101,10 +113,16 @@ func (d *DiagramData) Validate() error {
 		return !math.IsNaN(value) && value >= from && value <= diagramMaxCoordinate
 	}
 
+	// empty and zero stand for the usual color and size
+	color := func(value string) bool { return value == "" || slices.Contains(diagramColors, value) }
+	size := func(value int) bool {
+		return value == 0 || (value >= DiagramMinFontSize && value <= DiagramMaxFontSize)
+	}
+
 	for _, n := range d.Nodes {
 		if !unique(n.ID) || !slices.Contains(diagramNodeTypes, n.Type) || !slices.Contains(diagramColors, n.Color) ||
 			!within(n.X, -diagramMaxCoordinate) || !within(n.Y, -diagramMaxCoordinate) ||
-			!within(n.W, 1) || !within(n.H, 1) || utf8.RuneCountInString(n.Text) > DiagramTextMaxLength {
+			!within(n.W, 1) || !within(n.H, 1) || !size(n.FontSize) || !color(n.TextColor) || utf8.RuneCountInString(n.Text) > DiagramTextMaxLength {
 			return ErrDiagramInvalid
 		}
 		nodes[n.ID] = true
@@ -112,6 +130,7 @@ func (d *DiagramData) Validate() error {
 	for _, e := range d.Edges {
 		if !unique(e.ID) || !nodes[e.From] || !nodes[e.To] || e.From == e.To ||
 			!slices.Contains(diagramRoutes, e.Route) || !slices.Contains(diagramArrows, e.Arrows) ||
+			!color(e.Color) || !color(e.TextColor) || !size(e.FontSize) ||
 			utf8.RuneCountInString(e.Text) > DiagramTextMaxLength {
 			return ErrDiagramInvalid
 		}

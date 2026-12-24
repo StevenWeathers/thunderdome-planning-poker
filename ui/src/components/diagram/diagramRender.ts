@@ -4,7 +4,31 @@ import type { DiagramColor, DiagramData, DiagramEdge, DiagramNode, DiagramNodeTy
 
 export type DiagramTheme = 'light' | 'dark';
 
-export const nodeColors: DiagramColor[] = ['default', 'gray', 'blue', 'green', 'yellow', 'red', 'purple'];
+// the hues of Story Mapping, plus the plain one
+export const nodeColors: DiagramColor[] = [
+  'default',
+  'gray',
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'teal',
+  'blue',
+  'indigo',
+  'purple',
+  'pink',
+];
+
+export const fontSizes = [10, 12, 14, 18, 24, 32];
+export const FONT_SIZE = 14;
+
+/** the next size up or down, staying at the last */
+export function stepFontSize(size: number | undefined, by: 1 | -1): number {
+  const current = size ?? FONT_SIZE;
+  const next = by > 0 ? fontSizes.find(s => s > current) : fontSizes.findLast(s => s < current);
+
+  return next ?? current;
+}
 
 /** the shapes offered, grouped as the palette shows them, with the size each starts at */
 export const shapeGroups: { id: 'basic' | 'software' | 'infrastructure'; types: DiagramNodeType[] }[] = [
@@ -40,20 +64,28 @@ const palette: Record<DiagramTheme, Record<DiagramColor, { fill: string; stroke:
   light: {
     default: { fill: '#ffffff', stroke: '#374151' },
     gray: { fill: '#f3f4f6', stroke: '#6b7280' },
-    blue: { fill: '#dbeafe', stroke: '#1d4ed8' },
-    green: { fill: '#dcfce7', stroke: '#15803d' },
-    yellow: { fill: '#fef9c3', stroke: '#a16207' },
     red: { fill: '#fee2e2', stroke: '#b91c1c' },
+    orange: { fill: '#ffedd5', stroke: '#c2410c' },
+    yellow: { fill: '#fef9c3', stroke: '#a16207' },
+    green: { fill: '#dcfce7', stroke: '#15803d' },
+    teal: { fill: '#ccfbf1', stroke: '#0f766e' },
+    blue: { fill: '#dbeafe', stroke: '#1d4ed8' },
+    indigo: { fill: '#e0e7ff', stroke: '#4338ca' },
     purple: { fill: '#f3e8ff', stroke: '#7e22ce' },
+    pink: { fill: '#fce7f3', stroke: '#be185d' },
   },
   dark: {
     default: { fill: '#1f2937', stroke: '#d1d5db' },
     gray: { fill: '#374151', stroke: '#9ca3af' },
-    blue: { fill: '#172554', stroke: '#60a5fa' },
-    green: { fill: '#052e16', stroke: '#4ade80' },
-    yellow: { fill: '#422006', stroke: '#facc15' },
     red: { fill: '#450a0a', stroke: '#f87171' },
+    orange: { fill: '#431407', stroke: '#fb923c' },
+    yellow: { fill: '#422006', stroke: '#facc15' },
+    green: { fill: '#052e16', stroke: '#4ade80' },
+    teal: { fill: '#042f2e', stroke: '#2dd4bf' },
+    blue: { fill: '#172554', stroke: '#60a5fa' },
+    indigo: { fill: '#1e1b4b', stroke: '#818cf8' },
     purple: { fill: '#3b0764', stroke: '#c084fc' },
+    pink: { fill: '#500724', stroke: '#f472b6' },
   },
 };
 
@@ -62,10 +94,15 @@ export const swatch = (color: DiagramColor, theme: DiagramTheme) => palette[them
 const ink: Record<DiagramTheme, string> = { light: '#111827', dark: '#f9fafb' };
 export const background: Record<DiagramTheme, string> = { light: '#ffffff', dark: '#111827' };
 const FONT = 'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
-const FONT_SIZE = 14;
-const LINE = 18;
+const lineHeight = (size: number) => Math.round(size * 1.3);
 // about the width of a character, close enough to wrap by without measuring
-const CHAR = FONT_SIZE * 0.56;
+const charWidth = (size: number) => size * 0.56;
+
+/** the color of words and lines, which is the palette's stronger shade unless it is the plain one */
+export const inkColor = (color: DiagramColor | undefined, theme: DiagramTheme) =>
+  !color || color === 'default' ? ink[theme] : (palette[theme][color] ?? palette[theme].default).stroke;
+export const lineColor = (color: DiagramColor | undefined, theme: DiagramTheme) =>
+  (palette[theme][color ?? 'default'] ?? palette[theme].default).stroke;
 
 const escape = (text: string) =>
   text
@@ -80,8 +117,8 @@ const escape = (text: string) =>
 const num = (value: number) => Math.round(value * 100) / 100;
 
 /** breaks text into lines no wider than the space, and words that are wider than it */
-export function wrapText(text: string, width: number): string[] {
-  const max = Math.max(1, Math.floor(width / CHAR));
+export function wrapText(text: string, width: number, size = FONT_SIZE): string[] {
+  const max = Math.max(1, Math.floor(width / charWidth(size)));
   const lines: string[] = [];
   for (const paragraph of text.split('\n')) {
     let line = '';
@@ -107,29 +144,35 @@ export function wrapText(text: string, width: number): string[] {
   return lines;
 }
 
-function label(text: string, cx: number, cy: number, width: number, theme: DiagramTheme, anchor = 'middle') {
+interface TextStyle {
+  size: number;
+  color: string;
+}
+
+function label(text: string, cx: number, cy: number, width: number, style: TextStyle, anchor = 'middle') {
   if (!text) {
     return '';
   }
-  const lines = wrapText(text, width);
-  const top = cy - ((lines.length - 1) * LINE) / 2;
+  const lines = wrapText(text, width, style.size);
+  const step = lineHeight(style.size);
+  const top = cy - ((lines.length - 1) * step) / 2;
   const spans = lines
-    .map((line, i) => `<tspan x="${num(cx)}" y="${num(top + i * LINE)}">${escape(line)}</tspan>`)
+    .map((line, i) => `<tspan x="${num(cx)}" y="${num(top + i * step)}">${escape(line)}</tspan>`)
     .join('');
 
   return (
-    `<text text-anchor="${anchor}" dominant-baseline="central" font-family="${FONT}" font-size="${FONT_SIZE}" ` +
-    `fill="${ink[theme]}">${spans}</text>`
+    `<text text-anchor="${anchor}" dominant-baseline="central" font-family="${FONT}" font-size="${style.size}" ` +
+    `fill="${style.color}">${spans}</text>`
   );
 }
 
 interface Drawing {
   shape: string;
-  /** where the label goes, within the shape */
-  text?: [cx: number, cy: number, width: number];
+  /** where the label goes, within the shape, and the height there is for it */
+  text?: [cx: number, cy: number, width: number, room: number];
 }
 
-function draw(type: DiagramNodeType, w: number, h: number): Drawing {
+function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Drawing {
   const n = num;
   const rect = (x: number, y: number, width: number, height: number, r = 0, extra = '') =>
     `<rect x="${n(x)}" y="${n(y)}" width="${n(width)}" height="${n(height)}" rx="${n(r)}" ${extra}/>`;
@@ -151,35 +194,35 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
 
   switch (type) {
     case 'rectangle':
-      return { shape: rect(0, 0, w, h), text: [w / 2, h / 2, w - 12] };
+      return { shape: rect(0, 0, w, h), text: [w / 2, h / 2, w - 12, h - 8] };
     case 'rounded':
-      return { shape: rect(0, 0, w, h, Math.min(16, h / 4)), text: [w / 2, h / 2, w - 16] };
+      return { shape: rect(0, 0, w, h, Math.min(16, h / 4)), text: [w / 2, h / 2, w - 16, h - 8] };
     case 'ellipse':
       return {
         shape: `<ellipse cx="${n(w / 2)}" cy="${n(h / 2)}" rx="${n(w / 2)}" ry="${n(h / 2)}"/>`,
-        text: [w / 2, h / 2, w * 0.75],
+        text: [w / 2, h / 2, w * 0.75, h * 0.7],
       };
     case 'diamond':
       return {
         shape: path(`M${n(w / 2)} 0L${n(w)} ${n(h / 2)}L${n(w / 2)} ${n(h)}L0 ${n(h / 2)}Z`),
-        text: [w / 2, h / 2, w * 0.6],
+        text: [w / 2, h / 2, w * 0.6, h * 0.55],
       };
     case 'text':
       // nothing to see, but something to take hold of
-      return { shape: rect(0, 0, w, h, 0, 'fill="transparent" stroke="none"'), text: [w / 2, h / 2, w] };
+      return { shape: rect(0, 0, w, h, 0, 'fill="transparent" stroke="none"'), text: [w / 2, h / 2, w, h] };
     case 'note': {
       const f = Math.min(18, w / 4, h / 4);
       return {
         shape:
           path(`M0 0H${n(w)}V${n(h - f)}L${n(w - f)} ${n(h)}H0Z`) + line(`M${n(w - f)} ${n(h)}V${n(h - f)}H${n(w)}`),
-        text: [w / 2, h / 2, w - 16],
+        text: [w / 2, h / 2, w - 16, h - 12],
       };
     }
     case 'group':
       return { shape: rect(0, 0, w, h, 8, 'stroke-dasharray="8 5" fill-opacity="0.35"') };
     case 'database': {
       const { d, shape } = cylinder();
-      return { shape, text: [w / 2, (h + d * 1.5) / 2, w - 12] };
+      return { shape, text: [w / 2, (h + d * 1.5) / 2, w - 12, h - d * 2.5] };
     }
     case 'cache': {
       const { d, shape } = cylinder();
@@ -191,7 +234,7 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
           path(
             `M${n(x + 5)} ${n(y)}L${n(x - 7)} ${n(y + 14)}H${n(x)}L${n(x - 5)} ${n(y + 26)}L${n(x + 9)} ${n(y + 10)}H${n(x + 2)}Z`,
           ),
-        text: [w / 2, h - d - 10, w - 12],
+        text: [w / 2, (d * 1.4 + h + 26) / 2, w - 12, h - d * 2.4 - 26],
       };
     }
     case 'queue': {
@@ -202,7 +245,7 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
             `M${n(d)} 0H${n(w - d)}C${n(w + d / 3)} 0 ${n(w + d / 3)} ${n(h)} ${n(w - d)} ${n(h)}H${n(d)}` +
               `C${n(-d / 3)} ${n(h)} ${n(-d / 3)} 0 ${n(d)} 0Z`,
           ) + line(`M${n(w - d)} 0C${n(w - d * 2.3)} 0 ${n(w - d * 2.3)} ${n(h)} ${n(w - d)} ${n(h)}`),
-        text: [(w - d) / 2, h / 2, w - d * 3],
+        text: [(w - d) / 2, h / 2, w - d * 3, h - 8],
       };
     }
     case 'storage': {
@@ -211,17 +254,17 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
         shape:
           path(`M0 ${n(d)}L${n(w * 0.12)} ${n(h)}H${n(w * 0.88)}L${n(w)} ${n(d)}Z`) +
           `<ellipse cx="${n(w / 2)}" cy="${n(d)}" rx="${n(w / 2)}" ry="${n(d)}"/>`,
-        text: [w / 2, (h + d) / 2, w * 0.7],
+        text: [w / 2, (h + d) / 2, w * 0.7, h - d * 2 - 4],
       };
     }
     case 'server': {
       const slot = [0.25, 0.5, 0.75].map(at => circle(14, h * at, 3) + line(`M24 ${n(h * at)}H36`)).join('');
-      return { shape: rect(0, 0, w, h, 4) + slot, text: [(w + 40) / 2, h / 2, w - 52] };
+      return { shape: rect(0, 0, w, h, 4) + slot, text: [(w + 40) / 2, h / 2, w - 52, h - 8] };
     }
     case 'container':
       return {
         shape: rect(0, 0, w, h, 4) + line([0.2, 0.35, 0.65, 0.8].map(at => `M${n(w * at)} 6V${n(h * 0.25)}`).join('')),
-        text: [w / 2, h * 0.62, w - 12],
+        text: [w / 2, h * 0.62, w - 12, h * 0.7],
       };
     case 'function':
       return {
@@ -229,13 +272,13 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
           rect(0, 0, w, h, h / 2) +
           `<text x="${n(Math.min(h / 2, 26))}" y="${n(h / 2)}" text-anchor="middle" dominant-baseline="central" ` +
           `font-family="Georgia, serif" font-size="22" stroke="none" fill="currentColor">λ</text>`,
-        text: [(w + h / 2) / 2, h / 2, w - h - 8],
+        text: [(w + h / 2) / 2, h / 2, w - h - 8, h - 8],
       };
     case 'gateway': {
       const c = Math.min(w * 0.18, h / 2);
       return {
         shape: path(`M${n(c)} 0H${n(w - c)}L${n(w)} ${n(h / 2)}L${n(w - c)} ${n(h)}H${n(c)}L0 ${n(h / 2)}Z`),
-        text: [w / 2, h / 2, w - c * 2],
+        text: [w / 2, h / 2, w - c * 2, h - 8],
       };
     }
     case 'loadbalancer': {
@@ -246,7 +289,7 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
           circle(x, 16, 6) +
           line(`M${n(x)} 22V30M${n(x - 24)} 44V36H${n(x + 24)}V44M${n(x)} 30V44`) +
           [-24, 0, 24].map(dx => circle(x + dx, 48, 4)).join(''),
-        text: [w / 2, (h + 54) / 2, w - 12],
+        text: [w / 2, (h + 54) / 2, w - 12, h - 56],
       };
     }
     case 'firewall': {
@@ -258,7 +301,7 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
       }).join('');
       return {
         shape: rect(0, 0, w, h) + path(bricks, 'fill="none" stroke-opacity="0.35"'),
-        text: [w / 2, h / 2, w - 12],
+        text: [w / 2, h / 2, w - 12, h - 8],
       };
     }
     case 'cloud':
@@ -270,7 +313,7 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
             `C${n(w * 1.05)} ${n(h * 0.65)} ${n(w * 0.95)} ${n(h * 0.9)} ${n(w * 0.75)} ${n(h * 0.85)}` +
             `C${n(w * 0.62)} ${n(h * 1.02)} ${n(w * 0.36)} ${n(h * 1.02)} ${n(w * 0.22)} ${n(h * 0.85)}Z`,
         ),
-        text: [w / 2, h * 0.58, w * 0.65],
+        text: [w / 2, h * 0.58, w * 0.65, h * 0.6],
       };
     case 'browser':
       return {
@@ -278,15 +321,15 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
           rect(0, 0, w, h, 6) +
           line(`M0 22H${n(w)}M44 11H${n(w - 10)}`) +
           [10, 20, 30].map(x => circle(x, 11, 3)).join(''),
-        text: [w / 2, (h + 22) / 2, w - 12],
+        text: [w / 2, (h + 22) / 2, w - 12, h - 26],
       };
     case 'mobile':
       return {
         shape: rect(0, 0, w, h, 12) + line(`M${n(w * 0.35)} 10H${n(w * 0.65)}`) + circle(w / 2, h - 12, 4),
-        text: [w / 2, h / 2, w - 10],
+        text: [w / 2, h / 2, w - 10, h - 40],
       };
     case 'user': {
-      const figure = Math.max(30, h - LINE - 8);
+      const figure = Math.max(30, h - lineHeight(size) - 8);
       const r = figure * 0.2;
       return {
         shape:
@@ -296,7 +339,7 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
             `M${n(w / 2 - figure * 0.38)} ${n(figure)}C${n(w / 2 - figure * 0.38)} ${n(figure * 0.3)} ` +
               `${n(w / 2 + figure * 0.38)} ${n(figure * 0.3)} ${n(w / 2 + figure * 0.38)} ${n(figure)}Z`,
           ),
-        text: [w / 2, h - LINE / 2, w + 40],
+        text: [w / 2, h - lineHeight(size) / 2, w + 40, lineHeight(size)],
       };
     }
     case 'document':
@@ -304,18 +347,20 @@ function draw(type: DiagramNodeType, w: number, h: number): Drawing {
         shape: path(
           `M0 0H${n(w)}V${n(h * 0.86)}C${n(w * 0.7)} ${n(h * 0.68)} ${n(w * 0.3)} ${n(h * 1.1)} 0 ${n(h * 0.9)}Z`,
         ),
-        text: [w / 2, h * 0.45, w - 12],
+        text: [w / 2, h * 0.45, w - 12, h * 0.65],
       };
   }
 }
 
 export function nodeMarkup(node: DiagramNode, theme: DiagramTheme): string {
   const { fill, stroke } = palette[theme][node.color] ?? palette[theme].default;
-  const { shape, text } = draw(node.type, node.w, node.h);
-  let words = text ? label(node.text, text[0], text[1], text[2], theme) : '';
+  const style = { size: node.fontSize || FONT_SIZE, color: inkColor(node.textColor, theme) };
+  const { shape, text } = draw(node.type, node.w, node.h, style.size);
+  let words = text ? label(node.text, text[0], text[1], text[2], style) : '';
   if (node.type === 'group' && node.text) {
-    const lines = wrapText(node.text, node.w - 24);
-    words = label(node.text, 12, 16 + ((lines.length - 1) * LINE) / 2, node.w - 24, theme, 'start');
+    const lines = wrapText(node.text, node.w - 24, style.size);
+    const middle = style.size + 2 + ((lines.length - 1) * lineHeight(style.size)) / 2;
+    words = label(node.text, 12, middle, node.w - 24, style, 'start');
   }
 
   return (
@@ -323,6 +368,27 @@ export function nodeMarkup(node: DiagramNode, theme: DiagramTheme): string {
     `<g fill="${fill}" stroke="${stroke}" color="${stroke}" stroke-width="1.75" stroke-linejoin="round">${shape}</g>` +
     `${words}</g>`
   );
+}
+
+/** the shape made large enough to hold its label. It never shrinks, so a size chosen by hand is kept. */
+export function fitNode(node: DiagramNode): DiagramNode {
+  // these hold their labels at the edge, not inside
+  if (!node.text || node.type === 'group' || node.type === 'user') {
+    return node;
+  }
+  const size = node.fontSize || FONT_SIZE;
+  let { w, h } = node;
+  for (let tries = 0; tries < 200; tries++) {
+    const [, , width, room] = draw(node.type, w, h, size).text!;
+    if (wrapText(node.text, width, size).length * lineHeight(size) <= room) {
+      break;
+    }
+    // a function's ends widen with its height, so only width makes room in it
+    if (node.type === 'function') w += 10;
+    else h += 10;
+  }
+
+  return w === node.w && h === node.h ? node : { ...node, w, h };
 }
 
 type Point = [number, number];
@@ -381,7 +447,7 @@ export const pointsPath = (points: Point[]) =>
   points.map((p, i) => `${i ? 'L' : 'M'}${num(p[0])} ${num(p[1])}`).join('');
 
 export function edgeMarkup(edge: DiagramEdge, from: DiagramNode, to: DiagramNode, theme: DiagramTheme): string {
-  const color = palette[theme].default.stroke;
+  const color = lineColor(edge.color, theme);
   const points = edgePoints(edge, from, to);
   // an elbow's last leg can have no length, so the heads follow the last that does
   const legs = points.filter((p, i) => !i || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]);
@@ -406,14 +472,16 @@ export function edgeLabelMarkup(edge: DiagramEdge, from: DiagramNode, to: Diagra
     return '';
   }
   const [x, y] = halfway(edgePoints(edge, from, to));
-  const lines = wrapText(edge.text, 160);
-  const width = Math.max(...lines.map(line => line.length)) * CHAR + 10;
-  const height = lines.length * LINE + 2;
+  const style = { size: edge.fontSize || FONT_SIZE, color: inkColor(edge.textColor, theme) };
+  const space = (160 * style.size) / FONT_SIZE;
+  const lines = wrapText(edge.text, space, style.size);
+  const width = Math.max(...lines.map(line => line.length)) * charWidth(style.size) + 10;
+  const height = lines.length * lineHeight(style.size) + 2;
 
   return (
     `<rect x="${num(x - width / 2)}" y="${num(y - height / 2)}" width="${num(width)}" height="${num(height)}" ` +
     `rx="4" fill="${background[theme]}"/>` +
-    label(edge.text, x, y, 160, theme)
+    label(edge.text, x, y, space, style)
   );
 }
 

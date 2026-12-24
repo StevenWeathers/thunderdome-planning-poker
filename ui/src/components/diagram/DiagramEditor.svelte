@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import {
+    AArrowDown,
+    AArrowUp,
     BringToFront,
     Copy,
     Maximize,
@@ -13,23 +15,42 @@
     ZoomOut,
   } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { addNode, connect, copyOf, move, movingWith, paste, remove, restack, snap, GRID } from './diagramEdit';
+  import {
+    addNode,
+    connect,
+    copyOf,
+    handles,
+    move,
+    movingWith,
+    paste,
+    remove,
+    resize,
+    restack,
+    snap,
+    GRID,
+    type Handle,
+  } from './diagramEdit';
   import {
     bounds,
     defaultSize,
     edgeLabelMarkup,
     edgeMarkup,
     edgePoints,
+    fitNode,
+    inkColor,
     layers,
+    lineColor,
     nodeColors,
     nodeMarkup,
     pointsPath,
     shapeGroups,
+    stepFontSize,
     swatch,
+    FONT_SIZE,
     type DiagramTheme,
   } from './diagramRender';
-  import { shapeName, colorName } from './diagramNames';
-  import type { DiagramData, DiagramEdge, DiagramNode, DiagramNodeType } from '../../types/diagram';
+  import { shapeName, shapeMatches, colorName } from './diagramNames';
+  import type { DiagramColor, DiagramData, DiagramEdge, DiagramNode, DiagramNodeType } from '../../types/diagram';
 
   interface Props {
     /** what the editor starts with, later changes come back through onChange */
@@ -56,7 +77,7 @@
 
   type Gesture =
     | { kind: 'move'; x: number; y: number; before: DiagramData; ids: Set<string> }
-    | { kind: 'resize'; x: number; y: number; before: DiagramData; id: string }
+    | { kind: 'resize'; x: number; y: number; before: DiagramData; id: string; handle: Handle }
     | { kind: 'connect'; from: string; x: number; y: number }
     | { kind: 'marquee'; x: number; y: number; toX: number; toY: number }
     | { kind: 'pan'; x: number; y: number; viewX: number; viewY: number };
@@ -67,6 +88,18 @@
   const chosenNodes = $derived(data.nodes.filter(node => selected.has(node.id)));
   const chosenEdges = $derived(data.edges.filter(edge => selected.has(edge.id)));
   const single = $derived(selected.size === 1 ? (chosenNodes[0] ?? chosenEdges[0] ?? null) : null);
+
+  let search = $state('');
+  const found = $derived(
+    shapeGroups
+      .map(group => ({
+        ...group,
+        types: search.trim() ? group.types.filter(type => shapeMatches($LL, type, search)) : group.types,
+      }))
+      .filter(group => group.types.length),
+  );
+  // what the text controls act on
+  const chosen = $derived([...chosenNodes, ...chosenEdges]);
 
   /** records a change so that it can be undone */
   function commit(next: DiagramData, before: DiagramData = data) {
@@ -149,6 +182,19 @@
     commit({ ...data, edges: data.edges.map(e => (selected.has(e.id) ? { ...e, ...patch } : e)) });
   }
 
+  /** changes how labels look, making shapes larger where the label no longer fits */
+  function restyle(change: (item: DiagramNode | DiagramEdge) => { fontSize?: number; textColor?: DiagramColor }) {
+    commit({
+      nodes: data.nodes.map(n => (selected.has(n.id) ? fitNode({ ...n, ...change(n) }) : n)),
+      edges: data.edges.map(e => (selected.has(e.id) ? { ...e, ...change(e) } : e)),
+    });
+  }
+
+  function setLabel(item: DiagramNode | DiagramEdge, text: string) {
+    if ('from' in item) updateEdge({ text });
+    else commit({ ...data, nodes: data.nodes.map(n => (n.id === item.id ? fitNode({ ...n, text }) : n)) });
+  }
+
   function reverse(id: string) {
     commit({ ...data, edges: data.edges.map(e => (e.id === id ? { ...e, from: e.to, to: e.from } : e)) });
   }
@@ -202,11 +248,7 @@
     } else if (g.kind === 'resize') {
       data = {
         ...g.before,
-        nodes: g.before.nodes.map(n =>
-          n.id === g.id
-            ? { ...n, w: Math.max(GRID * 4, snap(n.w + at.x - g.x)), h: Math.max(GRID * 3, snap(n.h + at.y - g.y)) }
-            : n,
-        ),
+        nodes: g.before.nodes.map(n => (n.id === g.id ? resize(n, g.handle, at.x - g.x, at.y - g.y) : n)),
       };
     } else if (g.kind === 'connect') {
       gesture = { ...g, x: at.x, y: at.y };
@@ -338,6 +380,27 @@
     'w-full rounded border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white';
 </script>
 
+{#snippet swatches(legend: string, value: DiagramColor | 'mixed', paint: (color: DiagramColor) => string, pick: (color: DiagramColor) => void)}
+  <fieldset>
+    <legend class="mb-1 font-semibold">{legend}</legend>
+    <div class="flex flex-wrap gap-1">
+      {#each nodeColors as color (color)}
+        <button
+          type="button"
+          class="h-6 w-6 rounded-full border-2"
+          style:background-color={paint(color)}
+          style:border-color={swatch(color, theme).stroke}
+          title={colorName($LL, color)}
+          aria-label="{legend}: {colorName($LL, color)}"
+          aria-pressed={value === color}
+          class:ring-2={value === color}
+          onclick={() => pick(color)}
+        ></button>
+      {/each}
+    </div>
+  </fieldset>
+{/snippet}
+
 {#snippet tool(label: string, Icon: typeof Undo2, action: () => void, disabled = false)}
   <button type="button" class={toolClass} title={label} aria-label={label} onclick={action} {disabled}>
     <Icon class="h-5 w-5" aria-hidden="true" />
@@ -381,11 +444,23 @@
   <div class="flex min-h-0 flex-1" dir="ltr">
     {#if !readonly}
       <div
-        class="w-24 shrink-0 overflow-y-auto border-e border-gray-300 p-1 dark:border-gray-700"
+        class="w-28 shrink-0 overflow-y-auto border-e border-gray-300 p-1 dark:border-gray-700"
         role="group"
         aria-label={$LL.diagramShapes()}
       >
-        {#each shapeGroups as group (group.id)}
+        <input
+          type="search"
+          class="w-full rounded border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+          placeholder={$LL.diagramSearchShapes()}
+          aria-label={$LL.diagramSearchShapes()}
+          data-testid="diagram-shape-search"
+          dir="auto"
+          bind:value={search}
+        />
+        {#if !found.length}
+          <p class="mt-2 text-xs text-gray-500 dark:text-gray-400" dir="auto">{$LL.diagramNoShapes()}</p>
+        {/if}
+        {#each found as group (group.id)}
           <h3 class="mb-1 mt-2 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
             {group.id === 'basic'
               ? $LL.diagramBasic()
@@ -533,20 +608,30 @@
                     }
                   />
                 {/each}
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <rect
-                  x={node.x + node.w - 1}
-                  y={node.y + node.h - 1}
-                  width={10 / view.zoom}
-                  height={10 / view.zoom}
-                  fill="#3b82f6"
-                  class="cursor-nwse-resize"
-                  data-testid="diagram-resize"
-                  onpointerdown={event => {
-                    const at = toWorld(event.clientX, event.clientY);
-                    start(event, { kind: 'resize', x: at.x, y: at.y, before: data, id: node.id });
-                  }}
-                />
+                {#each handles as handle (`${handle.x} ${handle.y}`)}
+                  <!-- svelte-ignore a11y_no_static_element_interactions -->
+                  <rect
+                    x={node.x + ((handle.x + 1) * node.w) / 2 + handle.x * 4 - 4.5 / view.zoom}
+                    y={node.y + ((handle.y + 1) * node.h) / 2 + handle.y * 4 - 4.5 / view.zoom}
+                    width={9 / view.zoom}
+                    height={9 / view.zoom}
+                    fill="#3b82f6"
+                    stroke="#ffffff"
+                    stroke-width={1 / view.zoom}
+                    class={!handle.x
+                      ? 'cursor-ns-resize'
+                      : !handle.y
+                        ? 'cursor-ew-resize'
+                        : handle.x === handle.y
+                          ? 'cursor-nwse-resize'
+                          : 'cursor-nesw-resize'}
+                    data-testid="diagram-resize-{handle.x}-{handle.y}"
+                    onpointerdown={event => {
+                      const at = toWorld(event.clientX, event.clientY);
+                      start(event, { kind: 'resize', x: at.x, y: at.y, before: data, id: node.id, handle });
+                    }}
+                  />
+                {/each}
               {/if}
             {/each}
           {/if}
@@ -586,7 +671,7 @@
 
     {#if !readonly && selected.size}
       <div
-        class="w-52 shrink-0 space-y-3 overflow-y-auto border-s border-gray-300 p-3 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-200"
+        class="w-56 shrink-0 space-y-3 overflow-y-auto border-s border-gray-300 p-3 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-200"
         role="group"
         aria-label={$LL.diagramProperties()}
         dir="auto"
@@ -601,35 +686,60 @@
               maxlength="500"
               value={single.text}
               data-testid="diagram-label"
-              onchange={event =>
-                'from' in single
-                  ? updateEdge({ text: event.currentTarget.value })
-                  : updateNode({ text: event.currentTarget.value })
-              }
+              onchange={event => setLabel(single, event.currentTarget.value)}
             ></textarea>
           </label>
         {/if}
+        {#if chosen.length}
+          {@const size = chosen[0].fontSize ?? FONT_SIZE}
+          <div class="flex items-center gap-1">
+            <span class="me-auto font-semibold">{$LL.diagramTextSize()}</span>
+            <button
+              type="button"
+              class={toolClass}
+              aria-label={$LL.diagramTextSmaller()}
+              title={$LL.diagramTextSmaller()}
+              onclick={() => restyle(item => ({ fontSize: stepFontSize(item.fontSize, -1) }))}
+            >
+              <AArrowDown class="h-5 w-5" aria-hidden="true" />
+            </button>
+            <span class="w-6 text-center" data-testid="diagram-text-size">{size}</span>
+            <button
+              type="button"
+              class={toolClass}
+              aria-label={$LL.diagramTextLarger()}
+              title={$LL.diagramTextLarger()}
+              onclick={() => restyle(item => ({ fontSize: stepFontSize(item.fontSize, 1) }))}
+            >
+              <AArrowUp class="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          {@render swatches(
+            $LL.diagramTextColor(),
+            chosen.every(item => (item.textColor ?? 'default') === (chosen[0].textColor ?? 'default'))
+              ? (chosen[0].textColor ?? 'default')
+              : 'mixed',
+            color => inkColor(color, theme),
+            textColor => restyle(() => ({ textColor })),
+          )}
+        {/if}
         {#if chosenNodes.length}
-          <fieldset>
-            <legend class="mb-1 font-semibold">{$LL.diagramColor()}</legend>
-            <div class="flex flex-wrap gap-1">
-              {#each nodeColors as color (color)}
-                <button
-                  type="button"
-                  class="h-7 w-7 rounded-full border-2"
-                  style:background-color={swatch(color, theme).fill}
-                  style:border-color={swatch(color, theme).stroke}
-                  title={colorName($LL, color)}
-                  aria-label={colorName($LL, color)}
-                  aria-pressed={chosenNodes.every(n => n.color === color)}
-                  class:ring-2={chosenNodes.every(n => n.color === color)}
-                  onclick={() => updateNode({ color })}
-                ></button>
-              {/each}
-            </div>
-          </fieldset>
+          {@render swatches(
+            $LL.diagramColor(),
+            chosenNodes.every(n => n.color === chosenNodes[0].color) ? chosenNodes[0].color : 'mixed',
+            color => swatch(color, theme).fill,
+            color => updateNode({ color }),
+          )}
         {/if}
         {#if chosenEdges.length}
+          {@render swatches(
+            $LL.diagramLineColor(),
+            chosenEdges.every(e => (e.color ?? 'default') === (chosenEdges[0].color ?? 'default'))
+              ? (chosenEdges[0].color ?? 'default')
+              : 'mixed',
+            color => lineColor(color, theme),
+            color => updateEdge({ color }),
+          )}
           <label class="block">
             <span class="mb-1 block font-semibold">{$LL.diagramLine()}</span>
             <select

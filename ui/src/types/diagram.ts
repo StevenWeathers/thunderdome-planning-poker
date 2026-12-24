@@ -22,7 +22,18 @@ export type DiagramNodeType =
   | 'user'
   | 'document';
 
-export type DiagramColor = 'default' | 'gray' | 'blue' | 'green' | 'yellow' | 'red' | 'purple';
+export type DiagramColor =
+  | 'default'
+  | 'gray'
+  | 'red'
+  | 'orange'
+  | 'yellow'
+  | 'green'
+  | 'teal'
+  | 'blue'
+  | 'indigo'
+  | 'purple'
+  | 'pink';
 export type DiagramRoute = 'straight' | 'elbow';
 export type DiagramArrows = 'none' | 'end' | 'both';
 
@@ -35,6 +46,9 @@ export interface DiagramNode {
   h: number;
   text: string;
   color: DiagramColor;
+  /** left out for the usual size and color */
+  fontSize?: number;
+  textColor?: DiagramColor;
 }
 
 export interface DiagramEdge {
@@ -45,6 +59,9 @@ export interface DiagramEdge {
   route: DiagramRoute;
   arrows: DiagramArrows;
   dashed: boolean;
+  color?: DiagramColor;
+  fontSize?: number;
+  textColor?: DiagramColor;
 }
 
 export interface DiagramData {

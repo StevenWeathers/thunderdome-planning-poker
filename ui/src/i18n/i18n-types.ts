@@ -13878,6 +13878,50 @@ type RootTranslation = {
 	 */
 	diagramColorPurple: string
 	/**
+	 * S​e​a​r​c​h​ ​s​h​a​p​e​s
+	 */
+	diagramSearchShapes: string
+	/**
+	 * N​o​ ​s​h​a​p​e​s​ ​m​a​t​c​h
+	 */
+	diagramNoShapes: string
+	/**
+	 * T​e​x​t​ ​s​i​z​e
+	 */
+	diagramTextSize: string
+	/**
+	 * S​m​a​l​l​e​r​ ​t​e​x​t
+	 */
+	diagramTextSmaller: string
+	/**
+	 * L​a​r​g​e​r​ ​t​e​x​t
+	 */
+	diagramTextLarger: string
+	/**
+	 * T​e​x​t​ ​c​o​l​o​r
+	 */
+	diagramTextColor: string
+	/**
+	 * L​i​n​e​ ​c​o​l​o​r
+	 */
+	diagramLineColor: string
+	/**
+	 * O​r​a​n​g​e
+	 */
+	diagramColorOrange: string
+	/**
+	 * T​e​a​l
+	 */
+	diagramColorTeal: string
+	/**
+	 * I​n​d​i​g​o
+	 */
+	diagramColorIndigo: string
+	/**
+	 * P​i​n​k
+	 */
+	diagramColorPink: string
+	/**
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​r​e​l​e​a​s​e​s​.
 	 */
 	releaseError: string
@@ -44892,6 +44936,50 @@ export type TranslationFunctions = {
 	 * Purple
 	 */
 	diagramColorPurple: () => LocalizedString
+	/**
+	 * Search shapes
+	 */
+	diagramSearchShapes: () => LocalizedString
+	/**
+	 * No shapes match
+	 */
+	diagramNoShapes: () => LocalizedString
+	/**
+	 * Text size
+	 */
+	diagramTextSize: () => LocalizedString
+	/**
+	 * Smaller text
+	 */
+	diagramTextSmaller: () => LocalizedString
+	/**
+	 * Larger text
+	 */
+	diagramTextLarger: () => LocalizedString
+	/**
+	 * Text color
+	 */
+	diagramTextColor: () => LocalizedString
+	/**
+	 * Line color
+	 */
+	diagramLineColor: () => LocalizedString
+	/**
+	 * Orange
+	 */
+	diagramColorOrange: () => LocalizedString
+	/**
+	 * Teal
+	 */
+	diagramColorTeal: () => LocalizedString
+	/**
+	 * Indigo
+	 */
+	diagramColorIndigo: () => LocalizedString
+	/**
+	 * Pink
+	 */
+	diagramColorPink: () => LocalizedString
 	/**
 	 * Failed to load releases.
 	 */

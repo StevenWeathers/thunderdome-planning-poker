@@ -70,6 +70,37 @@ export const move = (data: DiagramData, ids: ReadonlySet<string>, dx: number, dy
   nodes: data.nodes.map(node => (ids.has(node.id) ? { ...node, x: node.x + dx, y: node.y + dy } : node)),
 });
 
+/** which sides of a shape a handle moves: -1 the left or top, 1 the right or bottom, 0 neither */
+export interface Handle {
+  x: -1 | 0 | 1;
+  y: -1 | 0 | 1;
+}
+
+export const handles: Handle[] = [
+  { x: -1, y: -1 },
+  { x: 0, y: -1 },
+  { x: 1, y: -1 },
+  { x: 1, y: 0 },
+  { x: 1, y: 1 },
+  { x: 0, y: 1 },
+  { x: -1, y: 1 },
+  { x: -1, y: 0 },
+];
+
+/** the shape with a handle dragged by so much, the opposite side staying where it is */
+export function resize(node: DiagramNode, handle: Handle, dx: number, dy: number): DiagramNode {
+  const w = handle.x ? Math.max(GRID * 4, snap(node.w + handle.x * dx)) : node.w;
+  const h = handle.y ? Math.max(GRID * 3, snap(node.h + handle.y * dy)) : node.h;
+
+  return {
+    ...node,
+    w,
+    h,
+    x: handle.x < 0 ? node.x + node.w - w : node.x,
+    y: handle.y < 0 ? node.y + node.h - h : node.y,
+  };
+}
+
 /** removes what is selected, and the connectors of the shapes among it */
 export const remove = (data: DiagramData, ids: ReadonlySet<string>): DiagramData => ({
   nodes: data.nodes.filter(node => !ids.has(node.id)),
