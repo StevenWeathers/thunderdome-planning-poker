@@ -17,6 +17,18 @@ type DiagramDataSvc interface {
 	UpdateDiagram(ctx context.Context, projectID string, diagramID string, userID string, name string,
 		data thunderdome.DiagramData, revision int) (*thunderdome.Diagram, error)
 	DeleteDiagram(ctx context.Context, projectID string, diagramID string) error
+	ListDiagramHistory(ctx context.Context, projectID string, diagramID string) ([]*thunderdome.DiagramHistoryEntry, error)
+	GetDiagramHistoryEntry(ctx context.Context, projectID string, diagramID string,
+		entryID string) (*thunderdome.DiagramHistoryEntry, error)
+	RestoreDiagramHistory(ctx context.Context, projectID string, diagramID string, userID string, entryID string) error
+	RestoreDiagramVersion(ctx context.Context, projectID string, diagramID string, userID string, version int) error
+	GetViewableDiagramVersion(ctx context.Context, viewerID string, diagramID string,
+		version int) (*thunderdome.DiagramVersion, error)
+	ListDiagramLabels(ctx context.Context, projectID string) ([]*thunderdome.DiagramLabel, error)
+	CreateDiagramLabel(ctx context.Context, projectID string, name string, color string) (*thunderdome.DiagramLabel, error)
+	UpdateDiagramLabel(ctx context.Context, projectID string, labelID string, name string, color string) error
+	DeleteDiagramLabel(ctx context.Context, projectID string, labelID string) error
+	SetDiagramDetails(ctx context.Context, projectID string, diagramID string, description string, labelIDs []string) error
 	ListItemDiagrams(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemDiagram, error)
 	AttachDiagram(ctx context.Context, projectID string, itemID string, diagramID string, userID string) error
 	DetachDiagram(ctx context.Context, projectID string, itemID string, diagramID string) error

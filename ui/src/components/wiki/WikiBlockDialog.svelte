@@ -108,7 +108,7 @@
           : kind === 'include'
             ? includeToken(page)
             : kind === 'diagram'
-              ? diagramToken({ projectId: diagram!.projectId, diagramId, version: shownVersion })
+              ? diagramToken({ diagramId, version: shownVersion })
             : reportToken({ label: reportLabel, review, owner }),
     );
   }

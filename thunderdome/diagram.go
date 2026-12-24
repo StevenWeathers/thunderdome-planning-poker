@@ -200,6 +200,9 @@ type Diagram struct {
 	ID        string `json:"id"`
 	ProjectID string `json:"projectId"`
 	Name      string `json:"name"`
+	// Description and Labels say what the diagram is about, and are not part of its drawing or its versions
+	Description string         `json:"description"`
+	Labels      []DiagramLabel `json:"labels"`
 	// Data is left out of lists only where nothing draws it
 	Data DiagramData `json:"data"`
 	// Revision goes up with each save, which must say the one it started from
@@ -212,6 +215,8 @@ type Diagram struct {
 
 // DiagramVersion is a published copy of a diagram, which never changes
 type DiagramVersion struct {
+	// ProjectID is where the diagram is, sent when a version is read by the diagram's ID alone
+	ProjectID string    `json:"projectId,omitempty"`
 	Version   int       `json:"version"`
 	Name      string    `json:"name"`
 	Note      string    `json:"note"`

@@ -49,6 +49,10 @@ func (s *Service) diagramFailure(w http.ResponseWriter, r *http.Request, action 
 		{thunderdome.ErrDiagramChanged, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrDiagramLimitReached, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrDiagramVersionsReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrDiagramHistoryNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrDiagramLabelNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrDiagramLabelExists, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrDiagramLabelLimitReached, http.StatusConflict, web.ECONFLICT},
 	} {
 		if errors.Is(err, known.err) {
 			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))

@@ -264,6 +264,21 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("GET "+diagrams+"/{diagramId}/versions", s.ProjectUser(s.handleGetProjectDiagramVersions()))
 		router.Handle("POST "+diagrams+"/{diagramId}/versions", s.ProjectUser(s.handleProjectDiagramPublish()))
 		router.Handle("GET "+diagrams+"/{diagramId}/versions/{version}", s.ProjectUser(s.handleGetProjectDiagramVersion()))
+		router.Handle("POST "+diagrams+"/{diagramId}/versions/{version}/restore",
+			s.ProjectUser(s.handleProjectDiagramVersionRestore()))
+		router.Handle("PUT "+diagrams+"/{diagramId}/details", s.ProjectUser(s.handleProjectDiagramDetails()))
+		router.Handle("GET "+diagrams+"/{diagramId}/history", s.ProjectUser(s.handleGetProjectDiagramHistory()))
+		router.Handle("GET "+diagrams+"/{diagramId}/history/{entryId}", s.ProjectUser(s.handleGetProjectDiagramHistoryEntry()))
+		router.Handle("POST "+diagrams+"/{diagramId}/history/{entryId}/restore",
+			s.ProjectUser(s.handleProjectDiagramHistoryRestore()))
+		diagramLabels := prefix + "/api/projects/{projectId}/diagram-labels"
+		router.Handle("GET "+diagramLabels, s.ProjectUser(s.handleGetProjectDiagramLabels()))
+		router.Handle("POST "+diagramLabels, s.ProjectUser(s.handleProjectDiagramLabelCreate()))
+		router.Handle("PUT "+diagramLabels+"/{labelId}", s.ProjectAdmin(s.handleProjectDiagramLabelUpdate()))
+		router.Handle("DELETE "+diagramLabels+"/{labelId}", s.ProjectAdmin(s.handleProjectDiagramLabelDelete()))
+		// a wiki page names a diagram by its ID alone, so that it is found wherever the diagram is moved to
+		router.Handle("GET "+prefix+"/api/diagrams/{diagramId}/versions/{version}",
+			s.Guard.UserOnly(s.handleGetViewableDiagramVersion()))
 		itemDiagrams := prefix + "/api/projects/{projectId}/items/{itemId}/diagrams"
 		router.Handle("GET "+itemDiagrams, s.ProjectUser(s.handleGetItemDiagrams()))
 		router.Handle("PUT "+itemDiagrams+"/{diagramId}", s.ProjectUser(s.handleItemDiagramAttach()))

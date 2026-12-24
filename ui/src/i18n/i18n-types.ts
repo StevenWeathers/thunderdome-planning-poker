@@ -13645,6 +13645,120 @@ type RootTranslation = {
 	 */
 	wikiBlockDiagramInsert: string
 	/**
+	 * D​e​t​a​i​l​s
+	 */
+	diagramDetails: string
+	/**
+	 * D​e​s​c​r​i​p​t​i​o​n
+	 */
+	diagramDescription: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	diagramLabels: string
+	/**
+	 * A​d​d​ ​a​ ​l​a​b​e​l
+	 */
+	diagramLabelAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​l​a​b​e​l​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramLabelRemove: RequiredParams<'name'>
+	/**
+	 * L​a​b​e​l​ ​n​a​m​e
+	 */
+	diagramLabelName: string
+	/**
+	 * C​o​l​o​r
+	 */
+	diagramLabelColor: string
+	/**
+	 * A​ ​l​a​b​e​l​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	diagramLabelExists: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​l​a​b​e​l​s​.
+	 */
+	diagramLabelError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​l​a​b​e​l​ ​{​n​a​m​e​}​?​ ​I​t​ ​i​s​ ​t​a​k​e​n​ ​o​f​f​ ​e​v​e​r​y​ ​d​i​a​g​r​a​m​.
+	 * @param {string} name
+	 */
+	diagramLabelDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * N​o​ ​l​a​b​e​l​s​ ​y​e​t​.
+	 */
+	diagramLabelsNone: string
+	/**
+	 * S​e​a​r​c​h​ ​d​i​a​g​r​a​m​s
+	 */
+	diagramSearch: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​l​a​b​e​l
+	 */
+	diagramFilterLabel: string
+	/**
+	 * A​l​l​ ​l​a​b​e​l​s
+	 */
+	diagramFilterAll: string
+	/**
+	 * N​o​ ​d​i​a​g​r​a​m​s​ ​m​a​t​c​h​.
+	 */
+	diagramNoMatches: string
+	/**
+	 * H​i​s​t​o​r​y
+	 */
+	diagramHistory: string
+	/**
+	 * N​o​ ​c​h​a​n​g​e​s​ ​r​e​c​o​r​d​e​d​ ​y​e​t​.
+	 */
+	diagramHistoryNone: string
+	/**
+	 * C​r​e​a​t​e​d
+	 */
+	diagramHistoryCreated: string
+	/**
+	 * R​e​s​t​o​r​e​d
+	 */
+	diagramHistoryRestored: string
+	/**
+	 * B​e​f​o​r​e​ ​h​i​s​t​o​r​y​ ​b​e​g​a​n
+	 */
+	diagramHistoryBaseline: string
+	/**
+	 * {​c​o​u​n​t​}​ ​a​d​d​e​d
+	 * @param {number} count
+	 */
+	diagramHistoryAdded: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​r​e​m​o​v​e​d
+	 * @param {number} count
+	 */
+	diagramHistoryRemoved: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​h​a​n​g​e​d
+	 * @param {number} count
+	 */
+	diagramHistoryChanged: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​m​o​v​e​d
+	 * @param {number} count
+	 */
+	diagramHistoryMoved: RequiredParams<'count'>
+	/**
+	 * R​e​n​a​m​e​d
+	 */
+	diagramHistoryRenamed: string
+	/**
+	 * R​e​a​r​r​a​n​g​e​d
+	 */
+	diagramHistoryArranged: string
+	/**
+	 * V​i​e​w
+	 */
+	diagramHistoryView: string
+	/**
 	 * C​o​p​y​ ​w​i​k​i​ ​b​l​o​c​k
 	 */
 	diagramCopyWiki: string
@@ -44942,6 +45056,114 @@ export type TranslationFunctions = {
 	 * Insert diagram
 	 */
 	wikiBlockDiagramInsert: () => LocalizedString
+	/**
+	 * Details
+	 */
+	diagramDetails: () => LocalizedString
+	/**
+	 * Description
+	 */
+	diagramDescription: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	diagramLabels: () => LocalizedString
+	/**
+	 * Add a label
+	 */
+	diagramLabelAdd: () => LocalizedString
+	/**
+	 * Remove label {name}
+	 */
+	diagramLabelRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Label name
+	 */
+	diagramLabelName: () => LocalizedString
+	/**
+	 * Color
+	 */
+	diagramLabelColor: () => LocalizedString
+	/**
+	 * A label with that name already exists.
+	 */
+	diagramLabelExists: () => LocalizedString
+	/**
+	 * Failed to change the labels.
+	 */
+	diagramLabelError: () => LocalizedString
+	/**
+	 * Delete the label {name}? It is taken off every diagram.
+	 */
+	diagramLabelDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * No labels yet.
+	 */
+	diagramLabelsNone: () => LocalizedString
+	/**
+	 * Search diagrams
+	 */
+	diagramSearch: () => LocalizedString
+	/**
+	 * Filter by label
+	 */
+	diagramFilterLabel: () => LocalizedString
+	/**
+	 * All labels
+	 */
+	diagramFilterAll: () => LocalizedString
+	/**
+	 * No diagrams match.
+	 */
+	diagramNoMatches: () => LocalizedString
+	/**
+	 * History
+	 */
+	diagramHistory: () => LocalizedString
+	/**
+	 * No changes recorded yet.
+	 */
+	diagramHistoryNone: () => LocalizedString
+	/**
+	 * Created
+	 */
+	diagramHistoryCreated: () => LocalizedString
+	/**
+	 * Restored
+	 */
+	diagramHistoryRestored: () => LocalizedString
+	/**
+	 * Before history began
+	 */
+	diagramHistoryBaseline: () => LocalizedString
+	/**
+	 * {count} added
+	 */
+	diagramHistoryAdded: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} removed
+	 */
+	diagramHistoryRemoved: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} changed
+	 */
+	diagramHistoryChanged: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} moved
+	 */
+	diagramHistoryMoved: (arg: { count: number }) => LocalizedString
+	/**
+	 * Renamed
+	 */
+	diagramHistoryRenamed: () => LocalizedString
+	/**
+	 * Rearranged
+	 */
+	diagramHistoryArranged: () => LocalizedString
+	/**
+	 * View
+	 */
+	diagramHistoryView: () => LocalizedString
 	/**
 	 * Copy wiki block
 	 */
