@@ -19,6 +19,7 @@ type DiagramSpecNode struct {
 	Text    string `json:"text"`
 	Color   string `json:"color,omitempty"`
 	Caption string `json:"caption,omitempty"`
+	Tech    string `json:"tech,omitempty"`
 	// Parent is the group or lane the shape is inside, empty for one that is in none
 	Parent string `json:"parent,omitempty"`
 }
@@ -28,6 +29,7 @@ type DiagramSpecEdge struct {
 	From      string `json:"from"`
 	To        string `json:"to"`
 	Text      string `json:"text,omitempty"`
+	Tech      string `json:"tech,omitempty"`
 	Route     string `json:"route,omitempty"`
 	Arrows    string `json:"arrows,omitempty"`
 	Color     string `json:"color,omitempty"`
@@ -49,7 +51,7 @@ func (e *DiagramSpecError) Unwrap() error { return ErrDiagramInvalid }
 
 // IsDiagramContainer reports whether other shapes are placed inside shapes of this type
 func IsDiagramContainer(kind string) bool {
-	return kind == "group" || kind == "swimlane" || kind == "lane"
+	return kind == "group" || kind == "swimlane" || kind == "lane" || kind == "c4Boundary"
 }
 
 // Validate checks the description can be laid out and drawn
@@ -81,6 +83,8 @@ func (s DiagramSpec) Validate() error {
 			return invalid(subject, "has a label of over %d characters", DiagramTextMaxLength)
 		case utf8.RuneCountInString(n.Caption) > DiagramNameMaxLength:
 			return invalid(subject, "has a caption of over %d characters", DiagramNameMaxLength)
+		case utf8.RuneCountInString(n.Tech) > DiagramNameMaxLength:
+			return invalid(subject, "has a technology of over %d characters", DiagramNameMaxLength)
 		}
 		nodes[n.ID] = n
 	}
@@ -116,6 +120,8 @@ func (s DiagramSpec) Validate() error {
 			return invalid(subject, "has an unknown arrowhead")
 		case utf8.RuneCountInString(e.Text) > DiagramTextMaxLength:
 			return invalid(subject, "has a label of over %d characters", DiagramTextMaxLength)
+		case utf8.RuneCountInString(e.Tech) > DiagramNameMaxLength:
+			return invalid(subject, "has a technology of over %d characters", DiagramNameMaxLength)
 		}
 	}
 

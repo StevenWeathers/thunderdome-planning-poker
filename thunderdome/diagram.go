@@ -47,6 +47,7 @@ var (
 		"rectangle", "rounded", "ellipse", "diamond", "text", "note", "group", "swimlane", "lane", "table", "card",
 		"database", "cache", "queue", "storage", "server", "container", "function",
 		"gateway", "loadbalancer", "firewall", "cloud", "browser", "mobile", "user", "document",
+		"c4Person", "c4System", "c4Container", "c4Component", "c4Database", "c4Queue", "c4External", "c4Boundary",
 	}
 	diagramColors = []string{
 		"default", "gray", "red", "orange", "yellow", "green", "teal", "blue", "indigo", "purple", "pink",
@@ -93,18 +94,22 @@ type DiagramNode struct {
 	Link  *DiagramLink `json:"link,omitempty"`
 	// Step numbers the shape in the order of what is drawn, none when 0
 	Step int `json:"step,omitempty"`
-	// Caption is a card's small line below its label
+	// Caption is a card's small line below its label, and the description of a C4 element
 	Caption string `json:"caption,omitempty"`
+	// Tech is the technology of a C4 element, or what kind of thing a C4 boundary is around
+	Tech string `json:"tech,omitempty"`
 	// Locked guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it
 	Locked bool `json:"locked,omitempty"`
 }
 
 // DiagramEdge is a connector between two shapes
 type DiagramEdge struct {
-	ID     string `json:"id"`
-	From   string `json:"from"`
-	To     string `json:"to"`
-	Text   string `json:"text"`
+	ID   string `json:"id"`
+	From string `json:"from"`
+	To   string `json:"to"`
+	Text string `json:"text"`
+	// Tech is how the two talk, shown under the label
+	Tech   string `json:"tech,omitempty"`
 	Route  string `json:"route"`
 	Arrows string `json:"arrows"`
 	Dashed bool   `json:"dashed"`
@@ -166,8 +171,9 @@ func (d *DiagramData) Validate() error {
 		if !unique(n.ID) || !slices.Contains(diagramNodeTypes, n.Type) || !slices.Contains(diagramColors, n.Color) ||
 			!within(n.X, -diagramMaxCoordinate) || !within(n.Y, -diagramMaxCoordinate) ||
 			!within(n.W, 1) || !within(n.H, 1) || !size(n.FontSize) || !color(n.TextColor) ||
-			len(n.Group) > 40 || n.Step < 0 || n.Step > 999 || utf8.RuneCountInString(n.Caption) > DiagramNameMaxLength || (n.Link != nil && (!slices.Contains(diagramLinkTypes, n.Link.Type) ||
-			n.Link.ID == "" || len(n.Link.ID) > 40 || utf8.RuneCountInString(n.Link.Label) > DiagramNameMaxLength)) || utf8.RuneCountInString(n.Text) > DiagramTextMaxLength {
+			len(n.Group) > 40 || n.Step < 0 || n.Step > 999 || utf8.RuneCountInString(n.Caption) > DiagramNameMaxLength || utf8.RuneCountInString(n.Tech) > DiagramNameMaxLength ||
+			(n.Link != nil && (!slices.Contains(diagramLinkTypes, n.Link.Type) ||
+				n.Link.ID == "" || len(n.Link.ID) > 40 || utf8.RuneCountInString(n.Link.Label) > DiagramNameMaxLength)) || utf8.RuneCountInString(n.Text) > DiagramTextMaxLength {
 			return ErrDiagramInvalid
 		}
 		nodes[n.ID] = true
@@ -181,7 +187,7 @@ func (d *DiagramData) Validate() error {
 			len(e.Points) > DiagramMaxPoints || slices.ContainsFunc(e.Points, func(p DiagramPoint) bool {
 			return !within(p.X, -diagramMaxCoordinate) || !within(p.Y, -diagramMaxCoordinate)
 		}) ||
-			utf8.RuneCountInString(e.Text) > DiagramTextMaxLength {
+			utf8.RuneCountInString(e.Text) > DiagramTextMaxLength || utf8.RuneCountInString(e.Tech) > DiagramNameMaxLength {
 			return ErrDiagramInvalid
 		}
 	}

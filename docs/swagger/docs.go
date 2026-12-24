@@ -158106,6 +158106,10 @@ const docTemplate = `{
                     "description": "StartHead and EndHead are left out to follow Arrows",
                     "type": "string"
                 },
+                "tech": {
+                    "description": "Tech is how the two talk, shown under the label",
+                    "type": "string"
+                },
                 "text": {
                     "type": "string"
                 },
@@ -158196,7 +158200,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "caption": {
-                    "description": "Caption is a card's small line below its label",
+                    "description": "Caption is a card's small line below its label, and the description of a C4 element",
                     "type": "string"
                 },
                 "color": {
@@ -158226,6 +158230,10 @@ const docTemplate = `{
                 "step": {
                     "description": "Step numbers the shape in the order of what is drawn, none when 0",
                     "type": "integer"
+                },
+                "tech": {
+                    "description": "Tech is the technology of a C4 element, or what kind of thing a C4 boundary is around",
+                    "type": "string"
                 },
                 "text": {
                     "type": "string"
