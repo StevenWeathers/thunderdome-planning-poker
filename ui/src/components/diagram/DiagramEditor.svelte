@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { clipText, MAX_EDGES, MAX_NODES, pasteable, readClip, type ClipOrigin } from './diagramClipboard';
+  import { fetchImage, hasImages, imagesUrl } from './diagramImages';
+  import { clipText, isImageId, MAX_EDGES, MAX_NODES, pasteable, readClip, type ClipOrigin } from './diagramClipboard';
   import { onMount, tick, untrack, type Snippet } from 'svelte';
   import {
     AArrowDown,
@@ -15,6 +16,7 @@
     BringToFront,
     Copy,
     Group,
+    ImagePlus,
     ListOrdered,
     Network,
     Lock,
@@ -98,6 +100,7 @@
     DiagramNodeType,
     DiagramOp,
     DiagramSide,
+    DiagramPoint,
   } from '../../types/diagram';
 
   interface Props {
@@ -112,6 +115,10 @@
     onPasteRefused?: () => void;
     /** asks for the shapes, or all of them when none are named, to be laid out */
     onArrange?: (ids: string[]) => void;
+    /** stores a picture for an image shape, giving its ID. Left out where uploads are turned off. */
+    onImage?: (file: File) => Promise<string>;
+    /** a picture was dropped or pasted where uploads are turned off */
+    onImagesOff?: () => void;
     /** the other people with the diagram open */
     others?: Collaborator[];
     /** told where this person is pointing and what they have hold of */
@@ -142,6 +149,8 @@
     origin = { projectId: '', diagramId: '' },
     onPasteRefused = () => {},
     onArrange,
+    onImage,
+    onImagesOff = () => {},
     others = [],
     onPointer,
     linkSection,
@@ -677,6 +686,8 @@
   function pasteEvent(event: ClipboardEvent) {
     if (!onCanvas() || !event.clipboardData) return;
     event.preventDefault();
+    const files = pictures(event.clipboardData.files);
+    if (files.length) return void addImages(files);
     pasteText(event.clipboardData.getData('text/plain'));
   }
 
@@ -696,14 +707,15 @@
   }
 
   /** puts copied shapes on this diagram, ignoring text that isn't any */
-  function pasteText(text: string) {
+  async function pasteText(text: string) {
     const clip = readClip(text);
     if (!clip || readonly) return;
-    const source = pasteable(clip, origin);
+    let source = pasteable(clip, origin);
     if (data.nodes.length + source.nodes.length > MAX_NODES || data.edges.length + source.edges.length > MAX_EDGES) {
       onPasteRefused();
       return;
     }
+    if (clip.projectId !== origin.projectId && hasImages(source)) source = await bringImages(source, clip.projectId);
     // those of another diagram are put where one is looking, as where they were may be far off
     if (clip.diagramId === origin.diagramId || !width) return duplicate(source);
     const left = Math.min(...source.nodes.map(n => n.x));
@@ -725,9 +737,73 @@
     select(pasted.ids);
   }
 
+  const images = $derived(origin.projectId ? imagesUrl(`/api/projects/${origin.projectId}`) : '');
+  let chooser = $state<HTMLInputElement>();
+
+  const pictures = (files: FileList | undefined) => [...(files ?? [])].filter(file => file.type.startsWith('image/'));
+
+  /** adds pictures as shapes, at a place or in the middle of what is seen */
+  async function addImages(files: File[], at?: DiagramPoint) {
+    if (readonly || !files.length) return;
+    if (!onImage) {
+      onImagesOff();
+      return;
+    }
+    const to = at ?? { x: (width / 2 - view.x) / view.zoom, y: (height / 2 - view.y) / view.zoom };
+    for (const [i, file] of files.entries()) {
+      // what was wrong with one that can't be stored has been said already
+      const image = await onImage(file).catch(() => '');
+      if (!image) continue;
+      if (data.nodes.length >= MAX_NODES) {
+        onPasteRefused();
+        return;
+      }
+      const bitmap = await createImageBitmap(file).catch(() => null);
+      const [w, h] = bitmap ? [bitmap.width, bitmap.height] : [200, 150];
+      const scale = Math.min(1, 320 / Math.max(w, h));
+      const size = { w: Math.max(20, Math.round(w * scale)), h: Math.max(20, Math.round(h * scale)) };
+      const node: DiagramNode = {
+        id: newId(),
+        type: 'image',
+        text: '',
+        color: 'default',
+        image,
+        x: Math.round(to.x - size.w / 2) + i * 20,
+        y: Math.round(to.y - size.h / 2) + i * 20,
+        ...size,
+      };
+      commit({ ...data, nodes: [...data.nodes, node] });
+      select([node.id]);
+    }
+  }
+
+  /** pictures of shapes from another project are stored in this one, those that can't be are left empty */
+  async function bringImages(shapes: DiagramData, projectId: string): Promise<DiagramData> {
+    const nodes = await Promise.all(
+      shapes.nodes.map(async node => {
+        if (!node.image) return node;
+        const { image, ...rest } = node;
+        const blob = onImage && isImageId(projectId) ? await fetchImage(`/api/projects/${projectId}`, image) : null;
+        const stored = blob ? await onImage!(new File([blob], 'image', { type: blob.type })).catch(() => '') : '';
+
+        return stored ? { ...node, image: stored } : rest;
+      }),
+    );
+    if (!onImage) onImagesOff();
+
+    return { ...shapes, nodes };
+  }
+
   function dropShape(event: DragEvent) {
+    if (readonly) return;
+    const files = pictures(event.dataTransfer?.files);
+    if (files.length) {
+      event.preventDefault();
+      void addImages(files, toWorld(event.clientX, event.clientY));
+      return;
+    }
     const type = event.dataTransfer?.getData('text/x-diagram-shape') as DiagramNodeType;
-    if (!type || readonly) return;
+    if (!type) return;
     event.preventDefault();
     add(type, toWorld(event.clientX, event.clientY));
   }
@@ -874,6 +950,22 @@
       {@render tool($LL.diagramGroup(), Group, group, chosenNodes.length < 2)}
       {@render tool($LL.diagramUngroup(), Ungroup, ungroup, !grouped)}
       {@render tool($LL.diagramNumberSteps(), ListOrdered, toggleSteps, !chosenNodes.length)}
+      {#if onImage}
+        {@render tool($LL.diagramAddImage(), ImagePlus, () => chooser?.click(), false)}
+        <input
+          bind:this={chooser}
+          type="file"
+          accept="image/png,image/jpeg,image/gif,image/webp"
+          class="hidden"
+          aria-label={$LL.diagramAddImage()}
+          data-testid="diagram-image-file"
+          onchange={event => {
+            const files = pictures(event.currentTarget.files ?? undefined);
+            event.currentTarget.value = '';
+            void addImages(files);
+          }}
+        />
+      {/if}
       {#if onArrange}
         {@render tool($LL.diagramTidy(), Network, () => onArrange(chosenIds()), data.nodes.length < 2)}
       {/if}
@@ -1634,6 +1726,6 @@
       <rect x={node.x} y={node.y} width={node.w} height={node.type === 'group' ? 36 : 48} fill="transparent" />
       <rect x={node.x} y={node.y} width={node.w} height={node.h} fill="none" stroke="transparent" stroke-width="14" />
     {/if}
-    {@html nodeMarkup(node, theme)}
+    {@html nodeMarkup(node, theme, images)}
   </g>
 {/snippet}

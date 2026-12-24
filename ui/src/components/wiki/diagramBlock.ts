@@ -2,6 +2,7 @@ import { get } from 'svelte/store';
 import { appRoutes } from '../../config';
 import { LL } from '../../i18n/i18n-svelte';
 import { diagramImage } from '../diagram/diagramImage';
+import { withImages } from '../diagram/diagramImages';
 import type { DiagramData } from '../../types/diagram';
 
 // A published version of a project's diagram, shown in a page. It is written as a paragraph of its own,
@@ -56,9 +57,13 @@ export function diagramBlock(
       // the id comes from the page's text, so it is encoded though the token allows only UUIDs
       link.href = `${appRoutes.projects}/${encodeURIComponent(found.projectId)}/diagrams/${encodeURIComponent(ref.diagramId)}`;
       link.className = 'block overflow-x-auto';
+      const drawing = await withImages(`/api/projects/${encodeURIComponent(found.projectId)}`, found.data);
+      if (stopped()) {
+        return;
+      }
       // one drawing for each theme, the page's styles show the one that suits
       const images = (['light', 'dark'] as const).map(theme => {
-        const drawn = diagramImage(found.data, theme);
+        const drawn = diagramImage(drawing, theme);
         const image = document.createElement('img');
         image.src = drawn.src;
         image.width = drawn.width;

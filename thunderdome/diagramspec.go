@@ -75,7 +75,8 @@ func (s DiagramSpec) Validate() error {
 			return invalid(fmt.Sprintf("shape %d", i+1), "needs an ID of 1 to 40 characters not starting with _")
 		case nodes[n.ID].ID != "":
 			return invalid(subject, "has the same ID as another shape")
-		case !slices.Contains(diagramNodeTypes, n.Type):
+		// an image shape shows an uploaded file, which a description has no way to name
+		case !slices.Contains(diagramNodeTypes, n.Type) || n.Type == "image":
 			return invalid(subject, "has the unknown type %q", n.Type)
 		case n.Color != "" && !slices.Contains(diagramColors, n.Color):
 			return invalid(subject, "has the unknown color %q", n.Color)

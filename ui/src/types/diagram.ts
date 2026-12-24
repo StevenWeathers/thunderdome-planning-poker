@@ -1,6 +1,7 @@
 import type { ThreadedComment } from '../components/comments/threads';
 
 export type DiagramNodeType =
+  | 'image'
   | 'rectangle'
   | 'rounded'
   | 'ellipse'
@@ -91,6 +92,10 @@ export interface DiagramNode {
   /** shared by shapes selected and moved as one */
   group?: string;
   link?: DiagramLink;
+  /** the project image an image shape shows */
+  image?: string;
+  /** the image itself, filled only in a copy being drawn somewhere it couldn't be fetched */
+  src?: string;
   /** numbers the shape in the order of what is drawn */
   step?: number;
   /** a card's small line below its label, and the description of a C4 element */

@@ -3,6 +3,7 @@
   import Modal from '../global/Modal.svelte';
   import { compareImage, kindColors, type ChangeKind } from './diagramCompare';
   import { shapeName } from './diagramNames';
+  import { withImages } from './diagramImages';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -53,7 +54,25 @@
 
   const before = $derived(from ? read[from] : current);
   const after = $derived(to ? read[to] : current);
-  const compared = $derived(before && after ? compareImage(before.data, after.data, theme) : null);
+  // both with the pictures their shapes show
+  let drawings = $state.raw<[DiagramData, DiagramData] | null>(null);
+
+  $effect(() => {
+    if (!before || !after) {
+      drawings = null;
+      return;
+    }
+    const wanted = [before.data, after.data];
+    const projectPrefix = diagramPath.split('/diagrams/')[0];
+    let stale = false;
+    void Promise.all(wanted.map(data => withImages(projectPrefix, data))).then(([was, is]) => {
+      if (!stale) drawings = [was, is];
+    });
+
+    return () => (stale = true);
+  });
+
+  const compared = $derived(drawings ? compareImage(drawings[0], drawings[1], theme) : null);
 
   const kindName = (kind: ChangeKind) =>
     ({

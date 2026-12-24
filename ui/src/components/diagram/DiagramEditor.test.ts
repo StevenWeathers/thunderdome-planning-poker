@@ -266,3 +266,43 @@ describe('DiagramEditor tidy up', () => {
     expect(onArrange).toHaveBeenLastCalledWith(['a', 'b']);
   });
 });
+
+describe('DiagramEditor images', () => {
+  const png = async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 320;
+    const blob = await new Promise<Blob>(resolve => canvas.toBlob(found => resolve(found!), 'image/png'));
+
+    return new File([blob], 'logo.png', { type: 'image/png' });
+  };
+
+  it('adds a chosen picture as a shape no larger than fits', async () => {
+    const onOps = vi.fn();
+    const onImage = vi.fn(() => Promise.resolve('7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55'));
+    render(DiagramEditor, { data: { nodes: [], edges: [] }, onOps, onImage });
+
+    await userEvent.upload(page.getByTestId('diagram-image-file'), await png());
+
+    await vi.waitFor(() => expect(onOps).toHaveBeenCalled());
+    expect(onOps.mock.calls[0][0][0].node).toMatchObject({
+      type: 'image',
+      image: '7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55',
+      w: 320,
+      h: 160,
+    });
+  });
+
+  it('says so when pictures can’t be uploaded', async () => {
+    const onImagesOff = vi.fn();
+    render(DiagramEditor, { data: { nodes: [], edges: [] }, onImagesOff });
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(await png());
+    (document.querySelector('[data-testid="diagram-canvas"]') as SVGElement).focus();
+
+    document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true }));
+
+    expect(onImagesOff).toHaveBeenCalled();
+    await expect.element(page.getByRole('button', { name: 'Add image' })).not.toBeInTheDocument();
+  });
+});

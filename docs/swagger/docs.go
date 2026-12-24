@@ -159206,6 +159206,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "image": {
+                    "description": "Image is the project image an image shape shows",
+                    "type": "string"
+                },
                 "link": {
                     "$ref": "#/definitions/thunderdome.DiagramLink"
                 },

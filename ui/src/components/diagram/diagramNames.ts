@@ -9,6 +9,7 @@ export function shapeName(LL: TranslationFunctions, type: DiagramNodeType): stri
 /** what a new shape is labelled */
 export function elementName(LL: TranslationFunctions, type: DiagramNodeType): string {
   const names: Record<DiagramNodeType, () => string> = {
+    image: LL.diagramShapeImage,
     rectangle: LL.diagramShapeRectangle,
     rounded: LL.diagramShapeService,
     ellipse: LL.diagramShapeEllipse,

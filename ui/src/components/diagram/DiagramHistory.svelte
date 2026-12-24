@@ -4,6 +4,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { diagramImage } from './diagramImage';
+  import { withImages } from './diagramImages';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -75,10 +76,16 @@
       <p>{$LL.diagramHistoryNone()}</p>
     {/if}
     {#if shown?.data}
-      {@const image = diagramImage(shown.data)}
-      <figure class="mb-3 rounded border border-gray-300 bg-white p-2 dark:border-gray-600">
-        <img class="mx-auto max-h-64 max-w-full" src={image.src} alt={shown.name} data-testid="diagram-history-image" />
-      </figure>
+      {#await withImages(diagramPath.split('/diagrams/')[0], shown.data) then drawing}
+        <figure class="mb-3 rounded border border-gray-300 bg-white p-2 dark:border-gray-600">
+          <img
+            class="mx-auto max-h-64 max-w-full"
+            src={diagramImage(drawing).src}
+            alt={shown.name}
+            data-testid="diagram-history-image"
+          />
+        </figure>
+      {/await}
     {/if}
     <ul class="max-h-72 space-y-2 overflow-y-auto">
       {#each entries ?? [] as entry, index (entry.id)}
