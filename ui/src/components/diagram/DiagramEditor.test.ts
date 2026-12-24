@@ -162,4 +162,18 @@ describe('DiagramEditor', () => {
     expect(onComment).toHaveBeenCalledWith('a');
     await expect.poll(() => onSelect.mock.lastCall?.[0]).toEqual(['a']);
   });
+
+  it('adds C4 elements and takes their technology and description', async () => {
+    const { onOps } = open({ nodes: [], edges: [] });
+
+    await page.getByTestId('diagram-add-c4Container').click();
+    await userEvent.fill(page.getByTestId('diagram-tech'), 'Go');
+    await userEvent.tab();
+    await userEvent.fill(page.getByTestId('diagram-element-description'), 'Takes orders');
+    await userEvent.tab();
+
+    await expect.element(page.getByTestId('diagram-node-c4Container')).toHaveTextContent('[Container: Go]');
+    await expect.element(page.getByTestId('diagram-node-c4Container')).toHaveTextContent('Takes orders');
+    expect(onOps).toHaveBeenCalled();
+  });
 });

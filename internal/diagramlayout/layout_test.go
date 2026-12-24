@@ -2,6 +2,7 @@ package diagramlayout_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -111,6 +112,22 @@ func TestBuild(t *testing.T) {
 			assert.Less(t, n.Y, 3000.0)
 		}
 		noOverlap(t, data, nil)
+	})
+
+	t.Run("lays out C4 elements inside their boundary", func(t *testing.T) {
+		data, err := diagramlayout.Build(thunderdome.DiagramSpec{
+			Nodes: []node{{ID: "shop", Type: "c4Boundary", Text: "Shop", Tech: "Software System"},
+				{ID: "api", Type: "c4Container", Text: "API", Tech: "Go", Parent: "shop",
+					Caption: strings.Repeat("Takes orders and payments. ", 6)}},
+			Edges: []edge{},
+		})
+		require.NoError(t, err)
+
+		found := byID(data)
+		assert.Equal(t, "Go", found["api"].Tech)
+		assert.Greater(t, found["api"].H, 120.0)
+		// its title has two lines
+		assert.GreaterOrEqual(t, found["api"].Y-found["shop"].Y, 70.0)
 	})
 
 	t.Run("says what is wrong", func(t *testing.T) {

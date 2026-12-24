@@ -26,7 +26,15 @@ export type DiagramNodeType =
   | 'browser'
   | 'mobile'
   | 'user'
-  | 'document';
+  | 'document'
+  | 'c4Person'
+  | 'c4System'
+  | 'c4Container'
+  | 'c4Component'
+  | 'c4Database'
+  | 'c4Queue'
+  | 'c4External'
+  | 'c4Boundary';
 
 export type DiagramColor =
   | 'default'
@@ -85,8 +93,10 @@ export interface DiagramNode {
   link?: DiagramLink;
   /** numbers the shape in the order of what is drawn */
   step?: number;
-  /** a card's small line below its label */
+  /** a card's small line below its label, and the description of a C4 element */
   caption?: string;
+  /** the technology of a C4 element, or what kind of thing a C4 boundary is around */
+  tech?: string;
   /** guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it */
   locked?: boolean;
 }
@@ -96,6 +106,8 @@ export interface DiagramEdge {
   from: string;
   to: string;
   text: string;
+  /** how the two talk, shown under the label */
+  tech?: string;
   route: DiagramRoute;
   arrows: DiagramArrows;
   dashed: boolean;

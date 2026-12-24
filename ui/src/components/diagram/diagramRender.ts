@@ -1,5 +1,7 @@
 // Draws a diagram as SVG markup. The editor, the thumbnails and the downloads all use it, so what is downloaded is
 // what was drawn. Everything written into the markup is a number, a color from the palette or escaped text.
+import { get } from 'svelte/store';
+import LL from '../../i18n/i18n-svelte';
 import type {
   DiagramColor,
   DiagramData,
@@ -12,6 +14,36 @@ import type {
 } from '../../types/diagram';
 
 export type DiagramTheme = 'light' | 'dark';
+
+// the usual solid colors of C4, which its elements have until another is chosen
+const c4: Partial<Record<DiagramNodeType, { fill: string; stroke: string; ink: string }>> = {
+  c4Person: { fill: '#08427b', stroke: '#052e56', ink: '#ffffff' },
+  c4System: { fill: '#1168bd', stroke: '#0b4884', ink: '#ffffff' },
+  c4Container: { fill: '#438dd5', stroke: '#2e6295', ink: '#ffffff' },
+  c4Database: { fill: '#438dd5', stroke: '#2e6295', ink: '#ffffff' },
+  c4Queue: { fill: '#438dd5', stroke: '#2e6295', ink: '#ffffff' },
+  c4Component: { fill: '#85bbf0', stroke: '#5d82a8', ink: '#111827' },
+  c4External: { fill: '#999999', stroke: '#6b6b6b', ink: '#ffffff' },
+};
+
+export const isC4 = (type: DiagramNodeType) => type.startsWith('c4');
+
+/** the line under a C4 element's name, saying what it is and what it is made with */
+function c4Type(node: DiagramNode) {
+  const words = get(LL);
+  if (node.type === 'c4Boundary') return `[${node.tech || words.diagramShapeC4Boundary()}]`;
+  const names: Partial<Record<DiagramNodeType, () => string>> = {
+    c4Person: words.diagramShapeC4Person,
+    c4System: words.diagramShapeC4System,
+    c4Container: words.diagramShapeC4Container,
+    c4Database: words.diagramShapeC4Container,
+    c4Queue: words.diagramShapeC4Container,
+    c4Component: words.diagramShapeC4Component,
+    c4External: words.diagramShapeC4External,
+  };
+
+  return `[${names[node.type]!()}${node.tech ? `: ${node.tech}` : ''}]`;
+}
 
 // the hues of Story Mapping, plus the plain one
 export const nodeColors: DiagramColor[] = [
@@ -40,7 +72,7 @@ export function stepFontSize(size: number | undefined, by: 1 | -1): number {
 }
 
 /** the shapes offered, grouped as the palette shows them, with the size each starts at */
-export const shapeGroups: { id: 'basic' | 'software' | 'infrastructure'; types: DiagramNodeType[] }[] = [
+export const shapeGroups: { id: 'basic' | 'software' | 'infrastructure' | 'c4'; types: DiagramNodeType[] }[] = [
   {
     id: 'basic',
     types: ['card', 'rectangle', 'rounded', 'ellipse', 'diamond', 'text', 'note', 'group', 'swimlane', 'lane'],
@@ -49,6 +81,10 @@ export const shapeGroups: { id: 'basic' | 'software' | 'infrastructure'; types: 
   {
     id: 'infrastructure',
     types: ['server', 'database', 'cache', 'queue', 'storage', 'gateway', 'loadbalancer', 'firewall', 'cloud'],
+  },
+  {
+    id: 'c4',
+    types: ['c4Person', 'c4System', 'c4Container', 'c4Component', 'c4Database', 'c4Queue', 'c4External', 'c4Boundary'],
   },
 ];
 
@@ -72,10 +108,19 @@ const sizes: Partial<Record<DiagramNodeType, [number, number]>> = {
   document: [120, 100],
   loadbalancer: [140, 100],
   gateway: [150, 90],
+  c4Person: [180, 170],
+  c4System: [200, 120],
+  c4Container: [200, 120],
+  c4Component: [200, 120],
+  c4External: [200, 120],
+  c4Database: [200, 140],
+  c4Queue: [220, 110],
+  c4Boundary: [440, 320],
 };
 
 /** shapes others are placed inside, which move with them and lie under the connectors */
-export const isContainer = (type: DiagramNodeType) => type === 'group' || type === 'swimlane' || type === 'lane';
+export const isContainer = (type: DiagramNodeType) =>
+  type === 'group' || type === 'swimlane' || type === 'lane' || type === 'c4Boundary';
 
 export const headKinds: DiagramHead[] = [
   'none',
@@ -289,6 +334,29 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
       return { shape: rect(0, 0, w, h, 8, 'fill-opacity="0.25"') + path(`M0 34H${n(w)}`, 'fill="none"') };
     case 'lane':
       return { shape: rect(0, 0, w, h, 8, 'fill-opacity="0.25"') + path(`M34 0V${n(h)}`, 'fill="none"') };
+    case 'c4Person': {
+      const r = Math.min(w * 0.18, h * 0.18, 30);
+      const top = r * 1.7;
+      return {
+        shape: rect(0, top, w, h - top, 24) + circle(w / 2, r + 1, r),
+        text: [w / 2, (top + r * 0.3 + h) / 2, w - 24, h - top - r * 0.3 - 12],
+      };
+    }
+    case 'c4System':
+    case 'c4Container':
+    case 'c4Component':
+    case 'c4External':
+      return { shape: rect(0, 0, w, h, 8), text: [w / 2, h / 2, w - 24, h - 16] };
+    case 'c4Database': {
+      const { d, shape } = cylinder();
+      return { shape, text: [w / 2, (h + d * 1.5) / 2, w - 24, h - d * 3] };
+    }
+    case 'c4Queue': {
+      const d = Math.min(w * 0.12, 18);
+      return { ...draw('queue', w, h, size), text: [(w - d) / 2, h / 2, w - d * 3, h - 12] };
+    }
+    case 'c4Boundary':
+      return { shape: rect(0, 0, w, h, 4, 'stroke-dasharray="10 6" stroke-width="1.5" fill="none"') };
     case 'card':
       return { shape: rect(0, 0, w, h, 12), text: [w / 2, h / 2, w - 40, h - 16] };
     case 'table':
@@ -444,12 +512,67 @@ function cardHeight(node: DiagramNode, size: number) {
   return title.length * lineHeight(size + 2) + body.length * lineHeight(size) + (caption ? 20 : 0) + 32;
 }
 
+/** the lines of a C4 element: its name, what it is, and what it does */
+function c4Lines(node: DiagramNode, width: number, size: number) {
+  return {
+    name: node.text ? wrapText(node.text, width / 1.06, size) : [],
+    type: wrapText(c4Type(node), width, size - 3),
+    description: node.caption ? wrapText(node.caption, width, size - 2) : [],
+  };
+}
+
+function c4Height({ name, type, description }: ReturnType<typeof c4Lines>, size: number) {
+  return (
+    name.length * lineHeight(size) +
+    type.length * lineHeight(size - 3) +
+    (description.length ? 6 + description.length * lineHeight(size - 2) : 0)
+  );
+}
+
+/** what is written on a C4 element, in the middle of its space */
+function c4Words(node: DiagramNode, theme: DiagramTheme, text: NonNullable<Drawing['text']>) {
+  // the shapes to choose from have nothing to say
+  if (!node.text && !node.tech && !node.caption) return '';
+  const size = node.fontSize || FONT_SIZE;
+  const color = node.textColor
+    ? inkColor(node.textColor, theme)
+    : node.color === 'default'
+      ? c4[node.type]!.ink
+      : ink[theme];
+  const [cx, cy, width] = text;
+  const rows = c4Lines(node, width, size);
+  let y = cy - c4Height(rows, size) / 2;
+  let markup = '';
+  const write = (lines: string[], style: TextStyle) => {
+    for (const row of lines) {
+      markup += line(row, cx, y + lineHeight(style.size) / 2, style, 'middle');
+      y += lineHeight(style.size);
+    }
+  };
+  write(rows.name, { size, color, bold: true });
+  write(rows.type, { size: size - 3, color });
+  if (rows.description.length) y += 6;
+  write(rows.description, { size: size - 2, color });
+
+  return markup;
+}
+
 /** what is written on a shape, placed as its kind has it */
 function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
   const size = node.fontSize || FONT_SIZE;
   const color = inkColor(node.textColor, theme);
   const style: TextStyle = { size, color };
 
+  if (node.type === 'c4Boundary') {
+    if (!node.text && !node.tech) return '';
+    const quiet = node.textColor ? color : muted[theme];
+
+    return (
+      line(clip(node.text.replaceAll('\n', ' '), node.w - 32, size), 16, size + 6, { size, color, bold: true }) +
+      line(clip(c4Type(node), node.w - 32, size - 3), 16, size + 6 + lineHeight(size), { size: size - 3, color: quiet })
+    );
+  }
+  if (isC4(node.type)) return c4Words(node, theme, text!);
   if (node.type === 'group') {
     if (!node.text) return '';
     const title: TextStyle = {
@@ -534,6 +657,7 @@ function tag(node: DiagramNode, theme: DiagramTheme) {
 export function nodeMarkup(node: DiagramNode, theme: DiagramTheme): string {
   let { fill, stroke } = palette[theme][node.color] ?? palette[theme].default;
   if (node.type === 'note' && node.color === 'default') fill = sticky[theme].fill;
+  if (node.color === 'default' && c4[node.type]) ({ fill, stroke } = c4[node.type]!);
   const { shape, text } = draw(node.type, node.w, node.h, node.fontSize || FONT_SIZE);
   const inside =
     `<g fill="${fill}" stroke="${stroke}" color="${stroke}" stroke-width="1.75" stroke-linejoin="round">${shape}</g>` +
@@ -559,6 +683,15 @@ export function fitNode(node: DiagramNode): DiagramNode {
   }
   const size = node.fontSize || FONT_SIZE;
   let { w, h } = node;
+  if (isC4(node.type)) {
+    for (let tries = 0; tries < 200; tries++) {
+      const [, , width, room] = draw(node.type, w, h, size).text!;
+      if (c4Height(c4Lines(node, width, size), size) <= room) break;
+      h += 10;
+    }
+
+    return h === node.h ? node : { ...node, h };
+  }
   if (node.type === 'card') {
     h = Math.max(h, Math.ceil(cardHeight(node, size) / 10) * 10);
 
@@ -824,14 +957,15 @@ export function labelPlace(edge: DiagramEdge, from: DiagramNode, to: DiagramNode
 
 /** a connector's label, drawn over every shape so that a short connector's can still be read */
 export function edgeLabelMarkup(edge: DiagramEdge, from: DiagramNode, to: DiagramNode, theme: DiagramTheme): string {
-  if (!edge.text) {
+  if (!edge.text && !edge.tech) {
     return '';
   }
   const place = labelPlace(edge, from, to);
   const size = edge.fontSize || FONT_SIZE - 1;
   // in the line's color unless another is chosen, so a colored path reads as one thing
   const color = inkColor(edge.textColor ?? edge.color, theme);
-  const lines = wrapText(edge.text, (360 * size) / FONT_SIZE, size);
+  const wrap = (text: string) => wrapText(text, (360 * size) / FONT_SIZE, size);
+  const lines = [...(edge.text ? wrap(edge.text) : []), ...(edge.tech ? wrap(`[${edge.tech}]`) : [])];
   const width = Math.max(...lines.map(row => row.length)) * size * 0.61 + 8;
   const height = lines.length * lineHeight(size);
   const x = place.x;

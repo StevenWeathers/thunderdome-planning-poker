@@ -1,7 +1,13 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { DiagramColor, DiagramHead, DiagramNodeType, DiagramSide } from '../../types/diagram';
 
+/** what a shape is called among all of them, C4's saying so as some share a name with a plain one */
 export function shapeName(LL: TranslationFunctions, type: DiagramNodeType): string {
+  return type.startsWith('c4') ? `C4 ${elementName(LL, type)}` : elementName(LL, type);
+}
+
+/** what a new shape is labelled */
+export function elementName(LL: TranslationFunctions, type: DiagramNodeType): string {
   const names: Record<DiagramNodeType, () => string> = {
     rectangle: LL.diagramShapeRectangle,
     rounded: LL.diagramShapeService,
@@ -29,6 +35,14 @@ export function shapeName(LL: TranslationFunctions, type: DiagramNodeType): stri
     mobile: LL.diagramShapeMobile,
     user: LL.diagramShapeUser,
     document: LL.diagramShapeDocument,
+    c4Person: LL.diagramShapeC4Person,
+    c4System: LL.diagramShapeC4System,
+    c4Container: LL.diagramShapeC4Container,
+    c4Component: LL.diagramShapeC4Component,
+    c4Database: LL.diagramShapeC4Database,
+    c4Queue: LL.diagramShapeC4Queue,
+    c4External: LL.diagramShapeC4External,
+    c4Boundary: LL.diagramShapeC4Boundary,
   };
 
   return names[type]();
@@ -36,6 +50,14 @@ export function shapeName(LL: TranslationFunctions, type: DiagramNodeType): stri
 
 // what people also call a shape, so that a search for it finds it
 const aliases: Partial<Record<DiagramNodeType, string>> = {
+  c4Person: 'c4 actor user role',
+  c4System: 'c4 context',
+  c4Container: 'c4 application service',
+  c4Component: 'c4 module',
+  c4Database: 'c4 db datastore',
+  c4Queue: 'c4 mq message broker topic',
+  c4External: 'c4 third party',
+  c4Boundary: 'c4 enterprise group',
   rounded: 'service microservice api app',
   diamond: 'condition branch',
   database: 'db sql postgres mysql nosql datastore',

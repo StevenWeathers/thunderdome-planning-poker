@@ -67,6 +67,7 @@
     headKinds,
     inkColor,
     isContainer,
+    isC4,
     labelPlace,
     layers,
     lineColor,
@@ -82,7 +83,7 @@
     type DiagramTheme,
   } from './diagramRender';
   import { applyOps, diffData } from './diagramOps';
-  import { shapeName, shapeMatches, colorName, headName, sideName } from './diagramNames';
+  import { elementName, shapeName, shapeMatches, colorName, headName, sideName } from './diagramNames';
   import type { Collaborator, CursorState } from './diagramPresence';
   import type {
     DiagramColor,
@@ -333,9 +334,11 @@
           ? $LL.diagramCardText()
           : type === 'table'
             ? 'table_name\nid uuid PK\nname text'
-            : shapeName($LL, type);
+            : elementName($LL, type);
     const added = addNode(data, type, center.x, center.y, text);
-    commit({ ...added.data, nodes: added.data.nodes.map(n => (n.id === added.id ? fitNode(n) : n)) });
+    // a boundary is mostly drawn around a system, and says so until told otherwise
+    const extra = type === 'c4Boundary' ? { tech: $LL.diagramShapeC4System() } : {};
+    commit({ ...added.data, nodes: added.data.nodes.map(n => (n.id === added.id ? fitNode({ ...n, ...extra }) : n)) });
     select([added.id]);
   }
 
@@ -838,7 +841,9 @@
               ? $LL.diagramBasic()
               : category.id === 'software'
                 ? $LL.diagramSoftware()
-                : $LL.diagramInfrastructure()}
+                : category.id === 'infrastructure'
+                  ? $LL.diagramInfrastructure()
+                  : 'C4'}
           </h3>
           <div class="grid grid-cols-2 gap-1">
             {#each category.types as type (type)}
@@ -947,7 +952,7 @@
           {#each shown.edges as edge (edge.id)}
             {@const from = byId.get(edge.from)}
             {@const to = byId.get(edge.to)}
-            {#if from && to && edge.text}
+            {#if from && to && (edge.text || edge.tech)}
               <!-- svelte-ignore a11y_no_static_element_interactions -->
               <g
                 onpointerdown={event => pressItem(event, edge.id)}
@@ -967,7 +972,7 @@
             {@const to = byId.get(edge.to)}
             {#if from && to}
               {@const at = labelPlace(edge, from, to)}
-              {@render lockBadge(at.x, at.y - (edge.text ? 18 : 0))}
+              {@render lockBadge(at.x, at.y - (edge.text || edge.tech ? 18 : 0))}
             {/if}
           {/each}
 
@@ -979,7 +984,7 @@
             {@const to = byId.get(edge.to)}
             {#if from && to}
               {@const at = labelPlace(edge, from, to)}
-              {@render commentBadge(edge.id, at.x, at.y + (edge.text ? 18 : 0))}
+              {@render commentBadge(edge.id, at.x, at.y + (edge.text || edge.tech ? 18 : 0))}
             {/if}
           {/each}
 
@@ -1292,6 +1297,44 @@
             ></textarea>
           </label>
         {/if}
+        {#if oneNode && isC4(oneNode.type) && oneNode.type !== 'c4Person' && oneNode.type !== 'c4System'}
+          <label class="block">
+            <span class="mb-1 block font-semibold">
+              {oneNode.type === 'c4Boundary' ? $LL.diagramBoundaryType() : $LL.diagramTechnology()}
+            </span>
+            <input
+              class={fieldClass}
+              maxlength="200"
+              value={oneNode.tech ?? ''}
+              data-testid="diagram-tech"
+              onchange={event => updateNode({ tech: event.currentTarget.value || undefined })}
+            />
+          </label>
+        {/if}
+        {#if oneNode && isC4(oneNode.type) && oneNode.type !== 'c4Boundary'}
+          <label class="block">
+            <span class="mb-1 block font-semibold">{$LL.diagramDescription()}</span>
+            <textarea
+              class={fieldClass}
+              rows="3"
+              maxlength="200"
+              value={oneNode.caption ?? ''}
+              data-testid="diagram-element-description"
+              onchange={event => updateNode({ caption: event.currentTarget.value || undefined })}></textarea>
+          </label>
+        {/if}
+        {#if oneEdge}
+          <label class="block">
+            <span class="mb-1 block font-semibold">{$LL.diagramTechnology()}</span>
+            <input
+              class={fieldClass}
+              maxlength="200"
+              value={oneEdge.tech ?? ''}
+              data-testid="diagram-edge-tech"
+              onchange={event => updateEdge({ tech: event.currentTarget.value || undefined })}
+            />
+          </label>
+        {/if}
         {#if oneNode?.type === 'card'}
           <label class="block">
             <span class="mb-1 block font-semibold">{$LL.diagramCaption()}</span>
@@ -1458,9 +1501,9 @@
     data-id={node.id}
     oncontextmenu={event => openMenu(event, node.id)}
   >
-    {#if node.type === 'group'}
+    {#if node.type === 'group' || node.type === 'c4Boundary'}
       <!-- a boundary is taken hold of by its title or its edge, leaving what is inside to be worked on -->
-      <rect x={node.x} y={node.y} width={node.w} height="36" fill="transparent" />
+      <rect x={node.x} y={node.y} width={node.w} height={node.type === 'group' ? 36 : 48} fill="transparent" />
       <rect x={node.x} y={node.y} width={node.w} height={node.h} fill="none" stroke="transparent" stroke-width="14" />
     {/if}
     {@html nodeMarkup(node, theme)}

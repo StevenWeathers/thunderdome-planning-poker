@@ -14318,6 +14318,46 @@ type RootTranslation = {
 	 */
 	diagramShapeDocument: string
 	/**
+	 * P​e​r​s​o​n
+	 */
+	diagramShapeC4Person: string
+	/**
+	 * S​o​f​t​w​a​r​e​ ​S​y​s​t​e​m
+	 */
+	diagramShapeC4System: string
+	/**
+	 * C​o​n​t​a​i​n​e​r
+	 */
+	diagramShapeC4Container: string
+	/**
+	 * C​o​m​p​o​n​e​n​t
+	 */
+	diagramShapeC4Component: string
+	/**
+	 * D​a​t​a​b​a​s​e
+	 */
+	diagramShapeC4Database: string
+	/**
+	 * Q​u​e​u​e
+	 */
+	diagramShapeC4Queue: string
+	/**
+	 * E​x​t​e​r​n​a​l​ ​S​y​s​t​e​m
+	 */
+	diagramShapeC4External: string
+	/**
+	 * B​o​u​n​d​a​r​y
+	 */
+	diagramShapeC4Boundary: string
+	/**
+	 * T​e​c​h​n​o​l​o​g​y
+	 */
+	diagramTechnology: string
+	/**
+	 * T​y​p​e
+	 */
+	diagramBoundaryType: string
+	/**
 	 * D​e​f​a​u​l​t
 	 */
 	diagramColorDefault: string
@@ -46009,6 +46049,46 @@ export type TranslationFunctions = {
 	 * Document
 	 */
 	diagramShapeDocument: () => LocalizedString
+	/**
+	 * Person
+	 */
+	diagramShapeC4Person: () => LocalizedString
+	/**
+	 * Software System
+	 */
+	diagramShapeC4System: () => LocalizedString
+	/**
+	 * Container
+	 */
+	diagramShapeC4Container: () => LocalizedString
+	/**
+	 * Component
+	 */
+	diagramShapeC4Component: () => LocalizedString
+	/**
+	 * Database
+	 */
+	diagramShapeC4Database: () => LocalizedString
+	/**
+	 * Queue
+	 */
+	diagramShapeC4Queue: () => LocalizedString
+	/**
+	 * External System
+	 */
+	diagramShapeC4External: () => LocalizedString
+	/**
+	 * Boundary
+	 */
+	diagramShapeC4Boundary: () => LocalizedString
+	/**
+	 * Technology
+	 */
+	diagramTechnology: () => LocalizedString
+	/**
+	 * Type
+	 */
+	diagramBoundaryType: () => LocalizedString
 	/**
 	 * Default
 	 */

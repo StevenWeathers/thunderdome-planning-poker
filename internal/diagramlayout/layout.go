@@ -38,6 +38,8 @@ var sizes = map[string][2]float64{
 	"text": {140, 40}, "note": {140, 120}, "group": {360, 240}, "database": {120, 100}, "cache": {120, 100},
 	"queue": {160, 80}, "storage": {120, 100}, "cloud": {180, 110}, "mobile": {80, 140}, "browser": {180, 120},
 	"user": {80, 100}, "document": {120, 100}, "loadbalancer": {140, 100}, "gateway": {150, 90},
+	"c4Person": {180, 170}, "c4System": {200, 120}, "c4Container": {200, 120}, "c4Component": {200, 120},
+	"c4External": {200, 120}, "c4Database": {200, 140}, "c4Queue": {220, 110}, "c4Boundary": {440, 320},
 }
 
 type box struct{ x, y, w, h float64 }
@@ -82,7 +84,7 @@ func Build(spec thunderdome.DiagramSpec) (thunderdome.DiagramData, error) {
 			if len(children[n.ID]) > 0 {
 				w, h := arrange(n.ID)
 				title := snap(float64(utf8.RuneCountInString(n.Text))*charWidth + 2*padding)
-				items[i].w, items[i].h = math.Max(w+2*padding, title), h+2*padding+titleRoom
+				items[i].w, items[i].h = math.Max(w+2*padding, title), h+2*padding+headRoom(n.Type)
 			}
 		}
 		var links [][2]int
@@ -109,7 +111,7 @@ func Build(spec thunderdome.DiagramSpec) (thunderdome.DiagramData, error) {
 		for _, at := range children[group] {
 			boxes[at].x += x
 			boxes[at].y += y
-			settle(spec.Nodes[at].ID, boxes[at].x+padding, boxes[at].y+padding+titleRoom)
+			settle(spec.Nodes[at].ID, boxes[at].x+padding, boxes[at].y+padding+headRoom(spec.Nodes[at].Type))
 		}
 	}
 	settle("", 0, 0)
@@ -145,13 +147,13 @@ func Build(spec thunderdome.DiagramSpec) (thunderdome.DiagramData, error) {
 	for _, i := range order {
 		n := spec.Nodes[i]
 		data.Nodes = append(data.Nodes, thunderdome.DiagramNode{
-			ID: n.ID, Type: n.Type, Text: n.Text, Caption: n.Caption, Color: cmp.Or(n.Color, "default"),
+			ID: n.ID, Type: n.Type, Text: n.Text, Caption: n.Caption, Tech: n.Tech, Color: cmp.Or(n.Color, "default"),
 			X: boxes[i].x, Y: boxes[i].y, W: boxes[i].w, H: boxes[i].h,
 		})
 	}
 	for i, e := range spec.Edges {
 		data.Edges = append(data.Edges, thunderdome.DiagramEdge{
-			ID: "_" + strconv.Itoa(i+1), From: e.From, To: e.To, Text: e.Text, Color: e.Color, Dashed: e.Dashed,
+			ID: "_" + strconv.Itoa(i+1), From: e.From, To: e.To, Text: e.Text, Tech: e.Tech, Color: e.Color, Dashed: e.Dashed,
 			Route: cmp.Or(e.Route, "elbow"), Arrows: cmp.Or(e.Arrows, "end"), StartHead: e.StartHead, EndHead: e.EndHead,
 		})
 	}
@@ -160,6 +162,15 @@ func Build(spec thunderdome.DiagramSpec) (thunderdome.DiagramData, error) {
 }
 
 func snap(value float64) float64 { return math.Ceil(value/grid) * grid }
+
+// headRoom is what a group's title takes, a C4 boundary's having its type under its name
+func headRoom(kind string) float64 {
+	if kind == "c4Boundary" {
+		return titleRoom + lineHeight
+	}
+
+	return titleRoom
+}
 
 // size is large enough for the shape to hold its label
 func size(n thunderdome.DiagramSpecNode) (float64, float64) {
@@ -171,6 +182,13 @@ func size(n thunderdome.DiagramSpecNode) (float64, float64) {
 		return w, h
 	}
 	lines := strings.Split(n.Text, "\n")
+	// a C4 element has its type and description under its name
+	if strings.HasPrefix(n.Type, "c4") {
+		lines = append(lines, n.Tech)
+		if n.Caption != "" {
+			lines = append(lines, "", n.Caption)
+		}
+	}
 	widest := 0
 	for _, line := range lines {
 		widest = max(widest, utf8.RuneCountInString(line))
