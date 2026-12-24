@@ -5,6 +5,7 @@ import DiagramActions from './DiagramActions.svelte';
 
 function open(props: Record<string, unknown> = {}) {
   const calls = {
+    onPublish: vi.fn(),
     onWatch: vi.fn(),
     onVersions: vi.fn(),
     onHistory: vi.fn(),
@@ -26,6 +27,9 @@ describe('DiagramActions', () => {
     const { calls, toggle } = open();
     await toggle.click();
 
+    await item('Publish version').click();
+    expect(calls.onPublish).toHaveBeenCalled();
+    await toggle.click();
     await expect.element(item('Clone')).toBeInTheDocument();
     await item('Move').click();
     expect(calls.onMove).toHaveBeenCalled();
@@ -42,6 +46,7 @@ describe('DiagramActions', () => {
 
     await expect.element(item('Stop watching')).toBeInTheDocument();
     await expect.element(item('Export PNG')).toBeInTheDocument();
+    await expect.element(item('Publish version')).not.toBeInTheDocument();
     await expect.element(item('Clone')).not.toBeInTheDocument();
     await expect.element(item('Move')).not.toBeInTheDocument();
   });

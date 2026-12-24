@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Copy, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Square, SquareCheck } from '@lucide/svelte';
+  import { Copy, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Square, SquareCheck, Upload } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import LL from '../../i18n/i18n-svelte';
 
-  // What can be done with a diagram besides drawing, talking about and publishing it.
+  // What can be done with a diagram besides drawing and talking about it.
   interface Props {
     canEdit: boolean;
     /** only they can move one */
@@ -11,6 +11,7 @@
     watching: boolean;
     /** whether an export is left without its background */
     transparent: boolean;
+    onPublish: () => void;
     onWatch: () => void;
     onVersions: () => void;
     onHistory: () => void;
@@ -26,6 +27,7 @@
     isAdmin,
     watching,
     transparent,
+    onPublish,
     onWatch,
     onVersions,
     onHistory,
@@ -37,6 +39,7 @@
   }: Props = $props();
 
   const actions = $derived([
+    ...(canEdit ? [{ label: $LL.diagramPublish(), icon: Upload, onclick: onPublish, testId: 'diagram-publish' }] : []),
     {
       label: watching ? $LL.diagramUnwatch() : $LL.diagramWatch(),
       icon: watching ? EyeOff : Eye,

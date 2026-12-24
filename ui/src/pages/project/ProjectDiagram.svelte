@@ -351,31 +351,37 @@
 >
   {#if diagram}
     <div class="flex h-[calc(100vh-8rem)] min-h-[32rem] flex-col gap-3 p-3 text-gray-800 dark:text-gray-200">
-      {#if trail.length && diagrams}
-        <nav aria-label={$LL.diagramTrail()} data-testid="diagram-trail">
-          <ol class="flex flex-wrap items-center gap-1 text-sm">
+      <nav aria-label={$LL.diagramTrail()} data-testid="diagram-trail">
+        <ol class="flex flex-wrap items-center gap-1 text-sm">
+          <li>
+            <a class="text-blue-600 hover:underline dark:text-sky-400" href="{appRoutes.projects}/{projectId}/diagrams">
+              {$LL.diagrams()}
+            </a>
+          </li>
+          <!-- after the list of them, the diagrams drilled down through to get here -->
+          {#if trail.length && diagrams}
             {#each trail as id, i (id)}
               {@const passed = diagrams.find(d => d.id === id)}
               {#if passed}
                 <li class="flex min-w-0 items-center gap-1">
+                  <span aria-hidden="true" class="text-gray-400 rtl:-scale-x-100">›</span>
                   <a
                     class="max-w-48 truncate text-blue-600 hover:underline dark:text-sky-400"
                     href={trailHref(id, trail.slice(0, i))}
                   >
                     {passed.name}
                   </a>
-                  <span aria-hidden="true" class="text-gray-400 rtl:-scale-x-100">›</span>
                 </li>
               {/if}
             {/each}
-            <li class="max-w-48 truncate font-semibold" aria-current="page">{name}</li>
-          </ol>
-        </nav>
-      {/if}
+            <li class="flex min-w-0 items-center gap-1" aria-current="page">
+              <span aria-hidden="true" class="text-gray-400 rtl:-scale-x-100">›</span>
+              <span class="max-w-48 truncate font-semibold">{name}</span>
+            </li>
+          {/if}
+        </ol>
+      </nav>
       <div class="flex flex-wrap items-center gap-3">
-        <a class="hover:underline text-blue-600 dark:text-sky-400" href="{appRoutes.projects}/{projectId}/diagrams">
-          {$LL.diagrams()}
-        </a>
         <input
           class="min-w-[10rem] flex-1 rounded border border-gray-300 bg-white p-2 text-lg font-semibold text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
           aria-label={$LL.diagramName()}
@@ -429,21 +435,26 @@
             {/each}
           </ul>
         {/if}
-        <HollowButton onClick={() => (showComments = !showComments)} testid="diagram-comments">
-          <span class="flex items-center gap-1">
-            <MessageSquare class="h-4 w-4" aria-hidden="true" />
-            {$LL.comments()}
-            {#if openThreads.length}({openThreads.length}){/if}
-          </span>
-        </HollowButton>
-        {#if canEdit}
-          <SolidButton onClick={() => (publishing = true)} testid="diagram-publish">{$LL.diagramPublish()}</SolidButton>
-        {/if}
+        <button
+          type="button"
+          class="flex items-center gap-1 rounded-lg p-1.5 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:hover:bg-gray-700 {showComments
+            ? 'bg-gray-100 text-blue-600 dark:bg-gray-700 dark:text-sky-400'
+            : 'text-gray-500 dark:text-gray-400'}"
+          aria-label={openThreads.length ? `${$LL.comments()} (${openThreads.length})` : $LL.comments()}
+          aria-pressed={showComments}
+          title={$LL.comments()}
+          onclick={() => (showComments = !showComments)}
+          data-testid="diagram-comments"
+        >
+          <MessageSquare class="h-5 w-5" aria-hidden="true" />
+          {#if openThreads.length}<span class="text-sm font-semibold">{openThreads.length}</span>{/if}
+        </button>
         <DiagramActions
           {canEdit}
           {isAdmin}
           {watching}
           {transparent}
+          onPublish={() => (publishing = true)}
           onWatch={toggleWatch}
           onVersions={openHistory}
           onHistory={openChanges}
