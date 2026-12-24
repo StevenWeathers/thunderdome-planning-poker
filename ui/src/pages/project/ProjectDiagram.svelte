@@ -3,6 +3,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import DiagramEditor from '../../components/diagram/DiagramEditor.svelte';
   import DiagramDetails from '../../components/diagram/DiagramDetails.svelte';
+  import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
   import DiagramHistory from '../../components/diagram/DiagramHistory.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
@@ -14,7 +15,7 @@
   import { downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
   import { diagramToken } from '../../components/wiki/diagramBlock';
   import { user } from '../../stores';
-  import { validateUserIsRegistered } from '../../validationUtils';
+  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
@@ -48,6 +49,9 @@
   let about = $state.raw<{ description: string; labels: DiagramLabel[] }>({ description: '', labels: [] });
   let showDetails = $state(false);
   let showChanges = $state(false);
+  let transfer = $state.raw<{ mode: 'clone' | 'move'; version?: number } | null>(null);
+  // set once this tab moves the diagram, whose closing of the connection is then expected
+  let movingAway = false;
   let transparent = $state(false);
   let publishing = $state(false);
   let note = $state('');
@@ -55,6 +59,7 @@
   let editor = $state<ReturnType<typeof DiagramEditor>>();
 
   const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
+  const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
 
   let live: ReturnType<typeof openDiagramLive> | undefined;
   let nameTimer: ReturnType<typeof setTimeout> | undefined;
@@ -129,9 +134,38 @@
 
   const png = () => downloadPng(data, name, transparent).catch(() => notifications.danger($LL.diagramExportError()));
 
-  function gone() {
+  // a diagram no longer here may have been moved, and is followed by those who can open where it went
+  async function gone() {
+    if (movingAway || left) return;
+    try {
+      const where = (await json(`/api/diagrams/${diagramId}/location`)).data;
+      if (where.projectId !== projectId) {
+        notifications.success($LL.diagramMoved());
+        router.route(`${appRoutes.projects}/${where.projectId}/diagrams/${diagramId}`);
+        return;
+      }
+    } catch {
+      // it was deleted, or is somewhere this person can't open
+    }
     notifications.danger($LL.diagramLoadError());
     router.route(`${appRoutes.projects}/${projectId}/diagrams`);
+  }
+
+  // what was changed here is saved first, so that it is in the copy, or goes with the move
+  async function openTransfer(mode: 'clone' | 'move', number?: number) {
+    if (!(await settled())) {
+      notifications.danger($LL.diagramSaveError());
+      return;
+    }
+    history = null;
+    transfer = { mode, version: number };
+  }
+
+  function transferred(where: { projectId: string; diagramId: string }) {
+    movingAway = transfer?.mode === 'move';
+    if (movingAway) notifications.success($LL.diagramMoved());
+    transfer = null;
+    router.route(`${appRoutes.projects}/${where.projectId}/diagrams/${where.diagramId}`);
   }
 
   const describe = (found: Diagram) => (about = { description: found.description ?? '', labels: found.labels ?? [] });
@@ -252,6 +286,12 @@
         <HollowButton onClick={openChanges} testid="diagram-changes">{$LL.diagramHistory()}</HollowButton>
         <HollowButton onClick={() => (showDetails = true)} testid="diagram-details">{$LL.diagramDetails()}</HollowButton>
         {#if canEdit}
+          <HollowButton onClick={() => openTransfer('clone')} testid="diagram-clone">{$LL.diagramClone()}</HollowButton>
+          {#if isAdmin}
+            <HollowButton onClick={() => openTransfer('move')} testid="diagram-move">{$LL.diagramMove()}</HollowButton>
+          {/if}
+        {/if}
+        {#if canEdit}
           <SolidButton onClick={() => (publishing = true)} testid="diagram-publish">{$LL.diagramPublish()}</SolidButton>
         {/if}
       </div>
@@ -296,6 +336,19 @@
         showDetails = false;
       }}
       onClose={() => (showDetails = false)}
+    />
+  {/if}
+
+  {#if transfer}
+    <DiagramTransfer
+      {xfetch}
+      {notifications}
+      {projectId}
+      diagram={{ id: diagramId, name }}
+      mode={transfer.mode}
+      version={transfer.version}
+      onDone={transferred}
+      onClose={() => (transfer = null)}
     />
   {/if}
 
@@ -360,6 +413,9 @@
                 {/if}
                 {#if canEdit}
                   <HollowButton onClick={() => restore(entry.version)}>{$LL.diagramRestore()}</HollowButton>
+                  <HollowButton onClick={() => openTransfer('clone', entry.version)} testid="diagram-version-clone">
+                    {$LL.diagramClone()}
+                  </HollowButton>
                 {/if}
               </div>
             </li>

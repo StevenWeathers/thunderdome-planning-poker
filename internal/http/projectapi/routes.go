@@ -271,6 +271,11 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("GET "+diagrams+"/{diagramId}/history/{entryId}", s.ProjectUser(s.handleGetProjectDiagramHistoryEntry()))
 		router.Handle("POST "+diagrams+"/{diagramId}/history/{entryId}/restore",
 			s.ProjectUser(s.handleProjectDiagramHistoryRestore()))
+		router.Handle("POST "+diagrams+"/{diagramId}/clone", s.ProjectUser(s.handleProjectDiagramClone()))
+		router.Handle("PUT "+diagrams+"/{diagramId}/project", s.ProjectAdmin(s.handleProjectDiagramMove()))
+		router.Handle("GET "+prefix+"/api/diagrams/{diagramId}/location", s.Guard.UserOnly(s.handleGetDiagramLocation()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/transfer-targets",
+			s.ProjectUser(s.handleGetProjectTransferTargets()))
 		diagramLabels := prefix + "/api/projects/{projectId}/diagram-labels"
 		router.Handle("GET "+diagramLabels, s.ProjectUser(s.handleGetProjectDiagramLabels()))
 		router.Handle("POST "+diagramLabels, s.ProjectUser(s.handleProjectDiagramLabelCreate()))

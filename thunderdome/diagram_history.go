@@ -40,6 +40,7 @@ var (
 	ErrDiagramHistoryNotFound   = errors.New("DIAGRAM_HISTORY_NOT_FOUND")
 	ErrDiagramLabelNotFound     = errors.New("DIAGRAM_LABEL_NOT_FOUND")
 	ErrDiagramLabelExists       = errors.New("DIAGRAM_LABEL_EXISTS")
+	ErrDiagramTargetInvalid     = errors.New("DIAGRAM_TARGET_INVALID")
 	ErrDiagramLabelLimitReached = errors.New("DIAGRAM_LABEL_LIMIT_REACHED")
 )
 
@@ -145,4 +146,22 @@ func CompareDiagrams(beforeName string, before DiagramData, afterName string, af
 	changes.Removed = len(nodes) + len(edges)
 
 	return changes
+}
+
+// DiagramLocation is the project a diagram is in now
+type DiagramLocation struct {
+	ProjectID string `json:"projectId"`
+}
+
+// Unlink removes the links of the shapes, which name things of the project the drawing is in, giving how many
+func (d *DiagramData) Unlink() int {
+	removed := 0
+	for i := range d.Nodes {
+		if d.Nodes[i].Link != nil {
+			d.Nodes[i].Link = nil
+			removed++
+		}
+	}
+
+	return removed
 }

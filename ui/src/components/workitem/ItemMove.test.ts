@@ -166,3 +166,49 @@ describe('moving a work item to another project', () => {
     expect(onMoved).not.toHaveBeenCalled();
   });
 });
+
+describe('cloning a work item to another project', () => {
+  it('offers only projects that can be written to, says who is left off and posts the clone', async () => {
+    const answer = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    const xfetch = vi.fn((url: string, options?: any) => {
+      if (url === '/api/projects/p1/transfer-targets') return answer([{ id: 'p2', name: 'Web', projectKey: 'WEB' }]);
+      if (url.includes('/clone-preview')) {
+        return answer({
+          ...preview,
+          count: 1,
+          statuses: [],
+          types: [preview.types[1]],
+          droppedAssignees: ['Ana'],
+        });
+      }
+      if (options?.method === 'POST') return answer({ id: 'copy', projectId: 'p2', itemKey: 'WEB-8' });
+      return Promise.reject(new Error(url));
+    });
+    const onMoved = vi.fn();
+    render(ItemMove, {
+      projectId: 'p1',
+      item,
+      mode: 'clone',
+      xfetch: xfetch as any,
+      notifications: { success: vi.fn(), danger: vi.fn() } as any,
+      onMoved,
+      toggleClose: vi.fn(),
+    });
+
+    await userEvent.selectOptions(page.getByTestId('item-move-target'), 'p2');
+    await expect.element(page.getByTestId('item-clone-dropped-assignees')).toHaveTextContent('Ana');
+    await page.getByTestId('item-move-submit').click();
+
+    await vi.waitFor(() => expect(onMoved).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items/item-1/clone', {
+      method: 'POST',
+      body: {
+        targetProjectId: 'p2',
+        title: 'Clone of Sign in page',
+        types: { 't-task': { id: 'x-task', create: false } },
+        statuses: {},
+        priorities: { 'p-high': { id: '', create: false } },
+      },
+    });
+  });
+});

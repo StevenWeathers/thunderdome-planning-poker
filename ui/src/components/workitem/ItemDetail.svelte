@@ -10,6 +10,7 @@
     ArrowRightLeft,
     Clock,
     Copy,
+    CopyPlus,
     Flag,
     GitBranch,
     Maximize2,
@@ -141,6 +142,7 @@
   let changingArchive = $state(false);
   let cloning = $state(false);
   let showMove = $state(false);
+  let showCloneTo = $state(false);
   // the items under this one that could follow it into its new release or sprint, asked about one at a time
   let offers = $state<Offer[]>([]);
   const offer = $derived(offers[0]);
@@ -293,6 +295,12 @@
     }
     if (!viewOnly && cloneable) {
       actions.push({ label: $LL.workItemClone(), icon: Copy, onclick: cloneItem, testId: 'item-clone', disabled: cloning });
+      actions.push({
+        label: $LL.workItemCloneToProject(),
+        icon: CopyPlus,
+        onclick: () => (showCloneTo = true),
+        testId: 'item-clone-to',
+      });
     }
     if (isAdmin && !viewOnly) {
       actions.push({
@@ -1090,6 +1098,21 @@
         startLogging
       />
     </Modal>
+  {/if}
+
+  {#if showCloneTo}
+    <ItemMove
+      mode="clone"
+      {projectId}
+      {item}
+      {xfetch}
+      {notifications}
+      toggleClose={() => (showCloneTo = false)}
+      onMoved={clone => {
+        showCloneTo = false;
+        onMoved({ projectId: clone.projectId, itemId: clone.id });
+      }}
+    />
   {/if}
 
   {#if showMove}

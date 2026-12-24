@@ -48,6 +48,9 @@ type ItemMovePreview struct {
 	Priorities []*ItemMoveLookup `json:"priorities"`
 	// CanCreate is whether the person may copy entries into the target project's owner
 	CanCreate bool `json:"canCreate"`
+	// DroppedAssignees and DroppedSkills are who and what a clone into the target would be without
+	DroppedAssignees []string `json:"droppedAssignees,omitempty"`
+	DroppedSkills    []string `json:"droppedSkills,omitempty"`
 	// Target is what the target project offers
 	Target ItemLookups `json:"target"`
 }

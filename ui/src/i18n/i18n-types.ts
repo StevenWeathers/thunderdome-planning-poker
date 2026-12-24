@@ -13759,6 +13759,74 @@ type RootTranslation = {
 	 */
 	diagramHistoryView: string
 	/**
+	 * C​l​o​n​e
+	 */
+	diagramClone: string
+	/**
+	 * M​o​v​e
+	 */
+	diagramMove: string
+	/**
+	 * C​l​o​n​e​ ​o​f​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramCloneName: RequiredParams<'name'>
+	/**
+	 * P​r​o​j​e​c​t
+	 */
+	diagramTargetProject: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t
+	 */
+	diagramThisProject: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​o​t​h​e​r​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​ ​m​o​v​e​ ​t​h​i​s​ ​t​o​.
+	 */
+	diagramNoTargets: string
+	/**
+	 * I​t​s​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​h​i​s​t​o​r​y​ ​g​o​ ​w​i​t​h​ ​i​t​.​ ​L​i​n​k​s​ ​f​r​o​m​ ​s​h​a​p​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​s​e​r​v​i​c​e​s​ ​a​r​e​ ​r​e​m​o​v​e​d​,​ ​a​s​ ​a​r​e​ ​i​t​s​ ​w​o​r​k​ ​i​t​e​m​ ​a​t​t​a​c​h​m​e​n​t​s​.​ ​P​e​o​p​l​e​ ​w​h​o​ ​c​a​n​’​t​ ​o​p​e​n​ ​t​h​e​ ​n​e​w​ ​p​r​o​j​e​c​t​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​s​e​e​ ​i​t​,​ ​i​n​c​l​u​d​i​n​g​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s​.
+	 */
+	diagramMoveNote: string
+	/**
+	 * T​h​e​ ​c​o​p​y​ ​h​a​s​ ​n​o​ ​l​i​n​k​s​ ​f​r​o​m​ ​s​h​a​p​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​r​ ​s​e​r​v​i​c​e​s​,​ ​a​n​d​ ​n​o​ ​l​a​b​e​l​s​.
+	 */
+	diagramCloneNote: string
+	/**
+	 * D​i​a​g​r​a​m​ ​m​o​v​e​d​.
+	 */
+	diagramMoved: string
+	/**
+	 * C​l​o​n​e​ ​t​o​ ​a​n​o​t​h​e​r​ ​p​r​o​j​e​c​t
+	 */
+	workItemCloneToProject: string
+	/**
+	 * C​l​o​n​e​ ​{​k​e​y​}​ ​t​o​ ​a​n​o​t​h​e​r​ ​p​r​o​j​e​c​t
+	 * @param {string} key
+	 */
+	workItemCloneToTitle: RequiredParams<'key'>
+	/**
+	 * O​n​l​y​ ​t​h​i​s​ ​i​t​e​m​ ​i​s​ ​c​o​p​i​e​d​,​ ​w​i​t​h​o​u​t​ ​i​t​s​ ​p​a​r​e​n​t​ ​o​r​ ​s​u​b​-​i​t​e​m​s​.​ ​L​a​b​e​l​s​ ​a​r​e​ ​m​a​t​c​h​e​d​ ​b​y​ ​n​a​m​e​.
+	 */
+	workItemCloneToSummary: string
+	/**
+	 * N​o​t​ ​a​s​s​i​g​n​e​d​ ​i​n​ ​t​h​e​ ​c​o​p​y​:​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	workItemCloneDroppedAssignees: RequiredParams<'names'>
+	/**
+	 * S​k​i​l​l​s​ ​l​e​f​t​ ​o​f​f​:​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	workItemCloneDroppedSkills: RequiredParams<'names'>
+	/**
+	 * C​l​o​n​i​n​g​ ​i​t​e​m​s​ ​b​e​t​w​e​e​n​ ​p​r​o​j​e​c​t​s​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​o​n​ ​o​n​e​ ​o​f​ ​t​h​e​ ​t​w​o​ ​p​r​o​j​e​c​t​s​.
+	 */
+	workItemCloneToSubscription: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​o​t​h​e​r​ ​p​r​o​j​e​c​t​s​ ​y​o​u​ ​c​a​n​ ​c​l​o​n​e​ ​t​h​i​s​ ​i​t​e​m​ ​i​n​t​o​.
+	 */
+	workItemCloneToNoProjects: string
+	/**
 	 * C​o​p​y​ ​w​i​k​i​ ​b​l​o​c​k
 	 */
 	diagramCopyWiki: string
@@ -45164,6 +45232,70 @@ export type TranslationFunctions = {
 	 * View
 	 */
 	diagramHistoryView: () => LocalizedString
+	/**
+	 * Clone
+	 */
+	diagramClone: () => LocalizedString
+	/**
+	 * Move
+	 */
+	diagramMove: () => LocalizedString
+	/**
+	 * Clone of {name}
+	 */
+	diagramCloneName: (arg: { name: string }) => LocalizedString
+	/**
+	 * Project
+	 */
+	diagramTargetProject: () => LocalizedString
+	/**
+	 * This project
+	 */
+	diagramThisProject: () => LocalizedString
+	/**
+	 * There is no other project you can move this to.
+	 */
+	diagramNoTargets: () => LocalizedString
+	/**
+	 * Its versions and history go with it. Links from shapes to work items and services are removed, as are its work item attachments. People who can’t open the new project will no longer see it, including in wiki pages.
+	 */
+	diagramMoveNote: () => LocalizedString
+	/**
+	 * The copy has no links from shapes to work items or services, and no labels.
+	 */
+	diagramCloneNote: () => LocalizedString
+	/**
+	 * Diagram moved.
+	 */
+	diagramMoved: () => LocalizedString
+	/**
+	 * Clone to another project
+	 */
+	workItemCloneToProject: () => LocalizedString
+	/**
+	 * Clone {key} to another project
+	 */
+	workItemCloneToTitle: (arg: { key: string }) => LocalizedString
+	/**
+	 * Only this item is copied, without its parent or sub-items. Labels are matched by name.
+	 */
+	workItemCloneToSummary: () => LocalizedString
+	/**
+	 * Not assigned in the copy: {names}
+	 */
+	workItemCloneDroppedAssignees: (arg: { names: string }) => LocalizedString
+	/**
+	 * Skills left off: {names}
+	 */
+	workItemCloneDroppedSkills: (arg: { names: string }) => LocalizedString
+	/**
+	 * Cloning items between projects needs a subscription on one of the two projects.
+	 */
+	workItemCloneToSubscription: () => LocalizedString
+	/**
+	 * There are no other projects you can clone this item into.
+	 */
+	workItemCloneToNoProjects: () => LocalizedString
 	/**
 	 * Copy wiki block
 	 */

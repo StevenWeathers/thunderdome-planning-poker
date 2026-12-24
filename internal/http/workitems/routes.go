@@ -180,6 +180,8 @@ func (s *Service) RegisterProjectRoutes(router *http.ServeMux, prefix string, wr
 	router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments/{attachmentId}", wrap.User(s.handleGetItemAttachment()))
 	router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments/{attachmentId}", wrap.User(s.handleItemAttachmentDelete()))
 	router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/clone", wrap.User(s.handleProjectItemClone()))
+	router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/clone-preview",
+		wrap.User(s.handleGetProjectItemClonePreview()))
 	router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/move-preview", wrap.User(s.handleGetProjectItemMovePreview()))
 	router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/project", wrap.Admin(s.handleProjectItemMoveToProject()))
 	router.Handle("GET "+prefix+"/api/projects/{projectId}/item-keys/{itemKey}", s.Guard.UserOnly(s.handleGetProjectItemByKey()))
