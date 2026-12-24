@@ -1,6 +1,8 @@
 import { get } from 'svelte/store';
 import { LL, locale } from '../../i18n/i18n-svelte';
 import { sortedChildren } from './treeOrder';
+import { diagramBlock, parseDiagramToken, type ReadDiagram } from './diagramBlock';
+import type { DiagramData } from '../../types/diagram';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { WikiDecisionRow, WikiPageSummary } from '../../types/wiki';
 
@@ -66,6 +68,8 @@ export interface BlockContext {
   decisions?: (query: Record<string, string>) => Promise<WikiDecisionRow[]>;
   /** reads a page to be shown in another, none when it can't be read; without it an included page shows nothing */
   include?: (pageId: string) => Promise<{ title: string; bodyHtml: string } | null>;
+  /** reads a published version of a diagram; without it a page's diagrams show nothing but their text */
+  diagram?: ReadDiagram;
   /** is given what a block is still reading, which print waits for */
   track?: (reading: Promise<unknown>) => void;
 }
@@ -495,7 +499,14 @@ function includeBlock(
     body.innerHTML = found.bodyHtml;
     box.append(title, body);
     // its own blocks are laid out, but it includes nothing in turn
-    nested(renderWikiBlocks(body, { pages: context.pages, pageId, basePath: context.basePath }));
+    nested(
+      renderWikiBlocks(body, {
+        pages: context.pages,
+        pageId,
+        basePath: context.basePath,
+        diagram: context.diagram,
+      }),
+    );
   });
   context.track?.(reading);
 
@@ -572,6 +583,8 @@ export function renderWikiBlocks(root: HTMLElement, context: BlockContext = {}):
     } else if (text === '{{decisions}}' || (text?.startsWith('{{decisions:') && text.endsWith('}}'))) {
       const query = parseDecisions(text === '{{decisions}}' ? '' : text.slice('{{decisions:'.length, -2));
       swap([paragraph], [decisionsBlock(query, context, () => stopped)]);
+    } else if (context.diagram && text && parseDiagramToken(text)) {
+      swap([paragraph], [diagramBlock(parseDiagramToken(text)!, context.diagram, () => stopped, context.track)]);
     } else if (text?.startsWith('{{include:') && text.endsWith('}}')) {
       const id = text.slice('{{include:'.length, -2).trim();
       swap(
@@ -641,8 +654,10 @@ export type BlockChoice = {
   /** the paragraphs of a block that stands alone */
   lines?: () => string[];
   /** a block made, or changed, in a dialog: a date or status among words, or a report or included page as a paragraph */
-  dialog?: 'date' | 'status' | 'report' | 'include';
+  dialog?: BlockDialog;
 };
+
+export type BlockDialog = 'date' | 'status' | 'report' | 'include' | 'diagram';
 
 /** what a writer can add, in the words of their language */
 export function blockChoices(text: TranslationFunctions): BlockChoice[] {
@@ -657,6 +672,7 @@ export function blockChoices(text: TranslationFunctions): BlockChoice[] {
     { id: 'report', keyword: 'report', label: text.wikiBlockReport(), dialog: 'report' },
     { id: 'decisions', keyword: 'decisions', label: text.wikiBlockDecisions(), lines: () => ['{{decisions}}'] },
     { id: 'include', keyword: 'include', label: text.wikiBlockInclude(), dialog: 'include' },
+    { id: 'diagram', keyword: 'diagram', label: text.wikiBlockDiagram(), dialog: 'diagram' },
   ];
 }
 
@@ -690,18 +706,24 @@ export function inlineAt(text: string, offset: number): { start: number; end: nu
 }
 
 /** whether a dialog makes a paragraph of its own, rather than words among others */
-export const isParagraphDialog = (dialog: 'date' | 'status' | 'report' | 'include') =>
-  dialog === 'report' || dialog === 'include';
+export const isParagraphDialog = (dialog: BlockDialog) =>
+  dialog === 'report' || dialog === 'include' || dialog === 'diagram';
 
 /** the start of the paragraph a dialog's block is written as */
-export const paragraphPrefix = (dialog: 'report' | 'include') => (dialog === 'report' ? '{{report:' : '{{include:');
+export const paragraphPrefix = (dialog: BlockDialog) => `{{${dialog}:`;
 
 /** how the blocks that read from the wiki ask for what they show, for the wiki at the API address */
 export function blockReaders(
   apiPrefix: string,
   xfetch: (path: string, options?: any) => Promise<any>,
-): Pick<BlockContext, 'report' | 'decisions' | 'include'> {
+): Pick<BlockContext, 'report' | 'decisions' | 'include' | 'diagram'> {
   return {
+    diagram: ({ projectId, diagramId, version }) =>
+      xfetch(`/api/projects/${projectId}/diagrams/${diagramId}/versions/${version}`)
+        .then((response: Response) => response.json())
+        .then((result: { data?: { name: string; data?: DiagramData } }) =>
+          result?.data?.data ? { name: result.data.name, data: result.data.data } : null,
+        ),
     decisions: query =>
       xfetch(`${apiPrefix}/wiki/decisions?${new URLSearchParams(query)}`)
         .then((response: Response) => response.json())

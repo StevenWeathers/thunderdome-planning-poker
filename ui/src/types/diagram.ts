@@ -139,3 +139,24 @@ export interface DiagramVersion {
   createdAt: string;
   data?: DiagramData;
 }
+
+/** a diagram a work item has to do with */
+export type ItemDiagram = {
+  id: string;
+  name: string;
+  /** what is drawn now, not a published version */
+  data: DiagramData;
+  /** put on the item, and can be taken off again */
+  attached: boolean;
+  /** has a shape linked to the item, which is changed in the diagram */
+  onShape: boolean;
+};
+
+/** a diagram a wiki page can show, with its newest published version, 0 when there is none */
+export type WikiDiagram = {
+  id: string;
+  projectId: string;
+  projectName: string;
+  name: string;
+  version: number;
+};

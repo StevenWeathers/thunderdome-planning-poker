@@ -8,6 +8,7 @@
   import { linkFinder } from '../forms/linkTargets';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import type { WikiDiagram } from '../../types/diagram';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -58,6 +59,11 @@
   // a table of work items being built from choices, for either way of writing
   let picking = $state<{ existing: string | null; apply: (text: string) => void } | null>(null);
   const chooseWorkItems = (existing: string | null, apply: (text: string) => void) => (picking = { existing, apply });
+  // the diagrams a page can show, asked for when one is being put in
+  const findDiagrams = (): Promise<WikiDiagram[]> =>
+    xfetch(`${apiPrefix}/wiki/diagrams`)
+      .then((response: Response) => response.json())
+      .then((result: { data: WikiDiagram[] }) => result.data);
   // content of another service being embedded, for either way of writing, when the instance allows any
   let embedding = $state<{ apply: (link: string) => void } | null>(null);
   const chooseEmbed = (apply: (link: string) => void) => (embedding = { apply });
@@ -323,6 +329,7 @@
         onEmbed={canEmbed ? chooseEmbed : undefined}
         {pageLinks}
         {labelNames}
+        {findDiagrams}
       />
     {:else}
       <!-- kept while the preview shows, so that nothing typed or its undo history is lost -->
@@ -348,6 +355,7 @@
               onWorkItems={chooseWorkItems}
               onEmbed={canEmbed ? chooseEmbed : undefined}
               {labelNames}
+              {findDiagrams}
               onChange={(next: string) => (html = next)}
             />
             {/key}

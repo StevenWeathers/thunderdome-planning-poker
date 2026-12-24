@@ -43,6 +43,7 @@
   import ItemInitiatives from '../initiative/ItemInitiatives.svelte';
   import ItemFeedback from '../feedback/ItemFeedback.svelte';
   import ItemWikiPages from './ItemWikiPages.svelte';
+  import ItemDiagrams from './ItemDiagrams.svelte';
   import ItemWorklog from './ItemWorklog.svelte';
   import ItemWorklogActivity from './ItemWorklogActivity.svelte';
   import Modal from '../global/Modal.svelte';
@@ -886,6 +887,18 @@
 
         {#if AppConfig.FeatureWiki && featureOn('wiki')}
           <ItemWikiPages {xfetch} {notifications} {projectPrefix} itemId={item.id} />
+        {/if}
+
+        {#if featureOn('diagrams')}
+          <ItemDiagrams
+            {xfetch}
+            {notifications}
+            {projectPrefix}
+            {projectId}
+            itemId={item.id}
+            version={item.updatedAt}
+            readOnly={locked}
+          />
         {/if}
 
         <ItemAttachments

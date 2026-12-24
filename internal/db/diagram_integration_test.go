@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/diagram"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -107,6 +108,61 @@ func TestDiagrams(t *testing.T) {
 		_, err = diagrams.ApplyDiagramOps(ctx, otherID, created.ID, userID,
 			[]thunderdome.DiagramOp{{Op: thunderdome.DiagramOpRemove, ID: "x"}})
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
+	})
+
+	t.Run("is found on a work item when attached or a shape is linked", func(t *testing.T) {
+		newItem := func(project string, key string) string {
+			return insert(`INSERT INTO thunderdome.project_item (project_id, item_key, title, type_id, status_id, rank)
+				VALUES ($1, $2::varchar, 'item',
+					(SELECT id FROM thunderdome.item_type WHERE organization_id IS NULL LIMIT 1),
+					(SELECT id FROM thunderdome.item_status LIMIT 1),
+					$2::text) RETURNING id`, project, key)
+		}
+		item, elsewhere := newItem(projectID, "ONE-1"), newItem(otherID, "TWO-1")
+		linked, err := diagrams.CreateDiagram(ctx, projectID, userID, "Linked", thunderdome.DiagramData{
+			Nodes: []thunderdome.DiagramNode{{ID: "a", Type: "card", W: 10, H: 10, Color: "default",
+				Link: &thunderdome.DiagramLink{Type: "workItem", ID: item, Label: "ONE-1"}}},
+			Edges: []thunderdome.DiagramEdge{},
+		})
+		require.NoError(t, err)
+
+		require.NoError(t, diagrams.AttachDiagram(ctx, projectID, item, created.ID, userID))
+		require.NoError(t, diagrams.AttachDiagram(ctx, projectID, item, created.ID, userID), "again")
+		found, err := diagrams.ListItemDiagrams(ctx, projectID, item)
+		require.NoError(t, err)
+		require.Len(t, found, 2)
+		assert.Equal(t, linked.ID, found[0].ID)
+		assert.Equal(t, []bool{false, true}, []bool{found[0].Attached, found[0].OnShape})
+		assert.True(t, found[1].Attached)
+
+		// neither the item nor the diagram of another project can be put together with one of this
+		assert.ErrorIs(t, diagrams.AttachDiagram(ctx, projectID, elsewhere, created.ID, userID),
+			thunderdome.ErrDiagramNotFound)
+		assert.ErrorIs(t, diagrams.AttachDiagram(ctx, otherID, elsewhere, created.ID, userID),
+			thunderdome.ErrDiagramNotFound)
+		assert.ErrorIs(t, diagrams.DetachDiagram(ctx, otherID, item, created.ID), thunderdome.ErrDiagramNotFound)
+		none, err := diagrams.ListItemDiagrams(ctx, otherID, item)
+		require.NoError(t, err)
+		assert.Empty(t, none)
+
+		require.NoError(t, diagrams.DetachDiagram(ctx, projectID, item, created.ID))
+		found, err = diagrams.ListItemDiagrams(ctx, projectID, item)
+		require.NoError(t, err)
+		require.Len(t, found, 1)
+
+		wikis := &wiki.Service{DB: d.DB, Logger: d.Logger}
+		wikiID, err := wikis.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: projectID})
+		require.NoError(t, err)
+		offered, err := wikis.Diagrams(ctx, wikiID, "")
+		require.NoError(t, err)
+		require.Len(t, offered, 2, "only the wiki's own project")
+		assert.Equal(t, []int{2, 0}, []int{offered[0].Version + offered[1].Version, 0})
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.project_disabled_feature (project_id, feature)
+			VALUES ($1, 'diagrams')`, projectID)
+		require.NoError(t, err)
+		offered, err = wikis.Diagrams(ctx, wikiID, "")
+		require.NoError(t, err)
+		assert.Empty(t, offered)
 	})
 
 	t.Run("goes with its versions when deleted", func(t *testing.T) {

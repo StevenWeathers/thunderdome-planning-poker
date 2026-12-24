@@ -17,6 +17,9 @@ type DiagramDataSvc interface {
 	UpdateDiagram(ctx context.Context, projectID string, diagramID string, userID string, name string,
 		data thunderdome.DiagramData, revision int) (*thunderdome.Diagram, error)
 	DeleteDiagram(ctx context.Context, projectID string, diagramID string) error
+	ListItemDiagrams(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemDiagram, error)
+	AttachDiagram(ctx context.Context, projectID string, itemID string, diagramID string, userID string) error
+	DetachDiagram(ctx context.Context, projectID string, itemID string, diagramID string) error
 	ApplyDiagramOps(ctx context.Context, projectID string, diagramID string, userID string,
 		ops []thunderdome.DiagramOp) (int, error)
 	PublishDiagram(ctx context.Context, projectID string, diagramID string, userID string, note string,

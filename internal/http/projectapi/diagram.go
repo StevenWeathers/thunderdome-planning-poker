@@ -342,3 +342,90 @@ func (s *Service) handleGetProjectDiagramVersion() http.HandlerFunc {
 		web.Success(w, http.StatusOK, version, nil)
 	}
 }
+
+// handleGetItemDiagrams gets the diagrams of a work item
+//
+//	@Summary		Get Work Item Diagrams
+//	@Description	get the diagrams attached to a work item, or with a shape linked to it
+//	@Tags			diagram
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the work item ID"
+//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.ItemDiagram}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/diagrams [get]
+func (s *Service) handleGetItemDiagrams() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		diagrams, err := s.DiagramDataSvc.ListItemDiagrams(r.Context(), ids[0], ids[1])
+		if err != nil {
+			s.diagramFailure(w, r, "list item diagrams", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, diagrams, nil)
+	}
+}
+
+// handleItemDiagramAttach attaches a diagram to a work item
+//
+//	@Summary		Attach Work Item Diagram
+//	@Description	attach a diagram of the project to a work item
+//	@Tags			diagram
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the work item ID"
+//	@Param			diagramId	path		string	true	"the diagram ID"
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/diagrams/{diagramId} [put]
+func (s *Service) handleItemDiagramAttach() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "itemId", "diagramId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
+		if err := s.DiagramDataSvc.AttachDiagram(r.Context(), ids[0], ids[1], ids[2], userID); err != nil {
+			s.diagramFailure(w, r, "attach diagram", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, nil, nil)
+	}
+}
+
+// handleItemDiagramDetach takes a diagram off a work item
+//
+//	@Summary		Detach Work Item Diagram
+//	@Description	take an attached diagram off a work item, shapes linked to the item are left
+//	@Tags			diagram
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the work item ID"
+//	@Param			diagramId	path		string	true	"the diagram ID"
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/diagrams/{diagramId} [delete]
+func (s *Service) handleItemDiagramDetach() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "itemId", "diagramId")
+		if !ok {
+			return
+		}
+		if err := s.DiagramDataSvc.DetachDiagram(r.Context(), ids[0], ids[1], ids[2]); err != nil {
+			s.diagramFailure(w, r, "detach diagram", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, nil, nil)
+	}
+}

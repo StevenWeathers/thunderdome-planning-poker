@@ -6,6 +6,7 @@
   import {
     STATUS_COLORS,
     dateToken,
+    type BlockDialog,
     includeToken,
     parseInline,
     parseReport,
@@ -14,23 +15,27 @@
     statusToken,
     type StatusColor,
   } from './wikiBlocks';
+  import { diagramToken, parseDiagramToken } from './diagramBlock';
   import LL from '../../i18n/i18n-svelte';
+  import type { WikiDiagram } from '../../types/diagram';
 
   // Makes, or changes, a block from choices rather than from the text it is kept as: a date or a status that stands
   // among the words of a page, or a report of pages or an included page that stands in a paragraph of its own.
   interface Props {
-    kind: 'date' | 'status' | 'report' | 'include';
+    kind: BlockDialog;
     /** the text of the one being changed, none for a new one */
     existing: string | null;
     /** the names of the wiki's labels, which a report can be for */
     labels?: string[];
     /** the pages that can be included */
     pages?: { id: string; title: string }[];
+    /** reads the diagrams a page can show */
+    findDiagrams?: () => Promise<WikiDiagram[]>;
     onApply: (text: string) => void;
     onClose: () => void;
   }
 
-  let { kind, existing, labels = [], pages = [], onApply, onClose }: Props = $props();
+  let { kind, existing, labels = [], pages = [], findDiagrams, onApply, onClose }: Props = $props();
 
   const today = () => dateToken(new Date()).slice('{{date:'.length, -2);
   const start = untrack(() => parseInline(existing ?? ''));
@@ -47,6 +52,22 @@
     untrack(() => (kind === 'include' && existing?.startsWith('{{include:') ? existing.slice('{{include:'.length, -2).trim() : '')),
   );
 
+  const drawn = untrack(() => (kind === 'diagram' ? parseDiagramToken(existing ?? '') : null));
+  let diagrams = $state.raw<WikiDiagram[] | null>(null);
+  let failed = $state(false);
+  let diagramId = $state(drawn?.diagramId ?? '');
+  // 0 stands for the newest published one
+  let diagramVersion = $state(drawn?.version ?? 0);
+  untrack(() => {
+    if (kind === 'diagram') {
+      findDiagrams?.()
+        .then(list => (diagrams = list))
+        .catch(() => (failed = true));
+    }
+  });
+  const diagram = $derived(diagrams?.find(found => found.id === diagramId && found.version > 0));
+  const shownVersion = $derived(diagramVersion || (diagram?.version ?? 0));
+
   const colorNames = $derived<Record<StatusColor, string>>({
     gray: $LL.wikiBlockColorGray(),
     blue: $LL.colorBlue(),
@@ -62,13 +83,14 @@
       status: $LL.workItemStatus(),
       report: $LL.wikiBlockReport(),
       include: $LL.wikiBlockInclude(),
+      diagram: $LL.wikiBlockDiagram(),
     }[kind],
   );
 
   // a brace would end the text it is kept as
   const cleanLabel = $derived(label.replace(/[{}]/g, '').trim());
   const canApply = $derived(
-    kind === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(date) : kind === 'status' ? !!cleanLabel : kind === 'include' ? !!page : true,
+    kind === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(date) : kind === 'status' ? !!cleanLabel : kind === 'include' ? !!page : kind === 'diagram' ? !!diagram : true,
   );
   const field =
     'w-full rounded border-2 border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100';
@@ -85,6 +107,8 @@
           ? statusToken(color, cleanLabel)
           : kind === 'include'
             ? includeToken(page)
+            : kind === 'diagram'
+              ? diagramToken({ projectId: diagram!.projectId, diagramId, version: shownVersion })
             : reportToken({ label: reportLabel, review, owner }),
     );
   }
@@ -127,6 +151,48 @@
           {/each}
         </select>
       </label>
+    {:else if kind === 'diagram'}
+      {#if failed}
+        <p role="alert" class="text-red-600 dark:text-red-400">{$LL.wikiBlockUnavailable()}</p>
+      {:else if diagrams && !diagrams.length}
+        <p>{$LL.diagramsNone()}</p>
+      {:else}
+        <label class="block">
+          <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiBlockChooseDiagram()}</span>
+          <select
+            class={field}
+            bind:value={diagramId}
+            onchange={() => (diagramVersion = 0)}
+            required
+            data-testid="wiki-block-diagram"
+          >
+            <option value="">{$LL.wikiBlockChooseDiagram()}</option>
+            {#each diagrams ?? [] as found (found.id)}
+              <option value={found.id} disabled={!found.version}>
+                {found.projectName}: {found.name}{found.version ? '' : ` (${$LL.diagramUnpublished()})`}
+              </option>
+            {/each}
+          </select>
+        </label>
+        {#if diagram}
+          <label class="block">
+            <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.diagramVersions()}</span>
+            <select
+              class={field}
+              value={shownVersion}
+              onchange={event => (diagramVersion = Number(event.currentTarget.value))}
+              data-testid="wiki-block-diagram-version"
+            >
+              {#each { length: diagram.version }, index (index)}
+                <option value={diagram.version - index}>
+                  {$LL.diagramVersionNumber({ version: diagram.version - index })}
+                </option>
+              {/each}
+            </select>
+          </label>
+        {/if}
+        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiBlockDiagramHint()}</p>
+      {/if}
     {:else}
       <label class="block">
         <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiLabels()}</span>
@@ -161,7 +227,7 @@
     <div class="flex justify-end gap-2">
       <HollowButton onClick={onClose}>{$LL.cancel()}</HollowButton>
       <SolidButton type="submit" disabled={!canApply} testid="wiki-block-apply">
-        {existing ? $LL.update() : $LL.wikiItemsInsert()}
+        {existing ? $LL.update() : kind === 'diagram' ? $LL.wikiBlockDiagramInsert() : $LL.wikiItemsInsert()}
       </SolidButton>
     </div>
   </form>

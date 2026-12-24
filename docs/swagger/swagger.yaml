@@ -8957,6 +8957,24 @@ definitions:
         description: UserName is who reacted
         type: string
     type: object
+  thunderdome.ItemDiagram:
+    properties:
+      attached:
+        description: Attached is one put on the item, which can be taken off again
+        type: boolean
+      data:
+        allOf:
+        - $ref: '#/definitions/thunderdome.DiagramData'
+        description: Data is what is drawn now, not a published version
+      id:
+        type: string
+      name:
+        type: string
+      onShape:
+        description: OnShape has a shape tied to the item, which is changed in the
+          diagram
+        type: boolean
+    type: object
   thunderdome.ItemEmailPreferences:
     properties:
       assigned:
@@ -16735,6 +16753,21 @@ definitions:
         type: integer
       title:
         type: string
+    type: object
+  thunderdome.WikiDiagram:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      projectId:
+        type: string
+      projectName:
+        type: string
+      version:
+        description: Version is the newest published one, 0 when none has been and
+          there is nothing to show yet
+        type: integer
     type: object
   thunderdome.WikiEmbed:
     properties:
@@ -35628,6 +35661,47 @@ paths:
       summary: Get Wiki Decision Log
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/diagrams:
+    get:
+      description: |-
+        lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its
+        newest published version, which is what a page can show
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDiagram'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Diagrams for a Wiki
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/export:
     get:
       description: |-
@@ -40722,6 +40796,43 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Decision Log
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/diagrams:
+    get:
+      description: |-
+        lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its
+        newest published version, which is what a page can show
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDiagram'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Diagrams for a Wiki
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/export:
@@ -60015,6 +60126,43 @@ paths:
       summary: Get Wiki Decision Log
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/diagrams:
+    get:
+      description: |-
+        lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its
+        newest published version, which is what a page can show
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDiagram'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Diagrams for a Wiki
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/export:
     get:
       description: |-
@@ -65516,6 +65664,39 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Decision Log
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/diagrams:
+    get:
+      description: |-
+        lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its
+        newest published version, which is what a page can show
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDiagram'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Diagrams for a Wiki
       tags:
       - wiki
   /organizations/{orgId}/wiki/export:
@@ -77485,6 +77666,122 @@ paths:
       summary: Set Item Custom Fields
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/diagrams:
+    get:
+      description: get the diagrams attached to a work item, or with a shape linked
+        to it
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemDiagram'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Diagrams
+      tags:
+      - diagram
+  /projects/{projectId}/items/{itemId}/diagrams/{diagramId}:
+    delete:
+      description: take an attached diagram off a work item, shapes linked to the
+        item are left
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Detach Work Item Diagram
+      tags:
+      - diagram
+    put:
+      description: attach a diagram of the project to a work item
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Attach Work Item Diagram
+      tags:
+      - diagram
   /projects/{projectId}/items/{itemId}/feedback:
     get:
       description: |-
@@ -85332,6 +85629,39 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Decision Log
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/diagrams:
+    get:
+      description: |-
+        lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its
+        newest published version, which is what a page can show
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDiagram'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Diagrams for a Wiki
       tags:
       - wiki
   /projects/{projectId}/wiki/export:
@@ -102967,6 +103297,39 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Decision Log
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/diagrams:
+    get:
+      description: |-
+        lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its
+        newest published version, which is what a page can show
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDiagram'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Diagrams for a Wiki
       tags:
       - wiki
   /teams/{teamId}/wiki/export:

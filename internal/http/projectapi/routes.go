@@ -264,6 +264,10 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("GET "+diagrams+"/{diagramId}/versions", s.ProjectUser(s.handleGetProjectDiagramVersions()))
 		router.Handle("POST "+diagrams+"/{diagramId}/versions", s.ProjectUser(s.handleProjectDiagramPublish()))
 		router.Handle("GET "+diagrams+"/{diagramId}/versions/{version}", s.ProjectUser(s.handleGetProjectDiagramVersion()))
+		itemDiagrams := prefix + "/api/projects/{projectId}/items/{itemId}/diagrams"
+		router.Handle("GET "+itemDiagrams, s.ProjectUser(s.handleGetItemDiagrams()))
+		router.Handle("PUT "+itemDiagrams+"/{diagramId}", s.ProjectUser(s.handleItemDiagramAttach()))
+		router.Handle("DELETE "+itemDiagrams+"/{diagramId}", s.ProjectUser(s.handleItemDiagramDetach()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases", s.ProjectUser(s.handleGetProjectReleases()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/releases", s.ProjectAdmin(s.handleProjectReleaseCreate()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}", s.ProjectUser(s.handleGetProjectRelease()))

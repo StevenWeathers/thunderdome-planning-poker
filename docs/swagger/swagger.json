@@ -27794,6 +27794,72 @@
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/diagrams": {
+            "get": {
+                "description": "lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its\nnewest published version, which is what a page can show",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Diagrams for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiDiagram"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/export": {
             "get": {
                 "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
@@ -35576,6 +35642,66 @@
                         "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/diagrams": {
+            "get": {
+                "description": "lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its\nnewest published version, which is what a page can show",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Diagrams for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiDiagram"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -65807,6 +65933,66 @@
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/wiki/diagrams": {
+            "get": {
+                "description": "lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its\nnewest published version, which is what a page can show",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Diagrams for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiDiagram"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/wiki/export": {
             "get": {
                 "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
@@ -74234,6 +74420,60 @@
                         "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/diagrams": {
+            "get": {
+                "description": "lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its\nnewest published version, which is what a page can show",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Diagrams for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiDiagram"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -92732,6 +92972,186 @@
                 ]
             }
         },
+        "/projects/{projectId}/items/{itemId}/diagrams": {
+            "get": {
+                "description": "get the diagrams attached to a work item, or with a shape linked to it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Get Work Item Diagrams",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the work item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ItemDiagram"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/diagrams/{diagramId}": {
+            "put": {
+                "description": "attach a diagram of the project to a work item",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Attach Work Item Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the work item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "take an attached diagram off a work item, shapes linked to the item are left",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Detach Work Item Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the work item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items/{itemId}/feedback": {
             "get": {
                 "description": "counts the posts of the project's feedback portal that are tied to the work item, their votes and the\npeople who asked for it. Nothing of the posts themselves is given.",
@@ -104981,6 +105401,60 @@
                         "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/wiki/diagrams": {
+            "get": {
+                "description": "lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its\nnewest published version, which is what a page can show",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Diagrams for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiDiagram"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -132613,6 +133087,60 @@
                 ]
             }
         },
+        "/teams/{teamId}/wiki/diagrams": {
+            "get": {
+                "description": "lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its\nnewest published version, which is what a page can show",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Diagrams for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiDiagram"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/wiki/export": {
             "get": {
                 "description": "download the wiki, or the page named in the pageId query parameter and those below it, as a zip with\na Markdown file for each page, in folders that follow the tree. Each file begins with the page's title\nand icon as front matter. Rich text pages are converted to Markdown as their own download is, the\nimages and files the pages use are in the _assets folder, and links in the pages are pointed at them\nand at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each\npage's title as its first heading, confluence is the folder of HTML files Confluence's HTML importer\nmakes a space of, a file for each page and a folder of its images beside it, without the tree, which the\nimporter can't read. Either says what was left out, in _export-summary.md or on a page of the space.\nhtml is a static site that needs no app: a file of HTML for each page with a navigation tree,\nbreadcrumbs and links between pages, an index.html to start from, and the images, files and\nstylesheet in _assets. Blocks such as work item tables are a snapshot of what the person can see.\nA person can make 10 of these in 15 minutes.\nPages the person can't read are left out. The zip is written as it is made, and what would take\nup more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the\nwhole wiki.",
@@ -158543,6 +159071,33 @@
                 }
             }
         },
+        "thunderdome.ItemDiagram": {
+            "type": "object",
+            "properties": {
+                "attached": {
+                    "description": "Attached is one put on the item, which can be taken off again",
+                    "type": "boolean"
+                },
+                "data": {
+                    "description": "Data is what is drawn now, not a published version",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.DiagramData"
+                        }
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "onShape": {
+                    "description": "OnShape has a shape tied to the item, which is changed in the diagram",
+                    "type": "boolean"
+                }
+            }
+        },
         "thunderdome.ItemEmailPreferences": {
             "type": "object",
             "properties": {
@@ -169487,6 +170042,27 @@
                 },
                 "title": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiDiagram": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version is the newest published one, 0 when none has been and there is nothing to show yet",
+                    "type": "integer"
                 }
             }
         },
