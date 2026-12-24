@@ -159,6 +159,17 @@ export interface DiagramVersion {
   createdBy: string;
   createdAt: string;
   data?: DiagramData;
+  /** where its sign-off stands, left out when no one was asked */
+  approval?: 'in_review' | 'approved' | 'changes_requested';
+}
+
+/** a person asked to approve a version */
+export interface DiagramApprover {
+  userId: string;
+  name: string;
+  decision: '' | 'approved' | 'changes_requested';
+  note: string;
+  decidedAt?: string;
 }
 
 /** a diagram a work item has to do with */

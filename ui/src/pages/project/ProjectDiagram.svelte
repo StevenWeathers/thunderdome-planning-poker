@@ -6,6 +6,8 @@
   import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
   import DiagramHistory from '../../components/diagram/DiagramHistory.svelte';
   import DiagramComments from '../../components/diagram/DiagramComments.svelte';
+  import DiagramSignOff from '../../components/diagram/DiagramSignOff.svelte';
+  import WikiApprovalBadge from '../../components/wiki/WikiApprovalBadge.svelte';
   import DiagramCompare from '../../components/diagram/DiagramCompare.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
@@ -61,6 +63,8 @@
   let publishing = $state(false);
   let note = $state('');
   let history = $state.raw<DiagramVersion[] | null>(null);
+  // the version whose sign-off is shown
+  let signing = $state<number | null>(null);
   let comparing = $state.raw<{ versions: DiagramVersion[]; version: number } | null>(null);
   let following = $state<string | null>(null);
   let watching = $state(false);
@@ -299,6 +303,12 @@
     }
     const query = new URLSearchParams(window.location.search);
     showComments = query.has('comments');
+    // a notification of a sign-off opens its version
+    const signOff = Number(query.get('signoff'));
+    if (signOff > 0) {
+      signing = signOff;
+      void openHistory();
+    }
     trail = (query.get('from') ?? '')
       .split(',')
       .filter(id => /^[0-9a-f-]{36}$/i.test(id) && id !== diagramId)
@@ -597,15 +607,24 @@
         {/if}
         <ul class="max-h-96 space-y-3 overflow-y-auto">
           {#each history as entry (entry.version)}
-            <li class="flex items-start justify-between gap-3" data-testid="diagram-version">
-              <div class="min-w-0 break-words">
-                <div class="font-semibold">{$LL.diagramVersionNumber({ version: entry.version })}</div>
+            <li class="flex flex-wrap items-start justify-between gap-3" data-testid="diagram-version">
+              <div class="min-w-0 flex-1 break-words">
+                <div class="flex flex-wrap items-center gap-2 font-semibold">
+                  {$LL.diagramVersionNumber({ version: entry.version })}
+                  <WikiApprovalBadge status={entry.approval ?? ''} />
+                </div>
                 {#if entry.note}<div>{entry.note}</div>{/if}
                 <div class="text-sm text-gray-600 dark:text-gray-400">
                   {entry.createdBy} · {new Date(entry.createdAt).toLocaleString()}
                 </div>
               </div>
               <div class="flex flex-wrap justify-end gap-2">
+                <HollowButton
+                  onClick={() => (signing = signing === entry.version ? null : entry.version)}
+                  testid="diagram-version-signoff"
+                >
+                  {$LL.wikiApproval()}
+                </HollowButton>
                 <HollowButton onClick={() => compare(entry.version)} testid="diagram-version-compare">
                   {$LL.diagramCompare()}
                 </HollowButton>
@@ -621,6 +640,20 @@
                   </HollowButton>
                 {/if}
               </div>
+              {#if signing === entry.version}
+                <div class="w-full">
+                  <DiagramSignOff
+                    {xfetch}
+                    {notifications}
+                    {projectId}
+                    path="{diagramPath}/versions/{entry.version}"
+                    userId={$user.id}
+                    canAsk={canEdit}
+                    {isAdmin}
+                    onChange={openHistory}
+                  />
+                </div>
+              {/if}
             </li>
           {/each}
         </ul>

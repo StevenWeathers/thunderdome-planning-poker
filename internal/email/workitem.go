@@ -247,8 +247,8 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 	return s.send(n.UserName, n.UserEmail, n.PageTitle, emailBody)
 }
 
-// sendDiagramNotification emails a person about a new version of a diagram they watch, a comment on one, or a mention
-// or reply in its comments
+// sendDiagramNotification emails a person about a new version of a diagram they watch, its sign off, a comment on one,
+// or a mention or reply in its comments
 func (s *Service) sendDiagramNotification(n thunderdome.QueuedItemEmail) error {
 	actor := n.Actor
 	if actor == "" {
@@ -256,7 +256,20 @@ func (s *Service) sendDiagramNotification(n thunderdome.QueuedItemEmail) error {
 	}
 	intro := fmt.Sprintf("%s published version %s of the diagram %s, which you watch.", actor, n.Version, n.DiagramName)
 	link := s.Config.AppURL + "projects/" + n.ProjectID + "/diagrams/" + n.DiagramID
-	if n.Type != thunderdome.NotificationTypeDiagramPublished {
+	switch n.Type {
+	case thunderdome.NotificationTypeDiagramApprovalRequested, thunderdome.NotificationTypeDiagramApproved,
+		thunderdome.NotificationTypeDiagramChangesRequested:
+		summary := "%s asked you to approve version %s of the diagram %s."
+		switch n.Type {
+		case thunderdome.NotificationTypeDiagramApproved:
+			summary = "%s approved version %s of the diagram %s."
+		case thunderdome.NotificationTypeDiagramChangesRequested:
+			summary = "%s asked for changes to version %s of the diagram %s."
+		}
+		intro = fmt.Sprintf(summary, actor, n.Version, n.DiagramName)
+		link += "?signoff=" + n.Version
+	case thunderdome.NotificationTypeDiagramCommented, thunderdome.NotificationTypeDiagramCommentMentioned,
+		thunderdome.NotificationTypeDiagramCommentReply:
 		summary := "%s commented on the diagram %s, which you watch."
 		switch n.Type {
 		case thunderdome.NotificationTypeDiagramCommentMentioned:
