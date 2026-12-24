@@ -330,6 +330,10 @@ const versionColumns = `v.version, v.name, v.note, COALESCE(u.name, ''), v.creat
 // ListDiagramVersions gets a diagram's published versions, newest first, without what they draw
 func (s *Service) ListDiagramVersions(ctx context.Context, projectID string,
 	diagramID string) ([]*thunderdome.DiagramVersion, error) {
+	approvals, err := s.approvalStatuses(ctx, diagramID)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT `+versionColumns+` ORDER BY v.version DESC`, projectID, diagramID)
 	if err != nil {
@@ -343,6 +347,7 @@ func (s *Service) ListDiagramVersions(ctx context.Context, projectID string,
 		if err := rows.Scan(&v.Version, &v.Name, &v.Note, &v.CreatedBy, &v.CreatedAt); err != nil {
 			return nil, fmt.Errorf("scan diagram version error: %w", err)
 		}
+		v.Approval = approvals[v.Version]
 		versions = append(versions, v)
 	}
 	if err := rows.Err(); err != nil {

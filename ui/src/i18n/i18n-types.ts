@@ -14322,6 +14322,41 @@ type RootTranslation = {
 	 */
 	diagramShapeDocument: string
 	/**
+	 * A​s​k​ ​t​o​ ​a​p​p​r​o​v​e
+	 */
+	diagramSignOffAsk: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​e​r​s​o​n
+	 */
+	diagramSignOffPerson: string
+	/**
+	 * N​o​ ​o​n​e​ ​h​a​s​ ​b​e​e​n​ ​a​s​k​e​d​ ​t​o​ ​a​p​p​r​o​v​e​ ​t​h​i​s​ ​v​e​r​s​i​o​n​.
+	 */
+	diagramSignOffNone: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramSignOffRemove: RequiredParams<'name'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​a​p​p​r​o​v​e​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​d​i​a​g​r​a​m
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationDiagramApprovalRequested: RequiredParams<'actor' | 'version'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​p​p​r​o​v​e​d​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​d​i​a​g​r​a​m
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationDiagramApproved: RequiredParams<'actor' | 'version'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​f​o​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​d​i​a​g​r​a​m
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationDiagramChangesRequested: RequiredParams<'actor' | 'version'>
+	/**
 	 * D​i​a​g​r​a​m
 	 */
 	diagramLinkDiagram: string
@@ -46079,6 +46114,34 @@ export type TranslationFunctions = {
 	 * Document
 	 */
 	diagramShapeDocument: () => LocalizedString
+	/**
+	 * Ask to approve
+	 */
+	diagramSignOffAsk: () => LocalizedString
+	/**
+	 * Choose a person
+	 */
+	diagramSignOffPerson: () => LocalizedString
+	/**
+	 * No one has been asked to approve this version.
+	 */
+	diagramSignOffNone: () => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	diagramSignOffRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * {actor} asked you to approve version {version} of a diagram
+	 */
+	notificationDiagramApprovalRequested: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * {actor} approved version {version} of a diagram
+	 */
+	notificationDiagramApproved: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * {actor} asked for changes to version {version} of a diagram
+	 */
+	notificationDiagramChangesRequested: (arg: { actor: string, version: string }) => LocalizedString
 	/**
 	 * Diagram
 	 */

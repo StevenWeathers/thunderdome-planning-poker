@@ -68,9 +68,13 @@ const (
 	NotificationTypeDiagramCommented        = "DIAGRAM_COMMENTED"
 	NotificationTypeDiagramCommentMentioned = "DIAGRAM_COMMENT_MENTIONED"
 	NotificationTypeDiagramCommentReply     = "DIAGRAM_COMMENT_REPLY"
-	NotificationTypeWikiMentioned           = "WIKI_MENTIONED"
-	NotificationTypeWikiCommentMentioned    = "WIKI_COMMENT_MENTIONED"
-	NotificationTypeWikiCommentReply        = "WIKI_COMMENT_REPLY"
+	// the sign off of a diagram version: a person asked to approve one, and their answer to the one who asked
+	NotificationTypeDiagramApprovalRequested = "DIAGRAM_APPROVAL_REQUESTED"
+	NotificationTypeDiagramApproved          = "DIAGRAM_APPROVED"
+	NotificationTypeDiagramChangesRequested  = "DIAGRAM_CHANGES_REQUESTED"
+	NotificationTypeWikiMentioned            = "WIKI_MENTIONED"
+	NotificationTypeWikiCommentMentioned     = "WIKI_COMMENT_MENTIONED"
+	NotificationTypeWikiCommentReply         = "WIKI_COMMENT_REPLY"
 	// the changes to a wiki page its watchers are told of
 	NotificationTypeWikiPageUpdated   = "WIKI_PAGE_UPDATED"
 	NotificationTypeWikiPageCommented = "WIKI_PAGE_COMMENTED"
@@ -129,7 +133,8 @@ var WikiNotificationTypes = []string{
 // DiagramNotificationTypes are the notifications about a diagram, which their reference ID names
 var DiagramNotificationTypes = []string{
 	NotificationTypeDiagramPublished, NotificationTypeDiagramCommented, NotificationTypeDiagramCommentMentioned,
-	NotificationTypeDiagramCommentReply,
+	NotificationTypeDiagramCommentReply, NotificationTypeDiagramApprovalRequested, NotificationTypeDiagramApproved,
+	NotificationTypeDiagramChangesRequested,
 }
 
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
@@ -183,7 +188,7 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeCheckinReminder:
 		return ""
 	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested,
-		NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
+		NotificationTypeDiagramApprovalRequested, NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
 		NotificationTypeReviewOverdue:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
@@ -191,7 +196,8 @@ func ItemEmailGroup(notificationType string) string {
 		NotificationTypeWikiQuestionMentioned, NotificationTypeDiagramCommentMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply, NotificationTypeCheckinHelpOffered,
-		NotificationTypeRetroReply, NotificationTypeWikiCommentReply, NotificationTypeDiagramCommentReply:
+		NotificationTypeRetroReply, NotificationTypeWikiCommentReply, NotificationTypeDiagramCommentReply,
+		NotificationTypeDiagramApproved, NotificationTypeDiagramChangesRequested:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps

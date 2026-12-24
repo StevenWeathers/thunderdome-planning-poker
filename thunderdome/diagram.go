@@ -234,6 +234,8 @@ type DiagramVersion struct {
 	Note      string    `json:"note"`
 	CreatedBy string    `json:"createdBy"`
 	CreatedAt time.Time `json:"createdAt"`
+	// Approval is where its sign off stands, empty when no one was asked, and only set in lists
+	Approval string `json:"approval,omitempty"`
 	// Data is only sent with a single version
 	Data *DiagramData `json:"data,omitempty"`
 }

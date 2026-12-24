@@ -42,6 +42,14 @@ const workItem = (message: (LL: TranslationFunctions, actor: string, data: Recor
 });
 
 // about a comment on a diagram
+// about the sign-off of a diagram version, which opens with it shown
+const diagramSignOff = (message: (LL: TranslationFunctions, actor: string, version: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser(), data.version),
+  href: ({ referenceId, data }: UserNotification) =>
+    `${appRoutes.projects}/${data.projectId}/diagrams/${referenceId}?signoff=${data.version}`,
+});
+
 const diagramComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
     message(LL, data.actor || LL.commentDeletedUser()),
@@ -272,6 +280,13 @@ export const notificationTypes: Record<string, NotificationType> = {
   DIAGRAM_COMMENTED: diagramComment((LL, actor) => LL.notificationDiagramCommented({ actor })),
   DIAGRAM_COMMENT_MENTIONED: diagramComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   DIAGRAM_COMMENT_REPLY: diagramComment((LL, actor) => LL.notificationItemReply({ actor })),
+  DIAGRAM_APPROVAL_REQUESTED: diagramSignOff((LL, actor, version) =>
+    LL.notificationDiagramApprovalRequested({ actor, version }),
+  ),
+  DIAGRAM_APPROVED: diagramSignOff((LL, actor, version) => LL.notificationDiagramApproved({ actor, version })),
+  DIAGRAM_CHANGES_REQUESTED: diagramSignOff((LL, actor, version) =>
+    LL.notificationDiagramChangesRequested({ actor, version }),
+  ),
   WIKI_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_REPLY: wikiPage((LL, actor) => LL.notificationItemReply({ actor })),

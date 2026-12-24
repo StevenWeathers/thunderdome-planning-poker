@@ -279,6 +279,13 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("POST "+comments+"/{commentId}/reactions", s.ProjectUser(s.handleProjectDiagramCommentReactionAdd()))
 		router.Handle("DELETE "+comments+"/{commentId}/reactions/{reactionId}",
 			s.ProjectUser(s.handleProjectDiagramCommentReactionDelete()))
+		version := diagrams + "/{diagramId}/versions/{version}"
+		router.Handle("GET "+version+"/approvals", s.ProjectUser(s.handleGetProjectDiagramApproval()))
+		router.Handle("PUT "+version+"/approval-rule", s.ProjectUser(s.handleProjectDiagramApprovalRule()))
+		router.Handle("POST "+version+"/approvals", s.ProjectUser(s.handleProjectDiagramApprovalRequest()))
+		router.Handle("DELETE "+version+"/approvals/{userId}", s.ProjectUser(s.handleProjectDiagramApproverRemove()))
+		// those who can only read the project may be asked too
+		router.Handle("PUT "+version+"/decision", s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramDecision())))
 		favorite := diagrams + "/{diagramId}/favorite"
 		router.Handle("GET "+favorite, s.ProjectUser(s.handleGetProjectDiagramFavorite()))
 		router.Handle("PUT "+favorite, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramFavorite(true))))
