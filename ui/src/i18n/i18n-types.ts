@@ -13751,6 +13751,55 @@ type RootTranslation = {
 	 */
 	diagramHistoryRenamed: string
 	/**
+	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​a​ ​d​i​a​g​r​a​m​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 */
+	notificationDiagramCommented: RequiredParams<'actor'>
+	/**
+	 * C​o​m​m​e​n​t
+	 */
+	diagramComment: string
+	/**
+	 * O​p​e​n​ ​c​o​m​m​e​n​t​ ​t​h​r​e​a​d​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramShapeComments: RequiredParams<'count'>
+	/**
+	 * C​o​m​m​e​n​t​s​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m
+	 */
+	diagramCommentsTitle: string
+	/**
+	 * N​e​w​ ​c​o​m​m​e​n​t​s​ ​a​r​e​ ​a​b​o​u​t​:​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramCommentAbout: RequiredParams<'name'>
+	/**
+	 * t​h​e​ ​w​h​o​l​e​ ​d​i​a​g​r​a​m
+	 */
+	diagramWhole: string
+	/**
+	 * A​b​o​u​t​:​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramAbout: RequiredParams<'name'>
+	/**
+	 * A​b​o​u​t​:​ ​{​n​a​m​e​}​ ​(​d​e​l​e​t​e​d​)
+	 * @param {string} name
+	 */
+	diagramAboutDeleted: RequiredParams<'name'>
+	/**
+	 * H​i​d​e​ ​r​e​s​o​l​v​e​d
+	 */
+	diagramHideResolved: string
+	/**
+	 * N​o​ ​c​o​m​m​e​n​t​s​ ​y​e​t
+	 */
+	diagramNoComments: string
+	/**
+	 * C​l​o​s​e​ ​c​o​m​m​e​n​t​s
+	 */
+	diagramCloseComments: string
+	/**
 	 * {​a​c​t​o​r​}​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​d​i​a​g​r​a​m​ ​y​o​u​ ​w​a​t​c​h
 	 * @param {string} actor
 	 * @param {string} version
@@ -45319,6 +45368,50 @@ export type TranslationFunctions = {
 	 * Renamed
 	 */
 	diagramHistoryRenamed: () => LocalizedString
+	/**
+	 * {actor} commented on a diagram you watch
+	 */
+	notificationDiagramCommented: (arg: { actor: string }) => LocalizedString
+	/**
+	 * Comment
+	 */
+	diagramComment: () => LocalizedString
+	/**
+	 * Open comment threads: {count}
+	 */
+	diagramShapeComments: (arg: { count: number }) => LocalizedString
+	/**
+	 * Comments on the diagram
+	 */
+	diagramCommentsTitle: () => LocalizedString
+	/**
+	 * New comments are about: {name}
+	 */
+	diagramCommentAbout: (arg: { name: string }) => LocalizedString
+	/**
+	 * the whole diagram
+	 */
+	diagramWhole: () => LocalizedString
+	/**
+	 * About: {name}
+	 */
+	diagramAbout: (arg: { name: string }) => LocalizedString
+	/**
+	 * About: {name} (deleted)
+	 */
+	diagramAboutDeleted: (arg: { name: string }) => LocalizedString
+	/**
+	 * Hide resolved
+	 */
+	diagramHideResolved: () => LocalizedString
+	/**
+	 * No comments yet
+	 */
+	diagramNoComments: () => LocalizedString
+	/**
+	 * Close comments
+	 */
+	diagramCloseComments: () => LocalizedString
 	/**
 	 * {actor} published version {version} of a diagram you watch
 	 */

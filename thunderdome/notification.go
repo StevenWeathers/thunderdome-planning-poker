@@ -63,10 +63,14 @@ const (
 	NotificationTypeRoadmapHealth   = "ROADMAP_HEALTH"
 	NotificationTypeProjectHealth   = "PROJECT_HEALTH"
 	// NotificationTypeDiagramPublished tells those who watch a diagram, which is the reference, of a new version of it
-	NotificationTypeDiagramPublished     = "DIAGRAM_PUBLISHED"
-	NotificationTypeWikiMentioned        = "WIKI_MENTIONED"
-	NotificationTypeWikiCommentMentioned = "WIKI_COMMENT_MENTIONED"
-	NotificationTypeWikiCommentReply     = "WIKI_COMMENT_REPLY"
+	NotificationTypeDiagramPublished = "DIAGRAM_PUBLISHED"
+	// the comments on a diagram: one added to a diagram the person watches, a mention in one and a reply to theirs
+	NotificationTypeDiagramCommented        = "DIAGRAM_COMMENTED"
+	NotificationTypeDiagramCommentMentioned = "DIAGRAM_COMMENT_MENTIONED"
+	NotificationTypeDiagramCommentReply     = "DIAGRAM_COMMENT_REPLY"
+	NotificationTypeWikiMentioned           = "WIKI_MENTIONED"
+	NotificationTypeWikiCommentMentioned    = "WIKI_COMMENT_MENTIONED"
+	NotificationTypeWikiCommentReply        = "WIKI_COMMENT_REPLY"
 	// the changes to a wiki page its watchers are told of
 	NotificationTypeWikiPageUpdated   = "WIKI_PAGE_UPDATED"
 	NotificationTypeWikiPageCommented = "WIKI_PAGE_COMMENTED"
@@ -123,7 +127,10 @@ var WikiNotificationTypes = []string{
 }
 
 // DiagramNotificationTypes are the notifications about a diagram, which their reference ID names
-var DiagramNotificationTypes = []string{NotificationTypeDiagramPublished}
+var DiagramNotificationTypes = []string{
+	NotificationTypeDiagramPublished, NotificationTypeDiagramCommented, NotificationTypeDiagramCommentMentioned,
+	NotificationTypeDiagramCommentReply,
+}
 
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
 var ProjectNotificationTypes = []string{NotificationTypeProjectHealth}
@@ -181,10 +188,10 @@ func ItemEmailGroup(notificationType string) string {
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
-		NotificationTypeWikiQuestionMentioned:
+		NotificationTypeWikiQuestionMentioned, NotificationTypeDiagramCommentMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply, NotificationTypeCheckinHelpOffered,
-		NotificationTypeRetroReply, NotificationTypeWikiCommentReply:
+		NotificationTypeRetroReply, NotificationTypeWikiCommentReply, NotificationTypeDiagramCommentReply:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps

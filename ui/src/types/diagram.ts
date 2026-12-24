@@ -1,3 +1,5 @@
+import type { ThreadedComment } from '../components/comments/threads';
+
 export type DiagramNodeType =
   | 'rectangle'
   | 'rounded'
@@ -184,3 +186,16 @@ export type DiagramHistoryEntry = {
   /** only sent with a single entry */
   data?: DiagramData;
 };
+
+/** what someone said about a diagram, or about a shape or connector of it */
+export interface DiagramComment extends ThreadedComment {
+  user_name: string;
+  avatar: string;
+  gravatarHash: string;
+  pictureUrl: string;
+  /** the shape or connector the thread is about, empty for the diagram */
+  targetId: string;
+  /** what that was when commented on, for when it is no longer drawn */
+  targetType: string;
+  targetText: string;
+}

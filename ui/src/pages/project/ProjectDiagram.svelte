@@ -5,6 +5,7 @@
   import DiagramDetails from '../../components/diagram/DiagramDetails.svelte';
   import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
   import DiagramHistory from '../../components/diagram/DiagramHistory.svelte';
+  import DiagramComments from '../../components/diagram/DiagramComments.svelte';
   import DiagramCompare from '../../components/diagram/DiagramCompare.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
@@ -15,7 +16,7 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
   import { printDiagram } from '../../components/diagram/diagramPrint';
-  import { Eye, EyeOff } from '@lucide/svelte';
+  import { Eye, EyeOff, MessageSquare } from '@lucide/svelte';
   import { diagramToken } from '../../components/wiki/diagramBlock';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -25,7 +26,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
-  import type { Diagram, DiagramData, DiagramLabel, DiagramVersion } from '../../types/diagram';
+  import type { Diagram, DiagramComment, DiagramData, DiagramLabel, DiagramVersion } from '../../types/diagram';
 
   interface Props {
     xfetch: ApiClient;
@@ -62,6 +63,23 @@
   let comparing = $state.raw<{ versions: DiagramVersion[]; version: number } | null>(null);
   let following = $state<string | null>(null);
   let watching = $state(false);
+  let comments = $state.raw<DiagramComment[]>([]);
+  let showComments = $state(false);
+  let selectedIds = $state.raw<string[]>([]);
+
+  const openThreads = $derived(comments.filter(comment => !comment.parent_id && !comment.resolvedAt));
+  // how many open threads each shape or connector has
+  const commented = $derived(
+    openThreads.reduce(
+      (counts, { targetId }) => (targetId ? counts.set(targetId, (counts.get(targetId) ?? 0) + 1) : counts),
+      new Map<string, number>(),
+    ),
+  );
+
+  const readComments = () =>
+    json(`${diagramPath}/comments`)
+      .then(result => (comments = result.data ?? []))
+      .catch(() => notifications.danger($LL.commentsError()));
   let editor = $state<ReturnType<typeof DiagramEditor>>();
 
   const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
@@ -217,7 +235,9 @@
           others: list => (others = list),
           refused: () => notifications.danger($LL.diagramSaveError()),
           gone,
+          comments: () => void readComments(),
         });
+        void readComments();
         await tick();
         editor?.fitView();
       })
@@ -229,6 +249,7 @@
       router.route(appRoutes.login);
       return;
     }
+    showComments = new URLSearchParams(window.location.search).has('comments');
     load();
     const warn = (event: BeforeUnloadEvent) => {
       if (live && !live.session.saved) event.preventDefault();
@@ -313,6 +334,13 @@
         <HollowButton onClick={png} testid="diagram-png">PNG</HollowButton>
         <HollowButton onClick={() => downloadSvg(data, name, transparent)} testid="diagram-svg">SVG</HollowButton>
         <HollowButton onClick={() => void printDiagram(data, name)} testid="diagram-pdf">PDF</HollowButton>
+        <HollowButton onClick={() => (showComments = !showComments)} testid="diagram-comments">
+          <span class="flex items-center gap-1">
+            <MessageSquare class="h-4 w-4" aria-hidden="true" />
+            {$LL.comments()}
+            {#if openThreads.length}({openThreads.length}){/if}
+          </span>
+        </HollowButton>
         <HollowButton onClick={toggleWatch} testid="diagram-watch">
           <span class="flex items-center gap-1">
             {#if watching}
@@ -347,7 +375,8 @@
           </p>
         </div>
       {/if}
-      <div class="min-h-0 flex-1">
+      <div class="flex min-h-0 flex-1 gap-3">
+        <div class="min-h-0 min-w-0 flex-1">
         <DiagramEditor
           bind:this={editor}
           {data}
@@ -357,11 +386,32 @@
           onPointer={state => live?.pointer(state)}
           {following}
           onUnfollow={() => (following = null)}
+          {commented}
+          onComment={() => (showComments = true)}
+          onSelect={ids => (selectedIds = ids)}
+          hideProperties={showComments}
         >
           {#snippet linkSection(link, change)}
             <DiagramLinkSection {xfetch} {projectId} {link} onChange={change} />
           {/snippet}
         </DiagramEditor>
+        </div>
+        {#if showComments}
+          <DiagramComments
+            {xfetch}
+            {notifications}
+            {projectId}
+            {diagramPath}
+            {data}
+            {comments}
+            subject={selectedIds.length === 1 ? selectedIds[0] : null}
+            readOnly={!canEdit}
+            {isAdmin}
+            onChanged={readComments}
+            onShow={id => editor?.choose(id)}
+            onClose={() => (showComments = false)}
+          />
+        {/if}
       </div>
     </div>
   {/if}
