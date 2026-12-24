@@ -33,12 +33,49 @@ func (s *Service) requireVersion(ctx context.Context, projectID string, diagramI
 	return nil
 }
 
-// ListDiagramApprovers gets who was asked to approve a version of a project's diagram and what they decided
-func (s *Service) ListDiagramApprovers(ctx context.Context, projectID string, diagramID string,
-	version int) ([]*thunderdome.DiagramApprover, error) {
+// GetDiagramApproval gets the sign off of a version of a project's diagram
+func (s *Service) GetDiagramApproval(ctx context.Context, projectID string, diagramID string,
+	version int) (*thunderdome.DiagramApproval, error) {
 	if err := s.requireVersion(ctx, projectID, diagramID, version); err != nil {
 		return nil, err
 	}
+	approval := &thunderdome.DiagramApproval{}
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT approval_min FROM thunderdome.diagram_version WHERE diagram_id = $1 AND version = $2`,
+		diagramID, version,
+	).Scan(&approval.Min); err != nil {
+		return nil, fmt.Errorf("get diagram approval rule error: %w", err)
+	}
+	approvers, err := s.listApprovers(ctx, diagramID, version)
+	if err != nil {
+		return nil, err
+	}
+	approval.Approvers = approvers
+
+	return approval, nil
+}
+
+// SetDiagramApprovalRule sets how many of those asked must approve a version, 0 for all of them
+func (s *Service) SetDiagramApprovalRule(ctx context.Context, projectID string, diagramID string, version int,
+	min int) error {
+	if min < 0 || min > thunderdome.DiagramApproversMax {
+		return thunderdome.ErrDiagramApprovalInvalid
+	}
+	if err := s.requireVersion(ctx, projectID, diagramID, version); err != nil {
+		return err
+	}
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.diagram_version SET approval_min = $3 WHERE diagram_id = $1 AND version = $2`,
+		diagramID, version, min,
+	); err != nil {
+		return fmt.Errorf("set diagram approval rule error: %w", err)
+	}
+
+	return nil
+}
+
+func (s *Service) listApprovers(ctx context.Context, diagramID string,
+	version int) ([]*thunderdome.DiagramApprover, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT a.user_id, COALESCE(u.name, ''), a.decision, a.note, a.decided_at
 		FROM thunderdome.diagram_version_approver a
@@ -67,11 +104,15 @@ func (s *Service) ListDiagramApprovers(ctx context.Context, projectID string, di
 // approvalStatuses gives where the sign off of each version of a diagram stands, those with no approvers left out
 func (s *Service) approvalStatuses(ctx context.Context, diagramID string) (map[int]string, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT version, CASE
-			WHEN bool_or(decision = 'changes_requested') THEN 'changes_requested'
-			WHEN bool_and(decision = 'approved') THEN 'approved'
+		// a number needed is no more than those there are to give it
+		`SELECT a.version, CASE
+			WHEN bool_or(a.decision = 'changes_requested') THEN 'changes_requested'
+			WHEN COUNT(*) FILTER (WHERE a.decision = 'approved')
+				>= COALESCE(LEAST(NULLIF(v.approval_min, 0), COUNT(*)), COUNT(*)) THEN 'approved'
 			ELSE 'in_review' END
-		FROM thunderdome.diagram_version_approver WHERE diagram_id = $1 GROUP BY version`, diagramID)
+		FROM thunderdome.diagram_version_approver a
+		JOIN thunderdome.diagram_version v ON v.diagram_id = a.diagram_id AND v.version = a.version
+		WHERE a.diagram_id = $1 GROUP BY a.version, v.approval_min`, diagramID)
 	if err != nil {
 		return nil, fmt.Errorf("list diagram approval statuses error: %w", err)
 	}
@@ -149,7 +190,7 @@ func (s *Service) RequestDiagramApproval(ctx context.Context, projectID string, 
 		return fmt.Errorf("request diagram approval error: %w", err)
 	}
 
-	asked, err := s.ListDiagramApprovers(ctx, projectID, diagramID, version)
+	asked, err := s.listApprovers(ctx, diagramID, version)
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("find asked diagram approvers error", zap.Error(err), zap.String("diagram_id", diagramID))
 		return nil

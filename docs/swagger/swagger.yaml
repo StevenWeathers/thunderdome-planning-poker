@@ -777,6 +777,14 @@ definitions:
     required:
     - userIds
     type: object
+  http.diagramApprovalRuleRequestBody:
+    properties:
+      min:
+        description: Min is how many of those asked must approve, 0 for all of them
+        maximum: 20
+        minimum: 0
+        type: integer
+    type: object
   http.diagramCloneRequestBody:
     properties:
       name:
@@ -6871,6 +6879,17 @@ definitions:
         type: string
       version:
         description: Version is the newest published version, 0 when none has been
+        type: integer
+    type: object
+  thunderdome.DiagramApproval:
+    properties:
+      approvers:
+        items:
+          $ref: '#/definitions/thunderdome.DiagramApprover'
+        type: array
+      min:
+        description: Min is how many of those asked must approve, 0 for all of them.
+          Anyone asking for changes holds it back anyway.
         type: integer
     type: object
   thunderdome.DiagramApprover:
@@ -74588,10 +74607,60 @@ paths:
       summary: Get Project Diagram Version
       tags:
       - diagram
+  /projects/{projectId}/diagrams/{diagramId}/versions/{version}/approval-rule:
+    put:
+      description: sets how many of those asked must approve a published version,
+        0 for all of them. Anyone asking for changes holds it back anyway.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: the version number
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the rule
+        in: body
+        name: rule
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramApprovalRuleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Diagram Approval Rule
+      tags:
+      - diagram
   /projects/{projectId}/diagrams/{diagramId}/versions/{version}/approvals:
     get:
-      description: gets who was asked to approve a published version and what each
-        decided
+      description: gets how many must approve a published version, who was asked and
+        what each decided
       parameters:
       - description: the project ID
         in: path
@@ -74618,9 +74687,7 @@ paths:
             - $ref: '#/definitions/http.standardJsonResponse'
             - properties:
                 data:
-                  items:
-                    $ref: '#/definitions/thunderdome.DiagramApprover'
-                  type: array
+                  $ref: '#/definitions/thunderdome.DiagramApproval'
               type: object
         "404":
           description: Not Found
@@ -74632,7 +74699,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Project Diagram Version Approvers
+      summary: Get Project Diagram Version Approval
       tags:
       - diagram
     post:

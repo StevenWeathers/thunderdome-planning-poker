@@ -18,6 +18,11 @@ type diagramDecisionRequestBody struct {
 	Note string `json:"note"`
 } //	@name	http.diagramDecisionRequestBody
 
+type diagramApprovalRuleRequestBody struct {
+	// Min is how many of those asked must approve, 0 for all of them
+	Min int `json:"min" validate:"min=0,max=20"`
+} //	@name	http.diagramApprovalRuleRequestBody
+
 // approvalPath reads the diagram and version of a sign off request
 func approvalPath(w http.ResponseWriter, r *http.Request, more ...string) ([]string, int, bool) {
 	ids, ok := web.PathIDs(w, r, append([]string{"projectId", "diagramId"}, more...)...)
@@ -33,33 +38,72 @@ func approvalPath(w http.ResponseWriter, r *http.Request, more ...string) ([]str
 	return ids, version, true
 }
 
-// handleGetProjectDiagramApprovers gets who was asked to approve a version of a diagram
+// handleGetProjectDiagramApproval gets the sign off of a version of a diagram
 //
-//	@Summary		Get Project Diagram Version Approvers
-//	@Description	gets who was asked to approve a published version and what each decided
+//	@Summary		Get Project Diagram Version Approval
+//	@Description	gets how many must approve a published version, who was asked and what each decided
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			diagramId	path		string	true	"the diagram ID"
 //	@Param			version		path		int		true	"the version number"
-//	@Success		200			{object}	http.standardJsonResponse{data=[]thunderdome.DiagramApprover}
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.DiagramApproval}
 //	@Failure		404			{object}	http.standardJsonResponse{}
 //	@Failure		500			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagrams/{diagramId}/versions/{version}/approvals [get]
-func (s *Service) handleGetProjectDiagramApprovers() http.HandlerFunc {
+func (s *Service) handleGetProjectDiagramApproval() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, version, ok := approvalPath(w, r)
 		if !ok {
 			return
 		}
-		approvers, err := s.DiagramDataSvc.ListDiagramApprovers(r.Context(), ids[0], ids[1], version)
+		approval, err := s.DiagramDataSvc.GetDiagramApproval(r.Context(), ids[0], ids[1], version)
 		if err != nil {
-			s.diagramFailure(w, r, "list diagram approvers", err)
+			s.diagramFailure(w, r, "get diagram approval", err)
 			return
 		}
 
-		web.Success(w, http.StatusOK, approvers, nil)
+		web.Success(w, http.StatusOK, approval, nil)
+	}
+}
+
+// handleProjectDiagramApprovalRule sets how many must approve a version
+//
+//	@Summary		Set Project Diagram Approval Rule
+//	@Description	sets how many of those asked must approve a published version, 0 for all of them. Anyone asking for changes holds it back anyway.
+//	@Tags			diagram
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			diagramId	path		string							true	"the diagram ID"
+//	@Param			version		path		int								true	"the version number"
+//	@Param			rule		body		diagramApprovalRuleRequestBody	true	"the rule"
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/diagrams/{diagramId}/versions/{version}/approval-rule [put]
+func (s *Service) handleProjectDiagramApprovalRule() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, version, ok := approvalPath(w, r)
+		if !ok {
+			return
+		}
+		var body diagramApprovalRuleRequestBody
+		if !web.DecodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrDiagramApprovalInvalid.Error()))
+			return
+		}
+		if err := s.DiagramDataSvc.SetDiagramApprovalRule(r.Context(), ids[0], ids[1], version, body.Min); err != nil {
+			s.diagramFailure(w, r, "set diagram approval rule", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 

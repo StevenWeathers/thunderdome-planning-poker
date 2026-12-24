@@ -15,7 +15,7 @@ function show(approvers: DiagramApprover[], props: Record<string, unknown> = {})
                 { id: 'sam', name: 'Sam' },
                 { id: 'kim', name: 'Kim' },
               ]
-            : approvers,
+            : { min: 0, approvers },
         }),
     }),
   );
@@ -49,7 +49,7 @@ describe('DiagramSignOff', () => {
     await expect.element(page.getByText('No one has been asked to approve this version.')).toBeInTheDocument();
     await expect.element(page.getByRole('option', { name: 'Sam' })).toBeInTheDocument();
     await expect.element(page.getByRole('option', { name: 'Me' })).not.toBeInTheDocument();
-    await page.getByRole('combobox').selectOptions('sam');
+    await page.getByRole('combobox', { name: 'Choose a person' }).selectOptions('sam');
     await page.getByTestId('diagram-approver-ask').click();
 
     expect(xfetch).toHaveBeenCalledWith('/v/1/approvals', { body: { userIds: ['sam'] } });
@@ -68,6 +68,14 @@ describe('DiagramSignOff', () => {
       body: { decision: 'changes_requested', note: 'Add the queue' },
     });
     await expect.element(page.getByTestId('diagram-approver-choose')).not.toBeInTheDocument();
+  });
+
+  it('sets how many must approve', async () => {
+    const { xfetch } = show([asked('sam', 'Sam'), asked('kim', 'Kim')]);
+
+    await page.getByRole('combobox', { name: 'Approval needs' }).selectOptions('min');
+
+    expect(xfetch).toHaveBeenCalledWith('/v/1/approval-rule', { method: 'PUT', body: { min: 1 } });
   });
 
   it('lets only an admin remove one who has decided', async () => {

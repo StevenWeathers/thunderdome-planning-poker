@@ -28,6 +28,13 @@ var (
 	ErrDiagramApprovalForbidden = errors.New("DIAGRAM_APPROVAL_FORBIDDEN")
 )
 
+// DiagramApproval is the sign off of a version
+type DiagramApproval struct {
+	// Min is how many of those asked must approve, 0 for all of them. Anyone asking for changes holds it back anyway.
+	Min       int                `json:"min"`
+	Approvers []*DiagramApprover `json:"approvers"`
+}
+
 // DiagramApprover is a person asked to approve a version of a diagram
 type DiagramApprover struct {
 	UserID string `json:"userId"`

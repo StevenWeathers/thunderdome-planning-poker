@@ -163,6 +163,13 @@ export interface DiagramVersion {
   approval?: 'in_review' | 'approved' | 'changes_requested';
 }
 
+/** the sign-off of a version */
+export interface DiagramApproval {
+  /** how many of those asked must approve, 0 for all of them */
+  min: number;
+  approvers: DiagramApprover[];
+}
+
 /** a person asked to approve a version */
 export interface DiagramApprover {
   userId: string;

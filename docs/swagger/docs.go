@@ -87735,16 +87735,91 @@ const docTemplate = `{
                 ]
             }
         },
-        "/projects/{projectId}/diagrams/{diagramId}/versions/{version}/approvals": {
-            "get": {
-                "description": "gets who was asked to approve a published version and what each decided",
+        "/projects/{projectId}/diagrams/{diagramId}/versions/{version}/approval-rule": {
+            "put": {
+                "description": "sets how many of those asked must approve a published version, 0 for all of them. Anyone asking for changes holds it back anyway.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "diagram"
                 ],
-                "summary": "Get Project Diagram Version Approvers",
+                "summary": "Set Project Diagram Approval Rule",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version number",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the rule",
+                        "name": "rule",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramApprovalRuleRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/diagrams/{diagramId}/versions/{version}/approvals": {
+            "get": {
+                "description": "gets how many must approve a published version, who was asked and what each decided",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Get Project Diagram Version Approval",
                 "parameters": [
                     {
                         "type": "string",
@@ -87780,10 +87855,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/definitions/thunderdome.DiagramApprover"
-                                            }
+                                            "$ref": "#/definitions/thunderdome.DiagramApproval"
                                         }
                                     }
                                 }
@@ -149964,6 +150036,17 @@ const docTemplate = `{
                 }
             }
         },
+        "http.diagramApprovalRuleRequestBody": {
+            "type": "object",
+            "properties": {
+                "min": {
+                    "description": "Min is how many of those asked must approve, 0 for all of them",
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 0
+                }
+            }
+        },
         "http.diagramCloneRequestBody": {
             "type": "object",
             "properties": {
@@ -158443,6 +158526,21 @@ const docTemplate = `{
                 },
                 "version": {
                     "description": "Version is the newest published version, 0 when none has been",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.DiagramApproval": {
+            "type": "object",
+            "properties": {
+                "approvers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramApprover"
+                    }
+                },
+                "min": {
+                    "description": "Min is how many of those asked must approve, 0 for all of them. Anyone asking for changes holds it back anyway.",
                     "type": "integer"
                 }
             }

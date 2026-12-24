@@ -280,7 +280,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("DELETE "+comments+"/{commentId}/reactions/{reactionId}",
 			s.ProjectUser(s.handleProjectDiagramCommentReactionDelete()))
 		version := diagrams + "/{diagramId}/versions/{version}"
-		router.Handle("GET "+version+"/approvals", s.ProjectUser(s.handleGetProjectDiagramApprovers()))
+		router.Handle("GET "+version+"/approvals", s.ProjectUser(s.handleGetProjectDiagramApproval()))
+		router.Handle("PUT "+version+"/approval-rule", s.ProjectUser(s.handleProjectDiagramApprovalRule()))
 		router.Handle("POST "+version+"/approvals", s.ProjectUser(s.handleProjectDiagramApprovalRequest()))
 		router.Handle("DELETE "+version+"/approvals/{userId}", s.ProjectUser(s.handleProjectDiagramApproverRemove()))
 		// those who can only read the project may be asked too

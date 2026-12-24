@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -19,6 +20,12 @@ func (s *diagramStub) DecideDiagramApproval(_ context.Context, _ string, _ strin
 	return s.err
 }
 
+func (s *diagramStub) SetDiagramApprovalRule(_ context.Context, _ string, _ string, _ int, min int) error {
+	s.name = strconv.Itoa(min)
+
+	return s.err
+}
+
 func (s *diagramStub) RequestDiagramApproval(_ context.Context, _ string, _ string, _ string, _ int,
 	ids []string) error {
 	s.name = strings.Join(ids, ",")
@@ -30,6 +37,7 @@ func TestHandleProjectDiagramSignOff(t *testing.T) {
 	const id = "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55"
 	ask := (*Service).handleProjectDiagramApprovalRequest
 	decide := (*Service).handleProjectDiagramDecision
+	rule := (*Service).handleProjectDiagramApprovalRule
 	tests := []struct {
 		name    string
 		handler func(*Service) http.HandlerFunc
@@ -42,6 +50,8 @@ func TestHandleProjectDiagramSignOff(t *testing.T) {
 		{"asks no one", ask, "1", `{"userIds":[]}`, http.StatusBadRequest, ""},
 		{"asks a bad id", ask, "1", `{"userIds":["x"]}`, http.StatusBadRequest, ""},
 		{"bad version", ask, "0", `{"userIds":["` + id + `"]}`, http.StatusBadRequest, ""},
+		{"needs two", rule, "1", `{"min":2}`, http.StatusOK, "2"},
+		{"needs too many", rule, "1", `{"min":21}`, http.StatusBadRequest, ""},
 		{"approves", decide, "1", `{"decision":"approved"}`, http.StatusOK, "approved"},
 		{"unknown decision", decide, "1", `{"decision":"maybe"}`, http.StatusBadRequest, ""},
 	}

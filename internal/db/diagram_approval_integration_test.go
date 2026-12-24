@@ -100,14 +100,35 @@ func TestDiagramApproval(t *testing.T) {
 
 	// asking again keeps what was decided
 	require.NoError(t, ask(first))
-	list, err := diagrams.ListDiagramApprovers(ctx, f.teamProject, created.ID, 1)
+	approval, err := diagrams.GetDiagramApproval(ctx, f.teamProject, created.ID, 1)
 	require.NoError(t, err)
+	list := approval.Approvers
 	require.Len(t, list, 2)
+
+	rule := func(min int) error { return diagrams.SetDiagramApprovalRule(ctx, f.teamProject, created.ID, 1, min) }
+	assert.ErrorIs(t, rule(21), thunderdome.ErrDiagramApprovalInvalid)
+	require.NoError(t, ask(newUser("third", true)))
+	assert.Equal(t, "in_review", status()[0], "everyone by default")
+	require.NoError(t, rule(2))
+	assert.Equal(t, "approved", status()[0])
+	require.NoError(t, rule(3))
+	assert.Equal(t, "in_review", status()[0])
+	require.NoError(t, rule(20))
+	require.NoError(t, diagrams.RemoveDiagramApprover(ctx, f.teamProject, created.ID, 1,
+		approval.Approvers[0].UserID, true))
+	require.NoError(t, rule(1))
+	require.NoError(t, diagrams.DecideDiagramApproval(ctx, f.teamProject, created.ID, second, 1,
+		thunderdome.DiagramRequestChanges, "No"))
+	assert.Equal(t, "changes_requested", status()[0], "asking for changes holds it back whatever is needed")
+	require.NoError(t, rule(0))
+	approval, err = diagrams.GetDiagramApproval(ctx, f.teamProject, created.ID, 1)
+	require.NoError(t, err)
+	for _, approver := range approval.Approvers {
+		require.NoError(t, diagrams.RemoveDiagramApprover(ctx, f.teamProject, created.ID, 1, approver.UserID, true))
+	}
 	assert.Equal(t, thunderdome.DiagramApprove, list[0].Decision)
 	assert.NotNil(t, list[0].DecidedAt)
 
-	require.NoError(t, diagrams.RemoveDiagramApprover(ctx, f.teamProject, created.ID, 1, first, true))
-	require.NoError(t, diagrams.RemoveDiagramApprover(ctx, f.teamProject, created.ID, 1, second, true))
 	assert.ErrorIs(t, diagrams.RemoveDiagramApprover(ctx, f.teamProject, created.ID, 1, second, true),
 		thunderdome.ErrDiagramApproverNotFound)
 	assert.Equal(t, "", status()[0])

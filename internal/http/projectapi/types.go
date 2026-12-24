@@ -11,8 +11,9 @@ import (
 // DiagramDataSvc stores the diagrams of projects
 type DiagramDataSvc interface {
 	ListDiagrams(ctx context.Context, projectID string, userID string) ([]*thunderdome.Diagram, error)
-	ListDiagramApprovers(ctx context.Context, projectID string, diagramID string,
-		version int) ([]*thunderdome.DiagramApprover, error)
+	GetDiagramApproval(ctx context.Context, projectID string, diagramID string,
+		version int) (*thunderdome.DiagramApproval, error)
+	SetDiagramApprovalRule(ctx context.Context, projectID string, diagramID string, version int, min int) error
 	RequestDiagramApproval(ctx context.Context, projectID string, diagramID string, userID string, version int,
 		approverIDs []string) error
 	DecideDiagramApproval(ctx context.Context, projectID string, diagramID string, userID string, version int,

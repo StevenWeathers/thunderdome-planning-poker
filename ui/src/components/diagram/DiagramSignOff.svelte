@@ -7,7 +7,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { DiagramApprover } from '../../types/diagram';
+  import type { DiagramApproval, DiagramApprover } from '../../types/diagram';
 
   // The sign-off of one published version: who was asked, what each decided and the asking and deciding.
   interface Props {
@@ -27,13 +27,16 @@
 
   let { xfetch, notifications, projectId, path, userId, canAsk, isAdmin, onChange }: Props = $props();
 
-  let approvers = $state.raw<DiagramApprover[] | null>(null);
+  let approval = $state.raw<DiagramApproval | null>(null);
   let people = $state.raw<{ id: string; name: string }[]>([]);
   let chosen = $state('');
   let deciding = $state<'approved' | 'changes_requested' | null>(null);
   let note = $state('');
   let busy = $state(false);
 
+  const approvers = $derived(approval?.approvers ?? null);
+  // no more than those there are to give it
+  const needed = $derived(Math.min(approval?.min ?? 0, approvers?.length ?? 0));
   const me = $derived(approvers?.find(approver => approver.userId === userId));
   // one can't ask themselves, nor one already asked who has decided
   const askable = $derived(
@@ -52,7 +55,7 @@
   const load = () =>
     xfetch(`${path}/approvals`)
       .then(res => res.json())
-      .then(result => (approvers = result.data ?? []))
+      .then(result => (approval = result.data))
       .catch(failed);
 
   function change(url: string, config: Parameters<ApiClient>[1], done: () => void = () => {}) {
@@ -66,6 +69,8 @@
       .catch(failed)
       .finally(() => (busy = false));
   }
+
+  const setRule = (min: number) => change(`${path}/approval-rule`, { method: 'PUT', body: { min } });
 
   function ask(event: SubmitEvent) {
     event.preventDefault();
@@ -97,6 +102,41 @@
   {#if approvers}
     {#if !approvers.length}
       <p>{$LL.diagramSignOffNone()}</p>
+    {/if}
+    {#if approvers.length}
+      <div class="mb-3 flex flex-wrap items-center gap-2" data-testid="diagram-approval-rule">
+        <span class="font-semibold">{$LL.wikiApprovalRule()}</span>
+        {#if canAsk}
+          <select
+            class="rounded border border-gray-300 bg-white p-1 pe-8 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+            aria-label={$LL.wikiApprovalRule()}
+            value={needed ? 'min' : 'all'}
+            disabled={busy}
+            onchange={event => setRule(event.currentTarget.value === 'min' ? 1 : 0)}
+          >
+            <option value="all">{$LL.wikiApprovalRuleAll()}</option>
+            <option value="min">{$LL.wikiApprovalRuleMin()}</option>
+          </select>
+          {#if needed}
+            <input
+              type="number"
+              class="w-20 rounded border border-gray-300 bg-white p-1 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+              aria-label={$LL.wikiApprovalMin()}
+              min="1"
+              max={approvers.length}
+              value={needed}
+              disabled={busy}
+              onchange={event => {
+                const min = Math.trunc(Number(event.currentTarget.value));
+                if (min >= 1 && min <= approvers.length) setRule(min);
+                else event.currentTarget.value = String(needed);
+              }}
+            />
+          {/if}
+        {:else}
+          <span>{needed ? `${$LL.wikiApprovalMin()}: ${needed}` : $LL.wikiApprovalRuleAll()}</span>
+        {/if}
+      </div>
     {/if}
     <ul class="space-y-2" aria-label={$LL.wikiApprovalReviewers()}>
       {#each approvers as approver (approver.userId)}

@@ -17,9 +17,15 @@ CREATE TABLE thunderdome.diagram_version_approver (
 );
 
 CREATE INDEX idx_diagram_version_approver_user_id ON thunderdome.diagram_version_approver(user_id);
+
+-- how many of those asked must approve a version, 0 for all of them
+ALTER TABLE thunderdome.diagram_version
+    ADD COLUMN approval_min INTEGER NOT NULL DEFAULT 0
+        CONSTRAINT diagram_version_approval_min_check CHECK (approval_min BETWEEN 0 AND 20);
 -- +goose StatementEnd
 
 -- +goose Down
 -- +goose StatementBegin
+ALTER TABLE thunderdome.diagram_version DROP COLUMN approval_min;
 DROP TABLE thunderdome.diagram_version_approver;
 -- +goose StatementEnd
