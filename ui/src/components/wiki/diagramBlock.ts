@@ -53,7 +53,8 @@ export function diagramBlock(
         return;
       }
       const link = document.createElement('a');
-      link.href = `${appRoutes.projects}/${ref.projectId}/diagrams/${ref.diagramId}`;
+      // the ids come from the page's text, so they are encoded though the token allows only UUIDs
+      link.href = `${appRoutes.projects}/${encodeURIComponent(ref.projectId)}/diagrams/${encodeURIComponent(ref.diagramId)}`;
       link.className = 'block overflow-x-auto';
       // one drawing for each theme, the page's styles show the one that suits
       const images = (['light', 'dark'] as const).map(theme => {
