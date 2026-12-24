@@ -88,8 +88,8 @@ func makeEntry(ctx context.Context, tx *sql.Tx, c chain, kind thunderdome.ItemLo
 	return entry.ID, nil
 }
 
-// copyImage copies an image of a project to another, giving nothing when the source has no such image
-func copyImage(ctx context.Context, tx *sql.Tx, source string, target string, imageID string) (string, error) {
+// CopyImage copies an image of a project to another, giving nothing when the source has no such image
+func CopyImage(ctx context.Context, tx *sql.Tx, source string, target string, imageID string) (string, error) {
 	var copied string
 	err := tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project_image (project_id, created_by, content_type, size, data, storage,
@@ -217,7 +217,7 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		}
 
 		images := itemtransfer.NewImages(projectID, targetProjectID, func(imageID string) (string, error) {
-			return copyImage(ctx, tx, projectID, targetProjectID, imageID)
+			return CopyImage(ctx, tx, projectID, targetProjectID, imageID)
 		})
 		newKeys := make(map[string]string, len(items))
 		for index, m := range items {

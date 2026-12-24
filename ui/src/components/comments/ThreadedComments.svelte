@@ -29,6 +29,8 @@
     allowReplies?: boolean;
     /** comments can be read, reacted to, changed and removed but not added to */
     readOnly?: boolean;
+    /** stores an image and gives its URL, images can't be added without it */
+    uploadImage?: (file: File) => Promise<string>;
     /** finds the work items, retros, storyboards and poker games to link to */
     findLinks?: LinkFinder;
     /** what a thread is about, shown above the comment that starts it */
@@ -70,6 +72,7 @@
     activeId = null,
     onShow,
     findLinks,
+    uploadImage,
     about,
     ownEditsOnly = false,
     onComposing = () => {},
@@ -198,6 +201,7 @@
           submitLabel={$LL.updateComment()}
           people={mentionable}
           {findLinks}
+          {uploadImage}
           onSubmit={html => save(() => onEdit(comment.id, html), () => delete editing[comment.id])}
           onCancel={() => delete editing[comment.id]}
         />
@@ -284,6 +288,7 @@
                     submitLabel={$LL.commentPostReply()}
                     people={mentionable}
                     {findLinks}
+                    {uploadImage}
                     onSubmit={html =>
                       save(
                         () => onCreate(html, thread.comment.id),
@@ -310,6 +315,7 @@
           submitLabel={$LL.postComment()}
           people={mentionable}
           {findLinks}
+          {uploadImage}
           onSubmit={html => save(() => onCreate(html), () => compose(false))}
           onCancel={() => compose(false)}
         />

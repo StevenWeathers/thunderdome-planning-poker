@@ -4,6 +4,7 @@
   import ThreadedComments from '../comments/ThreadedComments.svelte';
   import { linkFinder } from '../forms/linkTargets';
   import { provideViewOnly } from '../global/viewOnly';
+  import { projectImageUploader } from '../workitem/uploadImage';
   import { shapeName } from './diagramNames';
   import LL from '../../i18n/i18n-svelte';
 
@@ -52,6 +53,7 @@
 
   const path = $derived(`${diagramPath}/comments`);
   const findLinks = $derived(linkFinder(xfetch));
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, `/api/projects/${projectId}`));
 
   let people = $state.raw<{ id: string; name: string }[]>([]);
   let hideResolved = $state(true);
@@ -166,6 +168,7 @@
       {userMap}
       {people}
       {findLinks}
+      {uploadImage}
       about={thread}
       {isAdmin}
       ownEditsOnly

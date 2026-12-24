@@ -3,6 +3,7 @@ package db_test
 import (
 	"context"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/diagram"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -125,5 +127,36 @@ func TestDiagramComments(t *testing.T) {
 	t.Run("goes with its replies", func(t *testing.T) {
 		require.NoError(t, diagrams.DeleteDiagramComment(ctx, f.teamProject, id, other, root, true))
 		assert.Empty(t, list(t))
+	})
+
+	t.Run("keeps its images, which move with the diagram", func(t *testing.T) {
+		upload := func() string {
+			return insert(`INSERT INTO thunderdome.project_image (project_id, content_type, size, data, created_at)
+				VALUES ($1, 'image/png', 3, 'png', NOW() - INTERVAL '2 days') RETURNING id`, f.teamProject)
+		}
+		used, unused := upload(), upload()
+		require.NoError(t, add(writer,
+			fmt.Sprintf(`<p><img src="/api/projects/%s/images/%s"></p>`, f.teamProject, used), "", ""))
+
+		// uploading tidies up the images nothing uses
+		items := &workitem.Service{DB: d.DB, Logger: d.Logger}
+		_, err := items.CreateImage(ctx, f.teamProject, writer,
+			thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("png")}, 1<<20)
+		require.NoError(t, err)
+		_, err = items.GetImage(ctx, f.teamProject, used)
+		require.NoError(t, err)
+		_, err = items.GetImage(ctx, f.teamProject, unused)
+		require.ErrorIs(t, err, thunderdome.ErrImageNotFound)
+
+		require.NoError(t, diagrams.MoveDiagram(ctx, f.teamProject, id, f.soloProject))
+		moved, err := diagrams.ListDiagramComments(ctx, f.soloProject, id)
+		require.NoError(t, err)
+		body := moved[len(moved)-1].Comment
+		prefix := "/api/projects/" + f.soloProject + "/images/"
+		require.Contains(t, body, prefix)
+		copied := strings.SplitN(strings.SplitN(body, prefix, 2)[1], `"`, 2)[0]
+		_, err = items.GetImage(ctx, f.soloProject, copied)
+		require.NoError(t, err)
+		require.NoError(t, diagrams.MoveDiagram(ctx, f.soloProject, id, f.teamProject))
 	})
 }

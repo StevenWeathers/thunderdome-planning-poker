@@ -8,6 +8,8 @@ import (
 	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem/itemtransfer"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -137,7 +139,48 @@ func unlinkStored(ctx context.Context, tx *sql.Tx, diagramID string, read string
 	return nil
 }
 
-// MoveDiagram moves a diagram to another project with its versions and history. The shapes' links, in those too, and
+// moveCommentImages gives the target project copies of the images in a diagram's comments, and points them there
+func moveCommentImages(ctx context.Context, tx *sql.Tx, diagramID string, projectID string, targetID string) error {
+	rows, err := tx.QueryContext(ctx,
+		`SELECT id, comment FROM thunderdome.diagram_comment WHERE diagram_id = $1 AND strpos(comment, $2) > 0`,
+		diagramID, "/api/projects/"+projectID+"/images/")
+	if err != nil {
+		return fmt.Errorf("list diagram comments error: %w", err)
+	}
+	defer rows.Close()
+
+	comments := make(map[string]string)
+	for rows.Next() {
+		var id, content string
+		if err := rows.Scan(&id, &content); err != nil {
+			return fmt.Errorf("scan diagram comment error: %w", err)
+		}
+		comments[id] = content
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("list diagram comments error: %w", err)
+	}
+	rows.Close()
+
+	images := itemtransfer.NewImages(projectID, targetID, func(imageID string) (string, error) {
+		return workitem.CopyImage(ctx, tx, projectID, targetID, imageID)
+	})
+	for id, content := range comments {
+		content, err := images.Rewrite(content)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.diagram_comment SET comment = $2 WHERE id = $1`, id, content,
+		); err != nil {
+			return fmt.Errorf("move diagram comment images error: %w", err)
+		}
+	}
+
+	return nil
+}
+
+// MoveDiagram moves a diagram to another project with its comments, versions and history. The shapes' links, in those too, and
 // its work item attachments are removed, as they are of the project it leaves. Its labels are given by name in the
 // target, made there when there is room for them.
 func (s *Service) MoveDiagram(ctx context.Context, projectID string, diagramID string, targetID string) error {
@@ -177,6 +220,10 @@ func (s *Service) MoveDiagram(ctx context.Context, projectID string, diagramID s
 		if err := unlinkStored(ctx, tx, diagramID, d.read, d.write); err != nil {
 			return err
 		}
+	}
+
+	if err := moveCommentImages(ctx, tx, diagramID, projectID, targetID); err != nil {
+		return err
 	}
 
 	// the target's labels of the same names, after making those it lacks
