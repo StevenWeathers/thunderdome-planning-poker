@@ -121,6 +121,9 @@ export type DiagramOp =
   | { op: 'name'; name: string };
 
 export interface Diagram {
+  /** what it is about, not part of the drawing or its versions */
+  description: string;
+  labels: DiagramLabel[];
   id: string;
   projectId: string;
   name: string;
@@ -159,4 +162,22 @@ export type WikiDiagram = {
   projectName: string;
   name: string;
   version: number;
+};
+
+export type DiagramLabel = { id: string; name: string; color: string };
+
+/** what differs from one drawing to another, shapes and connectors together */
+export type DiagramChanges = { added: number; removed: number; changed: number; moved: number; renamed: boolean };
+
+/** one person's changes made close together */
+export type DiagramHistoryEntry = {
+  id: string;
+  kind: 'created' | 'edited' | 'restored' | 'baseline';
+  createdBy: string;
+  startedAt: string;
+  updatedAt: string;
+  changes: DiagramChanges;
+  name: string;
+  /** only sent with a single entry */
+  data?: DiagramData;
 };

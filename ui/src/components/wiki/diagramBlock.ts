@@ -5,23 +5,23 @@ import { diagramImage } from '../diagram/diagramImage';
 import type { DiagramData } from '../../types/diagram';
 
 // A published version of a project's diagram, shown in a page. It is written as a paragraph of its own,
-// {{diagram:project:diagram:version}}, and names the version so that the page doesn't change as the diagram does.
+// {{diagram:diagram:version}}, and names the version so that the page doesn't change as the diagram does. It doesn't
+// name the project, so that a diagram moved to another is still found.
 
-export type DiagramRef = { projectId: string; diagramId: string; version: number };
+export type DiagramRef = { diagramId: string; version: number };
 
-const TOKEN =
-  /^\{\{diagram:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):([1-9][0-9]{0,3})\}\}$/i;
+const TOKEN = /^\{\{diagram:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):([1-9][0-9]{0,3})\}\}$/i;
 
-export const diagramToken = ({ projectId, diagramId, version }: DiagramRef) =>
-  `{{diagram:${projectId}:${diagramId}:${version}}}`;
+export const diagramToken = ({ diagramId, version }: DiagramRef) => `{{diagram:${diagramId}:${version}}}`;
 
 export function parseDiagramToken(text: string): DiagramRef | null {
   const found = TOKEN.exec(text.trim());
 
-  return found ? { projectId: found[1], diagramId: found[2], version: Number(found[3]) } : null;
+  return found ? { diagramId: found[1], version: Number(found[2]) } : null;
 }
 
-export type ReadDiagram = (ref: DiagramRef) => Promise<{ name: string; data: DiagramData } | null>;
+/** the version, with the project the diagram is now in */
+export type ReadDiagram = (ref: DiagramRef) => Promise<{ projectId: string; name: string; data: DiagramData } | null>;
 
 /** the block that stands in for a token, filled once the version is read; one that can't be read says so */
 export function diagramBlock(
@@ -53,8 +53,8 @@ export function diagramBlock(
         return;
       }
       const link = document.createElement('a');
-      // the ids come from the page's text, so they are encoded though the token allows only UUIDs
-      link.href = `${appRoutes.projects}/${encodeURIComponent(ref.projectId)}/diagrams/${encodeURIComponent(ref.diagramId)}`;
+      // the id comes from the page's text, so it is encoded though the token allows only UUIDs
+      link.href = `${appRoutes.projects}/${encodeURIComponent(found.projectId)}/diagrams/${encodeURIComponent(ref.diagramId)}`;
       link.className = 'block overflow-x-auto';
       // one drawing for each theme, the page's styles show the one that suits
       const images = (['light', 'dark'] as const).map(theme => {

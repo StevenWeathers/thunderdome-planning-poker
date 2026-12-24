@@ -2,6 +2,9 @@
   import { onMount, tick } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import DiagramEditor from '../../components/diagram/DiagramEditor.svelte';
+  import DiagramDetails from '../../components/diagram/DiagramDetails.svelte';
+  import DiagramHistory from '../../components/diagram/DiagramHistory.svelte';
+  import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
   import { openDiagramLive } from '../../components/diagram/diagramLive';
   import type { Collaborator } from '../../components/diagram/diagramPresence';
@@ -18,7 +21,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
-  import type { Diagram, DiagramData, DiagramVersion } from '../../types/diagram';
+  import type { Diagram, DiagramData, DiagramLabel, DiagramVersion } from '../../types/diagram';
 
   interface Props {
     xfetch: ApiClient;
@@ -42,6 +45,9 @@
   let connected = $state(false);
   let others = $state.raw<Collaborator[]>([]);
   let version = $state(0);
+  let about = $state.raw<{ description: string; labels: DiagramLabel[] }>({ description: '', labels: [] });
+  let showDetails = $state(false);
+  let showChanges = $state(false);
   let transparent = $state(false);
   let publishing = $state(false);
   let note = $state('');
@@ -101,17 +107,23 @@
       .then(result => (history = result.data))
       .catch(() => notifications.danger($LL.diagramLoadError()));
 
-  const restore = (number: number) =>
-    json(`${diagramPath}/versions/${number}`)
-      .then(result => {
-        editor?.replace(result.data.data);
-        history = null;
-      })
-      .catch(() => notifications.danger($LL.diagramLoadError()));
+  // the server draws it, so that it is a change of its own in the history, and tells everyone to read it again
+  async function restore(number: number) {
+    if (!(await settled())) {
+      notifications.danger($LL.diagramSaveError());
+      return;
+    }
+    xfetch(`${diagramPath}/versions/${number}/restore`, { method: 'POST' })
+      .then(() => (history = null))
+      .catch(() => notifications.danger($LL.diagramSaveError()));
+  }
+
+  // what was changed here is saved first, so that it is in what is listed
+  const openChanges = () => settled().then(() => (showChanges = true));
 
   const copyBlock = (number: number) =>
     navigator.clipboard
-      .writeText(diagramToken({ projectId, diagramId, version: number }))
+      .writeText(diagramToken({ diagramId, version: number }))
       .then(() => notifications.success($LL.diagramCopied()))
       .catch(() => notifications.danger($LL.diagramCopyError()));
 
@@ -122,7 +134,12 @@
     router.route(`${appRoutes.projects}/${projectId}/diagrams`);
   }
 
-  const read = () => json(diagramPath).then(result => result.data as Diagram);
+  const describe = (found: Diagram) => (about = { description: found.description ?? '', labels: found.labels ?? [] });
+  const read = () =>
+    json(diagramPath).then(result => {
+      describe(result.data);
+      return result.data as Diagram;
+    });
 
   let left = false;
 
@@ -134,6 +151,7 @@
         name = result.name;
         data = result.data;
         version = result.version;
+        describe(result);
         diagram = result;
         live = openDiagramLive(projectId, diagramId, result, {
           read,
@@ -231,10 +249,22 @@
         <HollowButton onClick={png} testid="diagram-png">PNG</HollowButton>
         <HollowButton onClick={() => downloadSvg(data, name, transparent)} testid="diagram-svg">SVG</HollowButton>
         <HollowButton onClick={openHistory} testid="diagram-history">{$LL.diagramVersions()}</HollowButton>
+        <HollowButton onClick={openChanges} testid="diagram-changes">{$LL.diagramHistory()}</HollowButton>
+        <HollowButton onClick={() => (showDetails = true)} testid="diagram-details">{$LL.diagramDetails()}</HollowButton>
         {#if canEdit}
           <SolidButton onClick={() => (publishing = true)} testid="diagram-publish">{$LL.diagramPublish()}</SolidButton>
         {/if}
       </div>
+      {#if about.description || about.labels.length}
+        <div class="flex min-w-0 items-center gap-2" data-testid="diagram-about">
+          {#each about.labels as label (label.id)}
+            <DiagramLabelChip {label} />
+          {/each}
+          <p class="min-w-0 truncate text-sm text-gray-600 dark:text-gray-400" title={about.description} dir="auto">
+            {about.description}
+          </p>
+        </div>
+      {/if}
       <div class="min-h-0 flex-1">
         <DiagramEditor
           bind:this={editor}
@@ -250,6 +280,34 @@
         </DiagramEditor>
       </div>
     </div>
+  {/if}
+
+  {#if showDetails}
+    <DiagramDetails
+      {xfetch}
+      {notifications}
+      {projectPrefix}
+      {diagramId}
+      description={about.description}
+      labels={about.labels}
+      readOnly={!canEdit}
+      onSaved={(description, labels) => {
+        about = { description, labels };
+        showDetails = false;
+      }}
+      onClose={() => (showDetails = false)}
+    />
+  {/if}
+
+  {#if showChanges}
+    <DiagramHistory
+      {xfetch}
+      {notifications}
+      {diagramPath}
+      canRestore={canEdit}
+      onRestored={() => (showChanges = false)}
+      onClose={() => (showChanges = false)}
+    />
   {/if}
 
   {#if publishing}

@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { diagramToken, parseDiagramToken } from './diagramBlock';
 import { renderWikiBlocks } from './wikiBlocks';
 
+const projectId = '2a0b7a53-7a34-4b4e-9a3a-1c2e6f0f9b11';
 const ref = {
-  projectId: '2a0b7a53-7a34-4b4e-9a3a-1c2e6f0f9b11',
   diagramId: '7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55',
   version: 3,
 };
@@ -21,17 +21,17 @@ const data = { nodes: [{ id: 'a', type: 'queue', x: 0, y: 0, w: 100, h: 60, text
 describe('diagram block', () => {
   it('reads back what it writes and nothing else', () => {
     expect(parseDiagramToken(diagramToken(ref))).toEqual(ref);
-    expect(parseDiagramToken(`{{diagram:${ref.projectId}:${ref.diagramId}:0}}`)).toBeNull();
-    expect(parseDiagramToken('{{diagram:../x:y:1}}')).toBeNull();
+    expect(parseDiagramToken(`{{diagram:${ref.diagramId}:0}}`)).toBeNull();
+    expect(parseDiagramToken('{{diagram:../x:1}}')).toBeNull();
   });
 
   it('shows the version named, with a link to the diagram, and puts the text back', async () => {
-    const diagram = vi.fn().mockResolvedValue({ name: 'Flow', data });
+    const diagram = vi.fn().mockResolvedValue({ projectId, name: 'Flow', data });
     const { root, stop } = shown({ diagram });
 
     await expect.poll(() => root.querySelector('figcaption')?.textContent).toContain('Flow');
     expect(diagram).toHaveBeenCalledWith(ref);
-    expect(root.querySelector('a')?.getAttribute('href')).toContain(`/diagrams/${ref.diagramId}`);
+    expect(root.querySelector('a')?.getAttribute('href')).toContain(`/${projectId}/diagrams/${ref.diagramId}`);
     expect(root.querySelector('img')?.src).toContain('jobs');
 
     stop();

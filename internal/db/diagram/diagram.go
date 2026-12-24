@@ -21,19 +21,26 @@ type Service struct {
 
 const diagramQuery = `SELECT d.id, d.project_id, d.name, d.data, d.revision,
 		COALESCE((SELECT MAX(v.version) FROM thunderdome.diagram_version v WHERE v.diagram_id = d.id), 0),
-		d.created_at, d.updated_at
+		d.created_at, d.updated_at, d.description,
+		COALESCE((SELECT jsonb_agg(jsonb_build_object('id', l.id, 'name', l.name, 'color', l.color)
+			ORDER BY lower(l.name), l.id)
+			FROM thunderdome.diagram_label l JOIN thunderdome.diagram_label_link k ON k.label_id = l.id
+			WHERE k.diagram_id = d.id), '[]'::jsonb)
 	FROM thunderdome.diagram d
 	WHERE d.project_id = $1`
 
 func scanDiagram(row interface{ Scan(dest ...any) error }) (*thunderdome.Diagram, error) {
 	d := &thunderdome.Diagram{}
-	var data []byte
+	var data, labels []byte
 	if err := row.Scan(&d.ID, &d.ProjectID, &d.Name, &data, &d.Revision, &d.Version, &d.CreatedAt,
-		&d.UpdatedAt); err != nil {
+		&d.UpdatedAt, &d.Description, &labels); err != nil {
 		return nil, err
 	}
 	if err := json.Unmarshal(data, &d.Data); err != nil {
 		return nil, fmt.Errorf("decode diagram data error: %w", err)
+	}
+	if err := json.Unmarshal(labels, &d.Labels); err != nil {
+		return nil, fmt.Errorf("decode diagram labels error: %w", err)
 	}
 
 	return d, nil
@@ -83,8 +90,14 @@ func (s *Service) CreateDiagram(ctx context.Context, projectID string, userID st
 		return nil, fmt.Errorf("encode diagram data error: %w", err)
 	}
 
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, fmt.Errorf("create diagram error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	var id string
-	err = s.DB.QueryRowContext(ctx,
+	err = tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.diagram (project_id, name, data, created_by, updated_by)
 		SELECT $1, $2, $3, $4, $4
 		WHERE (SELECT COUNT(*) FROM thunderdome.diagram WHERE project_id = $1) < $5
@@ -97,8 +110,32 @@ func (s *Service) CreateDiagram(ctx context.Context, projectID string, userID st
 	if err != nil {
 		return nil, fmt.Errorf("create diagram error: %w", err)
 	}
+	if err := addEntry(ctx, tx, id, userID, thunderdome.DiagramHistoryCreated, drawing{name: name, data: encoded},
+		thunderdome.CompareDiagrams(name, thunderdome.DiagramData{}, name, data)); err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("create diagram error: %w", err)
+	}
 
 	return s.GetDiagram(ctx, projectID, id)
+}
+
+// lock holds a diagram of the project until the transaction ends, giving it as it is
+func lock(ctx context.Context, tx *sql.Tx, projectID string, diagramID string) (drawing, error) {
+	var d drawing
+	err := tx.QueryRowContext(ctx,
+		`SELECT name, data FROM thunderdome.diagram WHERE project_id = $1 AND id = $2 FOR UPDATE`,
+		projectID, diagramID,
+	).Scan(&d.name, &d.data)
+	if errors.Is(err, sql.ErrNoRows) {
+		return d, thunderdome.ErrDiagramNotFound
+	}
+	if err != nil {
+		return d, fmt.Errorf("change diagram error: %w", err)
+	}
+
+	return d, nil
 }
 
 // UpdateDiagram saves a diagram, unless it was saved since the revision the change started from
@@ -109,7 +146,17 @@ func (s *Service) UpdateDiagram(ctx context.Context, projectID string, diagramID
 		return nil, fmt.Errorf("encode diagram data error: %w", err)
 	}
 
-	result, err := s.DB.ExecContext(ctx,
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, fmt.Errorf("update diagram error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	before, err := lock(ctx, tx, projectID, diagramID)
+	if err != nil {
+		return nil, err
+	}
+	result, err := tx.ExecContext(ctx,
 		`UPDATE thunderdome.diagram
 		SET name = $3, data = $4, revision = revision + 1, updated_by = $5, updated_at = NOW()
 		WHERE project_id = $1 AND id = $2 AND revision = $6`,
@@ -118,20 +165,20 @@ func (s *Service) UpdateDiagram(ctx context.Context, projectID string, diagramID
 	if err != nil {
 		return nil, fmt.Errorf("update diagram error: %w", err)
 	}
-	changed, err := result.RowsAffected()
-	if err != nil {
+	if changed, err := result.RowsAffected(); err != nil {
+		return nil, fmt.Errorf("update diagram error: %w", err)
+	} else if changed == 0 {
+		return nil, thunderdome.ErrDiagramChanged
+	}
+	if err := record(ctx, tx, diagramID, userID, thunderdome.DiagramHistoryEdited, before,
+		drawing{name: name, data: encoded}); err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("update diagram error: %w", err)
 	}
 
-	d, err := s.GetDiagram(ctx, projectID, diagramID)
-	if err != nil {
-		return nil, err
-	}
-	if changed == 0 {
-		return nil, thunderdome.ErrDiagramChanged
-	}
-
-	return d, nil
+	return s.GetDiagram(ctx, projectID, diagramID)
 }
 
 // ApplyDiagramOps makes changes to a diagram as it is now, giving the revision it is left at. The diagram is locked as
@@ -144,26 +191,19 @@ func (s *Service) ApplyDiagramOps(ctx context.Context, projectID string, diagram
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	var name string
-	var encoded []byte
-	err = tx.QueryRowContext(ctx,
-		`SELECT name, data FROM thunderdome.diagram WHERE project_id = $1 AND id = $2 FOR UPDATE`,
-		projectID, diagramID,
-	).Scan(&name, &encoded)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, thunderdome.ErrDiagramNotFound
-	}
+	before, err := lock(ctx, tx, projectID, diagramID)
 	if err != nil {
-		return 0, fmt.Errorf("change diagram error: %w", err)
-	}
-	var data thunderdome.DiagramData
-	if err := json.Unmarshal(encoded, &data); err != nil {
-		return 0, fmt.Errorf("decode diagram data error: %w", err)
-	}
-	if name, err = data.Apply(name, ops); err != nil {
 		return 0, err
 	}
-	if encoded, err = json.Marshal(data); err != nil {
+	data, err := before.decode()
+	if err != nil {
+		return 0, err
+	}
+	after := drawing{}
+	if after.name, err = data.Apply(before.name, ops); err != nil {
+		return 0, err
+	}
+	if after.data, err = json.Marshal(data); err != nil {
 		return 0, fmt.Errorf("encode diagram data error: %w", err)
 	}
 
@@ -172,10 +212,13 @@ func (s *Service) ApplyDiagramOps(ctx context.Context, projectID string, diagram
 		`UPDATE thunderdome.diagram
 		SET name = $2, data = $3, revision = revision + 1, updated_by = $4, updated_at = NOW()
 		WHERE id = $1 RETURNING revision`,
-		diagramID, name, string(encoded), userID,
+		diagramID, after.name, string(after.data), userID,
 	).Scan(&revision)
 	if err != nil {
 		return 0, fmt.Errorf("change diagram error: %w", err)
+	}
+	if err := record(ctx, tx, diagramID, userID, thunderdome.DiagramHistoryEdited, before, after); err != nil {
+		return 0, err
 	}
 	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("change diagram error: %w", err)

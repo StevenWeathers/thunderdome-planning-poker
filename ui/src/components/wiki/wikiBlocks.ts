@@ -718,11 +718,13 @@ export function blockReaders(
   xfetch: (path: string, options?: any) => Promise<any>,
 ): Pick<BlockContext, 'report' | 'decisions' | 'include' | 'diagram'> {
   return {
-    diagram: ({ projectId, diagramId, version }) =>
-      xfetch(`/api/projects/${projectId}/diagrams/${diagramId}/versions/${version}`)
+    diagram: ({ diagramId, version }) =>
+      xfetch(`/api/diagrams/${diagramId}/versions/${version}`)
         .then((response: Response) => response.json())
-        .then((result: { data?: { name: string; data?: DiagramData } }) =>
-          result?.data?.data ? { name: result.data.name, data: result.data.data } : null,
+        .then((result: { data?: { projectId: string; name: string; data?: DiagramData } }) =>
+          result?.data?.data
+            ? { projectId: result.data.projectId, name: result.data.name, data: result.data.data }
+            : null,
         ),
     decisions: query =>
       xfetch(`${apiPrefix}/wiki/decisions?${new URLSearchParams(query)}`)

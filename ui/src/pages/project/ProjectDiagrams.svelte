@@ -3,6 +3,9 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import DiagramLabels from '../../components/diagram/DiagramLabels.svelte';
+  import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import { diagramSvg } from '../../components/diagram/diagramRender';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -31,6 +34,25 @@
   let ready = $state(false);
   let creating = $state(false);
   let deleting = $state<Diagram | null>(null);
+  let search = $state('');
+  let labelId = $state('');
+  let managing = $state(false);
+
+  // the labels some diagram has, which are the ones there is something to filter by
+  const used = $derived(
+    [...new Map(diagrams.flatMap(diagram => diagram.labels ?? []).map(label => [label.id, label])).values()].sort(
+      (a, b) => a.name.localeCompare(b.name),
+    ),
+  );
+  const shown = $derived.by(() => {
+    const words = search.trim().toLocaleLowerCase();
+
+    return diagrams.filter(
+      diagram =>
+        (!labelId || diagram.labels?.some(label => label.id === labelId)) &&
+        (!words || `${diagram.name}\n${diagram.description ?? ''}`.toLocaleLowerCase().includes(words)),
+    );
+  });
 
   const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
@@ -98,16 +120,49 @@
         <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
         <span class="text-gray-500 dark:text-gray-400">{$LL.diagrams()}</span>
       </h1>
-      {#if ready && canEdit}
-        <SolidButton onClick={create} disabled={creating} testid="diagram-create">{$LL.diagramCreate()}</SolidButton>
-      {/if}
+      <div class="flex flex-wrap items-center gap-2">
+        {#if ready && canEdit && isAdmin}
+          <HollowButton onClick={() => (managing = true)} testid="diagram-labels">{$LL.diagramLabels()}</HollowButton>
+        {/if}
+        {#if ready && canEdit}
+          <SolidButton onClick={create} disabled={creating} testid="diagram-create">{$LL.diagramCreate()}</SolidButton>
+        {/if}
+      </div>
     </div>
 
     {#if ready && diagrams.length === 0}
       <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.diagramsNone()}</p>
     {/if}
+    {#if diagrams.length}
+      <div class="mb-4 flex flex-wrap gap-2">
+        <input
+          type="search"
+          class="min-w-0 flex-1 rounded border border-gray-300 bg-white p-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+          aria-label={$LL.diagramSearch()}
+          placeholder={$LL.diagramSearch()}
+          bind:value={search}
+          data-testid="diagram-search"
+        />
+        {#if used.length}
+          <select
+            class="rounded border border-gray-300 bg-white p-2 pe-8 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+            aria-label={$LL.diagramFilterLabel()}
+            bind:value={labelId}
+            data-testid="diagram-filter-label"
+          >
+            <option value="">{$LL.diagramFilterAll()}</option>
+            {#each used as label (label.id)}
+              <option value={label.id}>{label.name}</option>
+            {/each}
+          </select>
+        {/if}
+      </div>
+    {/if}
+    {#if diagrams.length && !shown.length}
+      <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.diagramNoMatches()}</p>
+    {/if}
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {#each diagrams as diagram (diagram.id)}
+      {#each shown as diagram (diagram.id)}
         <li class="overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800" data-testid="diagram-row">
           <a href="{appRoutes.projects}/{projectId}/diagrams/{diagram.id}" class="block">
             <div class="flex h-40 items-center justify-center bg-white p-2">
@@ -117,6 +172,18 @@
               {diagram.name}
             </span>
           </a>
+          {#if diagram.description}
+            <p class="line-clamp-2 break-words px-4 text-sm text-gray-700 dark:text-gray-300" dir="auto">
+              {diagram.description}
+            </p>
+          {/if}
+          {#if diagram.labels?.length}
+            <div class="flex flex-wrap gap-1 px-4 py-1">
+              {#each diagram.labels as label (label.id)}
+                <DiagramLabelChip {label} />
+              {/each}
+            </div>
+          {/if}
           <div class="flex items-center justify-between gap-2 px-4 pb-3 text-sm text-gray-600 dark:text-gray-400">
             <span>
               {diagram.version ? $LL.diagramVersionNumber({ version: diagram.version }) : $LL.diagramUnpublished()}
@@ -134,6 +201,19 @@
         </li>
       {/each}
     </ul>
+
+    {#if managing}
+      <DiagramLabels
+        {xfetch}
+        {notifications}
+        {projectPrefix}
+        onChanged={() => {
+          labelId = '';
+          load();
+        }}
+        onClose={() => (managing = false)}
+      />
+    {/if}
 
     {#if deleting}
       <DeleteConfirmation

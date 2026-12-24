@@ -2,6 +2,7 @@ package projectapi
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -92,6 +93,44 @@ func TestHandleItemDiagramAttach(t *testing.T) {
 			s.handleItemDiagramAttach()(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code)
+		})
+	}
+}
+
+func (s *diagramStub) SetDiagramDetails(_ context.Context, _ string, _ string, description string,
+	labelIDs []string) error {
+	s.name = fmt.Sprintf("%s %d", description, len(labelIDs))
+
+	return s.err
+}
+
+func TestHandleProjectDiagramDetails(t *testing.T) {
+	const id = "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55"
+	tests := []struct {
+		name   string
+		body   string
+		status int
+		saved  string
+	}{
+		{"saves, each label once", `{"description":" Flow ","labelIds":["` + id + `","` + id + `"]}`, http.StatusOK, "Flow 1"},
+		{"too long", `{"description":"` + strings.Repeat("a", thunderdome.DiagramDescriptionMaxLength+1) + `"}`,
+			http.StatusBadRequest, ""},
+		{"not an id", `{"labelIds":["x"]}`, http.StatusBadRequest, ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &diagramStub{}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub}
+			req := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(tt.body))
+			req.SetPathValue("projectId", "2a0b7a53-7a34-4b4e-9a3a-1c2e6f0f9b11")
+			req.SetPathValue("diagramId", id)
+			rec := httptest.NewRecorder()
+
+			s.handleProjectDiagramDetails()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+			assert.Equal(t, tt.saved, stub.name)
 		})
 	}
 }
