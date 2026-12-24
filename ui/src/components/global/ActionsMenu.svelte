@@ -11,6 +11,8 @@
     disabled?: boolean;
     /** the key that does the same, shown beside the label. Whoever offers it handles the key. */
     shortcut?: string;
+    /** makes it a switch, on or off, which leaves the menu open */
+    pressed?: boolean;
   }
 
   interface Props {
@@ -50,7 +52,23 @@
   function handleAction(action: Action) {
     if (action.disabled) return;
     action.onclick();
-    closeActions();
+    if (action.pressed === undefined) closeActions();
+  }
+
+  let toggle = $state<HTMLButtonElement>();
+
+  // on the elements rather than the document, so that the key only closes the menu it was pressed in
+  function closeOnEscape(node: HTMLElement) {
+    function handleKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || !showActions) return;
+      event.stopPropagation();
+      closeActions();
+      toggle?.focus();
+    }
+
+    node.addEventListener('keydown', handleKey);
+
+    return { destroy: () => node.removeEventListener('keydown', handleKey) };
   }
 
   function clickOutsideActions(node: HTMLElement) {
@@ -70,8 +88,9 @@
   }
 </script>
 
-<div class="relative" use:clickOutsideActions>
+<div class="relative" use:clickOutsideActions use:closeOnEscape>
   <button
+    bind:this={toggle}
     onclick={toggleActions}
     class="{label ? 'flex items-center text-gray-600 dark:text-gray-300' : 'text-gray-400'} p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
     aria-label={ariaLabel}
@@ -86,7 +105,7 @@
   {#if showActions}
     <!-- Actions Dropdown -->
     <div
-      class="absolute top-full end-0 rtl:start-0 rtl:end-auto mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10 {minWidthClass}"
+      class="absolute top-full end-0 mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10 {minWidthClass}"
     >
       <div class="py-1">
         {#each actions as action}
@@ -99,6 +118,7 @@
             data-testid={action.testId || `action-${action.label.toLowerCase().replace(/\s+/g, '-')}`}
             disabled={action?.disabled}
             aria-keyshortcuts={action.shortcut}
+            aria-pressed={action.pressed}
           >
             <action.icon class="w-4 h-4" />
             {action.label}

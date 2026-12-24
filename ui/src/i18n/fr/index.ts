@@ -3626,6 +3626,7 @@ const fr: Translation = {
   diagramShapeMobile: 'Appareil mobile',
   diagramShapeUser: 'Utilisateur',
   diagramShapeDocument: 'Document',
+  diagramExport: 'Exporter en {format}',
   diagramSignOffAsk: 'Demander l’approbation',
   diagramSignOffPerson: 'Choisir une personne',
   diagramSignOffNone: 'Personne n’a été invité à approuver cette version.',

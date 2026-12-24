@@ -14318,6 +14318,11 @@ type RootTranslation = {
 	 */
 	diagramShapeDocument: string
 	/**
+	 * E​x​p​o​r​t​ ​{​f​o​r​m​a​t​}
+	 * @param {string} format
+	 */
+	diagramExport: RequiredParams<'format'>
+	/**
 	 * A​s​k​ ​t​o​ ​a​p​p​r​o​v​e
 	 */
 	diagramSignOffAsk: string
@@ -46106,6 +46111,10 @@ export type TranslationFunctions = {
 	 * Document
 	 */
 	diagramShapeDocument: () => LocalizedString
+	/**
+	 * Export {format}
+	 */
+	diagramExport: (arg: { format: string }) => LocalizedString
 	/**
 	 * Ask to approve
 	 */

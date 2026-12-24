@@ -8,6 +8,7 @@
   import DiagramComments from '../../components/diagram/DiagramComments.svelte';
   import DiagramSignOff from '../../components/diagram/DiagramSignOff.svelte';
   import WikiApprovalBadge from '../../components/wiki/WikiApprovalBadge.svelte';
+  import DiagramActions from '../../components/diagram/DiagramActions.svelte';
   import DiagramCompare from '../../components/diagram/DiagramCompare.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
@@ -19,7 +20,7 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
   import { printDiagram } from '../../components/diagram/diagramPrint';
-  import { Eye, EyeOff, MessageSquare } from '@lucide/svelte';
+  import { MessageSquare } from '@lucide/svelte';
   import { diagramToken } from '../../components/wiki/diagramBlock';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -218,7 +219,15 @@
       .then(() => notifications.success($LL.diagramCopied()))
       .catch(() => notifications.danger($LL.diagramCopyError()));
 
-  const png = () => downloadPng(data, name, transparent).catch(() => notifications.danger($LL.diagramExportError()));
+  function download(format: 'PNG' | 'SVG' | 'PDF') {
+    if (format === 'PNG') {
+      downloadPng(data, name, transparent).catch(() => notifications.danger($LL.diagramExportError()));
+    } else if (format === 'SVG') {
+      downloadSvg(data, name, transparent);
+    } else {
+      void printDiagram(data, name);
+    }
+  }
 
   // a diagram no longer here may have been moved, and is followed by those who can open where it went
   async function gone() {
@@ -368,7 +377,7 @@
           {$LL.diagrams()}
         </a>
         <input
-          class="min-w-[16rem] flex-1 rounded border border-gray-300 bg-white p-2 text-lg font-semibold text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+          class="min-w-[10rem] flex-1 rounded border border-gray-300 bg-white p-2 text-lg font-semibold text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
           aria-label={$LL.diagramName()}
           maxlength="200"
           bind:value={name}
@@ -420,13 +429,6 @@
             {/each}
           </ul>
         {/if}
-        <label class="flex items-center gap-1 text-sm">
-          <input type="checkbox" bind:checked={transparent} />
-          {$LL.diagramTransparent()}
-        </label>
-        <HollowButton onClick={png} testid="diagram-png">PNG</HollowButton>
-        <HollowButton onClick={() => downloadSvg(data, name, transparent)} testid="diagram-svg">SVG</HollowButton>
-        <HollowButton onClick={() => void printDiagram(data, name)} testid="diagram-pdf">PDF</HollowButton>
         <HollowButton onClick={() => (showComments = !showComments)} testid="diagram-comments">
           <span class="flex items-center gap-1">
             <MessageSquare class="h-4 w-4" aria-hidden="true" />
@@ -434,29 +436,23 @@
             {#if openThreads.length}({openThreads.length}){/if}
           </span>
         </HollowButton>
-        <HollowButton onClick={toggleWatch} testid="diagram-watch">
-          <span class="flex items-center gap-1">
-            {#if watching}
-              <EyeOff class="h-4 w-4" aria-hidden="true" />
-              {$LL.diagramUnwatch()}
-            {:else}
-              <Eye class="h-4 w-4" aria-hidden="true" />
-              {$LL.diagramWatch()}
-            {/if}
-          </span>
-        </HollowButton>
-        <HollowButton onClick={openHistory} testid="diagram-history">{$LL.diagramVersions()}</HollowButton>
-        <HollowButton onClick={openChanges} testid="diagram-changes">{$LL.diagramHistory()}</HollowButton>
-        <HollowButton onClick={() => (showDetails = true)} testid="diagram-details">{$LL.diagramDetails()}</HollowButton>
-        {#if canEdit}
-          <HollowButton onClick={() => openTransfer('clone')} testid="diagram-clone">{$LL.diagramClone()}</HollowButton>
-          {#if isAdmin}
-            <HollowButton onClick={() => openTransfer('move')} testid="diagram-move">{$LL.diagramMove()}</HollowButton>
-          {/if}
-        {/if}
         {#if canEdit}
           <SolidButton onClick={() => (publishing = true)} testid="diagram-publish">{$LL.diagramPublish()}</SolidButton>
         {/if}
+        <DiagramActions
+          {canEdit}
+          {isAdmin}
+          {watching}
+          {transparent}
+          onWatch={toggleWatch}
+          onVersions={openHistory}
+          onHistory={openChanges}
+          onDetails={() => (showDetails = true)}
+          onClone={() => openTransfer('clone')}
+          onMove={() => openTransfer('move')}
+          onTransparent={() => (transparent = !transparent)}
+          onExport={download}
+        />
       </div>
       {#if about.description || about.labels.length}
         <div class="flex min-w-0 items-center gap-2" data-testid="diagram-about">

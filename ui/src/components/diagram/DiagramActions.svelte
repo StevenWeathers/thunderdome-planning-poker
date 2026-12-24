@@ -1,0 +1,69 @@
+<script lang="ts">
+  import { Copy, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Square, SquareCheck } from '@lucide/svelte';
+  import ActionsMenu from '../global/ActionsMenu.svelte';
+  import LL from '../../i18n/i18n-svelte';
+
+  // What can be done with a diagram besides drawing, talking about and publishing it.
+  interface Props {
+    canEdit: boolean;
+    /** only they can move one */
+    isAdmin: boolean;
+    watching: boolean;
+    /** whether an export is left without its background */
+    transparent: boolean;
+    onWatch: () => void;
+    onVersions: () => void;
+    onHistory: () => void;
+    onDetails: () => void;
+    onClone: () => void;
+    onMove: () => void;
+    onTransparent: () => void;
+    onExport: (format: 'PNG' | 'SVG' | 'PDF') => void;
+  }
+
+  let {
+    canEdit,
+    isAdmin,
+    watching,
+    transparent,
+    onWatch,
+    onVersions,
+    onHistory,
+    onDetails,
+    onClone,
+    onMove,
+    onTransparent,
+    onExport,
+  }: Props = $props();
+
+  const actions = $derived([
+    {
+      label: watching ? $LL.diagramUnwatch() : $LL.diagramWatch(),
+      icon: watching ? EyeOff : Eye,
+      onclick: onWatch,
+      testId: 'diagram-watch',
+    },
+    { label: $LL.diagramVersions(), icon: FileClock, onclick: onVersions, testId: 'diagram-history' },
+    { label: $LL.diagramHistory(), icon: History, onclick: onHistory, testId: 'diagram-changes' },
+    { label: $LL.diagramDetails(), icon: Info, onclick: onDetails, testId: 'diagram-details' },
+    ...(canEdit ? [{ label: $LL.diagramClone(), icon: Copy, onclick: onClone, testId: 'diagram-clone' }] : []),
+    ...(canEdit && isAdmin
+      ? [{ label: $LL.diagramMove(), icon: FolderInput, onclick: onMove, testId: 'diagram-move' }]
+      : []),
+    {
+      label: $LL.diagramTransparent(),
+      icon: transparent ? SquareCheck : Square,
+      onclick: onTransparent,
+      pressed: transparent,
+      testId: 'diagram-transparent',
+    },
+    ...(['PNG', 'SVG', 'PDF'] as const).map(format => ({
+      label: $LL.diagramExport({ format }),
+      icon: Download,
+      onclick: () => onExport(format),
+      testId: `diagram-${format.toLowerCase()}`,
+    })),
+  ]);
+</script>
+
+<ActionsMenu ariaLabel={$LL.actions()} testId="diagram-actions" iconSize="medium" minWidthClass="min-w-56" {actions} />

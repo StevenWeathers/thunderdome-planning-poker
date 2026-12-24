@@ -3631,6 +3631,7 @@ const de: Translation = {
   diagramShapeMobile: 'Mobilgerät',
   diagramShapeUser: 'Benutzer',
   diagramShapeDocument: 'Dokument',
+  diagramExport: '{format} exportieren',
   diagramSignOffAsk: 'Um Freigabe bitten',
   diagramSignOffPerson: 'Person auswählen',
   diagramSignOffNone: 'Niemand wurde um die Freigabe dieser Version gebeten.',
