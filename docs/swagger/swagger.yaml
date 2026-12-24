@@ -851,6 +851,66 @@ definitions:
         description: Revision is the one the change started from, not used when creating
         type: integer
     type: object
+  http.diagramSQLRequestBody:
+    properties:
+      keysOnly:
+        description: KeysOnly leaves out the columns that are not part of a key
+        type: boolean
+      name:
+        description: Name is the diagram's
+        type: string
+      sql:
+        description: SQL is a PostgreSQL, MySQL or SQL Server script. It is read and
+          not kept.
+        type: string
+      tables:
+        description: Tables are those to draw, as the tables of the script are named.
+          All of them when left out.
+        items:
+          type: string
+        type: array
+    type: object
+  http.diagramSQLResult:
+    properties:
+      diagram:
+        $ref: '#/definitions/thunderdome.Diagram'
+      skipped:
+        items:
+          $ref: '#/definitions/sqlschema.Skipped'
+        type: array
+    type: object
+  http.diagramSQLTable:
+    properties:
+      columns:
+        type: integer
+      name:
+        type: string
+      references:
+        description: References are the tables its foreign keys point at
+        items:
+          type: string
+        type: array
+    type: object
+  http.diagramSQLTables:
+    properties:
+      skipped:
+        description: Skipped is what of the script says nothing about tables, couldn't
+          be read or can't be drawn
+        items:
+          $ref: '#/definitions/sqlschema.Skipped'
+        type: array
+      tables:
+        items:
+          $ref: '#/definitions/http.diagramSQLTable'
+        type: array
+    type: object
+  http.diagramSQLTablesRequestBody:
+    properties:
+      sql:
+        description: SQL is a PostgreSQL, MySQL or SQL Server script. It is read and
+          not kept.
+        type: string
+    type: object
   http.diagramWatchResponse:
     properties:
       watching:
@@ -5054,6 +5114,15 @@ definitions:
       name:
         type: string
       userName:
+        type: string
+    type: object
+  sqlschema.Skipped:
+    properties:
+      count:
+        type: integer
+      reason:
+        type: string
+      statement:
         type: string
     type: object
   thunderdome.APIKey:
@@ -73323,6 +73392,102 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Project Diagram Label
+      tags:
+      - diagram
+  /projects/{projectId}/diagram-sql:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a diagram of the tables of a PostgreSQL, MySQL or SQL Server script, a connector for each foreign
+        key, laid out by how they are related. The script is neither stored nor logged, only the drawing is.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the script and what to draw of it
+        in: body
+        name: script
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramSQLRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramSQLResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Diagram From SQL
+      tags:
+      - diagram
+  /projects/{projectId}/diagram-sql/tables:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        reads the tables of a PostgreSQL, MySQL or SQL Server script, to choose which to draw. The script is
+        neither stored nor logged, and the request is at most 2 MB.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the script
+        in: body
+        name: script
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramSQLTablesRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramSQLTables'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List SQL Tables
       tags:
       - diagram
   /projects/{projectId}/diagrams:

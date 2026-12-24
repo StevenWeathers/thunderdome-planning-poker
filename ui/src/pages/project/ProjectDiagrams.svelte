@@ -6,6 +6,7 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
   import DiagramLabels from '../../components/diagram/DiagramLabels.svelte';
+  import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import { diagramSvg } from '../../components/diagram/diagramRender';
   import { user } from '../../stores';
@@ -34,6 +35,7 @@
   let diagrams = $state<Diagram[]>([]);
   let ready = $state(false);
   let creating = $state(false);
+  let importing = $state(false);
   let deleting = $state<Diagram | null>(null);
   let search = $state('');
   let labelId = $state('');
@@ -127,6 +129,7 @@
           <HollowButton onClick={() => (managing = true)} testid="diagram-labels">{$LL.diagramLabels()}</HollowButton>
         {/if}
         {#if ready && canEdit}
+          <HollowButton onClick={() => (importing = true)} testid="diagram-sql-open">{$LL.diagramSqlImport()}</HollowButton>
           <SolidButton onClick={create} disabled={creating} testid="diagram-create">{$LL.diagramCreate()}</SolidButton>
         {/if}
       </div>
@@ -242,6 +245,16 @@
           }
         }}
         onClose={() => (transfer = null)}
+      />
+    {/if}
+
+    {#if importing}
+      <DiagramSqlImport
+        {xfetch}
+        {notifications}
+        {projectId}
+        onDone={diagramId => router.route(`${appRoutes.projects}/${projectId}/diagrams/${diagramId}`)}
+        onClose={() => (importing = false)}
       />
     {/if}
 

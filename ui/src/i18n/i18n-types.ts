@@ -13755,6 +13755,111 @@ type RootTranslation = {
 	 */
 	diagramHistoryRenamed: string
 	/**
+	 * I​m​p​o​r​t​ ​S​Q​L
+	 */
+	diagramSqlImport: string
+	/**
+	 * D​i​a​g​r​a​m​ ​f​r​o​m​ ​S​Q​L
+	 */
+	diagramSqlTitle: string
+	/**
+	 * P​a​s​t​e​ ​a​ ​P​o​s​t​g​r​e​S​Q​L​,​ ​M​y​S​Q​L​ ​o​r​ ​S​Q​L​ ​S​e​r​v​e​r​ ​s​c​h​e​m​a​.​ ​O​n​l​y​ ​t​h​e​ ​d​r​a​w​i​n​g​ ​i​s​ ​s​a​v​e​d​,​ ​n​o​t​ ​t​h​e​ ​S​Q​L​.
+	 */
+	diagramSqlHelp: string
+	/**
+	 * S​Q​L​ ​s​c​r​i​p​t
+	 */
+	diagramSqlScript: string
+	/**
+	 * O​r​ ​c​h​o​o​s​e​ ​a​ ​f​i​l​e
+	 */
+	diagramSqlFile: string
+	/**
+	 * F​i​n​d​ ​t​a​b​l​e​s
+	 */
+	diagramSqlFind: string
+	/**
+	 * N​o​ ​t​a​b​l​e​s​ ​w​e​r​e​ ​f​o​u​n​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​c​r​i​p​t​ ​h​a​s​ ​C​R​E​A​T​E​ ​T​A​B​L​E​ ​s​t​a​t​e​m​e​n​t​s​.
+	 */
+	diagramSqlNoTables: string
+	/**
+	 * T​h​e​ ​s​c​r​i​p​t​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​E​x​p​o​r​t​ ​t​h​e​ ​s​c​h​e​m​a​ ​o​n​l​y​,​ ​w​i​t​h​o​u​t​ ​d​a​t​a​.
+	 */
+	diagramSqlTooLarge: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​r​e​a​d​ ​t​h​e​ ​S​Q​L
+	 */
+	diagramSqlError: string
+	/**
+	 * T​a​b​l​e​s​ ​(​{​c​o​u​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}​)
+	 * @param {number} count
+	 * @param {number} total
+	 */
+	diagramSqlTables: RequiredParams<'count' | 'total'>
+	/**
+	 * S​e​l​e​c​t​ ​a​l​l
+	 */
+	diagramSqlAll: string
+	/**
+	 * C​o​l​u​m​n​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramSqlColumns: RequiredParams<'count'>
+	/**
+	 * R​e​f​e​r​e​n​c​e​s​ ​{​t​a​b​l​e​s​}
+	 * @param {string} tables
+	 */
+	diagramSqlReferences: RequiredParams<'tables'>
+	/**
+	 * O​n​l​y​ ​k​e​y​ ​c​o​l​u​m​n​s
+	 */
+	diagramSqlKeysOnly: string
+	/**
+	 * L​e​f​t​ ​o​u​t​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	diagramSqlSkipped: RequiredParams<'count'>
+	/**
+	 * {​s​t​a​t​e​m​e​n​t​}​ ​(​{​c​o​u​n​t​}​)​:​ ​n​o​t​ ​a​b​o​u​t​ ​t​a​b​l​e​s
+	 * @param {number} count
+	 * @param {string} statement
+	 */
+	diagramSqlUnsupported: RequiredParams<'count' | 'statement'>
+	/**
+	 * {​s​t​a​t​e​m​e​n​t​}​ ​(​{​c​o​u​n​t​}​)​:​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d
+	 * @param {number} count
+	 * @param {string} statement
+	 */
+	diagramSqlUnreadable: RequiredParams<'count' | 'statement'>
+	/**
+	 * {​s​t​a​t​e​m​e​n​t​}​:​ ​t​h​e​ ​r​e​f​e​r​e​n​c​e​d​ ​t​a​b​l​e​ ​i​s​ ​n​o​t​ ​i​n​ ​t​h​e​ ​s​c​r​i​p​t
+	 * @param {string} statement
+	 */
+	diagramSqlUnknownTable: RequiredParams<'statement'>
+	/**
+	 * {​s​t​a​t​e​m​e​n​t​}​:​ ​t​h​e​ ​k​e​y​ ​t​o​ ​i​t​s​e​l​f​ ​i​s​ ​m​a​r​k​e​d​ ​o​n​ ​t​h​e​ ​c​o​l​u​m​n​,​ ​n​o​t​ ​d​r​a​w​n
+	 * @param {string} statement
+	 */
+	diagramSqlSelfReference: RequiredParams<'statement'>
+	/**
+	 * {​s​t​a​t​e​m​e​n​t​}​:​ ​t​o​o​ ​m​a​n​y​ ​c​o​l​u​m​n​s​ ​t​o​ ​s​h​o​w​ ​t​h​e​m​ ​a​l​l
+	 * @param {string} statement
+	 */
+	diagramSqlTruncated: RequiredParams<'statement'>
+	/**
+	 * B​a​c​k
+	 */
+	diagramSqlBack: string
+	/**
+	 * D​a​t​a​b​a​s​e​ ​s​c​h​e​m​a
+	 */
+	diagramSqlDefaultName: string
+	/**
+	 * A​ ​d​i​a​g​r​a​m​ ​h​o​l​d​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​s​h​a​p​e​s​.​ ​S​e​l​e​c​t​ ​f​e​w​e​r​ ​t​a​b​l​e​s​.
+	 * @param {number} max
+	 */
+	diagramSqlTooMany: RequiredParams<'max'>
+	/**
 	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​a​ ​d​i​a​g​r​a​m​ ​y​o​u​ ​w​a​t​c​h
 	 * @param {string} actor
 	 */
@@ -45376,6 +45481,98 @@ export type TranslationFunctions = {
 	 * Renamed
 	 */
 	diagramHistoryRenamed: () => LocalizedString
+	/**
+	 * Import SQL
+	 */
+	diagramSqlImport: () => LocalizedString
+	/**
+	 * Diagram from SQL
+	 */
+	diagramSqlTitle: () => LocalizedString
+	/**
+	 * Paste a PostgreSQL, MySQL or SQL Server schema. Only the drawing is saved, not the SQL.
+	 */
+	diagramSqlHelp: () => LocalizedString
+	/**
+	 * SQL script
+	 */
+	diagramSqlScript: () => LocalizedString
+	/**
+	 * Or choose a file
+	 */
+	diagramSqlFile: () => LocalizedString
+	/**
+	 * Find tables
+	 */
+	diagramSqlFind: () => LocalizedString
+	/**
+	 * No tables were found. Check the script has CREATE TABLE statements.
+	 */
+	diagramSqlNoTables: () => LocalizedString
+	/**
+	 * The script is too large. Export the schema only, without data.
+	 */
+	diagramSqlTooLarge: () => LocalizedString
+	/**
+	 * Unable to read the SQL
+	 */
+	diagramSqlError: () => LocalizedString
+	/**
+	 * Tables ({count} of {total})
+	 */
+	diagramSqlTables: (arg: { count: number, total: number }) => LocalizedString
+	/**
+	 * Select all
+	 */
+	diagramSqlAll: () => LocalizedString
+	/**
+	 * Columns: {count}
+	 */
+	diagramSqlColumns: (arg: { count: number }) => LocalizedString
+	/**
+	 * References {tables}
+	 */
+	diagramSqlReferences: (arg: { tables: string }) => LocalizedString
+	/**
+	 * Only key columns
+	 */
+	diagramSqlKeysOnly: () => LocalizedString
+	/**
+	 * Left out ({count})
+	 */
+	diagramSqlSkipped: (arg: { count: number }) => LocalizedString
+	/**
+	 * {statement} ({count}): not about tables
+	 */
+	diagramSqlUnsupported: (arg: { count: number, statement: string }) => LocalizedString
+	/**
+	 * {statement} ({count}): could not be read
+	 */
+	diagramSqlUnreadable: (arg: { count: number, statement: string }) => LocalizedString
+	/**
+	 * {statement}: the referenced table is not in the script
+	 */
+	diagramSqlUnknownTable: (arg: { statement: string }) => LocalizedString
+	/**
+	 * {statement}: the key to itself is marked on the column, not drawn
+	 */
+	diagramSqlSelfReference: (arg: { statement: string }) => LocalizedString
+	/**
+	 * {statement}: too many columns to show them all
+	 */
+	diagramSqlTruncated: (arg: { statement: string }) => LocalizedString
+	/**
+	 * Back
+	 */
+	diagramSqlBack: () => LocalizedString
+	/**
+	 * Database schema
+	 */
+	diagramSqlDefaultName: () => LocalizedString
+	/**
+	 * A diagram holds at most {max} shapes. Select fewer tables.
+	 */
+	diagramSqlTooMany: (arg: { max: number }) => LocalizedString
 	/**
 	 * {actor} commented on a diagram you watch
 	 */
