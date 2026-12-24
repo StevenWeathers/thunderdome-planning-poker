@@ -3567,6 +3567,7 @@ const fa: Translation = {
   diagramShapeMobile: 'دستگاه همراه',
   diagramShapeUser: 'کاربر',
   diagramShapeDocument: 'سند',
+  diagramExport: 'خروجی {format}',
   diagramSignOffAsk: 'درخواست تأیید',
   diagramSignOffPerson: 'یک نفر را انتخاب کنید',
   diagramSignOffNone: 'از کسی برای تأیید این نسخه درخواست نشده است.',

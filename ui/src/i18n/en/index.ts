@@ -3578,6 +3578,7 @@ const en: BaseTranslation = {
   diagramShapeMobile: 'Mobile device',
   diagramShapeUser: 'User',
   diagramShapeDocument: 'Document',
+  diagramExport: 'Export {format:string}',
   diagramSignOffAsk: 'Ask to approve',
   diagramSignOffPerson: 'Choose a person',
   diagramSignOffNone: 'No one has been asked to approve this version.',

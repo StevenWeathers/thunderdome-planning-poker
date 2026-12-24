@@ -3589,6 +3589,7 @@ const ru: Translation = {
   diagramShapeMobile: 'Мобильное устройство',
   diagramShapeUser: 'Пользователь',
   diagramShapeDocument: 'Документ',
+  diagramExport: 'Экспорт в {format}',
   diagramSignOffAsk: 'Запросить согласование',
   diagramSignOffPerson: 'Выберите человека',
   diagramSignOffNone: 'Никого не просили согласовать эту версию.',
