@@ -28,6 +28,10 @@ type DiagramDataSvc interface {
 	CreateDiagramLabel(ctx context.Context, projectID string, name string, color string) (*thunderdome.DiagramLabel, error)
 	UpdateDiagramLabel(ctx context.Context, projectID string, labelID string, name string, color string) error
 	DeleteDiagramLabel(ctx context.Context, projectID string, labelID string) error
+	CloneDiagram(ctx context.Context, projectID string, diagramID string, userID string, targetID string, name string,
+		version int) (*thunderdome.Diagram, error)
+	MoveDiagram(ctx context.Context, projectID string, diagramID string, targetID string) error
+	FindDiagram(ctx context.Context, viewerID string, diagramID string) (string, error)
 	SetDiagramDetails(ctx context.Context, projectID string, diagramID string, description string, labelIDs []string) error
 	ListItemDiagrams(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemDiagram, error)
 	AttachDiagram(ctx context.Context, projectID string, itemID string, diagramID string, userID string) error
@@ -167,6 +171,9 @@ type StoryboardDataSvc interface {
 
 // ProjectDataSvc is what these handlers need of it
 type ProjectDataSvc interface {
+	IsUserProjectMember(ctx context.Context, userID string, projectID string) (bool, string, error)
+	ListOpenProjects(ctx context.Context, viewerID string, excludeID string,
+		feature string) ([]*thunderdome.ProjectChoice, error)
 	// Basic CRUD operations
 	CreateProject(ctx context.Context, project *thunderdome.Project) error
 	GetProjectByID(ctx context.Context, projectID string) (*thunderdome.Project, error)

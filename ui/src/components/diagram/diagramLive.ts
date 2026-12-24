@@ -126,6 +126,8 @@ export function openDiagramLive(projectId: string, diagramId: string, first: Dia
       // not allowed, not signed in or no such diagram: there is nothing to keep trying for
       if (event.code === 4001 || event.code === 4005) ws.close();
       if (event.code === 4004) handlers.gone();
+      // closed by the server with no reason given, as when the diagram is moved: connecting again says where we stand
+      if (event.code === 1005) ws.reconnect();
     },
   });
 

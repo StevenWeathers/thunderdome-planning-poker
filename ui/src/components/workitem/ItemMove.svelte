@@ -5,6 +5,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { apiErrorCode, itemLookupName } from './itemLookups';
+  import { cloneTitle } from './childrenToMove';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../project/projectWords';
@@ -23,13 +24,20 @@
   interface Props {
     projectId: string;
     item: WorkItem;
+    /** clone leaves the item where it is and makes a copy in the target */
+    mode?: 'move' | 'clone';
     xfetch: ApiClient;
     notifications: NotificationService;
     onMoved: (moved: WorkItem) => void;
     toggleClose: () => void;
   }
 
-  let { projectId, item, xfetch, notifications, onMoved, toggleClose }: Props = $props();
+  let { projectId, item, mode = 'move', xfetch, notifications, onMoved, toggleClose }: Props = $props();
+
+  const cloning = $derived(mode === 'clone');
+  const title = $derived(
+    cloning ? $LL.workItemCloneToTitle({ key: item.itemKey }) : $LL.workItemMoveTitle({ key: item.itemKey }),
+  );
 
   type ProjectOption = { id: string; name: string; projectKey: string };
 
@@ -54,7 +62,8 @@
   const target = $derived(projects.find(project => project.id === targetId));
 
   onMount(() => {
-    xfetch(`/api/users/${$user.id}/projects?limit=1000`)
+    // a move is checked when previewed, a clone is only offered where the person can make items
+    xfetch(cloning ? `/api/projects/${projectId}/transfer-targets` : `/api/users/${$user.id}/projects?limit=1000`)
       .then(res => res.json())
       .then(result => {
         projects = (result.data ?? []).filter((project: ProjectOption) => project.id !== projectId);
@@ -72,7 +81,7 @@
     }
     const chosen = targetId;
 
-    xfetch(`/api/projects/${projectId}/items/${item.id}/move-preview?targetProjectId=${chosen}`)
+    xfetch(`/api/projects/${projectId}/items/${item.id}/${mode}-preview?targetProjectId=${chosen}`)
       .then(res => res.json())
       .then(result => {
         if (chosen !== targetId) {
@@ -94,7 +103,7 @@
           needsSubscription = true;
         } else {
           notifications.danger(
-            code === 'PROJECT_MEMBERSHIP_REQUIRED' ? $LL.workItemMoveNotMember() : $LL.workItemMovePreviewError(),
+            code === 'PROJECT_MEMBERSHIP_REQUIRED' && !cloning ? $LL.workItemMoveNotMember() : $LL.workItemMovePreviewError(),
           );
         }
         targetId = '';
@@ -133,35 +142,48 @@
     }
     moving = true;
 
-    xfetch(`/api/projects/${projectId}/items/${item.id}/project`, { method: 'PUT', body: toBody() })
+    const sent = cloning
+      ? xfetch(`/api/projects/${projectId}/items/${item.id}/clone`, {
+          method: 'POST',
+          body: { ...toBody(), title: cloneTitle($LL.workItemCloneTitle({ title: item.title })) },
+        })
+      : xfetch(`/api/projects/${projectId}/items/${item.id}/project`, { method: 'PUT', body: toBody() });
+
+    sent
       .then(res => res.json())
       .then(result => {
-        notifications.success($LL.workItemMoved({ key: result.data.itemKey }));
+        notifications.success(
+          cloning ? $LL.workItemCloned({ key: result.data.itemKey }) : $LL.workItemMoved({ key: result.data.itemKey }),
+        );
         onMoved(result.data);
       })
       .catch(async error => {
         const code = await apiErrorCode(error);
         notifications.danger(
           code === 'ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED'
-            ? $LL.workItemMoveSubscription()
+            ? cloning
+            ? $LL.workItemCloneToSubscription()
+            : $LL.workItemMoveSubscription()
             : code === 'ITEM_MOVE_INVALID' || code === 'ITEM_MOVE_MAPPING_REQUIRED'
               ? $LL.workItemMoveInvalid()
-              : $LL.workItemMoveError(),
+              : cloning
+                ? $LL.workItemCloneError()
+                : $LL.workItemMoveError(),
         );
       })
       .finally(() => (moving = false));
   }
 </script>
 
-<Modal closeModal={toggleClose} ariaLabel={$LL.workItemMoveTitle({ key: item.itemKey })} widthClasses="md:w-2/3 lg:w-1/2">
+<Modal closeModal={toggleClose} ariaLabel={title} widthClasses="md:w-2/3 lg:w-1/2">
   <form onsubmit={move} class="space-y-4 text-gray-800 dark:text-gray-200" data-testid="item-move">
-    <h2 class="text-2xl font-semibold">{$LL.workItemMoveTitle({ key: item.itemKey })}</h2>
+    <h2 class="text-2xl font-semibold">{title}</h2>
 
     {#if loaded && projects.length === 0}
-      <p>{$LL.workItemMoveNoProjects()}</p>
+      <p>{cloning ? $LL.workItemCloneToNoProjects() : $LL.workItemMoveNoProjects()}</p>
     {:else}
       <label class="block">
-        <span class="mb-1 block font-semibold">{$LL.workItemMoveTarget()}</span>
+        <span class="mb-1 block font-semibold">{cloning ? $LL.diagramTargetProject() : $LL.workItemMoveTarget()}</span>
         <SelectInput value={targetId} onchange={chooseTarget} data-testid="item-move-target">
           <option value="">{$LL.workItemMoveChooseProject()}</option>
           {#each projects as project (project.id)}
@@ -176,12 +198,24 @@
         class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
         data-testid="item-move-subscription"
       >
-        {$LL.workItemMoveSubscription()}
+        {cloning ? $LL.workItemCloneToSubscription() : $LL.workItemMoveSubscription()}
       </p>
     {/if}
 
     {#if preview && target}
-      <p data-testid="item-move-summary">{$PL.workItemMoveSummary({ count: preview.count })}</p>
+      {#if cloning}
+        <p data-testid="item-move-summary">{$LL.workItemCloneToSummary()}</p>
+        {#if preview.droppedAssignees?.length}
+          <p data-testid="item-clone-dropped-assignees">
+            {$LL.workItemCloneDroppedAssignees({ names: preview.droppedAssignees.join(', ') })}
+          </p>
+        {/if}
+        {#if preview.droppedSkills?.length}
+          <p>{$LL.workItemCloneDroppedSkills({ names: preview.droppedSkills.join(', ') })}</p>
+        {/if}
+      {:else}
+        <p data-testid="item-move-summary">{$PL.workItemMoveSummary({ count: preview.count })}</p>
+      {/if}
 
       {#each kinds as { kind, preview: key, label } (kind)}
         {#if preview[key].length}
@@ -221,7 +255,7 @@
     <div class="flex justify-end gap-2">
       <HollowButton onClick={toggleClose} testid="item-move-cancel">{$LL.cancel()}</HollowButton>
       <SolidButton type="submit" disabled={!complete || moving} testid="item-move-submit">
-        {$LL.workItemMoveSubmit()}
+        {cloning ? $LL.workItemClone() : $LL.workItemMoveSubmit()}
       </SolidButton>
     </div>
   </form>

@@ -7532,6 +7532,64 @@
                 ]
             }
         },
+        "/diagrams/{diagramId}/location": {
+            "get": {
+                "description": "finds the project holding a diagram, which links made before it was moved name the old one of. Only for\ndiagrams of projects the user can open.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Get Diagram Location",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.DiagramLocation"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/diagrams/{diagramId}/versions/{version}": {
             "get": {
                 "description": "get a published version by the diagram ID alone, whichever project it is in, when the user can open that project",
@@ -86208,6 +86266,101 @@
                 ]
             }
         },
+        "/projects/{projectId}/diagrams/{diagramId}/clone": {
+            "post": {
+                "description": "makes a new diagram from another's drawing, or from a published version of it, in the same project or\nanother the user can make diagrams in. Versions, history and work item attachments are not copied. In\nanother project the shapes' links and the labels are left off.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Clone Project Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the name, target project and version",
+                        "name": "clone",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramCloneRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Diagram"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/diagrams/{diagramId}/details": {
             "put": {
                 "description": "set the description and labels of a diagram, which are not part of its drawing or versions",
@@ -86452,6 +86605,89 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/diagrams/{diagramId}/project": {
+            "put": {
+                "description": "moves a diagram, its versions and history to another project, project admins only. The shapes' links,\nin versions and history too, and its work item attachments are removed. Its labels are given by name in\nthe target.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Move Project Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the target project",
+                        "name": "move",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramMoveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -92897,7 +93133,7 @@
         },
         "/projects/{projectId}/items/{itemId}/clone": {
             "post": {
-                "description": "makes a new work item from an existing one, in the same project. It gets the title, description,\ntype, priority, story points, labels, assignees and parent of the original. The person cloning is its\nreporter, it takes the first status offered and goes to the end of the project's order. Sub-items,\ncomments, attachments, links, web links, history, sprint, release and dates are not copied.",
+                "description": "makes a new work item from an existing one, in the same project or, when the body names a target, in\nanother the user works in, which leaves off the parent and needs the source or target subscribed when\nsubscriptions are enabled. It gets the title, description,\ntype, priority, story points, labels, assignees and parent of the original. The person cloning is its\nreporter, it takes the first status offered and goes to the end of the project's order. Sub-items,\ncomments, attachments, links, web links, history, sprint, release and dates are not copied.",
                 "consumes": [
                     "application/json"
                 ],
@@ -92957,6 +93193,12 @@
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "schema": {
@@ -92965,6 +93207,90 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/clone-preview": {
+            "get": {
+                "description": "lists the type and priority of a work item with what the target project offers instead, and the\nassignees and skills a clone there would be without",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Preview Project Item Clone",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the project to clone into",
+                        "name": "targetProjectId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemMovePreview"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -104478,6 +104804,67 @@
                         "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/transfer-targets": {
+            "get": {
+                "description": "gets the other projects the user can make things in, to clone or move to: not archived, not as a\nviewer, and with the feature on when one is named",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Get Project Transfer Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "a project feature the target needs, such as diagrams",
+                        "name": "feature",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ProjectChoice"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -148287,6 +148674,22 @@
                 }
             }
         },
+        "http.diagramCloneRequestBody": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "targetProjectId": {
+                    "description": "TargetProjectID is the project to clone into, the diagram's own when left out",
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version clones a published version instead of the drawing as it is",
+                    "type": "integer"
+                }
+            }
+        },
         "http.diagramDetailsRequestBody": {
             "type": "object",
             "properties": {
@@ -148309,6 +148712,14 @@
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.diagramMoveRequestBody": {
+            "type": "object",
+            "properties": {
+                "targetProjectId": {
                     "type": "string"
                 }
             }
@@ -149244,10 +149655,26 @@
         "http.itemCloneRequestBody": {
             "type": "object",
             "properties": {
+                "priorities": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/thunderdome.ItemMoveChoice"
+                    }
+                },
+                "targetProjectId": {
+                    "description": "TargetProjectID clones into another project, with what its type and priority become there",
+                    "type": "string"
+                },
                 "title": {
                     "description": "Title names the clone, \"Clone of\" and the original's title when left out",
                     "type": "string",
                     "maxLength": 255
+                },
+                "types": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/thunderdome.ItemMoveChoice"
+                    }
                 }
             }
         },
@@ -156720,6 +157147,14 @@
                 }
             }
         },
+        "thunderdome.DiagramLocation": {
+            "type": "object",
+            "properties": {
+                "projectId": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.DiagramNode": {
             "type": "object",
             "properties": {
@@ -160216,6 +160651,19 @@
                 "count": {
                     "description": "Count is the item and the sub-items that go with it",
                     "type": "integer"
+                },
+                "droppedAssignees": {
+                    "description": "DroppedAssignees and DroppedSkills are who and what a clone into the target would be without",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "droppedSkills": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "priorities": {
                     "type": "array",
@@ -163801,6 +164249,20 @@
                     "items": {
                         "type": "integer"
                     }
+                }
+            }
+        },
+        "thunderdome.ProjectChoice": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "projectKey": {
+                    "type": "string"
                 }
             }
         },

@@ -148,3 +148,56 @@ func (moveProjectStub) GetProjectByID(_ context.Context, projectID string) (*thu
 }
 
 func (s moveProjectStub) IsProjectArchived(context.Context, string) (bool, error) { return false, nil }
+
+func (s *moveStub) CloneItemToProject(_ context.Context, _ string, _ string, _ string, _ string, target string,
+	mapping thunderdome.ItemMoveMapping, allowCreate bool,
+) (*thunderdome.Item, error) {
+	s.called, s.target, s.mapping, s.allowCreate = true, target, mapping, allowCreate
+	return &thunderdome.Item{ID: scopeItemID}, s.err
+}
+
+func TestHandleProjectItemCloneToProject(t *testing.T) {
+	body := `{"targetProjectId":"` + moveTargetID + `"}`
+	tests := []struct {
+		name          string
+		targetRole    string
+		subscriptions bool
+		paid          map[string]bool
+		status        int
+		called        bool
+	}{
+		{"clones to a project the person works in", "MEMBER", false, nil, http.StatusOK, true},
+		{"only a viewer of the target", thunderdome.EntityViewerUserType, false, nil, http.StatusForbidden, false},
+		{"not a member of the target", "", false, nil, http.StatusForbidden, false},
+		{"paid as moving is", "MEMBER", true, nil, http.StatusForbidden, false},
+		{"the target is subscribed", "MEMBER", true, map[string]bool{moveTargetID: true}, http.StatusOK, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &moveStub{}
+			s := &Service{
+				SubscriptionsEnabled: tt.subscriptions,
+				Logger:               otelzap.New(zap.NewNop()),
+				WorkItemDataSvc:      stub,
+				ProjectDataSvc:       moveProjectStub{role: tt.targetRole},
+				OrganizationDataSvc:  moveOrgStub{},
+				Guard: &access.Guard{
+					Options:       access.Options{SubscriptionsEnabled: tt.subscriptions},
+					Subscriptions: moveSubscriptionStub{paid: tt.paid},
+				},
+			}
+			ctx := context.WithValue(context.Background(), web.ContextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, thunderdome.RegisteredUserType)
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(body))
+			req.SetPathValue("projectId", scopeProjectID)
+			req.SetPathValue("itemId", scopeItemID)
+			rec := httptest.NewRecorder()
+
+			s.handleProjectItemClone()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.called, stub.called)
+		})
+	}
+}

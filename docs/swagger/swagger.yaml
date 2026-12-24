@@ -766,6 +766,19 @@ definitions:
         type: array
         uniqueItems: true
     type: object
+  http.diagramCloneRequestBody:
+    properties:
+      name:
+        type: string
+      targetProjectId:
+        description: TargetProjectID is the project to clone into, the diagram's own
+          when left out
+        type: string
+      version:
+        description: Version clones a published version instead of the drawing as
+          it is
+        type: integer
+    type: object
   http.diagramDetailsRequestBody:
     properties:
       description:
@@ -781,6 +794,11 @@ definitions:
         description: Color is one of those project labels have, gray when left out
         type: string
       name:
+        type: string
+    type: object
+  http.diagramMoveRequestBody:
+    properties:
+      targetProjectId:
         type: string
     type: object
   http.diagramPublishRequestBody:
@@ -1450,11 +1468,23 @@ definitions:
     type: object
   http.itemCloneRequestBody:
     properties:
+      priorities:
+        additionalProperties:
+          $ref: '#/definitions/thunderdome.ItemMoveChoice'
+        type: object
+      targetProjectId:
+        description: TargetProjectID clones into another project, with what its type
+          and priority become there
+        type: string
       title:
         description: Title names the clone, "Clone of" and the original's title when
           left out
         maxLength: 255
         type: string
+      types:
+        additionalProperties:
+          $ref: '#/definitions/thunderdome.ItemMoveChoice'
+        type: object
     type: object
   http.itemCommentReactionRequestBody:
     properties:
@@ -6823,6 +6853,11 @@ definitions:
       type:
         type: string
     type: object
+  thunderdome.DiagramLocation:
+    properties:
+      projectId:
+        type: string
+    type: object
   thunderdome.DiagramNode:
     properties:
       caption:
@@ -9335,6 +9370,16 @@ definitions:
       count:
         description: Count is the item and the sub-items that go with it
         type: integer
+      droppedAssignees:
+        description: DroppedAssignees and DroppedSkills are who and what a clone into
+          the target would be without
+        items:
+          type: string
+        type: array
+      droppedSkills:
+        items:
+          type: string
+        type: array
       priorities:
         items:
           $ref: '#/definitions/thunderdome.ItemMoveLookup'
@@ -11899,6 +11944,15 @@ definitions:
         items:
           type: integer
         type: array
+    type: object
+  thunderdome.ProjectChoice:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      projectKey:
+        type: string
     type: object
   thunderdome.ProjectDefinition:
     properties:
@@ -22927,6 +22981,42 @@ paths:
       summary: Create Department Planning Poker Settings
       tags:
       - poker-settings
+  /diagrams/{diagramId}/location:
+    get:
+      description: |-
+        finds the project holding a diagram, which links made before it was moved name the old one of. Only for
+        diagrams of projects the user can open.
+      parameters:
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DiagramLocation'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Diagram Location
+      tags:
+      - diagram
   /diagrams/{diagramId}/versions/{version}:
     get:
       description: get a published version by the diagram ID alone, whichever project
@@ -73336,6 +73426,68 @@ paths:
       summary: Update Project Diagram
       tags:
       - diagram
+  /projects/{projectId}/diagrams/{diagramId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a new diagram from another's drawing, or from a published version of it, in the same project or
+        another the user can make diagrams in. Versions, history and work item attachments are not copied. In
+        another project the shapes' links and the labels are left off.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: the name, target project and version
+        in: body
+        name: clone
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Diagram'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Project Diagram
+      tags:
+      - diagram
   /projects/{projectId}/diagrams/{diagramId}/details:
     put:
       description: set the description and labels of a diagram, which are not part
@@ -73499,6 +73651,63 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Project Diagram History Entry
+      tags:
+      - diagram
+  /projects/{projectId}/diagrams/{diagramId}/project:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        moves a diagram, its versions and history to another project, project admins only. The shapes' links,
+        in versions and history too, and its work item attachments are removed. Its labels are given by name in
+        the target.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: the target project
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramMoveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Project Diagram
       tags:
       - diagram
   /projects/{projectId}/diagrams/{diagramId}/versions:
@@ -77692,7 +77901,9 @@ paths:
       consumes:
       - application/json
       description: |-
-        makes a new work item from an existing one, in the same project. It gets the title, description,
+        makes a new work item from an existing one, in the same project or, when the body names a target, in
+        another the user works in, which leaves off the parent and needs the source or target subscribed when
+        subscriptions are enabled. It gets the title, description,
         type, priority, story points, labels, assignees and parent of the original. The person cloning is its
         reporter, it takes the first status offered and goes to the end of the project's order. Sub-items,
         comments, attachments, links, web links, history, sprint, release and dates are not copied.
@@ -77728,6 +77939,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
           schema:
@@ -77743,6 +77958,60 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Clone Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/clone-preview:
+    get:
+      description: |-
+        lists the type and priority of a work item with what the target project offers instead, and the
+        assignees and skills a clone there would be without
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the project to clone into
+        in: query
+        name: targetProjectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemMovePreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Project Item Clone
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/code-links:
@@ -85103,6 +85372,44 @@ paths:
       summary: Export Project Traceability
       tags:
       - workItem
+  /projects/{projectId}/transfer-targets:
+    get:
+      description: |-
+        gets the other projects the user can make things in, to clone or move to: not archived, not as a
+        viewer, and with the feature on when one is named
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: a project feature the target needs, such as diagrams
+        in: query
+        name: feature
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectChoice'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Transfer Targets
+      tags:
+      - project
   /projects/{projectId}/updates:
     get:
       description: get the latest 50 status updates of a project, newest first. The

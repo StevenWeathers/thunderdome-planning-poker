@@ -85,16 +85,30 @@ func (s *Service) GetDiagram(ctx context.Context, projectID string, diagramID st
 // CreateDiagram adds a diagram to a project that has room for it
 func (s *Service) CreateDiagram(ctx context.Context, projectID string, userID string, name string,
 	data thunderdome.DiagramData) (*thunderdome.Diagram, error) {
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return nil, fmt.Errorf("encode diagram data error: %w", err)
-	}
-
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, fmt.Errorf("create diagram error: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+
+	id, err := insert(ctx, tx, projectID, userID, name, data)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("create diagram error: %w", err)
+	}
+
+	return s.GetDiagram(ctx, projectID, id)
+}
+
+// insert adds a diagram, with the start of its history, to a project that has room for it
+func insert(ctx context.Context, tx *sql.Tx, projectID string, userID string, name string,
+	data thunderdome.DiagramData) (string, error) {
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return "", fmt.Errorf("encode diagram data error: %w", err)
+	}
 
 	var id string
 	err = tx.QueryRowContext(ctx,
@@ -105,20 +119,14 @@ func (s *Service) CreateDiagram(ctx context.Context, projectID string, userID st
 		projectID, name, string(encoded), userID, thunderdome.DiagramsMax,
 	).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, thunderdome.ErrDiagramLimitReached
+		return "", thunderdome.ErrDiagramLimitReached
 	}
 	if err != nil {
-		return nil, fmt.Errorf("create diagram error: %w", err)
-	}
-	if err := addEntry(ctx, tx, id, userID, thunderdome.DiagramHistoryCreated, drawing{name: name, data: encoded},
-		thunderdome.CompareDiagrams(name, thunderdome.DiagramData{}, name, data)); err != nil {
-		return nil, err
-	}
-	if err := tx.Commit(); err != nil {
-		return nil, fmt.Errorf("create diagram error: %w", err)
+		return "", fmt.Errorf("create diagram error: %w", err)
 	}
 
-	return s.GetDiagram(ctx, projectID, id)
+	return id, addEntry(ctx, tx, id, userID, thunderdome.DiagramHistoryCreated, drawing{name: name, data: encoded},
+		thunderdome.CompareDiagrams(name, thunderdome.DiagramData{}, name, data))
 }
 
 // lock holds a diagram of the project until the transaction ends, giving it as it is

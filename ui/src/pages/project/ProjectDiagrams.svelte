@@ -4,6 +4,7 @@
   import SolidButton from '../../components/global/SolidButton.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
+  import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
   import DiagramLabels from '../../components/diagram/DiagramLabels.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import { diagramSvg } from '../../components/diagram/diagramRender';
@@ -37,6 +38,7 @@
   let search = $state('');
   let labelId = $state('');
   let managing = $state(false);
+  let transfer = $state.raw<{ diagram: Diagram; mode: 'clone' | 'move' } | null>(null);
 
   // the labels some diagram has, which are the ones there is something to filter by
   const used = $derived(
@@ -188,19 +190,60 @@
             <span>
               {diagram.version ? $LL.diagramVersionNumber({ version: diagram.version }) : $LL.diagramUnpublished()}
             </span>
-            {#if isAdmin && canEdit}
-              <button
-                type="button"
-                class="text-red-600 hover:underline dark:text-red-400"
-                onclick={() => (deleting = diagram)}
-              >
-                {$LL.delete()}
-              </button>
+            {#if canEdit}
+              <span class="flex gap-3">
+                <button
+                  type="button"
+                  class="text-blue-600 hover:underline dark:text-sky-400"
+                  onclick={() => (transfer = { diagram, mode: 'clone' })}
+                  data-testid="diagram-clone"
+                >
+                  {$LL.diagramClone()}
+                </button>
+                {#if isAdmin}
+                  <button
+                    type="button"
+                    class="text-blue-600 hover:underline dark:text-sky-400"
+                    onclick={() => (transfer = { diagram, mode: 'move' })}
+                    data-testid="diagram-move"
+                  >
+                    {$LL.diagramMove()}
+                  </button>
+                  <button
+                    type="button"
+                    class="text-red-600 hover:underline dark:text-red-400"
+                    onclick={() => (deleting = diagram)}
+                  >
+                    {$LL.delete()}
+                  </button>
+                {/if}
+              </span>
             {/if}
           </div>
         </li>
       {/each}
     </ul>
+
+    {#if transfer}
+      <DiagramTransfer
+        {xfetch}
+        {notifications}
+        {projectId}
+        diagram={transfer.diagram}
+        mode={transfer.mode}
+        onDone={where => {
+          const moved = transfer?.mode === 'move';
+          transfer = null;
+          if (moved) {
+            notifications.success($LL.diagramMoved());
+            load();
+          } else {
+            router.route(`${appRoutes.projects}/${where.projectId}/diagrams/${where.diagramId}`);
+          }
+        }}
+        onClose={() => (transfer = null)}
+      />
+    {/if}
 
     {#if managing}
       <DiagramLabels

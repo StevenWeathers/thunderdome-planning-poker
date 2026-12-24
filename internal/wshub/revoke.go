@@ -13,17 +13,26 @@ const (
 	scopeUser    = "user"
 	scopeAll     = "all"
 	scopeMembers = "members"
+	scopeRoom    = "room"
 )
 
 // revocation says whose connections to close
 type revocation struct {
 	Scope  string `json:"scope"`
 	UserID string `json:"userId,omitempty"`
+	RoomID string `json:"roomId,omitempty"`
 }
 
 // RevokeUser closes the user's connections on every node, used once the user may no longer sign in.
 func (h *Hub) RevokeUser(userID string) {
 	r := revocation{Scope: scopeUser, UserID: userID}
+	h.applyRevocation(context.Background(), r)
+	h.publishRevocation(r)
+}
+
+// RevokeRoom closes every connection to a room on every node, used once what it was for is no longer where it was.
+func (h *Hub) RevokeRoom(roomID string) {
+	r := revocation{Scope: scopeRoom, RoomID: roomID}
 	h.applyRevocation(context.Background(), r)
 	h.publishRevocation(r)
 }
@@ -47,6 +56,8 @@ func (h *Hub) applyRevocation(ctx context.Context, r revocation) {
 	switch r.Scope {
 	case scopeUser:
 		h.DisconnectWhere(func(_ string, userID string) bool { return userID == r.UserID })
+	case scopeRoom:
+		h.DisconnectWhere(func(roomID string, _ string) bool { return roomID == r.RoomID })
 	case scopeAll:
 		h.DisconnectWhere(func(string, string) bool { return true })
 	case scopeMembers:

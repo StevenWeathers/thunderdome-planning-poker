@@ -466,6 +466,9 @@ export type ItemMoveUsed = ItemLookup & {
 };
 
 export type ItemMovePreview = {
+  /** who and what a clone into the target would be without */
+  droppedAssignees?: string[];
+  droppedSkills?: string[];
   count: number;
   types: ItemMoveUsed[];
   statuses: ItemMoveUsed[];

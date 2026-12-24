@@ -196,6 +196,13 @@ func (s *Service) Reload(diagramID string) {
 	s.hub.Broadcast(wshub.Message{Room: diagramID, Data: wshub.CreateSocketEvent(EventReload, "", "")})
 }
 
+// Close ends the connections of those with the diagram open, on every node. They connect again, and are let in only to
+// where the diagram now is.
+func (s *Service) Close(diagramID string) {
+	s.projects.Delete(diagramID)
+	s.hub.RevokeRoom(diagramID)
+}
+
 // ServeWs handles websocket requests from the peer
 func (s *Service) ServeWs() http.HandlerFunc {
 	identity := wshub.Identity{

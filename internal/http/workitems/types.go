@@ -81,6 +81,10 @@ type WorkItemDataSvc interface {
 	DeleteItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string, userID string, isAdmin bool) error
 
 	CloneItem(ctx context.Context, projectID string, itemID string, userID string, title string) (*thunderdome.Item, error)
+	PreviewItemClone(ctx context.Context, projectID string, itemID string,
+		targetProjectID string) (*thunderdome.ItemMovePreview, error)
+	CloneItemToProject(ctx context.Context, projectID string, itemID string, userID string, title string,
+		targetProjectID string, mapping thunderdome.ItemMoveMapping, allowCreate bool) (*thunderdome.Item, error)
 	PreviewItemMove(ctx context.Context, projectID string, itemID string, targetProjectID string) (*thunderdome.ItemMovePreview, error)
 	MoveItemToProject(ctx context.Context, projectID string, itemID string, userID string, targetProjectID string, mapping thunderdome.ItemMoveMapping, allowCreate bool) (*thunderdome.Item, error)
 	GetItemLocation(ctx context.Context, viewer thunderdome.ItemViewer, itemID string) (*thunderdome.ItemLocation, error)

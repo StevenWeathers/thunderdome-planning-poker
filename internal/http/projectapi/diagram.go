@@ -16,6 +16,8 @@ import (
 // DiagramReloader tells those with a diagram open that it was changed
 type DiagramReloader interface {
 	Reload(diagramID string)
+	// Close ends the connections of those with the diagram open
+	Close(diagramID string)
 }
 
 func (s *Service) reloadDiagram(diagramID string) {
@@ -53,6 +55,7 @@ func (s *Service) diagramFailure(w http.ResponseWriter, r *http.Request, action 
 		{thunderdome.ErrDiagramLabelNotFound, http.StatusNotFound, web.ENOTFOUND},
 		{thunderdome.ErrDiagramLabelExists, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrDiagramLabelLimitReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrDiagramTargetInvalid, http.StatusBadRequest, web.EINVALID},
 	} {
 		if errors.Is(err, known.err) {
 			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))
