@@ -13629,6 +13629,67 @@ type RootTranslation = {
 	 */
 	diagramRestore: string
 	/**
+	 * D​i​a​g​r​a​m
+	 */
+	wikiBlockDiagram: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​d​i​a​g​r​a​m
+	 */
+	wikiBlockChooseDiagram: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​s​h​o​w​s​ ​t​h​e​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​ ​c​h​o​s​e​n​ ​h​e​r​e​,​ ​s​o​ ​i​t​ ​s​t​a​y​s​ ​t​h​e​ ​s​a​m​e​ ​w​h​i​l​e​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​i​s​ ​w​o​r​k​e​d​ ​o​n​.
+	 */
+	wikiBlockDiagramHint: string
+	/**
+	 * I​n​s​e​r​t​ ​d​i​a​g​r​a​m
+	 */
+	wikiBlockDiagramInsert: string
+	/**
+	 * C​o​p​y​ ​w​i​k​i​ ​b​l​o​c​k
+	 */
+	diagramCopyWiki: string
+	/**
+	 * C​o​p​i​e​d​.​ ​P​a​s​t​e​ ​i​t​ ​o​n​ ​a​ ​l​i​n​e​ ​o​f​ ​i​t​s​ ​o​w​n​ ​i​n​ ​a​ ​w​i​k​i​ ​p​a​g​e​.
+	 */
+	diagramCopied: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​o​p​y​.
+	 */
+	diagramCopyError: string
+	/**
+	 * D​i​a​g​r​a​m​s
+	 */
+	workItemDiagrams: string
+	/**
+	 * A​t​t​a​c​h​ ​d​i​a​g​r​a​m
+	 */
+	workItemDiagramAdd: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​d​i​a​g​r​a​m
+	 */
+	workItemDiagramChoose: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}​ ​f​r​o​m​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m
+	 * @param {string} name
+	 */
+	workItemDiagramRemove: RequiredParams<'name'>
+	/**
+	 * D​i​a​g​r​a​m​ ​a​t​t​a​c​h​e​d​.
+	 */
+	workItemDiagramAdded: string
+	/**
+	 * D​i​a​g​r​a​m​ ​r​e​m​o​v​e​d​.
+	 */
+	workItemDiagramRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​i​a​g​r​a​m​s​.
+	 */
+	workItemDiagramError: string
+	/**
+	 * A​ ​s​h​a​p​e​ ​l​i​n​k​s​ ​h​e​r​e
+	 */
+	workItemDiagramOnShape: string
+	/**
 	 * D​i​a​g​r​a​m​ ​t​o​o​l​s
 	 */
 	diagramToolbar: string
@@ -44865,6 +44926,66 @@ export type TranslationFunctions = {
 	 * Restore
 	 */
 	diagramRestore: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	wikiBlockDiagram: () => LocalizedString
+	/**
+	 * Choose a diagram
+	 */
+	wikiBlockChooseDiagram: () => LocalizedString
+	/**
+	 * The page shows the published version chosen here, so it stays the same while the diagram is worked on.
+	 */
+	wikiBlockDiagramHint: () => LocalizedString
+	/**
+	 * Insert diagram
+	 */
+	wikiBlockDiagramInsert: () => LocalizedString
+	/**
+	 * Copy wiki block
+	 */
+	diagramCopyWiki: () => LocalizedString
+	/**
+	 * Copied. Paste it on a line of its own in a wiki page.
+	 */
+	diagramCopied: () => LocalizedString
+	/**
+	 * Failed to copy.
+	 */
+	diagramCopyError: () => LocalizedString
+	/**
+	 * Diagrams
+	 */
+	workItemDiagrams: () => LocalizedString
+	/**
+	 * Attach diagram
+	 */
+	workItemDiagramAdd: () => LocalizedString
+	/**
+	 * Choose a diagram
+	 */
+	workItemDiagramChoose: () => LocalizedString
+	/**
+	 * Remove {name} from this work item
+	 */
+	workItemDiagramRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Diagram attached.
+	 */
+	workItemDiagramAdded: () => LocalizedString
+	/**
+	 * Diagram removed.
+	 */
+	workItemDiagramRemoved: () => LocalizedString
+	/**
+	 * Failed to change the diagrams.
+	 */
+	workItemDiagramError: () => LocalizedString
+	/**
+	 * A shape links here
+	 */
+	workItemDiagramOnShape: () => LocalizedString
 	/**
 	 * Diagram tools
 	 */

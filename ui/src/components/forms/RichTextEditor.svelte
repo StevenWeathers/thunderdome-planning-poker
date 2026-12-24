@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
-  import { blockChoices, isParagraphDialog, paragraphPrefix, parseInline, type BlockChoice } from '../wiki/wikiBlocks';
+  import { blockChoices, isParagraphDialog, paragraphPrefix, parseInline, type BlockChoice, type BlockDialog } from '../wiki/wikiBlocks';
   import WikiBlockDialog from '../wiki/WikiBlockDialog.svelte';
   import {
     Bold,
@@ -43,6 +43,7 @@
   import './richContent.css';
   import { itemColorName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
+  import type { WikiDiagram } from '../../types/diagram';
   import { linkTargetPath, linkTargetText, type LinkFinder, type LinkTarget } from './linkTargets';
   import { embeddableLink } from '../wiki/embeds';
 
@@ -84,9 +85,11 @@
     onEmbed?: (apply: (link: string) => void) => void;
     /** the names of the wiki's labels, which a report of pages can be for */
     labelNames?: string[];
+    /** reads the diagrams a page can show, they are only offered when given */
+    findDiagrams?: () => Promise<WikiDiagram[]>;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, onEmbed, labelNames = [], findLinks, formattingOnly = false }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, onEmbed, labelNames = [], findLinks, findDiagrams, formattingOnly = false }: Props = $props();
 
   function chooseWorkItems() {
     onWorkItems?.(editor?.workItemsText() ?? null, text => editor?.setWorkItems(text));
@@ -97,7 +100,8 @@
   }
 
   // a date or status is made in a dialog, which changes the one the cursor is in when there is one
-  let blockDialog = $state<{ kind: 'date' | 'status' | 'report' | 'include'; existing: string | null } | null>(null);
+  let blockDialog = $state<{ kind: BlockDialog; existing: string | null } | null>(null);
+  const blocks = $derived(blockChoices($LL).filter(choice => choice.dialog !== 'diagram' || findDiagrams));
 
   function chooseBlock(choice: BlockChoice) {
     const lines = choice.lines?.();
@@ -108,7 +112,7 @@
     if (isParagraphDialog(choice.dialog!)) {
       blockDialog = {
         kind: choice.dialog!,
-        existing: editor?.paragraphBlockText(paragraphPrefix(choice.dialog as 'report' | 'include')) ?? null,
+        existing: editor?.paragraphBlockText(paragraphPrefix(choice.dialog!)) ?? null,
       };
       return;
     }
@@ -204,7 +208,7 @@
       : []),
     // a page's own blocks, kept out of a table and of the small editors
     ...(fullPage && !current.inTable
-      ? blockChoices($LL).map(choice => ({
+      ? blocks.map(choice => ({
           id: choice.id,
           keyword: choice.keyword,
           label: choice.label,
@@ -829,7 +833,7 @@
         value=""
         data-testid="rich-text-insert-block"
         onchange={event => {
-          const choice = blockChoices($LL).find(found => found.id === event.currentTarget.value);
+          const choice = blocks.find(found => found.id === event.currentTarget.value);
           event.currentTarget.value = '';
           if (choice) {
             chooseBlock(choice);
@@ -837,7 +841,7 @@
         }}
       >
         <option value="">{$LL.wikiBlockInsert()}</option>
-        {#each blockChoices($LL) as choice (choice.id)}
+        {#each blocks as choice (choice.id)}
           <option value={choice.id}>{choice.label}</option>
         {/each}
       </select>
@@ -1084,9 +1088,10 @@
       existing={blockDialog.existing}
       labels={labelNames}
       pages={pageLinks.filter(link => !link.linkOnly)}
+      {findDiagrams}
       onApply={text => {
         if (isParagraphDialog(blockDialog!.kind)) {
-          editor?.setParagraphBlock(paragraphPrefix(blockDialog!.kind as 'report' | 'include'), text);
+          editor?.setParagraphBlock(paragraphPrefix(blockDialog!.kind), text);
         } else {
           editor?.setInlineBlock(text);
         }

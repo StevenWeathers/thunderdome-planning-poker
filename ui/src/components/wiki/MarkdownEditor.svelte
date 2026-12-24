@@ -3,7 +3,8 @@
   import { ImagePlus, Paperclip, SquarePlay, TableProperties } from '@lucide/svelte';
   import RichText from '../workitem/RichText.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { blockChoices, inlineAt, isParagraphDialog, paragraphPrefix, parseInline, type BlockChoice } from './wikiBlocks';
+  import type { WikiDiagram } from '../../types/diagram';
+  import { blockChoices, inlineAt, isParagraphDialog, paragraphPrefix, parseInline, type BlockChoice, type BlockDialog } from './wikiBlocks';
   import WikiBlockDialog from './WikiBlockDialog.svelte';
   import { embedFence } from './embeds';
 
@@ -28,9 +29,10 @@
     pageLinks?: { id: string; title: string; url: string; linkOnly?: boolean }[];
     /** the names of the wiki's labels, which a report of pages can be for */
     labelNames?: string[];
+    findDiagrams?: () => Promise<WikiDiagram[]>;
   }
 
-  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems, onEmbed, pageLinks = [], labelNames = [] }: Props = $props();
+  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems, onEmbed, pageLinks = [], labelNames = [], findDiagrams }: Props = $props();
 
   type View = 'write' | 'preview' | 'split';
 
@@ -125,9 +127,10 @@
 
   // a date or status is made in a dialog, which changes the one the cursor is in when there is one
   let blockDialog = $state<{
-    kind: 'date' | 'status' | 'report' | 'include';
+    kind: BlockDialog;
     existing: { start: number; end: number; token: string } | null;
   } | null>(null);
+  const blocks = $derived(blockChoices($LL).filter(choice => choice.dialog !== 'diagram' || findDiagrams));
 
   function chooseBlock(choice: BlockChoice) {
     const lines = choice.lines?.();
@@ -142,7 +145,7 @@
     const line = source.slice(lineStart, lineEnd);
     if (isParagraphDialog(choice.dialog!)) {
       const trimmed = line.trim();
-      const prefix = paragraphPrefix(choice.dialog as 'report' | 'include');
+      const prefix = paragraphPrefix(choice.dialog!);
       blockDialog = {
         kind: choice.dialog!,
         existing:
@@ -273,7 +276,7 @@
       value=""
       data-testid="wiki-insert-block"
       onchange={event => {
-        const choice = blockChoices($LL).find(found => found.id === event.currentTarget.value);
+        const choice = blocks.find(found => found.id === event.currentTarget.value);
         event.currentTarget.value = '';
         if (choice) {
           chooseBlock(choice);
@@ -281,7 +284,7 @@
       }}
     >
       <option value="">{$LL.wikiBlockInsert()}</option>
-      {#each blockChoices($LL) as choice (choice.id)}
+      {#each blocks as choice (choice.id)}
         <option value={choice.id}>{choice.label}</option>
       {/each}
     </select>
@@ -392,6 +395,7 @@
     existing={blockDialog.existing?.token ?? null}
     labels={labelNames}
     pages={pageLinks.filter(link => !link.linkOnly)}
+    {findDiagrams}
     onApply={applyBlock}
     onClose={() => (blockDialog = null)}
   />

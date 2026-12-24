@@ -9,9 +9,10 @@
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
+  import { diagramToken } from '../../components/wiki/diagramBlock';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -107,6 +108,12 @@
         history = null;
       })
       .catch(() => notifications.danger($LL.diagramLoadError()));
+
+  const copyBlock = (number: number) =>
+    navigator.clipboard
+      .writeText(diagramToken({ projectId, diagramId, version: number }))
+      .then(() => notifications.success($LL.diagramCopied()))
+      .catch(() => notifications.danger($LL.diagramCopyError()));
 
   const png = () => downloadPng(data, name, transparent).catch(() => notifications.danger($LL.diagramExportError()));
 
@@ -287,9 +294,16 @@
                   {entry.createdBy} · {new Date(entry.createdAt).toLocaleString()}
                 </div>
               </div>
-              {#if canEdit}
-                <HollowButton onClick={() => restore(entry.version)}>{$LL.diagramRestore()}</HollowButton>
-              {/if}
+              <div class="flex flex-wrap justify-end gap-2">
+                {#if AppConfig.FeatureWiki}
+                  <HollowButton onClick={() => copyBlock(entry.version)} testid="diagram-copy-block">
+                    {$LL.diagramCopyWiki()}
+                  </HollowButton>
+                {/if}
+                {#if canEdit}
+                  <HollowButton onClick={() => restore(entry.version)}>{$LL.diagramRestore()}</HollowButton>
+                {/if}
+              </div>
             </li>
           {/each}
         </ul>

@@ -59,3 +59,39 @@ func TestHandleProjectDiagramUpdate(t *testing.T) {
 		})
 	}
 }
+
+func (s *diagramStub) AttachDiagram(_ context.Context, _ string, _ string, diagramID string, _ string) error {
+	s.name = diagramID
+
+	return s.err
+}
+
+func TestHandleItemDiagramAttach(t *testing.T) {
+	const id = "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55"
+	tests := []struct {
+		name    string
+		diagram string
+		err     error
+		status  int
+	}{
+		{"attaches", id, nil, http.StatusOK},
+		{"not an id", "x", nil, http.StatusBadRequest},
+		{"not of the project", id, thunderdome.ErrDiagramNotFound, http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &diagramStub{err: tt.err}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub}
+			req := httptest.NewRequest(http.MethodPut, "/", nil)
+			req.SetPathValue("projectId", "2a0b7a53-7a34-4b4e-9a3a-1c2e6f0f9b11")
+			req.SetPathValue("itemId", "5c1e0a44-9f1b-4d22-a1c4-0f7e2b9d6a21")
+			req.SetPathValue("diagramId", tt.diagram)
+			rec := httptest.NewRecorder()
+
+			s.handleItemDiagramAttach()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+		})
+	}
+}

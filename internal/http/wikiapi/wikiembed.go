@@ -111,6 +111,42 @@ func (s *Service) handleGetWikiItemOptions(pathName string) http.HandlerFunc {
 	}
 }
 
+// handleGetWikiDiagrams lists the diagrams a page can show
+//
+//	@Summary		Get Diagrams for a Wiki
+//	@Description	lists the diagrams of the projects of the wiki's owner that the person asking can open, each with its
+//	@Description	newest published version, which is what a page can show
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.WikiDiagram}
+//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/diagrams [get]
+//	@Router			/teams/{teamId}/wiki/diagrams [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/diagrams [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/diagrams [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/diagrams [get]
+//	@Router			/organizations/{orgId}/wiki/diagrams [get]
+func (s *Service) handleGetWikiDiagrams(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, ok := s.wikiLabelsRequest(w, r, pathName, false)
+		if !ok {
+			return
+		}
+		diagrams, err := s.WikiDataSvc.Diagrams(r.Context(), wikiID, web.ViewerID(r))
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki diagrams", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, diagrams, nil)
+	}
+}
+
 func lookupNames(lookups []*thunderdome.ItemLookup) []*thunderdome.WikiEmbedLookup {
 	names := make([]*thunderdome.WikiEmbedLookup, 0, len(lookups))
 	seen := make(map[string]bool, len(lookups))

@@ -220,3 +220,25 @@ type DiagramVersion struct {
 	// Data is only sent with a single version
 	Data *DiagramData `json:"data,omitempty"`
 }
+
+// ItemDiagram is a diagram a work item has to do with
+type ItemDiagram struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Data is what is drawn now, not a published version
+	Data DiagramData `json:"data"`
+	// Attached is one put on the item, which can be taken off again
+	Attached bool `json:"attached"`
+	// OnShape has a shape tied to the item, which is changed in the diagram
+	OnShape bool `json:"onShape"`
+}
+
+// WikiDiagram is a diagram a wiki page can show
+type WikiDiagram struct {
+	ID          string `json:"id"`
+	ProjectID   string `json:"projectId"`
+	ProjectName string `json:"projectName"`
+	Name        string `json:"name"`
+	// Version is the newest published one, 0 when none has been and there is nothing to show yet
+	Version int `json:"version"`
+}
