@@ -2,6 +2,7 @@ package thunderdome
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -135,6 +136,14 @@ type DiagramData struct {
 	Edges []DiagramEdge `json:"edges"`
 }
 
+// DiagramDataError says what about a drawing the editor can't draw. It is ErrDiagramInvalid.
+type DiagramDataError struct{ Reason string }
+
+func (e *DiagramDataError) Error() string { return ErrDiagramInvalid.Error() + ": " + e.Reason }
+
+// Unwrap makes it an ErrDiagramInvalid
+func (e *DiagramDataError) Unwrap() error { return ErrDiagramInvalid }
+
 // Validate checks the drawing is one the editor can draw
 func (d *DiagramData) Validate() error {
 	if d.Nodes == nil {
@@ -143,56 +152,91 @@ func (d *DiagramData) Validate() error {
 	if d.Edges == nil {
 		d.Edges = make([]DiagramEdge, 0)
 	}
-	if len(d.Nodes) > DiagramMaxNodes || len(d.Edges) > DiagramMaxEdges {
-		return ErrDiagramInvalid
+	if len(d.Nodes) > DiagramMaxNodes {
+		return &DiagramDataError{fmt.Sprintf("it has more than %d shapes", DiagramMaxNodes)}
+	}
+	if len(d.Edges) > DiagramMaxEdges {
+		return &DiagramDataError{fmt.Sprintf("it has more than %d connectors", DiagramMaxEdges)}
 	}
 
 	ids := make(map[string]bool, len(d.Nodes)+len(d.Edges))
 	nodes := make(map[string]bool, len(d.Nodes))
-	unique := func(id string) bool {
-		if id == "" || len(id) > 40 || ids[id] {
-			return false
+	for i, n := range d.Nodes {
+		if problem := n.problem(ids); problem != "" {
+			return &DiagramDataError{fmt.Sprintf("shape %d %s", i+1, problem)}
 		}
-		ids[id] = true
-
-		return true
+		ids[n.ID], nodes[n.ID] = true, true
 	}
-	within := func(value float64, from float64) bool {
-		return !math.IsNaN(value) && value >= from && value <= diagramMaxCoordinate
-	}
-
-	// empty and zero stand for the usual color and size
-	color := func(value string) bool { return value == "" || slices.Contains(diagramColors, value) }
-	size := func(value int) bool {
-		return value == 0 || (value >= DiagramMinFontSize && value <= DiagramMaxFontSize)
-	}
-
-	for _, n := range d.Nodes {
-		if !unique(n.ID) || !slices.Contains(diagramNodeTypes, n.Type) || !slices.Contains(diagramColors, n.Color) ||
-			!within(n.X, -diagramMaxCoordinate) || !within(n.Y, -diagramMaxCoordinate) ||
-			!within(n.W, 1) || !within(n.H, 1) || !size(n.FontSize) || !color(n.TextColor) ||
-			len(n.Group) > 40 || n.Step < 0 || n.Step > 999 || utf8.RuneCountInString(n.Caption) > DiagramNameMaxLength || utf8.RuneCountInString(n.Tech) > DiagramNameMaxLength ||
-			(n.Link != nil && (!slices.Contains(diagramLinkTypes, n.Link.Type) ||
-				n.Link.ID == "" || len(n.Link.ID) > 40 || utf8.RuneCountInString(n.Link.Label) > DiagramNameMaxLength)) || utf8.RuneCountInString(n.Text) > DiagramTextMaxLength {
-			return ErrDiagramInvalid
+	for i, e := range d.Edges {
+		if problem := e.problem(ids, nodes); problem != "" {
+			return &DiagramDataError{fmt.Sprintf("connector %d %s", i+1, problem)}
 		}
-		nodes[n.ID] = true
-	}
-	for _, e := range d.Edges {
-		if !unique(e.ID) || !nodes[e.From] || !nodes[e.To] || e.From == e.To ||
-			!slices.Contains(diagramRoutes, e.Route) || !slices.Contains(diagramArrows, e.Arrows) ||
-			!color(e.Color) || !color(e.TextColor) || !size(e.FontSize) ||
-			!slices.Contains(diagramSides, e.FromSide) || !slices.Contains(diagramSides, e.ToSide) ||
-			!slices.Contains(diagramHeads, e.StartHead) || !slices.Contains(diagramHeads, e.EndHead) ||
-			len(e.Points) > DiagramMaxPoints || slices.ContainsFunc(e.Points, func(p DiagramPoint) bool {
-			return !within(p.X, -diagramMaxCoordinate) || !within(p.Y, -diagramMaxCoordinate)
-		}) ||
-			utf8.RuneCountInString(e.Text) > DiagramTextMaxLength || utf8.RuneCountInString(e.Tech) > DiagramNameMaxLength {
-			return ErrDiagramInvalid
-		}
+		ids[e.ID] = true
 	}
 
 	return nil
+}
+
+func diagramCoordinate(value float64, from float64) bool {
+	return !math.IsNaN(value) && value >= from && value <= diagramMaxCoordinate
+}
+
+// empty and zero stand for the usual color and size
+func diagramColor(value string) bool { return value == "" || slices.Contains(diagramColors, value) }
+
+func diagramFontSize(value int) bool {
+	return value == 0 || (value >= DiagramMinFontSize && value <= DiagramMaxFontSize)
+}
+
+func diagramLonger(value string, most int) bool { return utf8.RuneCountInString(value) > most }
+
+// problem says what can't be drawn about a shape, empty when it can
+func (n *DiagramNode) problem(taken map[string]bool) string {
+	switch {
+	case n.ID == "" || len(n.ID) > 40 || taken[n.ID]:
+		return "needs an ID of its own"
+	case !slices.Contains(diagramNodeTypes, n.Type):
+		return "is of an unknown type"
+	case !slices.Contains(diagramColors, n.Color) || !diagramColor(n.TextColor):
+		return "has an unknown color"
+	case !diagramCoordinate(n.X, -diagramMaxCoordinate) || !diagramCoordinate(n.Y, -diagramMaxCoordinate) ||
+		!diagramCoordinate(n.W, 1) || !diagramCoordinate(n.H, 1):
+		return "has a position or size out of range"
+	case !diagramFontSize(n.FontSize) || n.Step < 0 || n.Step > 999 || len(n.Group) > 40:
+		return "has a font size, step or group out of range"
+	case diagramLonger(n.Text, DiagramTextMaxLength) || diagramLonger(n.Caption, DiagramNameMaxLength) ||
+		diagramLonger(n.Tech, DiagramNameMaxLength):
+		return "has text that is too long"
+	case n.Link != nil && (!slices.Contains(diagramLinkTypes, n.Link.Type) || n.Link.ID == "" || len(n.Link.ID) > 40 ||
+		diagramLonger(n.Link.Label, DiagramNameMaxLength)):
+		return "has an unusable link"
+	}
+
+	return ""
+}
+
+// problem says what can't be drawn about a connector, empty when it can
+func (e *DiagramEdge) problem(taken map[string]bool, nodes map[string]bool) string {
+	switch {
+	case e.ID == "" || len(e.ID) > 40 || taken[e.ID]:
+		return "needs an ID of its own"
+	case !nodes[e.From] || !nodes[e.To] || e.From == e.To:
+		return "doesn't join two shapes"
+	case !slices.Contains(diagramRoutes, e.Route) || !slices.Contains(diagramArrows, e.Arrows) ||
+		!slices.Contains(diagramSides, e.FromSide) || !slices.Contains(diagramSides, e.ToSide) ||
+		!slices.Contains(diagramHeads, e.StartHead) || !slices.Contains(diagramHeads, e.EndHead):
+		return "has an unknown route, side or arrow"
+	case !diagramColor(e.Color) || !diagramColor(e.TextColor) || !diagramFontSize(e.FontSize):
+		return "has an unknown color or font size"
+	case len(e.Points) > DiagramMaxPoints || slices.ContainsFunc(e.Points, func(p DiagramPoint) bool {
+		return !diagramCoordinate(p.X, -diagramMaxCoordinate) || !diagramCoordinate(p.Y, -diagramMaxCoordinate)
+	}):
+		return "has too many bends or one out of range"
+	case diagramLonger(e.Text, DiagramTextMaxLength) || diagramLonger(e.Tech, DiagramNameMaxLength):
+		return "has text that is too long"
+	}
+
+	return ""
 }
 
 // NormalizeDiagramName trims a diagram's name and confirms it has one that fits

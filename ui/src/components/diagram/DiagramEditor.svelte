@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { clipText, MAX_EDGES, MAX_NODES, pasteable, readClip, type ClipOrigin } from './diagramClipboard';
   import { onMount, tick, untrack, type Snippet } from 'svelte';
   import {
     AArrowDown,
@@ -104,6 +105,10 @@
     readonly?: boolean;
     /** told of the changes made here, which it must put into data */
     onOps?: (ops: DiagramOp[]) => void;
+    /** the diagram being edited, which tells what of pasted shapes' links still hold */
+    origin?: ClipOrigin;
+    /** pasted shapes would take the diagram past what it can hold */
+    onPasteRefused?: () => void;
     /** the other people with the diagram open */
     others?: Collaborator[];
     /** told where this person is pointing and what they have hold of */
@@ -131,6 +136,8 @@
     data,
     readonly = false,
     onOps = () => {},
+    origin = { projectId: '', diagramId: '' },
+    onPasteRefused = () => {},
     others = [],
     onPointer,
     linkSection,
@@ -150,7 +157,8 @@
   let past = $state.raw<{ undo: DiagramOp[]; redo: DiagramOp[] }[]>([]);
   let future = $state.raw<{ undo: DiagramOp[]; redo: DiagramOp[] }[]>([]);
   let selection = $state.raw<ReadonlySet<string>>(new Set());
-  let clipboard = $state.raw<DiagramData | null>(null);
+  // what was last copied here, for when the browser won't let the clipboard be read
+  let copied = '';
   let view = $state({ x: 40, y: 40, zoom: 1 });
   let width = $state(0);
   let height = $state(0);
@@ -624,8 +632,6 @@
       arrowdown: [0, 1],
     };
     if (command && key === 'a') select([...shown.nodes, ...shown.edges].map(item => item.id));
-    else if (command && key === 'c') clipboard = copyOf(data, selected);
-    else if (command && key === 'v' && clipboard) duplicate(clipboard);
     else if (command && key === 'd') duplicate();
     else if (command && key === 'g') {
       if (event.shiftKey) ungroup();
@@ -644,6 +650,68 @@
     } else return;
     event.preventDefault();
     event.stopPropagation();
+  }
+
+  // copying and pasting by the keyboard come as the browser's own events, which reach another diagram or tab. The
+  // page hears them wherever the focus is, so they are only taken while it is on the canvas.
+  const onCanvas = () => !!svg && svg.contains(document.activeElement);
+
+  function copyEvent(event: ClipboardEvent) {
+    if (!onCanvas() || !chosenNodes.length || !event.clipboardData) return;
+    copied = clipText(copyOf(data, selected), origin);
+    event.clipboardData.setData('text/plain', copied);
+    event.preventDefault();
+  }
+
+  function pasteEvent(event: ClipboardEvent) {
+    if (!onCanvas() || !event.clipboardData) return;
+    event.preventDefault();
+    pasteText(event.clipboardData.getData('text/plain'));
+  }
+
+  function copySelected() {
+    copied = clipText(copyOf(data, selected), origin);
+    void navigator.clipboard?.writeText(copied).catch(() => {});
+  }
+
+  async function pasteFromMenu() {
+    let text = copied;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      // not allowed to read it, so what was copied here is pasted
+    }
+    pasteText(text);
+  }
+
+  /** puts copied shapes on this diagram, ignoring text that isn't any */
+  function pasteText(text: string) {
+    const clip = readClip(text);
+    if (!clip || readonly) return;
+    const source = pasteable(clip, origin);
+    if (data.nodes.length + source.nodes.length > MAX_NODES || data.edges.length + source.edges.length > MAX_EDGES) {
+      onPasteRefused();
+      return;
+    }
+    // those of another diagram are put where one is looking, as where they were may be far off
+    if (clip.diagramId === origin.diagramId || !width) return duplicate(source);
+    const left = Math.min(...source.nodes.map(n => n.x));
+    const top = Math.min(...source.nodes.map(n => n.y));
+    const dx = Math.round((width / 2 - view.x) / view.zoom - (left + Math.max(...source.nodes.map(n => n.x + n.w))) / 2);
+    const dy = Math.round((height / 2 - view.y) / view.zoom - (top + Math.max(...source.nodes.map(n => n.y + n.h))) / 2);
+    const pasted = paste(
+      data,
+      {
+        nodes: source.nodes.map(n => ({ ...n, x: n.x + dx, y: n.y + dy })),
+        edges: source.edges.map(e => ({
+          ...e,
+          ...(e.points && { points: e.points.map(point => ({ x: point.x + dx, y: point.y + dy })) }),
+        })),
+      },
+      0,
+    );
+    commit(pasted.data);
+    select(pasted.ids);
   }
 
   function dropShape(event: DragEvent) {
@@ -733,6 +801,8 @@
     'w-full rounded border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white';
   const menuClass = 'block w-full px-3 py-1.5 text-start hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700';
 </script>
+
+<svelte:document oncopy={copyEvent} onpaste={pasteEvent} />
 
 {#snippet swatches(
   legend: string,
@@ -1228,7 +1298,7 @@
             }
           }}
         >
-          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single || someLocked }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: () => (clipboard = copyOf(data, selected)), off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => clipboard && duplicate(clipboard), off: !clipboard }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, ...(onComment ? [{ name: $LL.diagramComment(), run: () => single && onComment(single.id), off: !single }] : []), { name: allLocked ? $LL.diagramUnlock() : $LL.diagramLock(), run: toggleLock, off: !chosen.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !canDelete }] as item (item.name)}
+          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single || someLocked }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: copySelected, off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => void pasteFromMenu(), off: false }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, ...(onComment ? [{ name: $LL.diagramComment(), run: () => single && onComment(single.id), off: !single }] : []), { name: allLocked ? $LL.diagramUnlock() : $LL.diagramLock(), run: toggleLock, off: !chosen.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !canDelete }] as item (item.name)}
             <button
               type="button"
               role="menuitem"

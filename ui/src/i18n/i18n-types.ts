@@ -14318,6 +14318,31 @@ type RootTranslation = {
 	 */
 	diagramShapeDocument: string
 	/**
+	 * P​a​s​t​i​n​g​ ​t​h​a​t​ ​w​o​u​l​d​ ​p​u​t​ ​m​o​r​e​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​t​h​a​n​ ​i​t​ ​c​a​n​ ​h​o​l​d​.
+	 */
+	diagramPasteTooLarge: string
+	/**
+	 * I​m​p​o​r​t​ ​J​S​O​N
+	 */
+	diagramJsonImport: string
+	/**
+	 * T​h​a​t​ ​f​i​l​e​ ​i​s​n​’​t​ ​a​ ​d​i​a​g​r​a​m​ ​e​x​p​o​r​t​.
+	 */
+	diagramFileUnreadable: string
+	/**
+	 * T​h​a​t​ ​f​i​l​e​ ​i​s​ ​f​r​o​m​ ​a​ ​n​e​w​e​r​ ​v​e​r​s​i​o​n​ ​o​f​ ​T​h​u​n​d​e​r​d​o​m​e​.
+	 */
+	diagramFileNewer: string
+	/**
+	 * T​h​a​t​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​ ​t​o​ ​b​e​ ​a​ ​d​i​a​g​r​a​m​.
+	 */
+	diagramFileTooLarge: string
+	/**
+	 * T​h​e​ ​d​i​a​g​r​a​m​ ​i​n​ ​t​h​e​ ​f​i​l​e​ ​i​s​n​’​t​ ​v​a​l​i​d​:​ ​{​d​e​t​a​i​l​}
+	 * @param {string} detail
+	 */
+	diagramFileInvalid: RequiredParams<'detail'>
+	/**
 	 * E​x​p​o​r​t​ ​{​f​o​r​m​a​t​}
 	 * @param {string} format
 	 */
@@ -46111,6 +46136,30 @@ export type TranslationFunctions = {
 	 * Document
 	 */
 	diagramShapeDocument: () => LocalizedString
+	/**
+	 * Pasting that would put more on the diagram than it can hold.
+	 */
+	diagramPasteTooLarge: () => LocalizedString
+	/**
+	 * Import JSON
+	 */
+	diagramJsonImport: () => LocalizedString
+	/**
+	 * That file isn’t a diagram export.
+	 */
+	diagramFileUnreadable: () => LocalizedString
+	/**
+	 * That file is from a newer version of Thunderdome.
+	 */
+	diagramFileNewer: () => LocalizedString
+	/**
+	 * That file is too large to be a diagram.
+	 */
+	diagramFileTooLarge: () => LocalizedString
+	/**
+	 * The diagram in the file isn’t valid: {detail}
+	 */
+	diagramFileInvalid: (arg: { detail: string }) => LocalizedString
 	/**
 	 * Export {format}
 	 */

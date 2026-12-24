@@ -849,6 +849,19 @@ definitions:
           type: string
         type: array
     type: object
+  http.diagramFile:
+    properties:
+      data:
+        $ref: '#/definitions/thunderdome.DiagramData'
+      description:
+        type: string
+      format:
+        type: string
+      name:
+        type: string
+      version:
+        type: integer
+    type: object
   http.diagramLabelRequestBody:
     properties:
       color:
@@ -73310,6 +73323,55 @@ paths:
       summary: Get Project Dependency Graph
       tags:
       - workItem
+  /projects/{projectId}/diagram-import:
+    post:
+      description: creates a diagram from a diagram JSON file. Links to what the project
+        doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: diagram
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramFile'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Diagram'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Project Diagram
+      tags:
+      - diagram
   /projects/{projectId}/diagram-labels:
     get:
       description: get the labels of the diagrams of a project
