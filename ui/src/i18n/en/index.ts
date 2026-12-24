@@ -2,6 +2,7 @@ import type { BaseTranslation } from '../i18n-types';
 
 const en: BaseTranslation = {
   userGuide: 'User Guide',
+  blog: 'Blog',
   privacyPolicy: 'Privacy Policy',
   termsConditions: 'Terms & Conditions',
   support: 'Support',

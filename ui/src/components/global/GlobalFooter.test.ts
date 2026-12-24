@@ -24,10 +24,19 @@ describe('GlobalFooter', () => {
       .toBeInTheDocument();
   });
 
-  it('lists under Learn each guide category that has a guide', async () => {
+  it('links to the blog', async () => {
+    render(GlobalFooter);
+
+    await expect
+      .element(page.getByRole('link', { name: 'Blog' }))
+      .toHaveAttribute('href', 'https://blog.thunderdome.dev');
+  });
+
+  it('lists under Learn the user guide and each guide category that has a guide', async () => {
     render(GlobalFooter);
 
     const learn = page.getByRole('navigation', { name: 'Learn' });
+    await expect.element(learn.getByRole('link', { name: 'User Guide' })).toBeInTheDocument();
     await expect
       .element(learn.getByRole('link', { name: 'Agile Ceremonies' }))
       .toHaveAttribute('href', '/guides/agile-ceremonies');
@@ -40,7 +49,7 @@ describe('GlobalFooter', () => {
     await expect
       .element(learn.getByRole('link', { name: 'Feedback and Growth' }))
       .toHaveAttribute('href', '/guides/feedback-and-growth');
-    expect(learn.getByRole('link').elements()).toHaveLength(4);
+    expect(learn.getByRole('link').elements()).toHaveLength(5);
     expect(page.getByRole('link', { name: 'Agile Guides' }).query()).toBeNull();
   });
 

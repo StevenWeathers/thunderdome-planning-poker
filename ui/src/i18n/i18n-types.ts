@@ -25,6 +25,10 @@ type RootTranslation = {
 	 */
 	userGuide: string
 	/**
+	 * B​l​o​g
+	 */
+	blog: string
+	/**
 	 * P​r​i​v​a​c​y​ ​P​o​l​i​c​y
 	 */
 	privacyPolicy: string
@@ -32062,6 +32066,10 @@ export type TranslationFunctions = {
 	 * User Guide
 	 */
 	userGuide: () => LocalizedString
+	/**
+	 * Blog
+	 */
+	blog: () => LocalizedString
 	/**
 	 * Privacy Policy
 	 */

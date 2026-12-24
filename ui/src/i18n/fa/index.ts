@@ -2,6 +2,7 @@ import type { Translation } from '../i18n-types';
 
 const fa: Translation = {
   userGuide: 'راهنمای کاربر',
+  blog: 'وبلاگ',
   privacyPolicy: 'سیاست حریم خصوصی',
   termsConditions: 'شرایط و ضوابط',
   support: 'پشتیبانی',

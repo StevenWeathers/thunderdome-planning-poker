@@ -28,7 +28,11 @@ test.describe("Guides", { tag: ["@landing"] }, () => {
 
   test("serve every category the footer lists with its own metadata", async ({ page, request }) => {
     await page.goto("/");
-    const links = page.getByRole("navigation", { name: "Learn" }).getByRole("link");
+    // Learn also links the User Guide, which is on GitHub.
+    const links = page
+      .getByRole("navigation", { name: "Learn" })
+      .getByRole("link")
+      .and(page.locator('[href*="/guides/"]'));
     await expect(links.first()).toBeVisible();
 
     for (const link of await links.all()) {

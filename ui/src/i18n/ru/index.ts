@@ -2,6 +2,7 @@ import type { Translation } from '../i18n-types';
 
 const ru: Translation = {
   userGuide: 'Руководство пользователя',
+  blog: 'Блог',
   privacyPolicy: 'Политика конфиденциальности',
   termsConditions: 'Условия и положения',
   support: 'Поддержка',
