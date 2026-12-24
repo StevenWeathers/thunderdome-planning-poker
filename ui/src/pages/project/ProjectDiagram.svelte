@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
   import { onMount, tick } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import DiagramEditor from '../../components/diagram/DiagramEditor.svelte';
@@ -165,6 +166,29 @@
     }
 
     return !!live?.session.saved;
+  }
+
+  let addingSql = $state(false);
+
+  async function arrange(ids: string[]) {
+    if (!(await settled())) {
+      notifications.danger($LL.diagramSaveError());
+      return;
+    }
+    try {
+      const { ops } = (await (await xfetch(`${diagramPath}/arrange`, { body: { ids } })).json()).data;
+      if (!ops.length) {
+        notifications.success($LL.diagramTidyNothing());
+        return;
+      }
+      editor?.apply(ops);
+      if (!ids.length) {
+        await tick();
+        editor?.fitView();
+      }
+    } catch {
+      notifications.danger($LL.diagramTidyError());
+    }
   }
 
   async function publish() {
@@ -464,6 +488,7 @@
           onClone={() => openTransfer('clone')}
           onMove={() => openTransfer('move')}
           onTransparent={() => (transparent = !transparent)}
+          onSql={() => (addingSql = true)}
           onExport={download}
         />
       </div>
@@ -487,6 +512,7 @@
           onOps={ops => live?.commit(ops)}
           origin={{ projectId, diagramId }}
           onPasteRefused={() => notifications.danger($LL.diagramPasteTooLarge())}
+          onArrange={canEdit ? arrange : undefined}
           onPointer={state => live?.pointer(state)}
           {following}
           onUnfollow={() => (following = null)}
@@ -672,3 +698,13 @@
     </Modal>
   {/if}
 </ProjectPageLayout>
+
+{#if addingSql}
+  <DiagramSqlImport
+    {xfetch}
+    {notifications}
+    {projectId}
+    into={{ diagramId, save: settled, apply: ops => editor?.apply(ops) }}
+    onClose={() => (addingSql = false)}
+  />
+{/if}

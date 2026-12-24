@@ -785,6 +785,22 @@ definitions:
         minimum: 0
         type: integer
     type: object
+  http.diagramArrangeRequestBody:
+    properties:
+      ids:
+        description: IDs are the shapes to arrange, all of them when left out
+        items:
+          type: string
+        maxItems: 500
+        type: array
+    type: object
+  http.diagramChanges:
+    properties:
+      ops:
+        items:
+          $ref: '#/definitions/thunderdome.DiagramOp'
+        type: array
+    type: object
   http.diagramCloneRequestBody:
     properties:
       name:
@@ -895,6 +911,25 @@ definitions:
       revision:
         description: Revision is the one the change started from, not used when creating
         type: integer
+    type: object
+  http.diagramSQLMergeRequestBody:
+    properties:
+      keysOnly:
+        description: KeysOnly leaves out the columns that are not part of a key
+        type: boolean
+      sql:
+        description: SQL is a PostgreSQL, MySQL or SQL Server script. It is read and
+          not kept.
+        type: string
+      tables:
+        description: Tables are those to add or update, as the tables of the script
+          are named. All of them when left out.
+        items:
+          type: string
+        type: array
+      updateColumns:
+        description: UpdateColumns replaces the columns listed on tables already drawn
+        type: boolean
     type: object
   http.diagramSQLRequestBody:
     properties:
@@ -5161,6 +5196,38 @@ definitions:
       userName:
         type: string
     type: object
+  sqlschema.Merged:
+    properties:
+      added:
+        description: Added and Updated are tables, and Connectors how many are added
+        items:
+          type: string
+        type: array
+      connectors:
+        type: integer
+      missingConnectors:
+        items:
+          type: string
+        type: array
+      missingTables:
+        description: MissingTables and MissingConnectors are drawn but not in the
+          script. They are left as they are.
+        items:
+          type: string
+        type: array
+      ops:
+        items:
+          $ref: '#/definitions/thunderdome.DiagramOp'
+        type: array
+      skipped:
+        items:
+          $ref: '#/definitions/sqlschema.Skipped'
+        type: array
+      updated:
+        items:
+          type: string
+        type: array
+    type: object
   sqlschema.Skipped:
     properties:
       count:
@@ -7142,6 +7209,34 @@ definitions:
         type: number
       "y":
         type: number
+    type: object
+  thunderdome.DiagramOp:
+    properties:
+      at:
+        description: At is where what is added goes in the stacking order, at the
+          top when left out
+        type: integer
+      edge:
+        $ref: '#/definitions/thunderdome.DiagramEdge'
+      fields:
+        description: |-
+          Fields are those set, each replaced on its own so that two people changing different things of one shape both
+          keep their change. A null field is cleared.
+        type: object
+      id:
+        description: ID is what is set or removed
+        type: string
+      ids:
+        description: IDs are shapes in the order they are stacked
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      node:
+        $ref: '#/definitions/thunderdome.DiagramNode'
+      op:
+        type: string
     type: object
   thunderdome.DiagramPoint:
     properties:
@@ -73825,6 +73920,59 @@ paths:
       summary: Update Project Diagram
       tags:
       - diagram
+  /projects/{projectId}/diagrams/{diagramId}/arrange:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives the changes that lay out a diagram's shapes by how they are connected. Nothing is saved: the
+        changes are made over the diagram's websocket.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: what to arrange
+        in: body
+        name: shapes
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramArrangeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramChanges'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Arrange Project Diagram
+      tags:
+      - diagram
   /projects/{projectId}/diagrams/{diagramId}/clone:
     post:
       consumes:
@@ -74533,6 +74681,64 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Project Diagram
+      tags:
+      - diagram
+  /projects/{projectId}/diagrams/{diagramId}/sql:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives the changes that add the tables of a PostgreSQL, MySQL or SQL Server script to a diagram, without
+        moving or removing what is drawn. Nothing is saved: the changes are made over the diagram's websocket.
+        The script is neither stored nor logged, and the request is at most 2 MB.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: the script and what to add of it
+        in: body
+        name: script
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramSQLMergeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/sqlschema.Merged'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add SQL To Project Diagram
       tags:
       - diagram
   /projects/{projectId}/diagrams/{diagramId}/versions:

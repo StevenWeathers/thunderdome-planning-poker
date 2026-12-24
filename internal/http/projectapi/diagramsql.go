@@ -25,6 +25,7 @@ func IsDiagramSQL(r *http.Request, prefix string) bool {
 	parts := strings.Split(rest, "/")
 
 	return parts[0] != "" && (len(parts) == 2 && parts[1] == "diagram-sql" ||
+		len(parts) == 4 && parts[1] == "diagrams" && parts[3] == "sql" ||
 		len(parts) == 3 && parts[1] == "diagram-sql" && parts[2] == "tables")
 }
 

@@ -247,3 +247,22 @@ describe('DiagramEditor paste', () => {
     expect(onOps).not.toHaveBeenCalled();
   });
 });
+
+describe('DiagramEditor tidy up', () => {
+  it('asks to arrange the selected shapes, or all of them', async () => {
+    const onArrange = vi.fn();
+    render(DiagramEditor, {
+      data: { nodes: [server, { ...server, id: 'b', x: 300 }], edges: [] },
+      onArrange,
+    });
+    const tidy = page.getByRole('button', { name: 'Tidy up' });
+
+    await tidy.click();
+    expect(onArrange).toHaveBeenLastCalledWith([]);
+
+    (document.querySelector('[data-testid="diagram-canvas"]') as SVGElement).focus();
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await tidy.click();
+    expect(onArrange).toHaveBeenLastCalledWith(['a', 'b']);
+  });
+});

@@ -44,6 +44,8 @@ type ForeignKey struct {
 
 // Table is one table of the script
 type Table struct {
+	// elsewhere marks a table the script only refers to, which a drawing being added to has
+	elsewhere bool
 	// Name has the schema unless it is the usual one
 	Name        string
 	Columns     []Column

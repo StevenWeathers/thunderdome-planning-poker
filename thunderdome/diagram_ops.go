@@ -28,7 +28,7 @@ type DiagramOp struct {
 	ID string `json:"id,omitempty"`
 	// Fields are those set, each replaced on its own so that two people changing different things of one shape both
 	// keep their change. A null field is cleared.
-	Fields map[string]json.RawMessage `json:"fields,omitempty"`
+	Fields map[string]json.RawMessage `json:"fields,omitempty" swaggertype:"object"`
 	// IDs are shapes in the order they are stacked
 	IDs  []string `json:"ids,omitempty"`
 	Name string   `json:"name,omitempty"`

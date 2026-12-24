@@ -16,6 +16,7 @@
     Copy,
     Group,
     ListOrdered,
+    Network,
     Lock,
     LockOpen,
     Maximize,
@@ -109,6 +110,8 @@
     origin?: ClipOrigin;
     /** pasted shapes would take the diagram past what it can hold */
     onPasteRefused?: () => void;
+    /** asks for the shapes, or all of them when none are named, to be laid out */
+    onArrange?: (ids: string[]) => void;
     /** the other people with the diagram open */
     others?: Collaborator[];
     /** told where this person is pointing and what they have hold of */
@@ -138,6 +141,7 @@
     onOps = () => {},
     origin = { projectId: '', diagramId: '' },
     onPasteRefused = () => {},
+    onArrange,
     others = [],
     onPointer,
     linkSection,
@@ -241,6 +245,11 @@
   }
 
   export const fitView = () => fit();
+
+  /** makes changes worked out elsewhere, which can be undone in one step like any made here */
+  export function apply(ops: DiagramOp[]) {
+    commit(applyOps({ name: '', data }, ops).data);
+  }
 
   /** selects a shape or connector and brings it to the middle */
   export function choose(id: string) {
@@ -652,6 +661,8 @@
     event.stopPropagation();
   }
 
+  const chosenIds = () => chosenNodes.map(node => node.id);
+
   // copying and pasting by the keyboard come as the browser's own events, which reach another diagram or tab. The
   // page hears them wherever the focus is, so they are only taken while it is on the canvas.
   const onCanvas = () => !!svg && svg.contains(document.activeElement);
@@ -863,6 +874,9 @@
       {@render tool($LL.diagramGroup(), Group, group, chosenNodes.length < 2)}
       {@render tool($LL.diagramUngroup(), Ungroup, ungroup, !grouped)}
       {@render tool($LL.diagramNumberSteps(), ListOrdered, toggleSteps, !chosenNodes.length)}
+      {#if onArrange}
+        {@render tool($LL.diagramTidy(), Network, () => onArrange(chosenIds()), data.nodes.length < 2)}
+      {/if}
       {@render tool(
         $LL.diagramToFront(),
         BringToFront,
@@ -1298,7 +1312,7 @@
             }
           }}
         >
-          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single || someLocked }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: copySelected, off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => void pasteFromMenu(), off: false }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, ...(onComment ? [{ name: $LL.diagramComment(), run: () => single && onComment(single.id), off: !single }] : []), { name: allLocked ? $LL.diagramUnlock() : $LL.diagramLock(), run: toggleLock, off: !chosen.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !canDelete }] as item (item.name)}
+          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single || someLocked }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: copySelected, off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => void pasteFromMenu(), off: false }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, ...(onArrange ? [{ name: $LL.diagramTidy(), run: () => onArrange(chosenIds()), off: data.nodes.length < 2 }] : []), { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, ...(onComment ? [{ name: $LL.diagramComment(), run: () => single && onComment(single.id), off: !single }] : []), { name: allLocked ? $LL.diagramUnlock() : $LL.diagramLock(), run: toggleLock, off: !chosen.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !canDelete }] as item (item.name)}
             <button
               type="button"
               role="menuitem"

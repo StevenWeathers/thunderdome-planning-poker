@@ -86505,6 +86505,89 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/diagrams/{diagramId}/arrange": {
+            "post": {
+                "description": "gives the changes that lay out a diagram's shapes by how they are connected. Nothing is saved: the\nchanges are made over the diagram's websocket.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Arrange Project Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to arrange",
+                        "name": "shapes",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramArrangeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramChanges"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/diagrams/{diagramId}/clone": {
             "post": {
                 "description": "makes a new diagram from another's drawing, or from a published version of it, in the same project or\nanother the user can make diagrams in. Versions, history and work item attachments are not copied. In\nanother project the shapes' links and the labels are left off.",
@@ -87578,6 +87661,95 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/diagrams/{diagramId}/sql": {
+            "post": {
+                "description": "gives the changes that add the tables of a PostgreSQL, MySQL or SQL Server script to a diagram, without\nmoving or removing what is drawn. Nothing is saved: the changes are made over the diagram's websocket.\nThe script is neither stored nor logged, and the request is at most 2 MB.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Add SQL To Project Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the script and what to add of it",
+                        "name": "script",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramSQLMergeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/sqlschema.Merged"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -150126,6 +150298,30 @@ const docTemplate = `{
                 }
             }
         },
+        "http.diagramArrangeRequestBody": {
+            "type": "object",
+            "properties": {
+                "ids": {
+                    "description": "IDs are the shapes to arrange, all of them when left out",
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "http.diagramChanges": {
+            "type": "object",
+            "properties": {
+                "ops": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramOp"
+                    }
+                }
+            }
+        },
         "http.diagramCloneRequestBody": {
             "type": "object",
             "properties": {
@@ -150284,6 +150480,30 @@ const docTemplate = `{
                 "revision": {
                     "description": "Revision is the one the change started from, not used when creating",
                     "type": "integer"
+                }
+            }
+        },
+        "http.diagramSQLMergeRequestBody": {
+            "type": "object",
+            "properties": {
+                "keysOnly": {
+                    "description": "KeysOnly leaves out the columns that are not part of a key",
+                    "type": "boolean"
+                },
+                "sql": {
+                    "description": "SQL is a PostgreSQL, MySQL or SQL Server script. It is read and not kept.",
+                    "type": "string"
+                },
+                "tables": {
+                    "description": "Tables are those to add or update, as the tables of the script are named. All of them when left out.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "updateColumns": {
+                    "description": "UpdateColumns replaces the columns listed on tables already drawn",
+                    "type": "boolean"
                 }
             }
         },
@@ -156189,6 +156409,52 @@ const docTemplate = `{
                 }
             }
         },
+        "sqlschema.Merged": {
+            "type": "object",
+            "properties": {
+                "added": {
+                    "description": "Added and Updated are tables, and Connectors how many are added",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "connectors": {
+                    "type": "integer"
+                },
+                "missingConnectors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "missingTables": {
+                    "description": "MissingTables and MissingConnectors are drawn but not in the script. They are left as they are.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "ops": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramOp"
+                    }
+                },
+                "skipped": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sqlschema.Skipped"
+                    }
+                },
+                "updated": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "sqlschema.Skipped": {
             "type": "object",
             "properties": {
@@ -158972,6 +159238,42 @@ const docTemplate = `{
                 },
                 "y": {
                     "type": "number"
+                }
+            }
+        },
+        "thunderdome.DiagramOp": {
+            "type": "object",
+            "properties": {
+                "at": {
+                    "description": "At is where what is added goes in the stacking order, at the top when left out",
+                    "type": "integer"
+                },
+                "edge": {
+                    "$ref": "#/definitions/thunderdome.DiagramEdge"
+                },
+                "fields": {
+                    "description": "Fields are those set, each replaced on its own so that two people changing different things of one shape both\nkeep their change. A null field is cleared.",
+                    "type": "object"
+                },
+                "id": {
+                    "description": "ID is what is set or removed",
+                    "type": "string"
+                },
+                "ids": {
+                    "description": "IDs are shapes in the order they are stacked",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "node": {
+                    "$ref": "#/definitions/thunderdome.DiagramNode"
+                },
+                "op": {
+                    "type": "string"
                 }
             }
         },

@@ -11,6 +11,7 @@ function open(props: Record<string, unknown> = {}) {
     onHistory: vi.fn(),
     onDetails: vi.fn(),
     onClone: vi.fn(),
+    onSql: vi.fn(),
     onMove: vi.fn(),
     onTransparent: vi.fn(),
     onExport: vi.fn(),
