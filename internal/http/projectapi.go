@@ -27,6 +27,7 @@ func (s *Service) projectAPI() *projectapi.Service {
 		StoryboardAPI:               s.storyboardAPI,
 		WorkItems:                   s.workItems,
 		Live:                        s.projectLive,
+		DiagramLive:                 s.diagramLive,
 		Drags:                       s.projectDrags,
 		InviteByCode:                s.orgAPI().InviteByCode,
 		OwnInvites:                  s.orgAPI().OwnInvitesAccess(),

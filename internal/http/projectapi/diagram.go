@@ -13,6 +13,17 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
+// DiagramReloader tells those with a diagram open that it was changed
+type DiagramReloader interface {
+	Reload(diagramID string)
+}
+
+func (s *Service) reloadDiagram(diagramID string) {
+	if s.DiagramLive != nil {
+		s.DiagramLive.Reload(diagramID)
+	}
+}
+
 type diagramRequestBody struct {
 	Name string                  `json:"name"`
 	Data thunderdome.DiagramData `json:"data"`
@@ -192,6 +203,7 @@ func (s *Service) handleProjectDiagramUpdate() http.HandlerFunc {
 			s.diagramFailure(w, r, "update diagram", err)
 			return
 		}
+		s.reloadDiagram(ids[1])
 
 		web.Success(w, http.StatusOK, diagram, nil)
 	}
@@ -220,6 +232,7 @@ func (s *Service) handleProjectDiagramDelete() http.HandlerFunc {
 			s.diagramFailure(w, r, "delete diagram", err)
 			return
 		}
+		s.reloadDiagram(ids[1])
 
 		web.Success(w, http.StatusOK, nil, nil)
 	}
@@ -252,7 +265,7 @@ func (s *Service) handleProjectDiagramPublish() http.HandlerFunc {
 			return
 		}
 		note := strings.TrimSpace(body.Note)
-		if utf8.RuneCountInString(note) > thunderdome.DiagramTextMaxLength {
+		if utf8.RuneCountInString(note) > thunderdome.DiagramNoteMaxLength {
 			s.diagramFailure(w, r, "validate diagram version", thunderdome.ErrDiagramInvalid)
 			return
 		}

@@ -107,6 +107,8 @@ type built struct {
 	teamSockets []membershipRevoker
 	// projectLive tells those looking at a project when it changes, set by New
 	projectLive projectapi.Broadcaster
+	// diagramLive tells those with a diagram open when it is changed through the API, set by New
+	diagramLive projectapi.DiagramReloader
 	// projectDrags holds the work items people are dragging, set by New
 	projectDrags projectapi.DragLocks
 	// wikiLive relays what people writing a wiki page together type, set by New when there are wikis

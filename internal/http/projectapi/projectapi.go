@@ -54,7 +54,8 @@ type Service struct {
 	RoadmapDataSvc         RoadmapDataSvc
 	ScopeFeatureDataSvc    ScopeFeatureDataSvc
 	// Live tells those looking at a project when it changes
-	Live Broadcaster
+	Live        Broadcaster
+	DiagramLive DiagramReloader
 	// Drags holds the work items people are in the middle of dragging
 	Drags DragLocks
 	// InviteByCode lets only those holding a valid invite of the kind through

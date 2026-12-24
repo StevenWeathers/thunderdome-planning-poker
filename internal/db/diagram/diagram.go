@@ -134,6 +134,56 @@ func (s *Service) UpdateDiagram(ctx context.Context, projectID string, diagramID
 	return d, nil
 }
 
+// ApplyDiagramOps makes changes to a diagram as it is now, giving the revision it is left at. The diagram is locked as
+// it is changed, so changes made at once, here or through another node, each build on the last.
+func (s *Service) ApplyDiagramOps(ctx context.Context, projectID string, diagramID string, userID string,
+	ops []thunderdome.DiagramOp) (int, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, fmt.Errorf("change diagram error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var name string
+	var encoded []byte
+	err = tx.QueryRowContext(ctx,
+		`SELECT name, data FROM thunderdome.diagram WHERE project_id = $1 AND id = $2 FOR UPDATE`,
+		projectID, diagramID,
+	).Scan(&name, &encoded)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, thunderdome.ErrDiagramNotFound
+	}
+	if err != nil {
+		return 0, fmt.Errorf("change diagram error: %w", err)
+	}
+	var data thunderdome.DiagramData
+	if err := json.Unmarshal(encoded, &data); err != nil {
+		return 0, fmt.Errorf("decode diagram data error: %w", err)
+	}
+	if name, err = data.Apply(name, ops); err != nil {
+		return 0, err
+	}
+	if encoded, err = json.Marshal(data); err != nil {
+		return 0, fmt.Errorf("encode diagram data error: %w", err)
+	}
+
+	var revision int
+	err = tx.QueryRowContext(ctx,
+		`UPDATE thunderdome.diagram
+		SET name = $2, data = $3, revision = revision + 1, updated_by = $4, updated_at = NOW()
+		WHERE id = $1 RETURNING revision`,
+		diagramID, name, string(encoded), userID,
+	).Scan(&revision)
+	if err != nil {
+		return 0, fmt.Errorf("change diagram error: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("change diagram error: %w", err)
+	}
+
+	return revision, nil
+}
+
 // DeleteDiagram removes a diagram and its versions
 func (s *Service) DeleteDiagram(ctx context.Context, projectID string, diagramID string) error {
 	result, err := s.DB.ExecContext(ctx,

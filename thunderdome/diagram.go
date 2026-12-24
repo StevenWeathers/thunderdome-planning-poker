@@ -12,8 +12,12 @@ import (
 const (
 	// DiagramNameMaxLength is the longest name of a diagram, in characters
 	DiagramNameMaxLength = 200
-	// DiagramTextMaxLength is the longest label of a shape or connector, and note of a version, in characters
-	DiagramTextMaxLength = 500
+	// DiagramTextMaxLength is the longest label of a shape or connector, in characters. A table's columns are its label.
+	DiagramTextMaxLength = 2000
+	// DiagramNoteMaxLength is the longest note of a version, in characters
+	DiagramNoteMaxLength = 500
+	// DiagramMaxPoints is the most bends a connector can be given
+	DiagramMaxPoints = 20
 	// DiagramMaxNodes and DiagramMaxEdges are the most shapes and connectors a diagram holds
 	DiagramMaxNodes = 500
 	DiagramMaxEdges = 1000
@@ -40,7 +44,7 @@ var (
 
 var (
 	diagramNodeTypes = []string{
-		"rectangle", "rounded", "ellipse", "diamond", "text", "note", "group",
+		"rectangle", "rounded", "ellipse", "diamond", "text", "note", "group", "swimlane", "lane", "table", "card",
 		"database", "cache", "queue", "storage", "server", "container", "function",
 		"gateway", "loadbalancer", "firewall", "cloud", "browser", "mobile", "user", "document",
 	}
@@ -49,7 +53,27 @@ var (
 	}
 	diagramRoutes = []string{"straight", "elbow"}
 	diagramArrows = []string{"none", "end", "both"}
+	diagramSides  = []string{"", "top", "right", "bottom", "left"}
+	diagramHeads  = []string{
+		"", "none", "arrow", "open", "triangle", "diamond", "diamondFilled",
+		"one", "many", "oneOrMany", "zeroOrOne", "zeroOrMany",
+	}
+	diagramLinkTypes = []string{"workItem", "service"}
 )
+
+// DiagramPoint is a place a connector is bent through
+type DiagramPoint struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
+// DiagramLink ties a shape to something else of the project. The label is what it was called when it was tied, so the
+// drawing can be shown without reading it.
+type DiagramLink struct {
+	Type  string `json:"type"`
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
 
 // DiagramNode is a shape on a diagram
 type DiagramNode struct {
@@ -64,6 +88,13 @@ type DiagramNode struct {
 	// FontSize and TextColor are left out for the usual size and color
 	FontSize  int    `json:"fontSize,omitempty"`
 	TextColor string `json:"textColor,omitempty"`
+	// Group is shared by shapes that are selected and moved as one
+	Group string       `json:"group,omitempty"`
+	Link  *DiagramLink `json:"link,omitempty"`
+	// Step numbers the shape in the order of what is drawn, none when 0
+	Step int `json:"step,omitempty"`
+	// Caption is a card's small line below its label
+	Caption string `json:"caption,omitempty"`
 }
 
 // DiagramEdge is a connector between two shapes
@@ -79,6 +110,14 @@ type DiagramEdge struct {
 	Color     string `json:"color,omitempty"`
 	FontSize  int    `json:"fontSize,omitempty"`
 	TextColor string `json:"textColor,omitempty"`
+	// FromSide and ToSide fix where the connector meets its shapes, left out to choose by where they are
+	FromSide string `json:"fromSide,omitempty"`
+	ToSide   string `json:"toSide,omitempty"`
+	// Points bend the connector
+	Points []DiagramPoint `json:"points,omitempty"`
+	// StartHead and EndHead are left out to follow Arrows
+	StartHead string `json:"startHead,omitempty"`
+	EndHead   string `json:"endHead,omitempty"`
 }
 
 // DiagramData is what is drawn on a diagram, shapes in the order they are stacked
@@ -122,7 +161,9 @@ func (d *DiagramData) Validate() error {
 	for _, n := range d.Nodes {
 		if !unique(n.ID) || !slices.Contains(diagramNodeTypes, n.Type) || !slices.Contains(diagramColors, n.Color) ||
 			!within(n.X, -diagramMaxCoordinate) || !within(n.Y, -diagramMaxCoordinate) ||
-			!within(n.W, 1) || !within(n.H, 1) || !size(n.FontSize) || !color(n.TextColor) || utf8.RuneCountInString(n.Text) > DiagramTextMaxLength {
+			!within(n.W, 1) || !within(n.H, 1) || !size(n.FontSize) || !color(n.TextColor) ||
+			len(n.Group) > 40 || n.Step < 0 || n.Step > 999 || utf8.RuneCountInString(n.Caption) > DiagramNameMaxLength || (n.Link != nil && (!slices.Contains(diagramLinkTypes, n.Link.Type) ||
+			n.Link.ID == "" || len(n.Link.ID) > 40 || utf8.RuneCountInString(n.Link.Label) > DiagramNameMaxLength)) || utf8.RuneCountInString(n.Text) > DiagramTextMaxLength {
 			return ErrDiagramInvalid
 		}
 		nodes[n.ID] = true
@@ -131,6 +172,11 @@ func (d *DiagramData) Validate() error {
 		if !unique(e.ID) || !nodes[e.From] || !nodes[e.To] || e.From == e.To ||
 			!slices.Contains(diagramRoutes, e.Route) || !slices.Contains(diagramArrows, e.Arrows) ||
 			!color(e.Color) || !color(e.TextColor) || !size(e.FontSize) ||
+			!slices.Contains(diagramSides, e.FromSide) || !slices.Contains(diagramSides, e.ToSide) ||
+			!slices.Contains(diagramHeads, e.StartHead) || !slices.Contains(diagramHeads, e.EndHead) ||
+			len(e.Points) > DiagramMaxPoints || slices.ContainsFunc(e.Points, func(p DiagramPoint) bool {
+			return !within(p.X, -diagramMaxCoordinate) || !within(p.Y, -diagramMaxCoordinate)
+		}) ||
 			utf8.RuneCountInString(e.Text) > DiagramTextMaxLength {
 			return ErrDiagramInvalid
 		}

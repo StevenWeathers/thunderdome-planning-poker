@@ -6,6 +6,10 @@ export type DiagramNodeType =
   | 'text'
   | 'note'
   | 'group'
+  | 'swimlane'
+  | 'lane'
+  | 'card'
+  | 'table'
   | 'database'
   | 'cache'
   | 'queue'
@@ -36,6 +40,31 @@ export type DiagramColor =
   | 'pink';
 export type DiagramRoute = 'straight' | 'elbow';
 export type DiagramArrows = 'none' | 'end' | 'both';
+export type DiagramSide = 'top' | 'right' | 'bottom' | 'left';
+export type DiagramHead =
+  | 'none'
+  | 'arrow'
+  | 'open'
+  | 'triangle'
+  | 'diamond'
+  | 'diamondFilled'
+  | 'one'
+  | 'many'
+  | 'oneOrMany'
+  | 'zeroOrOne'
+  | 'zeroOrMany';
+
+export interface DiagramPoint {
+  x: number;
+  y: number;
+}
+
+/** what of the project a shape is tied to, and what it was called when it was */
+export interface DiagramLink {
+  type: 'workItem' | 'service';
+  id: string;
+  label: string;
+}
 
 export interface DiagramNode {
   id: string;
@@ -49,6 +78,13 @@ export interface DiagramNode {
   /** left out for the usual size and color */
   fontSize?: number;
   textColor?: DiagramColor;
+  /** shared by shapes selected and moved as one */
+  group?: string;
+  link?: DiagramLink;
+  /** numbers the shape in the order of what is drawn */
+  step?: number;
+  /** a card's small line below its label */
+  caption?: string;
 }
 
 export interface DiagramEdge {
@@ -62,12 +98,27 @@ export interface DiagramEdge {
   color?: DiagramColor;
   fontSize?: number;
   textColor?: DiagramColor;
+  /** fix where the connector meets its shapes, left out to choose by where they are */
+  fromSide?: DiagramSide;
+  toSide?: DiagramSide;
+  /** bend the connector */
+  points?: DiagramPoint[];
+  /** left out to follow arrows */
+  startHead?: DiagramHead;
+  endHead?: DiagramHead;
 }
 
 export interface DiagramData {
   nodes: DiagramNode[];
   edges: DiagramEdge[];
 }
+
+export type DiagramOp =
+  | { op: 'add'; node?: DiagramNode; edge?: DiagramEdge; at?: number }
+  | { op: 'set'; id: string; fields: Record<string, unknown> }
+  | { op: 'remove'; id: string }
+  | { op: 'order'; ids: string[] }
+  | { op: 'name'; name: string };
 
 export interface Diagram {
   id: string;
