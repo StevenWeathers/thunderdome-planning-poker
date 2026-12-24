@@ -94,8 +94,8 @@
                   </li>
                 {/if}
                 <li>
-                  <a href="{RepoURL}/blob/main/docs/GUIDE.md" target="_blank" class="{navLinkClasses} block py-1">
-                    {$LL.userGuide()}
+                  <a href="https://blog.thunderdome.dev" target="_blank" class="{navLinkClasses} block py-1">
+                    {$LL.blog()}
                   </a>
                 </li>
                 <li>
@@ -130,6 +130,11 @@
             </h3>
             <nav aria-labelledby="footer-learn">
               <ul class="grid gap-3 text-center lg:text-start">
+                <li>
+                  <a href="{RepoURL}/blob/main/docs/GUIDE.md" target="_blank" class="{navLinkClasses} block py-1">
+                    {$LL.userGuide()}
+                  </a>
+                </li>
                 {#each listedCategories as category (category.slug)}
                   <li>
                     <a href={guidePath(category.slug)} class="{navLinkClasses} block py-1">

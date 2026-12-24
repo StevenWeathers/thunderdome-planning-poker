@@ -2,6 +2,7 @@ import type { Translation } from '../i18n-types';
 
 const it: Translation = {
   userGuide: 'Guida Utente',
+  blog: 'Blog',
   privacyPolicy: 'Informativa sulla Privacy',
   termsConditions: 'Termini e Condizioni',
   support: 'Supporto',
