@@ -815,6 +815,12 @@
     router.on(`${appRoutes.projects}/:projectId/peer-reviews`, params => {
       showPage(() => import('./pages/project/ProjectPeerReviews.svelte'), params, 'project-peer-reviews');
     });
+    router.on(`${appRoutes.projects}/:projectId/diagrams`, params => {
+      showPage(() => import('./pages/project/ProjectDiagrams.svelte'), params, 'project-diagrams');
+    });
+    router.on(`${appRoutes.projects}/:projectId/diagrams/:diagramId`, params => {
+      showPage(() => import('./pages/project/ProjectDiagram.svelte'), params, 'project-diagram');
+    });
     router.on(`${appRoutes.projects}/:projectId/releases`, params => {
       showPage(() => import('./pages/project/ProjectReleases.svelte'), params, 'project-releases');
     });

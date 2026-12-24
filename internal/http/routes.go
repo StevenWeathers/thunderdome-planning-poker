@@ -254,6 +254,8 @@ func (s *Service) registerProjectRoutes(router *http.ServeMux, prefix string, li
 		projectUser, projectAdmin := projects.ProjectUser, projects.ProjectAdmin
 		// those looking at a project are told when its work items change, who may look is checked as they connect
 		router.Handle(prefix+"/api/projects/{projectId}/live", live.projectLive.ServeWs())
+		// those with a diagram open work on it together, who may is checked as they connect and as they change it
+		router.Handle(prefix+"/api/projects/{projectId}/diagrams/{diagramId}/live", live.diagramLive.ServeWs())
 
 		// Project work items
 		items.RegisterProjectRoutes(router, prefix, workitems.ProjectRoutes{

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/checkin"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
@@ -71,6 +72,7 @@ type liveServices struct {
 	storyboard  *storyboard.Service
 	checkin     *checkin.Service
 	projectLive *projectlive.Service
+	diagramLive *diagramlive.Service
 }
 
 // startLiveServices makes the websocket services, and notes whose sockets to close when access ends
@@ -114,8 +116,14 @@ func (s *Service) startLiveServices() liveServices {
 		pokerSvc.EnableStoryboardEstimates(s.StoryboardDataSvc, storyboardSvc.StoryPointsChanged)
 	}
 
-	s.userSockets = []socketRevoker{pokerSvc.Hub(), retroSvc.Hub(), storyboardSvc.Hub(), checkinSvc.Hub(), projectLiveSvc.Hub()}
-	s.teamSockets = []membershipRevoker{checkinSvc.Hub(), projectLiveSvc.Hub()}
+	diagramLiveSvc := diagramlive.New(diagramlive.Config{Transport: transport}, s.Logger, s.Cookie.ValidateSessionCookie,
+		s.Cookie.ValidateUserCookie, s.UserDataSvc, s.AuthDataSvc, s.ProjectDataSvc, s.DiagramDataSvc)
+	s.diagramLive = diagramLiveSvc
+
+	s.userSockets = []socketRevoker{
+		pokerSvc.Hub(), retroSvc.Hub(), storyboardSvc.Hub(), checkinSvc.Hub(), projectLiveSvc.Hub(), diagramLiveSvc.Hub(),
+	}
+	s.teamSockets = []membershipRevoker{checkinSvc.Hub(), projectLiveSvc.Hub(), diagramLiveSvc.Hub()}
 	s.projectLive = projectLiveSvc
 	s.projectDrags = projectLiveSvc
 	if s.Config.FeatureWiki {
@@ -127,5 +135,6 @@ func (s *Service) startLiveServices() liveServices {
 
 	return liveServices{
 		poker: pokerSvc, retro: retroSvc, storyboard: storyboardSvc, checkin: checkinSvc, projectLive: projectLiveSvc,
+		diagramLive: diagramLiveSvc,
 	}
 }

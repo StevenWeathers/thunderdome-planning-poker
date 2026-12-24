@@ -13537,6 +13537,568 @@ type RootTranslation = {
 	 */
 	releaseItemsUpdated: string
 	/**
+	 * D​i​a​g​r​a​m​s
+	 */
+	diagrams: string
+	/**
+	 * N​e​w​ ​d​i​a​g​r​a​m
+	 */
+	diagramCreate: string
+	/**
+	 * U​n​t​i​t​l​e​d​ ​d​i​a​g​r​a​m
+	 */
+	diagramUntitled: string
+	/**
+	 * N​o​ ​d​i​a​g​r​a​m​s​ ​y​e​t​.
+	 */
+	diagramsNone: string
+	/**
+	 * N​o​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n
+	 */
+	diagramUnpublished: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}
+	 * @param {number} version
+	 */
+	diagramVersionNumber: RequiredParams<'version'>
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​{​n​a​m​e​}​ ​a​n​d​ ​a​l​l​ ​i​t​s​ ​v​e​r​s​i​o​n​s​?
+	 * @param {string} name
+	 */
+	diagramDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​d​i​a​g​r​a​m​.
+	 */
+	diagramLoadError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​d​i​a​g​r​a​m​.
+	 */
+	diagramSaveError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​r​e​a​t​e​ ​t​h​e​ ​i​m​a​g​e​.
+	 */
+	diagramExportError: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​r​e​a​c​h​e​d​ ​i​t​s​ ​l​i​m​i​t​ ​o​f​ ​d​i​a​g​r​a​m​s​.
+	 */
+	diagramLimit: string
+	/**
+	 * D​i​a​g​r​a​m​ ​n​a​m​e
+	 */
+	diagramName: string
+	/**
+	 * S​a​v​i​n​g​…
+	 */
+	diagramSaving: string
+	/**
+	 * S​a​v​e​d
+	 */
+	diagramSaved: string
+	/**
+	 * T​r​a​n​s​p​a​r​e​n​t​ ​b​a​c​k​g​r​o​u​n​d
+	 */
+	diagramTransparent: string
+	/**
+	 * V​e​r​s​i​o​n​s
+	 */
+	diagramVersions: string
+	/**
+	 * P​u​b​l​i​s​h​ ​v​e​r​s​i​o​n
+	 */
+	diagramPublish: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​w​i​l​l​ ​b​e​ ​k​e​p​t​ ​a​s​ ​i​t​ ​i​s​ ​n​o​w​ ​a​n​d​ ​n​e​v​e​r​ ​c​h​a​n​g​e​s​.
+	 * @param {number} version
+	 */
+	diagramPublishHint: RequiredParams<'version'>
+	/**
+	 * W​h​a​t​ ​c​h​a​n​g​e​d​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	diagramNote: string
+	/**
+	 * P​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​.
+	 * @param {number} version
+	 */
+	diagramPublished: RequiredParams<'version'>
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​p​u​b​l​i​s​h​:​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​c​h​a​n​g​e​d​ ​o​r​ ​h​a​s​ ​r​e​a​c​h​e​d​ ​i​t​s​ ​l​i​m​i​t​ ​o​f​ ​v​e​r​s​i​o​n​s​.
+	 */
+	diagramPublishRefused: string
+	/**
+	 * R​e​s​t​o​r​e
+	 */
+	diagramRestore: string
+	/**
+	 * D​i​a​g​r​a​m​ ​t​o​o​l​s
+	 */
+	diagramToolbar: string
+	/**
+	 * D​i​a​g​r​a​m​ ​c​a​n​v​a​s
+	 */
+	diagramCanvas: string
+	/**
+	 * S​h​a​p​e​s
+	 */
+	diagramShapes: string
+	/**
+	 * A​d​d​ ​{​s​h​a​p​e​}
+	 * @param {string} shape
+	 */
+	diagramAddShape: RequiredParams<'shape'>
+	/**
+	 * B​a​s​i​c
+	 */
+	diagramBasic: string
+	/**
+	 * S​o​f​t​w​a​r​e
+	 */
+	diagramSoftware: string
+	/**
+	 * I​n​f​r​a
+	 */
+	diagramInfrastructure: string
+	/**
+	 * U​n​d​o
+	 */
+	diagramUndo: string
+	/**
+	 * R​e​d​o
+	 */
+	diagramRedo: string
+	/**
+	 * D​u​p​l​i​c​a​t​e
+	 */
+	diagramDuplicate: string
+	/**
+	 * C​o​n​n​e​c​t​ ​t​h​e​ ​t​w​o​ ​s​e​l​e​c​t​e​d​ ​s​h​a​p​e​s
+	 */
+	diagramConnect: string
+	/**
+	 * B​r​i​n​g​ ​t​o​ ​f​r​o​n​t
+	 */
+	diagramToFront: string
+	/**
+	 * S​e​n​d​ ​t​o​ ​b​a​c​k
+	 */
+	diagramToBack: string
+	/**
+	 * D​e​l​e​t​e​ ​s​e​l​e​c​t​e​d
+	 */
+	diagramDeleteSelected: string
+	/**
+	 * Z​o​o​m​ ​i​n
+	 */
+	diagramZoomIn: string
+	/**
+	 * Z​o​o​m​ ​o​u​t
+	 */
+	diagramZoomOut: string
+	/**
+	 * F​i​t​ ​t​o​ ​s​c​r​e​e​n
+	 */
+	diagramFit: string
+	/**
+	 * P​r​o​p​e​r​t​i​e​s
+	 */
+	diagramProperties: string
+	/**
+	 * L​a​b​e​l
+	 */
+	diagramLabel: string
+	/**
+	 * C​o​l​o​r
+	 */
+	diagramColor: string
+	/**
+	 * L​i​n​e
+	 */
+	diagramLine: string
+	/**
+	 * R​i​g​h​t​ ​a​n​g​l​e​s
+	 */
+	diagramElbow: string
+	/**
+	 * S​t​r​a​i​g​h​t
+	 */
+	diagramStraight: string
+	/**
+	 * N​o​n​e
+	 */
+	diagramArrowNone: string
+	/**
+	 * D​a​s​h​e​d
+	 */
+	diagramDashed: string
+	/**
+	 * R​e​v​e​r​s​e​ ​d​i​r​e​c​t​i​o​n
+	 */
+	diagramReverse: string
+	/**
+	 * D​r​a​g​ ​a​ ​d​o​t​ ​t​o​ ​c​o​n​n​e​c​t​ ​·​ ​S​h​i​f​t​+​d​r​a​g​ ​t​o​ ​s​e​l​e​c​t​ ​·​ ​C​t​r​l​+​s​c​r​o​l​l​ ​t​o​ ​z​o​o​m
+	 */
+	diagramHint: string
+	/**
+	 * R​e​c​t​a​n​g​l​e
+	 */
+	diagramShapeRectangle: string
+	/**
+	 * S​e​r​v​i​c​e
+	 */
+	diagramShapeService: string
+	/**
+	 * E​l​l​i​p​s​e
+	 */
+	diagramShapeEllipse: string
+	/**
+	 * D​e​c​i​s​i​o​n
+	 */
+	diagramShapeDecision: string
+	/**
+	 * T​e​x​t
+	 */
+	diagramShapeText: string
+	/**
+	 * N​o​t​e
+	 */
+	diagramShapeNote: string
+	/**
+	 * B​o​u​n​d​a​r​y
+	 */
+	diagramShapeGroup: string
+	/**
+	 * D​a​t​a​b​a​s​e
+	 */
+	diagramShapeDatabase: string
+	/**
+	 * C​a​c​h​e
+	 */
+	diagramShapeCache: string
+	/**
+	 * Q​u​e​u​e
+	 */
+	diagramShapeQueue: string
+	/**
+	 * O​b​j​e​c​t​ ​s​t​o​r​a​g​e
+	 */
+	diagramShapeStorage: string
+	/**
+	 * S​e​r​v​e​r
+	 */
+	diagramShapeServer: string
+	/**
+	 * C​o​n​t​a​i​n​e​r
+	 */
+	diagramShapeContainer: string
+	/**
+	 * F​u​n​c​t​i​o​n
+	 */
+	diagramShapeFunction: string
+	/**
+	 * A​P​I​ ​g​a​t​e​w​a​y
+	 */
+	diagramShapeGateway: string
+	/**
+	 * L​o​a​d​ ​b​a​l​a​n​c​e​r
+	 */
+	diagramShapeLoadBalancer: string
+	/**
+	 * F​i​r​e​w​a​l​l
+	 */
+	diagramShapeFirewall: string
+	/**
+	 * C​l​o​u​d​ ​o​r​ ​e​x​t​e​r​n​a​l​ ​s​y​s​t​e​m
+	 */
+	diagramShapeCloud: string
+	/**
+	 * W​e​b​ ​c​l​i​e​n​t
+	 */
+	diagramShapeBrowser: string
+	/**
+	 * M​o​b​i​l​e​ ​d​e​v​i​c​e
+	 */
+	diagramShapeMobile: string
+	/**
+	 * U​s​e​r
+	 */
+	diagramShapeUser: string
+	/**
+	 * D​o​c​u​m​e​n​t
+	 */
+	diagramShapeDocument: string
+	/**
+	 * D​e​f​a​u​l​t
+	 */
+	diagramColorDefault: string
+	/**
+	 * G​r​a​y
+	 */
+	diagramColorGray: string
+	/**
+	 * B​l​u​e
+	 */
+	diagramColorBlue: string
+	/**
+	 * G​r​e​e​n
+	 */
+	diagramColorGreen: string
+	/**
+	 * Y​e​l​l​o​w
+	 */
+	diagramColorYellow: string
+	/**
+	 * R​e​d
+	 */
+	diagramColorRed: string
+	/**
+	 * P​u​r​p​l​e
+	 */
+	diagramColorPurple: string
+	/**
+	 * S​e​a​r​c​h​ ​s​h​a​p​e​s
+	 */
+	diagramSearchShapes: string
+	/**
+	 * N​o​ ​s​h​a​p​e​s​ ​m​a​t​c​h
+	 */
+	diagramNoShapes: string
+	/**
+	 * T​e​x​t​ ​s​i​z​e
+	 */
+	diagramTextSize: string
+	/**
+	 * S​m​a​l​l​e​r​ ​t​e​x​t
+	 */
+	diagramTextSmaller: string
+	/**
+	 * L​a​r​g​e​r​ ​t​e​x​t
+	 */
+	diagramTextLarger: string
+	/**
+	 * T​e​x​t​ ​c​o​l​o​r
+	 */
+	diagramTextColor: string
+	/**
+	 * L​i​n​e​ ​c​o​l​o​r
+	 */
+	diagramLineColor: string
+	/**
+	 * O​r​a​n​g​e
+	 */
+	diagramColorOrange: string
+	/**
+	 * T​e​a​l
+	 */
+	diagramColorTeal: string
+	/**
+	 * I​n​d​i​g​o
+	 */
+	diagramColorIndigo: string
+	/**
+	 * P​i​n​k
+	 */
+	diagramColorPink: string
+	/**
+	 * S​w​i​m​l​a​n​e​ ​(​c​o​l​u​m​n​)
+	 */
+	diagramShapeSwimlane: string
+	/**
+	 * L​a​n​e​ ​(​r​o​w​)
+	 */
+	diagramShapeLane: string
+	/**
+	 * C​a​r​d
+	 */
+	diagramShapeCard: string
+	/**
+	 * T​a​b​l​e
+	 */
+	diagramShapeTable: string
+	/**
+	 * T​i​t​l​e​
+​W​h​a​t​ ​i​t​ ​d​o​e​s
+	 */
+	diagramCardText: string
+	/**
+	 * C​a​p​t​i​o​n
+	 */
+	diagramCaption: string
+	/**
+	 * S​t​e​p​ ​n​u​m​b​e​r
+	 */
+	diagramStep: string
+	/**
+	 * N​u​m​b​e​r​ ​s​t​e​p​s
+	 */
+	diagramNumberSteps: string
+	/**
+	 * G​r​o​u​p
+	 */
+	diagramGroup: string
+	/**
+	 * U​n​g​r​o​u​p
+	 */
+	diagramUngroup: string
+	/**
+	 * A​l​i​g​n
+	 */
+	diagramAlign: string
+	/**
+	 * A​l​i​g​n​ ​l​e​f​t
+	 */
+	diagramAlignLeft: string
+	/**
+	 * A​l​i​g​n​ ​c​e​n​t​e​r​s
+	 */
+	diagramAlignCenter: string
+	/**
+	 * A​l​i​g​n​ ​r​i​g​h​t
+	 */
+	diagramAlignRight: string
+	/**
+	 * A​l​i​g​n​ ​t​o​p
+	 */
+	diagramAlignTop: string
+	/**
+	 * A​l​i​g​n​ ​m​i​d​d​l​e​s
+	 */
+	diagramAlignMiddle: string
+	/**
+	 * A​l​i​g​n​ ​b​o​t​t​o​m
+	 */
+	diagramAlignBottom: string
+	/**
+	 * S​p​a​c​e​ ​e​v​e​n​l​y​ ​a​c​r​o​s​s
+	 */
+	diagramDistributeAcross: string
+	/**
+	 * S​p​a​c​e​ ​e​v​e​n​l​y​ ​d​o​w​n
+	 */
+	diagramDistributeDown: string
+	/**
+	 * E​d​i​t​ ​t​e​x​t
+	 */
+	diagramEditText: string
+	/**
+	 * C​o​p​y
+	 */
+	diagramCopy: string
+	/**
+	 * P​a​s​t​e
+	 */
+	diagramPaste: string
+	/**
+	 * S​t​a​r​t
+	 */
+	diagramStartHead: string
+	/**
+	 * E​n​d
+	 */
+	diagramEndHead: string
+	/**
+	 * A​r​r​o​w
+	 */
+	diagramHeadArrow: string
+	/**
+	 * O​p​e​n​ ​a​r​r​o​w
+	 */
+	diagramHeadOpen: string
+	/**
+	 * I​n​h​e​r​i​t​a​n​c​e​ ​(​t​r​i​a​n​g​l​e​)
+	 */
+	diagramHeadTriangle: string
+	/**
+	 * A​g​g​r​e​g​a​t​i​o​n​ ​(​d​i​a​m​o​n​d​)
+	 */
+	diagramHeadDiamond: string
+	/**
+	 * C​o​m​p​o​s​i​t​i​o​n​ ​(​f​i​l​l​e​d​ ​d​i​a​m​o​n​d​)
+	 */
+	diagramHeadDiamondFilled: string
+	/**
+	 * E​x​a​c​t​l​y​ ​o​n​e
+	 */
+	diagramHeadOne: string
+	/**
+	 * M​a​n​y
+	 */
+	diagramHeadMany: string
+	/**
+	 * O​n​e​ ​o​r​ ​m​a​n​y
+	 */
+	diagramHeadOneOrMany: string
+	/**
+	 * Z​e​r​o​ ​o​r​ ​o​n​e
+	 */
+	diagramHeadZeroOrOne: string
+	/**
+	 * Z​e​r​o​ ​o​r​ ​m​a​n​y
+	 */
+	diagramHeadZeroOrMany: string
+	/**
+	 * S​t​a​r​t​ ​s​i​d​e
+	 */
+	diagramStartSide: string
+	/**
+	 * E​n​d​ ​s​i​d​e
+	 */
+	diagramEndSide: string
+	/**
+	 * A​u​t​o​m​a​t​i​c
+	 */
+	diagramSideAuto: string
+	/**
+	 * T​o​p
+	 */
+	diagramSideTop: string
+	/**
+	 * R​i​g​h​t
+	 */
+	diagramSideRight: string
+	/**
+	 * B​o​t​t​o​m
+	 */
+	diagramSideBottom: string
+	/**
+	 * L​e​f​t
+	 */
+	diagramSideLeft: string
+	/**
+	 * R​e​m​o​v​e​ ​b​e​n​d​s
+	 */
+	diagramRemoveBends: string
+	/**
+	 * L​i​n​k​e​d​ ​t​o
+	 */
+	diagramLink: string
+	/**
+	 * R​e​m​o​v​e​ ​l​i​n​k
+	 */
+	diagramUnlink: string
+	/**
+	 * W​h​a​t​ ​t​o​ ​l​i​n​k
+	 */
+	diagramLinkKind: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	diagramLinkWorkItem: string
+	/**
+	 * S​e​r​v​i​c​e
+	 */
+	diagramLinkService: string
+	/**
+	 * S​e​a​r​c​h
+	 */
+	diagramLinkSearch: string
+	/**
+	 * R​e​c​o​n​n​e​c​t​i​n​g​…
+	 */
+	diagramReconnecting: string
+	/**
+	 * A​l​s​o​ ​h​e​r​e
+	 */
+	diagramAlsoHere: string
+	/**
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​r​e​l​e​a​s​e​s​.
 	 */
 	releaseError: string
@@ -44215,6 +44777,563 @@ export type TranslationFunctions = {
 	 * Release items updated.
 	 */
 	releaseItemsUpdated: () => LocalizedString
+	/**
+	 * Diagrams
+	 */
+	diagrams: () => LocalizedString
+	/**
+	 * New diagram
+	 */
+	diagramCreate: () => LocalizedString
+	/**
+	 * Untitled diagram
+	 */
+	diagramUntitled: () => LocalizedString
+	/**
+	 * No diagrams yet.
+	 */
+	diagramsNone: () => LocalizedString
+	/**
+	 * No published version
+	 */
+	diagramUnpublished: () => LocalizedString
+	/**
+	 * Version {version}
+	 */
+	diagramVersionNumber: (arg: { version: number }) => LocalizedString
+	/**
+	 * Delete the diagram {name} and all its versions?
+	 */
+	diagramDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Failed to load the diagram.
+	 */
+	diagramLoadError: () => LocalizedString
+	/**
+	 * Failed to save the diagram.
+	 */
+	diagramSaveError: () => LocalizedString
+	/**
+	 * Failed to create the image.
+	 */
+	diagramExportError: () => LocalizedString
+	/**
+	 * This project has reached its limit of diagrams.
+	 */
+	diagramLimit: () => LocalizedString
+	/**
+	 * Diagram name
+	 */
+	diagramName: () => LocalizedString
+	/**
+	 * Saving…
+	 */
+	diagramSaving: () => LocalizedString
+	/**
+	 * Saved
+	 */
+	diagramSaved: () => LocalizedString
+	/**
+	 * Transparent background
+	 */
+	diagramTransparent: () => LocalizedString
+	/**
+	 * Versions
+	 */
+	diagramVersions: () => LocalizedString
+	/**
+	 * Publish version
+	 */
+	diagramPublish: () => LocalizedString
+	/**
+	 * Version {version} will be kept as it is now and never changes.
+	 */
+	diagramPublishHint: (arg: { version: number }) => LocalizedString
+	/**
+	 * What changed (optional)
+	 */
+	diagramNote: () => LocalizedString
+	/**
+	 * Published version {version}.
+	 */
+	diagramPublished: (arg: { version: number }) => LocalizedString
+	/**
+	 * Could not publish: the diagram changed or has reached its limit of versions.
+	 */
+	diagramPublishRefused: () => LocalizedString
+	/**
+	 * Restore
+	 */
+	diagramRestore: () => LocalizedString
+	/**
+	 * Diagram tools
+	 */
+	diagramToolbar: () => LocalizedString
+	/**
+	 * Diagram canvas
+	 */
+	diagramCanvas: () => LocalizedString
+	/**
+	 * Shapes
+	 */
+	diagramShapes: () => LocalizedString
+	/**
+	 * Add {shape}
+	 */
+	diagramAddShape: (arg: { shape: string }) => LocalizedString
+	/**
+	 * Basic
+	 */
+	diagramBasic: () => LocalizedString
+	/**
+	 * Software
+	 */
+	diagramSoftware: () => LocalizedString
+	/**
+	 * Infra
+	 */
+	diagramInfrastructure: () => LocalizedString
+	/**
+	 * Undo
+	 */
+	diagramUndo: () => LocalizedString
+	/**
+	 * Redo
+	 */
+	diagramRedo: () => LocalizedString
+	/**
+	 * Duplicate
+	 */
+	diagramDuplicate: () => LocalizedString
+	/**
+	 * Connect the two selected shapes
+	 */
+	diagramConnect: () => LocalizedString
+	/**
+	 * Bring to front
+	 */
+	diagramToFront: () => LocalizedString
+	/**
+	 * Send to back
+	 */
+	diagramToBack: () => LocalizedString
+	/**
+	 * Delete selected
+	 */
+	diagramDeleteSelected: () => LocalizedString
+	/**
+	 * Zoom in
+	 */
+	diagramZoomIn: () => LocalizedString
+	/**
+	 * Zoom out
+	 */
+	diagramZoomOut: () => LocalizedString
+	/**
+	 * Fit to screen
+	 */
+	diagramFit: () => LocalizedString
+	/**
+	 * Properties
+	 */
+	diagramProperties: () => LocalizedString
+	/**
+	 * Label
+	 */
+	diagramLabel: () => LocalizedString
+	/**
+	 * Color
+	 */
+	diagramColor: () => LocalizedString
+	/**
+	 * Line
+	 */
+	diagramLine: () => LocalizedString
+	/**
+	 * Right angles
+	 */
+	diagramElbow: () => LocalizedString
+	/**
+	 * Straight
+	 */
+	diagramStraight: () => LocalizedString
+	/**
+	 * None
+	 */
+	diagramArrowNone: () => LocalizedString
+	/**
+	 * Dashed
+	 */
+	diagramDashed: () => LocalizedString
+	/**
+	 * Reverse direction
+	 */
+	diagramReverse: () => LocalizedString
+	/**
+	 * Drag a dot to connect · Shift+drag to select · Ctrl+scroll to zoom
+	 */
+	diagramHint: () => LocalizedString
+	/**
+	 * Rectangle
+	 */
+	diagramShapeRectangle: () => LocalizedString
+	/**
+	 * Service
+	 */
+	diagramShapeService: () => LocalizedString
+	/**
+	 * Ellipse
+	 */
+	diagramShapeEllipse: () => LocalizedString
+	/**
+	 * Decision
+	 */
+	diagramShapeDecision: () => LocalizedString
+	/**
+	 * Text
+	 */
+	diagramShapeText: () => LocalizedString
+	/**
+	 * Note
+	 */
+	diagramShapeNote: () => LocalizedString
+	/**
+	 * Boundary
+	 */
+	diagramShapeGroup: () => LocalizedString
+	/**
+	 * Database
+	 */
+	diagramShapeDatabase: () => LocalizedString
+	/**
+	 * Cache
+	 */
+	diagramShapeCache: () => LocalizedString
+	/**
+	 * Queue
+	 */
+	diagramShapeQueue: () => LocalizedString
+	/**
+	 * Object storage
+	 */
+	diagramShapeStorage: () => LocalizedString
+	/**
+	 * Server
+	 */
+	diagramShapeServer: () => LocalizedString
+	/**
+	 * Container
+	 */
+	diagramShapeContainer: () => LocalizedString
+	/**
+	 * Function
+	 */
+	diagramShapeFunction: () => LocalizedString
+	/**
+	 * API gateway
+	 */
+	diagramShapeGateway: () => LocalizedString
+	/**
+	 * Load balancer
+	 */
+	diagramShapeLoadBalancer: () => LocalizedString
+	/**
+	 * Firewall
+	 */
+	diagramShapeFirewall: () => LocalizedString
+	/**
+	 * Cloud or external system
+	 */
+	diagramShapeCloud: () => LocalizedString
+	/**
+	 * Web client
+	 */
+	diagramShapeBrowser: () => LocalizedString
+	/**
+	 * Mobile device
+	 */
+	diagramShapeMobile: () => LocalizedString
+	/**
+	 * User
+	 */
+	diagramShapeUser: () => LocalizedString
+	/**
+	 * Document
+	 */
+	diagramShapeDocument: () => LocalizedString
+	/**
+	 * Default
+	 */
+	diagramColorDefault: () => LocalizedString
+	/**
+	 * Gray
+	 */
+	diagramColorGray: () => LocalizedString
+	/**
+	 * Blue
+	 */
+	diagramColorBlue: () => LocalizedString
+	/**
+	 * Green
+	 */
+	diagramColorGreen: () => LocalizedString
+	/**
+	 * Yellow
+	 */
+	diagramColorYellow: () => LocalizedString
+	/**
+	 * Red
+	 */
+	diagramColorRed: () => LocalizedString
+	/**
+	 * Purple
+	 */
+	diagramColorPurple: () => LocalizedString
+	/**
+	 * Search shapes
+	 */
+	diagramSearchShapes: () => LocalizedString
+	/**
+	 * No shapes match
+	 */
+	diagramNoShapes: () => LocalizedString
+	/**
+	 * Text size
+	 */
+	diagramTextSize: () => LocalizedString
+	/**
+	 * Smaller text
+	 */
+	diagramTextSmaller: () => LocalizedString
+	/**
+	 * Larger text
+	 */
+	diagramTextLarger: () => LocalizedString
+	/**
+	 * Text color
+	 */
+	diagramTextColor: () => LocalizedString
+	/**
+	 * Line color
+	 */
+	diagramLineColor: () => LocalizedString
+	/**
+	 * Orange
+	 */
+	diagramColorOrange: () => LocalizedString
+	/**
+	 * Teal
+	 */
+	diagramColorTeal: () => LocalizedString
+	/**
+	 * Indigo
+	 */
+	diagramColorIndigo: () => LocalizedString
+	/**
+	 * Pink
+	 */
+	diagramColorPink: () => LocalizedString
+	/**
+	 * Swimlane (column)
+	 */
+	diagramShapeSwimlane: () => LocalizedString
+	/**
+	 * Lane (row)
+	 */
+	diagramShapeLane: () => LocalizedString
+	/**
+	 * Card
+	 */
+	diagramShapeCard: () => LocalizedString
+	/**
+	 * Table
+	 */
+	diagramShapeTable: () => LocalizedString
+	/**
+	 * Title
+What it does
+	 */
+	diagramCardText: () => LocalizedString
+	/**
+	 * Caption
+	 */
+	diagramCaption: () => LocalizedString
+	/**
+	 * Step number
+	 */
+	diagramStep: () => LocalizedString
+	/**
+	 * Number steps
+	 */
+	diagramNumberSteps: () => LocalizedString
+	/**
+	 * Group
+	 */
+	diagramGroup: () => LocalizedString
+	/**
+	 * Ungroup
+	 */
+	diagramUngroup: () => LocalizedString
+	/**
+	 * Align
+	 */
+	diagramAlign: () => LocalizedString
+	/**
+	 * Align left
+	 */
+	diagramAlignLeft: () => LocalizedString
+	/**
+	 * Align centers
+	 */
+	diagramAlignCenter: () => LocalizedString
+	/**
+	 * Align right
+	 */
+	diagramAlignRight: () => LocalizedString
+	/**
+	 * Align top
+	 */
+	diagramAlignTop: () => LocalizedString
+	/**
+	 * Align middles
+	 */
+	diagramAlignMiddle: () => LocalizedString
+	/**
+	 * Align bottom
+	 */
+	diagramAlignBottom: () => LocalizedString
+	/**
+	 * Space evenly across
+	 */
+	diagramDistributeAcross: () => LocalizedString
+	/**
+	 * Space evenly down
+	 */
+	diagramDistributeDown: () => LocalizedString
+	/**
+	 * Edit text
+	 */
+	diagramEditText: () => LocalizedString
+	/**
+	 * Copy
+	 */
+	diagramCopy: () => LocalizedString
+	/**
+	 * Paste
+	 */
+	diagramPaste: () => LocalizedString
+	/**
+	 * Start
+	 */
+	diagramStartHead: () => LocalizedString
+	/**
+	 * End
+	 */
+	diagramEndHead: () => LocalizedString
+	/**
+	 * Arrow
+	 */
+	diagramHeadArrow: () => LocalizedString
+	/**
+	 * Open arrow
+	 */
+	diagramHeadOpen: () => LocalizedString
+	/**
+	 * Inheritance (triangle)
+	 */
+	diagramHeadTriangle: () => LocalizedString
+	/**
+	 * Aggregation (diamond)
+	 */
+	diagramHeadDiamond: () => LocalizedString
+	/**
+	 * Composition (filled diamond)
+	 */
+	diagramHeadDiamondFilled: () => LocalizedString
+	/**
+	 * Exactly one
+	 */
+	diagramHeadOne: () => LocalizedString
+	/**
+	 * Many
+	 */
+	diagramHeadMany: () => LocalizedString
+	/**
+	 * One or many
+	 */
+	diagramHeadOneOrMany: () => LocalizedString
+	/**
+	 * Zero or one
+	 */
+	diagramHeadZeroOrOne: () => LocalizedString
+	/**
+	 * Zero or many
+	 */
+	diagramHeadZeroOrMany: () => LocalizedString
+	/**
+	 * Start side
+	 */
+	diagramStartSide: () => LocalizedString
+	/**
+	 * End side
+	 */
+	diagramEndSide: () => LocalizedString
+	/**
+	 * Automatic
+	 */
+	diagramSideAuto: () => LocalizedString
+	/**
+	 * Top
+	 */
+	diagramSideTop: () => LocalizedString
+	/**
+	 * Right
+	 */
+	diagramSideRight: () => LocalizedString
+	/**
+	 * Bottom
+	 */
+	diagramSideBottom: () => LocalizedString
+	/**
+	 * Left
+	 */
+	diagramSideLeft: () => LocalizedString
+	/**
+	 * Remove bends
+	 */
+	diagramRemoveBends: () => LocalizedString
+	/**
+	 * Linked to
+	 */
+	diagramLink: () => LocalizedString
+	/**
+	 * Remove link
+	 */
+	diagramUnlink: () => LocalizedString
+	/**
+	 * What to link
+	 */
+	diagramLinkKind: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	diagramLinkWorkItem: () => LocalizedString
+	/**
+	 * Service
+	 */
+	diagramLinkService: () => LocalizedString
+	/**
+	 * Search
+	 */
+	diagramLinkSearch: () => LocalizedString
+	/**
+	 * Reconnecting…
+	 */
+	diagramReconnecting: () => LocalizedString
+	/**
+	 * Also here
+	 */
+	diagramAlsoHere: () => LocalizedString
 	/**
 	 * Failed to load releases.
 	 */

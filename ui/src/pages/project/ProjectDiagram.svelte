@@ -1,0 +1,299 @@
+<script lang="ts">
+  import { onMount, tick } from 'svelte';
+  import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
+  import DiagramEditor from '../../components/diagram/DiagramEditor.svelte';
+  import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
+  import { openDiagramLive } from '../../components/diagram/diagramLive';
+  import type { Collaborator } from '../../components/diagram/diagramPresence';
+  import Modal from '../../components/global/Modal.svelte';
+  import SolidButton from '../../components/global/SolidButton.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import { downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
+  import { user } from '../../stores';
+  import { validateUserIsRegistered } from '../../validationUtils';
+  import { appRoutes } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ProjectMeta } from '../../types/project';
+  import type { Diagram, DiagramData, DiagramVersion } from '../../types/diagram';
+
+  interface Props {
+    xfetch: ApiClient;
+    router: any;
+    notifications: NotificationService;
+    projectId: string;
+    diagramId: string;
+  }
+
+  let { xfetch, router, notifications, projectId, diagramId }: Props = $props();
+
+  const projectPrefix = $derived(`/api/projects/${projectId}`);
+  const diagramPath = $derived(`${projectPrefix}/diagrams/${diagramId}`);
+  const NAME_AFTER = 500;
+
+  let meta = $state<Partial<ProjectMeta>>({});
+  let diagram = $state.raw<Diagram | null>(null);
+  let name = $state('');
+  let data = $state.raw<DiagramData>({ nodes: [], edges: [] });
+  let saved = $state(true);
+  let connected = $state(false);
+  let others = $state.raw<Collaborator[]>([]);
+  let version = $state(0);
+  let transparent = $state(false);
+  let publishing = $state(false);
+  let note = $state('');
+  let history = $state.raw<DiagramVersion[] | null>(null);
+  let editor = $state<ReturnType<typeof DiagramEditor>>();
+
+  const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
+
+  let live: ReturnType<typeof openDiagramLive> | undefined;
+  let nameTimer: ReturnType<typeof setTimeout> | undefined;
+  let naming = false;
+
+  const json = (path: string, config?: Parameters<ApiClient>[1]) => xfetch(path, config).then(res => res.json());
+
+  function sendName() {
+    clearTimeout(nameTimer);
+    if (!naming) return;
+    naming = false;
+    if (name.trim()) live?.commit([{ op: 'name', name: name.trim() }]);
+  }
+
+  function renamed() {
+    naming = true;
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(sendName, NAME_AFTER);
+  }
+
+  /** waits for what was changed here to be saved, which publishing is of */
+  async function settled() {
+    sendName();
+    for (let i = 0; i < 50 && live && !live.session.saved; i++) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    return !!live?.session.saved;
+  }
+
+  async function publish() {
+    if (!(await settled())) {
+      notifications.danger($LL.diagramSaveError());
+      return;
+    }
+    json(`${diagramPath}/versions`, { body: { note, revision: live!.session.revision } })
+      .then(result => {
+        version = result.data;
+        publishing = false;
+        note = '';
+        notifications.success($LL.diagramPublished({ version }));
+      })
+      .catch(error =>
+        notifications.danger(error?.[1]?.status === 409 ? $LL.diagramPublishRefused() : $LL.diagramSaveError()),
+      );
+  }
+
+  const openHistory = () =>
+    json(`${diagramPath}/versions`)
+      .then(result => (history = result.data))
+      .catch(() => notifications.danger($LL.diagramLoadError()));
+
+  const restore = (number: number) =>
+    json(`${diagramPath}/versions/${number}`)
+      .then(result => {
+        editor?.replace(result.data.data);
+        history = null;
+      })
+      .catch(() => notifications.danger($LL.diagramLoadError()));
+
+  const png = () => downloadPng(data, name, transparent).catch(() => notifications.danger($LL.diagramExportError()));
+
+  function gone() {
+    notifications.danger($LL.diagramLoadError());
+    router.route(`${appRoutes.projects}/${projectId}/diagrams`);
+  }
+
+  const read = () => json(diagramPath).then(result => result.data as Diagram);
+
+  let left = false;
+
+  function load() {
+    Promise.all([json(projectPrefix), read()])
+      .then(async ([project, result]) => {
+        if (left) return;
+        meta = project.meta ?? {};
+        name = result.name;
+        data = result.data;
+        version = result.version;
+        diagram = result;
+        live = openDiagramLive(projectId, diagramId, result, {
+          read,
+          changed: (state, isSaved) => {
+            data = state.data;
+            saved = isSaved;
+            if (!naming) name = state.name;
+          },
+          connection: is => (connected = is),
+          others: list => (others = list),
+          refused: () => notifications.danger($LL.diagramSaveError()),
+          gone,
+        });
+        await tick();
+        editor?.fitView();
+      })
+      .catch(gone);
+  }
+
+  onMount(() => {
+    if (!$user.id || !validateUserIsRegistered($user)) {
+      router.route(appRoutes.login);
+      return;
+    }
+    load();
+    const warn = (event: BeforeUnloadEvent) => {
+      if (live && !live.session.saved) event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+
+    return () => {
+      left = true;
+      window.removeEventListener('beforeunload', warn);
+      sendName();
+      live?.close();
+    };
+  });
+</script>
+
+<svelte:head>
+  <title>{name} | {$LL.appName()}</title>
+</svelte:head>
+
+<ProjectPageLayout
+  activePage="diagrams"
+  {projectId}
+  canManage={meta.canManage}
+  disabledFeatures={meta.disabledFeatures}
+  archivedAt={meta.archivedAt}
+  archivedByName={meta.archivedByName}
+>
+  {#if diagram}
+    <div class="flex h-[calc(100vh-8rem)] min-h-[32rem] flex-col gap-3 p-3 text-gray-800 dark:text-gray-200">
+      <div class="flex flex-wrap items-center gap-3">
+        <a class="hover:underline text-blue-600 dark:text-sky-400" href="{appRoutes.projects}/{projectId}/diagrams">
+          {$LL.diagrams()}
+        </a>
+        <input
+          class="min-w-0 flex-1 rounded border border-gray-300 bg-white p-2 text-lg font-semibold text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+          aria-label={$LL.diagramName()}
+          maxlength="200"
+          bind:value={name}
+          oninput={renamed}
+          onblur={sendName}
+          readonly={!canEdit}
+          data-testid="diagram-name"
+        />
+        <span role="status" class="text-sm text-gray-600 dark:text-gray-400" data-testid="diagram-status">
+          {#if !connected}
+            {$LL.diagramReconnecting()}
+          {:else if saved}
+            {$LL.diagramSaved()}
+          {:else}
+            {$LL.diagramSaving()}
+          {/if}
+        </span>
+        {#if others.length}
+          <ul class="flex items-center gap-1" aria-label={$LL.diagramAlsoHere()} data-testid="diagram-others">
+            {#each others as other (other.id)}
+              <li
+                class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white"
+                style:background-color={other.color}
+                title={other.name}
+                aria-label={other.name}
+              >
+                {other.name.slice(0, 2).toUpperCase()}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        <label class="flex items-center gap-1 text-sm">
+          <input type="checkbox" bind:checked={transparent} />
+          {$LL.diagramTransparent()}
+        </label>
+        <HollowButton onClick={png} testid="diagram-png">PNG</HollowButton>
+        <HollowButton onClick={() => downloadSvg(data, name, transparent)} testid="diagram-svg">SVG</HollowButton>
+        <HollowButton onClick={openHistory} testid="diagram-history">{$LL.diagramVersions()}</HollowButton>
+        {#if canEdit}
+          <SolidButton onClick={() => (publishing = true)} testid="diagram-publish">{$LL.diagramPublish()}</SolidButton>
+        {/if}
+      </div>
+      <div class="min-h-0 flex-1">
+        <DiagramEditor
+          bind:this={editor}
+          {data}
+          {others}
+          readonly={!canEdit}
+          onOps={ops => live?.commit(ops)}
+          onPointer={state => live?.pointer(state)}
+        >
+          {#snippet linkSection(link, change)}
+            <DiagramLinkSection {xfetch} {projectId} {link} onChange={change} />
+          {/snippet}
+        </DiagramEditor>
+      </div>
+    </div>
+  {/if}
+
+  {#if publishing}
+    <Modal closeModal={() => (publishing = false)} ariaLabel={$LL.diagramPublish()}>
+      <form
+        class="space-y-4 pt-8 text-gray-800 dark:text-gray-200"
+        onsubmit={event => {
+          event.preventDefault();
+          void publish();
+        }}
+      >
+        <p>{$LL.diagramPublishHint({ version: version + 1 })}</p>
+        <label class="block">
+          <span class="mb-1 block font-semibold">{$LL.diagramNote()}</span>
+          <input
+            class="w-full rounded border border-gray-300 p-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+            maxlength="500"
+            bind:value={note}
+            data-testid="diagram-note"
+          />
+        </label>
+        <div class="text-right">
+          <SolidButton type="submit" testid="diagram-publish-confirm">{$LL.diagramPublish()}</SolidButton>
+        </div>
+      </form>
+    </Modal>
+  {/if}
+
+  {#if history}
+    <Modal closeModal={() => (history = null)} ariaLabel={$LL.diagramVersions()}>
+      <div class="pt-8 text-gray-800 dark:text-gray-200">
+        {#if !history.length}
+          <p>{$LL.diagramUnpublished()}</p>
+        {/if}
+        <ul class="max-h-96 space-y-3 overflow-y-auto">
+          {#each history as entry (entry.version)}
+            <li class="flex items-start justify-between gap-3" data-testid="diagram-version">
+              <div class="min-w-0 break-words">
+                <div class="font-semibold">{$LL.diagramVersionNumber({ version: entry.version })}</div>
+                {#if entry.note}<div>{entry.note}</div>{/if}
+                <div class="text-sm text-gray-600 dark:text-gray-400">
+                  {entry.createdBy} · {new Date(entry.createdAt).toLocaleString()}
+                </div>
+              </div>
+              {#if canEdit}
+                <HollowButton onClick={() => restore(entry.version)}>{$LL.diagramRestore()}</HollowButton>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </div>
+    </Modal>
+  {/if}
+</ProjectPageLayout>

@@ -1,0 +1,61 @@
+package projectapi
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type diagramStub struct {
+	DiagramDataSvc
+	err  error
+	name string
+}
+
+func (s *diagramStub) UpdateDiagram(_ context.Context, _ string, _ string, _ string, name string,
+	data thunderdome.DiagramData, revision int) (*thunderdome.Diagram, error) {
+	s.name = name
+
+	return &thunderdome.Diagram{Name: name, Data: data, Revision: revision + 1}, s.err
+}
+
+func TestHandleProjectDiagramUpdate(t *testing.T) {
+	tests := []struct {
+		name   string
+		body   string
+		err    error
+		status int
+		saved  string
+	}{
+		{"saves", `{"name":" Flow ","data":{},"revision":1}`, nil, http.StatusOK, "Flow"},
+		{"no name", `{"name":" ","data":{},"revision":1}`, nil, http.StatusBadRequest, ""},
+		{"bad shape", `{"name":"Flow","data":{"nodes":[{"id":"a","type":"x"}]}}`, nil, http.StatusBadRequest, ""},
+		{"not json", `{`, nil, http.StatusBadRequest, ""},
+		{"changed by another", `{"name":"Flow","data":{}}`, thunderdome.ErrDiagramChanged, http.StatusConflict, "Flow"},
+		{"gone", `{"name":"Flow","data":{}}`, thunderdome.ErrDiagramNotFound, http.StatusNotFound, "Flow"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &diagramStub{err: tt.err}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub}
+			req := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(tt.body))
+			req.SetPathValue("projectId", "2a0b7a53-7a34-4b4e-9a3a-1c2e6f0f9b11")
+			req.SetPathValue("diagramId", "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55")
+			rec := httptest.NewRecorder()
+
+			s.handleProjectDiagramUpdate()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+			assert.Equal(t, tt.saved, stub.name)
+		})
+	}
+}

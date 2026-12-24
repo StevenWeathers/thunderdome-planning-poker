@@ -724,6 +724,9 @@ type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
 // PublicLinkDataSvc is declared beside its handlers
 type PublicLinkDataSvc = adminapi.PublicLinkDataSvc
 
+// DiagramDataSvc is declared beside its handlers
+type DiagramDataSvc = projectapi.DiagramDataSvc
+
 // RoadmapDataSvc is declared beside its handlers
 type RoadmapDataSvc = projectapi.RoadmapDataSvc
 

@@ -1,0 +1,118 @@
+package db_test
+
+import (
+	"context"
+	"sync"
+	"testing"
+
+	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/diagram"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+func TestDiagrams(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	diagrams := &diagram.Service{DB: d.DB, Logger: d.Logger}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	f := newProjectFixture(insert)
+	newProject := func(key string) string {
+		return insert(`INSERT INTO thunderdome.project (project_key, name, team_id)
+			VALUES ($1, $1, $2) RETURNING id`, key, f.team)
+	}
+	projectID, otherID := newProject("ONE"), newProject("TWO")
+	userID := insertUser(t, d)
+	drawing := thunderdome.DiagramData{
+		Nodes: []thunderdome.DiagramNode{{ID: "a", Type: "queue", W: 10, H: 10, Text: "jobs", Color: "blue"}},
+		Edges: []thunderdome.DiagramEdge{},
+	}
+
+	created, err := diagrams.CreateDiagram(ctx, projectID, userID, "Flow", drawing)
+	require.NoError(t, err)
+	assert.Equal(t, drawing, created.Data)
+	assert.Equal(t, 1, created.Revision)
+
+	t.Run("is only reached through its own project", func(t *testing.T) {
+		_, err := diagrams.GetDiagram(ctx, otherID, created.ID)
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
+		_, err = diagrams.UpdateDiagram(ctx, otherID, created.ID, userID, "Taken", drawing, 1)
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
+		_, err = diagrams.PublishDiagram(ctx, otherID, created.ID, userID, "", 1)
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
+		assert.ErrorIs(t, diagrams.DeleteDiagram(ctx, otherID, created.ID), thunderdome.ErrDiagramNotFound)
+		list, err := diagrams.ListDiagrams(ctx, otherID)
+		require.NoError(t, err)
+		assert.Empty(t, list)
+	})
+
+	t.Run("a published version does not change", func(t *testing.T) {
+		version, err := diagrams.PublishDiagram(ctx, projectID, created.ID, userID, "first", 1)
+		require.NoError(t, err)
+		assert.Equal(t, 1, version)
+
+		saved, err := diagrams.UpdateDiagram(ctx, projectID, created.ID, userID, "Renamed",
+			thunderdome.DiagramData{}, 1)
+		require.NoError(t, err)
+		assert.Equal(t, 2, saved.Revision)
+		assert.Equal(t, 1, saved.Version)
+
+		kept, err := diagrams.GetDiagramVersion(ctx, projectID, created.ID, 1)
+		require.NoError(t, err)
+		assert.Equal(t, "Flow", kept.Name)
+		assert.Equal(t, &drawing, kept.Data)
+
+		version, err = diagrams.PublishDiagram(ctx, projectID, created.ID, userID, "", 2)
+		require.NoError(t, err)
+		assert.Equal(t, 2, version)
+		versions, err := diagrams.ListDiagramVersions(ctx, projectID, created.ID)
+		require.NoError(t, err)
+		require.Len(t, versions, 2)
+		assert.Equal(t, 2, versions[0].Version)
+
+		_, err = diagrams.GetDiagramVersion(ctx, projectID, created.ID, 3)
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramVersionNotFound)
+	})
+
+	t.Run("a save or publish from an old revision is refused", func(t *testing.T) {
+		_, err := diagrams.UpdateDiagram(ctx, projectID, created.ID, userID, "Late", drawing, 1)
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramChanged)
+		_, err = diagrams.PublishDiagram(ctx, projectID, created.ID, userID, "", 1)
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramChanged)
+	})
+
+	t.Run("changes made at once each build on the last", func(t *testing.T) {
+		before, err := diagrams.GetDiagram(ctx, projectID, created.ID)
+		require.NoError(t, err)
+		var wg sync.WaitGroup
+		for _, id := range []string{"x", "y", "z"} {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				_, err := diagrams.ApplyDiagramOps(ctx, projectID, created.ID, userID, []thunderdome.DiagramOp{{
+					Op:   thunderdome.DiagramOpAdd,
+					Node: &thunderdome.DiagramNode{ID: id, Type: "card", W: 10, H: 10, Color: "default", Step: 1},
+				}})
+				assert.NoError(t, err)
+			}()
+		}
+		wg.Wait()
+
+		after, err := diagrams.GetDiagram(ctx, projectID, created.ID)
+		require.NoError(t, err)
+		assert.Equal(t, before.Revision+3, after.Revision)
+		assert.Len(t, after.Data.Nodes, len(before.Data.Nodes)+3)
+		_, err = diagrams.ApplyDiagramOps(ctx, otherID, created.ID, userID,
+			[]thunderdome.DiagramOp{{Op: thunderdome.DiagramOpRemove, ID: "x"}})
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
+	})
+
+	t.Run("goes with its versions when deleted", func(t *testing.T) {
+		require.NoError(t, diagrams.DeleteDiagram(ctx, projectID, created.ID))
+		_, err := diagrams.GetDiagramVersion(ctx, projectID, created.ID, 1)
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramVersionNotFound)
+		assert.ErrorIs(t, diagrams.DeleteDiagram(ctx, projectID, uuid.NewString()), thunderdome.ErrDiagramNotFound)
+	})
+}

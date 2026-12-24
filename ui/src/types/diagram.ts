@@ -1,0 +1,141 @@
+export type DiagramNodeType =
+  | 'rectangle'
+  | 'rounded'
+  | 'ellipse'
+  | 'diamond'
+  | 'text'
+  | 'note'
+  | 'group'
+  | 'swimlane'
+  | 'lane'
+  | 'card'
+  | 'table'
+  | 'database'
+  | 'cache'
+  | 'queue'
+  | 'storage'
+  | 'server'
+  | 'container'
+  | 'function'
+  | 'gateway'
+  | 'loadbalancer'
+  | 'firewall'
+  | 'cloud'
+  | 'browser'
+  | 'mobile'
+  | 'user'
+  | 'document';
+
+export type DiagramColor =
+  | 'default'
+  | 'gray'
+  | 'red'
+  | 'orange'
+  | 'yellow'
+  | 'green'
+  | 'teal'
+  | 'blue'
+  | 'indigo'
+  | 'purple'
+  | 'pink';
+export type DiagramRoute = 'straight' | 'elbow';
+export type DiagramArrows = 'none' | 'end' | 'both';
+export type DiagramSide = 'top' | 'right' | 'bottom' | 'left';
+export type DiagramHead =
+  | 'none'
+  | 'arrow'
+  | 'open'
+  | 'triangle'
+  | 'diamond'
+  | 'diamondFilled'
+  | 'one'
+  | 'many'
+  | 'oneOrMany'
+  | 'zeroOrOne'
+  | 'zeroOrMany';
+
+export interface DiagramPoint {
+  x: number;
+  y: number;
+}
+
+/** what of the project a shape is tied to, and what it was called when it was */
+export interface DiagramLink {
+  type: 'workItem' | 'service';
+  id: string;
+  label: string;
+}
+
+export interface DiagramNode {
+  id: string;
+  type: DiagramNodeType;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  text: string;
+  color: DiagramColor;
+  /** left out for the usual size and color */
+  fontSize?: number;
+  textColor?: DiagramColor;
+  /** shared by shapes selected and moved as one */
+  group?: string;
+  link?: DiagramLink;
+  /** numbers the shape in the order of what is drawn */
+  step?: number;
+  /** a card's small line below its label */
+  caption?: string;
+}
+
+export interface DiagramEdge {
+  id: string;
+  from: string;
+  to: string;
+  text: string;
+  route: DiagramRoute;
+  arrows: DiagramArrows;
+  dashed: boolean;
+  color?: DiagramColor;
+  fontSize?: number;
+  textColor?: DiagramColor;
+  /** fix where the connector meets its shapes, left out to choose by where they are */
+  fromSide?: DiagramSide;
+  toSide?: DiagramSide;
+  /** bend the connector */
+  points?: DiagramPoint[];
+  /** left out to follow arrows */
+  startHead?: DiagramHead;
+  endHead?: DiagramHead;
+}
+
+export interface DiagramData {
+  nodes: DiagramNode[];
+  edges: DiagramEdge[];
+}
+
+export type DiagramOp =
+  | { op: 'add'; node?: DiagramNode; edge?: DiagramEdge; at?: number }
+  | { op: 'set'; id: string; fields: Record<string, unknown> }
+  | { op: 'remove'; id: string }
+  | { op: 'order'; ids: string[] }
+  | { op: 'name'; name: string };
+
+export interface Diagram {
+  id: string;
+  projectId: string;
+  name: string;
+  data: DiagramData;
+  revision: number;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DiagramVersion {
+  version: number;
+  name: string;
+  note: string;
+  createdBy: string;
+  createdAt: string;
+  data?: DiagramData;
+}

@@ -30,6 +30,7 @@
     services: () => $LL.services(),
     feedback: () => $LL.feedback(),
     dependencies: () => $LL.dependencies(),
+    diagrams: () => $LL.diagrams(),
     cycles: () => $LL.projectFeatureCyclesUnderSprints(),
     cooldown: () => $LL.projectFeatureCooldown(),
     pitches: () => $LL.projectFeaturePitches(),
