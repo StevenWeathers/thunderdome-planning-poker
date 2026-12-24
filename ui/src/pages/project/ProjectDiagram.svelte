@@ -5,6 +5,7 @@
   import DiagramDetails from '../../components/diagram/DiagramDetails.svelte';
   import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
   import DiagramHistory from '../../components/diagram/DiagramHistory.svelte';
+  import DiagramCompare from '../../components/diagram/DiagramCompare.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
   import { openDiagramLive } from '../../components/diagram/diagramLive';
@@ -13,6 +14,8 @@
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
+  import { printDiagram } from '../../components/diagram/diagramPrint';
+  import { Eye, EyeOff } from '@lucide/svelte';
   import { diagramToken } from '../../components/wiki/diagramBlock';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -56,6 +59,9 @@
   let publishing = $state(false);
   let note = $state('');
   let history = $state.raw<DiagramVersion[] | null>(null);
+  let comparing = $state.raw<{ versions: DiagramVersion[]; version: number } | null>(null);
+  let following = $state<string | null>(null);
+  let watching = $state(false);
   let editor = $state<ReturnType<typeof DiagramEditor>>();
 
   const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
@@ -123,6 +129,16 @@
       .catch(() => notifications.danger($LL.diagramSaveError()));
   }
 
+  function compare(number: number) {
+    comparing = { versions: history!, version: number };
+    history = null;
+  }
+
+  const toggleWatch = () =>
+    xfetch(`${diagramPath}/watch`, { method: watching ? 'DELETE' : 'PUT' })
+      .then(() => (watching = !watching))
+      .catch(() => notifications.danger($LL.diagramSaveError()));
+
   // what was changed here is saved first, so that it is in what is listed
   const openChanges = () => settled().then(() => (showChanges = true));
 
@@ -187,6 +203,9 @@
         version = result.version;
         describe(result);
         diagram = result;
+        json(`${diagramPath}/watch`)
+          .then(found => (watching = !!found.data?.watching))
+          .catch(() => {});
         live = openDiagramLive(projectId, diagramId, result, {
           read,
           changed: (state, isSaved) => {
@@ -244,7 +263,7 @@
           {$LL.diagrams()}
         </a>
         <input
-          class="min-w-0 flex-1 rounded border border-gray-300 bg-white p-2 text-lg font-semibold text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+          class="min-w-[16rem] flex-1 rounded border border-gray-300 bg-white p-2 text-lg font-semibold text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
           aria-label={$LL.diagramName()}
           maxlength="200"
           bind:value={name}
@@ -265,13 +284,24 @@
         {#if others.length}
           <ul class="flex items-center gap-1" aria-label={$LL.diagramAlsoHere()} data-testid="diagram-others">
             {#each others as other (other.id)}
-              <li
-                class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white"
-                style:background-color={other.color}
-                title={other.name}
-                aria-label={other.name}
-              >
-                {other.name.slice(0, 2).toUpperCase()}
+              {@const followed = following === other.id}
+              {@const label = followed
+                ? $LL.diagramStopFollowingName({ name: other.name })
+                : $LL.diagramFollow({ name: other.name })}
+              <li>
+                <button
+                  type="button"
+                  class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white ring-offset-2 hover:ring-2 dark:ring-offset-gray-900"
+                  class:ring-2={followed}
+                  style:background-color={other.color}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={followed}
+                  onclick={() => (following = followed ? null : other.id)}
+                  data-testid="diagram-follow"
+                >
+                  {other.name.slice(0, 2).toUpperCase()}
+                </button>
               </li>
             {/each}
           </ul>
@@ -282,6 +312,18 @@
         </label>
         <HollowButton onClick={png} testid="diagram-png">PNG</HollowButton>
         <HollowButton onClick={() => downloadSvg(data, name, transparent)} testid="diagram-svg">SVG</HollowButton>
+        <HollowButton onClick={() => void printDiagram(data, name)} testid="diagram-pdf">PDF</HollowButton>
+        <HollowButton onClick={toggleWatch} testid="diagram-watch">
+          <span class="flex items-center gap-1">
+            {#if watching}
+              <EyeOff class="h-4 w-4" aria-hidden="true" />
+              {$LL.diagramUnwatch()}
+            {:else}
+              <Eye class="h-4 w-4" aria-hidden="true" />
+              {$LL.diagramWatch()}
+            {/if}
+          </span>
+        </HollowButton>
         <HollowButton onClick={openHistory} testid="diagram-history">{$LL.diagramVersions()}</HollowButton>
         <HollowButton onClick={openChanges} testid="diagram-changes">{$LL.diagramHistory()}</HollowButton>
         <HollowButton onClick={() => (showDetails = true)} testid="diagram-details">{$LL.diagramDetails()}</HollowButton>
@@ -313,6 +355,8 @@
           readonly={!canEdit}
           onOps={ops => live?.commit(ops)}
           onPointer={state => live?.pointer(state)}
+          {following}
+          onUnfollow={() => (following = null)}
         >
           {#snippet linkSection(link, change)}
             <DiagramLinkSection {xfetch} {projectId} {link} onChange={change} />
@@ -363,6 +407,18 @@
     />
   {/if}
 
+  {#if comparing}
+    <DiagramCompare
+      {xfetch}
+      {notifications}
+      {diagramPath}
+      current={{ name, data }}
+      versions={comparing.versions}
+      version={comparing.version}
+      onClose={() => (comparing = null)}
+    />
+  {/if}
+
   {#if publishing}
     <Modal closeModal={() => (publishing = false)} ariaLabel={$LL.diagramPublish()}>
       <form
@@ -406,6 +462,9 @@
                 </div>
               </div>
               <div class="flex flex-wrap justify-end gap-2">
+                <HollowButton onClick={() => compare(entry.version)} testid="diagram-version-compare">
+                  {$LL.diagramCompare()}
+                </HollowButton>
                 {#if AppConfig.FeatureWiki}
                   <HollowButton onClick={() => copyBlock(entry.version)} testid="diagram-copy-block">
                     {$LL.diagramCopyWiki()}

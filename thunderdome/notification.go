@@ -57,11 +57,13 @@ const (
 	// NotificationTypeCheckinHelpOffered tells the author of a check-in that a teammate offered to help with its blocker
 	NotificationTypeCheckinHelpOffered = "CHECKIN_HELP_OFFERED"
 	// NotificationTypeCheckinReminder reminds a member to check in, the team being the reference
-	NotificationTypeCheckinReminder      = "CHECKIN_REMINDER"
-	NotificationTypeRetroMentioned       = "RETRO_MENTIONED"
-	NotificationTypeRetroReply           = "RETRO_REPLY"
-	NotificationTypeRoadmapHealth        = "ROADMAP_HEALTH"
-	NotificationTypeProjectHealth        = "PROJECT_HEALTH"
+	NotificationTypeCheckinReminder = "CHECKIN_REMINDER"
+	NotificationTypeRetroMentioned  = "RETRO_MENTIONED"
+	NotificationTypeRetroReply      = "RETRO_REPLY"
+	NotificationTypeRoadmapHealth   = "ROADMAP_HEALTH"
+	NotificationTypeProjectHealth   = "PROJECT_HEALTH"
+	// NotificationTypeDiagramPublished tells those who watch a diagram, which is the reference, of a new version of it
+	NotificationTypeDiagramPublished     = "DIAGRAM_PUBLISHED"
 	NotificationTypeWikiMentioned        = "WIKI_MENTIONED"
 	NotificationTypeWikiCommentMentioned = "WIKI_COMMENT_MENTIONED"
 	NotificationTypeWikiCommentReply     = "WIKI_COMMENT_REPLY"
@@ -119,6 +121,9 @@ var WikiNotificationTypes = []string{
 	NotificationTypeWikiPageDeleted, NotificationTypeWikiPageReviewDue, NotificationTypeWikiPageVerifyExpiring,
 	NotificationTypeWikiPageVerifyExpired, NotificationTypeWikiApprovalRequested, NotificationTypeWikiApprovalDecided,
 }
+
+// DiagramNotificationTypes are the notifications about a diagram, which their reference ID names
+var DiagramNotificationTypes = []string{NotificationTypeDiagramPublished}
 
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
 var ProjectNotificationTypes = []string{NotificationTypeProjectHealth}
@@ -237,6 +242,8 @@ type QueuedItemEmail struct {
 	// RetroID and RetroName are of a retro comment. RetroItemID or RetroActionID is the feedback item or action item
 	// it is on.
 	RetroID, RetroName, RetroItemID, RetroActionID string
+	// DiagramID, DiagramName and Version are of a diagram that was published, whose project is above
+	DiagramID, DiagramName, Version string
 	// PageID and PageTitle are of a wiki page. The IDs of the wiki's owner say where it is.
 	PageID, PageTitle string
 	// CredentialName, CredentialExpiry and OrganizationName are of a certification about to expire, on the profile of

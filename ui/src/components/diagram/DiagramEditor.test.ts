@@ -99,4 +99,55 @@ describe('DiagramEditor', () => {
     expect(onOps).not.toHaveBeenCalled();
     await expect.element(page.getByTestId('diagram-node-server')).toBeInTheDocument();
   });
+
+  it('keeps a locked shape as it is until it is unlocked', async () => {
+    const other = { ...server, id: 'b', x: 200 };
+    const { latest, view } = open({ nodes: [server, other], edges: [] });
+    const drawn = () => view.container.querySelectorAll('[data-testid="diagram-locked"]').length;
+
+    await page.getByTestId('diagram-node-server').first().click();
+    await page.getByRole('button', { name: 'Lock', exact: true }).click();
+    expect(latest().nodes[0].locked).toBe(true);
+    await expect.poll(drawn).toBe(1);
+    await expect.element(page.getByTestId('diagram-locked-note')).toBeVisible();
+    await expect.element(page.getByTestId('diagram-label')).not.toBeInTheDocument();
+    expect(view.container.querySelector('[data-testid^="diagram-resize-"]')).toBeNull();
+    await expect.element(page.getByRole('button', { name: 'Delete selected' })).toBeDisabled();
+
+    // neither deleted nor nudged along with what isn't locked
+    canvas().focus();
+    await userEvent.keyboard('{Control>}a{/Control}{ArrowRight}');
+    expect(latest().nodes.map(n => n.x)).toEqual([0, 210]);
+    await userEvent.keyboard('{Delete}');
+    expect(latest().nodes.map(n => n.id)).toEqual(['a']);
+
+    await page.getByTestId('diagram-node-server').click();
+    await page.getByRole('button', { name: 'Unlock' }).first().click();
+    expect(latest().nodes[0].locked).toBeUndefined();
+    await expect.poll(drawn).toBe(0);
+  });
+
+  it('keeps to the view of the person followed, until one looks elsewhere', async () => {
+    const onPointer = vi.fn();
+    const onUnfollow = vi.fn();
+    const sam = { id: 't', userId: 'u', name: 'Sam', color: '#dc2626', selected: [], seen: 0 };
+    const { view } = open(
+      { nodes: [server], edges: [] },
+      { others: [{ ...sam, view: { x: 500, y: 300, zoom: 2 } }], following: 't', onUnfollow, onPointer },
+    );
+
+    await expect.element(page.getByTestId('diagram-following')).toHaveTextContent('Following Sam');
+    // what is looked at here is then the same middle and closeness
+    await expect.poll(() => onPointer.mock.lastCall?.[0].view?.zoom).toBe(2);
+    expect(onPointer.mock.lastCall![0].view.x).toBeCloseTo(500, 0);
+    expect(onPointer.mock.lastCall![0].view.y).toBeCloseTo(300, 0);
+    expect(onUnfollow).not.toHaveBeenCalled();
+
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    expect(onUnfollow).toHaveBeenCalled();
+
+    onUnfollow.mockClear();
+    await view.rerender({ others: [] });
+    await expect.poll(() => onUnfollow.mock.calls.length).toBeGreaterThan(0);
+  });
 });

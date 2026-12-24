@@ -33,6 +33,20 @@ func TestDiagramDataApply(t *testing.T) {
 		return out
 	}
 
+	t.Run("locks and unlocks shapes and connectors", func(t *testing.T) {
+		d := start()
+		_, err := d.Apply("n", ops(t, `[{"op":"set","id":"a","fields":{"locked":true}},
+			{"op":"set","id":"e","fields":{"locked":true}}]`))
+		require.NoError(t, err)
+		assert.True(t, d.Nodes[0].Locked)
+		assert.True(t, d.Edges[0].Locked)
+
+		_, err = d.Apply("n", ops(t, `[{"op":"set","id":"a","fields":{"locked":null}}]`))
+		require.NoError(t, err)
+		assert.False(t, d.Nodes[0].Locked)
+		assert.True(t, d.Edges[0].Locked)
+	})
+
 	t.Run("sets fields on their own and clears null ones", func(t *testing.T) {
 		d := start()
 		_, err := d.Apply("n", ops(t, `[{"op":"set","id":"a","fields":{"x":5,"group":"g"}},

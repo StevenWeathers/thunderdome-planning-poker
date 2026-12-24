@@ -85,6 +85,8 @@ export interface DiagramNode {
   step?: number;
   /** a card's small line below its label */
   caption?: string;
+  /** guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it */
+  locked?: boolean;
 }
 
 export interface DiagramEdge {
@@ -106,6 +108,7 @@ export interface DiagramEdge {
   /** left out to follow arrows */
   startHead?: DiagramHead;
   endHead?: DiagramHead;
+  locked?: boolean;
 }
 
 export interface DiagramData {

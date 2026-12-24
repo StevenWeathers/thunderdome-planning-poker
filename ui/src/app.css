@@ -242,3 +242,42 @@ body.shake {
     break-inside: auto;
   }
 }
+
+/* a diagram printed on its own, scaled to fit one page */
+.diagram-print-root {
+  display: none;
+}
+
+@media print {
+  html:has(body.diagram-printing),
+  body.diagram-printing {
+    background: #fff !important;
+  }
+
+  body.diagram-printing > *:not(.diagram-print-root) {
+    display: none !important;
+  }
+
+  body.diagram-printing .diagram-print-root {
+    display: flex;
+    flex-direction: column;
+    height: 98vh;
+    overflow: hidden;
+    color: #000;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .diagram-print-root h1 {
+    margin-bottom: 4mm;
+    font-size: 16pt;
+    font-weight: 700;
+  }
+
+  .diagram-print-root img {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+  }
+}

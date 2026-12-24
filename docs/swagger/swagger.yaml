@@ -822,6 +822,11 @@ definitions:
         description: Revision is the one the change started from, not used when creating
         type: integer
     type: object
+  http.diagramWatchResponse:
+    properties:
+      watching:
+        type: boolean
+    type: object
   http.digestMemberRequestBody:
     properties:
       frequency:
@@ -6790,6 +6795,10 @@ definitions:
         type: string
       id:
         type: string
+      locked:
+        description: Locked guards against moving, resizing, changing or deleting
+          it, until anyone who can edit unlocks it
+        type: boolean
       points:
         description: Points bend the connector
         items:
@@ -6877,6 +6886,10 @@ definitions:
         type: string
       link:
         $ref: '#/definitions/thunderdome.DiagramLink'
+      locked:
+        description: Locked guards against moving, resizing, changing or deleting
+          it, until anyone who can edit unlocks it
+        type: boolean
       step:
         description: Step numbers the shape in the order of what is drawn, none when
           0
@@ -73881,6 +73894,111 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Project Diagram Version
+      tags:
+      - diagram
+  /projects/{projectId}/diagrams/{diagramId}/watch:
+    delete:
+      description: be told of new versions of a diagram, or stop being told
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Project Diagram
+      tags:
+      - diagram
+    get:
+      description: get whether you are told of new versions of a diagram
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramWatchResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Diagram Watch
+      tags:
+      - diagram
+    put:
+      description: be told of new versions of a diagram, or stop being told
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Project Diagram
       tags:
       - diagram
   /projects/{projectId}/epic-timeline:

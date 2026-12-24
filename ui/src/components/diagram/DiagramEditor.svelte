@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick, type Snippet } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import {
     AArrowDown,
     AArrowUp,
@@ -15,6 +15,8 @@
     Copy,
     Group,
     ListOrdered,
+    Lock,
+    LockOpen,
     Maximize,
     Redo2,
     SendToBack,
@@ -31,7 +33,9 @@
     align,
     connect,
     copyOf,
+    deletable,
     distribute,
+    keepLocked,
     handles,
     move,
     movingWith,
@@ -43,6 +47,7 @@
     setGroup,
     snap,
     snapToShapes,
+    unlocked,
     withGroups,
     newId,
     GRID,
@@ -103,9 +108,21 @@
     onPointer?: (state: CursorState) => void;
     /** what ties the chosen shape to something of the project */
     linkSection?: Snippet<[DiagramLink | undefined, (link: DiagramLink | undefined) => void]>;
+    /** the person whose view this one keeps to */
+    following?: string | null;
+    onUnfollow?: () => void;
   }
 
-  let { data, readonly = false, onOps = () => {}, others = [], onPointer, linkSection }: Props = $props();
+  let {
+    data,
+    readonly = false,
+    onOps = () => {},
+    others = [],
+    onPointer,
+    linkSection,
+    following = null,
+    onUnfollow = () => {},
+  }: Props = $props();
 
   const HISTORY = 100;
 
@@ -160,6 +177,10 @@
   const oneNode = $derived(single && !('from' in single) ? single : null);
   const oneEdge = $derived(single && 'from' in single ? single : null);
   const grouped = $derived(chosenNodes.some(node => node.group));
+  const allLocked = $derived(chosen.length > 0 && chosen.every(item => item.locked));
+  const someLocked = $derived(chosen.some(item => item.locked));
+  const canDelete = $derived(deletable(shown, selected).size > 0);
+  const leader = $derived(following ? others.find(other => other.id === following) : undefined);
   const editingItem = $derived([...shown.nodes, ...shown.edges].find(item => item.id === editing));
 
   let search = $state('');
@@ -177,7 +198,7 @@
   /** makes a change, keeping how to undo it */
   function commit(next: DiagramData, before: DiagramData = data) {
     if (readonly) return;
-    const redo = diffData(before, next);
+    const redo = diffData(before, keepLocked(before, next));
     if (!redo.length) return;
     past = [...past.slice(-HISTORY + 1), { redo, undo: diffData(next, before) }];
     future = [];
@@ -188,7 +209,7 @@
   export function replace(next: DiagramData) {
     select([]);
     commit(next);
-    void tick().then(fit);
+    void tick().then(() => following || fit());
   }
 
   export const fitView = () => fit();
@@ -204,7 +225,11 @@
       future = future.slice(0, -1);
       past = [...past, entry];
     }
-    onOps(from === 'past' ? entry.undo : entry.redo);
+    const ops = from === 'past' ? entry.undo : entry.redo;
+    // someone may have locked what this would change since
+    if (![...data.nodes, ...data.edges].some(item => item.locked)) return onOps(ops);
+    const allowed = diffData(data, keepLocked(data, applyOps({ name: '', data }, ops).data));
+    if (allowed.length) onOps(allowed);
   }
 
   const toWorld = (clientX: number, clientY: number) => {
@@ -226,15 +251,50 @@
     onPointer?.({
       ...pointer,
       selected: [...selected],
+      view: width
+        ? { x: (width / 2 - view.x) / view.zoom, y: (height / 2 - view.y) / view.zoom, zoom: view.zoom }
+        : undefined,
       draft: draft.flatMap(op => (op.op === 'set' ? [{ id: op.id, ...op.fields }] : [])),
     });
   }
 
-  // tells the others when what is selected changes
+  // tells the others when what is selected or looked at changes
   $effect(() => {
     void selection;
     report();
   });
+
+  // keeps to what the person followed is looking at, whatever the size of either window
+  $effect(() => {
+    const at = leader?.view;
+    if (!at || !width) return;
+    const next = { zoom: at.zoom, x: width / 2 - at.x * at.zoom, y: height / 2 - at.y * at.zoom };
+    untrack(() => {
+      // two following one another settle rather than passing the same view back and forth
+      const moved = Math.abs(next.x - view.x) + Math.abs(next.y - view.y) > 1 || next.zoom !== view.zoom;
+      if (moved) view = next;
+    });
+  });
+
+  // they left
+  $effect(() => {
+    if (following && !leader) onUnfollow();
+  });
+
+  /** looking elsewhere oneself ends following */
+  function unfollow() {
+    if (following) onUnfollow();
+  }
+
+  /** locks what is chosen, or unlocks it when all of it is locked */
+  function toggleLock() {
+    if (!chosen.length) return;
+    const locked = allLocked ? undefined : true;
+    commit({
+      nodes: data.nodes.map(n => (selected.has(n.id) ? patched(n, { locked }) : n)),
+      edges: data.edges.map(e => (selected.has(e.id) ? patched(e, { locked }) : e)),
+    });
+  }
 
   function add(type: DiagramNodeType, at?: { x: number; y: number }) {
     const center = at ?? { x: (width / 2 - view.x) / view.zoom, y: (height / 2 - view.y) / view.zoom };
@@ -252,8 +312,9 @@
   }
 
   function deleteSelected() {
-    if (!selected.size || readonly) return;
-    commit(remove(data, selected));
+    const ids = deletable(data, selected);
+    if (!ids.size || readonly) return;
+    commit(remove(data, ids));
     select([]);
   }
 
@@ -372,7 +433,8 @@
     if (!selected.has(id)) select(item);
     const at = toWorld(event.clientX, event.clientY);
     if (!readonly && byId.has(id)) {
-      const ids = movingWith(data, selection);
+      const ids = unlocked(data, movingWith(data, selection));
+      if (!ids.size) return event.stopPropagation();
       start(event, { kind: 'move', x: at.x, y: at.y, before: data, after: data, ids });
     } else {
       event.stopPropagation();
@@ -397,6 +459,7 @@
     pointer = at;
     const g = gesture;
     if (g?.kind === 'pan') {
+      if (event.clientX !== g.x || event.clientY !== g.y) unfollow();
       view = { ...view, x: g.viewX + event.clientX - g.x, y: g.viewY + event.clientY - g.y };
     } else if (g?.kind === 'move') {
       let dx = snap(at.x - g.x);
@@ -481,6 +544,7 @@
   }
 
   function zoomAt(factor: number, x = width / 2, y = height / 2) {
+    unfollow();
     const zoom = Math.min(3, Math.max(0.2, view.zoom * factor));
     const scale = zoom / view.zoom;
     view = { zoom, x: x - (x - view.x) * scale, y: y - (y - view.y) * scale };
@@ -495,6 +559,7 @@
 
   function wheel(event: WheelEvent) {
     event.preventDefault();
+    unfollow();
     if (event.ctrlKey || event.metaKey) {
       const box = svg.getBoundingClientRect();
       zoomAt(Math.exp(-event.deltaY * 0.005), event.clientX - box.left, event.clientY - box.top);
@@ -537,7 +602,7 @@
     else if (key === 'enter' && single) void editText(single.id);
     else if (nudge[key] && chosenNodes.length && !readonly) {
       const by = event.shiftKey ? 1 : GRID;
-      commit(move(data, movingWith(data, selected), nudge[key][0] * by, nudge[key][1] * by));
+      commit(move(data, unlocked(data, movingWith(data, selected)), nudge[key][0] * by, nudge[key][1] * by));
     } else return;
     event.preventDefault();
     event.stopPropagation();
@@ -555,6 +620,7 @@
     if (readonly) return;
     menu = null;
     select([id]);
+    if ([...data.nodes, ...data.edges].some(item => item.id === id && item.locked)) return;
     editing = id;
     await tick();
     inline?.focus();
@@ -615,7 +681,7 @@
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     // not passive, so that zooming the drawing doesn't zoom the page
     svg.addEventListener('wheel', wheel, { passive: false });
-    void tick().then(fit);
+    void tick().then(() => following || fit());
 
     return () => {
       observer.disconnect();
@@ -701,13 +767,22 @@
         () => commit(restack(data, selected, 'back')),
         !chosenNodes.length,
       )}
-      {@render tool($LL.diagramDeleteSelected(), Trash2, deleteSelected, !selected.size)}
+      {@render tool(
+        allLocked ? $LL.diagramUnlock() : $LL.diagramLock(),
+        allLocked ? LockOpen : Lock,
+        toggleLock,
+        !chosen.length,
+      )}
+      {@render tool($LL.diagramDeleteSelected(), Trash2, deleteSelected, !canDelete)}
     {/if}
     <span class="ms-auto"></span>
     {@render tool($LL.diagramZoomOut(), ZoomOut, () => zoomAt(1 / 1.2))}
     <span class="w-12 text-center text-sm text-gray-600 dark:text-gray-400">{Math.round(view.zoom * 100)}%</span>
     {@render tool($LL.diagramZoomIn(), ZoomIn, () => zoomAt(1.2))}
-    {@render tool($LL.diagramFit(), Maximize, fit)}
+    {@render tool($LL.diagramFit(), Maximize, () => {
+      unfollow();
+      fit();
+    })}
   </div>
 
   <div class="flex min-h-0 flex-1" dir="ltr">
@@ -856,6 +931,18 @@
             {/if}
           {/each}
 
+          {#each shown.nodes.filter(n => n.locked) as node (node.id)}
+            {@render lockBadge(node.x + node.w, node.y)}
+          {/each}
+          {#each shown.edges.filter(e => e.locked) as edge (edge.id)}
+            {@const from = byId.get(edge.from)}
+            {@const to = byId.get(edge.to)}
+            {#if from && to}
+              {@const at = labelPlace(edge, from, to)}
+              {@render lockBadge(at.x, at.y - (edge.text ? 18 : 0))}
+            {/if}
+          {/each}
+
           {#each others as other (other.id)}
             {#each shown.nodes.filter(n => other.selected.includes(n.id)) as node (node.id)}
               <rect
@@ -901,7 +988,7 @@
                     onpointerdown={event => start(event, { kind: 'connect', from: node.id, side, x: px, y: py })}
                   />
                 {/each}
-                {#each handles as handle (`${handle.x} ${handle.y}`)}
+                {#each node.locked ? [] : handles as handle (`${handle.x} ${handle.y}`)}
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <rect
                     x={node.x + ((handle.x + 1) * node.w) / 2 + handle.x * 4 - 4.5 / view.zoom}
@@ -928,7 +1015,7 @@
                 {/each}
               {/if}
             {/each}
-            {#if oneEdge && byId.get(oneEdge.from) && byId.get(oneEdge.to)}
+            {#if oneEdge && !oneEdge.locked && byId.get(oneEdge.from) && byId.get(oneEdge.to)}
               {@const edge = oneEdge}
               {@const path = edgePoints(edge, byId.get(edge.from)!, byId.get(edge.to)!)}
               {#each bendHandles(edge, byId.get(edge.from)!, byId.get(edge.to)!) as bend (`${bend.exists} ${bend.index}`)}
@@ -1037,6 +1124,19 @@
         {/each}
       </svg>
 
+      {#if leader}
+        <div
+          class="absolute start-1/2 top-2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold text-white shadow rtl:translate-x-1/2"
+          style:background-color={leader.color}
+          role="status"
+          dir="auto"
+          data-testid="diagram-following"
+        >
+          {$LL.diagramFollowing({ name: leader.name })}
+          <button type="button" class="underline" onclick={onUnfollow}>{$LL.diagramStopFollowing()}</button>
+        </div>
+      {/if}
+
       {#if editingItem && inlineBox}
         <textarea
           bind:this={inline}
@@ -1070,7 +1170,7 @@
             }
           }}
         >
-          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: () => (clipboard = copyOf(data, selected)), off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => clipboard && duplicate(clipboard), off: !clipboard }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !selected.size }] as item (item.name)}
+          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single || someLocked }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: () => (clipboard = copyOf(data, selected)), off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => clipboard && duplicate(clipboard), off: !clipboard }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, { name: allLocked ? $LL.diagramUnlock() : $LL.diagramLock(), run: toggleLock, off: !chosen.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !canDelete }] as item (item.name)}
             <button
               type="button"
               role="menuitem"
@@ -1101,6 +1201,21 @@
         aria-label={$LL.diagramProperties()}
         dir="auto"
       >
+        {#if someLocked}
+          <div class="space-y-1" data-testid="diagram-locked-note">
+            <p class="flex items-center gap-2 font-semibold">
+              <Lock class="h-4 w-4 shrink-0" aria-hidden="true" />
+              {allLocked ? $LL.diagramLocked() : $LL.diagramSomeLocked()}
+            </p>
+            {#if allLocked}
+              <button type="button" class="text-blue-600 hover:underline dark:text-sky-400" onclick={toggleLock}>
+                {$LL.diagramUnlock()}
+              </button>
+            {/if}
+          </div>
+        {/if}
+        <!-- nothing locked can be changed, so there is nothing to show for it -->
+        {#if !allLocked}
         {#if chosenNodes.length > 1}
           <div class="flex flex-wrap" role="group" aria-label={$LL.diagramAlign()} dir="ltr">
             {@render tool($LL.diagramAlignLeft(), AlignStartVertical, () => arrange('left'))}
@@ -1252,10 +1367,19 @@
             </div>
           {/if}
         {/if}
+        {/if}
       </div>
     {/if}
   </div>
 </div>
+
+{#snippet lockBadge(x: number, y: number)}
+  <g transform="translate({x} {y}) scale({1 / view.zoom})" pointer-events="none" data-testid="diagram-locked">
+    <circle r="9" fill="#4b5563" stroke="#ffffff" />
+    <path d="M-2.5 -1V-2.5a2.5 2.5 0 0 1 5 0V-1" fill="none" stroke="#ffffff" stroke-width="1.5" />
+    <rect x="-4" y="-1" width="8" height="6" rx="1" fill="#ffffff" />
+  </g>
+{/snippet}
 
 {#snippet shape(node: DiagramNode)}
   <!-- svelte-ignore a11y_no_static_element_interactions -->

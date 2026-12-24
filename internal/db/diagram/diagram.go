@@ -298,6 +298,8 @@ func (s *Service) PublishDiagram(ctx context.Context, projectID string, diagramI
 		return 0, fmt.Errorf("publish diagram error: %w", err)
 	}
 
+	s.tellWatchers(ctx, diagramID, userID, version)
+
 	return version, nil
 }
 

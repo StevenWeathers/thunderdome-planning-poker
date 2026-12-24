@@ -116,6 +116,11 @@ func (s *Service) GetUserNotifications(
 				SELECT jsonb_strip_nulls(jsonb_build_object('actor', actor.name))
 				FROM thunderdome.users actor
 				WHERE actor.id = NULLIF(n.data->>'actorId', '')::uuid AND n.type IN ($23, $24, $25)
+			), '{}') || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object('name', dg.name, 'projectId', dg.project_id, 'actor', actor.name))
+				FROM thunderdome.diagram dg
+				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
+				WHERE dg.id = n.reference_id AND n.type = ANY($34::text[])
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -135,6 +140,7 @@ func (s *Service) GetUserNotifications(
 					SELECT 1 FROM thunderdome.wiki_question wq JOIN thunderdome.wiki w ON w.id = wq.wiki_id
 					WHERE wq.id = n.reference_id AND w.project_id IS NOT NULL))
 				AND `+wikiQuestionAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($34::text[]) THEN $3::boolean AND `+diagramAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($22::text[]) THEN EXISTS (
 				SELECT 1 FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.organization o ON o.id = ou.organization_id
@@ -250,6 +256,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketAnswered,
 		thunderdome.NotificationTypeSupportTicketResolved,
 		thunderdome.NotificationTypePublicLinkLocked,
+		thunderdome.DiagramNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
