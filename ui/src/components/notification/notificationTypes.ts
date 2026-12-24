@@ -254,6 +254,12 @@ export const notificationTypes: Record<string, NotificationType> = {
   // about a comment in a retro, whose name is shown below the message
   RETRO_MENTIONED: retroComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   RETRO_REPLY: retroComment((LL, actor) => LL.notificationItemReply({ actor })),
+  // a new version of a diagram the person watches, whose name is shown below the message
+  DIAGRAM_PUBLISHED: {
+    message: (LL, _, data) =>
+      LL.notificationDiagramPublished({ actor: data.actor || LL.commentDeletedUser(), version: data.version }),
+    href: ({ referenceId, data }) => `${appRoutes.projects}/${data.projectId}/diagrams/${referenceId}`,
+  },
   WIKI_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_REPLY: wikiPage((LL, actor) => LL.notificationItemReply({ actor })),

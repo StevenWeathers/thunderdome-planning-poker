@@ -13230,7 +13230,7 @@ type RootTranslation = {
 	 */
 	itemEmailReplies: string
 	/**
-	 * C​h​a​n​g​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​I​ ​w​a​t​c​h​,​ ​s​u​c​h​ ​a​s​ ​s​t​a​t​u​s​,​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​a​r​c​h​i​v​i​n​g
+	 * C​h​a​n​g​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​d​i​a​g​r​a​m​s​ ​I​ ​w​a​t​c​h​,​ ​s​u​c​h​ ​a​s​ ​s​t​a​t​u​s​,​ ​c​o​m​m​e​n​t​s​,​ ​a​r​c​h​i​v​i​n​g​ ​a​n​d​ ​n​e​w​ ​v​e​r​s​i​o​n​s
 	 */
 	itemEmailWatched: string
 	/**
@@ -13750,6 +13750,101 @@ type RootTranslation = {
 	 * R​e​n​a​m​e​d
 	 */
 	diagramHistoryRenamed: string
+	/**
+	 * {​a​c​t​o​r​}​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​d​i​a​g​r​a​m​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationDiagramPublished: RequiredParams<'actor' | 'version'>
+	/**
+	 * L​o​c​k
+	 */
+	diagramLock: string
+	/**
+	 * U​n​l​o​c​k
+	 */
+	diagramUnlock: string
+	/**
+	 * L​o​c​k​e​d
+	 */
+	diagramLocked: string
+	/**
+	 * S​o​m​e​ ​a​r​e​ ​l​o​c​k​e​d​ ​a​n​d​ ​s​t​a​y​ ​a​s​ ​t​h​e​y​ ​a​r​e
+	 */
+	diagramSomeLocked: string
+	/**
+	 * F​o​l​l​o​w​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramFollow: RequiredParams<'name'>
+	/**
+	 * S​t​o​p​ ​f​o​l​l​o​w​i​n​g​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramStopFollowingName: RequiredParams<'name'>
+	/**
+	 * F​o​l​l​o​w​i​n​g​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramFollowing: RequiredParams<'name'>
+	/**
+	 * S​t​o​p
+	 */
+	diagramStopFollowing: string
+	/**
+	 * W​a​t​c​h
+	 */
+	diagramWatch: string
+	/**
+	 * S​t​o​p​ ​w​a​t​c​h​i​n​g
+	 */
+	diagramUnwatch: string
+	/**
+	 * C​o​m​p​a​r​e
+	 */
+	diagramCompare: string
+	/**
+	 * F​r​o​m
+	 */
+	diagramCompareFrom: string
+	/**
+	 * T​o
+	 */
+	diagramCompareTo: string
+	/**
+	 * C​u​r​r​e​n​t​ ​d​r​a​w​i​n​g
+	 */
+	diagramCurrentDrawing: string
+	/**
+	 * R​e​n​a​m​e​d​ ​f​r​o​m​ ​{​f​r​o​m​}​ ​t​o​ ​{​t​o​}
+	 * @param {string} from
+	 * @param {string} to
+	 */
+	diagramCompareRenamed: RequiredParams<'from' | 'to'>
+	/**
+	 * N​o​t​h​i​n​g​ ​d​i​f​f​e​r​s​.
+	 */
+	diagramNoChanges: string
+	/**
+	 * A​d​d​e​d
+	 */
+	diagramAdded: string
+	/**
+	 * R​e​m​o​v​e​d
+	 */
+	diagramRemoved: string
+	/**
+	 * C​h​a​n​g​e​d
+	 */
+	diagramChanged: string
+	/**
+	 * M​o​v​e​d
+	 */
+	diagramMovedChange: string
+	/**
+	 * C​o​n​n​e​c​t​o​r
+	 */
+	diagramConnector: string
 	/**
 	 * R​e​a​r​r​a​n​g​e​d
 	 */
@@ -44737,7 +44832,7 @@ export type TranslationFunctions = {
 	 */
 	itemEmailReplies: () => LocalizedString
 	/**
-	 * Changes to work items I watch, such as status, comments and archiving
+	 * Changes to work items and diagrams I watch, such as status, comments, archiving and new versions
 	 */
 	itemEmailWatched: () => LocalizedString
 	/**
@@ -45224,6 +45319,94 @@ export type TranslationFunctions = {
 	 * Renamed
 	 */
 	diagramHistoryRenamed: () => LocalizedString
+	/**
+	 * {actor} published version {version} of a diagram you watch
+	 */
+	notificationDiagramPublished: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * Lock
+	 */
+	diagramLock: () => LocalizedString
+	/**
+	 * Unlock
+	 */
+	diagramUnlock: () => LocalizedString
+	/**
+	 * Locked
+	 */
+	diagramLocked: () => LocalizedString
+	/**
+	 * Some are locked and stay as they are
+	 */
+	diagramSomeLocked: () => LocalizedString
+	/**
+	 * Follow {name}
+	 */
+	diagramFollow: (arg: { name: string }) => LocalizedString
+	/**
+	 * Stop following {name}
+	 */
+	diagramStopFollowingName: (arg: { name: string }) => LocalizedString
+	/**
+	 * Following {name}
+	 */
+	diagramFollowing: (arg: { name: string }) => LocalizedString
+	/**
+	 * Stop
+	 */
+	diagramStopFollowing: () => LocalizedString
+	/**
+	 * Watch
+	 */
+	diagramWatch: () => LocalizedString
+	/**
+	 * Stop watching
+	 */
+	diagramUnwatch: () => LocalizedString
+	/**
+	 * Compare
+	 */
+	diagramCompare: () => LocalizedString
+	/**
+	 * From
+	 */
+	diagramCompareFrom: () => LocalizedString
+	/**
+	 * To
+	 */
+	diagramCompareTo: () => LocalizedString
+	/**
+	 * Current drawing
+	 */
+	diagramCurrentDrawing: () => LocalizedString
+	/**
+	 * Renamed from {from} to {to}
+	 */
+	diagramCompareRenamed: (arg: { from: string, to: string }) => LocalizedString
+	/**
+	 * Nothing differs.
+	 */
+	diagramNoChanges: () => LocalizedString
+	/**
+	 * Added
+	 */
+	diagramAdded: () => LocalizedString
+	/**
+	 * Removed
+	 */
+	diagramRemoved: () => LocalizedString
+	/**
+	 * Changed
+	 */
+	diagramChanged: () => LocalizedString
+	/**
+	 * Moved
+	 */
+	diagramMovedChange: () => LocalizedString
+	/**
+	 * Connector
+	 */
+	diagramConnector: () => LocalizedString
 	/**
 	 * Rearranged
 	 */

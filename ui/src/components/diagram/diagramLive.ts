@@ -95,6 +95,7 @@ export function openDiagramLive(projectId: string, diagramId: string, first: Dia
           y: value.y,
           selected: value.selected ?? [],
           draft: value.draft,
+          view: value.view,
           seen: Date.now(),
         });
       }

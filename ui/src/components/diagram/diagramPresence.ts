@@ -3,6 +3,8 @@ export interface CursorState {
   x?: number;
   y?: number;
   selected: string[];
+  /** the middle of what they are looking at and how close, for those following them */
+  view?: { x: number; y: number; zoom: number };
   /** where what they are dragging is, before they let go */
   draft?: ({ id: string } & Record<string, unknown>)[];
 }

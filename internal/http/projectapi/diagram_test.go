@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -132,6 +133,45 @@ func TestHandleProjectDiagramDetails(t *testing.T) {
 
 			assert.Equal(t, tt.status, rec.Code)
 			assert.Equal(t, tt.saved, stub.name)
+		})
+	}
+}
+
+func (s *diagramStub) SetDiagramWatch(_ context.Context, _ string, _ string, _ string, watching bool) error {
+	s.name = strconv.FormatBool(watching)
+
+	return s.err
+}
+
+func TestHandleProjectDiagramWatch(t *testing.T) {
+	const id = "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55"
+	tests := []struct {
+		name     string
+		diagram  string
+		err      error
+		watching bool
+		status   int
+		reached  string
+	}{
+		{"watches", id, nil, true, http.StatusOK, "true"},
+		{"stops", id, nil, false, http.StatusOK, "false"},
+		{"no such diagram", id, thunderdome.ErrDiagramNotFound, true, http.StatusNotFound, "true"},
+		{"not an id", "x", nil, true, http.StatusBadRequest, ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &diagramStub{err: tt.err}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub}
+			req := httptest.NewRequest(http.MethodPut, "/", nil)
+			req.SetPathValue("projectId", id)
+			req.SetPathValue("diagramId", tt.diagram)
+			rec := httptest.NewRecorder()
+
+			s.handleProjectDiagramWatch(tt.watching)(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+			assert.Equal(t, tt.reached, stub.name)
 		})
 	}
 }

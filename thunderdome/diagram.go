@@ -95,6 +95,8 @@ type DiagramNode struct {
 	Step int `json:"step,omitempty"`
 	// Caption is a card's small line below its label
 	Caption string `json:"caption,omitempty"`
+	// Locked guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it
+	Locked bool `json:"locked,omitempty"`
 }
 
 // DiagramEdge is a connector between two shapes
@@ -118,6 +120,8 @@ type DiagramEdge struct {
 	// StartHead and EndHead are left out to follow Arrows
 	StartHead string `json:"startHead,omitempty"`
 	EndHead   string `json:"endHead,omitempty"`
+	// Locked guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it
+	Locked bool `json:"locked,omitempty"`
 }
 
 // DiagramData is what is drawn on a diagram, shapes in the order they are stacked

@@ -278,6 +278,49 @@ export const remove = (data: DiagramData, ids: ReadonlySet<string>): DiagramData
 });
 
 /** what a copy of the selection holds: the shapes, and the connectors between two of them */
+/** those of the ids that aren't locked */
+export function unlocked(data: DiagramData, ids: ReadonlySet<string>): Set<string> {
+  const free = new Set(ids);
+  for (const item of [...data.nodes, ...data.edges]) if (item.locked) free.delete(item.id);
+
+  return free;
+}
+
+/** those of the ids that can be deleted: not locked, nor a shape that would take a locked connector with it */
+export function deletable(data: DiagramData, ids: ReadonlySet<string>): Set<string> {
+  const free = unlocked(data, ids);
+  for (const edge of data.edges) {
+    if (!edge.locked) continue;
+    free.delete(edge.from);
+    free.delete(edge.to);
+  }
+
+  return free;
+}
+
+/** a change with what it would do to anything locked left out. Unlocking is let through. */
+export function keepLocked(before: DiagramData, after: DiagramData): DiagramData {
+  const keep = <T extends { id: string; locked?: boolean }>(was: T[], is: T[], needed: ReadonlySet<string>) => {
+    const held = new Map(was.filter(item => item.locked || needed.has(item.id)).map(item => [item.id, item]));
+    if (!held.size) return is;
+    const next = is.map(item => {
+      const old = held.get(item.id);
+
+      return old?.locked && item.locked ? old : item;
+    });
+    // what was removed goes back where it was
+    const present = new Set(is.map(item => item.id));
+    was.forEach((item, at) => {
+      if (held.has(item.id) && !present.has(item.id)) next.splice(at, 0, item);
+    });
+
+    return next;
+  };
+  const ends = new Set(before.edges.filter(edge => edge.locked).flatMap(edge => [edge.from, edge.to]));
+
+  return { nodes: keep(before.nodes, after.nodes, ends), edges: keep(before.edges, after.edges, new Set()) };
+}
+
 export function copyOf(data: DiagramData, ids: ReadonlySet<string>): DiagramData {
   const nodes = data.nodes.filter(node => ids.has(node.id));
   const copied = new Set(nodes.map(node => node.id));
@@ -289,14 +332,15 @@ export function paste(data: DiagramData, copied: DiagramData, offset = GRID * 2)
   const ids = new Map(copied.nodes.map(node => [node.id, newId()]));
   // a pasted group is one of its own
   const groups = new Map(copied.nodes.map(node => [node.group, newId()]));
-  const nodes = copied.nodes.map(node => ({
+  // a copy is free to be worked on
+  const nodes = copied.nodes.map(({ locked: _, ...node }) => ({
     ...node,
     id: ids.get(node.id)!,
     x: node.x + offset,
     y: node.y + offset,
     ...(node.group && { group: groups.get(node.group) }),
   }));
-  const edges = copied.edges.map(edge => ({
+  const edges = copied.edges.map(({ locked: _, ...edge }) => ({
     ...edge,
     id: newId(),
     from: ids.get(edge.from)!,

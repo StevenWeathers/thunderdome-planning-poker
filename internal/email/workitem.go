@@ -247,6 +247,40 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 	return s.send(n.UserName, n.UserEmail, n.PageTitle, emailBody)
 }
 
+// sendDiagramNotification emails a person about a new version of a diagram they watch
+func (s *Service) sendDiagramNotification(n thunderdome.QueuedItemEmail) error {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name: n.UserName,
+			Intros: []string{fmt.Sprintf("%s published version %s of the diagram %s, which you watch.",
+				actor, n.Version, n.DiagramName)},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the diagram to see it.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Diagram",
+						Link:  s.Config.AppURL + "projects/" + n.ProjectID + "/diagrams/" + n.DiagramID,
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate diagram email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.DiagramName, emailBody)
+}
+
 // SendItemNotification emails a person about something that happened to a work item, with links to the item and to
 // where they choose what they are emailed about
 func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
@@ -255,6 +289,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	}
 	if n.Type == thunderdome.NotificationTypeRoadmapHealth {
 		return s.sendRoadmapNotification(n)
+	}
+	if slices.Contains(thunderdome.DiagramNotificationTypes, n.Type) {
+		return s.sendDiagramNotification(n)
 	}
 	if n.Type == thunderdome.NotificationTypeProjectHealth {
 		return s.sendProjectNotification(n)

@@ -267,6 +267,11 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("POST "+diagrams+"/{diagramId}/versions/{version}/restore",
 			s.ProjectUser(s.handleProjectDiagramVersionRestore()))
 		router.Handle("PUT "+diagrams+"/{diagramId}/details", s.ProjectUser(s.handleProjectDiagramDetails()))
+		watch := diagrams + "/{diagramId}/watch"
+		router.Handle("GET "+watch, s.ProjectUser(s.handleGetProjectDiagramWatch()))
+		// viewers can watch, as that changes nothing of the project
+		router.Handle("PUT "+watch, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramWatch(true))))
+		router.Handle("DELETE "+watch, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramWatch(false))))
 		router.Handle("GET "+diagrams+"/{diagramId}/history", s.ProjectUser(s.handleGetProjectDiagramHistory()))
 		router.Handle("GET "+diagrams+"/{diagramId}/history/{entryId}", s.ProjectUser(s.handleGetProjectDiagramHistoryEntry()))
 		router.Handle("POST "+diagrams+"/{diagramId}/history/{entryId}/restore",
