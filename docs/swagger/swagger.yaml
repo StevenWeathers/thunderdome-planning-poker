@@ -6702,33 +6702,90 @@ definitions:
     properties:
       arrows:
         type: string
+      color:
+        description: Color, FontSize and TextColor are left out for the usual size
+          and colors
+        type: string
       dashed:
         type: boolean
+      endHead:
+        type: string
+      fontSize:
+        type: integer
       from:
+        type: string
+      fromSide:
+        description: FromSide and ToSide fix where the connector meets its shapes,
+          left out to choose by where they are
         type: string
       id:
         type: string
+      points:
+        description: Points bend the connector
+        items:
+          $ref: '#/definitions/thunderdome.DiagramPoint'
+        type: array
       route:
+        type: string
+      startHead:
+        description: StartHead and EndHead are left out to follow Arrows
         type: string
       text:
         type: string
+      textColor:
+        type: string
       to:
+        type: string
+      toSide:
+        type: string
+    type: object
+  thunderdome.DiagramLink:
+    properties:
+      id:
+        type: string
+      label:
+        type: string
+      type:
         type: string
     type: object
   thunderdome.DiagramNode:
     properties:
+      caption:
+        description: Caption is a card's small line below its label
+        type: string
       color:
+        type: string
+      fontSize:
+        description: FontSize and TextColor are left out for the usual size and color
+        type: integer
+      group:
+        description: Group is shared by shapes that are selected and moved as one
         type: string
       h:
         type: number
       id:
         type: string
+      link:
+        $ref: '#/definitions/thunderdome.DiagramLink'
+      step:
+        description: Step numbers the shape in the order of what is drawn, none when
+          0
+        type: integer
       text:
+        type: string
+      textColor:
         type: string
       type:
         type: string
       w:
         type: number
+      x:
+        type: number
+      "y":
+        type: number
+    type: object
+  thunderdome.DiagramPoint:
+    properties:
       x:
         type: number
       "y":

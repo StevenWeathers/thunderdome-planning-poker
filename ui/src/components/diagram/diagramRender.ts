@@ -804,7 +804,12 @@ export function edgeMarkup(edge: DiagramEdge, from: DiagramNode, to: DiagramNode
 
 /** where a connector's label goes: above its longest level stretch, or else over the middle of its longest */
 export function labelPlace(edge: DiagramEdge, from: DiagramNode, to: DiagramNode) {
-  const points = edgePoints(edge, from, to);
+  // points along a straight run are one stretch, not several
+  const points = edgePoints(edge, from, to).filter((p, i, all) => {
+    if (!i || i === all.length - 1) return true;
+    const [a, b] = [all[i - 1], all[i + 1]];
+    return !((a[0] === p[0] && p[0] === b[0]) || (a[1] === p[1] && p[1] === b[1]));
+  });
   const legs = points.slice(1).map((p, i) => ({
     x: (p[0] + points[i][0]) / 2,
     y: (p[1] + points[i][1]) / 2,
@@ -826,7 +831,7 @@ export function edgeLabelMarkup(edge: DiagramEdge, from: DiagramNode, to: Diagra
   const size = edge.fontSize || FONT_SIZE - 1;
   // in the line's color unless another is chosen, so a colored path reads as one thing
   const color = inkColor(edge.textColor ?? edge.color, theme);
-  const lines = wrapText(edge.text, (220 * size) / FONT_SIZE, size);
+  const lines = wrapText(edge.text, (360 * size) / FONT_SIZE, size);
   const width = Math.max(...lines.map(row => row.length)) * size * 0.61 + 8;
   const height = lines.length * lineHeight(size);
   const x = place.x;

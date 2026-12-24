@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { align, distribute, move, movingWith, setGroup, snapToShapes } from './diagramEdit';
 import { applyOps, diffData } from './diagramOps';
-import { diagramSvg, edgePoints, fitNode } from './diagramRender';
+import { diagramSvg, edgePoints, fitNode, labelPlace } from './diagramRender';
 import { DiagramSession } from './diagramSession';
 import type { DiagramData, DiagramEdge, DiagramNode } from '../../types/diagram';
 
@@ -115,6 +115,11 @@ describe('diagram connectors and layout', () => {
     for (let i = 1; i < points.length; i++) {
       expect(points[i][0] === points[i - 1][0] || points[i][1] === points[i - 1][1]).toBe(true);
     }
+  });
+
+  it('labels a straight connector at its middle', () => {
+    const level = [node('a', 0, 0), node('b', 400, 0)];
+    expect(labelPlace(edge, level[0], level[1])).toMatchObject({ x: 250, y: 30, level: true });
   });
 
   it('moves groups, containers and bends together', () => {

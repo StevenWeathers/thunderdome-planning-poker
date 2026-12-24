@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"sync"
 	"testing"
 
 	"github.com/google/uuid"
@@ -80,6 +81,32 @@ func TestDiagrams(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramChanged)
 		_, err = diagrams.PublishDiagram(ctx, projectID, created.ID, userID, "", 1)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramChanged)
+	})
+
+	t.Run("changes made at once each build on the last", func(t *testing.T) {
+		before, err := diagrams.GetDiagram(ctx, projectID, created.ID)
+		require.NoError(t, err)
+		var wg sync.WaitGroup
+		for _, id := range []string{"x", "y", "z"} {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				_, err := diagrams.ApplyDiagramOps(ctx, projectID, created.ID, userID, []thunderdome.DiagramOp{{
+					Op:   thunderdome.DiagramOpAdd,
+					Node: &thunderdome.DiagramNode{ID: id, Type: "card", W: 10, H: 10, Color: "default", Step: 1},
+				}})
+				assert.NoError(t, err)
+			}()
+		}
+		wg.Wait()
+
+		after, err := diagrams.GetDiagram(ctx, projectID, created.ID)
+		require.NoError(t, err)
+		assert.Equal(t, before.Revision+3, after.Revision)
+		assert.Len(t, after.Data.Nodes, len(before.Data.Nodes)+3)
+		_, err = diagrams.ApplyDiagramOps(ctx, otherID, created.ID, userID,
+			[]thunderdome.DiagramOp{{Op: thunderdome.DiagramOpRemove, ID: "x"}})
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
 	})
 
 	t.Run("goes with its versions when deleted", func(t *testing.T) {
