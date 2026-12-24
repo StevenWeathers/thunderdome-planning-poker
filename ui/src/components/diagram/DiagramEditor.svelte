@@ -1,93 +1,166 @@
 <script lang="ts">
-  import { onMount, tick, untrack } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import {
     AArrowDown,
     AArrowUp,
+    AlignCenterHorizontal,
+    AlignCenterVertical,
+    AlignEndHorizontal,
+    AlignEndVertical,
+    AlignHorizontalDistributeCenter,
+    AlignStartHorizontal,
+    AlignStartVertical,
+    AlignVerticalDistributeCenter,
     BringToFront,
     Copy,
+    Group,
+    ListOrdered,
     Maximize,
     Redo2,
     SendToBack,
     Spline,
     Trash2,
     Undo2,
+    Ungroup,
     ZoomIn,
     ZoomOut,
   } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import {
     addNode,
+    align,
     connect,
     copyOf,
+    distribute,
     handles,
     move,
     movingWith,
+    nextStep,
     paste,
     remove,
     resize,
     restack,
+    setGroup,
     snap,
+    snapToShapes,
+    withGroups,
+    newId,
     GRID,
+    type Alignment,
+    type Guide,
     type Handle,
   } from './diagramEdit';
   import {
+    bendHandles,
     bounds,
     defaultSize,
+    edgeHeads,
     edgeLabelMarkup,
     edgeMarkup,
     edgePoints,
     fitNode,
+    headKinds,
     inkColor,
+    isContainer,
+    labelPlace,
     layers,
     lineColor,
     nodeColors,
     nodeMarkup,
     pointsPath,
     shapeGroups,
+    sidePoint,
+    sides,
     stepFontSize,
     swatch,
     FONT_SIZE,
     type DiagramTheme,
   } from './diagramRender';
-  import { shapeName, shapeMatches, colorName } from './diagramNames';
-  import type { DiagramColor, DiagramData, DiagramEdge, DiagramNode, DiagramNodeType } from '../../types/diagram';
+  import { applyOps, diffData } from './diagramOps';
+  import { shapeName, shapeMatches, colorName, headName, sideName } from './diagramNames';
+  import type { Collaborator, CursorState } from './diagramPresence';
+  import type {
+    DiagramColor,
+    DiagramData,
+    DiagramEdge,
+    DiagramHead,
+    DiagramLink,
+    DiagramNode,
+    DiagramNodeType,
+    DiagramOp,
+    DiagramSide,
+  } from '../../types/diagram';
 
   interface Props {
-    /** what the editor starts with, later changes come back through onChange */
-    initial: DiagramData;
+    /** the drawing as it is now, which others may change */
+    data: DiagramData;
     readonly?: boolean;
-    onChange?: (data: DiagramData) => void;
+    /** told of the changes made here, which it must put into data */
+    onOps?: (ops: DiagramOp[]) => void;
+    /** the other people with the diagram open */
+    others?: Collaborator[];
+    /** told where this person is pointing and what they have hold of */
+    onPointer?: (state: CursorState) => void;
+    /** what ties the chosen shape to something of the project */
+    linkSection?: Snippet<[DiagramLink | undefined, (link: DiagramLink | undefined) => void]>;
   }
 
-  let { initial, readonly = false, onChange = () => {} }: Props = $props();
+  let { data, readonly = false, onOps = () => {}, others = [], onPointer, linkSection }: Props = $props();
 
   const HISTORY = 100;
 
-  let data = $state.raw<DiagramData>(untrack(() => initial));
-  let past = $state.raw<DiagramData[]>([]);
-  let future = $state.raw<DiagramData[]>([]);
-  let selected = $state.raw<ReadonlySet<string>>(new Set());
-  let clipboard: DiagramData | null = null;
+  // only one's own changes are undone, so each is kept as what undoes it and what makes it again
+  let past = $state.raw<{ undo: DiagramOp[]; redo: DiagramOp[] }[]>([]);
+  let future = $state.raw<{ undo: DiagramOp[]; redo: DiagramOp[] }[]>([]);
+  let selection = $state.raw<ReadonlySet<string>>(new Set());
+  let clipboard = $state.raw<DiagramData | null>(null);
   let view = $state({ x: 40, y: 40, zoom: 1 });
   let width = $state(0);
   let height = $state(0);
   let theme = $state<DiagramTheme>('light');
-  let svg: SVGSVGElement;
+  let svg = $state() as SVGSVGElement;
   let textField = $state<HTMLTextAreaElement>();
+  let inline = $state<HTMLTextAreaElement>();
+  let editing = $state<string | null>(null);
+  let menu = $state<{ x: number; y: number } | null>(null);
+  let pointer: { x: number; y: number } | undefined;
 
   type Gesture =
-    | { kind: 'move'; x: number; y: number; before: DiagramData; ids: Set<string> }
-    | { kind: 'resize'; x: number; y: number; before: DiagramData; id: string; handle: Handle }
-    | { kind: 'connect'; from: string; x: number; y: number }
+    | { kind: 'move'; x: number; y: number; before: DiagramData; after: DiagramData; ids: Set<string> }
+    | { kind: 'resize'; x: number; y: number; before: DiagramData; after: DiagramData; id: string; handle: Handle }
+    | { kind: 'bend'; before: DiagramData; after: DiagramData; id: string; index: number; insert: boolean }
+    | { kind: 'connect'; from: string; side: DiagramSide; x: number; y: number }
+    | { kind: 'reconnect'; id: string; end: 'from' | 'to'; x: number; y: number }
     | { kind: 'marquee'; x: number; y: number; toX: number; toY: number }
     | { kind: 'pan'; x: number; y: number; viewX: number; viewY: number };
   let gesture = $state.raw<Gesture | null>(null);
+  let guides = $state.raw<Guide[]>([]);
 
-  const byId = $derived(new Map(data.nodes.map(node => [node.id, node])));
-  const stacked = $derived(layers(data));
-  const chosenNodes = $derived(data.nodes.filter(node => selected.has(node.id)));
-  const chosenEdges = $derived(data.edges.filter(edge => selected.has(edge.id)));
-  const single = $derived(selected.size === 1 ? (chosenNodes[0] ?? chosenEdges[0] ?? null) : null);
+  // a drag is drawn over the drawing as it is now, so that what others change meanwhile still shows
+  const draft = $derived(
+    gesture?.kind === 'move' || gesture?.kind === 'resize' || gesture?.kind === 'bend'
+      ? diffData(gesture.before, gesture.after)
+      : [],
+  );
+  // what others are dragging is shown where they have it
+  const theirs = $derived<DiagramOp[]>(
+    others.flatMap(other => (other.draft ?? []).map(({ id, ...fields }) => ({ op: 'set' as const, id, fields }))),
+  );
+  const shown = $derived(
+    draft.length || theirs.length ? applyOps({ name: '', data }, [...theirs, ...draft]).data : data,
+  );
+  const byId = $derived(new Map(shown.nodes.map(node => [node.id, node])));
+  const stacked = $derived(layers(shown));
+  const chosenNodes = $derived(shown.nodes.filter(node => selection.has(node.id)));
+  const chosenEdges = $derived(shown.edges.filter(edge => selection.has(edge.id)));
+  // what was selected may have been removed by someone else
+  const selected = $derived(new Set([...chosenNodes, ...chosenEdges].map(item => item.id)));
+  const chosen = $derived([...chosenNodes, ...chosenEdges]);
+  const single = $derived(chosen.length === 1 ? chosen[0] : null);
+  const oneNode = $derived(single && !('from' in single) ? single : null);
+  const oneEdge = $derived(single && 'from' in single ? single : null);
+  const grouped = $derived(chosenNodes.some(node => node.group));
+  const editingItem = $derived([...shown.nodes, ...shown.edges].find(item => item.id === editing));
 
   let search = $state('');
   const found = $derived(
@@ -98,43 +171,40 @@
       }))
       .filter(group => group.types.length),
   );
-  // what the text controls act on
-  const chosen = $derived([...chosenNodes, ...chosenEdges]);
 
-  /** records a change so that it can be undone */
+  const select = (ids: Iterable<string>) => (selection = new Set(ids));
+
+  /** makes a change, keeping how to undo it */
   function commit(next: DiagramData, before: DiagramData = data) {
     if (readonly) return;
-    if (next === before) {
-      data = next;
-      return;
-    }
-    past = [...past.slice(-HISTORY + 1), before];
+    const redo = diffData(before, next);
+    if (!redo.length) return;
+    past = [...past.slice(-HISTORY + 1), { redo, undo: diffData(next, before) }];
     future = [];
-    data = next;
-    onChange(next);
+    onOps(redo);
   }
 
   /** replaces the whole drawing, such as with an earlier version, which can be undone like any change */
   export function replace(next: DiagramData) {
-    selected = new Set();
+    select([]);
     commit(next);
     void tick().then(fit);
   }
 
+  export const fitView = () => fit();
+
   function step(from: 'past' | 'future') {
     const stack = from === 'past' ? past : future;
     if (!stack.length || readonly) return;
-    const next = stack[stack.length - 1];
+    const entry = stack[stack.length - 1];
     if (from === 'past') {
       past = past.slice(0, -1);
-      future = [...future, data];
+      future = [...future, entry];
     } else {
       future = future.slice(0, -1);
-      past = [...past, data];
+      past = [...past, entry];
     }
-    data = next;
-    selected = new Set([...selected].filter(id => [...next.nodes, ...next.edges].some(item => item.id === id)));
-    onChange(next);
+    onOps(from === 'past' ? entry.undo : entry.redo);
   }
 
   const toWorld = (clientX: number, clientY: number) => {
@@ -145,41 +215,96 @@
   const nodeAt = (x: number, y: number) =>
     [...stacked.groups, ...stacked.shapes].findLast(n => x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h);
 
+  /** the side of a shape the point is on, when it is near the middle of one */
+  const sideAt = (node: DiagramNode, x: number, y: number) =>
+    sides.find(side => {
+      const [sx, sy] = sidePoint(node, side);
+      return Math.hypot(sx - x, sy - y) <= 18;
+    });
+
+  function report() {
+    onPointer?.({
+      ...pointer,
+      selected: [...selected],
+      draft: draft.flatMap(op => (op.op === 'set' ? [{ id: op.id, ...op.fields }] : [])),
+    });
+  }
+
+  // tells the others when what is selected changes
+  $effect(() => {
+    void selection;
+    report();
+  });
+
   function add(type: DiagramNodeType, at?: { x: number; y: number }) {
     const center = at ?? { x: (width / 2 - view.x) / view.zoom, y: (height / 2 - view.y) / view.zoom };
-    const added = addNode(data, type, center.x, center.y, type === 'user' ? '' : shapeName($LL, type));
-    commit(added.data);
-    selected = new Set([added.id]);
+    const text =
+      type === 'user'
+        ? ''
+        : type === 'card'
+          ? $LL.diagramCardText()
+          : type === 'table'
+            ? 'table_name\nid uuid PK\nname text'
+            : shapeName($LL, type);
+    const added = addNode(data, type, center.x, center.y, text);
+    commit({ ...added.data, nodes: added.data.nodes.map(n => (n.id === added.id ? fitNode(n) : n)) });
+    select([added.id]);
   }
 
   function deleteSelected() {
     if (!selected.size || readonly) return;
     commit(remove(data, selected));
-    selected = new Set();
+    select([]);
   }
 
   function duplicate(source: DiagramData = copyOf(data, selected)) {
     if (!source.nodes.length || readonly) return;
     const pasted = paste(data, source);
     commit(pasted.data);
-    selected = new Set(pasted.ids);
+    select(pasted.ids);
   }
 
   function connectSelected() {
-    const [from, to] = [...selected].filter(id => byId.has(id));
+    const [from, to] = [...selection].filter(id => byId.has(id));
     const made = connect(data, from, to);
     if (made.id) {
       commit(made.data);
-      selected = new Set([made.id]);
+      select([made.id]);
     }
   }
 
+  const group = () => chosenNodes.length > 1 && commit(setGroup(data, selected, newId()));
+  const ungroup = () => commit(setGroup(data, selected, undefined));
+
+  /** numbers those chosen that have no step, reading left to right and top to bottom, or takes their numbers away */
+  function toggleSteps() {
+    const unnumbered = chosenNodes.filter(n => !n.step).sort((a, b) => a.y - b.y || a.x - b.x);
+    let next = nextStep(data);
+    const numbers = new Map(unnumbered.map(n => [n.id, next++]));
+    commit({
+      ...data,
+      nodes: data.nodes.map(n => {
+        if (numbers.has(n.id)) return { ...n, step: numbers.get(n.id) };
+        if (unnumbered.length || !selected.has(n.id)) return n;
+        const { step: _, ...rest } = n;
+        return rest;
+      }),
+    });
+  }
+
+  // sets fields of what is chosen, an undefined one being cleared
+  function patched<T extends object>(item: T, patch: object): T {
+    const next = { ...item, ...patch } as Record<string, unknown>;
+    for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+    return next as T;
+  }
+
   function updateNode(patch: Partial<DiagramNode>) {
-    commit({ ...data, nodes: data.nodes.map(n => (selected.has(n.id) ? { ...n, ...patch } : n)) });
+    commit({ ...data, nodes: data.nodes.map(n => (selected.has(n.id) ? fitNode(patched(n, patch)) : n)) });
   }
 
   function updateEdge(patch: Partial<DiagramEdge>) {
-    commit({ ...data, edges: data.edges.map(e => (selected.has(e.id) ? { ...e, ...patch } : e)) });
+    commit({ ...data, edges: data.edges.map(e => (selected.has(e.id) ? patched(e, patch) : e)) });
   }
 
   /** changes how labels look, making shapes larger where the label no longer fits */
@@ -190,14 +315,24 @@
     });
   }
 
-  function setLabel(item: DiagramNode | DiagramEdge, text: string) {
-    if ('from' in item) updateEdge({ text });
-    else commit({ ...data, nodes: data.nodes.map(n => (n.id === item.id ? fitNode({ ...n, text }) : n)) });
+  function setLabel(id: string, text: string) {
+    commit({
+      nodes: data.nodes.map(n => (n.id === id && n.text !== text ? fitNode({ ...n, text }) : n)),
+      edges: data.edges.map(e => (e.id === id && e.text !== text ? { ...e, text } : e)),
+    });
   }
 
-  function reverse(id: string) {
-    commit({ ...data, edges: data.edges.map(e => (e.id === id ? { ...e, from: e.to, to: e.from } : e)) });
+  function reverse(edge: DiagramEdge) {
+    updateEdge({
+      from: edge.to,
+      to: edge.from,
+      fromSide: edge.toSide,
+      toSide: edge.fromSide,
+      points: edge.points && [...edge.points].reverse(),
+    });
   }
+
+  const arrange = (to: Alignment) => commit(align(data, selected, to));
 
   function start(event: PointerEvent, next: Gesture) {
     gesture = next;
@@ -206,9 +341,11 @@
   }
 
   function pressCanvas(event: PointerEvent) {
+    menu = null;
+    if (event.button === 2) return;
     svg.focus({ preventScroll: true });
     if (event.button === 1 || (event.button === 0 && !event.shiftKey)) {
-      selected = new Set();
+      select([]);
       start(event, { kind: 'pan', x: event.clientX, y: event.clientY, viewX: view.x, viewY: view.y });
     } else if (event.button === 0) {
       const at = toWorld(event.clientX, event.clientY);
@@ -218,73 +355,129 @@
 
   function pressItem(event: PointerEvent, id: string) {
     if (event.button !== 0) return;
+    menu = null;
     svg.focus({ preventScroll: true });
+    const item = withGroups(shown, new Set([id]));
     if (event.shiftKey) {
       const next = new Set(selected);
-      if (!next.delete(id)) next.add(id);
-      selected = next;
+      const had = next.has(id);
+      for (const each of item) {
+        if (had) next.delete(each);
+        else next.add(each);
+      }
+      select(next);
       event.stopPropagation();
       return;
     }
-    if (!selected.has(id)) selected = new Set([id]);
+    if (!selected.has(id)) select(item);
     const at = toWorld(event.clientX, event.clientY);
     if (!readonly && byId.has(id)) {
-      start(event, { kind: 'move', x: at.x, y: at.y, before: data, ids: movingWith(data, selected) });
+      const ids = movingWith(data, selection);
+      start(event, { kind: 'move', x: at.x, y: at.y, before: data, after: data, ids });
     } else {
       event.stopPropagation();
     }
   }
 
+  function openMenu(event: MouseEvent, id?: string) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (readonly) return;
+    if (id && !selected.has(id)) select(withGroups(shown, new Set([id])));
+    const box = svg.getBoundingClientRect();
+    // the keyboard's menu key gives no place, so it opens in the middle
+    const x = event.clientX ? event.clientX - box.left : width / 2;
+    const y = event.clientY ? event.clientY - box.top : height / 2;
+    menu = { x: Math.min(x, Math.max(0, width - 200)), y: Math.min(y, Math.max(0, height - 320)) };
+    void tick().then(() => document.querySelector<HTMLButtonElement>('[data-diagram-menu] button')?.focus());
+  }
+
   function drag(event: PointerEvent) {
-    const g = gesture;
-    if (!g) return;
-    if (g.kind === 'pan') {
-      view = { ...view, x: g.viewX + event.clientX - g.x, y: g.viewY + event.clientY - g.y };
-      return;
-    }
     const at = toWorld(event.clientX, event.clientY);
-    if (g.kind === 'move') {
-      data = move(g.before, g.ids, snap(at.x - g.x), snap(at.y - g.y));
-    } else if (g.kind === 'resize') {
-      data = {
-        ...g.before,
-        nodes: g.before.nodes.map(n => (n.id === g.id ? resize(n, g.handle, at.x - g.x, at.y - g.y) : n)),
-      };
-    } else if (g.kind === 'connect') {
+    pointer = at;
+    const g = gesture;
+    if (g?.kind === 'pan') {
+      view = { ...view, x: g.viewX + event.clientX - g.x, y: g.viewY + event.clientY - g.y };
+    } else if (g?.kind === 'move') {
+      let dx = snap(at.x - g.x);
+      let dy = snap(at.y - g.y);
+      // shapes line up with each other unless Alt is held
+      if (!event.altKey && (dx || dy)) ({ dx, dy, guides } = snapToShapes(g.before, g.ids, dx, dy));
+      gesture = { ...g, after: move(g.before, g.ids, dx, dy) };
+    } else if (g?.kind === 'resize') {
+      const nodes = g.before.nodes.map(n => (n.id === g.id ? resize(n, g.handle, at.x - g.x, at.y - g.y) : n));
+      gesture = { ...g, after: { ...g.before, nodes } };
+    } else if (g?.kind === 'bend') {
+      const edges = g.before.edges.map(e => {
+        if (e.id !== g.id) return e;
+        const points = [...(e.points ?? [])];
+        points.splice(g.index, g.insert ? 0 : 1, { x: snap(at.x), y: snap(at.y) });
+        return { ...e, points };
+      });
+      gesture = { ...g, after: { ...g.before, edges } };
+    } else if (g?.kind === 'connect' || g?.kind === 'reconnect') {
       gesture = { ...g, x: at.x, y: at.y };
-    } else {
+    } else if (g?.kind === 'marquee') {
       gesture = { ...g, toX: at.x, toY: at.y };
     }
+    report();
   }
 
   function release() {
     const g = gesture;
-    gesture = null;
     if (!g) return;
-    if (g.kind === 'move' || g.kind === 'resize') {
-      // a click that moved nothing is not a change
-      const moved = data.nodes.some((n, i) => {
-        const was = g.before.nodes[i];
-        return n.x !== was.x || n.y !== was.y || n.w !== was.w || n.h !== was.h;
-      });
-      if (moved) commit(data, g.before);
-      else data = g.before;
-    } else if (g.kind === 'connect') {
-      const target = nodeAt(g.x, g.y);
-      if (target) {
-        const made = connect(data, g.from, target.id);
-        if (made.id) {
-          commit(made.data);
-          selected = new Set([made.id]);
+    if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'bend') {
+      // only what was dragged is changed, whatever others did meanwhile
+      const ops = diffData(g.before, g.after);
+      gesture = null;
+      guides = [];
+      if (ops.length) commit(applyOps({ name: '', data }, ops).data);
+    } else {
+      gesture = null;
+      if (g.kind === 'connect') {
+        const target = nodeAt(g.x, g.y);
+        if (target) {
+          const made = connect(data, g.from, target.id, { fromSide: g.side, toSide: sideAt(target, g.x, g.y) });
+          if (made.id) {
+            commit(made.data);
+            select([made.id]);
+          }
         }
+      } else if (g.kind === 'reconnect') {
+        const target = nodeAt(g.x, g.y);
+        const edge = data.edges.find(e => e.id === g.id);
+        if (target && edge && target.id !== (g.end === 'from' ? edge.to : edge.from)) {
+          const side = sideAt(target, g.x, g.y);
+          commit({
+            ...data,
+            edges: data.edges.map(e =>
+              e.id === g.id ? patched(e, { [g.end]: target.id, [`${g.end}Side`]: side }) : e,
+            ),
+          });
+        }
+      } else if (g.kind === 'marquee') {
+        const [left, right] = [Math.min(g.x, g.toX), Math.max(g.x, g.toX)];
+        const [top, bottom] = [Math.min(g.y, g.toY), Math.max(g.y, g.toY)];
+        const inside = shown.nodes.filter(
+          n => n.x >= left && n.y >= top && n.x + n.w <= right && n.y + n.h <= bottom,
+        );
+        select(withGroups(shown, new Set(inside.map(n => n.id))));
       }
-    } else if (g.kind === 'marquee') {
-      const [left, right] = [Math.min(g.x, g.toX), Math.max(g.x, g.toX)];
-      const [top, bottom] = [Math.min(g.y, g.toY), Math.max(g.y, g.toY)];
-      selected = new Set(
-        data.nodes.filter(n => n.x >= left && n.y >= top && n.x + n.w <= right && n.y + n.h <= bottom).map(n => n.id),
-      );
     }
+    report();
+  }
+
+  // dragging takes the pointer for the canvas, so what was double clicked is found by where it was
+  function doubleClick(event: MouseEvent) {
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const bend = hit?.closest<SVGElement>('[data-bend]')?.dataset.bend;
+    if (bend !== undefined && oneEdge && !readonly) {
+      const points = (oneEdge.points ?? []).filter((_, i) => i !== Number(bend));
+      updateEdge({ points: points.length ? points : undefined });
+      return;
+    }
+    const id = hit?.closest<SVGElement>('[data-id]')?.dataset.id;
+    if (id) void editText(id);
   }
 
   function zoomAt(factor: number, x = width / 2, y = height / 2) {
@@ -312,10 +505,10 @@
 
   /** selects the next or previous shape or connector, for those without a pointer */
   function cycle(by: 1 | -1) {
-    const ids = [...data.nodes, ...data.edges].map(item => item.id);
+    const ids = [...shown.nodes, ...shown.edges].map(item => item.id);
     if (!ids.length) return;
     const at = ids.findIndex(id => selected.has(id));
-    selected = new Set([ids[at < 0 ? (by > 0 ? 0 : ids.length - 1) : (at + by + ids.length) % ids.length]]);
+    select([ids[at < 0 ? (by > 0 ? 0 : ids.length - 1) : (at + by + ids.length) % ids.length]]);
   }
 
   function keydown(event: KeyboardEvent) {
@@ -327,16 +520,21 @@
       arrowup: [0, -1],
       arrowdown: [0, 1],
     };
-    if (command && key === 'a') selected = new Set([...data.nodes, ...data.edges].map(item => item.id));
+    if (command && key === 'a') select([...shown.nodes, ...shown.edges].map(item => item.id));
     else if (command && key === 'c') clipboard = copyOf(data, selected);
     else if (command && key === 'v' && clipboard) duplicate(clipboard);
     else if (command && key === 'd') duplicate();
-    else if (command && key === 'z') step(event.shiftKey ? 'future' : 'past');
+    else if (command && key === 'g') {
+      if (event.shiftKey) ungroup();
+      else group();
+    } else if (command && key === 'z') step(event.shiftKey ? 'future' : 'past');
     else if (command && key === 'y') step('future');
     else if (key === 'delete' || key === 'backspace') deleteSelected();
-    else if (key === 'escape') selected = new Set();
-    else if (key === 'pagedown' || key === 'pageup') cycle(key === 'pagedown' ? 1 : -1);
-    else if (key === 'enter' && single) textField?.focus();
+    else if (key === 'escape') {
+      menu = null;
+      select([]);
+    } else if (key === 'pagedown' || key === 'pageup') cycle(key === 'pagedown' ? 1 : -1);
+    else if (key === 'enter' && single) void editText(single.id);
     else if (nudge[key] && chosenNodes.length && !readonly) {
       const by = event.shiftKey ? 1 : GRID;
       commit(move(data, movingWith(data, selected), nudge[key][0] * by, nudge[key][1] * by));
@@ -352,12 +550,63 @@
     add(type, toWorld(event.clientX, event.clientY));
   }
 
+  /** opens the label over the shape itself */
   async function editText(id: string) {
-    selected = new Set([id]);
+    if (readonly) return;
+    menu = null;
+    select([id]);
+    editing = id;
     await tick();
-    textField?.focus();
-    textField?.select();
+    inline?.focus();
+    inline?.select();
   }
+
+  function finishText(keep = true) {
+    const id = editing;
+    if (!id) return;
+    const value = inline?.value ?? '';
+    editing = null;
+    if (keep) setLabel(id, value);
+  }
+
+  const manyLines = (item: DiagramNode | DiagramEdge) => 'type' in item && ['card', 'table', 'note'].includes(item.type);
+
+  function textKeys(event: KeyboardEvent) {
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      finishText(false);
+      svg.focus();
+    } else if (
+      event.key === 'Enter' &&
+      (event.ctrlKey || event.metaKey || (!event.shiftKey && editingItem && !manyLines(editingItem)))
+    ) {
+      event.preventDefault();
+      finishText();
+      svg.focus();
+    }
+  }
+
+  // where the label being edited is, in the pixels of the canvas
+  const inlineBox = $derived.by(() => {
+    const item = editingItem;
+    if (!item) return null;
+    let box: { x: number; y: number; w: number; h: number };
+    if ('from' in item) {
+      const from = byId.get(item.from);
+      const to = byId.get(item.to);
+      if (!from || !to) return null;
+      const place = labelPlace(item, from, to);
+      box = { x: place.x - 100, y: place.y - 24, w: 200, h: 48 };
+    } else {
+      box = { x: item.x, y: item.y, w: item.w, h: isContainer(item.type) ? 48 : item.h };
+    }
+    return {
+      left: box.x * view.zoom + view.x,
+      top: box.y * view.zoom + view.y,
+      width: Math.max(120, box.w * view.zoom),
+      height: Math.max(40, box.h * view.zoom),
+    };
+  });
 
   onMount(() => {
     const read = () => (theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -378,9 +627,15 @@
     'rounded p-2 text-gray-700 hover:bg-gray-200 disabled:opacity-40 disabled:hover:bg-transparent dark:text-gray-200 dark:hover:bg-gray-700';
   const fieldClass =
     'w-full rounded border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white';
+  const menuClass = 'block w-full px-3 py-1.5 text-start hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700';
 </script>
 
-{#snippet swatches(legend: string, value: DiagramColor | 'mixed', paint: (color: DiagramColor) => string, pick: (color: DiagramColor) => void)}
+{#snippet swatches(
+  legend: string,
+  value: DiagramColor | 'mixed',
+  paint: (color: DiagramColor) => string,
+  pick: (color: DiagramColor) => void,
+)}
   <fieldset>
     <legend class="mb-1 font-semibold">{legend}</legend>
     <div class="flex flex-wrap gap-1">
@@ -407,6 +662,17 @@
   </button>
 {/snippet}
 
+{#snippet choice(label: string, value: string, options: [string, string][], pick: (value: string) => void)}
+  <label class="block">
+    <span class="mb-1 block font-semibold">{label}</span>
+    <select class={fieldClass} {value} onchange={event => pick(event.currentTarget.value)}>
+      {#each options as [key, name] (key)}
+        <option value={key}>{name}</option>
+      {/each}
+    </select>
+  </label>
+{/snippet}
+
 <div
   class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-900"
 >
@@ -420,6 +686,9 @@
       {@render tool($LL.diagramRedo(), Redo2, () => step('future'), !future.length)}
       {@render tool($LL.diagramDuplicate(), Copy, () => duplicate(), !chosenNodes.length)}
       {@render tool($LL.diagramConnect(), Spline, connectSelected, chosenNodes.length !== 2)}
+      {@render tool($LL.diagramGroup(), Group, group, chosenNodes.length < 2)}
+      {@render tool($LL.diagramUngroup(), Ungroup, ungroup, !grouped)}
+      {@render tool($LL.diagramNumberSteps(), ListOrdered, toggleSteps, !chosenNodes.length)}
       {@render tool(
         $LL.diagramToFront(),
         BringToFront,
@@ -460,16 +729,16 @@
         {#if !found.length}
           <p class="mt-2 text-xs text-gray-500 dark:text-gray-400" dir="auto">{$LL.diagramNoShapes()}</p>
         {/if}
-        {#each found as group (group.id)}
+        {#each found as category (category.id)}
           <h3 class="mb-1 mt-2 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
-            {group.id === 'basic'
+            {category.id === 'basic'
               ? $LL.diagramBasic()
-              : group.id === 'software'
+              : category.id === 'software'
                 ? $LL.diagramSoftware()
                 : $LL.diagramInfrastructure()}
           </h3>
           <div class="grid grid-cols-2 gap-1">
-            {#each group.types as type (type)}
+            {#each category.types as type (type)}
               {@const [w, h] = defaultSize(type)}
               <button
                 type="button"
@@ -481,7 +750,11 @@
                 ondragstart={event => event.dataTransfer?.setData('text/x-diagram-shape', type)}
                 onclick={() => add(type)}
               >
-                <svg viewBox="-4 -4 {w + 8} {h + 8}" class="h-full w-full [&_*]:[vector-effect:non-scaling-stroke]" aria-hidden="true">
+                <svg
+                  viewBox="-4 -4 {w + 8} {h + 8}"
+                  class="h-full w-full [&_*]:[vector-effect:non-scaling-stroke]"
+                  aria-hidden="true"
+                >
                   {#if type === 'text'}
                     <text
                       x={w / 2}
@@ -504,7 +777,7 @@
       </div>
     {/if}
 
-    <div class="relative min-w-0 flex-1" bind:clientWidth={width} bind:clientHeight={height}>
+    <div class="relative min-w-0 flex-1 overflow-hidden" bind:clientWidth={width} bind:clientHeight={height}>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
       <svg
         bind:this={svg}
@@ -518,7 +791,13 @@
         onpointermove={drag}
         onpointerup={release}
         onpointercancel={release}
+        onpointerleave={() => {
+          pointer = undefined;
+          report();
+        }}
         onkeydown={keydown}
+        ondblclick={doubleClick}
+        oncontextmenu={event => openMenu(event)}
         ondragover={event => event.preventDefault()}
         ondrop={dropShape}
       >
@@ -539,7 +818,7 @@
           {#each stacked.groups as node (node.id)}
             {@render shape(node)}
           {/each}
-          {#each data.edges as edge (edge.id)}
+          {#each shown.edges as edge (edge.id)}
             {@const from = byId.get(edge.from)}
             {@const to = byId.get(edge.to)}
             {#if from && to}
@@ -548,7 +827,8 @@
               <g
                 data-testid="diagram-edge"
                 onpointerdown={event => pressItem(event, edge.id)}
-                ondblclick={() => editText(edge.id)}
+                data-id={edge.id}
+                oncontextmenu={event => openMenu(event, edge.id)}
               >
                 {#if selected.has(edge.id)}
                   <path d={path} fill="none" stroke="#3b82f6" stroke-width="7" stroke-opacity="0.45" />
@@ -561,15 +841,35 @@
           {#each stacked.shapes as node (node.id)}
             {@render shape(node)}
           {/each}
-          {#each data.edges as edge (edge.id)}
+          {#each shown.edges as edge (edge.id)}
             {@const from = byId.get(edge.from)}
             {@const to = byId.get(edge.to)}
             {#if from && to && edge.text}
               <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <g onpointerdown={event => pressItem(event, edge.id)} ondblclick={() => editText(edge.id)}>
+              <g
+                onpointerdown={event => pressItem(event, edge.id)}
+                data-id={edge.id}
+                oncontextmenu={event => openMenu(event, edge.id)}
+              >
                 {@html edgeLabelMarkup(edge, from, to, theme)}
               </g>
             {/if}
+          {/each}
+
+          {#each others as other (other.id)}
+            {#each shown.nodes.filter(n => other.selected.includes(n.id)) as node (node.id)}
+              <rect
+                x={node.x - 6}
+                y={node.y - 6}
+                width={node.w + 12}
+                height={node.h + 12}
+                rx="4"
+                fill="none"
+                stroke={other.color}
+                stroke-width={2 / view.zoom}
+                pointer-events="none"
+              />
+            {/each}
           {/each}
 
           {#if !readonly}
@@ -584,28 +884,21 @@
                 stroke-width={1.5 / view.zoom}
                 pointer-events="none"
               />
-              {#if selected.size === 1}
-                {#each
-                  [
-                    [node.w / 2, -14],
-                    [node.w + 14, node.h / 2],
-                    [node.w / 2, node.h + 14],
-                    [-14, node.h / 2],
-                  ] as [px, py], i (i)
-                }
+              {#if chosen.length === 1}
+                {#each sides as side (side)}
+                  {@const [px, py] = sidePoint(node, side)}
+                  {@const out = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] }[side]}
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <circle
-                    cx={node.x + px}
-                    cy={node.y + py}
+                    cx={px + out[0] * 16}
+                    cy={py + out[1] * 16}
                     r={6 / view.zoom}
                     fill="#ffffff"
                     stroke="#3b82f6"
                     stroke-width={2 / view.zoom}
                     class="cursor-crosshair"
                     data-testid="diagram-port"
-                    onpointerdown={event =>
-                      start(event, { kind: 'connect', from: node.id, x: node.x + px, y: node.y + py })
-                    }
+                    onpointerdown={event => start(event, { kind: 'connect', from: node.id, side, x: px, y: py })}
                   />
                 {/each}
                 {#each handles as handle (`${handle.x} ${handle.y}`)}
@@ -628,26 +921,94 @@
                     data-testid="diagram-resize-{handle.x}-{handle.y}"
                     onpointerdown={event => {
                       const at = toWorld(event.clientX, event.clientY);
-                      start(event, { kind: 'resize', x: at.x, y: at.y, before: data, id: node.id, handle });
+                      const base = { x: at.x, y: at.y, before: data, after: data, id: node.id, handle };
+                      start(event, { kind: 'resize', ...base });
                     }}
                   />
                 {/each}
               {/if}
             {/each}
+            {#if oneEdge && byId.get(oneEdge.from) && byId.get(oneEdge.to)}
+              {@const edge = oneEdge}
+              {@const path = edgePoints(edge, byId.get(edge.from)!, byId.get(edge.to)!)}
+              {#each bendHandles(edge, byId.get(edge.from)!, byId.get(edge.to)!) as bend (`${bend.exists} ${bend.index}`)}
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <circle
+                  cx={bend.x}
+                  cy={bend.y}
+                  r={(bend.exists ? 6 : 4.5) / view.zoom}
+                  fill={bend.exists ? '#3b82f6' : '#ffffff'}
+                  stroke="#3b82f6"
+                  stroke-width={1.5 / view.zoom}
+                  class="cursor-move"
+                  data-testid={bend.exists ? 'diagram-bend' : 'diagram-bend-new'}
+                  onpointerdown={event =>
+                    start(event, {
+                      kind: 'bend',
+                      before: data,
+                      after: data,
+                      id: edge.id,
+                      index: bend.index,
+                      insert: !bend.exists,
+                    })}
+                  data-bend={bend.exists ? bend.index : undefined}
+                />
+              {/each}
+              {#each [['from', path[0]], ['to', path[path.length - 1]]] as const as [end, [px, py]] (end)}
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <circle
+                  cx={px}
+                  cy={py}
+                  r={7 / view.zoom}
+                  fill="#ffffff"
+                  stroke="#3b82f6"
+                  stroke-width={2.5 / view.zoom}
+                  class="cursor-crosshair"
+                  data-testid="diagram-end-{end}"
+                  onpointerdown={event => start(event, { kind: 'reconnect', id: edge.id, end, x: px, y: py })}
+                />
+              {/each}
+            {/if}
           {/if}
-          {#if gesture?.kind === 'connect' && byId.get(gesture.from)}
-            {@const from = byId.get(gesture.from)!}
+
+          {#if gesture?.kind === 'connect' || gesture?.kind === 'reconnect'}
+            {@const target = nodeAt(gesture.x, gesture.y)}
+            {@const edge = gesture.kind === 'reconnect' ? shown.edges.find(e => e.id === (gesture as { id: string }).id) : null}
+            {@const anchor =
+              gesture.kind === 'connect'
+                ? byId.get(gesture.from)
+                : edge && byId.get(gesture.end === 'from' ? edge.to : edge.from)}
+            {#if target}
+              {#each sides as side (side)}
+                {@const [px, py] = sidePoint(target, side)}
+                <circle cx={px} cy={py} r={5 / view.zoom} fill="#3b82f6" pointer-events="none" />
+              {/each}
+            {/if}
+            {#if anchor}
+              <line
+                x1={anchor.x + anchor.w / 2}
+                y1={anchor.y + anchor.h / 2}
+                x2={gesture.x}
+                y2={gesture.y}
+                stroke="#3b82f6"
+                stroke-width="2"
+                stroke-dasharray="6 4"
+                pointer-events="none"
+              />
+            {/if}
+          {/if}
+          {#each guides as guide (`${guide.axis} ${guide.at}`)}
             <line
-              x1={from.x + from.w / 2}
-              y1={from.y + from.h / 2}
-              x2={gesture.x}
-              y2={gesture.y}
-              stroke="#3b82f6"
-              stroke-width="2"
-              stroke-dasharray="6 4"
+              x1={guide.axis === 'x' ? guide.at : -100000}
+              x2={guide.axis === 'x' ? guide.at : 100000}
+              y1={guide.axis === 'y' ? guide.at : -100000}
+              y2={guide.axis === 'y' ? guide.at : 100000}
+              stroke="#ec4899"
+              stroke-width={1 / view.zoom}
               pointer-events="none"
+              data-testid="diagram-guide"
             />
-          {/if}
+          {/each}
           {#if gesture?.kind === 'marquee'}
             <rect
               x={Math.min(gesture.x, gesture.toX)}
@@ -661,7 +1022,71 @@
             />
           {/if}
         </g>
+
+        {#each others as other (other.id)}
+          {#if other.x !== undefined && other.y !== undefined}
+            <g
+              transform="translate({other.x * view.zoom + view.x} {other.y * view.zoom + view.y})"
+              pointer-events="none"
+              data-testid="diagram-cursor"
+            >
+              <path d="M0 0L0 16L4.5 12L8 19L11 17.5L7.5 11L13 11Z" fill={other.color} stroke="#ffffff" />
+              <text x="14" y="26" font-size="12" font-weight="600" fill={other.color}>{other.name}</text>
+            </g>
+          {/if}
+        {/each}
       </svg>
+
+      {#if editingItem && inlineBox}
+        <textarea
+          bind:this={inline}
+          class="absolute resize-none rounded border-2 border-blue-500 bg-white p-1 text-center text-sm text-gray-900 shadow dark:bg-gray-900 dark:text-white"
+          style:left="{inlineBox.left}px"
+          style:top="{inlineBox.top}px"
+          style:width="{inlineBox.width}px"
+          style:height="{inlineBox.height}px"
+          aria-label={$LL.diagramLabel()}
+          maxlength="2000"
+          data-testid="diagram-inline-text"
+          value={editingItem.text}
+          onblur={() => finishText()}
+          onkeydown={textKeys}
+        ></textarea>
+      {/if}
+
+      {#if menu}
+        <!-- svelte-ignore a11y_interactive_supports_focus -->
+        <div
+          class="absolute z-10 w-48 rounded border border-gray-300 bg-white py-1 text-sm text-gray-800 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+          style:left="{menu.x}px"
+          style:top="{menu.y}px"
+          role="menu"
+          dir="auto"
+          data-diagram-menu
+          onkeydown={event => {
+            if (event.key === 'Escape') {
+              menu = null;
+              svg.focus();
+            }
+          }}
+        >
+          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: () => (clipboard = copyOf(data, selected)), off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => clipboard && duplicate(clipboard), off: !clipboard }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !selected.size }] as item (item.name)}
+            <button
+              type="button"
+              role="menuitem"
+              class={menuClass}
+              disabled={item.off}
+              onclick={() => {
+                menu = null;
+                item.run();
+              }}
+            >
+              {item.name}
+            </button>
+          {/each}
+        </div>
+      {/if}
+
       {#if !readonly}
         <p class="pointer-events-none absolute bottom-1 start-2 text-xs text-gray-500 dark:text-gray-400" dir="auto">
           {$LL.diagramHint()}
@@ -669,13 +1094,35 @@
       {/if}
     </div>
 
-    {#if !readonly && selected.size}
+    {#if !readonly && chosen.length}
       <div
         class="w-56 shrink-0 space-y-3 overflow-y-auto border-s border-gray-300 p-3 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-200"
         role="group"
         aria-label={$LL.diagramProperties()}
         dir="auto"
       >
+        {#if chosenNodes.length > 1}
+          <div class="flex flex-wrap" role="group" aria-label={$LL.diagramAlign()} dir="ltr">
+            {@render tool($LL.diagramAlignLeft(), AlignStartVertical, () => arrange('left'))}
+            {@render tool($LL.diagramAlignCenter(), AlignCenterVertical, () => arrange('center'))}
+            {@render tool($LL.diagramAlignRight(), AlignEndVertical, () => arrange('right'))}
+            {@render tool($LL.diagramAlignTop(), AlignStartHorizontal, () => arrange('top'))}
+            {@render tool($LL.diagramAlignMiddle(), AlignCenterHorizontal, () => arrange('middle'))}
+            {@render tool($LL.diagramAlignBottom(), AlignEndHorizontal, () => arrange('bottom'))}
+            {@render tool(
+              $LL.diagramDistributeAcross(),
+              AlignHorizontalDistributeCenter,
+              () => commit(distribute(data, selected, 'x')),
+              chosenNodes.length < 3,
+            )}
+            {@render tool(
+              $LL.diagramDistributeDown(),
+              AlignVerticalDistributeCenter,
+              () => commit(distribute(data, selected, 'y')),
+              chosenNodes.length < 3,
+            )}
+          </div>
+        {/if}
         {#if single}
           <label class="block">
             <span class="mb-1 block font-semibold">{$LL.diagramLabel()}</span>
@@ -683,45 +1130,66 @@
               bind:this={textField}
               class={fieldClass}
               rows="3"
-              maxlength="500"
+              maxlength="2000"
               value={single.text}
               data-testid="diagram-label"
-              onchange={event => setLabel(single, event.currentTarget.value)}
+              onchange={event => setLabel(single.id, event.currentTarget.value)}
             ></textarea>
           </label>
         {/if}
-        {#if chosen.length}
+        {#if oneNode?.type === 'card'}
+          <label class="block">
+            <span class="mb-1 block font-semibold">{$LL.diagramCaption()}</span>
+            <input
+              class={fieldClass}
+              maxlength="200"
+              value={oneNode.caption ?? ''}
+              data-testid="diagram-caption"
+              onchange={event => updateNode({ caption: event.currentTarget.value || undefined })}
+            />
+          </label>
+        {/if}
+        {#if oneNode}
+          <label class="flex items-center justify-between gap-2">
+            <span class="font-semibold">{$LL.diagramStep()}</span>
+            <input
+              type="number"
+              min="0"
+              max="999"
+              class="w-20 rounded border border-gray-300 bg-white p-1 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+              value={oneNode.step ?? ''}
+              data-testid="diagram-step"
+              onchange={event => {
+                const value = Math.min(999, Math.max(0, Math.round(event.currentTarget.valueAsNumber || 0)));
+                updateNode({ step: value || undefined });
+              }}
+            />
+          </label>
+          {#if linkSection}
+            {@render linkSection(oneNode.link, link => updateNode({ link }))}
+          {/if}
+        {/if}
+
+        {#if chosen[0]}
           {@const size = chosen[0].fontSize ?? FONT_SIZE}
-          <div class="flex items-center gap-1">
-            <span class="me-auto font-semibold">{$LL.diagramTextSize()}</span>
-            <button
-              type="button"
-              class={toolClass}
-              aria-label={$LL.diagramTextSmaller()}
-              title={$LL.diagramTextSmaller()}
-              onclick={() => restyle(item => ({ fontSize: stepFontSize(item.fontSize, -1) }))}
-            >
-              <AArrowDown class="h-5 w-5" aria-hidden="true" />
-            </button>
-            <span class="w-6 text-center" data-testid="diagram-text-size">{size}</span>
-            <button
-              type="button"
-              class={toolClass}
-              aria-label={$LL.diagramTextLarger()}
-              title={$LL.diagramTextLarger()}
-              onclick={() => restyle(item => ({ fontSize: stepFontSize(item.fontSize, 1) }))}
-            >
-              <AArrowUp class="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-          {@render swatches(
-            $LL.diagramTextColor(),
-            chosen.every(item => (item.textColor ?? 'default') === (chosen[0].textColor ?? 'default'))
-              ? (chosen[0].textColor ?? 'default')
-              : 'mixed',
-            color => inkColor(color, theme),
-            textColor => restyle(() => ({ textColor })),
+        <div class="flex items-center gap-1">
+          <span class="me-auto font-semibold">{$LL.diagramTextSize()}</span>
+          {@render tool($LL.diagramTextSmaller(), AArrowDown, () =>
+            restyle(item => ({ fontSize: stepFontSize(item.fontSize, -1) })),
           )}
+          <span class="w-6 text-center" data-testid="diagram-text-size">{size}</span>
+          {@render tool($LL.diagramTextLarger(), AArrowUp, () =>
+            restyle(item => ({ fontSize: stepFontSize(item.fontSize, 1) })),
+          )}
+        </div>
+        {@render swatches(
+          $LL.diagramTextColor(),
+          chosen.every(item => (item.textColor ?? 'default') === (chosen[0].textColor ?? 'default'))
+            ? (chosen[0].textColor ?? 'default')
+            : 'mixed',
+          color => inkColor(color, theme),
+          textColor => restyle(() => ({ textColor })),
+        )}
         {/if}
         {#if chosenNodes.length}
           {@render swatches(
@@ -732,53 +1200,56 @@
           )}
         {/if}
         {#if chosenEdges.length}
+          {@const edge = chosenEdges[0]}
+          {@const [startHead, endHead] = edgeHeads(edge)}
+          {@const heads = headKinds.map(kind => [kind, headName($LL, kind)] as [string, string])}
+          {@const ends = [['', $LL.diagramSideAuto()], ...sides.map(side => [side, sideName($LL, side)])] as [string, string][]}
           {@render swatches(
             $LL.diagramLineColor(),
-            chosenEdges.every(e => (e.color ?? 'default') === (chosenEdges[0].color ?? 'default'))
-              ? (chosenEdges[0].color ?? 'default')
+            chosenEdges.every(e => (e.color ?? 'default') === (edge.color ?? 'default'))
+              ? (edge.color ?? 'default')
               : 'mixed',
             color => lineColor(color, theme),
             color => updateEdge({ color }),
           )}
-          <label class="block">
-            <span class="mb-1 block font-semibold">{$LL.diagramLine()}</span>
-            <select
-              class={fieldClass}
-              value={chosenEdges[0].route}
-              onchange={event => updateEdge({ route: event.currentTarget.value as DiagramEdge['route'] })}
-            >
-              <option value="elbow">{$LL.diagramElbow()}</option>
-              <option value="straight">{$LL.diagramStraight()}</option>
-            </select>
-          </label>
-          <label class="block">
-            <span class="mb-1 block font-semibold">{$LL.diagramArrows()}</span>
-            <select
-              class={fieldClass}
-              value={chosenEdges[0].arrows}
-              onchange={event => updateEdge({ arrows: event.currentTarget.value as DiagramEdge['arrows'] })}
-            >
-              <option value="end">{$LL.diagramArrowEnd()}</option>
-              <option value="both">{$LL.diagramArrowBoth()}</option>
-              <option value="none">{$LL.diagramArrowNone()}</option>
-            </select>
-          </label>
+          {@render choice(
+            $LL.diagramLine(),
+            edge.route,
+            [
+              ['elbow', $LL.diagramElbow()],
+              ['straight', $LL.diagramStraight()],
+            ],
+            route => updateEdge({ route: route as DiagramEdge['route'] }),
+          )}
+          {@render choice($LL.diagramStartHead(), startHead, heads, value =>
+            updateEdge({ startHead: value as DiagramHead }),
+          )}
+          {@render choice($LL.diagramEndHead(), endHead, heads, value => updateEdge({ endHead: value as DiagramHead }))}
+          {@render choice($LL.diagramStartSide(), edge.fromSide ?? '', ends, value =>
+            updateEdge({ fromSide: (value || undefined) as DiagramSide | undefined }),
+          )}
+          {@render choice($LL.diagramEndSide(), edge.toSide ?? '', ends, value =>
+            updateEdge({ toSide: (value || undefined) as DiagramSide | undefined }),
+          )}
           <label class="flex items-center gap-2">
             <input
               type="checkbox"
-              checked={chosenEdges[0].dashed}
+              checked={edge.dashed}
               onchange={event => updateEdge({ dashed: event.currentTarget.checked })}
             />
             {$LL.diagramDashed()}
           </label>
-          {#if single && 'from' in single}
-            <button
-              type="button"
-              class="text-blue-600 hover:underline dark:text-sky-400"
-              onclick={() => reverse(single.id)}
-            >
-              {$LL.diagramReverse()}
-            </button>
+          {#if oneEdge}
+            <div class="flex flex-wrap gap-3 text-blue-600 dark:text-sky-400">
+              <button type="button" class="hover:underline" onclick={() => reverse(oneEdge)}>
+                {$LL.diagramReverse()}
+              </button>
+              {#if oneEdge.points?.length}
+                <button type="button" class="hover:underline" onclick={() => updateEdge({ points: undefined })}>
+                  {$LL.diagramRemoveBends()}
+                </button>
+              {/if}
+            </div>
           {/if}
         {/if}
       </div>
@@ -792,8 +1263,14 @@
     class={readonly ? '' : 'cursor-move'}
     data-testid="diagram-node-{node.type}"
     onpointerdown={event => pressItem(event, node.id)}
-    ondblclick={() => editText(node.id)}
+    data-id={node.id}
+    oncontextmenu={event => openMenu(event, node.id)}
   >
+    {#if node.type === 'group'}
+      <!-- a boundary is taken hold of by its title or its edge, leaving what is inside to be worked on -->
+      <rect x={node.x} y={node.y} width={node.w} height="36" fill="transparent" />
+      <rect x={node.x} y={node.y} width={node.w} height={node.h} fill="none" stroke="transparent" stroke-width="14" />
+    {/if}
     {@html nodeMarkup(node, theme)}
   </g>
 {/snippet}

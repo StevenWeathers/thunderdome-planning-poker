@@ -1,7 +1,10 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import DiagramEditor from '../../components/diagram/DiagramEditor.svelte';
+  import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
+  import { openDiagramLive } from '../../components/diagram/diagramLive';
+  import type { Collaborator } from '../../components/diagram/diagramPresence';
   import Modal from '../../components/global/Modal.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -28,14 +31,15 @@
 
   const projectPrefix = $derived(`/api/projects/${projectId}`);
   const diagramPath = $derived(`${projectPrefix}/diagrams/${diagramId}`);
-  const AUTOSAVE_AFTER = 1000;
+  const NAME_AFTER = 500;
 
   let meta = $state<Partial<ProjectMeta>>({});
   let diagram = $state.raw<Diagram | null>(null);
   let name = $state('');
   let data = $state.raw<DiagramData>({ nodes: [], edges: [] });
-  let status = $state<'saved' | 'unsaved' | 'saving' | 'conflict' | 'failed'>('saved');
-  let revision = 0;
+  let saved = $state(true);
+  let connected = $state(false);
+  let others = $state.raw<Collaborator[]>([]);
   let version = $state(0);
   let transparent = $state(false);
   let publishing = $state(false);
@@ -45,54 +49,41 @@
 
   const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  // counts changes, so a save knows whether more were made while it was away
-  let changes = 0;
-  let saved = 0;
-  let saving: Promise<boolean> | null = null;
+  let live: ReturnType<typeof openDiagramLive> | undefined;
+  let nameTimer: ReturnType<typeof setTimeout> | undefined;
+  let naming = false;
 
   const json = (path: string, config?: Parameters<ApiClient>[1]) => xfetch(path, config).then(res => res.json());
 
-  /** saves what hasn't been, one request at a time, and reports whether everything is */
-  async function save(): Promise<boolean> {
-    clearTimeout(timer);
-    if (saving) {
-      await saving;
-    }
-    if (saved === changes) return true;
-    if (status === 'conflict' || !name.trim()) return false;
-
-    const sending = changes;
-    status = 'saving';
-    saving = json(diagramPath, { method: 'PUT', body: { name, data, revision } })
-      .then(result => {
-        revision = result.data.revision;
-        saved = sending;
-        status = saved === changes ? 'saved' : 'unsaved';
-        return true;
-      })
-      .catch(error => {
-        status = error?.[1]?.status === 409 ? 'conflict' : 'failed';
-        notifications.danger(status === 'conflict' ? $LL.diagramConflict() : $LL.diagramSaveError());
-        return false;
-      })
-      .finally(() => (saving = null));
-
-    const ok = await saving;
-
-    return ok && saved !== changes ? save() : ok;
+  function sendName() {
+    clearTimeout(nameTimer);
+    if (!naming) return;
+    naming = false;
+    if (name.trim()) live?.commit([{ op: 'name', name: name.trim() }]);
   }
 
-  function changed() {
-    changes++;
-    if (status !== 'conflict') status = 'unsaved';
-    clearTimeout(timer);
-    timer = setTimeout(save, AUTOSAVE_AFTER);
+  function renamed() {
+    naming = true;
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(sendName, NAME_AFTER);
+  }
+
+  /** waits for what was changed here to be saved, which publishing is of */
+  async function settled() {
+    sendName();
+    for (let i = 0; i < 50 && live && !live.session.saved; i++) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    return !!live?.session.saved;
   }
 
   async function publish() {
-    if (!(await save())) return;
-    json(`${diagramPath}/versions`, { body: { note, revision } })
+    if (!(await settled())) {
+      notifications.danger($LL.diagramSaveError());
+      return;
+    }
+    json(`${diagramPath}/versions`, { body: { note, revision: live!.session.revision } })
       .then(result => {
         version = result.data;
         publishing = false;
@@ -119,27 +110,40 @@
 
   const png = () => downloadPng(data, name, transparent).catch(() => notifications.danger($LL.diagramExportError()));
 
-  function load() {
-    Promise.all([json(projectPrefix), json(diagramPath)])
-      .then(([project, result]) => {
-        meta = project.meta ?? {};
-        name = result.data.name;
-        data = result.data.data;
-        revision = result.data.revision;
-        version = result.data.version;
-        changes = saved = 0;
-        status = 'saved';
-        diagram = result.data;
-      })
-      .catch(() => {
-        notifications.danger($LL.diagramLoadError());
-        router.route(`${appRoutes.projects}/${projectId}/diagrams`);
-      });
+  function gone() {
+    notifications.danger($LL.diagramLoadError());
+    router.route(`${appRoutes.projects}/${projectId}/diagrams`);
   }
 
-  function reload() {
-    diagram = null;
-    load();
+  const read = () => json(diagramPath).then(result => result.data as Diagram);
+
+  let left = false;
+
+  function load() {
+    Promise.all([json(projectPrefix), read()])
+      .then(async ([project, result]) => {
+        if (left) return;
+        meta = project.meta ?? {};
+        name = result.name;
+        data = result.data;
+        version = result.version;
+        diagram = result;
+        live = openDiagramLive(projectId, diagramId, result, {
+          read,
+          changed: (state, isSaved) => {
+            data = state.data;
+            saved = isSaved;
+            if (!naming) name = state.name;
+          },
+          connection: is => (connected = is),
+          others: list => (others = list),
+          refused: () => notifications.danger($LL.diagramSaveError()),
+          gone,
+        });
+        await tick();
+        editor?.fitView();
+      })
+      .catch(gone);
   }
 
   onMount(() => {
@@ -149,14 +153,15 @@
     }
     load();
     const warn = (event: BeforeUnloadEvent) => {
-      if (saved !== changes) event.preventDefault();
+      if (live && !live.session.saved) event.preventDefault();
     };
     window.addEventListener('beforeunload', warn);
 
     return () => {
+      left = true;
       window.removeEventListener('beforeunload', warn);
-      // moving to another page keeps what was drawn
-      void save();
+      sendName();
+      live?.close();
     };
   });
 </script>
@@ -184,21 +189,33 @@
           aria-label={$LL.diagramName()}
           maxlength="200"
           bind:value={name}
-          oninput={changed}
+          oninput={renamed}
+          onblur={sendName}
           readonly={!canEdit}
           data-testid="diagram-name"
         />
         <span role="status" class="text-sm text-gray-600 dark:text-gray-400" data-testid="diagram-status">
-          {#if status === 'saving'}
-            {$LL.diagramSaving()}
-          {:else if status === 'saved'}
+          {#if !connected}
+            {$LL.diagramReconnecting()}
+          {:else if saved}
             {$LL.diagramSaved()}
           {:else}
-            {$LL.diagramNotSaved()}
+            {$LL.diagramSaving()}
           {/if}
         </span>
-        {#if status === 'conflict'}
-          <HollowButton onClick={reload}>{$LL.diagramReload()}</HollowButton>
+        {#if others.length}
+          <ul class="flex items-center gap-1" aria-label={$LL.diagramAlsoHere()} data-testid="diagram-others">
+            {#each others as other (other.id)}
+              <li
+                class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white"
+                style:background-color={other.color}
+                title={other.name}
+                aria-label={other.name}
+              >
+                {other.name.slice(0, 2).toUpperCase()}
+              </li>
+            {/each}
+          </ul>
         {/if}
         <label class="flex items-center gap-1 text-sm">
           <input type="checkbox" bind:checked={transparent} />
@@ -214,13 +231,16 @@
       <div class="min-h-0 flex-1">
         <DiagramEditor
           bind:this={editor}
-          initial={diagram.data}
+          {data}
+          {others}
           readonly={!canEdit}
-          onChange={next => {
-            data = next;
-            changed();
-          }}
-        />
+          onOps={ops => live?.commit(ops)}
+          onPointer={state => live?.pointer(state)}
+        >
+          {#snippet linkSection(link, change)}
+            <DiagramLinkSection {xfetch} {projectId} {link} onChange={change} />
+          {/snippet}
+        </DiagramEditor>
       </div>
     </div>
   {/if}

@@ -1,6 +1,15 @@
 // Draws a diagram as SVG markup. The editor, the thumbnails and the downloads all use it, so what is downloaded is
 // what was drawn. Everything written into the markup is a number, a color from the palette or escaped text.
-import type { DiagramColor, DiagramData, DiagramEdge, DiagramNode, DiagramNodeType } from '../../types/diagram';
+import type {
+  DiagramColor,
+  DiagramData,
+  DiagramEdge,
+  DiagramHead,
+  DiagramNode,
+  DiagramNodeType,
+  DiagramPoint,
+  DiagramSide,
+} from '../../types/diagram';
 
 export type DiagramTheme = 'light' | 'dark';
 
@@ -32,8 +41,11 @@ export function stepFontSize(size: number | undefined, by: 1 | -1): number {
 
 /** the shapes offered, grouped as the palette shows them, with the size each starts at */
 export const shapeGroups: { id: 'basic' | 'software' | 'infrastructure'; types: DiagramNodeType[] }[] = [
-  { id: 'basic', types: ['rectangle', 'rounded', 'ellipse', 'diamond', 'text', 'note', 'group'] },
-  { id: 'software', types: ['user', 'browser', 'mobile', 'function', 'container', 'document'] },
+  {
+    id: 'basic',
+    types: ['card', 'rectangle', 'rounded', 'ellipse', 'diamond', 'text', 'note', 'group', 'swimlane', 'lane'],
+  },
+  { id: 'software', types: ['user', 'browser', 'mobile', 'function', 'container', 'document', 'table'] },
   {
     id: 'infrastructure',
     types: ['server', 'database', 'cache', 'queue', 'storage', 'gateway', 'loadbalancer', 'firewall', 'cloud'],
@@ -42,6 +54,10 @@ export const shapeGroups: { id: 'basic' | 'software' | 'infrastructure'; types: 
 
 const sizes: Partial<Record<DiagramNodeType, [number, number]>> = {
   diamond: [140, 100],
+  card: [200, 100],
+  table: [180, 100],
+  swimlane: [240, 400],
+  lane: [600, 160],
   text: [140, 40],
   note: [140, 120],
   group: [360, 240],
@@ -57,6 +73,24 @@ const sizes: Partial<Record<DiagramNodeType, [number, number]>> = {
   loadbalancer: [140, 100],
   gateway: [150, 90],
 };
+
+/** shapes others are placed inside, which move with them and lie under the connectors */
+export const isContainer = (type: DiagramNodeType) => type === 'group' || type === 'swimlane' || type === 'lane';
+
+export const headKinds: DiagramHead[] = [
+  'none',
+  'arrow',
+  'open',
+  'triangle',
+  'diamond',
+  'diamondFilled',
+  'one',
+  'many',
+  'oneOrMany',
+  'zeroOrOne',
+  'zeroOrMany',
+];
+export const sides: DiagramSide[] = ['top', 'right', 'bottom', 'left'];
 
 export const defaultSize = (type: DiagramNodeType): [number, number] => sizes[type] ?? [160, 80];
 
@@ -94,6 +128,16 @@ export const swatch = (color: DiagramColor, theme: DiagramTheme) => palette[them
 const ink: Record<DiagramTheme, string> = { light: '#111827', dark: '#f9fafb' };
 export const background: Record<DiagramTheme, string> = { light: '#ffffff', dark: '#111827' };
 const FONT = 'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace';
+// handwriting where the machine has it, italic either way
+const HAND = 'Caveat, Segoe Print, Bradley Hand, Comic Sans MS, cursive';
+const muted: Record<DiagramTheme, string> = { light: '#6b7280', dark: '#9ca3af' };
+// a sticky note is yellow unless another color is chosen
+const sticky: Record<DiagramTheme, { fill: string; ink: string }> = {
+  light: { fill: '#fef08a', ink: '#422006' },
+  dark: { fill: '#713f12', ink: '#fef9c3' },
+};
+const CAPTION = 11;
 const lineHeight = (size: number) => Math.round(size * 1.3);
 // about the width of a character, close enough to wrap by without measuring
 const charWidth = (size: number) => size * 0.56;
@@ -147,6 +191,27 @@ export function wrapText(text: string, width: number, size = FONT_SIZE): string[
 interface TextStyle {
   size: number;
   color: string;
+  font?: string;
+  bold?: boolean;
+  italic?: boolean;
+  spacing?: number;
+}
+
+/** one line of text from its left end */
+function line(text: string, x: number, y: number, style: TextStyle, anchor = 'start') {
+  return (
+    `<text x="${num(x)}" y="${num(y)}" text-anchor="${anchor}" dominant-baseline="central" ` +
+    `font-family="${style.font ?? FONT}" font-size="${style.size}" fill="${style.color}"` +
+    `${style.bold ? ' font-weight="700"' : ''}${style.italic ? ' font-style="italic"' : ''}` +
+    `${style.spacing ? ` letter-spacing="${style.spacing}"` : ''}>${escape(text)}</text>`
+  );
+}
+
+/** as much of a line as fits the width */
+function clip(text: string, width: number, size: number) {
+  const max = Math.max(1, Math.floor(width / charWidth(size)));
+
+  return text.length > max ? `${text.slice(0, Math.max(1, max - 1))}…` : text;
 }
 
 function label(text: string, cx: number, cy: number, width: number, style: TextStyle, anchor = 'middle') {
@@ -161,8 +226,8 @@ function label(text: string, cx: number, cy: number, width: number, style: TextS
     .join('');
 
   return (
-    `<text text-anchor="${anchor}" dominant-baseline="central" font-family="${FONT}" font-size="${style.size}" ` +
-    `fill="${style.color}">${spans}</text>`
+    `<text text-anchor="${anchor}" dominant-baseline="central" font-family="${style.font ?? FONT}" font-size="${style.size}" ` +
+    `fill="${style.color}"${style.italic ? ' font-style="italic"' : ''}>${spans}</text>`
   );
 }
 
@@ -177,7 +242,7 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
   const rect = (x: number, y: number, width: number, height: number, r = 0, extra = '') =>
     `<rect x="${n(x)}" y="${n(y)}" width="${n(width)}" height="${n(height)}" rx="${n(r)}" ${extra}/>`;
   const path = (d: string, extra = '') => `<path d="${d}" ${extra}/>`;
-  const line = (d: string) => path(d, 'fill="none"');
+  const stroke = (d: string) => path(d, 'fill="none"');
   const circle = (cx: number, cy: number, r: number) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}"/>`;
   // an upright cylinder, the depth of its ends following its height
   const cylinder = () => {
@@ -188,7 +253,7 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
         path(
           `M0 ${n(d)}C0 ${n(-d / 3)} ${n(w)} ${n(-d / 3)} ${n(w)} ${n(d)}V${n(h - d)}` +
             `C${n(w)} ${n(h + d / 3)} 0 ${n(h + d / 3)} 0 ${n(h - d)}Z`,
-        ) + line(`M0 ${n(d)}C0 ${n(d * 2.3)} ${n(w)} ${n(d * 2.3)} ${n(w)} ${n(d)}`),
+        ) + stroke(`M0 ${n(d)}C0 ${n(d * 2.3)} ${n(w)} ${n(d * 2.3)} ${n(w)} ${n(d)}`),
     };
   };
 
@@ -210,16 +275,24 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
     case 'text':
       // nothing to see, but something to take hold of
       return { shape: rect(0, 0, w, h, 0, 'fill="transparent" stroke="none"'), text: [w / 2, h / 2, w, h] };
-    case 'note': {
-      const f = Math.min(18, w / 4, h / 4);
+    case 'note':
+      // the shadow sits under it, and the handwriting is wider than print
       return {
         shape:
-          path(`M0 0H${n(w)}V${n(h - f)}L${n(w - f)} ${n(h)}H0Z`) + line(`M${n(w - f)} ${n(h)}V${n(h - f)}H${n(w)}`),
-        text: [w / 2, h / 2, w - 16, h - 12],
+          rect(3, 4, w, h, 2, 'fill="#000000" fill-opacity="0.12" stroke="none"') +
+          rect(0, 0, w, h, 2, 'stroke="none"'),
+        text: [w / 2, h / 2, w - 24, h - 12],
       };
-    }
     case 'group':
-      return { shape: rect(0, 0, w, h, 8, 'stroke-dasharray="8 5" fill-opacity="0.35"') };
+      return { shape: rect(0, 0, w, h, 12, 'stroke-dasharray="7 6" stroke-width="1.25" fill="none"') };
+    case 'swimlane':
+      return { shape: rect(0, 0, w, h, 8, 'fill-opacity="0.25"') + path(`M0 34H${n(w)}`, 'fill="none"') };
+    case 'lane':
+      return { shape: rect(0, 0, w, h, 8, 'fill-opacity="0.25"') + path(`M34 0V${n(h)}`, 'fill="none"') };
+    case 'card':
+      return { shape: rect(0, 0, w, h, 12), text: [w / 2, h / 2, w - 40, h - 16] };
+    case 'table':
+      return { shape: rect(0, 0, w, h, 6), text: [w / 2, h / 2, w - 20, h] };
     case 'database': {
       const { d, shape } = cylinder();
       return { shape, text: [w / 2, (h + d * 1.5) / 2, w - 12, h - d * 2.5] };
@@ -244,7 +317,7 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
           path(
             `M${n(d)} 0H${n(w - d)}C${n(w + d / 3)} 0 ${n(w + d / 3)} ${n(h)} ${n(w - d)} ${n(h)}H${n(d)}` +
               `C${n(-d / 3)} ${n(h)} ${n(-d / 3)} 0 ${n(d)} 0Z`,
-          ) + line(`M${n(w - d)} 0C${n(w - d * 2.3)} 0 ${n(w - d * 2.3)} ${n(h)} ${n(w - d)} ${n(h)}`),
+          ) + stroke(`M${n(w - d)} 0C${n(w - d * 2.3)} 0 ${n(w - d * 2.3)} ${n(h)} ${n(w - d)} ${n(h)}`),
         text: [(w - d) / 2, h / 2, w - d * 3, h - 8],
       };
     }
@@ -258,12 +331,13 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
       };
     }
     case 'server': {
-      const slot = [0.25, 0.5, 0.75].map(at => circle(14, h * at, 3) + line(`M24 ${n(h * at)}H36`)).join('');
+      const slot = [0.25, 0.5, 0.75].map(at => circle(14, h * at, 3) + stroke(`M24 ${n(h * at)}H36`)).join('');
       return { shape: rect(0, 0, w, h, 4) + slot, text: [(w + 40) / 2, h / 2, w - 52, h - 8] };
     }
     case 'container':
       return {
-        shape: rect(0, 0, w, h, 4) + line([0.2, 0.35, 0.65, 0.8].map(at => `M${n(w * at)} 6V${n(h * 0.25)}`).join('')),
+        shape:
+          rect(0, 0, w, h, 4) + stroke([0.2, 0.35, 0.65, 0.8].map(at => `M${n(w * at)} 6V${n(h * 0.25)}`).join('')),
         text: [w / 2, h * 0.62, w - 12, h * 0.7],
       };
     case 'function':
@@ -287,7 +361,7 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
         shape:
           rect(0, 0, w, h, 8) +
           circle(x, 16, 6) +
-          line(`M${n(x)} 22V30M${n(x - 24)} 44V36H${n(x + 24)}V44M${n(x)} 30V44`) +
+          stroke(`M${n(x)} 22V30M${n(x - 24)} 44V36H${n(x + 24)}V44M${n(x)} 30V44`) +
           [-24, 0, 24].map(dx => circle(x + dx, 48, 4)).join(''),
         text: [w / 2, (h + 54) / 2, w - 12, h - 56],
       };
@@ -319,13 +393,13 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
       return {
         shape:
           rect(0, 0, w, h, 6) +
-          line(`M0 22H${n(w)}M44 11H${n(w - 10)}`) +
+          stroke(`M0 22H${n(w)}M44 11H${n(w - 10)}`) +
           [10, 20, 30].map(x => circle(x, 11, 3)).join(''),
         text: [w / 2, (h + 22) / 2, w - 12, h - 26],
       };
     case 'mobile':
       return {
-        shape: rect(0, 0, w, h, 12) + line(`M${n(w * 0.35)} 10H${n(w * 0.65)}`) + circle(w / 2, h - 12, 4),
+        shape: rect(0, 0, w, h, 12) + stroke(`M${n(w * 0.35)} 10H${n(w * 0.65)}`) + circle(w / 2, h - 12, 4),
         text: [w / 2, h / 2, w - 10, h - 40],
       };
     case 'user': {
@@ -352,35 +426,159 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
   }
 }
 
-export function nodeMarkup(node: DiagramNode, theme: DiagramTheme): string {
-  const { fill, stroke } = palette[theme][node.color] ?? palette[theme].default;
-  const style = { size: node.fontSize || FONT_SIZE, color: inkColor(node.textColor, theme) };
-  const { shape, text } = draw(node.type, node.w, node.h, style.size);
-  let words = text ? label(node.text, text[0], text[1], text[2], style) : '';
-  if (node.type === 'group' && node.text) {
-    const lines = wrapText(node.text, node.w - 24, style.size);
-    const middle = style.size + 2 + ((lines.length - 1) * lineHeight(style.size)) / 2;
-    words = label(node.text, 12, middle, node.w - 24, style, 'start');
+/** the lines of a card: its title, what is said under it, and its caption */
+function cardLines(node: DiagramNode, size: number) {
+  const [title = '', ...rest] = node.text.split('\n');
+  const width = node.w - 40;
+
+  return {
+    title: title ? wrapText(title, width / 1.06, size + 2) : [],
+    body: rest.length ? wrapText(rest.join('\n'), width, size) : [],
+    caption: node.caption ? clip(node.caption.toUpperCase(), width - 8, CAPTION) : '',
+  };
+}
+
+function cardHeight(node: DiagramNode, size: number) {
+  const { title, body, caption } = cardLines(node, size);
+
+  return title.length * lineHeight(size + 2) + body.length * lineHeight(size) + (caption ? 20 : 0) + 32;
+}
+
+/** what is written on a shape, placed as its kind has it */
+function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
+  const size = node.fontSize || FONT_SIZE;
+  const color = inkColor(node.textColor, theme);
+  const style: TextStyle = { size, color };
+
+  if (node.type === 'group') {
+    if (!node.text) return '';
+    const title: TextStyle = {
+      size: size - 1,
+      color: node.textColor ? color : muted[theme],
+      font: MONO,
+      spacing: 1.5,
+    };
+
+    return line(clip(node.text.replaceAll('\n', ' ').toUpperCase(), node.w - 48, size + 2), 24, size + 16, title);
   }
+  if (node.type === 'swimlane') {
+    return label(clip(node.text.replaceAll('\n', ' '), node.w - 16, size), node.w / 2, 17, node.w * 2, style);
+  }
+  if (node.type === 'lane') {
+    const name = clip(node.text.replaceAll('\n', ' '), node.h - 16, size);
+
+    return name
+      ? `<g transform="translate(17 ${num(node.h / 2)}) rotate(-90)">${label(name, 0, 0, node.h * 2, style)}</g>`
+      : '';
+  }
+  if (node.type === 'card') {
+    const { title, body, caption } = cardLines(node, size);
+    let y = 16 + lineHeight(size + 2) / 2;
+    let markup = '';
+    for (const row of title) {
+      markup += line(row, 22, y, { size: size + 2, color, bold: true });
+      y += lineHeight(size + 2);
+    }
+    for (const row of body) {
+      markup += line(row, 22, y, style);
+      y += lineHeight(size);
+    }
+    if (caption) {
+      markup += line(caption, 22, y + 4, { size: CAPTION, color: muted[theme], font: MONO, spacing: 1 });
+    }
+
+    return markup;
+  }
+  if (node.type === 'table') {
+    const [title = '', ...rows] = node.text.split('\n');
+    const step = lineHeight(size);
+    const head = step + 10;
+    const rule = lineColor(node.color, theme);
+    let markup = line(clip(title, node.w - 20, size), node.w / 2, head / 2, { size, color, bold: true }, 'middle');
+    markup += `<path d="M0 ${num(head)}H${num(node.w)}" stroke="${rule}" stroke-width="1.25" fill="none"/>`;
+    rows.forEach((row, i) => {
+      const y = head + 4 + step * i + step / 2;
+      if (y + step / 2 <= node.h) markup += line(clip(row, node.w - 20, size), 10, y, { size, color, font: MONO });
+    });
+
+    return markup;
+  }
+  if (!text) return '';
+  if (node.type === 'note') {
+    const chosen = node.textColor ? color : node.color === 'default' ? sticky[theme].ink : color;
+
+    return label(node.text, text[0], text[1], text[2], { size: size + 2, color: chosen, font: HAND, italic: true });
+  }
+
+  return label(node.text, text[0], text[1], text[2], style);
+}
+
+// the step a shape is in, on its top left corner
+const badge = (step: number, theme: DiagramTheme) =>
+  `<circle cx="0" cy="0" r="15" fill="${ink[theme]}" stroke="${background[theme]}" stroke-width="2"/>` +
+  line(String(step), 0, 0, { size: 13, color: background[theme], bold: true, font: MONO }, 'middle');
+
+// what a shape is tied to, on its bottom edge
+function tag(node: DiagramNode, theme: DiagramTheme) {
+  const name = clip(node.link!.label, Math.max(60, node.w - 16), CAPTION);
+  const width = name.length * CAPTION * 0.62 + 14;
+  const color = lineColor('blue', theme);
+
+  return (
+    `<rect x="${num((node.w - width) / 2)}" y="${num(node.h - 9)}" width="${num(width)}" height="18" rx="9" ` +
+    `fill="${background[theme]}" stroke="${color}"/>` +
+    line(name, node.w / 2, node.h, { size: CAPTION, color, font: MONO }, 'middle')
+  );
+}
+
+export function nodeMarkup(node: DiagramNode, theme: DiagramTheme): string {
+  let { fill, stroke } = palette[theme][node.color] ?? palette[theme].default;
+  if (node.type === 'note' && node.color === 'default') fill = sticky[theme].fill;
+  const { shape, text } = draw(node.type, node.w, node.h, node.fontSize || FONT_SIZE);
+  const inside =
+    `<g fill="${fill}" stroke="${stroke}" color="${stroke}" stroke-width="1.75" stroke-linejoin="round">${shape}</g>` +
+    words(node, theme, text);
+  // a sticky note is never quite straight
+  const tilted =
+    node.type === 'note' ? `<g transform="rotate(-1.5 ${num(node.w / 2)} ${num(node.h / 2)})">${inside}</g>` : inside;
 
   return (
     `<g transform="translate(${num(node.x)} ${num(node.y)})" direction="ltr">` +
-    `<g fill="${fill}" stroke="${stroke}" color="${stroke}" stroke-width="1.75" stroke-linejoin="round">${shape}</g>` +
-    `${words}</g>`
+    tilted +
+    (node.link ? tag(node, theme) : '') +
+    (node.step ? badge(node.step, theme) : '') +
+    '</g>'
   );
 }
 
 /** the shape made large enough to hold its label. It never shrinks, so a size chosen by hand is kept. */
 export function fitNode(node: DiagramNode): DiagramNode {
   // these hold their labels at the edge, not inside
-  if (!node.text || node.type === 'group' || node.type === 'user') {
+  if (!node.text || isContainer(node.type) || node.type === 'user') {
     return node;
   }
   const size = node.fontSize || FONT_SIZE;
   let { w, h } = node;
+  if (node.type === 'card') {
+    h = Math.max(h, Math.ceil(cardHeight(node, size) / 10) * 10);
+
+    return h === node.h ? node : { ...node, h };
+  }
+  if (node.type === 'table') {
+    const lines = node.text.split('\n');
+    const widest = Math.max(...lines.map(row => row.length));
+    w = Math.max(w, Math.ceil((widest * charWidth(size) * 1.08 + 24) / 10) * 10);
+    h = Math.max(h, Math.ceil((lines.length * lineHeight(size) + 20) / 10) * 10);
+
+    return w === node.w && h === node.h ? node : { ...node, w, h };
+  }
   for (let tries = 0; tries < 200; tries++) {
     const [, , width, room] = draw(node.type, w, h, size).text!;
-    if (wrapText(node.text, width, size).length * lineHeight(size) <= room) {
+    if (
+      wrapText(node.text, width, node.type === 'note' ? size + 2 : size).length *
+        lineHeight(node.type === 'note' ? size + 2 : size) <=
+      room
+    ) {
       break;
     }
     // a function's ends widen with its height, so only width makes room in it
@@ -393,27 +591,130 @@ export function fitNode(node: DiagramNode): DiagramNode {
 
 type Point = [number, number];
 
-/** the points a connector runs through, from the side of one shape to the facing side of the other */
-export function edgePoints(edge: Pick<DiagramEdge, 'route'>, from: DiagramNode, to: DiagramNode): Point[] {
+const STUB = 20;
+const normals: Record<DiagramSide, Point> = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
+const flat = (side: DiagramSide) => side === 'left' || side === 'right';
+
+/** the middle of one side of a shape */
+export function sidePoint(node: DiagramNode, side: DiagramSide): Point {
+  const [nx, ny] = normals[side];
+
+  return [node.x + (node.w * (nx + 1)) / 2, node.y + (node.h * (ny + 1)) / 2];
+}
+
+/** the side of a shape that faces a point */
+function facing(node: DiagramNode, [x, y]: Point): DiagramSide {
+  const dx = x - (node.x + node.w / 2);
+  const dy = y - (node.y + node.h / 2);
+  if (Math.abs(dx) / node.w > Math.abs(dy) / node.h) return dx > 0 ? 'right' : 'left';
+
+  return dy > 0 ? 'bottom' : 'top';
+}
+
+type Route = Pick<DiagramEdge, 'route' | 'fromSide' | 'toSide' | 'points'>;
+
+/** the sides a connector leaves and arrives by */
+export function edgeSides(edge: Route, from: DiagramNode, to: DiagramNode): [DiagramSide, DiagramSide] {
+  const bends = edge.points ?? [];
+  if (bends.length) {
+    const first = bends[0];
+    const last = bends[bends.length - 1];
+    return [edge.fromSide ?? facing(from, [first.x, first.y]), edge.toSide ?? facing(to, [last.x, last.y])];
+  }
   const dx = to.x + to.w / 2 - (from.x + from.w / 2);
   const dy = to.y + to.h / 2 - (from.y + from.h / 2);
   const across = Math.abs(dx) / (from.w + to.w) > Math.abs(dy) / (from.h + to.h);
-  const start: Point = across
-    ? [from.x + (dx > 0 ? from.w : 0), from.y + from.h / 2]
-    : [from.x + from.w / 2, from.y + (dy > 0 ? from.h : 0)];
-  const end: Point = across
-    ? [to.x + (dx > 0 ? 0 : to.w), to.y + to.h / 2]
-    : [to.x + to.w / 2, to.y + (dy > 0 ? 0 : to.h)];
-  if (edge.route !== 'elbow') {
-    return [start, end];
-  }
-  if (across) {
-    const middle = (start[0] + end[0]) / 2;
-    return [start, [middle, start[1]], [middle, end[1]], end];
-  }
-  const middle = (start[1] + end[1]) / 2;
 
-  return [start, [start[0], middle], [end[0], middle], end];
+  return [
+    edge.fromSide ?? (across ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'bottom' : 'top'),
+    edge.toSide ?? (across ? (dx > 0 ? 'left' : 'right') : dy > 0 ? 'top' : 'bottom'),
+  ];
+}
+
+/** the right-angled way from one side to another */
+function elbow(start: Point, out: DiagramSide, end: Point, into: DiagramSide): Point[] {
+  const [ox, oy] = normals[out];
+  const [ix, iy] = normals[into];
+  const s: Point = [start[0] + ox * STUB, start[1] + oy * STUB];
+  const e: Point = [end[0] + ix * STUB, end[1] + iy * STUB];
+
+  if (flat(out) && flat(into)) {
+    if (out === into) {
+      const x = out === 'right' ? Math.max(s[0], e[0]) : Math.min(s[0], e[0]);
+      return [start, [x, start[1]], [x, end[1]], end];
+    }
+    if ((end[0] - start[0]) * ox >= 0) {
+      const x = (start[0] + end[0]) / 2;
+      return [start, [x, start[1]], [x, end[1]], end];
+    }
+    const y = (start[1] + end[1]) / 2;
+    return [start, s, [s[0], y], [e[0], y], e, end];
+  }
+  if (!flat(out) && !flat(into)) {
+    if (out === into) {
+      const y = out === 'bottom' ? Math.max(s[1], e[1]) : Math.min(s[1], e[1]);
+      return [start, [start[0], y], [end[0], y], end];
+    }
+    if ((end[1] - start[1]) * oy >= 0) {
+      const y = (start[1] + end[1]) / 2;
+      return [start, [start[0], y], [end[0], y], end];
+    }
+    const x = (start[0] + end[0]) / 2;
+    return [start, s, [x, s[1]], [x, e[1]], e, end];
+  }
+  // one corner does it where it lies ahead of both ends
+  const corner: Point = flat(out) ? [end[0], start[1]] : [start[0], end[1]];
+  const ahead = (corner[0] - start[0]) * ox + (corner[1] - start[1]) * oy >= 0;
+  const arriving = (corner[0] - end[0]) * ix + (corner[1] - end[1]) * iy >= 0;
+  if (ahead && arriving) return [start, corner, end];
+  const turn: Point = flat(out) ? [s[0], e[1]] : [e[0], s[1]];
+
+  return [start, s, turn, e, end];
+}
+
+/** the points a connector runs through, from one shape, through its bends, to the other */
+export function edgePoints(edge: Route, from: DiagramNode, to: DiagramNode): Point[] {
+  const [out, into] = edgeSides(edge, from, to);
+  const start = sidePoint(from, out);
+  const end = sidePoint(to, into);
+  const bends: Point[] = (edge.points ?? []).map(p => [p.x, p.y]);
+  if (edge.route !== 'elbow') return [start, ...bends, end];
+  if (!bends.length) return elbow(start, out, end, into);
+
+  const through = [start, ...bends, end];
+  const path: Point[] = [start];
+  for (let i = 1; i < through.length; i++) {
+    const [a, b] = [through[i - 1], through[i]];
+    if (a[0] !== b[0] && a[1] !== b[1]) {
+      // leaves the first shape, and arrives at the last, straight out from its side
+      const acrossFirst = i === 1 ? flat(out) : i === through.length - 1 ? !flat(into) : true;
+      path.push(acrossFirst ? [b[0], a[1]] : [a[0], b[1]]);
+    }
+    path.push(b);
+  }
+
+  return path;
+}
+
+/** where a connector's bends can be taken hold of: each bend, and between each pair to make a new one */
+export function bendHandles(edge: DiagramEdge, from: DiagramNode, to: DiagramNode) {
+  const points = edgePoints(edge, from, to);
+  const bends: DiagramPoint[] = edge.points ?? [];
+  if (!bends.length) {
+    const [x, y] = halfway(points);
+    return [{ x, y, index: 0, exists: false }];
+  }
+  const through: Point[] = [points[0], ...bends.map(p => [p.x, p.y] as Point), points[points.length - 1]];
+
+  return [
+    ...bends.map((p, index) => ({ x: p.x, y: p.y, index, exists: true })),
+    ...through.slice(1).map((p, index) => ({
+      x: (p[0] + through[index][0]) / 2,
+      y: (p[1] + through[index][1]) / 2,
+      index,
+      exists: false,
+    })),
+  ];
 }
 
 /** the point halfway along the line */
@@ -434,13 +735,51 @@ function halfway(points: Point[]): Point {
   return points[0];
 }
 
-// a head drawn as a shape of its own, which every program that opens the file shows
-function arrowhead(tip: Point, from: Point, color: string) {
-  const angle = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
-  const wing = (turn: number) =>
-    `${num(tip[0] - 11 * Math.cos(angle + turn))} ${num(tip[1] - 11 * Math.sin(angle + turn))}`;
+export const edgeHeads = (edge: DiagramEdge): [DiagramHead, DiagramHead] => [
+  edge.startHead ?? (edge.arrows === 'both' ? 'arrow' : 'none'),
+  edge.endHead ?? (edge.arrows === 'none' ? 'none' : 'arrow'),
+];
 
-  return `<path d="M${num(tip[0])} ${num(tip[1])}L${wing(0.42)}L${wing(-0.42)}Z" fill="${color}"/>`;
+// heads are drawn as shapes of their own, which every program that opens the file shows
+function head(kind: DiagramHead, tip: Point, from: Point, color: string, theme: DiagramTheme) {
+  if (kind === 'none') return '';
+  const angle = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
+  const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
+  // a point so far back from the tip, and so far to the side of the line
+  const at = (back: number, side = 0) =>
+    `${num(tip[0] - ux * back - uy * side)} ${num(tip[1] - uy * back + ux * side)}`;
+  const solid = (d: string, fill: string) => `<path d="${d}" fill="${fill}" stroke="${color}" stroke-width="1.5"/>`;
+  const open = (d: string) => solid(d, 'none');
+  const ring = (back: number) => {
+    const [cx, cy] = [tip[0] - ux * back, tip[1] - uy * back];
+    return `<circle cx="${num(cx)}" cy="${num(cy)}" r="4.5" fill="${background[theme]}" stroke="${color}" stroke-width="1.5"/>`;
+  };
+  const bar = (back: number) => open(`M${at(back, 7)}L${at(back, -7)}`);
+  const foot = open(`M${at(0, 7)}L${at(13)}L${at(0, -7)}`);
+  const rhombus = `M${at(0)}L${at(9, 6)}L${at(18)}L${at(9, -6)}Z`;
+
+  switch (kind) {
+    case 'arrow':
+      return `<path d="M${at(0)}L${at(10, 4.5)}L${at(10, -4.5)}Z" fill="${color}"/>`;
+    case 'open':
+      return open(`M${at(10, 6)}L${at(0)}L${at(10, -6)}`);
+    case 'triangle':
+      return solid(`M${at(0)}L${at(13, 7)}L${at(13, -7)}Z`, background[theme]);
+    case 'diamond':
+      return solid(rhombus, background[theme]);
+    case 'diamondFilled':
+      return solid(rhombus, color);
+    case 'one':
+      return bar(8) + bar(13);
+    case 'many':
+      return foot;
+    case 'oneOrMany':
+      return foot + bar(17);
+    case 'zeroOrOne':
+      return bar(8) + ring(18);
+    case 'zeroOrMany':
+      return foot + ring(19);
+  }
 }
 
 export const pointsPath = (points: Point[]) =>
@@ -452,18 +791,30 @@ export function edgeMarkup(edge: DiagramEdge, from: DiagramNode, to: DiagramNode
   // an elbow's last leg can have no length, so the heads follow the last that does
   const legs = points.filter((p, i) => !i || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]);
   let markup =
-    `<path d="${pointsPath(points)}" fill="none" stroke="${color}" stroke-width="1.75"` +
+    `<path d="${pointsPath(points)}" fill="none" stroke="${color}" stroke-width="1.75" stroke-linejoin="round"` +
     `${edge.dashed ? ' stroke-dasharray="7 5"' : ''}/>`;
   if (legs.length > 1) {
-    if (edge.arrows !== 'none') {
-      markup += arrowhead(legs[legs.length - 1], legs[legs.length - 2], color);
-    }
-    if (edge.arrows === 'both') {
-      markup += arrowhead(legs[0], legs[1], color);
-    }
+    const [start, end] = edgeHeads(edge);
+    markup += head(end, legs[legs.length - 1], legs[legs.length - 2], color, theme);
+    markup += head(start, legs[0], legs[1], color, theme);
   }
 
   return markup;
+}
+
+/** where a connector's label goes: above its longest level stretch, or else over the middle of its longest */
+export function labelPlace(edge: DiagramEdge, from: DiagramNode, to: DiagramNode) {
+  const points = edgePoints(edge, from, to);
+  const legs = points.slice(1).map((p, i) => ({
+    x: (p[0] + points[i][0]) / 2,
+    y: (p[1] + points[i][1]) / 2,
+    length: Math.hypot(p[0] - points[i][0], p[1] - points[i][1]),
+    level: Math.abs(p[1] - points[i][1]) < 1,
+  }));
+  // a level stretch is preferred, as words sit along it
+  const score = (leg: (typeof legs)[number]) => leg.length * (leg.level ? 1.6 : 1);
+
+  return legs.reduce((best, leg) => (score(leg) > score(best) ? leg : best), legs[0]);
 }
 
 /** a connector's label, drawn over every shape so that a short connector's can still be read */
@@ -471,25 +822,29 @@ export function edgeLabelMarkup(edge: DiagramEdge, from: DiagramNode, to: Diagra
   if (!edge.text) {
     return '';
   }
-  const [x, y] = halfway(edgePoints(edge, from, to));
-  const style = { size: edge.fontSize || FONT_SIZE, color: inkColor(edge.textColor, theme) };
-  const space = (160 * style.size) / FONT_SIZE;
-  const lines = wrapText(edge.text, space, style.size);
-  const width = Math.max(...lines.map(line => line.length)) * charWidth(style.size) + 10;
-  const height = lines.length * lineHeight(style.size) + 2;
+  const place = labelPlace(edge, from, to);
+  const size = edge.fontSize || FONT_SIZE - 1;
+  // in the line's color unless another is chosen, so a colored path reads as one thing
+  const color = inkColor(edge.textColor ?? edge.color, theme);
+  const lines = wrapText(edge.text, (220 * size) / FONT_SIZE, size);
+  const width = Math.max(...lines.map(row => row.length)) * size * 0.61 + 8;
+  const height = lines.length * lineHeight(size);
+  const x = place.x;
+  const y = place.level ? place.y - height / 2 - 3 : place.y;
+  const top = y - ((lines.length - 1) * lineHeight(size)) / 2;
 
   return (
     `<rect x="${num(x - width / 2)}" y="${num(y - height / 2)}" width="${num(width)}" height="${num(height)}" ` +
-    `rx="4" fill="${background[theme]}"/>` +
-    label(edge.text, x, y, space, style)
+    `rx="3" fill="${background[theme]}"/>` +
+    lines.map((row, i) => line(row, x, top + i * lineHeight(size), { size, color, font: MONO }, 'middle')).join('')
   );
 }
 
 /** groups lie under the connectors, everything else over them */
 export function layers(data: DiagramData) {
   return {
-    groups: data.nodes.filter(node => node.type === 'group'),
-    shapes: data.nodes.filter(node => node.type !== 'group'),
+    groups: data.nodes.filter(node => isContainer(node.type)),
+    shapes: data.nodes.filter(node => !isContainer(node.type)),
   };
 }
 
@@ -498,8 +853,9 @@ export function bounds(data: DiagramData) {
   if (!data.nodes.length) {
     return { x: 0, y: 0, w: 320, h: 200 };
   }
-  const xs = data.nodes.flatMap(node => [node.x, node.x + node.w]);
-  const ys = data.nodes.flatMap(node => [node.y, node.y + node.h]);
+  const bends = data.edges.flatMap(edge => edge.points ?? []);
+  const xs = [...data.nodes.flatMap(node => [node.x, node.x + node.w]), ...bends.map(p => p.x)];
+  const ys = [...data.nodes.flatMap(node => [node.y, node.y + node.h]), ...bends.map(p => p.y)];
   const x = Math.min(...xs);
   const y = Math.min(...ys);
 
