@@ -85940,6 +85940,158 @@
                 ]
             }
         },
+        "/projects/{projectId}/diagram-sql": {
+            "post": {
+                "description": "makes a diagram of the tables of a PostgreSQL, MySQL or SQL Server script, a connector for each foreign\nkey, laid out by how they are related. The script is neither stored nor logged, only the drawing is.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Project Diagram From SQL",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the script and what to draw of it",
+                        "name": "script",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramSQLRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramSQLResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/diagram-sql/tables": {
+            "post": {
+                "description": "reads the tables of a PostgreSQL, MySQL or SQL Server script, to choose which to draw. The script is\nneither stored nor logged, and the request is at most 2 MB.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "List SQL Tables",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the script",
+                        "name": "script",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramSQLTablesRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramSQLTables"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/diagrams": {
             "get": {
                 "description": "get a project's diagrams, the last changed first",
@@ -149447,6 +149599,89 @@
                 }
             }
         },
+        "http.diagramSQLRequestBody": {
+            "type": "object",
+            "properties": {
+                "keysOnly": {
+                    "description": "KeysOnly leaves out the columns that are not part of a key",
+                    "type": "boolean"
+                },
+                "name": {
+                    "description": "Name is the diagram's",
+                    "type": "string"
+                },
+                "sql": {
+                    "description": "SQL is a PostgreSQL, MySQL or SQL Server script. It is read and not kept.",
+                    "type": "string"
+                },
+                "tables": {
+                    "description": "Tables are those to draw, as the tables of the script are named. All of them when left out.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "http.diagramSQLResult": {
+            "type": "object",
+            "properties": {
+                "diagram": {
+                    "$ref": "#/definitions/thunderdome.Diagram"
+                },
+                "skipped": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sqlschema.Skipped"
+                    }
+                }
+            }
+        },
+        "http.diagramSQLTable": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "references": {
+                    "description": "References are the tables its foreign keys point at",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "http.diagramSQLTables": {
+            "type": "object",
+            "properties": {
+                "skipped": {
+                    "description": "Skipped is what of the script says nothing about tables, couldn't be read or can't be drawn",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sqlschema.Skipped"
+                    }
+                },
+                "tables": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/http.diagramSQLTable"
+                    }
+                }
+            }
+        },
+        "http.diagramSQLTablesRequestBody": {
+            "type": "object",
+            "properties": {
+                "sql": {
+                    "description": "SQL is a PostgreSQL, MySQL or SQL Server script. It is read and not kept.",
+                    "type": "string"
+                }
+            }
+        },
         "http.diagramWatchResponse": {
             "type": "object",
             "properties": {
@@ -155262,6 +155497,20 @@
                     "type": "string"
                 },
                 "userName": {
+                    "type": "string"
+                }
+            }
+        },
+        "sqlschema.Skipped": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "statement": {
                     "type": "string"
                 }
             }

@@ -42,7 +42,7 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 			(storyboardapi.IsStoryboardAttachmentUpload(r, prefix) && s.Config.FeatureStoryboardAttachments) ||
 			(userapi.IsUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
 			(orgapi.IsEntityLogoUpload(r, prefix) && s.Config.FeatureLogoUploads) ||
-			projectapi.IsProjectImportFileUpload(r, prefix) || orgapi.IsReportingImport(r, prefix) || orgapi.IsProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
+			projectapi.IsProjectImportFileUpload(r, prefix) || projectapi.IsDiagramSQL(r, prefix) || orgapi.IsReportingImport(r, prefix) || orgapi.IsProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
 			wikiapi.IsWikiBody(r, prefix, s.wikiConfig) || (mcpapi.IsRequest(r, prefix) && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled) {
 			h.ServeHTTP(w, r)
 			return

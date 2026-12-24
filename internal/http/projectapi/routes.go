@@ -256,6 +256,9 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/imports/{importId}/mapping", projectImport(s.handleProjectImportMappingSave()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/imports/{importId}/run", projectImport(s.handleProjectImportRun()))
 		diagrams := prefix + "/api/projects/{projectId}/diagrams"
+		diagramSQL := prefix + "/api/projects/{projectId}/diagram-sql"
+		router.Handle("POST "+diagramSQL, s.ProjectUser(s.handleProjectDiagramSQLCreate()))
+		router.Handle("POST "+diagramSQL+"/tables", s.ProjectUser(s.handleProjectDiagramSQLTables()))
 		router.Handle("GET "+diagrams, s.ProjectUser(s.handleGetProjectDiagrams()))
 		router.Handle("POST "+diagrams, s.ProjectUser(s.handleProjectDiagramCreate()))
 		router.Handle("GET "+diagrams+"/{diagramId}", s.ProjectUser(s.handleGetProjectDiagram()))
