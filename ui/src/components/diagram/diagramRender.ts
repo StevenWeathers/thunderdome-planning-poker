@@ -641,14 +641,23 @@ const badge = (step: number, theme: DiagramTheme) =>
   `<circle cx="0" cy="0" r="15" fill="${ink[theme]}" stroke="${background[theme]}" stroke-width="2"/>` +
   line(String(step), 0, 0, { size: 13, color: background[theme], bold: true, font: MONO }, 'middle');
 
+/** what is written in the tag of a linked shape, and the tag's place within the shape */
+export function linkTag(node: DiagramNode) {
+  // one leading to another diagram says so
+  const text = node.link!.type === 'diagram' ? `⤵ ${node.link!.label}` : node.link!.label;
+  const name = clip(text, Math.max(60, node.w - 16), CAPTION);
+  const width = name.length * CAPTION * 0.62 + 14;
+
+  return { name, x: (node.w - width) / 2, y: node.h - 9, width, height: 18 };
+}
+
 // what a shape is tied to, on its bottom edge
 function tag(node: DiagramNode, theme: DiagramTheme) {
-  const name = clip(node.link!.label, Math.max(60, node.w - 16), CAPTION);
-  const width = name.length * CAPTION * 0.62 + 14;
+  const { name, x, y, width, height } = linkTag(node);
   const color = lineColor('blue', theme);
 
   return (
-    `<rect x="${num((node.w - width) / 2)}" y="${num(node.h - 9)}" width="${num(width)}" height="18" rx="9" ` +
+    `<rect x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${height}" rx="9" ` +
     `fill="${background[theme]}" stroke="${color}"/>` +
     line(name, node.w / 2, node.h, { size: CAPTION, color, font: MONO }, 'middle')
   );

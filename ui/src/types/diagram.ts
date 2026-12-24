@@ -71,7 +71,7 @@ export interface DiagramPoint {
 
 /** what of the project a shape is tied to, and what it was called when it was */
 export interface DiagramLink {
-  type: 'workItem' | 'service';
+  type: 'workItem' | 'service' | 'diagram';
   id: string;
   label: string;
 }

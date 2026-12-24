@@ -66,6 +66,53 @@
   let comments = $state.raw<DiagramComment[]>([]);
   let showComments = $state(false);
   let selectedIds = $state.raw<string[]>([]);
+  // the project's diagrams, read only once a link to one is shown or being chosen
+  let diagrams = $state.raw<{ id: string; name: string }[] | null>(null);
+  // the diagrams followed to reach this one, the first first
+  let trail = $state.raw<string[]>([]);
+  const TRAIL_MAX = 10;
+  let reading: Promise<{ id: string; name: string }[]> | null = null;
+  const lookedFor = new Set<string>();
+
+  const linked = $derived(data.nodes.flatMap(node => (node.link?.type === 'diagram' ? [node.link.id] : [])));
+  const known = $derived(diagrams ? new Set(diagrams.map(d => d.id)) : undefined);
+
+  function loadDiagrams() {
+    reading ??= json(`${projectPrefix}/diagrams`)
+      .then(result => (diagrams = (result.data ?? []).map((d: Diagram) => ({ id: d.id, name: d.name }))))
+      .finally(() => (reading = null)) as Promise<{ id: string; name: string }[]>;
+
+    return reading;
+  }
+
+  // read for what is linked or came before, and again for one not in what was read, which may be new since
+  $effect(() => {
+    const missing = [...linked, ...trail].filter(id => !known?.has(id) && !lookedFor.has(id));
+    if (!missing.length) return;
+    missing.forEach(id => lookedFor.add(id));
+    loadDiagrams().catch(() => {});
+  });
+
+  const trailHref = (id: string, before: string[]) =>
+    `${appRoutes.projects}/${projectId}/diagrams/${id}` + (before.length ? `?from=${before.join(',')}` : '');
+
+  /** follows a shape's link, remembering the way back */
+  async function openLinked(id: string) {
+    const all = await loadDiagrams().catch(() => null);
+    if (all && !all.some(d => d.id === id)) {
+      const name = data.nodes.find(node => node.link?.id === id)?.link!.label ?? '';
+      notifications.danger($LL.diagramLinkedUnavailable({ name }));
+      return;
+    }
+    if (canEdit && !(await settled())) {
+      notifications.danger($LL.diagramSaveError());
+      return;
+    }
+    // going back round to one already passed cuts the way there
+    const path = [...trail, diagramId];
+    const at = path.indexOf(id);
+    router.route(trailHref(id, (at < 0 ? path : path.slice(0, at)).slice(-TRAIL_MAX)));
+  }
 
   const openThreads = $derived(comments.filter(comment => !comment.parent_id && !comment.resolvedAt));
   // how many open threads each shape or connector has
@@ -249,7 +296,12 @@
       router.route(appRoutes.login);
       return;
     }
-    showComments = new URLSearchParams(window.location.search).has('comments');
+    const query = new URLSearchParams(window.location.search);
+    showComments = query.has('comments');
+    trail = (query.get('from') ?? '')
+      .split(',')
+      .filter(id => /^[0-9a-f-]{36}$/i.test(id) && id !== diagramId)
+      .slice(-TRAIL_MAX);
     load();
     const warn = (event: BeforeUnloadEvent) => {
       if (live && !live.session.saved) event.preventDefault();
@@ -279,6 +331,27 @@
 >
   {#if diagram}
     <div class="flex h-[calc(100vh-8rem)] min-h-[32rem] flex-col gap-3 p-3 text-gray-800 dark:text-gray-200">
+      {#if trail.length && diagrams}
+        <nav aria-label={$LL.diagramTrail()} data-testid="diagram-trail">
+          <ol class="flex flex-wrap items-center gap-1 text-sm">
+            {#each trail as id, i (id)}
+              {@const passed = diagrams.find(d => d.id === id)}
+              {#if passed}
+                <li class="flex min-w-0 items-center gap-1">
+                  <a
+                    class="max-w-48 truncate text-blue-600 hover:underline dark:text-sky-400"
+                    href={trailHref(id, trail.slice(0, i))}
+                  >
+                    {passed.name}
+                  </a>
+                  <span aria-hidden="true" class="text-gray-400 rtl:-scale-x-100">›</span>
+                </li>
+              {/if}
+            {/each}
+            <li class="max-w-48 truncate font-semibold" aria-current="page">{name}</li>
+          </ol>
+        </nav>
+      {/if}
       <div class="flex flex-wrap items-center gap-3">
         <a class="hover:underline text-blue-600 dark:text-sky-400" href="{appRoutes.projects}/{projectId}/diagrams">
           {$LL.diagrams()}
@@ -386,13 +459,24 @@
           onPointer={state => live?.pointer(state)}
           {following}
           onUnfollow={() => (following = null)}
+          diagrams={known}
+          onOpenDiagram={openLinked}
           {commented}
           onComment={() => (showComments = true)}
           onSelect={ids => (selectedIds = ids)}
           hideProperties={showComments}
         >
           {#snippet linkSection(link, change)}
-            <DiagramLinkSection {xfetch} {projectId} {link} onChange={change} />
+            <DiagramLinkSection
+              {xfetch}
+              {projectId}
+              {link}
+              onChange={change}
+              {diagramId}
+              {diagrams}
+              {loadDiagrams}
+              onOpenDiagram={openLinked}
+            />
           {/snippet}
         </DiagramEditor>
         </div>

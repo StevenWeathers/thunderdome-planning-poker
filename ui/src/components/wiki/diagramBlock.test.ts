@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { diagramToken, parseDiagramToken } from './diagramBlock';
+import { diagramBlock, diagramToken, parseDiagramToken } from './diagramBlock';
 import { renderWikiBlocks } from './wikiBlocks';
 
 const projectId = '2a0b7a53-7a34-4b4e-9a3a-1c2e6f0f9b11';
@@ -44,5 +44,41 @@ describe('diagram block', () => {
     await expect.poll(() => root.textContent).not.toContain('…');
     expect(root.querySelector('img')).toBeNull();
     expect(root.querySelector('[data-testid="wiki-diagram-block"]')?.textContent).toBeTruthy();
+  });
+});
+
+describe('diagramBlock', () => {
+  it('links the diagrams its shapes lead to under the drawing', async () => {
+    const link = { type: 'diagram' as const, id: 'detail', label: 'Payments' };
+    const node = {
+      id: 'a',
+      type: 'server' as const,
+      x: 0,
+      y: 0,
+      w: 160,
+      h: 80,
+      text: 'API',
+      color: 'default' as const,
+    };
+    const box = diagramBlock(
+      { diagramId: 'd', version: 1 },
+      async () => ({
+        projectId: 'p',
+        name: 'Overview',
+        data: {
+          nodes: [
+            { ...node, link },
+            { ...node, id: 'b', y: 200, link },
+          ],
+          edges: [],
+        },
+      }),
+      () => false,
+    );
+
+    await vi.waitFor(() => expect(box.querySelectorAll('[data-testid="wiki-diagram-details"] a')).toHaveLength(1));
+    const to = box.querySelector<HTMLAnchorElement>('[data-testid="wiki-diagram-details"] a')!;
+    expect(to.textContent).toBe('Payments');
+    expect(to.getAttribute('href')).toBe('/projects/p/diagrams/detail');
   });
 });

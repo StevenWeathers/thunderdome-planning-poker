@@ -14318,6 +14318,28 @@ type RootTranslation = {
 	 */
 	diagramShapeDocument: string
 	/**
+	 * D​i​a​g​r​a​m
+	 */
+	diagramLinkDiagram: string
+	/**
+	 * O​p​e​n​ ​d​i​a​g​r​a​m​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	diagramOpenLinked: RequiredParams<'name'>
+	/**
+	 * D​i​a​g​r​a​m​ ​{​n​a​m​e​}​ ​i​s​ ​u​n​a​v​a​i​l​a​b​l​e
+	 * @param {string} name
+	 */
+	diagramLinkedUnavailable: RequiredParams<'name'>
+	/**
+	 * D​i​a​g​r​a​m​s​ ​y​o​u​ ​c​a​m​e​ ​t​h​r​o​u​g​h
+	 */
+	diagramTrail: string
+	/**
+	 * D​e​t​a​i​l​ ​d​i​a​g​r​a​m​s​:
+	 */
+	diagramDetailDiagrams: string
+	/**
 	 * P​e​r​s​o​n
 	 */
 	diagramShapeC4Person: string
@@ -46049,6 +46071,26 @@ export type TranslationFunctions = {
 	 * Document
 	 */
 	diagramShapeDocument: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	diagramLinkDiagram: () => LocalizedString
+	/**
+	 * Open diagram {name}
+	 */
+	diagramOpenLinked: (arg: { name: string }) => LocalizedString
+	/**
+	 * Diagram {name} is unavailable
+	 */
+	diagramLinkedUnavailable: (arg: { name: string }) => LocalizedString
+	/**
+	 * Diagrams you came through
+	 */
+	diagramTrail: () => LocalizedString
+	/**
+	 * Detail diagrams:
+	 */
+	diagramDetailDiagrams: () => LocalizedString
 	/**
 	 * Person
 	 */

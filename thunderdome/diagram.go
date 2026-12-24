@@ -59,7 +59,7 @@ var (
 		"", "none", "arrow", "open", "triangle", "diamond", "diamondFilled",
 		"one", "many", "oneOrMany", "zeroOrOne", "zeroOrMany",
 	}
-	diagramLinkTypes = []string{"workItem", "service"}
+	diagramLinkTypes = []string{"workItem", "service", "diagram"}
 )
 
 // DiagramPoint is a place a connector is bent through
