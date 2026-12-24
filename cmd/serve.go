@@ -60,6 +60,15 @@ func init() {
 	RootCmd.AddCommand(liveCmd)
 }
 
+// a signed cookie is trusted to say who someone is, so a known signing key lets anyone forge one
+func warnIfCookiesUseDefaultKey(c config.Config, logger *otelzap.Logger) {
+	if !c.UsesDefaultCookieHashKey() {
+		return
+	}
+	logger.Warn("cookies are signed with the default http.cookie_hashkey, which is public, so sign-in cookies can be " +
+		"forged. Set your own, which signs everyone out.")
+}
+
 // stored tokens are only as private as the key they are encrypted with, and the default one is public
 func warnIfConnectionsUseDefaultKey(c config.Config, store *integrationData.Service, logger *otelzap.Logger) {
 	if !c.UsesDefaultAESHashKey() {
@@ -98,6 +107,7 @@ func serve(embedUseOS bool) {
 	if err := c.CheckStartup(); err != nil {
 		logger.Fatal("invalid configuration", zap.Error(err))
 	}
+	warnIfCookiesUseDefaultKey(c, logger)
 
 	if c.Otel.Enabled {
 		cleanup := initTracer(
