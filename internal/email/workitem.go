@@ -247,24 +247,37 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 	return s.send(n.UserName, n.UserEmail, n.PageTitle, emailBody)
 }
 
-// sendDiagramNotification emails a person about a new version of a diagram they watch
+// sendDiagramNotification emails a person about a new version of a diagram they watch, a comment on one, or a mention
+// or reply in its comments
 func (s *Service) sendDiagramNotification(n thunderdome.QueuedItemEmail) error {
 	actor := n.Actor
 	if actor == "" {
 		actor = "Someone"
 	}
+	intro := fmt.Sprintf("%s published version %s of the diagram %s, which you watch.", actor, n.Version, n.DiagramName)
+	link := s.Config.AppURL + "projects/" + n.ProjectID + "/diagrams/" + n.DiagramID
+	if n.Type != thunderdome.NotificationTypeDiagramPublished {
+		summary := "%s commented on the diagram %s, which you watch."
+		switch n.Type {
+		case thunderdome.NotificationTypeDiagramCommentMentioned:
+			summary = "%s mentioned you in a comment on the diagram %s."
+		case thunderdome.NotificationTypeDiagramCommentReply:
+			summary = "%s replied to your comment on the diagram %s."
+		}
+		intro = fmt.Sprintf(summary, actor, n.DiagramName)
+		link += "?comments"
+	}
 	emailBody, err := s.generateBody(
 		hermes.Body{
-			Name: n.UserName,
-			Intros: []string{fmt.Sprintf("%s published version %s of the diagram %s, which you watch.",
-				actor, n.Version, n.DiagramName)},
+			Name:   n.UserName,
+			Intros: []string{intro},
 			Actions: []hermes.Action{
 				{
 					Instructions: "Open the diagram to see it.",
 					Button: hermes.Button{
 						Color: "#22BC66",
 						Text:  "View Diagram",
-						Link:  s.Config.AppURL + "projects/" + n.ProjectID + "/diagrams/" + n.DiagramID,
+						Link:  link,
 					},
 				},
 			},

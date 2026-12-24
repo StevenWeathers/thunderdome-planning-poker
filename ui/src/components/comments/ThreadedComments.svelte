@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { user } from '../../stores';
   import { formatAge } from '../../dateUtils';
@@ -12,6 +13,7 @@
   import CommentEmptyState from './CommentEmptyState.svelte';
   import { threadComments, type ThreadedComment } from './threads';
   import type { UserDisplay } from '../../types/user';
+  import type { LinkFinder } from '../forms/linkTargets';
 
   type ReactionToggle = EmojiPickerItem & { currentUserReactionId?: string };
 
@@ -27,9 +29,19 @@
     allowReplies?: boolean;
     /** comments can be read, reacted to, changed and removed but not added to */
     readOnly?: boolean;
-    /** adds a comment, as a reply when given the comment it answers */
-    onCreate: (html: string, parentId?: string) => void;
-    onEdit: (commentId: string, html: string) => void;
+    /** stores an image and gives its URL, images can't be added without it */
+    uploadImage?: (file: File) => Promise<string>;
+    /** finds the work items, retros, storyboards and poker games to link to */
+    findLinks?: LinkFinder;
+    /** what a thread is about, shown above the comment that starts it */
+    about?: Snippet<[ThreadedComment]>;
+    /** others' comments can be removed by an admin but not changed */
+    ownEditsOnly?: boolean;
+    /** told when the box for a new comment opens and closes */
+    onComposing?: (open: boolean) => void;
+    /** adds a comment, as a reply when given the comment it answers. A promise keeps the text until it is saved. */
+    onCreate: (html: string, parentId?: string) => void | Promise<unknown>;
+    onEdit: (commentId: string, html: string) => void | Promise<unknown>;
     onDelete: (commentId: string) => void;
     /** adds the emoji, or removes the reaction the user already made */
     onReaction: (commentId: string, reaction: ReactionToggle) => void;
@@ -59,6 +71,11 @@
     unanchored = new Set<string>(),
     activeId = null,
     onShow,
+    findLinks,
+    uploadImage,
+    about,
+    ownEditsOnly = false,
+    onComposing = () => {},
   }: Props = $props();
 
   const viewOnly = useViewOnly();
@@ -89,11 +106,21 @@
       };
     });
 
-  const save = (action: () => void, done: () => void) => {
-    action();
-    done();
+  const save = (action: () => void | Promise<unknown>, done: () => void) => {
+    const saved = action();
+    if (!saved) {
+      done();
 
-    return Promise.resolve();
+      return Promise.resolve();
+    }
+
+    // what couldn't be saved is left to try again, whoever gave the promise having said why
+    return saved.then(done, () => {});
+  };
+
+  const compose = (open: boolean) => {
+    composing = open;
+    onComposing(open);
   };
 
   const handleDelete = () => {
@@ -129,6 +156,9 @@
       {/if}
     </header>
 
+    {#if !reply && about}
+      {@render about(comment)}
+    {/if}
     {#if !reply && comment.anchor}
       <blockquote
         class="mt-2 border-s-4 border-yellow-400 bg-yellow-50 px-3 py-1 text-sm text-gray-700 dark:border-yellow-500 dark:bg-yellow-900/20 dark:text-gray-300"
@@ -170,6 +200,8 @@
           label={$LL.commentLabel()}
           submitLabel={$LL.updateComment()}
           people={mentionable}
+          {findLinks}
+          {uploadImage}
           onSubmit={html => save(() => onEdit(comment.id, html), () => delete editing[comment.id])}
           onCancel={() => delete editing[comment.id]}
         />
@@ -208,7 +240,7 @@
               {comment.resolvedAt ? $LL.wikiCommentReopen() : $LL.wikiCommentResolve()}
             </button>
           {/if}
-          {#if comment.user_id === $user.id || isAdmin}
+          {#if comment.user_id === $user.id || (isAdmin && !ownEditsOnly)}
             <button type="button" class={actionClass} onclick={() => (editing[comment.id] = true)}>
               {$LL.edit()}
             </button>
@@ -255,6 +287,8 @@
                     label={$LL.commentReplyLabel()}
                     submitLabel={$LL.commentPostReply()}
                     people={mentionable}
+                    {findLinks}
+                    {uploadImage}
                     onSubmit={html =>
                       save(
                         () => onCreate(html, thread.comment.id),
@@ -280,15 +314,17 @@
           label={$LL.commentLabel()}
           submitLabel={$LL.postComment()}
           people={mentionable}
-          onSubmit={html => save(() => onCreate(html), () => (composing = false))}
-          onCancel={() => (composing = false)}
+          {findLinks}
+          {uploadImage}
+          onSubmit={html => save(() => onCreate(html), () => compose(false))}
+          onCancel={() => compose(false)}
         />
       {:else}
         <button
           type="button"
           class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-start text-gray-500 hover:border-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400"
           data-testid="comment-add"
-          onclick={() => (composing = true)}
+          onclick={() => compose(true)}
         >
           {$LL.writeCommentPlaceholder()}
         </button>

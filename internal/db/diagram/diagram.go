@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -298,7 +299,8 @@ func (s *Service) PublishDiagram(ctx context.Context, projectID string, diagramI
 		return 0, fmt.Errorf("publish diagram error: %w", err)
 	}
 
-	s.tellWatchers(ctx, diagramID, userID, version)
+	s.tellWatchers(ctx, thunderdome.NotificationTypeDiagramPublished, diagramID, userID,
+		map[string]string{"version": strconv.Itoa(version)}, nil)
 
 	return version, nil
 }

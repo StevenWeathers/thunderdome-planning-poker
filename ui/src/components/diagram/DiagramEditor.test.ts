@@ -150,4 +150,16 @@ describe('DiagramEditor', () => {
     await view.rerender({ others: [] });
     await expect.poll(() => onUnfollow.mock.calls.length).toBeGreaterThan(0);
   });
+
+  it('marks what has been commented on, and opens its comments', async () => {
+    const onComment = vi.fn();
+    const onSelect = vi.fn();
+    open({ nodes: [server], edges: [] }, { commented: new Map([['a', 2]]), onComment, onSelect, readonly: true });
+
+    const marker = page.getByRole('button', { name: 'Open comment threads: 2' });
+    await expect.element(marker).toHaveTextContent('2');
+    await marker.click();
+    expect(onComment).toHaveBeenCalledWith('a');
+    await expect.poll(() => onSelect.mock.lastCall?.[0]).toEqual(['a']);
+  });
 });

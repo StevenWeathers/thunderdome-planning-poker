@@ -3,12 +3,10 @@ package diagram
 import (
 	"context"
 	"fmt"
-	"strconv"
 
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
-	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // IsDiagramWatched gets whether the user is told of new versions of a project's diagram
@@ -48,9 +46,10 @@ func (s *Service) SetDiagramWatch(ctx context.Context, projectID string, diagram
 	return nil
 }
 
-// tellWatchers tells those watching a diagram of a version of it, never the one who published it. The version is saved
-// by then, so a failure is logged rather than returned.
-func (s *Service) tellWatchers(ctx context.Context, diagramID string, actorID string, version int) {
+// tellWatchers tells those watching a diagram of something new on it, never the one who did it nor those in told. It
+// is saved by then, so a failure is logged rather than returned.
+func (s *Service) tellWatchers(ctx context.Context, kind string, diagramID string, actorID string,
+	data map[string]string, told []string) {
 	ctx = context.WithoutCancel(ctx)
 	err := func() error {
 		var ids []string
@@ -72,11 +71,11 @@ func (s *Service) tellWatchers(ctx context.Context, diagramID string, actorID st
 		}
 
 		return notification.Notify(ctx, s.DB, notification.Notice{
-			Type:        thunderdome.NotificationTypeDiagramPublished,
+			Type:        kind,
 			ReferenceID: diagramID,
 			ActorID:     actorID,
-			Data:        map[string]string{"version": strconv.Itoa(version)},
-		}, ids)
+			Data:        data,
+		}, notification.Without(ids, told))
 	}()
 	if err != nil {
 		s.Logger.Ctx(ctx).Error("notify diagram watchers error", zap.Error(err), zap.String("diagram_id", diagramID))

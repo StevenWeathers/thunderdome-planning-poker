@@ -24,6 +24,8 @@ const (
 	EventPresence = "presence"
 	// EventReload says the diagram was changed some other way and is to be read again
 	EventReload = "reload"
+	// EventComments says the diagram's comments changed and are to be read again
+	EventComments = "comments"
 	// presenceMaxBytes is the most one person's pointing and selection can be
 	presenceMaxBytes = 32 * 1024
 )
@@ -194,6 +196,11 @@ func (s *Service) Presence(_ context.Context, _ string, userID string, value str
 // Reload tells those with the diagram open to read it again, or that it is gone
 func (s *Service) Reload(diagramID string) {
 	s.hub.Broadcast(wshub.Message{Room: diagramID, Data: wshub.CreateSocketEvent(EventReload, "", "")})
+}
+
+// Commented tells those with the diagram open to read its comments again
+func (s *Service) Commented(diagramID string) {
+	s.hub.Broadcast(wshub.Message{Room: diagramID, Data: wshub.CreateSocketEvent(EventComments, "", "")})
 }
 
 // Close ends the connections of those with the diagram open, on every node. They connect again, and are let in only to

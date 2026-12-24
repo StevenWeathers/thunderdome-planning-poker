@@ -111,6 +111,14 @@
     /** the person whose view this one keeps to */
     following?: string | null;
     onUnfollow?: () => void;
+    /** how many open comment threads each shape or connector has */
+    commented?: ReadonlyMap<string, number>;
+    /** asks for the comments on a shape or connector */
+    onComment?: (id: string) => void;
+    /** told what is selected */
+    onSelect?: (ids: string[]) => void;
+    /** leaves out the panel of what is selected, where something else is beside the drawing */
+    hideProperties?: boolean;
   }
 
   let {
@@ -122,6 +130,10 @@
     linkSection,
     following = null,
     onUnfollow = () => {},
+    commented,
+    onComment,
+    onSelect,
+    hideProperties = false,
   }: Props = $props();
 
   const HISTORY = 100;
@@ -214,6 +226,17 @@
 
   export const fitView = () => fit();
 
+  /** selects a shape or connector and brings it to the middle */
+  export function choose(id: string) {
+    const node = data.nodes.find(n => n.id === id);
+    const edge = data.edges.find(e => e.id === id);
+    const at = node ?? data.nodes.find(n => n.id === edge?.from);
+    if (!at) return;
+    unfollow();
+    select([id]);
+    view = { ...view, x: width / 2 - (at.x + at.w / 2) * view.zoom, y: height / 2 - (at.y + at.h / 2) * view.zoom };
+  }
+
   function step(from: 'past' | 'future') {
     const stack = from === 'past' ? past : future;
     if (!stack.length || readonly) return;
@@ -262,6 +285,11 @@
   $effect(() => {
     void selection;
     report();
+  });
+
+  $effect(() => {
+    const ids = [...selected];
+    untrack(() => onSelect?.(ids));
   });
 
   // keeps to what the person followed is looking at, whatever the size of either window
@@ -943,6 +971,18 @@
             {/if}
           {/each}
 
+          {#each shown.nodes.filter(n => commented?.has(n.id)) as node (node.id)}
+            {@render commentBadge(node.id, node.x, node.y)}
+          {/each}
+          {#each shown.edges.filter(e => commented?.has(e.id)) as edge (edge.id)}
+            {@const from = byId.get(edge.from)}
+            {@const to = byId.get(edge.to)}
+            {#if from && to}
+              {@const at = labelPlace(edge, from, to)}
+              {@render commentBadge(edge.id, at.x, at.y + (edge.text ? 18 : 0))}
+            {/if}
+          {/each}
+
           {#each others as other (other.id)}
             {#each shown.nodes.filter(n => other.selected.includes(n.id)) as node (node.id)}
               <rect
@@ -1170,7 +1210,7 @@
             }
           }}
         >
-          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single || someLocked }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: () => (clipboard = copyOf(data, selected)), off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => clipboard && duplicate(clipboard), off: !clipboard }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, { name: allLocked ? $LL.diagramUnlock() : $LL.diagramLock(), run: toggleLock, off: !chosen.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !canDelete }] as item (item.name)}
+          {#each [{ name: $LL.diagramEditText(), run: () => single && editText(single.id), off: !single || someLocked }, { name: $LL.diagramDuplicate(), run: () => duplicate(), off: !chosenNodes.length }, { name: $LL.diagramCopy(), run: () => (clipboard = copyOf(data, selected)), off: !chosenNodes.length }, { name: $LL.diagramPaste(), run: () => clipboard && duplicate(clipboard), off: !clipboard }, { name: $LL.diagramGroup(), run: group, off: chosenNodes.length < 2 }, { name: $LL.diagramUngroup(), run: ungroup, off: !grouped }, { name: $LL.diagramNumberSteps(), run: toggleSteps, off: !chosenNodes.length }, { name: $LL.diagramToFront(), run: () => commit(restack(data, selected, 'front')), off: !chosenNodes.length }, { name: $LL.diagramToBack(), run: () => commit(restack(data, selected, 'back')), off: !chosenNodes.length }, ...(onComment ? [{ name: $LL.diagramComment(), run: () => single && onComment(single.id), off: !single }] : []), { name: allLocked ? $LL.diagramUnlock() : $LL.diagramLock(), run: toggleLock, off: !chosen.length }, { name: $LL.diagramDeleteSelected(), run: deleteSelected, off: !canDelete }] as item (item.name)}
             <button
               type="button"
               role="menuitem"
@@ -1194,7 +1234,7 @@
       {/if}
     </div>
 
-    {#if !readonly && chosen.length}
+    {#if !readonly && !hideProperties && chosen.length}
       <div
         class="w-56 shrink-0 space-y-3 overflow-y-auto border-s border-gray-300 p-3 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-200"
         role="group"
@@ -1372,6 +1412,34 @@
     {/if}
   </div>
 </div>
+
+{#snippet commentBadge(id: string, x: number, y: number)}
+  {@const count = commented!.get(id)!}
+  <g
+    transform="translate({x} {y}) scale({1 / view.zoom})"
+    class="cursor-pointer"
+    role="button"
+    tabindex="0"
+    aria-label={$LL.diagramShapeComments({ count })}
+    data-testid="diagram-comment-marker"
+    onpointerdown={event => {
+      event.stopPropagation();
+      if (event.button !== 0) return;
+      select([id]);
+      onComment?.(id);
+    }}
+    onkeydown={event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      select([id]);
+      onComment?.(id);
+    }}
+  >
+    <circle r="10" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+    <text text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#111827">{count}</text>
+  </g>
+{/snippet}
 
 {#snippet lockBadge(x: number, y: number)}
   <g transform="translate({x} {y}) scale({1 / view.zoom})" pointer-events="none" data-testid="diagram-locked">

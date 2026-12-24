@@ -19,6 +19,19 @@ type DiagramDataSvc interface {
 	DeleteDiagram(ctx context.Context, projectID string, diagramID string) error
 	IsDiagramWatched(ctx context.Context, projectID string, diagramID string, userID string) (bool, error)
 	SetDiagramWatch(ctx context.Context, projectID string, diagramID string, userID string, watching bool) error
+	ListDiagramComments(ctx context.Context, projectID string, diagramID string) ([]*thunderdome.DiagramComment, error)
+	AddDiagramComment(ctx context.Context, projectID string, diagramID string, userID string, html string,
+		parentID string, targetID string) error
+	UpdateDiagramComment(ctx context.Context, projectID string, diagramID string, userID string, commentID string,
+		html string) error
+	DeleteDiagramComment(ctx context.Context, projectID string, diagramID string, userID string, commentID string,
+		isAdmin bool) error
+	ResolveDiagramComment(ctx context.Context, projectID string, diagramID string, userID string, commentID string,
+		resolved bool) error
+	AddDiagramCommentReaction(ctx context.Context, projectID string, diagramID string, userID string, commentID string,
+		reaction string) error
+	RemoveDiagramCommentReaction(ctx context.Context, projectID string, diagramID string, userID string,
+		reactionID string) error
 	ListDiagramHistory(ctx context.Context, projectID string, diagramID string) ([]*thunderdome.DiagramHistoryEntry, error)
 	GetDiagramHistoryEntry(ctx context.Context, projectID string, diagramID string,
 		entryID string) (*thunderdome.DiagramHistoryEntry, error)

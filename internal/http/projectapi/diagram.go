@@ -16,6 +16,8 @@ import (
 // DiagramReloader tells those with a diagram open that it was changed
 type DiagramReloader interface {
 	Reload(diagramID string)
+	// Commented tells them that its comments changed
+	Commented(diagramID string)
 	// Close ends the connections of those with the diagram open
 	Close(diagramID string)
 }
@@ -56,6 +58,12 @@ func (s *Service) diagramFailure(w http.ResponseWriter, r *http.Request, action 
 		{thunderdome.ErrDiagramLabelExists, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrDiagramLabelLimitReached, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrDiagramTargetInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrCommentReactionNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrCommentEmpty, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentReplyInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentReactionInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
 	} {
 		if errors.Is(err, known.err) {
 			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))

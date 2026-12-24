@@ -41,6 +41,14 @@ const workItem = (message: (LL: TranslationFunctions, actor: string, data: Recor
   href: ({ referenceId, data }: UserNotification) => `${appRoutes.projects}/${data.projectId}/items/${referenceId}`,
 });
 
+// about a comment on a diagram
+const diagramComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser()),
+  href: ({ referenceId, data }: UserNotification) =>
+    `${appRoutes.projects}/${data.projectId}/diagrams/${referenceId}?comments`,
+});
+
 // about a comment on a storyboard story
 const storyboardComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
@@ -260,6 +268,10 @@ export const notificationTypes: Record<string, NotificationType> = {
       LL.notificationDiagramPublished({ actor: data.actor || LL.commentDeletedUser(), version: data.version }),
     href: ({ referenceId, data }) => `${appRoutes.projects}/${data.projectId}/diagrams/${referenceId}`,
   },
+  // comments on a diagram, which opens with them shown
+  DIAGRAM_COMMENTED: diagramComment((LL, actor) => LL.notificationDiagramCommented({ actor })),
+  DIAGRAM_COMMENT_MENTIONED: diagramComment((LL, actor) => LL.notificationItemMentioned({ actor })),
+  DIAGRAM_COMMENT_REPLY: diagramComment((LL, actor) => LL.notificationItemReply({ actor })),
   WIKI_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_REPLY: wikiPage((LL, actor) => LL.notificationItemReply({ actor })),

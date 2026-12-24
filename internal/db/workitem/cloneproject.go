@@ -175,7 +175,7 @@ func (s *Service) CloneItemToProject(ctx context.Context, projectID string, item
 		}
 
 		images := itemtransfer.NewImages(projectID, targetProjectID, func(imageID string) (string, error) {
-			return copyImage(ctx, tx, projectID, targetProjectID, imageID)
+			return CopyImage(ctx, tx, projectID, targetProjectID, imageID)
 		})
 		if input.Description, err = images.Rewrite(input.Description); err != nil {
 			return err

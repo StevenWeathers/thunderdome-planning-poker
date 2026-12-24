@@ -24,6 +24,8 @@ export interface LiveHandlers {
   /** a change was refused, and what is shown is read again */
   refused: () => void;
   gone: () => void;
+  /** the comments changed, or may have while not connected */
+  comments?: () => void;
 }
 
 export function openDiagramLive(projectId: string, diagramId: string, first: Diagram, handlers: LiveHandlers) {
@@ -70,6 +72,7 @@ export function openDiagramLive(projectId: string, diagramId: string, first: Dia
     if (message.type === 'init') {
       connected = true;
       handlers.connection(true);
+      handlers.comments?.();
       // what changed while not connected is unknown, and what was sent then may not have arrived
       void read().then(() => {
         session.resend();
@@ -103,6 +106,8 @@ export function openDiagramLive(projectId: string, diagramId: string, first: Dia
     } else if (message.type === 'user_left') {
       for (const [key, other] of others) if (other.userId === message.userId) others.delete(key);
       present();
+    } else if (message.type === 'comments') {
+      handlers.comments?.();
     } else if (message.type === 'reload') {
       void read();
     } else if (message.type === 'event_error' && value?.event === 'ops') {

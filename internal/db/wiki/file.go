@@ -39,7 +39,10 @@ const pruneFiles = `DELETE FROM thunderdome.wiki_file f
 			JOIN thunderdome.project_item ci ON ci.id = c.item_id
 			WHERE ci.project_id = w.project_id AND strpos(c.content, f.id::text) > 0)
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item_worklog l
-			WHERE l.project_id = w.project_id AND strpos(l.description, f.id::text) > 0)`
+			WHERE l.project_id = w.project_id AND strpos(l.description, f.id::text) > 0)
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_comment dc
+			JOIN thunderdome.diagram d ON d.id = dc.diagram_id
+			WHERE d.project_id = w.project_id AND strpos(dc.comment, f.id::text) > 0)`
 
 // PruneProjectFiles removes the unused images and files of a project's wiki, which count towards the project's
 func PruneProjectFiles(ctx context.Context, tx *sql.Tx, projectID string) error {
