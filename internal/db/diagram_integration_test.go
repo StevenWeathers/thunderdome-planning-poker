@@ -44,7 +44,7 @@ func TestDiagrams(t *testing.T) {
 		_, err = diagrams.PublishDiagram(ctx, otherID, created.ID, userID, "", 1)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
 		assert.ErrorIs(t, diagrams.DeleteDiagram(ctx, otherID, created.ID), thunderdome.ErrDiagramNotFound)
-		list, err := diagrams.ListDiagrams(ctx, otherID)
+		list, err := diagrams.ListDiagrams(ctx, otherID, "00000000-0000-0000-0000-000000000000")
 		require.NoError(t, err)
 		assert.Empty(t, list)
 	})

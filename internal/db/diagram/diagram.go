@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -47,8 +48,13 @@ func scanDiagram(row interface{ Scan(dest ...any) error }) (*thunderdome.Diagram
 	return d, nil
 }
 
-// ListDiagrams gets a project's diagrams, the last changed first
-func (s *Service) ListDiagrams(ctx context.Context, projectID string) ([]*thunderdome.Diagram, error) {
+// ListDiagrams gets a project's diagrams for a user, their favorites first and then the last changed first
+func (s *Service) ListDiagrams(ctx context.Context, projectID string,
+	userID string) ([]*thunderdome.Diagram, error) {
+	favorite, err := s.favorites(ctx, projectID, userID)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.DB.QueryContext(ctx, diagramQuery+` ORDER BY d.updated_at DESC, d.id`, projectID)
 	if err != nil {
 		return nil, fmt.Errorf("list diagrams error: %w", err)
@@ -61,11 +67,21 @@ func (s *Service) ListDiagrams(ctx context.Context, projectID string) ([]*thunde
 		if err != nil {
 			return nil, fmt.Errorf("scan diagram error: %w", err)
 		}
+		d.Favorite = favorite[d.ID]
 		diagrams = append(diagrams, d)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list diagrams error: %w", err)
 	}
+	slices.SortStableFunc(diagrams, func(a, b *thunderdome.Diagram) int {
+		switch {
+		case a.Favorite == b.Favorite:
+			return 0
+		case a.Favorite:
+			return -1
+		}
+		return 1
+	})
 
 	return diagrams, nil
 }

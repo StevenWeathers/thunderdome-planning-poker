@@ -6825,6 +6825,10 @@ definitions:
         description: Description and Labels say what the diagram is about, and are
           not part of its drawing or its versions
         type: string
+      favorite:
+        description: Favorite is whether the person a list is for marked it, and is
+          only set in lists
+        type: boolean
       id:
         type: string
       labels:
@@ -73500,7 +73504,8 @@ paths:
       - diagram
   /projects/{projectId}/diagrams:
     get:
-      description: get a project's diagrams, the last changed first
+      description: get a project's diagrams, the session user's favorites first and
+        then the last changed first
       parameters:
       - description: the project ID
         in: path
@@ -74119,6 +74124,115 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Project Diagram Details
+      tags:
+      - diagram
+  /projects/{projectId}/diagrams/{diagramId}/favorite:
+    delete:
+      description: marks a diagram as a favorite of the session user, which only they
+        see and which is put first in the project's diagrams. DELETE takes it back.
+        Viewers can.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Favorite Project Diagram
+      tags:
+      - diagram
+    get:
+      description: gets whether the session user marked a diagram as a favorite
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectFavoriteResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Diagram Favorite
+      tags:
+      - diagram
+    put:
+      description: marks a diagram as a favorite of the session user, which only they
+        see and which is put first in the project's diagrams. DELETE takes it back.
+        Viewers can.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Favorite Project Diagram
       tags:
       - diagram
   /projects/{projectId}/diagrams/{diagramId}/history:
