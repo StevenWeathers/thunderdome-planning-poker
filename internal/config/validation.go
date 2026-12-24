@@ -39,6 +39,11 @@ func (c Config) UsesDefaultAESHashKey() bool {
 	return c.Config.AesHashkey == defaultConfigAESHashkey
 }
 
+// UsesDefaultCookieHashKey reports whether cookies are signed with the public default key
+func (c Config) UsesDefaultCookieHashKey() bool {
+	return c.Http.CookieHashkey == defaultHTTPCookieHashkey
+}
+
 // Validate returns config issues that should be resolved before running in a non-development environment.
 func (c Config) Validate() []ValidationIssue {
 	issues := make([]ValidationIssue, 0)
