@@ -147,6 +147,7 @@ export interface Diagram {
   data: DiagramData;
   revision: number;
   version: number;
+  favorite?: boolean;
   createdAt: string;
   updatedAt: string;
 }

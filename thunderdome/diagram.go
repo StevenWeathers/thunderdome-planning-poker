@@ -221,6 +221,8 @@ type Diagram struct {
 	Version   int       `json:"version"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
+	// Favorite is whether the person a list is for marked it, and is only set in lists
+	Favorite bool `json:"favorite"`
 }
 
 // DiagramVersion is a published copy of a diagram, which never changes

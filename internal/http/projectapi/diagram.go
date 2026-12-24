@@ -97,7 +97,7 @@ func (s *Service) diagramInput(w http.ResponseWriter, r *http.Request) (diagramR
 // handleGetProjectDiagrams gets a project's diagrams
 //
 //	@Summary		Get Project Diagrams
-//	@Description	get a project's diagrams, the last changed first
+//	@Description	get a project's diagrams, the session user's favorites first and then the last changed first
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -111,7 +111,7 @@ func (s *Service) handleGetProjectDiagrams() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		diagrams, err := s.DiagramDataSvc.ListDiagrams(r.Context(), ids[0])
+		diagrams, err := s.DiagramDataSvc.ListDiagrams(r.Context(), ids[0], sessionUserID(r))
 		if err != nil {
 			s.diagramFailure(w, r, "list diagrams", err)
 			return

@@ -279,6 +279,10 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("POST "+comments+"/{commentId}/reactions", s.ProjectUser(s.handleProjectDiagramCommentReactionAdd()))
 		router.Handle("DELETE "+comments+"/{commentId}/reactions/{reactionId}",
 			s.ProjectUser(s.handleProjectDiagramCommentReactionDelete()))
+		favorite := diagrams + "/{diagramId}/favorite"
+		router.Handle("GET "+favorite, s.ProjectUser(s.handleGetProjectDiagramFavorite()))
+		router.Handle("PUT "+favorite, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramFavorite(true))))
+		router.Handle("DELETE "+favorite, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramFavorite(false))))
 		watch := diagrams + "/{diagramId}/watch"
 		router.Handle("GET "+watch, s.ProjectUser(s.handleGetProjectDiagramWatch()))
 		// viewers can watch, as that changes nothing of the project

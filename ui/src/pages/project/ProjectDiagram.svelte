@@ -9,6 +9,7 @@
   import DiagramCompare from '../../components/diagram/DiagramCompare.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
+  import FavoriteButton from '../../components/global/FavoriteButton.svelte';
   import { openDiagramLive } from '../../components/diagram/diagramLive';
   import type { Collaborator } from '../../components/diagram/diagramPresence';
   import Modal from '../../components/global/Modal.svelte';
@@ -365,6 +366,15 @@
           onblur={sendName}
           readonly={!canEdit}
           data-testid="diagram-name"
+        />
+        <FavoriteButton
+          {xfetch}
+          {notifications}
+          url="{diagramPath}/favorite"
+          addLabel={$LL.projectFavoriteAdd({ name })}
+          removeLabel={$LL.projectFavoriteRemove({ name })}
+          errorMessage={$LL.projectFavoriteError()}
+          testid="diagram-favorite"
         />
         <span role="status" class="text-sm text-gray-600 dark:text-gray-400" data-testid="diagram-status">
           {#if !connected}

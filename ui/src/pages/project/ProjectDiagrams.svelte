@@ -8,6 +8,7 @@
   import DiagramLabels from '../../components/diagram/DiagramLabels.svelte';
   import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
+  import FavoriteButton from '../../components/global/FavoriteButton.svelte';
   import { diagramSvg } from '../../components/diagram/diagramRender';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -39,6 +40,7 @@
   let deleting = $state<Diagram | null>(null);
   let search = $state('');
   let labelId = $state('');
+  let favoritesOnly = $state(false);
   let managing = $state(false);
   let transfer = $state.raw<{ diagram: Diagram; mode: 'clone' | 'move' } | null>(null);
 
@@ -51,8 +53,10 @@
   const shown = $derived.by(() => {
     const words = search.trim().toLocaleLowerCase();
 
-    return diagrams.filter(
+    // favorites first, each part in the order it came in
+    return [...diagrams.filter(d => d.favorite), ...diagrams.filter(d => !d.favorite)].filter(
       diagram =>
+        (!favoritesOnly || diagram.favorite) &&
         (!labelId || diagram.labels?.some(label => label.id === labelId)) &&
         (!words || `${diagram.name}\n${diagram.description ?? ''}`.toLocaleLowerCase().includes(words)),
     );
@@ -161,6 +165,10 @@
             {/each}
           </select>
         {/if}
+        <label class="flex items-center gap-1">
+          <input type="checkbox" bind:checked={favoritesOnly} data-testid="diagram-favorites-only" />
+          {$LL.projectFavoritesOnly()}
+        </label>
       </div>
     {/if}
     {#if diagrams.length && !shown.length}
@@ -168,7 +176,20 @@
     {/if}
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each shown as diagram (diagram.id)}
-        <li class="overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800" data-testid="diagram-row">
+        <li class="relative overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800" data-testid="diagram-row">
+          <div class="absolute end-2 top-2 rounded bg-white/90 dark:bg-gray-800/90">
+            <FavoriteButton
+              {xfetch}
+              {notifications}
+              url="{projectPrefix}/diagrams/{diagram.id}/favorite"
+              addLabel={$LL.projectFavoriteAdd({ name: diagram.name })}
+              removeLabel={$LL.projectFavoriteRemove({ name: diagram.name })}
+              errorMessage={$LL.projectFavoriteError()}
+              testid="diagram-favorite"
+              favorite={!!diagram.favorite}
+              onChange={favorite => (diagram.favorite = favorite)}
+            />
+          </div>
           <a href="{appRoutes.projects}/{projectId}/diagrams/{diagram.id}" class="block">
             <div class="flex h-40 items-center justify-center bg-white p-2">
               <img src={thumbnail(diagram)} alt="" class="max-h-full max-w-full" />
