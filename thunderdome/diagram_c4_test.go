@@ -33,3 +33,11 @@ func TestDiagramC4(t *testing.T) {
 	data.Nodes[0].Tech = strings.Repeat("x", DiagramNameMaxLength+1)
 	assert.ErrorIs(t, data.Validate(), ErrDiagramInvalid)
 }
+
+func TestDiagramLinkToDiagram(t *testing.T) {
+	data := DiagramData{Nodes: []DiagramNode{{ID: "a", Type: "server", W: 10, H: 10, Color: "default",
+		Link: &DiagramLink{Type: "diagram", ID: "0b0f7a0e-0000-4000-8000-000000000001", Label: "Detail"}}}}
+	require.NoError(t, data.Validate())
+	// it names something of the project, so a copy in another doesn't keep it
+	assert.Equal(t, 1, data.Unlink())
+}

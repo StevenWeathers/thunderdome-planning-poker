@@ -72,6 +72,23 @@ export function diagramBlock(
       caption.className = 'mt-1 text-center text-sm text-gray-500 dark:text-gray-400';
       caption.textContent = `${found.name} · ${text.diagramVersionNumber({ version: ref.version })}`;
       box.replaceChildren(link, caption);
+      // the drawing can't be clicked through, so the diagrams its shapes lead to are linked under it, as they are now
+      const details = new Map(
+        found.data.nodes.flatMap(node => (node.link?.type === 'diagram' ? [[node.link.id, node.link.label]] : [])),
+      );
+      if (details.size) {
+        const more = document.createElement('p');
+        more.className = 'mt-1 flex flex-wrap justify-center gap-x-3 text-sm';
+        more.dataset.testid = 'wiki-diagram-details';
+        more.append(text.diagramDetailDiagrams());
+        for (const [id, label] of details) {
+          const to = document.createElement('a');
+          to.href = `${appRoutes.projects}/${encodeURIComponent(found.projectId)}/diagrams/${encodeURIComponent(id)}`;
+          to.textContent = label;
+          more.append(to);
+        }
+        box.append(more);
+      }
       // so that print waits for the drawing too
       await Promise.all(images.map(image => image.decode().catch(() => {})));
     });

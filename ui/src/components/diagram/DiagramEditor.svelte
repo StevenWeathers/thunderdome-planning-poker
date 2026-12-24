@@ -68,6 +68,7 @@
     inkColor,
     isContainer,
     isC4,
+    linkTag,
     labelPlace,
     layers,
     lineColor,
@@ -112,6 +113,10 @@
     /** the person whose view this one keeps to */
     following?: string | null;
     onUnfollow?: () => void;
+    /** the diagrams there are, to tell a link to one that is gone, left out while not known */
+    diagrams?: ReadonlySet<string>;
+    /** follows a shape's link to another diagram */
+    onOpenDiagram?: (id: string) => void;
     /** how many open comment threads each shape or connector has */
     commented?: ReadonlyMap<string, number>;
     /** asks for the comments on a shape or connector */
@@ -131,6 +136,8 @@
     linkSection,
     following = null,
     onUnfollow = () => {},
+    diagrams,
+    onOpenDiagram,
     commented,
     onComment,
     onSelect,
@@ -964,6 +971,12 @@
             {/if}
           {/each}
 
+          {#if onOpenDiagram}
+            {#each shown.nodes.filter(n => n.link?.type === 'diagram') as node (node.id)}
+              {@render diagramLinkTarget(node)}
+            {/each}
+          {/if}
+
           {#each shown.nodes.filter(n => n.locked) as node (node.id)}
             {@render lockBadge(node.x + node.w, node.y)}
           {/each}
@@ -1455,6 +1468,37 @@
     {/if}
   </div>
 </div>
+
+<!-- over the tag of a shape linked to a diagram, to follow it by -->
+{#snippet diagramLinkTarget(node: DiagramNode)}
+  {@const tag = linkTag(node)}
+  {@const gone = diagrams && !diagrams.has(node.link!.id)}
+  {@const follow = () => onOpenDiagram!(node.link!.id)}
+  <g
+    class={gone ? 'cursor-not-allowed' : 'cursor-pointer'}
+    role="link"
+    tabindex="0"
+    aria-label={gone
+      ? $LL.diagramLinkedUnavailable({ name: node.link!.label })
+      : $LL.diagramOpenLinked({ name: node.link!.label })}
+    data-testid="diagram-open-linked"
+    onpointerdown={event => {
+      event.stopPropagation();
+      if (event.button === 0) follow();
+    }}
+    onkeydown={event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      follow();
+    }}
+  >
+    <rect x={node.x + tag.x} y={node.y + tag.y} width={tag.width} height={tag.height} rx="9" fill="transparent" />
+    {#if gone}
+      <path d="M{node.x + tag.x + 6} {node.y + node.h}h{tag.width - 12}" stroke="#dc2626" stroke-width="2" />
+    {/if}
+  </g>
+{/snippet}
 
 {#snippet commentBadge(id: string, x: number, y: number)}
   {@const count = commented!.get(id)!}

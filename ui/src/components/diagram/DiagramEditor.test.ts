@@ -176,4 +176,23 @@ describe('DiagramEditor', () => {
     await expect.element(page.getByTestId('diagram-node-c4Container')).toHaveTextContent('Takes orders');
     expect(onOps).toHaveBeenCalled();
   });
+
+  it('follows a link to another diagram, and marks one to a diagram that is gone', async () => {
+    const onOpenDiagram = vi.fn();
+    const linked = (id: string, x: number, label: string): DiagramNode => ({
+      ...server,
+      id,
+      x,
+      link: { type: 'diagram', id: `diagram-${id}`, label },
+    });
+    open(
+      { nodes: [linked('a', 0, 'Payments'), linked('b', 300, 'Old')], edges: [] },
+      { onOpenDiagram, diagrams: new Set(['diagram-a']), readonly: true },
+    );
+
+    await expect.element(page.getByTestId('diagram-node-server').first()).toHaveTextContent('⤵ Payments');
+    await page.getByRole('link', { name: 'Open diagram Payments' }).click();
+    expect(onOpenDiagram).toHaveBeenCalledWith('diagram-a');
+    await expect.element(page.getByRole('link', { name: 'Diagram Old is unavailable' })).toBeInTheDocument();
+  });
 });

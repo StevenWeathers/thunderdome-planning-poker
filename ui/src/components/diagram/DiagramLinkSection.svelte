@@ -11,9 +11,24 @@
     projectId: string;
     link: DiagramLink | undefined;
     onChange: (link: DiagramLink | undefined) => void;
+    /** the diagram the shape is on, which can't lead to itself */
+    diagramId?: string;
+    /** the project's diagrams, null until asked for and read */
+    diagrams?: { id: string; name: string }[] | null;
+    loadDiagrams?: () => Promise<{ id: string; name: string }[]>;
+    onOpenDiagram?: (id: string) => void;
   }
 
-  let { xfetch, projectId, link, onChange }: Props = $props();
+  let {
+    xfetch,
+    projectId,
+    link,
+    onChange,
+    diagramId = '',
+    diagrams = null,
+    loadDiagrams,
+    onOpenDiagram = () => {},
+  }: Props = $props();
 
   let kind = $state<DiagramLink['type']>('workItem');
   let search = $state('');
@@ -30,11 +45,16 @@
   function find() {
     const ask = ++asked;
     const words = search.trim();
+    const matches = (name: string) => name.toLocaleLowerCase().includes(words.toLocaleLowerCase());
     const found =
-      kind === 'service'
+      kind === 'diagram'
+        ? loadDiagrams!().then(all =>
+            all.filter(d => d.id !== diagramId && matches(d.name)).map(d => ({ type: kind, id: d.id, label: d.name })),
+          )
+        : kind === 'service'
         ? loadServices().then(all =>
             all!
-              .filter(s => s.name.toLocaleLowerCase().includes(words.toLocaleLowerCase()))
+              .filter(s => matches(s.name))
               .map(s => ({ type: kind, id: s.id, label: s.name })),
           )
         : json(`/api/projects/${projectId}/items?limit=8&search=${encodeURIComponent(words)}`).then(result =>
@@ -54,6 +74,11 @@
     return service ? catalogServiceHref(service) : '';
   });
 
+  // the diagram led to as it is called now, undefined when it is gone, null while not known
+  const target = $derived(
+    link?.type !== 'diagram' || !diagrams ? null : diagrams.find(diagram => diagram.id === link.id),
+  );
+
   $effect(() => {
     if (link?.type === 'service') void loadServices().catch(() => {});
   });
@@ -66,7 +91,22 @@
   <legend class="mb-1 font-semibold">{$LL.diagramLink()}</legend>
   {#if link}
     <div class="flex items-center justify-between gap-2">
-      {#if href}
+      {#if link.type === 'diagram'}
+        {#if target === undefined}
+          <span class="min-w-0 text-gray-500 dark:text-gray-400" data-testid="diagram-link-unavailable">
+            {$LL.diagramLinkedUnavailable({ name: link.label })}
+          </span>
+        {:else}
+          <button
+            type="button"
+            class="min-w-0 truncate text-start text-blue-600 hover:underline dark:text-sky-400"
+            data-testid="diagram-link-open"
+            onclick={() => onOpenDiagram(link.id)}
+          >
+            {target?.name ?? link.label}
+          </button>
+        {/if}
+      {:else if href}
         <a class="truncate text-blue-600 hover:underline dark:text-sky-400" {href} target="_blank" rel="noopener">
           {link.label}
         </a>
@@ -89,6 +129,9 @@
     >
       <option value="workItem">{$LL.diagramLinkWorkItem()}</option>
       <option value="service">{$LL.diagramLinkService()}</option>
+      {#if loadDiagrams}
+        <option value="diagram">{$LL.diagramLinkDiagram()}</option>
+      {/if}
     </select>
     <input
       type="search"
