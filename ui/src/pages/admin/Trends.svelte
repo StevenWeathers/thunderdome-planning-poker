@@ -61,6 +61,8 @@
         { metric: 'work_items_new', title: $LL.adminTrendsNewWorkItems(), enabled: FeatureProject },
         { metric: 'games_new', title: $LL.adminTrendsNewGames(), enabled: FeaturePoker },
         { metric: 'retros_new', title: $LL.adminTrendsNewRetros(), enabled: FeatureRetro },
+        { metric: 'diagrams_new', title: $LL.adminTrendsNewDiagrams(), enabled: FeatureProject },
+        { metric: 'diagrams_total', title: $LL.adminTrendsTotalDiagrams(), enabled: FeatureProject },
         { metric: 'storyboards_new', title: $LL.adminTrendsNewStoryboards(), enabled: FeatureStoryboard },
         { metric: 'wiki_pages_new', title: $LL.adminTrendsNewWikiPages(), enabled: FeatureWiki },
       ]

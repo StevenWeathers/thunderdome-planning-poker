@@ -50,6 +50,8 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
     (SELECT COUNT(*) FROM thunderdome.wiki),
     (SELECT COUNT(*) FROM thunderdome.wiki_page WHERE deleted_at IS NULL),
     (SELECT COUNT(*) FROM thunderdome.wiki_page WHERE deleted_at IS NULL AND created_at > NOW() - INTERVAL '30 days'),
+    (SELECT COUNT(*) FROM thunderdome.diagram),
+    (SELECT COUNT(*) FROM thunderdome.diagram WHERE created_at > NOW() - INTERVAL '30 days'),
     (SELECT COUNT(*) FROM thunderdome.roadmap),
     (SELECT COUNT(*) FROM thunderdome.catalog_service),
     (SELECT COUNT(*) FROM thunderdome.initiative),
@@ -97,6 +99,8 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
 		&fs.WikiSpaceCount,
 		&fs.WikiPageCount,
 		&fs.WikiPageLast30DaysCount,
+		&fs.DiagramCount,
+		&fs.DiagramLast30DaysCount,
 		&fs.RoadmapCount,
 		&fs.ServiceCount,
 		&fs.InitiativeCount,
@@ -184,6 +188,8 @@ func copyFeatureStats(dst, src *thunderdome.ApplicationStats) {
 	dst.WikiSpaceCount = src.WikiSpaceCount
 	dst.WikiPageCount = src.WikiPageCount
 	dst.WikiPageLast30DaysCount = src.WikiPageLast30DaysCount
+	dst.DiagramCount = src.DiagramCount
+	dst.DiagramLast30DaysCount = src.DiagramLast30DaysCount
 	dst.RoadmapCount = src.RoadmapCount
 	dst.ServiceCount = src.ServiceCount
 	dst.InitiativeCount = src.InitiativeCount

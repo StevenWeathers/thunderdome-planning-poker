@@ -58,12 +58,16 @@ func seedDailyStatRecords(t *testing.T, d *db.Service) {
 		projectID, userID)
 	wikiID := insertID(t, d, `INSERT INTO thunderdome.wiki (team_id) VALUES ($1) RETURNING id`, teamID)
 	insertID(t, d, `INSERT INTO thunderdome.wiki_page (wiki_id, title) VALUES ($1, 'page') RETURNING id`, wikiID)
+	insertID(t, d, `INSERT INTO thunderdome.diagram (project_id, name, data) VALUES ($1, 'flow', '{}') RETURNING id`, projectID)
 	insertID(t, d, `INSERT INTO thunderdome.wiki_page (wiki_id, title, deleted_at)
 		VALUES ($1, 'trashed', NOW()) RETURNING id`, wikiID)
 }
 
 var dailyStatKinds = []string{"users_registered", "users_guest", "organizations", "teams", "projects", "games",
-	"retros", "storyboards", "work_items", "wiki_pages"}
+	"retros", "storyboards", "work_items", "wiki_pages", "diagrams"}
+
+// diagrams came after the days before recording were filled in, so none of those count them
+var backfilledStatKinds = dailyStatKinds[:len(dailyStatKinds)-1]
 
 func TestRecordDailyStats(t *testing.T) {
 	d := testDB(t)
@@ -165,8 +169,8 @@ func TestDailyStatsAreBackfilled(t *testing.T) {
 	days := statsByDay(t, svc)
 	require.Len(t, days, 1, "today is left to the job, and days with nothing have no rows")
 	backfilled := days[utcDay(10)]
-	require.Len(t, backfilled, len(dailyStatKinds), "only new counts, never totals or active users")
-	for _, kind := range dailyStatKinds {
+	require.Len(t, backfilled, len(backfilledStatKinds), "only new counts, never totals or active users")
+	for _, kind := range backfilledStatKinds {
 		made := int64(1)
 		if kind == "wiki_pages" {
 			made = 2

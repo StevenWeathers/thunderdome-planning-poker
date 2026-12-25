@@ -10,7 +10,7 @@ import (
 // publicLinkManagers selects the users who manage the public sharing of what has the ID given by an SQL expression,
 // while it is locked: the admins of a wiki page's or roadmap's owner, or for a storyboard, its team admins with the
 // owner and facilitators, who on a team board must be on the team or administer it. When there are none, the admins of
-// the organization and department above are. A project's, and its feedback portal's, are its own admins and those of
+// the organization and department above are. A project's, its diagrams' and its feedback portal's, are its own admins and those of
 // the organization, department or team that owns it.
 func publicLinkManagers(id string) string {
 	return `WITH owned AS (
@@ -24,6 +24,9 @@ func publicLinkManagers(id string) string {
 				UNION ALL
 				SELECT rm.project_id, rm.team_id, rm.department_id, rm.organization_id
 				FROM thunderdome.roadmap rm WHERE rm.id = ` + id + ` AND rm.share_locked_at IS NOT NULL
+				UNION ALL
+				SELECT dg.project_id, NULL, NULL, NULL
+				FROM thunderdome.diagram dg WHERE dg.id = ` + id + ` AND dg.share_locked_at IS NOT NULL
 				UNION ALL
 				SELECT fp.project_id, NULL, NULL, NULL
 				FROM thunderdome.feedback_portal fp
@@ -86,6 +89,9 @@ func (s *Service) NotifyPublicLinkLocked(ctx context.Context, linkType string, i
 			UNION ALL
 			SELECT id, name::text, share_lock_reason, project_id FROM thunderdome.roadmap
 			WHERE $2::text = '`+thunderdome.PublicLinkRoadmap+`' AND id = $1 AND share_locked_at IS NOT NULL
+			UNION ALL
+			SELECT id, name::text, share_lock_reason, project_id FROM thunderdome.diagram
+			WHERE $2::text = '`+thunderdome.PublicLinkDiagram+`' AND id = $1 AND share_locked_at IS NOT NULL
 			UNION ALL
 			SELECT pj.id, pj.name::text, fp.share_lock_reason, pj.id
 			FROM thunderdome.feedback_portal fp JOIN thunderdome.project pj ON pj.id = fp.project_id

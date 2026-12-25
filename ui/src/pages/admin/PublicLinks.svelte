@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsAdmin } from '../../validationUtils';
   import AdminPageLayout from '../../components/admin/AdminPageLayout.svelte';
   import LockPublicLink from '../../components/publicLink/LockPublicLink.svelte';
@@ -33,6 +33,7 @@
     wiki_page: appRoutes.sharedWikiPage,
     storyboard: appRoutes.sharedStoryboard,
     roadmap: appRoutes.sharedRoadmap,
+    diagram: appRoutes.sharedDiagram,
     feedback_portal: appRoutes.feedbackPortal,
   };
 
@@ -53,6 +54,7 @@
       wiki_page: $LL.publicLinkTypeWikiPage(),
       storyboard: $LL.publicLinkTypeStoryboard(),
       roadmap: $LL.publicLinkTypeRoadmap(),
+      diagram: $LL.publicLinkTypeDiagram(),
       feedback_portal: $LL.publicLinkTypeFeedbackPortal(),
     })[value];
 
@@ -151,6 +153,9 @@
         <option value="wiki_page">{$LL.publicLinkTypeWikiPage()}</option>
         <option value="storyboard">{$LL.publicLinkTypeStoryboard()}</option>
         <option value="roadmap">{$LL.publicLinkTypeRoadmap()}</option>
+        {#if AppConfig.FeatureProject}
+          <option value="diagram">{$LL.publicLinkTypeDiagram()}</option>
+        {/if}
         <option value="feedback_portal">{$LL.publicLinkTypeFeedbackPortal()}</option>
       </SelectInput>
       <SelectInput bind:value={locked} onchange={filter} aria-label={$LL.publicLinkStatus()} data-testid="public-link-locked">

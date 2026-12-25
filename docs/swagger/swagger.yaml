@@ -5612,6 +5612,10 @@ definitions:
         type: integer
       departmentCount:
         type: integer
+      diagramCount:
+        type: integer
+      diagramLast30DaysCount:
+        type: integer
       disabledMemberCount:
         type: integer
       estimationScaleCount:
@@ -19780,16 +19784,17 @@ paths:
   /admin/public-links:
     get:
       description: |-
-        lists the wiki pages, storyboards and roadmaps that have a public link and the feedback portals that
+        lists the wiki pages, storyboards, roadmaps and diagrams that have a public link and the feedback portals that
         are on, and those of each whose sharing is locked, the locked first. The public page of one with a token is
-        the app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token} or, for a feedback
-        portal, whose token is its address, /feedback/{token}.
+        the app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token}, /shared/diagrams/{token} or, for
+        a feedback portal, whose token is its address, /feedback/{token}.
       parameters:
       - description: the kind of content
         enum:
         - wiki_page
         - storyboard
         - roadmap
+        - diagram
         - feedback_portal
         in: query
         name: type
@@ -19848,13 +19853,14 @@ paths:
         - wiki_page
         - storyboard
         - roadmap
+        - diagram
         - feedback_portal
         in: path
         name: linkType
         required: true
         type: string
-      - description: the wiki page, storyboard or roadmap ID, or the project ID of
-          a feedback portal
+      - description: the wiki page, storyboard, roadmap or diagram ID, or the project
+          ID of a feedback portal
         in: path
         name: linkId
         required: true
@@ -19887,7 +19893,7 @@ paths:
       consumes:
       - application/json
       description: |-
-        locks public sharing of a wiki page, storyboard, roadmap or feedback portal. It isn't served to the
+        locks public sharing of a wiki page, storyboard, roadmap, diagram or feedback portal. It isn't served to the
         public, and no link can be made or the portal turned on, until it is unlocked. Those who manage it are told
         the reason, in the app and by email.
       parameters:
@@ -19896,13 +19902,14 @@ paths:
         - wiki_page
         - storyboard
         - roadmap
+        - diagram
         - feedback_portal
         in: path
         name: linkType
         required: true
         type: string
-      - description: the wiki page, storyboard or roadmap ID, or the project ID of
-          a feedback portal
+      - description: the wiki page, storyboard, roadmap or diagram ID, or the project
+          ID of a feedback portal
         in: path
         name: linkId
         required: true
@@ -20478,7 +20485,7 @@ paths:
         type: string
       - description: 'comma separated metrics, all by default: the _total and _new
           counts of users_registered, users_guest, organizations, teams, projects,
-          games, retros, storyboards, work_items and wiki_pages, and active_users_1d,
+          games, retros, storyboards, work_items, wiki_pages and diagrams, and active_users_1d,
           active_users_7d and active_users_30d'
         in: query
         name: metrics

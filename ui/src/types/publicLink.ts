@@ -1,4 +1,4 @@
-export type PublicLinkType = 'wiki_page' | 'storyboard' | 'roadmap' | 'feedback_portal';
+export type PublicLinkType = 'wiki_page' | 'storyboard' | 'roadmap' | 'diagram' | 'feedback_portal';
 
 export type ShareLock = {
   reason: string;

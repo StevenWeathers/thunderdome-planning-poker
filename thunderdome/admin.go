@@ -84,6 +84,8 @@ type ApplicationStats struct {
 	WikiSpaceCount                int            `json:"wikiSpaceCount"`
 	WikiPageCount                 int            `json:"wikiPageCount"`
 	WikiPageLast30DaysCount       int            `json:"wikiPageLast30DaysCount"`
+	DiagramCount                  int            `json:"diagramCount"`
+	DiagramLast30DaysCount        int            `json:"diagramLast30DaysCount"`
 	RoadmapCount                  int            `json:"roadmapCount"`
 	ServiceCount                  int            `json:"serviceCount"`
 	InitiativeCount               int            `json:"initiativeCount"`
@@ -135,6 +137,7 @@ var DailyStatMetrics = []string{
 	"storyboards_total", "storyboards_new",
 	"work_items_total", "work_items_new",
 	"wiki_pages_total", "wiki_pages_new",
+	"diagrams_total", "diagrams_new",
 	"active_users_1d", "active_users_7d", "active_users_30d",
 }
 

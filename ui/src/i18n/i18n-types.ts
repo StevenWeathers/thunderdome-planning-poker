@@ -234,6 +234,14 @@ type RootTranslation = {
 	 */
 	adminTrendsNewWikiPages: string
 	/**
+	 * N​e​w​ ​d​i​a​g​r​a​m​s
+	 */
+	adminTrendsNewDiagrams: string
+	/**
+	 * T​o​t​a​l​ ​d​i​a​g​r​a​m​s
+	 */
+	adminTrendsTotalDiagrams: string
+	/**
 	 * E​s​t​i​m​a​t​e​d
 	 */
 	adminTrendsEstimated: string
@@ -22053,6 +22061,14 @@ type RootTranslation = {
 	 */
 	adminStatWikiPages: string
 	/**
+	 * D​i​a​g​r​a​m​s
+	 */
+	adminStatDiagrams: string
+	/**
+	 * N​e​w​ ​d​i​a​g​r​a​m​s
+	 */
+	adminStatNewDiagrams: string
+	/**
 	 * R​o​a​d​m​a​p​s
 	 */
 	adminStatRoadmaps: string
@@ -30640,6 +30656,10 @@ type RootTranslation = {
 	 */
 	publicLinkTypeRoadmap: string
 	/**
+	 * D​i​a​g​r​a​m
+	 */
+	publicLinkTypeDiagram: string
+	/**
 	 * A​l​l​ ​t​y​p​e​s
 	 */
 	publicLinkAllTypes: string
@@ -32653,6 +32673,14 @@ export type TranslationFunctions = {
 	 * New wiki pages
 	 */
 	adminTrendsNewWikiPages: () => LocalizedString
+	/**
+	 * New diagrams
+	 */
+	adminTrendsNewDiagrams: () => LocalizedString
+	/**
+	 * Total diagrams
+	 */
+	adminTrendsTotalDiagrams: () => LocalizedString
 	/**
 	 * Estimated
 	 */
@@ -53729,6 +53757,14 @@ What it does
 	 */
 	adminStatWikiPages: () => LocalizedString
 	/**
+	 * Diagrams
+	 */
+	adminStatDiagrams: () => LocalizedString
+	/**
+	 * New diagrams
+	 */
+	adminStatNewDiagrams: () => LocalizedString
+	/**
 	 * Roadmaps
 	 */
 	adminStatRoadmaps: () => LocalizedString
@@ -62024,6 +62060,10 @@ What it does
 	 * Roadmap
 	 */
 	publicLinkTypeRoadmap: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	publicLinkTypeDiagram: () => LocalizedString
 	/**
 	 * All types
 	 */
