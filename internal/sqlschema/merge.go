@@ -2,11 +2,8 @@ package sqlschema
 
 import (
 	"cmp"
-	"crypto/rand"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"math"
 	"slices"
 	"strings"
 
@@ -40,8 +37,6 @@ type Merged struct {
 	Skipped           []Skipped `json:"skipped"`
 }
 
-const gap = 120
-
 func title(text string) string {
 	first, _, _ := strings.Cut(text, "\n")
 
@@ -70,14 +65,6 @@ func drawn(nodes []thunderdome.DiagramNode, name string, taken map[string]bool) 
 	}
 
 	return nil
-}
-
-func newID() string {
-	b := make([]byte, 8)
-	// never fails
-	_, _ = rand.Read(b)
-
-	return hex.EncodeToString(b)
 }
 
 // Merge adds a script's tables to a drawing: new ones are set beside what is there, those already drawn are matched by
@@ -142,7 +129,7 @@ func (s *Schema) Merge(data thunderdome.DiagramData, options MergeOptions) (Merg
 		t, node := tables[i], found[tables[i]]
 		chosen[shape.ID] = wanted(t)
 		if node == nil {
-			ids[shape.ID] = newID()
+			ids[shape.ID] = diagramlayout.NewID()
 			shape.ID = ids[shape.ID]
 			added.Nodes = append(added.Nodes, shape)
 			merged.Added = append(merged.Added, t.Name)
@@ -187,7 +174,7 @@ func (s *Schema) Merge(data thunderdome.DiagramData, options MergeOptions) (Merg
 			continue
 		}
 		connectors = append(connectors, thunderdome.DiagramEdge{
-			ID: newID(), From: from, To: to, Text: e.Text, Route: cmp.Or(e.Route, "elbow"), Arrows: e.Arrows,
+			ID: diagramlayout.NewID(), From: from, To: to, Text: e.Text, Route: cmp.Or(e.Route, "elbow"), Arrows: e.Arrows,
 			StartHead: e.StartHead, EndHead: e.EndHead,
 		})
 		if isNew[from] && isNew[to] {
@@ -206,18 +193,8 @@ func (s *Schema) Merge(data thunderdome.DiagramData, options MergeOptions) (Merg
 		if err != nil {
 			return merged, err
 		}
-		// to the right of everything there
-		left, top := 0.0, 0.0
-		if len(data.Nodes) > 0 {
-			left, top = math.Inf(-1), math.Inf(1)
-			for _, n := range data.Nodes {
-				left, top = math.Max(left, n.X+n.W), math.Min(top, n.Y)
-			}
-			left = math.Ceil((left+gap)/10) * 10
-		}
+		diagramlayout.Beside(data, laid.Nodes)
 		for _, node := range laid.Nodes {
-			node.X += left
-			node.Y += top
 			merged.Ops = append(merged.Ops, thunderdome.DiagramOp{Op: thunderdome.DiagramOpAdd, Node: &node})
 		}
 	}

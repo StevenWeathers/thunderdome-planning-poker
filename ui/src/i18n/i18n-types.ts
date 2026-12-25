@@ -14477,6 +14477,85 @@ type RootTranslation = {
 	 */
 	diagramSqlFull: string
 	/**
+	 * I​m​p​o​r​t​ ​M​e​r​m​a​i​d
+	 */
+	diagramMermaidImport: string
+	/**
+	 * D​i​a​g​r​a​m​ ​f​r​o​m​ ​M​e​r​m​a​i​d
+	 */
+	diagramMermaidTitle: string
+	/**
+	 * A​d​d​ ​f​r​o​m​ ​M​e​r​m​a​i​d
+	 */
+	diagramMermaidAdd: string
+	/**
+	 * P​a​s​t​e​ ​a​ ​M​e​r​m​a​i​d​ ​f​l​o​w​c​h​a​r​t​ ​o​r​ ​E​R​ ​d​i​a​g​r​a​m​.​ ​O​n​l​y​ ​t​h​e​ ​d​r​a​w​i​n​g​ ​i​s​ ​s​a​v​e​d​,​ ​n​o​t​ ​t​h​e​ ​t​e​x​t​.
+	 */
+	diagramMermaidHelp: string
+	/**
+	 * M​e​r​m​a​i​d​ ​t​e​x​t
+	 */
+	diagramMermaidText: string
+	/**
+	 * M​e​r​m​a​i​d​ ​d​i​a​g​r​a​m
+	 */
+	diagramMermaidDefaultName: string
+	/**
+	 * O​n​l​y​ ​f​l​o​w​c​h​a​r​t​,​ ​g​r​a​p​h​ ​a​n​d​ ​e​r​D​i​a​g​r​a​m​ ​c​a​n​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 */
+	diagramMermaidType: string
+	/**
+	 * N​o​ ​s​h​a​p​e​s​ ​w​e​r​e​ ​f​o​u​n​d​ ​i​n​ ​t​h​e​ ​t​e​x​t​.
+	 */
+	diagramMermaidEmpty: string
+	/**
+	 * T​h​a​t​ ​i​s​ ​m​o​r​e​ ​t​h​a​n​ ​a​ ​d​i​a​g​r​a​m​ ​c​a​n​ ​h​o​l​d​.
+	 */
+	diagramMermaidTooLarge: string
+	/**
+	 * T​h​a​t​ ​w​o​u​l​d​ ​p​u​t​ ​m​o​r​e​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​t​h​a​n​ ​i​t​ ​c​a​n​ ​h​o​l​d​.
+	 */
+	diagramMermaidFull: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​r​e​a​d​ ​t​h​e​ ​M​e​r​m​a​i​d
+	 */
+	diagramMermaidError: string
+	/**
+	 * S​h​a​p​e​s​ ​t​o​ ​a​d​d​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramMermaidShapes: RequiredParams<'count'>
+	/**
+	 * A​l​r​e​a​d​y​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m​,​ ​a​n​d​ ​k​e​p​t​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramMermaidKept: RequiredParams<'count'>
+	/**
+	 * L​i​n​e​ ​{​l​i​n​e​}​:​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d
+	 * @param {number} line
+	 */
+	diagramMermaidLineUnreadable: RequiredParams<'line'>
+	/**
+	 * L​i​n​e​ ​{​l​i​n​e​}​:​ ​s​t​y​l​i​n​g​ ​i​s​ ​n​o​t​ ​c​a​r​r​i​e​d​ ​o​v​e​r
+	 * @param {number} line
+	 */
+	diagramMermaidLineStyling: RequiredParams<'line'>
+	/**
+	 * L​i​n​e​ ​{​l​i​n​e​}​:​ ​a​ ​c​o​n​n​e​c​t​o​r​ ​f​r​o​m​ ​a​ ​s​h​a​p​e​ ​t​o​ ​i​t​s​e​l​f​ ​c​a​n​’​t​ ​b​e​ ​d​r​a​w​n
+	 * @param {number} line
+	 */
+	diagramMermaidLineSelf: RequiredParams<'line'>
+	/**
+	 * L​i​n​e​ ​{​l​i​n​e​}​:​ ​t​h​e​ ​a​t​t​r​i​b​u​t​e​’​s​ ​c​o​m​m​e​n​t​ ​w​a​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {number} line
+	 */
+	diagramMermaidLineComment: RequiredParams<'line'>
+	/**
+	 * L​i​n​e​ ​{​l​i​n​e​}​:​ ​t​e​x​t​ ​w​a​s​ ​t​o​o​ ​l​o​n​g​ ​a​n​d​ ​i​s​ ​c​u​t​ ​s​h​o​r​t
+	 * @param {number} line
+	 */
+	diagramMermaidLineTruncated: RequiredParams<'line'>
+	/**
 	 * P​a​s​t​i​n​g​ ​t​h​a​t​ ​w​o​u​l​d​ ​p​u​t​ ​m​o​r​e​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​t​h​a​n​ ​i​t​ ​c​a​n​ ​h​o​l​d​.
 	 */
 	diagramPasteTooLarge: string
@@ -46459,6 +46538,78 @@ export type TranslationFunctions = {
 	 * That would put more on the diagram than it can hold. Choose fewer tables.
 	 */
 	diagramSqlFull: () => LocalizedString
+	/**
+	 * Import Mermaid
+	 */
+	diagramMermaidImport: () => LocalizedString
+	/**
+	 * Diagram from Mermaid
+	 */
+	diagramMermaidTitle: () => LocalizedString
+	/**
+	 * Add from Mermaid
+	 */
+	diagramMermaidAdd: () => LocalizedString
+	/**
+	 * Paste a Mermaid flowchart or ER diagram. Only the drawing is saved, not the text.
+	 */
+	diagramMermaidHelp: () => LocalizedString
+	/**
+	 * Mermaid text
+	 */
+	diagramMermaidText: () => LocalizedString
+	/**
+	 * Mermaid diagram
+	 */
+	diagramMermaidDefaultName: () => LocalizedString
+	/**
+	 * Only flowchart, graph and erDiagram can be imported.
+	 */
+	diagramMermaidType: () => LocalizedString
+	/**
+	 * No shapes were found in the text.
+	 */
+	diagramMermaidEmpty: () => LocalizedString
+	/**
+	 * That is more than a diagram can hold.
+	 */
+	diagramMermaidTooLarge: () => LocalizedString
+	/**
+	 * That would put more on the diagram than it can hold.
+	 */
+	diagramMermaidFull: () => LocalizedString
+	/**
+	 * Unable to read the Mermaid
+	 */
+	diagramMermaidError: () => LocalizedString
+	/**
+	 * Shapes to add: {count}
+	 */
+	diagramMermaidShapes: (arg: { count: number }) => LocalizedString
+	/**
+	 * Already on the diagram, and kept: {count}
+	 */
+	diagramMermaidKept: (arg: { count: number }) => LocalizedString
+	/**
+	 * Line {line}: could not be read
+	 */
+	diagramMermaidLineUnreadable: (arg: { line: number }) => LocalizedString
+	/**
+	 * Line {line}: styling is not carried over
+	 */
+	diagramMermaidLineStyling: (arg: { line: number }) => LocalizedString
+	/**
+	 * Line {line}: a connector from a shape to itself can’t be drawn
+	 */
+	diagramMermaidLineSelf: (arg: { line: number }) => LocalizedString
+	/**
+	 * Line {line}: the attribute’s comment was left out
+	 */
+	diagramMermaidLineComment: (arg: { line: number }) => LocalizedString
+	/**
+	 * Line {line}: text was too long and is cut short
+	 */
+	diagramMermaidLineTruncated: (arg: { line: number }) => LocalizedString
 	/**
 	 * Pasting that would put more on the diagram than it can hold.
 	 */

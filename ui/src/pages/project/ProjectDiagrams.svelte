@@ -8,6 +8,7 @@
   import DiagramLabels from '../../components/diagram/DiagramLabels.svelte';
   import DiagramJsonImport from '../../components/diagram/DiagramJsonImport.svelte';
   import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
+  import DiagramMermaidImport from '../../components/diagram/DiagramMermaidImport.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import FavoriteButton from '../../components/global/FavoriteButton.svelte';
   import { matchShapes, type DiagramMatch } from '../../components/diagram/diagramSearch';
@@ -40,6 +41,7 @@
   let ready = $state(false);
   let creating = $state(false);
   let importing = $state(false);
+  let importingMermaid = $state(false);
   let deleting = $state<Diagram | null>(null);
   let search = $state('');
   let labelId = $state('');
@@ -150,6 +152,9 @@
             onDone={id => router.route(`${appRoutes.projects}/${projectId}/diagrams/${id}`)}
           />
           <HollowButton onClick={() => (importing = true)} testid="diagram-sql-open">{$LL.diagramSqlImport()}</HollowButton>
+          <HollowButton onClick={() => (importingMermaid = true)} testid="diagram-mermaid-open">
+            {$LL.diagramMermaidImport()}
+          </HollowButton>
           <SolidButton onClick={create} disabled={creating} testid="diagram-create">{$LL.diagramCreate()}</SolidButton>
         {/if}
       </div>
@@ -306,6 +311,16 @@
         {projectId}
         onDone={diagramId => router.route(`${appRoutes.projects}/${projectId}/diagrams/${diagramId}`)}
         onClose={() => (importing = false)}
+      />
+    {/if}
+
+    {#if importingMermaid}
+      <DiagramMermaidImport
+        {xfetch}
+        {notifications}
+        {projectId}
+        onDone={diagramId => router.route(`${appRoutes.projects}/${projectId}/diagrams/${diagramId}`)}
+        onClose={() => (importingMermaid = false)}
       />
     {/if}
 
