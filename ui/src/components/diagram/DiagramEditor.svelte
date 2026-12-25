@@ -79,6 +79,8 @@
     nodeColors,
     nodeMarkup,
     pointsPath,
+    rowAt,
+    rowBoxes,
     shapeGroups,
     sidePoint,
     sides,
@@ -88,6 +90,7 @@
     type DiagramTheme,
   } from './diagramRender';
   import { applyOps, diffData } from './diagramOps';
+  import { keyRows } from './diagramTable';
   import { elementName, shapeName, shapeMatches, colorName, headName, sideName } from './diagramNames';
   import type { Collaborator, CursorState } from './diagramPresence';
   import type {
@@ -223,6 +226,32 @@
   const canDelete = $derived(deletable(shown, selected).size > 0);
   const leader = $derived(following ? others.find(other => other.id === following) : undefined);
   const editingItem = $derived([...shown.nodes, ...shown.edges].find(item => item.id === editing));
+
+  // the connector or table row last pointed at or pressed, to light up what it joins
+  let pointed = $state.raw<{ edge?: string; node?: string; row?: number }>({});
+
+  function point(at: { x: number; y: number }, target: EventTarget | null) {
+    const id = (target as Element | null)?.closest?.<SVGElement>('[data-id]')?.dataset.id;
+    const node = id ? byId.get(id) : undefined;
+    const next =
+      node?.type === 'table' ? { node: node.id, row: rowAt(node, at.y) } : id && !node ? { edge: id } : {};
+    if (next.edge !== pointed.edge || next.node !== pointed.node || next.row !== pointed.row) pointed = next;
+  }
+
+  // the foreign keys pointed at or selected, with the rows each joins
+  const lit = $derived(
+    shown.edges.flatMap(edge => {
+      const from = byId.get(edge.from);
+      const to = byId.get(edge.to);
+      if (!edge.keys?.length || from?.type !== 'table' || to?.type !== 'table') return [];
+      const rows = keyRows(edge.keys, from.text, to.text);
+      const touched =
+        (pointed.node === from.id && rows.from.includes(pointed.row!)) ||
+        (pointed.node === to.id && rows.to.includes(pointed.row!));
+      if (!touched && pointed.edge !== edge.id && !selected.has(edge.id)) return [];
+      return [{ edge, from, to, boxes: [...rowBoxes(from, rows.from), ...rowBoxes(to, rows.to)] }];
+    }),
+  );
 
   let search = $state('');
   const found = $derived(
@@ -468,6 +497,7 @@
   function pressCanvas(event: PointerEvent) {
     menu = null;
     if (event.button === 2) return;
+    point(toWorld(event.clientX, event.clientY), event.target);
     svg.focus({ preventScroll: true });
     if (event.button === 1 || (event.button === 0 && !event.shiftKey)) {
       select([]);
@@ -481,6 +511,7 @@
   function pressItem(event: PointerEvent, id: string) {
     if (event.button !== 0) return;
     menu = null;
+    point(toWorld(event.clientX, event.clientY), event.target);
     svg.focus({ preventScroll: true });
     const item = withGroups(shown, new Set([id]));
     if (event.shiftKey) {
@@ -522,6 +553,7 @@
     const at = toWorld(event.clientX, event.clientY);
     pointer = at;
     const g = gesture;
+    if (!g) point(at, event.target);
     if (g?.kind === 'pan') {
       if (event.clientX !== g.x || event.clientY !== g.y) unfollow();
       view = { ...view, x: g.viewX + event.clientX - g.x, y: g.viewY + event.clientY - g.y };
@@ -1084,6 +1116,7 @@
         onpointercancel={release}
         onpointerleave={() => {
           pointer = undefined;
+          pointed = {};
           report();
         }}
         onkeydown={keydown}
@@ -1146,6 +1179,29 @@
               </g>
             {/if}
           {/each}
+
+          <g pointer-events="none">
+            {#each lit as { edge, from, to, boxes } (edge.id)}
+              <path
+                d={pointsPath(edgePoints(edge, from, to))}
+                fill="none"
+                stroke="#3b82f6"
+                stroke-width="4"
+                stroke-opacity="0.5"
+              />
+              {#each boxes as box (`${box.x} ${box.y}`)}
+                <rect
+                  x={box.x}
+                  y={box.y}
+                  width={box.w}
+                  height={box.h}
+                  fill="#3b82f6"
+                  fill-opacity="0.18"
+                  data-testid="diagram-lit-row"
+                />
+              {/each}
+            {/each}
+          </g>
 
           {#if onOpenDiagram}
             {#each shown.nodes.filter(n => n.link?.type === 'diagram') as node (node.id)}

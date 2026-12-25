@@ -167,7 +167,7 @@ describe('diagram connectors and layout', () => {
       edges: [{ ...edge, text: 'writes', dashed: true, color: 'red', endHead: 'zeroOrMany', startHead: 'one' }],
     });
 
-    for (const expected of ['CIRCLECI', '>1</text>', 'id uuid PK', 'AWS CLUSTER', 'Billing', 'font-style="italic"']) {
+    for (const expected of ['CIRCLECI', '>1</text>', '>uuid</text>', 'AWS CLUSTER', 'Billing', 'font-style="italic"']) {
       expect(svg).toContain(expected);
     }
     // the label of a colored line takes its color

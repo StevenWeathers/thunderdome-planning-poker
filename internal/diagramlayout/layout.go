@@ -7,6 +7,7 @@ package diagramlayout
 import (
 	"cmp"
 	"math"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,6 +15,8 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
+
+var tableMark = regexp.MustCompile(`^(PK|FK|UQ\d*)$`)
 
 const (
 	grid = 10
@@ -251,8 +254,7 @@ func size(n thunderdome.DiagramSpecNode) (float64, float64) {
 		widest = max(widest, utf8.RuneCountInString(line))
 	}
 	if n.Type == "table" {
-		// columns are set in a fixed width font, one a line
-		return math.Max(w, snap(float64(widest)*charWidth*1.08+24)), math.Max(h, snap(float64(len(lines))*lineHeight+20))
+		return math.Max(w, snap(tableWidth(lines))), math.Max(h, snap(float64(len(lines))*lineHeight+20))
 	}
 
 	// wider up to a point, then taller
@@ -264,6 +266,37 @@ func size(n thunderdome.DiagramSpecNode) (float64, float64) {
 	}
 
 	return w, math.Max(h, snap(wrapped*lineHeight+40))
+}
+
+// tableWidth is what a table's lines need as the editor draws them: in a fixed width font, with names, types and
+// key marks each lined up
+func tableWidth(lines []string) float64 {
+	var name, kind, marks int
+	for _, line := range lines[1:] {
+		parts := strings.Fields(line)
+		if len(parts) == 0 {
+			continue
+		}
+		count := 0
+		for len(parts) > 1 && tableMark.MatchString(parts[len(parts)-1]) {
+			parts = parts[:len(parts)-1]
+			count++
+		}
+		name = max(name, utf8.RuneCountInString(parts[0]))
+		kind = max(kind, utf8.RuneCountInString(strings.Join(parts[1:], " ")))
+		marks = max(marks, count)
+	}
+	// a fixed width character is a little wider than those of other labels
+	const char, gap, mark = fontSize * 0.61, 10, 16
+	row := float64(name) * char
+	if kind > 0 {
+		row += gap + float64(kind)*char
+	}
+	if marks > 0 {
+		row += float64(gap + marks*mark)
+	}
+
+	return math.Max(float64(utf8.RuneCountInString(lines[0]))*char, row) + 20
 }
 
 // place sets shapes of one level at places from 0,0 and gives the room they take. Parts that no connector joins are
