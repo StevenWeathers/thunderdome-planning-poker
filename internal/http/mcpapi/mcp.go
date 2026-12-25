@@ -27,7 +27,7 @@ func mcpInstructionsFor(config *Config) string {
 	var areas, sessions []string
 	if config.FeatureProject {
 		areas = append(areas, "projects (work items, also called tickets or issues, sprints, releases and reports)",
-			"goals (objectives and key results, initiatives)", "services and incidents")
+			"goals (objectives and key results, initiatives)", "services and incidents", "diagrams")
 	}
 	if config.FeatureWiki {
 		areas = append(areas, "wikis (documentation)")
@@ -58,7 +58,8 @@ func mcpInstructionsFor(config *Config) string {
 			"names one by its key, such as PROJ-12, use get_work_item with itemKey. Use find_work_items to search " +
 			"every project or list the person's own items, and list_work_items to browse one project. For how things " +
 			"are going, use get_sprints, get_releases and get_project_report instead of adding items up yourself. For " +
-			"goals use get_objectives and get_initiatives, and for systems and outages get_services and get_incident."
+			"goals use get_objectives and get_initiatives, and for systems and outages get_services and get_incident. " +
+			"To draw a diagram use create_diagram, or create_diagram_from_sql for a schema."
 	}
 	if config.FeatureWiki {
 		instructions += " For wikis, use search_wiki to find a page, or list_wiki_pages to browse one wiki, then " +
@@ -308,6 +309,7 @@ func (c *mcpCaller) mcpServer() *mcp.Server {
 		c.addProjectTools(server)
 		c.addProjectInsightTools(server)
 		c.addDeliveryTools(server)
+		c.addDiagramTools(server)
 	}
 	c.addCollaborationTools(server)
 	if c.config.OrganizationsEnabled {
@@ -505,7 +507,8 @@ func IsRequest(r *http.Request, prefix string) bool {
 //	@Summary		MCP Server
 //	@Description	Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
 //	@Description	projects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features
-//	@Description	on, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, and
+//	@Description	on, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, make
+//	@Description	project diagrams, and
 //	@Description	create and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth
 //	@Description	access token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active
 //	@Description	subscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.

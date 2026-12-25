@@ -8195,7 +8195,7 @@
         },
         "/mcp": {
             "post": {
-                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features\non, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
+                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features\non, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, make\nproject diagrams, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -86098,6 +86098,88 @@
                 ]
             }
         },
+        "/projects/{projectId}/diagram-spec": {
+            "post": {
+                "description": "makes a diagram of the shapes and connectors described. Shapes need no positions or sizes: they are laid\nout by how they are joined, and those given are kept. Give positions for every shape or none, as ones\nmixed may overlap. A wrong description is refused with which shape or connector is wrong and why. The\nrequest is at most 2 MB.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Project Diagram From Description",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the name, shapes and connectors",
+                        "name": "diagram",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramSpecRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Diagram"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/diagram-sql": {
             "post": {
                 "description": "makes a diagram of the tables of a PostgreSQL, MySQL or SQL Server script, a connector for each foreign\nkey, laid out by how they are related. The script is neither stored nor logged, only the drawing is.",
@@ -151534,6 +151616,26 @@
                 }
             }
         },
+        "http.diagramSpecRequestBody": {
+            "type": "object",
+            "properties": {
+                "edges": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramSpecEdge"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramSpecNode"
+                    }
+                }
+            }
+        },
         "http.diagramTemplateRequestBody": {
             "type": "object",
             "properties": {
@@ -160349,6 +160451,88 @@
             "type": "object",
             "properties": {
                 "x": {
+                    "type": "number"
+                },
+                "y": {
+                    "type": "number"
+                }
+            }
+        },
+        "thunderdome.DiagramSpecEdge": {
+            "type": "object",
+            "properties": {
+                "arrows": {
+                    "type": "string"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "dashed": {
+                    "type": "boolean"
+                },
+                "endHead": {
+                    "type": "string"
+                },
+                "from": {
+                    "type": "string"
+                },
+                "keys": {
+                    "description": "Keys are the foreign keys of a data model's connector, on the table it points to",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramKey"
+                    }
+                },
+                "route": {
+                    "type": "string"
+                },
+                "startHead": {
+                    "type": "string"
+                },
+                "tech": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "to": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.DiagramSpecNode": {
+            "type": "object",
+            "properties": {
+                "caption": {
+                    "type": "string"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "h": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "parent": {
+                    "description": "Parent is the group or lane the shape is inside, empty for one that is in none",
+                    "type": "string"
+                },
+                "tech": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "w": {
+                    "type": "number"
+                },
+                "x": {
+                    "description": "X, Y, W and H place and size the shape, each left to the layout when not given",
                     "type": "number"
                 },
                 "y": {

@@ -270,6 +270,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("POST "+templates, s.ProjectAdmin(s.handleProjectDiagramTemplateCreate()))
 		router.Handle("PUT "+templates+"/{templateId}", s.ProjectAdmin(s.handleProjectDiagramTemplateRename()))
 		router.Handle("DELETE "+templates+"/{templateId}", s.ProjectAdmin(s.handleProjectDiagramTemplateDelete()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/diagram-spec",
+			s.ProjectUser(s.handleProjectDiagramSpecCreate()))
 		diagramSQL := prefix + "/api/projects/{projectId}/diagram-sql"
 		router.Handle("POST "+diagramSQL, s.ProjectUser(s.handleProjectDiagramSQLCreate()))
 		router.Handle("POST "+diagramSQL+"/tables", s.ProjectUser(s.handleProjectDiagramSQLTables()))

@@ -340,6 +340,10 @@ Disconnect any you don't recognize. The name is the one the app gave itself.
 
 A connection you haven't used for 30 days ends by itself. Resetting your password ends all of them.
 
+With Projects on, an agent can draw diagrams: ask it to diagram a system or a flow, or give it a SQL schema to turn into a
+data model. It names the shapes and how they connect, and Thunderdome lays them out. It can list and read a project's
+diagrams, but not change one that exists, and it asks you before making one.
+
 An agent can also answer questions about the people of your organizations, such as who knows Kubernetes, who could
 mentor in it, or who reports to someone. It can find people by skill or role and show a person's title, roles, leads,
 reports and skills. It sees what you see in the app: what people hid stays hidden, disabled members are left out, and
