@@ -886,6 +886,62 @@ definitions:
       name:
         type: string
     type: object
+  http.diagramMermaidMerge:
+    properties:
+      connectors:
+        type: integer
+      kept:
+        type: integer
+      ops:
+        items:
+          $ref: '#/definitions/thunderdome.DiagramOp'
+        type: array
+      shapes:
+        description: Shapes and Connectors are how many are added, and Kept how many
+          of the description's shapes are drawn already
+        type: integer
+      skipped:
+        items:
+          $ref: '#/definitions/mermaid.Skipped'
+        type: array
+    type: object
+  http.diagramMermaidMergeRequestBody:
+    properties:
+      mermaid:
+        description: Mermaid is a flowchart or an entity relationship diagram. It
+          is read and not kept.
+        type: string
+    type: object
+  http.diagramMermaidRequestBody:
+    properties:
+      mermaid:
+        description: Mermaid is a flowchart or an entity relationship diagram. It
+          is read and not kept.
+        type: string
+      name:
+        description: Name is the diagram's, not needed to preview
+        type: string
+      preview:
+        description: Preview says what would be drawn without making a diagram
+        type: boolean
+    type: object
+  http.diagramMermaidResult:
+    properties:
+      connectors:
+        type: integer
+      diagram:
+        allOf:
+        - $ref: '#/definitions/thunderdome.Diagram'
+        description: Diagram is left out of a preview
+      shapes:
+        description: Shapes and Connectors are how many there are to draw
+        type: integer
+      skipped:
+        description: Skipped are the lines that aren't in the drawing
+        items:
+          $ref: '#/definitions/mermaid.Skipped'
+        type: array
+    type: object
   http.diagramMoveRequestBody:
     properties:
       targetProjectId:
@@ -5011,6 +5067,14 @@ definitions:
         description: RequiresHTTPS refuses plain HTTP addresses, for tools that are
           only served over HTTPS
         type: boolean
+    type: object
+  mermaid.Skipped:
+    properties:
+      line:
+        description: Line is its number, from 1
+        type: integer
+      reason:
+        type: string
     type: object
   reviewstarter.Starter:
     properties:
@@ -73679,6 +73743,55 @@ paths:
       summary: Update Project Diagram Label
       tags:
       - diagram
+  /projects/{projectId}/diagram-mermaid:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a diagram of a Mermaid flowchart or entity relationship diagram, laid out by how its shapes are
+        joined, and says which lines it left out. With preview it only says what would be drawn. Other types are
+        refused with MERMAID_UNSUPPORTED_TYPE. The text is neither stored nor logged, only the drawing is.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the text
+        in: body
+        name: mermaid
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramMermaidRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramMermaidResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Diagram From Mermaid
+      tags:
+      - diagram
   /projects/{projectId}/diagram-sql:
     post:
       consumes:
@@ -74679,6 +74792,61 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Project Diagram History Entry
+      tags:
+      - diagram
+  /projects/{projectId}/diagrams/{diagramId}/mermaid:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives the changes that add a Mermaid flowchart or entity relationship diagram to a diagram. Shapes
+        already drawn, known by their first line, are joined to and left as they are, and nothing is moved or
+        removed. Nothing is saved: the changes are made over the diagram's websocket. The text is neither stored
+        nor logged.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: the text
+        in: body
+        name: mermaid
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramMermaidMergeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramMermaidMerge'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Mermaid To Project Diagram
       tags:
       - diagram
   /projects/{projectId}/diagrams/{diagramId}/project:

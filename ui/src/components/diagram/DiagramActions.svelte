@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Copy, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Link, Square, SquareCheck, Upload } from '@lucide/svelte';
+  import { Copy, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Link, Square, SquareCheck, Upload, Workflow } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -23,6 +23,8 @@
     onShare?: () => void;
     /** adds tables of a SQL script */
     onSql: () => void;
+    /** adds a Mermaid flowchart or entity relationship diagram */
+    onMermaid: () => void;
     onExport: (format: 'PNG' | 'SVG' | 'PDF' | 'JSON') => void;
   }
 
@@ -41,6 +43,7 @@
     onTransparent,
     onShare,
     onSql,
+    onMermaid,
     onExport,
   }: Props = $props();
 
@@ -53,6 +56,9 @@
       testId: 'diagram-watch',
     },
     ...(canEdit ? [{ label: $LL.diagramSqlAdd(), icon: DatabaseZap, onclick: onSql, testId: 'diagram-sql-add' }] : []),
+    ...(canEdit
+      ? [{ label: $LL.diagramMermaidAdd(), icon: Workflow, onclick: onMermaid, testId: 'diagram-mermaid-add' }]
+      : []),
     { label: $LL.diagramVersions(), icon: FileClock, onclick: onVersions, testId: 'diagram-history' },
     { label: $LL.diagramHistory(), icon: History, onclick: onHistory, testId: 'diagram-changes' },
     { label: $LL.diagramDetails(), icon: Info, onclick: onDetails, testId: 'diagram-details' },

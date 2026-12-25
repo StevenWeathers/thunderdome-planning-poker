@@ -86022,6 +86022,82 @@
                 ]
             }
         },
+        "/projects/{projectId}/diagram-mermaid": {
+            "post": {
+                "description": "makes a diagram of a Mermaid flowchart or entity relationship diagram, laid out by how its shapes are\njoined, and says which lines it left out. With preview it only says what would be drawn. Other types are\nrefused with MERMAID_UNSUPPORTED_TYPE. The text is neither stored nor logged, only the drawing is.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Project Diagram From Mermaid",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the text",
+                        "name": "mermaid",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramMermaidRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramMermaidResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/diagram-sql": {
             "post": {
                 "description": "makes a diagram of the tables of a PostgreSQL, MySQL or SQL Server script, a connector for each foreign\nkey, laid out by how they are related. The script is neither stored nor logged, only the drawing is.",
@@ -87567,6 +87643,89 @@
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/diagrams/{diagramId}/mermaid": {
+            "post": {
+                "description": "gives the changes that add a Mermaid flowchart or entity relationship diagram to a diagram. Shapes\nalready drawn, known by their first line, are joined to and left as they are, and nothing is moved or\nremoved. Nothing is saved: the changes are made over the diagram's websocket. The text is neither stored\nnor logged.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Add Mermaid To Project Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the text",
+                        "name": "mermaid",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramMermaidMergeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramMermaidMerge"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -150764,6 +150923,86 @@
                 }
             }
         },
+        "http.diagramMermaidMerge": {
+            "type": "object",
+            "properties": {
+                "connectors": {
+                    "type": "integer"
+                },
+                "kept": {
+                    "type": "integer"
+                },
+                "ops": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramOp"
+                    }
+                },
+                "shapes": {
+                    "description": "Shapes and Connectors are how many are added, and Kept how many of the description's shapes are drawn already",
+                    "type": "integer"
+                },
+                "skipped": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/mermaid.Skipped"
+                    }
+                }
+            }
+        },
+        "http.diagramMermaidMergeRequestBody": {
+            "type": "object",
+            "properties": {
+                "mermaid": {
+                    "description": "Mermaid is a flowchart or an entity relationship diagram. It is read and not kept.",
+                    "type": "string"
+                }
+            }
+        },
+        "http.diagramMermaidRequestBody": {
+            "type": "object",
+            "properties": {
+                "mermaid": {
+                    "description": "Mermaid is a flowchart or an entity relationship diagram. It is read and not kept.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name is the diagram's, not needed to preview",
+                    "type": "string"
+                },
+                "preview": {
+                    "description": "Preview says what would be drawn without making a diagram",
+                    "type": "boolean"
+                }
+            }
+        },
+        "http.diagramMermaidResult": {
+            "type": "object",
+            "properties": {
+                "connectors": {
+                    "type": "integer"
+                },
+                "diagram": {
+                    "description": "Diagram is left out of a preview",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.Diagram"
+                        }
+                    ]
+                },
+                "shapes": {
+                    "description": "Shapes and Connectors are how many there are to draw",
+                    "type": "integer"
+                },
+                "skipped": {
+                    "description": "Skipped are the lines that aren't in the drawing",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/mermaid.Skipped"
+                    }
+                }
+            }
+        },
         "http.diagramMoveRequestBody": {
             "type": "object",
             "properties": {
@@ -156441,6 +156680,18 @@
                 "requiresHttps": {
                     "description": "RequiresHTTPS refuses plain HTTP addresses, for tools that are only served over HTTPS",
                     "type": "boolean"
+                }
+            }
+        },
+        "mermaid.Skipped": {
+            "type": "object",
+            "properties": {
+                "line": {
+                    "description": "Line is its number, from 1",
+                    "type": "integer"
+                },
+                "reason": {
+                    "type": "string"
                 }
             }
         },

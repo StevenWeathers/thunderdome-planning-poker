@@ -2,6 +2,7 @@
   import { withImages } from '../../components/diagram/diagramImages';
   import { projectImageUploader } from '../../components/workitem/uploadImage';
   import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
+  import DiagramMermaidImport from '../../components/diagram/DiagramMermaidImport.svelte';
   import { onMount, tick } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import DiagramEditor from '../../components/diagram/DiagramEditor.svelte';
@@ -173,6 +174,7 @@
   }
 
   let addingSql = $state(false);
+  let addingMermaid = $state(false);
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
 
   async function arrange(ids: string[]) {
@@ -506,6 +508,7 @@
           onMove={() => openTransfer('move')}
           onTransparent={() => (transparent = !transparent)}
           onSql={() => (addingSql = true)}
+          onMermaid={() => (addingMermaid = true)}
           onShare={isAdmin && !meta.archivedAt && AppConfig.FeatureDiagramPublicLinks
             ? () => (sharing = true)
             : undefined}
@@ -724,6 +727,16 @@
     </Modal>
   {/if}
 </ProjectPageLayout>
+
+{#if addingMermaid}
+  <DiagramMermaidImport
+    {xfetch}
+    {notifications}
+    {projectId}
+    into={{ diagramId, save: settled, apply: ops => editor?.apply(ops) }}
+    onClose={() => (addingMermaid = false)}
+  />
+{/if}
 
 {#if addingSql}
   <DiagramSqlImport
