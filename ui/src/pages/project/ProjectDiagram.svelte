@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { withImages } from '../../components/diagram/diagramImages';
+  import { projectImageUploader } from '../../components/workitem/uploadImage';
   import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
   import { onMount, tick } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
@@ -169,6 +171,7 @@
   }
 
   let addingSql = $state(false);
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
 
   async function arrange(ids: string[]) {
     if (!(await settled())) {
@@ -245,13 +248,16 @@
 
   function download(format: 'PNG' | 'SVG' | 'PDF' | 'JSON') {
     if (format === 'JSON') {
-      downloadJson(data, name, about.description);
-    } else if (format === 'PNG') {
-      downloadPng(data, name, transparent).catch(() => notifications.danger($LL.diagramExportError()));
-    } else if (format === 'SVG') {
-      downloadSvg(data, name, transparent);
+      downloadJson(data, name, about.description, projectPrefix).catch(() => notifications.danger($LL.diagramExportError()));
     } else {
-      void printDiagram(data, name);
+      // the pictures are put into the drawing, as what it becomes can't fetch them
+      withImages(projectPrefix, data)
+        .then(drawn => {
+          if (format === 'PNG') return downloadPng(drawn, name, transparent);
+          if (format === 'SVG') return downloadSvg(drawn, name, transparent);
+          return printDiagram(drawn, name);
+        })
+        .catch(() => notifications.danger($LL.diagramExportError()));
     }
   }
 
@@ -522,6 +528,8 @@
           origin={{ projectId, diagramId }}
           onPasteRefused={() => notifications.danger($LL.diagramPasteTooLarge())}
           onArrange={canEdit ? arrange : undefined}
+          onImage={canEdit && uploadImage ? async file => (await uploadImage(file)).split('/').pop()! : undefined}
+          onImagesOff={() => notifications.danger($LL.diagramImagesOff())}
           onPointer={state => live?.pointer(state)}
           {following}
           onUnfollow={() => (following = null)}

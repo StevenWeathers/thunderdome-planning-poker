@@ -14,7 +14,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// pruneImages removes the project's images that no item, comment, work log entry, wiki page, diagram comment or
+// pruneImages removes the project's images that no item, comment, work log entry, wiki page, diagram, diagram comment or
 // Planning Poker story uses. Uploads are kept for a day, so that one added to an item that hasn't been saved yet survives.
 func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 	if _, err := tx.ExecContext(ctx,
@@ -34,6 +34,15 @@ func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 				JOIN thunderdome.wiki_page p ON p.wiki_id = w.id
 				JOIN thunderdome.wiki_page_version v ON v.page_id = p.id
 				WHERE w.project_id = img.project_id AND strpos(v.body_html, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram d
+				WHERE d.project_id = img.project_id AND strpos(d.data::text, img.id::text) > 0)
+			-- what a version shows, or an earlier state that can be gone back to
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_version dv
+				JOIN thunderdome.diagram d ON d.id = dv.diagram_id
+				WHERE d.project_id = img.project_id AND strpos(dv.data::text, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_history dh
+				JOIN thunderdome.diagram d ON d.id = dh.diagram_id
+				WHERE d.project_id = img.project_id AND strpos(dh.data::text, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_comment dc
 				JOIN thunderdome.diagram d ON d.id = dc.diagram_id
 				WHERE d.project_id = img.project_id AND strpos(dc.comment, img.id::text) > 0)

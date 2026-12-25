@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -49,6 +50,7 @@ var (
 		"database", "cache", "queue", "storage", "server", "container", "function",
 		"gateway", "loadbalancer", "firewall", "cloud", "browser", "mobile", "user", "document",
 		"c4Person", "c4System", "c4Container", "c4Component", "c4Database", "c4Queue", "c4External", "c4Boundary",
+		"image",
 	}
 	diagramColors = []string{
 		"default", "gray", "red", "orange", "yellow", "green", "teal", "blue", "indigo", "purple", "pink",
@@ -93,6 +95,8 @@ type DiagramNode struct {
 	// Group is shared by shapes that are selected and moved as one
 	Group string       `json:"group,omitempty"`
 	Link  *DiagramLink `json:"link,omitempty"`
+	// Image is the project image an image shape shows
+	Image string `json:"image,omitempty"`
 	// Step numbers the shape in the order of what is drawn, none when 0
 	Step int `json:"step,omitempty"`
 	// Caption is a card's small line below its label, and the description of a C4 element
@@ -135,6 +139,8 @@ type DiagramData struct {
 	Nodes []DiagramNode `json:"nodes"`
 	Edges []DiagramEdge `json:"edges"`
 }
+
+var diagramImageID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
 // DiagramDataError says what about a drawing the editor can't draw. It is ErrDiagramInvalid.
 type DiagramDataError struct{ Reason string }
@@ -210,6 +216,8 @@ func (n *DiagramNode) problem(taken map[string]bool) string {
 	case n.Link != nil && (!slices.Contains(diagramLinkTypes, n.Link.Type) || n.Link.ID == "" || len(n.Link.ID) > 40 ||
 		diagramLonger(n.Link.Label, DiagramNameMaxLength)):
 		return "has an unusable link"
+	case n.Image != "" && !diagramImageID.MatchString(n.Image):
+		return "has an unusable image"
 	}
 
 	return ""

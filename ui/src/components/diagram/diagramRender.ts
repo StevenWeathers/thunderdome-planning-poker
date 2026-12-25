@@ -484,6 +484,12 @@ function draw(type: DiagramNodeType, w: number, h: number, size = FONT_SIZE): Dr
         text: [w / 2, h - lineHeight(size) / 2, w + 40, lineHeight(size)],
       };
     }
+    case 'image':
+      // what it shows is put over this, which takes hold of the shape and is its placeholder
+      return {
+        shape: rect(0, 0, w, h, 4, 'fill="transparent" stroke="none"'),
+        text: [w / 2, h - lineHeight(size) / 2 - 2, w - 8, lineHeight(size)],
+      };
     case 'document':
       return {
         shape: path(
@@ -663,13 +669,34 @@ function tag(node: DiagramNode, theme: DiagramTheme) {
   );
 }
 
-export function nodeMarkup(node: DiagramNode, theme: DiagramTheme): string {
+/** what an image shape shows, above its label: the image, or a mark where there is none */
+function picture(node: DiagramNode, theme: DiagramTheme, images: string) {
+  const h = Math.max(1, node.h - (node.text ? lineHeight(node.fontSize || FONT_SIZE) + 4 : 0));
+  const href = node.src ?? (images && node.image ? `${images}${encodeURIComponent(node.image)}` : '');
+  if (href) {
+    return `<image href="${escape(href)}" width="${num(node.w)}" height="${num(h)}" preserveAspectRatio="xMidYMid meet"/>`;
+  }
+  const size = Math.min(node.w, h) / 2;
+  const x = node.w / 2 - size / 2;
+  const y = h / 2 - size / 2;
+
+  return (
+    `<g fill="none" stroke="${muted[theme]}" stroke-width="1.5">` +
+    `<rect width="${num(node.w)}" height="${num(h)}" rx="4" stroke-dasharray="6 4"/>` +
+    `<path d="M${num(x)} ${num(y + size)}L${num(x + size * 0.35)} ${num(y + size * 0.4)}L${num(x + size * 0.6)} ${num(y + size * 0.75)}` +
+    `L${num(x + size * 0.75)} ${num(y + size * 0.55)}L${num(x + size)} ${num(y + size)}Z"/></g>`
+  );
+}
+
+/** images is where an image shape's picture is fetched from, its ID following */
+export function nodeMarkup(node: DiagramNode, theme: DiagramTheme, images = ''): string {
   let { fill, stroke } = palette[theme][node.color] ?? palette[theme].default;
   if (node.type === 'note' && node.color === 'default') fill = sticky[theme].fill;
   if (node.color === 'default' && c4[node.type]) ({ fill, stroke } = c4[node.type]!);
   const { shape, text } = draw(node.type, node.w, node.h, node.fontSize || FONT_SIZE);
   const inside =
     `<g fill="${fill}" stroke="${stroke}" color="${stroke}" stroke-width="1.75" stroke-linejoin="round">${shape}</g>` +
+    (node.type === 'image' ? picture(node, theme, images) : '') +
     words(node, theme, text);
   // a sticky note is never quite straight
   const tilted =
@@ -687,7 +714,7 @@ export function nodeMarkup(node: DiagramNode, theme: DiagramTheme): string {
 /** the shape made large enough to hold its label. It never shrinks, so a size chosen by hand is kept. */
 export function fitNode(node: DiagramNode): DiagramNode {
   // these hold their labels at the edge, not inside
-  if (!node.text || isContainer(node.type) || node.type === 'user') {
+  if (!node.text || isContainer(node.type) || node.type === 'user' || node.type === 'image') {
     return node;
   }
   const size = node.fontSize || FONT_SIZE;

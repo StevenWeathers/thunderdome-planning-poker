@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { projectImageUploader } from '../workitem/uploadImage';
   import HollowButton from '../global/HollowButton.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -17,6 +18,44 @@
 
   let chooser = $state<HTMLInputElement>();
   let busy = $state(false);
+
+  /** an image of a file as one that can be uploaded */
+  function imageFile(source: unknown) {
+    const found = typeof source === 'string' && /^data:(image\/(?:png|jpeg|gif|webp));base64,(.*)$/.exec(source);
+    if (!found) return null;
+    try {
+      return new File([Uint8Array.from(atob(found[2]), c => c.charCodeAt(0))], 'image', { type: found[1] });
+    } catch {
+      return null;
+    }
+  }
+
+  /** uploads the file's pictures into the project and points its shapes at them */
+  async function bringImages(body: any) {
+    const { images, ...file } = body;
+    const nodes = file.data?.nodes;
+    if (!Array.isArray(nodes) || !nodes.some((node: any) => node?.image)) return file;
+    const upload = projectImageUploader(xfetch, notifications, `/api/projects/${projectId}`);
+    if (!upload) notifications.danger($LL.diagramImagesOff());
+    const uploaded = new Map<string, string | undefined>();
+    for (const node of nodes) {
+      const picture = upload && imageFile(images?.[node?.image]);
+      if (!picture || uploaded.has(node.image)) continue;
+      // the uploader says what was wrong with one it couldn't take
+      uploaded.set(node.image, await upload!(picture).then(url => url.split('/').pop()).catch(() => undefined));
+    }
+
+    return {
+      ...file,
+      data: {
+        ...file.data,
+        // an image already in this project is kept, the server dropping any that isn't
+        nodes: nodes.map((node: any) =>
+          node?.image ? { ...node, image: uploaded.get(node.image) ?? (images?.[node.image] ? '' : node.image) } : node,
+        ),
+      },
+    };
+  }
 
   /** what the server, or reading the file, said is wrong with it */
   async function reason(error: any): Promise<string> {
@@ -44,14 +83,14 @@
     if (!file) return;
     busy = true;
     try {
-      let body: unknown;
+      let body: any;
       try {
         body = JSON.parse(await file.text());
       } catch {
         notifications.danger($LL.diagramFileUnreadable());
         return;
       }
-      const response = await xfetch(`/api/projects/${projectId}/diagram-import`, { body: body as object });
+      const response = await xfetch(`/api/projects/${projectId}/diagram-import`, { body: await bringImages(body) });
       onDone((await response.json()).data.id);
     } catch (error) {
       notifications.danger(await reason(error));

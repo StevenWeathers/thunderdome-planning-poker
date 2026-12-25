@@ -25,7 +25,9 @@ export interface Clip extends ClipOrigin {
 export const clipText = (data: DiagramData, origin: ClipOrigin) =>
   JSON.stringify({ [MARK]: VERSION, ...origin, ...data });
 
-const nodeTypes: readonly unknown[] = shapeGroups.flatMap(group => group.types);
+const nodeTypes: readonly unknown[] = [...shapeGroups.flatMap(group => group.types), 'image'];
+export const isImageId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
 const colors: readonly unknown[] = nodeColors;
 const sides: readonly unknown[] = ['top', 'right', 'bottom', 'left'];
 const heads: readonly unknown[] = [
@@ -61,6 +63,7 @@ function readNode(value: unknown): DiagramNode | null {
     fontSize: isSize,
     textColor: v => colors.includes(v),
     group: isId,
+    image: isImageId,
     step: v => Number.isInteger(v) && (v as number) > 0 && (v as number) <= 999,
     caption: v => isText(v, MAX_NAME),
     tech: v => isText(v, MAX_NAME),

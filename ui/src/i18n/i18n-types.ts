@@ -14327,6 +14327,18 @@ type RootTranslation = {
 	 */
 	diagramShapeDocument: string
 	/**
+	 * A​d​d​ ​i​m​a​g​e
+	 */
+	diagramAddImage: string
+	/**
+	 * I​m​a​g​e​ ​u​p​l​o​a​d​s​ ​a​r​e​ ​t​u​r​n​e​d​ ​o​f​f​ ​o​n​ ​t​h​i​s​ ​i​n​s​t​a​n​c​e​.
+	 */
+	diagramImagesOff: string
+	/**
+	 * I​m​a​g​e
+	 */
+	diagramShapeImage: string
+	/**
 	 * T​i​d​y​ ​u​p
 	 */
 	diagramTidy: string
@@ -46214,6 +46226,18 @@ export type TranslationFunctions = {
 	 * Document
 	 */
 	diagramShapeDocument: () => LocalizedString
+	/**
+	 * Add image
+	 */
+	diagramAddImage: () => LocalizedString
+	/**
+	 * Image uploads are turned off on this instance.
+	 */
+	diagramImagesOff: () => LocalizedString
+	/**
+	 * Image
+	 */
+	diagramShapeImage: () => LocalizedString
 	/**
 	 * Tidy up
 	 */

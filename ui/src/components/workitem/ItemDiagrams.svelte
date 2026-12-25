@@ -3,6 +3,7 @@
   import { X } from '@lucide/svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { diagramImage } from '../diagram/diagramImage';
+  import { withImages } from '../diagram/diagramImages';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
@@ -125,8 +126,10 @@
           {@const href = `${appRoutes.projects}/${projectId}/diagrams/${diagram.id}`}
           <li class="rounded-lg bg-white p-3 shadow dark:bg-gray-800" data-testid="item-diagram">
             <a class="flex h-32 items-center justify-center overflow-hidden" {href} tabindex="-1" aria-hidden="true">
-              <img class="max-h-full max-w-full dark:hidden" src={diagramImage(diagram.data).src} alt="" />
-              <img class="hidden max-h-full max-w-full dark:block" src={diagramImage(diagram.data, 'dark').src} alt="" />
+              {#await withImages(projectPrefix, diagram.data) then drawing}
+                <img class="max-h-full max-w-full dark:hidden" src={diagramImage(drawing).src} alt="" />
+                <img class="hidden max-h-full max-w-full dark:block" src={diagramImage(drawing, 'dark').src} alt="" />
+              {/await}
             </a>
             <div class="mt-2 flex items-center gap-2">
               <div class="min-w-0 flex-1 break-words">

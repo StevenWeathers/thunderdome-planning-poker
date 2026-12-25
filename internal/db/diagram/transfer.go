@@ -70,6 +70,9 @@ func (s *Service) CloneDiagram(ctx context.Context, projectID string, diagramID 
 	}
 	if targetID != projectID {
 		data.Unlink()
+		if _, err := copyShapeImages(ctx, tx, projectID, targetID)(&data); err != nil {
+			return nil, err
+		}
 	}
 	id, err := insert(ctx, tx, targetID, userID, name, data)
 	if err != nil {
@@ -96,43 +99,77 @@ func (s *Service) CloneDiagram(ctx context.Context, projectID string, diagramID 
 	return s.GetDiagram(ctx, targetID, id)
 }
 
-// unlinkStored removes the shapes' links from every drawing a query of a diagram's keeps, giving each a key to be
-// written back by
-func unlinkStored(ctx context.Context, tx *sql.Tx, diagramID string, read string, write string) error {
+// copyShapeImages gives the target project copies of the images a drawing's shapes show, pointing them there, one
+// copy of each however many drawings show it. It says how many shapes it changed.
+func copyShapeImages(ctx context.Context, tx *sql.Tx, projectID string,
+	targetID string) func(data *thunderdome.DiagramData) (int, error) {
+	copies := make(map[string]string)
+
+	return func(data *thunderdome.DiagramData) (int, error) {
+		changed := 0
+		for i := range data.Nodes {
+			image := data.Nodes[i].Image
+			if image == "" {
+				continue
+			}
+			copied, done := copies[image]
+			if !done {
+				var err error
+				if copied, err = workitem.CopyImage(ctx, tx, projectID, targetID, image); err != nil {
+					return changed, err
+				}
+				copies[image] = copied
+			}
+			data.Nodes[i].Image = copied
+			changed++
+		}
+
+		return changed, nil
+	}
+}
+
+// changeStored changes every drawing a query of a diagram's keeps, giving each a key to be written back by
+func changeStored(ctx context.Context, tx *sql.Tx, diagramID string, read string, write string,
+	change func(data *thunderdome.DiagramData) (int, error)) error {
 	rows, err := tx.QueryContext(ctx, read, diagramID)
 	if err != nil {
 		return fmt.Errorf("list diagram drawings error: %w", err)
 	}
 	defer rows.Close()
 
-	changed := make(map[string]string)
+	drawings := make(map[string]drawing)
 	for rows.Next() {
 		var key string
 		var d drawing
 		if err := rows.Scan(&key, &d.data); err != nil {
 			return fmt.Errorf("scan diagram drawing error: %w", err)
 		}
+		drawings[key] = d
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("list diagram drawings error: %w", err)
+	}
+	// closed before changing, as copying an image uses the transaction
+	rows.Close()
+
+	for key, d := range drawings {
 		data, err := d.decode()
 		if err != nil {
 			return err
 		}
-		if data.Unlink() == 0 {
+		changed, err := change(&data)
+		if err != nil {
+			return err
+		}
+		if changed == 0 {
 			continue
 		}
 		encoded, err := json.Marshal(data)
 		if err != nil {
 			return fmt.Errorf("encode diagram data error: %w", err)
 		}
-		changed[key] = string(encoded)
-	}
-	if err := rows.Err(); err != nil {
-		return fmt.Errorf("list diagram drawings error: %w", err)
-	}
-	rows.Close()
-
-	for key, data := range changed {
-		if _, err := tx.ExecContext(ctx, write, diagramID, key, data); err != nil {
-			return fmt.Errorf("unlink diagram drawing error: %w", err)
+		if _, err := tx.ExecContext(ctx, write, diagramID, key, string(encoded)); err != nil {
+			return fmt.Errorf("change diagram drawing error: %w", err)
 		}
 	}
 
@@ -216,8 +253,15 @@ func (s *Service) MoveDiagram(ctx context.Context, projectID string, diagramID s
 		{`SELECT id::text, data FROM thunderdome.diagram_history WHERE diagram_id = $1`,
 			`UPDATE thunderdome.diagram_history SET data = $3 WHERE diagram_id = $1 AND id::text = $2`},
 	}
+	images := copyShapeImages(ctx, tx, projectID, targetID)
+	leave := func(data *thunderdome.DiagramData) (int, error) {
+		unlinked := data.Unlink()
+		copied, err := images(data)
+
+		return unlinked + copied, err
+	}
 	for _, d := range drawings {
-		if err := unlinkStored(ctx, tx, diagramID, d.read, d.write); err != nil {
+		if err := changeStored(ctx, tx, diagramID, d.read, d.write, leave); err != nil {
 			return err
 		}
 	}

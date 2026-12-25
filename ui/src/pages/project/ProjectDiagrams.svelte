@@ -11,6 +11,7 @@
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import FavoriteButton from '../../components/global/FavoriteButton.svelte';
   import { matchShapes, type DiagramMatch } from '../../components/diagram/diagramSearch';
+  import { withImages } from '../../components/diagram/diagramImages';
   import { diagramSvg } from '../../components/diagram/diagramRender';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -20,7 +21,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
-  import type { Diagram } from '../../types/diagram';
+  import type { Diagram, DiagramData } from '../../types/diagram';
 
   interface Props {
     xfetch: ApiClient;
@@ -75,8 +76,7 @@
   const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
 
-  const thumbnail = (diagram: Diagram) =>
-    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(diagramSvg(diagram.data).svg)}`;
+  const thumbnail = (data: DiagramData) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(diagramSvg(data).svg)}`;
 
   function load() {
     const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
@@ -210,7 +210,9 @@
           </div>
           <a href="{appRoutes.projects}/{projectId}/diagrams/{diagram.id}{show}" class="block">
             <div class="flex h-40 items-center justify-center bg-white p-2">
-              <img src={thumbnail(diagram)} alt="" class="max-h-full max-w-full" />
+              {#await withImages(projectPrefix, diagram.data) then drawing}
+                <img src={thumbnail(drawing)} alt="" class="max-h-full max-w-full" />
+              {/await}
             </div>
             <span class="block break-words px-4 pt-3 text-lg font-semibold text-blue-600 dark:text-sky-400">
               {diagram.name}
