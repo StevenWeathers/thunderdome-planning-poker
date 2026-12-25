@@ -14351,6 +14351,75 @@ type RootTranslation = {
 	 */
 	diagramTidyError: string
 	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k
+	 */
+	diagramShare: string
+	/**
+	 * A​n​y​o​n​e​ ​w​i​t​h​ ​t​h​e​ ​l​i​n​k​ ​c​a​n​ ​v​i​e​w​ ​a​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​ ​o​f​ ​t​h​i​s​ ​d​i​a​g​r​a​m​ ​w​i​t​h​o​u​t​ ​s​i​g​n​i​n​g​ ​i​n​.​ ​L​i​n​k​s​ ​f​r​o​m​ ​s​h​a​p​e​s​ ​t​o​ ​o​t​h​e​r​ ​t​h​i​n​g​s​ ​a​r​e​n​’​t​ ​s​h​o​w​n​.
+	 */
+	diagramShareHint: string
+	/**
+	 * L​i​n​k​ ​a​d​d​r​e​s​s
+	 */
+	diagramShareUrl: string
+	/**
+	 * V​e​r​s​i​o​n​ ​t​o​ ​s​h​o​w
+	 */
+	diagramShareVersion: string
+	/**
+	 * L​a​t​e​s​t​ ​p​u​b​l​i​s​h​e​d
+	 */
+	diagramShareLatest: string
+	/**
+	 * S​h​o​w​s​ ​w​h​i​c​h​e​v​e​r​ ​v​e​r​s​i​o​n​ ​w​a​s​ ​p​u​b​l​i​s​h​e​d​ ​l​a​s​t​.
+	 */
+	diagramShareShowsLatest: string
+	/**
+	 * S​h​o​w​s​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​.
+	 * @param {number} version
+	 */
+	diagramShareShowsVersion: RequiredParams<'version'>
+	/**
+	 * C​r​e​a​t​e​ ​l​i​n​k
+	 */
+	diagramShareCreate: string
+	/**
+	 * R​e​p​l​a​c​e​ ​w​i​t​h​ ​a​ ​n​e​w​ ​l​i​n​k
+	 */
+	diagramShareNew: string
+	/**
+	 * C​o​p​y​ ​l​i​n​k
+	 */
+	diagramShareCopy: string
+	/**
+	 * L​i​n​k​ ​c​o​p​i​e​d​.
+	 */
+	diagramShareCopied: string
+	/**
+	 * S​t​o​p​ ​s​h​a​r​i​n​g
+	 */
+	diagramShareStop: string
+	/**
+	 * T​h​e​ ​l​i​n​k​ ​n​o​ ​l​o​n​g​e​r​ ​w​o​r​k​s​.
+	 */
+	diagramShareStopped: string
+	/**
+	 * P​u​b​l​i​s​h​ ​a​ ​v​e​r​s​i​o​n​ ​f​i​r​s​t​.​ ​A​ ​l​i​n​k​ ​n​e​v​e​r​ ​s​h​o​w​s​ ​t​h​e​ ​d​r​a​w​i​n​g​ ​b​e​i​n​g​ ​w​o​r​k​e​d​ ​o​n​.
+	 */
+	diagramShareUnpublished: string
+	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k​s​ ​n​e​e​d​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	diagramShareNeedsSubscription: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​u​b​l​i​c​ ​l​i​n​k​.
+	 */
+	diagramShareError: string
+	/**
+	 * T​h​i​s​ ​d​i​a​g​r​a​m​ ​i​s​n​’​t​ ​a​v​a​i​l​a​b​l​e​.​ ​T​h​e​ ​l​i​n​k​ ​m​a​y​ ​h​a​v​e​ ​b​e​e​n​ ​t​u​r​n​e​d​ ​o​f​f​.
+	 */
+	diagramShareNotFound: string
+	/**
 	 * A​d​d​ ​f​r​o​m​ ​S​Q​L
 	 */
 	diagramSqlAdd: string
@@ -46250,6 +46319,74 @@ export type TranslationFunctions = {
 	 * Couldn’t arrange the diagram.
 	 */
 	diagramTidyError: () => LocalizedString
+	/**
+	 * Public link
+	 */
+	diagramShare: () => LocalizedString
+	/**
+	 * Anyone with the link can view a published version of this diagram without signing in. Links from shapes to other things aren’t shown.
+	 */
+	diagramShareHint: () => LocalizedString
+	/**
+	 * Link address
+	 */
+	diagramShareUrl: () => LocalizedString
+	/**
+	 * Version to show
+	 */
+	diagramShareVersion: () => LocalizedString
+	/**
+	 * Latest published
+	 */
+	diagramShareLatest: () => LocalizedString
+	/**
+	 * Shows whichever version was published last.
+	 */
+	diagramShareShowsLatest: () => LocalizedString
+	/**
+	 * Shows version {version}.
+	 */
+	diagramShareShowsVersion: (arg: { version: number }) => LocalizedString
+	/**
+	 * Create link
+	 */
+	diagramShareCreate: () => LocalizedString
+	/**
+	 * Replace with a new link
+	 */
+	diagramShareNew: () => LocalizedString
+	/**
+	 * Copy link
+	 */
+	diagramShareCopy: () => LocalizedString
+	/**
+	 * Link copied.
+	 */
+	diagramShareCopied: () => LocalizedString
+	/**
+	 * Stop sharing
+	 */
+	diagramShareStop: () => LocalizedString
+	/**
+	 * The link no longer works.
+	 */
+	diagramShareStopped: () => LocalizedString
+	/**
+	 * Publish a version first. A link never shows the drawing being worked on.
+	 */
+	diagramShareUnpublished: () => LocalizedString
+	/**
+	 * Public links need a subscription.
+	 */
+	diagramShareNeedsSubscription: () => LocalizedString
+	/**
+	 * Couldn’t load or change the public link.
+	 */
+	diagramShareError: () => LocalizedString
+	/**
+	 * This diagram isn’t available. The link may have been turned off.
+	 */
+	diagramShareNotFound: () => LocalizedString
 	/**
 	 * Add from SQL
 	 */

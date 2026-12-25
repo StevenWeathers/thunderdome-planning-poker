@@ -4,6 +4,7 @@ package projectapi
 import (
 	"context"
 	"net/http"
+	"net/netip"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -27,6 +28,9 @@ type Config struct {
 	AllowJiraImport            bool
 	FeatureProject             bool
 	SubscriptionsEnabled       bool
+	FeatureDiagramPublicLinks  bool
+	// TrustedProxies are those whose forwarded client addresses are believed
+	TrustedProxies []netip.Prefix
 }
 
 // Service serves the handlers
@@ -56,6 +60,8 @@ type Service struct {
 	// Live tells those looking at a project when it changes
 	Live        Broadcaster
 	DiagramLive DiagramReloader
+	// ShareLimiters bound the public reads of shared diagrams, see NewSharedDiagramLimiters
+	ShareLimiters *SharedDiagramLimiters
 	// Drags holds the work items people are in the middle of dragging
 	Drags DragLocks
 	// InviteByCode lets only those holding a valid invite of the kind through

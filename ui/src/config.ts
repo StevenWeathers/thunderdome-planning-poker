@@ -104,6 +104,7 @@ const appRoutes = {
   selfHosting: `${PathPrefix}/self-hosting`,
   guides: `${PathPrefix}/guides`,
   invite: `${PathPrefix}/invite`,
+  sharedDiagram: `${PathPrefix}/shared/diagrams`,
   sharedRoadmap: `${PathPrefix}/shared/roadmaps`,
   sharedStoryboard: `${PathPrefix}/shared/storyboards`,
   sharedWikiPage: `${PathPrefix}/shared/wiki`,

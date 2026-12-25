@@ -339,10 +339,12 @@ func (s *Service) handleGetSharedStoryboard() http.HandlerFunc {
 	}
 }
 
-// RedactShareTokens keeps the tokens of shared storyboards, which are secrets, out of the request's trace
+// RedactShareTokens keeps the tokens of shared storyboards and diagrams, which are secrets, out of the request's trace
 func RedactShareTokens(h http.Handler, prefix string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		for _, route := range []string{"/api/shared/storyboards/", "/shared/storyboards/"} {
+		for _, route := range []string{
+			"/api/shared/storyboards/", "/shared/storyboards/", "/api/shared/diagrams/", "/shared/diagrams/",
+		} {
 			if strings.HasPrefix(r.URL.Path, prefix+route) {
 				trace.SpanFromContext(r.Context()).SetAttributes(
 					attribute.String("url.path", prefix+route+"{token}"),

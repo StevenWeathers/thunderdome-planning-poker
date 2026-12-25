@@ -165,6 +165,8 @@ type Config struct {
 	FeatureWiki bool
 	// FeatureStoryboardPublicLinks lets facilitators give storyboards links that are read without signing in
 	FeatureStoryboardPublicLinks bool
+	// FeatureDiagramPublicLinks lets project admins give diagrams links that are read without signing in
+	FeatureDiagramPublicLinks bool
 	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in
 	FeatureWikiPublicLinks bool
 	// WikiEmbeds is what pages may embed, nothing when it is nil

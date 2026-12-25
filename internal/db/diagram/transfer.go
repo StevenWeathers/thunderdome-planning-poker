@@ -218,7 +218,7 @@ func moveCommentImages(ctx context.Context, tx *sql.Tx, diagramID string, projec
 }
 
 // MoveDiagram moves a diagram to another project with its comments, versions and history. The shapes' links, in those too, and
-// its work item attachments are removed, as they are of the project it leaves. Its labels are given by name in the
+// its public link ends and its work item attachments are removed, as they are of the project it leaves. Its labels are given by name in the
 // target, made there when there is room for them.
 func (s *Service) MoveDiagram(ctx context.Context, projectID string, diagramID string, targetID string) error {
 	if projectID == targetID {
@@ -292,7 +292,9 @@ func (s *Service) MoveDiagram(ctx context.Context, projectID string, diagramID s
 		ON CONFLICT DO NOTHING`,
 		`DELETE FROM thunderdome.diagram_label_link k USING thunderdome.diagram_label l
 		WHERE k.label_id = l.id AND k.diagram_id = $1 AND l.project_id <> $2`,
-		`UPDATE thunderdome.diagram SET project_id = $2, revision = revision + 1, updated_at = NOW() WHERE id = $1`,
+		// its public link ends, as the leaving project's admins made it; a lock on sharing stays with it
+		`UPDATE thunderdome.diagram SET project_id = $2, revision = revision + 1, updated_at = NOW(),
+			share_token = NULL, share_version = NULL WHERE id = $1`,
 	} {
 		if _, err := tx.ExecContext(ctx, statement, diagramID, targetID); err != nil {
 			return fmt.Errorf("move diagram error: %w", err)

@@ -991,6 +991,40 @@ definitions:
           not kept.
         type: string
     type: object
+  http.diagramShareRequestBody:
+    properties:
+      version:
+        description: Version is the published version to show, 0 or left out for whichever
+          is newest
+        minimum: 0
+        type: integer
+    type: object
+  http.diagramShareResponse:
+    properties:
+      canCreate:
+        description: CanCreate is whether a link may be made, or the one there is
+          replaced
+        type: boolean
+      lockReason:
+        description: LockReason is why it was locked
+        type: string
+      locked:
+        description: Locked is set while an admin has locked public sharing, when
+          a link isn't served and none can be made
+        type: boolean
+      needsSubscription:
+        description: NeedsSubscription is set when a link could be made if the project
+          were subscribed
+        type: boolean
+      token:
+        description: Token is empty when the diagram has no public link. The link
+          is the app's /shared/diagrams/{token} page.
+        type: string
+      version:
+        description: Version is the published version the link shows, 0 for the newest
+          one
+        type: integer
+    type: object
   http.diagramWatchResponse:
     properties:
       watching:
@@ -14354,6 +14388,17 @@ definitions:
         type: string
       reason:
         type: string
+    type: object
+  thunderdome.SharedDiagram:
+    properties:
+      data:
+        $ref: '#/definitions/thunderdome.DiagramData'
+      name:
+        type: string
+      publishedAt:
+        type: string
+      version:
+        type: integer
     type: object
   thunderdome.SharedRoadmap:
     properties:
@@ -74686,6 +74731,144 @@ paths:
       summary: Move Project Diagram
       tags:
       - diagram
+  /projects/{projectId}/diagrams/{diagramId}/share:
+    delete:
+      description: takes a diagram's public link away, so that it no longer works.
+        Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Project Diagram
+      tags:
+      - diagram
+    get:
+      description: gets a diagram's public link, with an empty token when it has none.
+        Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramShareResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Diagram Share
+      tags:
+      - diagram
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives a diagram a view only link that anyone who has it can read, without signing in. It shows a
+        published version, never the drawing being worked on: the one asked for, or with 0 whichever is newest
+        when it is read. The shapes' links to work items, services and diagrams aren't served. A new link
+        replaces the old one, and moving the diagram to another project ends it. Project admins only, and the
+        project must be subscribed when subscriptions are on. Refused with DIAGRAM_UNPUBLISHED for a diagram
+        with no published version, and with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: which version the link shows
+        in: body
+        name: share
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramShareRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Project Diagram
+      tags:
+      - diagram
   /projects/{projectId}/diagrams/{diagramId}/sql:
     post:
       consumes:
@@ -93205,6 +93388,83 @@ paths:
       summary: Replace SCIM User
       tags:
       - scim
+  /shared/diagrams/{token}:
+    get:
+      description: |-
+        gets the published version of a diagram that its public link shows, for anyone who has the link.
+        Its shapes have no links, and nothing says who made it.
+      parameters:
+      - description: the share token
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SharedDiagram'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Diagram
+      tags:
+      - diagram
+  /shared/diagrams/{token}/files/{fileId}:
+    get:
+      description: gets an image that the drawing of a public link shows, and no other
+      parameters:
+      - description: the share token
+        in: path
+        name: token
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      - image/webp
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Diagram Image
+      tags:
+      - diagram
   /shared/feedback-unsubscribe:
     post:
       consumes:

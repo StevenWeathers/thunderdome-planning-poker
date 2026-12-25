@@ -842,6 +842,13 @@
       });
     }
 
+    // a diagram shared by its view only link, which anyone with the link can read
+    if (AppConfig.FeatureDiagramPublicLinks) {
+      router.on(`${appRoutes.sharedDiagram}/:token`, params => {
+        showPage(() => import('./pages/project/SharedDiagram.svelte'), params, 'shared-diagram');
+      });
+    }
+
     // a roadmap shared by link, which anyone with the link can read
     router.on(`${appRoutes.sharedRoadmap}/:token`, params => {
       showPage(() => import('./pages/roadmap/SharedRoadmap.svelte'), params, 'shared-roadmap');

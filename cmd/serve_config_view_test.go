@@ -133,12 +133,13 @@ func TestInstanceConfigMarksSettingsWithoutEffect(t *testing.T) {
 	c.Feature = config.Feature{
 		StoryboardPublicLinks: true, MCP: true, MCPOAuth: true, ProjectImageUploads: true, ProjectAttachments: true,
 		StoryboardAttachments: true, ProjectOutboundWebhooks: true, WikiPublicLinks: true, WikiEmbeds: true,
+		DiagramPublicLinks:    true,
 		ProjectFeedbackPortal: true, StoryImageImport: true,
 	}
 	dependentNames := []string{
 		"feature.storyboard_public_links", "feature.mcp", "feature.mcp_oauth", "feature.project_image_uploads",
 		"feature.project_attachments", "feature.storyboard_attachments", "feature.project_outbound_webhooks",
-		"feature.wiki_public_links", "feature.wiki_embeds", "feature.project_feedback_portal",
+		"feature.wiki_public_links", "feature.diagram_public_links", "feature.wiki_embeds", "feature.project_feedback_portal",
 		"feature.story_image_import", "auth.magic_link.enabled", "auth.magic_link.required", "auth.passkey.enabled",
 		"auth.email_verification.required", "auth.org_sso.enabled", "auth.google.enabled",
 		"auth.oidc.require_verified_email", "config.allow_registration", "config.external_api_verify_required",

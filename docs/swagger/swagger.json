@@ -87671,6 +87671,215 @@
                 ]
             }
         },
+        "/projects/{projectId}/diagrams/{diagramId}/share": {
+            "get": {
+                "description": "gets a diagram's public link, with an empty token when it has none. Project admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Get Project Diagram Share",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramShareResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "gives a diagram a view only link that anyone who has it can read, without signing in. It shows a\npublished version, never the drawing being worked on: the one asked for, or with 0 whichever is newest\nwhen it is read. The shapes' links to work items, services and diagrams aren't served. A new link\nreplaces the old one, and moving the diagram to another project ends it. Project admins only, and the\nproject must be subscribed when subscriptions are on. Refused with DIAGRAM_UNPUBLISHED for a diagram\nwith no published version, and with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Share Project Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "which version the link shows",
+                        "name": "share",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramShareRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramShareResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes a diagram's public link away, so that it no longer works. Project admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Stop Sharing Project Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/diagrams/{diagramId}/sql": {
             "post": {
                 "description": "gives the changes that add the tables of a PostgreSQL, MySQL or SQL Server script to a diagram, without\nmoving or removing what is drawn. Nothing is saved: the changes are made over the diagram's websocket.\nThe script is neither stored nor logged, and the request is at most 2 MB.",
@@ -116344,6 +116553,122 @@
                         "SCIMToken": []
                     }
                 ]
+            }
+        },
+        "/shared/diagrams/{token}": {
+            "get": {
+                "description": "gets the published version of a diagram that its public link shows, for anyone who has the link.\nIts shapes have no links, and nothing says who made it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Get Shared Diagram",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the share token",
+                        "name": "token",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SharedDiagram"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/shared/diagrams/{token}/files/{fileId}": {
+            "get": {
+                "description": "gets an image that the drawing of a public link shows, and no other",
+                "produces": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/gif",
+                    "image/webp"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Get Shared Diagram Image",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the share token",
+                        "name": "token",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the image ID",
+                        "name": "fileId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
             }
         },
         "/shared/feedback-unsubscribe": {
@@ -150582,6 +150907,45 @@
                 }
             }
         },
+        "http.diagramShareRequestBody": {
+            "type": "object",
+            "properties": {
+                "version": {
+                    "description": "Version is the published version to show, 0 or left out for whichever is newest",
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "http.diagramShareResponse": {
+            "type": "object",
+            "properties": {
+                "canCreate": {
+                    "description": "CanCreate is whether a link may be made, or the one there is replaced",
+                    "type": "boolean"
+                },
+                "lockReason": {
+                    "description": "LockReason is why it was locked",
+                    "type": "string"
+                },
+                "locked": {
+                    "description": "Locked is set while an admin has locked public sharing, when a link isn't served and none can be made",
+                    "type": "boolean"
+                },
+                "needsSubscription": {
+                    "description": "NeedsSubscription is set when a link could be made if the project were subscribed",
+                    "type": "boolean"
+                },
+                "token": {
+                    "description": "Token is empty when the diagram has no public link. The link is the app's /shared/diagrams/{token} page.",
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version is the published version the link shows, 0 for the newest one",
+                    "type": "integer"
+                }
+            }
+        },
         "http.diagramWatchResponse": {
             "type": "object",
             "properties": {
@@ -169247,6 +169611,23 @@
                 },
                 "reason": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedDiagram": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/thunderdome.DiagramData"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "publishedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
                 }
             }
         },

@@ -8,6 +8,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retro"
@@ -28,6 +29,7 @@ func (s *Service) setUp() {
 	s.feedbackVoteLimiter = ratelimit.New(max(s.Config.FeedbackVoteLimit, 1), time.Minute)
 	s.feedbackReadLimiter = ratelimit.New(120, time.Minute)
 	s.storyboardShareLimiter = storyboardapi.NewShareLimiter()
+	s.diagramShareLimiters = projectapi.NewSharedDiagramLimiters()
 	s.feedbackVoterLimiter = ratelimit.New(max(s.Config.FeedbackVoteLimit, 1), time.Minute)
 	s.feedbackDuplicates = feedbackapi.NewDuplicateGuard(time.Duration(s.Config.FeedbackGuard.DuplicateWindowMinutes) * time.Minute)
 	if s.Config.OrgSSOEnabled && s.OrgSSOProviders == nil {
