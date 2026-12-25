@@ -858,7 +858,7 @@ there is a subscription again or dropped after 30 days.
 
 Unless `feature.mcp` is turned off, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io)
 endpoint at `/api/mcp` (Streamable HTTP, stateless), so an AI agent can look at what a person's teams are doing, work
-on their project work items and write wiki pages. It needs `config.allow_external_api`. When
+on their project work items, draw project diagrams and write wiki pages. It needs `config.allow_external_api`. When
 `config.subscriptions_enabled` is on it is a paid feature: only people with an active subscription can use it, and
 others get `REQUIRES_SUBSCRIBED_USER`.
 

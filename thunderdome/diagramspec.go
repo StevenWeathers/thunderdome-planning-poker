@@ -22,6 +22,11 @@ type DiagramSpecNode struct {
 	Tech    string `json:"tech,omitempty"`
 	// Parent is the group or lane the shape is inside, empty for one that is in none
 	Parent string `json:"parent,omitempty"`
+	// X, Y, W and H place and size the shape, each left to the layout when not given
+	X *float64 `json:"x,omitempty"`
+	Y *float64 `json:"y,omitempty"`
+	W *float64 `json:"w,omitempty"`
+	H *float64 `json:"h,omitempty"`
 }
 
 // DiagramSpecEdge joins two shapes of a description

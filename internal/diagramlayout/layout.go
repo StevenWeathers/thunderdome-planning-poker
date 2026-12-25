@@ -115,6 +115,7 @@ func Build(spec thunderdome.DiagramSpec) (thunderdome.DiagramData, error) {
 		}
 	}
 	settle("", 0, 0)
+	keep(spec.Nodes, boxes, children)
 
 	// groups are drawn first so that they lie under what they hold
 	depth := func(i int) int {
@@ -159,6 +160,62 @@ func Build(spec thunderdome.DiagramSpec) (thunderdome.DiagramData, error) {
 	}
 
 	return data, data.Validate()
+}
+
+// keep puts shapes where and as large as the description says, and grows the groups whose size it leaves unsaid to
+// hold what is inside them
+func keep(nodes []thunderdome.DiagramSpecNode, boxes []box, children map[string][]int) {
+	given := false
+	for i, n := range nodes {
+		for _, value := range []struct {
+			to   *float64
+			from *float64
+		}{{&boxes[i].x, n.X}, {&boxes[i].y, n.Y}, {&boxes[i].w, n.W}, {&boxes[i].h, n.H}} {
+			if value.from != nil {
+				*value.to, given = *value.from, true
+			}
+		}
+	}
+	if !given {
+		return
+	}
+
+	at := make(map[string]int, len(nodes))
+	for i, n := range nodes {
+		at[n.ID] = i
+	}
+	var fit func(group string)
+	fit = func(group string) {
+		if len(children[group]) == 0 {
+			return
+		}
+		left, top, right, bottom := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
+		for _, i := range children[group] {
+			fit(nodes[i].ID)
+			b := boxes[i]
+			left, top = math.Min(left, b.x), math.Min(top, b.y)
+			right, bottom = math.Max(right, b.x+b.w), math.Max(bottom, b.y+b.h)
+		}
+		if group == "" {
+			return
+		}
+		i := at[group]
+		n, b := nodes[i], &boxes[i]
+		head := padding + headRoom(n.Type)
+		if n.X == nil {
+			b.x = left - padding
+		}
+		if n.Y == nil {
+			b.y = top - head
+		}
+		if n.W == nil {
+			b.w = math.Max(right+padding-b.x, padding)
+		}
+		if n.H == nil {
+			b.h = math.Max(bottom+padding-b.y, padding)
+		}
+	}
+	fit("")
 }
 
 func snap(value float64) float64 { return math.Ceil(value/grid) * grid }
