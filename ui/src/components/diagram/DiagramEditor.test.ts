@@ -306,3 +306,35 @@ describe('DiagramEditor images', () => {
     await expect.element(page.getByRole('button', { name: 'Add image' })).not.toBeInTheDocument();
   });
 });
+
+describe('the table editor', () => {
+  const tables = (id: string, x: number, text: string): DiagramNode => ({
+    id,
+    type: 'table',
+    x,
+    y: 0,
+    w: 200,
+    h: 100,
+    text,
+    color: 'default',
+  });
+
+  it('adds a column that refers to another table', async () => {
+    const { latest } = open({
+      nodes: [tables('u', 0, 'users\nid uuid PK'), tables('o', 400, 'orders\nid int PK')],
+      edges: [],
+    });
+    canvas().focus();
+    await userEvent.keyboard('{PageDown}{PageDown}');
+    await page.getByTestId('diagram-table-edit').click();
+
+    await page.getByTestId('diagram-table-add').click();
+    await userEvent.fill(page.getByRole('textbox', { name: 'Column 2' }), 'user_id');
+    await userEvent.fill(page.getByRole('combobox', { name: 'Type: user_id' }), 'uuid');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'References: user_id' }), 'users.id');
+    await page.getByTestId('diagram-table-save').click();
+
+    expect(latest().nodes[1].text).toBe('orders\nid int PK\nuser_id uuid FK');
+    expect(latest().edges).toMatchObject([{ from: 'u', to: 'o', keys: [{ columns: ['user_id'] }] }]);
+  });
+});

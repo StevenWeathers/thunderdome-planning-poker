@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { keyRows, parseTable } from './diagramTable';
+import { editColumns, keyRows, parseTable, writeTable, type EditColumn } from './diagramTable';
 import { diagramSvg, edgePoints, fitNode } from './diagramRender';
-import type { DiagramNode } from '../../types/diagram';
+import type { DiagramData, DiagramNode } from '../../types/diagram';
 
 const table = (id: string, x: number, y: number, text: string): DiagramNode => ({
   id,
@@ -73,5 +73,74 @@ describe('a foreign key connector', () => {
   it('meets the sides as other connectors do without keys or when held to the top', () => {
     expect(edgePoints({ route: 'straight' }, users, orders)[0]).toEqual([200, 60]);
     expect(edgePoints({ ...edge, route: 'straight', fromSide: 'top' }, users, orders)[0]).toEqual([100, 0]);
+  });
+});
+
+describe('editing a table', () => {
+  const data = {
+    nodes: [users, table('o', 400, 0, 'orders\nid bigint PK\nuser_id uuid FK')],
+    edges: [] as DiagramData['edges'],
+  };
+  const change = (from: DiagramData, id: string, edit: (columns: EditColumn[]) => EditColumn[]) =>
+    writeTable(from, id, parseTable(from.nodes.find(n => n.id === id)!.text).name, edit(editColumns(from, id)));
+  const referred = change(data, 'o', columns =>
+    columns.map(c => (c.name === 'user_id' ? { ...c, references: { table: 'u', column: 'id' } } : c)),
+  );
+
+  it('draws a connector for a new reference and removes it with the reference', () => {
+    expect(referred.edges).toMatchObject([
+      { from: 'u', to: 'o', keys: [{ columns: ['user_id'] }], startHead: 'one', endHead: 'zeroOrMany' },
+    ]);
+    expect(editColumns(referred, 'o')[1].references).toEqual({ table: 'u', column: 'id' });
+    expect(change(referred, 'o', columns => columns.map(c => ({ ...c, references: undefined }))).edges).toEqual([]);
+  });
+
+  it('leaves the connector be when nothing about its keys changes', () => {
+    expect(change(referred, 'o', columns => columns).edges[0]).toBe(referred.edges[0]);
+    expect(change(referred, 'u', columns => columns).edges[0]).toBe(referred.edges[0]);
+  });
+
+  it('keeps keys to columns that are renamed, on either side', () => {
+    const child = change(referred, 'o', columns =>
+      columns.map(c => (c.name === 'user_id' ? { ...c, name: 'buyer id' } : c)),
+    );
+    expect(child.nodes[1].text).toBe('orders\nid bigint PK\nbuyer_id uuid FK');
+    expect(child.edges[0].keys).toEqual([{ columns: ['buyer_id'] }]);
+    const parent = change(referred, 'u', columns => columns.map(c => (c.name === 'id' ? { ...c, name: 'uid' } : c)));
+    expect(parent.edges[0].keys).toEqual([{ columns: ['user_id'] }]);
+    const moved = change(referred, 'u', columns => columns.map(c => ({ ...c, primary: c.name === 'email' })));
+    expect(moved.edges[0].keys).toEqual([{ columns: ['user_id'], references: ['id'] }]);
+  });
+
+  it('removes a key with the column it refers to', () => {
+    expect(change(referred, 'u', columns => columns.filter(c => c.name !== 'id')).edges).toEqual([]);
+  });
+
+  it('uses a connector drawn by hand, turning it to point at the table with the key', () => {
+    const hand = {
+      ...data,
+      edges: [
+        { id: 'h', from: 'o', to: 'u', text: 'buys', route: 'elbow', arrows: 'end', dashed: false, fromSide: 'left' },
+      ] as DiagramData['edges'],
+    };
+    const next = change(hand, 'o', columns =>
+      columns.map(c => (c.name === 'user_id' ? { ...c, references: { table: 'u', column: 'id' } } : c)),
+    );
+    expect(next.edges).toMatchObject([{ id: 'h', from: 'u', to: 'o', toSide: 'left', text: 'buys' }]);
+    expect(next.edges[0]).not.toHaveProperty('fromSide');
+  });
+
+  it('makes one key of columns that refer to the whole of a primary key', () => {
+    const lines = {
+      nodes: [
+        table('o', 0, 0, 'lines\norder_id int PK\nline int PK'),
+        table('s', 400, 0, 'shipments\norder_id int\nline int'),
+      ],
+      edges: [],
+    };
+    const next = change(lines, 's', columns =>
+      columns.map(c => ({ ...c, foreign: true, references: { table: 'o', column: c.name } })),
+    );
+    expect(next.edges).toMatchObject([{ text: 'order_id, line', keys: [{ columns: ['order_id', 'line'] }] }]);
   });
 });
