@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Copy, Database, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Link, Square, SquareCheck, Upload, Workflow } from '@lucide/svelte';
+  import { Copy, Database, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, LayoutTemplate, Link, Square, SquareCheck, Upload, Workflow } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -27,6 +27,8 @@
     onMermaid: () => void;
     /** writes its tables as SQL, left out when it has none */
     onSqlExport?: () => void;
+    /** keeps it as a template of the project, which its admins can */
+    onSaveTemplate?: () => void;
     onExport: (format: 'PNG' | 'SVG' | 'PDF' | 'JSON') => void;
   }
 
@@ -47,6 +49,7 @@
     onSql,
     onMermaid,
     onSqlExport,
+    onSaveTemplate,
     onExport,
   }: Props = $props();
 
@@ -66,6 +69,9 @@
     { label: $LL.diagramHistory(), icon: History, onclick: onHistory, testId: 'diagram-changes' },
     { label: $LL.diagramDetails(), icon: Info, onclick: onDetails, testId: 'diagram-details' },
     ...(onShare ? [{ label: $LL.diagramShare(), icon: Link, onclick: onShare, testId: 'diagram-share' }] : []),
+    ...(onSaveTemplate
+      ? [{ label: $LL.diagramTemplateSave(), icon: LayoutTemplate, onclick: onSaveTemplate, testId: 'diagram-template-save' }]
+      : []),
     ...(canEdit ? [{ label: $LL.diagramClone(), icon: Copy, onclick: onClone, testId: 'diagram-clone' }] : []),
     ...(canEdit && isAdmin
       ? [{ label: $LL.diagramMove(), icon: FolderInput, onclick: onMove, testId: 'diagram-move' }]

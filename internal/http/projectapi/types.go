@@ -10,6 +10,10 @@ import (
 
 // DiagramDataSvc stores the diagrams of projects
 type DiagramDataSvc interface {
+	ListDiagramTemplates(ctx context.Context, projectID string) ([]*thunderdome.DiagramTemplate, error)
+	CreateDiagramTemplate(ctx context.Context, projectID string, diagramID string, userID string, name string) error
+	RenameDiagramTemplate(ctx context.Context, projectID string, templateID string, name string) error
+	DeleteDiagramTemplate(ctx context.Context, projectID string, templateID string) error
 	GetDiagramShare(ctx context.Context, projectID string, diagramID string) (*thunderdome.DiagramShare, error)
 	CreateDiagramShare(ctx context.Context, projectID string, diagramID string, version int) (string, error)
 	DeleteDiagramShare(ctx context.Context, projectID string, diagramID string) error

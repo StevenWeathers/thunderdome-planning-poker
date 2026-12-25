@@ -1081,6 +1081,26 @@ definitions:
           one
         type: integer
     type: object
+  http.diagramTemplateRequestBody:
+    properties:
+      diagramId:
+        description: DiagramID is the diagram to keep as a template, not needed to
+          rename one
+        type: string
+      name:
+        type: string
+    type: object
+  http.diagramTemplatesResponse:
+    properties:
+      needsSubscription:
+        description: NeedsSubscription is set when the project must be subscribed
+          to save or rename templates
+        type: boolean
+      templates:
+        items:
+          $ref: '#/definitions/thunderdome.DiagramTemplate'
+        type: array
+    type: object
   http.diagramWatchResponse:
     properties:
       watching:
@@ -7401,6 +7421,17 @@ definitions:
         type: number
       "y":
         type: number
+    type: object
+  thunderdome.DiagramTemplate:
+    properties:
+      createdAt:
+        type: string
+      data:
+        $ref: '#/definitions/thunderdome.DiagramData'
+      id:
+        type: string
+      name:
+        type: string
     type: object
   thunderdome.DiagramVersion:
     properties:
@@ -73938,6 +73969,177 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: List SQL Tables
+      tags:
+      - diagram
+  /projects/{projectId}/diagram-templates:
+    get:
+      description: gets the drawings the project keeps to start new diagrams from
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramTemplatesResponse'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Diagram Templates
+      tags:
+      - diagram
+    post:
+      consumes:
+      - application/json
+      description: |-
+        keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project
+        admins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the name and the diagram
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Diagram Template
+      tags:
+      - diagram
+  /projects/{projectId}/diagram-templates/{templateId}:
+    delete:
+      description: |-
+        removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium
+        feature, so that what a subscription made can be removed after it ends.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Diagram Template
+      tags:
+      - diagram
+    put:
+      consumes:
+      - application/json
+      description: |-
+        renames a diagram template. Project admins only, and the project must be subscribed when subscriptions
+        are on.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the new name
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rename Project Diagram Template
       tags:
       - diagram
   /projects/{projectId}/diagrams:

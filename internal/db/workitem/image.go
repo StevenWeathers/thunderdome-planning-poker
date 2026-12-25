@@ -43,6 +43,8 @@ func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_history dh
 				JOIN thunderdome.diagram d ON d.id = dh.diagram_id
 				WHERE d.project_id = img.project_id AND strpos(dh.data::text, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_template dt
+				WHERE dt.project_id = img.project_id AND strpos(dt.data::text, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_comment dc
 				JOIN thunderdome.diagram d ON d.id = dc.diagram_id
 				WHERE d.project_id = img.project_id AND strpos(dc.comment, img.id::text) > 0)

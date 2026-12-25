@@ -2,6 +2,7 @@
   import { withImages } from '../../components/diagram/diagramImages';
   import { projectImageUploader } from '../../components/workitem/uploadImage';
   import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
+  import DiagramSaveTemplate from '../../components/diagram/DiagramSaveTemplate.svelte';
   import DiagramSqlExport from '../../components/diagram/DiagramSqlExport.svelte';
   import DiagramMermaidImport from '../../components/diagram/DiagramMermaidImport.svelte';
   import { onMount, tick } from 'svelte';
@@ -177,6 +178,7 @@
   let addingSql = $state(false);
   let addingMermaid = $state(false);
   let exportingSql = $state(false);
+  let savingTemplate = $state(false);
   const tables = $derived(data.nodes.filter(node => node.type === 'table'));
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
 
@@ -515,6 +517,7 @@
           onShare={isAdmin && !meta.archivedAt && AppConfig.FeatureDiagramPublicLinks
             ? () => (sharing = true)
             : undefined}
+          onSaveTemplate={isAdmin && !meta.archivedAt ? () => (savingTemplate = true) : undefined}
           onSqlExport={tables.length ? () => (exportingSql = true) : undefined}
           onExport={download}
         />
@@ -739,6 +742,18 @@
     {projectId}
     into={{ diagramId, save: settled, apply: ops => editor?.apply(ops) }}
     onClose={() => (addingMermaid = false)}
+  />
+{/if}
+
+{#if savingTemplate}
+  <DiagramSaveTemplate
+    {xfetch}
+    {notifications}
+    {projectId}
+    {diagramId}
+    diagramName={name}
+    save={settled}
+    onClose={() => (savingTemplate = false)}
   />
 {/if}
 
