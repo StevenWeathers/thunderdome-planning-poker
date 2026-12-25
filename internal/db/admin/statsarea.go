@@ -141,6 +141,8 @@ var areaCounts = map[string][]statCount{
 		{"wikiSpaceCount", `SELECT COUNT(*) FROM thunderdome.wiki`},
 		{"wikiPageCount", `SELECT COUNT(*) FROM thunderdome.wiki_page WHERE deleted_at IS NULL`},
 		{"wikiPageLast30DaysCount", `SELECT COUNT(*) FROM thunderdome.wiki_page WHERE deleted_at IS NULL AND created_at > NOW() - INTERVAL '30 days'`},
+		{"diagramCount", `SELECT COUNT(*) FROM thunderdome.diagram`},
+		{"diagramLast30DaysCount", `SELECT COUNT(*) FROM thunderdome.diagram WHERE created_at > NOW() - INTERVAL '30 days'`},
 		{"roadmapCount", `SELECT COUNT(*) FROM thunderdome.roadmap`},
 		{"serviceCount", `SELECT COUNT(*) FROM thunderdome.catalog_service`},
 		{"initiativeCount", `SELECT COUNT(*) FROM thunderdome.initiative`},

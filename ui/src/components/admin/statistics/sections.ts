@@ -229,6 +229,7 @@ export function statisticSections(LL: TranslationFunctions, config: typeof AppCo
           stats: [
             { key: 'wikiSpaceCount', label: LL.adminStatWikiSpaces() },
             { key: 'wikiPageCount', label: LL.adminStatWikiPages() },
+            { key: 'diagramCount', label: LL.adminStatDiagrams() },
           ],
         },
         {
@@ -255,6 +256,7 @@ export function statisticSections(LL: TranslationFunctions, config: typeof AppCo
             { key: 'projectLast30DaysCount', label: LL.adminStatNewProjects() },
             { key: 'workItemLast30DaysCount', label: LL.adminStatNewWorkItems() },
             { key: 'wikiPageLast30DaysCount', label: LL.adminStatNewWikiPages() },
+            { key: 'diagramLast30DaysCount', label: LL.adminStatNewDiagrams() },
           ],
         },
       ],

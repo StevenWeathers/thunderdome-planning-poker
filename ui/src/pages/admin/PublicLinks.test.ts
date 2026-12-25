@@ -84,6 +84,17 @@ describe('PublicLinks', () => {
   });
 });
 
+describe('PublicLinks diagrams', () => {
+  it('links a diagram’s public page', async () => {
+    show([link({ type: 'diagram', name: 'Network', subpages: false })]);
+
+    await expect.element(page.getByRole('cell', { name: 'Diagram', exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole('link', { name: `${window.location.origin}/shared/diagrams/secret` }))
+      .toHaveAttribute('href', '/shared/diagrams/secret');
+  });
+});
+
 describe('PublicLinks feedback portals', () => {
   it('shows what a feedback portal is set up to do and links its public page', async () => {
     show([

@@ -1865,7 +1865,7 @@ const docTemplate = `{
         },
         "/admin/public-links": {
             "get": {
-                "description": "lists the wiki pages, storyboards and roadmaps that have a public link and the feedback portals that\nare on, and those of each whose sharing is locked, the locked first. The public page of one with a token is\nthe app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token} or, for a feedback\nportal, whose token is its address, /feedback/{token}.",
+                "description": "lists the wiki pages, storyboards, roadmaps and diagrams that have a public link and the feedback portals that\nare on, and those of each whose sharing is locked, the locked first. The public page of one with a token is\nthe app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token}, /shared/diagrams/{token} or, for\na feedback portal, whose token is its address, /feedback/{token}.",
                 "produces": [
                     "application/json"
                 ],
@@ -1879,6 +1879,7 @@ const docTemplate = `{
                             "wiki_page",
                             "storyboard",
                             "roadmap",
+                            "diagram",
                             "feedback_portal"
                         ],
                         "type": "string",
@@ -1955,7 +1956,7 @@ const docTemplate = `{
         },
         "/admin/public-links/{linkType}/{linkId}/lock": {
             "put": {
-                "description": "locks public sharing of a wiki page, storyboard, roadmap or feedback portal. It isn't served to the\npublic, and no link can be made or the portal turned on, until it is unlocked. Those who manage it are told\nthe reason, in the app and by email.",
+                "description": "locks public sharing of a wiki page, storyboard, roadmap, diagram or feedback portal. It isn't served to the\npublic, and no link can be made or the portal turned on, until it is unlocked. Those who manage it are told\nthe reason, in the app and by email.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1972,6 +1973,7 @@ const docTemplate = `{
                             "wiki_page",
                             "storyboard",
                             "roadmap",
+                            "diagram",
                             "feedback_portal"
                         ],
                         "type": "string",
@@ -1982,7 +1984,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the wiki page, storyboard or roadmap ID, or the project ID of a feedback portal",
+                        "description": "the wiki page, storyboard, roadmap or diagram ID, or the project ID of a feedback portal",
                         "name": "linkId",
                         "in": "path",
                         "required": true
@@ -2044,6 +2046,7 @@ const docTemplate = `{
                             "wiki_page",
                             "storyboard",
                             "roadmap",
+                            "diagram",
                             "feedback_portal"
                         ],
                         "type": "string",
@@ -2054,7 +2057,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the wiki page, storyboard or roadmap ID, or the project ID of a feedback portal",
+                        "description": "the wiki page, storyboard, roadmap or diagram ID, or the project ID of a feedback portal",
                         "name": "linkId",
                         "in": "path",
                         "required": true
@@ -2909,7 +2912,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "comma separated metrics, all by default: the _total and _new counts of users_registered, users_guest, organizations, teams, projects, games, retros, storyboards, work_items and wiki_pages, and active_users_1d, active_users_7d and active_users_30d",
+                        "description": "comma separated metrics, all by default: the _total and _new counts of users_registered, users_guest, organizations, teams, projects, games, retros, storyboards, work_items, wiki_pages and diagrams, and active_users_1d, active_users_7d and active_users_30d",
                         "name": "metrics",
                         "in": "query"
                     }
@@ -157332,6 +157335,12 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "departmentCount": {
+                    "type": "integer"
+                },
+                "diagramCount": {
+                    "type": "integer"
+                },
+                "diagramLast30DaysCount": {
                     "type": "integer"
                 },
                 "disabledMemberCount": {

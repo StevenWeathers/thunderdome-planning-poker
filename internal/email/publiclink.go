@@ -8,7 +8,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// SendPublicLinkLocked tells someone who manages a wiki page, storyboard, roadmap or feedback portal that an admin
+// SendPublicLinkLocked tells someone who manages a wiki page, storyboard, roadmap, diagram or feedback portal that an admin
 // locked public sharing of it, why, and where to contest it
 func (s *Service) SendPublicLinkLocked(userName string, userEmail string, linkType string, name string,
 	reason string,
@@ -17,6 +17,7 @@ func (s *Service) SendPublicLinkLocked(userName string, userEmail string, linkTy
 		thunderdome.PublicLinkWikiPage:       "wiki page",
 		thunderdome.PublicLinkStoryboard:     "storyboard",
 		thunderdome.PublicLinkRoadmap:        "roadmap",
+		thunderdome.PublicLinkDiagram:        "diagram",
 		thunderdome.PublicLinkFeedbackPortal: "feedback portal",
 	}[linkType]
 	lasts := "It isn't shown by a public link, and none can be made, until it is unlocked."

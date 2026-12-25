@@ -10,6 +10,7 @@ const (
 	PublicLinkWikiPage   = "wiki_page"
 	PublicLinkStoryboard = "storyboard"
 	PublicLinkRoadmap    = "roadmap"
+	PublicLinkDiagram    = "diagram"
 	// PublicLinkFeedbackPortal is a project's feedback portal, known by the ID of the project
 	PublicLinkFeedbackPortal = "feedback_portal"
 )
