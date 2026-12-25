@@ -175,7 +175,7 @@ func (s *Schema) Merge(data thunderdome.DiagramData, options MergeOptions) (Merg
 		}
 		connectors = append(connectors, thunderdome.DiagramEdge{
 			ID: diagramlayout.NewID(), From: from, To: to, Text: e.Text, Route: cmp.Or(e.Route, "elbow"), Arrows: e.Arrows,
-			StartHead: e.StartHead, EndHead: e.EndHead,
+			StartHead: e.StartHead, EndHead: e.EndHead, Keys: e.Keys,
 		})
 		if isNew[from] && isNew[to] {
 			e.From, e.To = from, to

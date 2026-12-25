@@ -3634,6 +3634,28 @@ const en: BaseTranslation = {
   diagramMermaidLineSelf: 'Line {line:number}: a connector from a shape to itself can’t be drawn',
   diagramMermaidLineComment: 'Line {line:number}: the attribute’s comment was left out',
   diagramMermaidLineTruncated: 'Line {line:number}: text was too long and is cut short',
+  diagramDdlDatabase: 'Database',
+  diagramDdlUnkeyable:
+    '{subject:string}: MySQL can’t make a key of a text, blob or JSON column, so the key is left out',
+  diagramDdlNoColumns: '{subject:string}: none of its columns can be created, so the table is left out',
+  diagramDdlConverted: 'Types changed ({count:number})',
+  diagramDdlNoDatabase:
+    '{subject:string}: MySQL needs the referenced table’s database in its name, so the key is left out',
+  diagramDdlExport: 'Export to SQL',
+  diagramDdlTitle: 'SQL from the diagram',
+  diagramDdlHelp:
+    'Writes SQL statements from the table shapes. Columns that aren’t keys are written as optional, as the drawing doesn’t say.',
+  diagramDdlDownload: 'Download SQL',
+  diagramDdlError: 'Unable to write the SQL',
+  diagramDdlNoType: '{subject:string}: the column has no type and is left out',
+  diagramDdlUnknownType: '{subject:string}: this database doesn’t take the type as written, so the column is left out',
+  diagramDdlRepeated: '{subject:string}: named more than once, only the first is written',
+  diagramDdlHidden: '{subject:string}: the label doesn’t list all the columns',
+  diagramDdlNoKeyColumn:
+    '{subject:string}: it isn’t clear which columns are the foreign key. Mark them FK and name them on the connector.',
+  diagramDdlManyToMany: '{subject:string}: many to many needs a table of its own',
+  diagramDdlNotIncluded: '{subject:string}: the referenced table was not chosen, so the key is left out',
+  diagramDdlUnconnected: '{subject:string}: marked FK, but no connector says what it refers to',
   diagramPasteTooLarge: 'Pasting that would put more on the diagram than it can hold.',
   diagramJsonImport: 'Import JSON',
   diagramFileUnreadable: 'That file isn’t a diagram export.',

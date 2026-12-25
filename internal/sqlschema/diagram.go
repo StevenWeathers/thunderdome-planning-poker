@@ -57,6 +57,13 @@ func (s *Schema) sharedSchema() string {
 // label is a table's name over a line for each column, cut short when there are more than a label holds
 func (t *Table) label(name string, keysOnly bool) (string, bool) {
 	lines := []string{name}
+	// keys of several columns are numbered, to tell them from columns each unique by itself
+	var composite [][]string
+	for _, u := range t.Uniques {
+		if len(u) > 1 && !slices.ContainsFunc(composite, func(c []string) bool { return same(c, u) }) {
+			composite = append(composite, u)
+		}
+	}
 	for _, c := range t.Columns {
 		var marks []string
 		if has(t.PrimaryKey, c.Name) {
@@ -65,8 +72,13 @@ func (t *Table) label(name string, keysOnly bool) (string, bool) {
 		if slices.ContainsFunc(t.ForeignKeys, func(k ForeignKey) bool { return has(k.Columns, c.Name) }) {
 			marks = append(marks, "FK")
 		}
-		if slices.ContainsFunc(t.Uniques, func(u []string) bool { return has(u, c.Name) }) {
+		if slices.ContainsFunc(t.Uniques, func(u []string) bool { return len(u) == 1 && has(u, c.Name) }) {
 			marks = append(marks, "UQ")
+		}
+		for i, u := range composite {
+			if has(u, c.Name) {
+				marks = append(marks, "UQ"+strconv.Itoa(i+1))
+			}
 		}
 		if keysOnly && len(marks) == 0 {
 			continue
@@ -121,6 +133,7 @@ func (s *Schema) Diagram(names []string, keysOnly bool) (thunderdome.DiagramSpec
 		// keys between the same two tables are drawn as one connector, naming each
 		type joined struct {
 			columns            []string
+			keys               []thunderdome.DiagramKey
 			nullable, repeated bool
 		}
 		var order []*Table
@@ -149,13 +162,19 @@ func (s *Schema) Diagram(names []string, keysOnly bool) (thunderdome.DiagramSpec
 				order = append(order, target)
 			}
 			found.columns = append(found.columns, strings.Join(key.Columns, ", "))
+			references := key.References
+			// those of the primary key go without saying
+			if same(references, target.PrimaryKey) {
+				references = nil
+			}
+			found.keys = append(found.keys, thunderdome.DiagramKey{Columns: key.Columns, References: references})
 			found.nullable = found.nullable || nullable
 			found.repeated = found.repeated || !unique
 		}
 		for _, target := range order {
 			key := to[target]
 			edge := thunderdome.DiagramSpecEdge{From: ids[target], To: ids[t], Arrows: "none", StartHead: "one",
-				EndHead: "zeroOrOne"}
+				EndHead: "zeroOrOne", Keys: key.keys}
 			if key.nullable {
 				edge.StartHead = "zeroOrOne"
 			}

@@ -17,6 +17,10 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export function downloadSql(sql: string, name: string) {
+  save(new Blob([sql], { type: 'application/sql' }), fileName(name, 'sql'));
+}
+
 export function downloadSvg(data: DiagramData, name: string, transparent = false) {
   save(new Blob([diagramSvg(data, { transparent }).svg], { type: 'image/svg+xml' }), fileName(name, 'svg'));
 }

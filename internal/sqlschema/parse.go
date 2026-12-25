@@ -40,6 +40,8 @@ type ForeignKey struct {
 	Columns []string
 	// Table is the referenced table as written, with its schema when given
 	Table string
+	// References are the referenced columns, none when the script leaves them to the primary key
+	References []string
 }
 
 // Table is one table of the script
@@ -371,7 +373,9 @@ func (s *Schema) element(table *Table, c *cursor) {
 			unreadable()
 			return
 		}
-		table.ForeignKeys = append(table.ForeignKeys, ForeignKey{Columns: columns, Table: c.name()})
+		key := ForeignKey{Columns: columns, Table: c.name()}
+		key.References = c.columnList()
+		table.ForeignKeys = append(table.ForeignKeys, key)
 	case c.peek(0).is("CHECK") || c.peek(0).is("EXCLUDE") || c.peek(0).is("LIKE") || c.peek(0).is("DEFAULT") ||
 		c.peek(0).is("PERIOD") || isIndex(c):
 	default:
@@ -452,7 +456,9 @@ func (s *Schema) column(table *Table, c *cursor) {
 		case t.is("UNIQUE"):
 			table.Uniques = append(table.Uniques, []string{column.Name})
 		case t.is("REFERENCES"):
-			table.ForeignKeys = append(table.ForeignKeys, ForeignKey{Columns: []string{column.Name}, Table: c.name()})
+			key := ForeignKey{Columns: []string{column.Name}, Table: c.name()}
+			key.References = c.columnList()
+			table.ForeignKeys = append(table.ForeignKeys, key)
 		}
 	}
 	table.Columns = append(table.Columns, column)

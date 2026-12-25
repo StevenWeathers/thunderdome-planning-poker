@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Copy, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Link, Square, SquareCheck, Upload, Workflow } from '@lucide/svelte';
+  import { Copy, Database, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Link, Square, SquareCheck, Upload, Workflow } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -25,6 +25,8 @@
     onSql: () => void;
     /** adds a Mermaid flowchart or entity relationship diagram */
     onMermaid: () => void;
+    /** writes its tables as SQL, left out when it has none */
+    onSqlExport?: () => void;
     onExport: (format: 'PNG' | 'SVG' | 'PDF' | 'JSON') => void;
   }
 
@@ -44,6 +46,7 @@
     onShare,
     onSql,
     onMermaid,
+    onSqlExport,
     onExport,
   }: Props = $props();
 
@@ -74,6 +77,9 @@
       pressed: transparent,
       testId: 'diagram-transparent',
     },
+    ...(onSqlExport
+      ? [{ label: $LL.diagramDdlExport(), icon: Database, onclick: onSqlExport, testId: 'diagram-ddl-export' }]
+      : []),
     ...(['PNG', 'SVG', 'PDF', 'JSON'] as const).map(format => ({
       label: $LL.diagramExport({ format }),
       icon: Download,

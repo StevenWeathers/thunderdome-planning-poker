@@ -130,8 +130,29 @@ type DiagramEdge struct {
 	// StartHead and EndHead are left out to follow Arrows
 	StartHead string `json:"startHead,omitempty"`
 	EndHead   string `json:"endHead,omitempty"`
+	// Keys are the foreign keys a connector of a data model stands for, which the drawing doesn't show
+	Keys []DiagramKey `json:"keys,omitempty"`
 	// Locked guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it
 	Locked bool `json:"locked,omitempty"`
+}
+
+// DiagramKey is a foreign key of the table a connector points to, referring to the table it comes from
+type DiagramKey struct {
+	Columns []string `json:"columns"`
+	// References are the columns referred to, left out for the primary key
+	References []string `json:"references,omitempty"`
+}
+
+// the most keys a connector stands for, and the most columns of one
+const diagramMaxKeys = 32
+
+func diagramKeys(keys []DiagramKey) bool {
+	long := func(name string) bool { return diagramLonger(name, DiagramNameMaxLength) }
+
+	return len(keys) <= diagramMaxKeys && !slices.ContainsFunc(keys, func(k DiagramKey) bool {
+		return len(k.Columns) > diagramMaxKeys || len(k.References) > diagramMaxKeys ||
+			slices.ContainsFunc(k.Columns, long) || slices.ContainsFunc(k.References, long)
+	})
 }
 
 // DiagramData is what is drawn on a diagram, shapes in the order they are stacked
@@ -242,6 +263,8 @@ func (e *DiagramEdge) problem(taken map[string]bool, nodes map[string]bool) stri
 		return "has too many bends or one out of range"
 	case diagramLonger(e.Text, DiagramTextMaxLength) || diagramLonger(e.Tech, DiagramNameMaxLength):
 		return "has text that is too long"
+	case !diagramKeys(e.Keys):
+		return "has too many keys or one too long"
 	}
 
 	return ""

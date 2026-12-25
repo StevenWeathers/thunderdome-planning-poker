@@ -117,7 +117,7 @@ func Add(data thunderdome.DiagramData, spec thunderdome.DiagramSpec) (Added, err
 		}
 		connectors = append(connectors, thunderdome.DiagramEdge{
 			ID: NewID(), From: from, To: to, Text: e.Text, Tech: e.Tech, Color: e.Color, Dashed: e.Dashed,
-			Route: cmp.Or(e.Route, "elbow"), Arrows: cmp.Or(e.Arrows, "end"), StartHead: e.StartHead, EndHead: e.EndHead,
+			Route: cmp.Or(e.Route, "elbow"), Arrows: cmp.Or(e.Arrows, "end"), StartHead: e.StartHead, EndHead: e.EndHead, Keys: e.Keys,
 		})
 		// those between new shapes say how they are laid out
 		if isNew[e.From] && isNew[e.To] {

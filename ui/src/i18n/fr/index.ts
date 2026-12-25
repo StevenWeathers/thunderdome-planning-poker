@@ -3683,6 +3683,29 @@ const fr: Translation = {
   diagramMermaidLineSelf: 'Ligne {line:number} : un connecteur d’une forme vers elle-même ne peut pas être dessiné',
   diagramMermaidLineComment: 'Ligne {line:number} : le commentaire de l’attribut a été omis',
   diagramMermaidLineTruncated: 'Ligne {line:number} : texte trop long, il est tronqué',
+  diagramDdlDatabase: 'Base de données',
+  diagramDdlUnkeyable:
+    '{subject:string} : MySQL ne peut pas créer de clé sur une colonne texte, blob ou JSON, la clé est omise',
+  diagramDdlNoColumns: '{subject:string} : aucune de ses colonnes ne peut être créée, la table est omise',
+  diagramDdlConverted: 'Types modifiés ({count:number})',
+  diagramDdlNoDatabase:
+    '{subject:string} : MySQL exige la base de données dans le nom de la table référencée, la clé est omise',
+  diagramDdlExport: 'Exporter en SQL',
+  diagramDdlTitle: 'SQL à partir du diagramme',
+  diagramDdlHelp:
+    'Écrit des instructions SQL à partir des formes de table. Les colonnes qui ne sont pas des clés sont facultatives, le dessin ne le précisant pas.',
+  diagramDdlDownload: 'Télécharger le SQL',
+  diagramDdlError: 'Impossible d’écrire le SQL',
+  diagramDdlNoType: '{subject:string} : la colonne n’a pas de type et est omise',
+  diagramDdlUnknownType:
+    '{subject:string} : cette base de données n’accepte pas le type tel qu’il est écrit, la colonne est omise',
+  diagramDdlRepeated: '{subject:string} : nommé plusieurs fois, seul le premier est écrit',
+  diagramDdlHidden: '{subject:string} : le libellé ne liste pas toutes les colonnes',
+  diagramDdlNoKeyColumn:
+    '{subject:string} : on ne sait pas quelles colonnes forment la clé étrangère. Marquez-les FK et nommez-les sur le connecteur.',
+  diagramDdlManyToMany: '{subject:string} : une relation plusieurs à plusieurs nécessite sa propre table',
+  diagramDdlNotIncluded: '{subject:string} : la table référencée n’a pas été choisie, la clé est omise',
+  diagramDdlUnconnected: '{subject:string} : marquée FK, mais aucun connecteur ne dit à quoi elle renvoie',
   diagramPasteTooLarge: 'Coller cela dépasserait la capacité du diagramme.',
   diagramJsonImport: 'Importer un JSON',
   diagramFileUnreadable: 'Ce fichier n’est pas un export de diagramme.',
