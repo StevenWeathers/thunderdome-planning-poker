@@ -265,6 +265,11 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 			router.Handle("GET "+shared, s.handleGetSharedDiagram())
 			router.Handle("GET "+shared+"/files/{fileId}", s.handleGetSharedDiagramFile())
 		}
+		templates := prefix + "/api/projects/{projectId}/diagram-templates"
+		router.Handle("GET "+templates, s.ProjectUser(s.handleGetProjectDiagramTemplates()))
+		router.Handle("POST "+templates, s.ProjectAdmin(s.handleProjectDiagramTemplateCreate()))
+		router.Handle("PUT "+templates+"/{templateId}", s.ProjectAdmin(s.handleProjectDiagramTemplateRename()))
+		router.Handle("DELETE "+templates+"/{templateId}", s.ProjectAdmin(s.handleProjectDiagramTemplateDelete()))
 		diagramSQL := prefix + "/api/projects/{projectId}/diagram-sql"
 		router.Handle("POST "+diagramSQL, s.ProjectUser(s.handleProjectDiagramSQLCreate()))
 		router.Handle("POST "+diagramSQL+"/tables", s.ProjectUser(s.handleProjectDiagramSQLTables()))

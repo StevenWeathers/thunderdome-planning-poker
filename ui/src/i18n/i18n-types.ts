@@ -14640,6 +14640,146 @@ type RootTranslation = {
 	 */
 	diagramDdlUnconnected: RequiredParams<'subject'>
 	/**
+	 * T​e​m​p​l​a​t​e​s
+	 */
+	diagramTemplates: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​’​s​ ​t​e​m​p​l​a​t​e​s
+	 */
+	diagramTemplatesSaved: string
+	/**
+	 * N​o​n​e​ ​y​e​t​.​ ​S​a​v​e​ ​a​ ​d​i​a​g​r​a​m​ ​a​s​ ​a​ ​t​e​m​p​l​a​t​e​ ​f​r​o​m​ ​i​t​s​ ​m​e​n​u​.
+	 */
+	diagramTemplatesNone: string
+	/**
+	 * S​a​v​e​ ​a​s​ ​t​e​m​p​l​a​t​e
+	 */
+	diagramTemplateSave: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​s​a​v​e​d
+	 */
+	diagramTemplateSaved: string
+	/**
+	 * S​a​v​i​n​g​ ​y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	diagramTemplateNeedsSubscription: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​t​e​m​p​l​a​t​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	diagramTemplateExists: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​t​e​m​p​l​a​t​e​s​ ​a​s​ ​i​t​ ​c​a​n​.
+	 */
+	diagramTemplateLimit: string
+	/**
+	 * R​e​n​a​m​e
+	 */
+	diagramTemplateRename: string
+	/**
+	 * D​e​l​e​t​e​ ​t​e​m​p​l​a​t​e
+	 */
+	diagramTemplateDeleteConfirm: string
+	/**
+	 * W​e​b​ ​a​r​c​h​i​t​e​c​t​u​r​e
+	 */
+	diagramTplWeb: string
+	/**
+	 * R​e​l​e​a​s​e​ ​p​i​p​e​l​i​n​e
+	 */
+	diagramTplPipeline: string
+	/**
+	 * D​a​t​a​ ​m​o​d​e​l
+	 */
+	diagramTplData: string
+	/**
+	 * C​4​ ​s​y​s​t​e​m​ ​c​o​n​t​e​x​t
+	 */
+	diagramTplContext: string
+	/**
+	 * U​s​e​r
+	 */
+	diagramTplUser: string
+	/**
+	 * W​e​b​ ​a​p​p
+	 */
+	diagramTplWebApp: string
+	/**
+	 * L​o​a​d​ ​b​a​l​a​n​c​e​r
+	 */
+	diagramTplLoadBalancer: string
+	/**
+	 * A​P​I
+	 */
+	diagramTplApi: string
+	/**
+	 * C​a​c​h​e
+	 */
+	diagramTplCache: string
+	/**
+	 * D​a​t​a​b​a​s​e
+	 */
+	diagramTplDatabase: string
+	/**
+	 * Q​u​e​u​e
+	 */
+	diagramTplQueue: string
+	/**
+	 * W​o​r​k​e​r
+	 */
+	diagramTplWorker: string
+	/**
+	 * C​o​m​m​i​t
+	 */
+	diagramTplCommit: string
+	/**
+	 * B​u​i​l​d
+	 */
+	diagramTplBuild: string
+	/**
+	 * T​e​s​t
+	 */
+	diagramTplTest: string
+	/**
+	 * P​a​s​s​e​d​?
+	 */
+	diagramTplPassed: string
+	/**
+	 * S​t​a​g​i​n​g
+	 */
+	diagramTplStaging: string
+	/**
+	 * P​r​o​d​u​c​t​i​o​n
+	 */
+	diagramTplProduction: string
+	/**
+	 * F​i​x
+	 */
+	diagramTplFix: string
+	/**
+	 * y​e​s
+	 */
+	diagramTplYes: string
+	/**
+	 * n​o
+	 */
+	diagramTplNo: string
+	/**
+	 * Y​o​u​r​ ​s​y​s​t​e​m
+	 */
+	diagramTplSystem: string
+	/**
+	 * E​x​t​e​r​n​a​l​ ​s​y​s​t​e​m
+	 */
+	diagramTplExternal: string
+	/**
+	 * U​s​e​s
+	 */
+	diagramTplUses: string
+	/**
+	 * C​a​l​l​s
+	 */
+	diagramTplCalls: string
+	/**
 	 * P​a​s​t​i​n​g​ ​t​h​a​t​ ​w​o​u​l​d​ ​p​u​t​ ​m​o​r​e​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​t​h​a​n​ ​i​t​ ​c​a​n​ ​h​o​l​d​.
 	 */
 	diagramPasteTooLarge: string
@@ -46766,6 +46906,146 @@ export type TranslationFunctions = {
 	 * {subject}: marked FK, but no connector says what it refers to
 	 */
 	diagramDdlUnconnected: (arg: { subject: string }) => LocalizedString
+	/**
+	 * Templates
+	 */
+	diagramTemplates: () => LocalizedString
+	/**
+	 * This project’s templates
+	 */
+	diagramTemplatesSaved: () => LocalizedString
+	/**
+	 * None yet. Save a diagram as a template from its menu.
+	 */
+	diagramTemplatesNone: () => LocalizedString
+	/**
+	 * Save as template
+	 */
+	diagramTemplateSave: () => LocalizedString
+	/**
+	 * Template saved
+	 */
+	diagramTemplateSaved: () => LocalizedString
+	/**
+	 * Saving your own templates needs a subscription.
+	 */
+	diagramTemplateNeedsSubscription: () => LocalizedString
+	/**
+	 * There is already a template with that name.
+	 */
+	diagramTemplateExists: () => LocalizedString
+	/**
+	 * The project already has as many templates as it can.
+	 */
+	diagramTemplateLimit: () => LocalizedString
+	/**
+	 * Rename
+	 */
+	diagramTemplateRename: () => LocalizedString
+	/**
+	 * Delete template
+	 */
+	diagramTemplateDeleteConfirm: () => LocalizedString
+	/**
+	 * Web architecture
+	 */
+	diagramTplWeb: () => LocalizedString
+	/**
+	 * Release pipeline
+	 */
+	diagramTplPipeline: () => LocalizedString
+	/**
+	 * Data model
+	 */
+	diagramTplData: () => LocalizedString
+	/**
+	 * C4 system context
+	 */
+	diagramTplContext: () => LocalizedString
+	/**
+	 * User
+	 */
+	diagramTplUser: () => LocalizedString
+	/**
+	 * Web app
+	 */
+	diagramTplWebApp: () => LocalizedString
+	/**
+	 * Load balancer
+	 */
+	diagramTplLoadBalancer: () => LocalizedString
+	/**
+	 * API
+	 */
+	diagramTplApi: () => LocalizedString
+	/**
+	 * Cache
+	 */
+	diagramTplCache: () => LocalizedString
+	/**
+	 * Database
+	 */
+	diagramTplDatabase: () => LocalizedString
+	/**
+	 * Queue
+	 */
+	diagramTplQueue: () => LocalizedString
+	/**
+	 * Worker
+	 */
+	diagramTplWorker: () => LocalizedString
+	/**
+	 * Commit
+	 */
+	diagramTplCommit: () => LocalizedString
+	/**
+	 * Build
+	 */
+	diagramTplBuild: () => LocalizedString
+	/**
+	 * Test
+	 */
+	diagramTplTest: () => LocalizedString
+	/**
+	 * Passed?
+	 */
+	diagramTplPassed: () => LocalizedString
+	/**
+	 * Staging
+	 */
+	diagramTplStaging: () => LocalizedString
+	/**
+	 * Production
+	 */
+	diagramTplProduction: () => LocalizedString
+	/**
+	 * Fix
+	 */
+	diagramTplFix: () => LocalizedString
+	/**
+	 * yes
+	 */
+	diagramTplYes: () => LocalizedString
+	/**
+	 * no
+	 */
+	diagramTplNo: () => LocalizedString
+	/**
+	 * Your system
+	 */
+	diagramTplSystem: () => LocalizedString
+	/**
+	 * External system
+	 */
+	diagramTplExternal: () => LocalizedString
+	/**
+	 * Uses
+	 */
+	diagramTplUses: () => LocalizedString
+	/**
+	 * Calls
+	 */
+	diagramTplCalls: () => LocalizedString
 	/**
 	 * Pasting that would put more on the diagram than it can hold.
 	 */
