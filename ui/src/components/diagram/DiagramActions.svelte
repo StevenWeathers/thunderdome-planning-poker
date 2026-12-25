@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Copy, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Square, SquareCheck, Upload } from '@lucide/svelte';
+  import { Copy, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Square, SquareCheck, Upload } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -19,6 +19,8 @@
     onClone: () => void;
     onMove: () => void;
     onTransparent: () => void;
+    /** adds tables of a SQL script */
+    onSql: () => void;
     onExport: (format: 'PNG' | 'SVG' | 'PDF' | 'JSON') => void;
   }
 
@@ -35,6 +37,7 @@
     onClone,
     onMove,
     onTransparent,
+    onSql,
     onExport,
   }: Props = $props();
 
@@ -46,6 +49,7 @@
       onclick: onWatch,
       testId: 'diagram-watch',
     },
+    ...(canEdit ? [{ label: $LL.diagramSqlAdd(), icon: DatabaseZap, onclick: onSql, testId: 'diagram-sql-add' }] : []),
     { label: $LL.diagramVersions(), icon: FileClock, onclick: onVersions, testId: 'diagram-history' },
     { label: $LL.diagramHistory(), icon: History, onclick: onHistory, testId: 'diagram-changes' },
     { label: $LL.diagramDetails(), icon: Info, onclick: onDetails, testId: 'diagram-details' },

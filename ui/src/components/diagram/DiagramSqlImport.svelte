@@ -7,18 +7,35 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
+  import type { DiagramOp } from '../../types/diagram';
 
-  // Makes a diagram of the tables of a SQL script
+  // Makes a diagram of the tables of a SQL script, or adds them to one
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
     projectId: string;
-    onDone: (diagramId: string) => void;
+    onDone?: (diagramId: string) => void;
+    /** the open diagram to add the tables to, in place of making one */
+    into?: {
+      diagramId: string;
+      /** waits for what is drawn to be saved, as the server works from that */
+      save: () => Promise<boolean>;
+      apply: (ops: DiagramOp[]) => void;
+    };
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, onDone, onClose }: Props = $props();
+  let { xfetch, notifications, projectId, onDone = () => {}, into, onClose }: Props = $props();
 
+  type Changes = {
+    ops: DiagramOp[];
+    added: string[];
+    updated: string[];
+    connectors: number;
+    missingTables: string[];
+    missingConnectors: string[];
+    skipped: Skipped[];
+  };
   type Table = { name: string; columns: number; references: string[] };
   type Skipped = { statement: string; reason: string; count: number };
 
@@ -33,10 +50,13 @@
   let keysOnly = $state(false);
   let name = $state($LL.diagramSqlDefaultName());
   let busy = $state(false);
+  let updateColumns = $state(false);
+  let changes = $state.raw<Changes | null>(null);
 
   const path = $derived(`/api/projects/${projectId}/diagram-sql`);
   const tooMany = $derived(chosen.length > MAX_SHAPES);
-  const ready = $derived(!busy && chosen.length > 0 && !tooMany && Boolean(name.trim()));
+  const ready = $derived(!busy && chosen.length > 0 && !tooMany && (!!into || Boolean(name.trim())));
+  const names = (list: string[]) => list.join(', ');
 
   function reason(entry: Skipped) {
     const { statement, count } = entry;
@@ -82,7 +102,9 @@
     } catch (error: any) {
       const code = await apiErrorCode(error);
       notifications.danger(
-        code === 'DIAGRAM_LIMIT_REACHED'
+        code === 'DIAGRAM_FULL'
+          ? $LL.diagramSqlFull()
+          : code === 'DIAGRAM_LIMIT_REACHED'
           ? $LL.diagramLimit()
           : code === 'REQUEST_TOO_LARGE'
             ? $LL.diagramSqlTooLarge()
@@ -111,19 +133,62 @@
       return;
     }
     if (!ready) return;
+    if (into) return add();
     const made = await send(path, { sql, name: name.trim(), tables: chosen, keysOnly });
     if (made) onDone(made.diagram.id);
+  }
+
+  /** shows what adding the chosen tables changes, then makes the changes */
+  async function add() {
+    if (changes) {
+      into!.apply(changes.ops);
+      onClose();
+      return;
+    }
+    busy = true;
+    if (!(await into!.save())) {
+      busy = false;
+      notifications.danger($LL.diagramSaveError());
+      return;
+    }
+    changes = await send(`/api/projects/${projectId}/diagrams/${into!.diagramId}/sql`, {
+      sql,
+      tables: chosen,
+      keysOnly,
+      updateColumns,
+    });
   }
 
   const field =
     'w-full rounded border border-gray-300 bg-white p-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white';
 </script>
 
-<Modal closeModal={onClose} ariaLabel={$LL.diagramSqlTitle()} widthClasses="md:w-2/3 lg:w-1/2">
+<Modal closeModal={onClose} ariaLabel={into ? $LL.diagramSqlAdd() : $LL.diagramSqlTitle()} widthClasses="md:w-2/3 lg:w-1/2">
   <form class="space-y-4 pt-8 text-gray-800 dark:text-gray-200" onsubmit={submit} data-testid="diagram-sql">
-    <h2 class="text-2xl font-semibold">{$LL.diagramSqlTitle()}</h2>
+    <h2 class="text-2xl font-semibold">{into ? $LL.diagramSqlAdd() : $LL.diagramSqlTitle()}</h2>
 
-    {#if !tables?.length}
+    {#if changes}
+      <div class="space-y-2 break-words" role="status" data-testid="diagram-sql-changes">
+        {#if !changes.ops.length}
+          <p>{$LL.diagramSqlNoChanges()}</p>
+        {/if}
+        {#if changes.added.length}
+          <p>{$LL.diagramSqlAdded({ tables: names(changes.added) })}</p>
+        {/if}
+        {#if changes.updated.length}
+          <p>{$LL.diagramSqlUpdated({ tables: names(changes.updated) })}</p>
+        {/if}
+        {#if changes.connectors}
+          <p>{$LL.diagramSqlConnectors({ count: changes.connectors })}</p>
+        {/if}
+        {#if changes.missingTables.length}
+          <p>{$LL.diagramSqlMissingTables({ tables: names(changes.missingTables) })}</p>
+        {/if}
+        {#if changes.missingConnectors.length}
+          <p>{$LL.diagramSqlMissingConnectors({ connectors: names(changes.missingConnectors) })}</p>
+        {/if}
+      </div>
+    {:else if !tables?.length}
       <p>{$LL.diagramSqlHelp()}</p>
       <label class="block">
         <span class="mb-1 block font-semibold">{$LL.diagramSqlScript()}</span>
@@ -181,10 +246,17 @@
         <input type="checkbox" bind:checked={keysOnly} data-testid="diagram-sql-keys" />
         {$LL.diagramSqlKeysOnly()}
       </label>
-      <label class="block">
-        <span class="mb-1 block font-semibold">{$LL.name()}</span>
-        <input type="text" class={field} maxlength="200" bind:value={name} data-testid="diagram-sql-name" />
-      </label>
+      {#if into}
+        <label class="flex items-center gap-2">
+          <input type="checkbox" bind:checked={updateColumns} data-testid="diagram-sql-update" />
+          {$LL.diagramSqlUpdate()}
+        </label>
+      {:else}
+        <label class="block">
+          <span class="mb-1 block font-semibold">{$LL.name()}</span>
+          <input type="text" class={field} maxlength="200" bind:value={name} data-testid="diagram-sql-name" />
+        </label>
+      {/if}
     {/if}
 
     {#if skipped.length && tables}
@@ -200,8 +272,12 @@
 
     <div class="flex justify-end gap-2">
       {#if tables?.length}
-        <HollowButton onClick={() => (tables = null)} disabled={busy}>{$LL.diagramSqlBack()}</HollowButton>
-        <SolidButton type="submit" disabled={!ready} testid="diagram-sql-create">{$LL.diagramCreate()}</SolidButton>
+        <HollowButton onClick={() => (changes ? (changes = null) : (tables = null))} disabled={busy}>
+          {$LL.diagramSqlBack()}
+        </HollowButton>
+        <SolidButton type="submit" disabled={!ready || changes?.ops.length === 0} testid="diagram-sql-create">
+          {!into ? $LL.diagramCreate() : changes ? $LL.diagramSqlApply() : $LL.diagramSqlPreview()}
+        </SolidButton>
       {:else}
         <SolidButton type="submit" disabled={busy || !sql.trim()} testid="diagram-sql-find">
           {$LL.diagramSqlFind()}

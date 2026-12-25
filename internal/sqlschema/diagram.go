@@ -41,6 +41,9 @@ func (t *Table) notNull(column string) bool {
 func (s *Schema) sharedSchema() string {
 	shared := ""
 	for i, t := range s.Tables {
+		if t.elsewhere {
+			continue
+		}
 		schema, _, qualified := strings.Cut(t.Name, ".")
 		if !qualified || i > 0 && schema+"." != shared {
 			return ""

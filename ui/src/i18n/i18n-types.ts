@@ -14322,6 +14322,67 @@ type RootTranslation = {
 	 */
 	diagramShapeDocument: string
 	/**
+	 * T​i​d​y​ ​u​p
+	 */
+	diagramTidy: string
+	/**
+	 * N​o​t​h​i​n​g​ ​n​e​e​d​e​d​ ​t​o​ ​m​o​v​e​.
+	 */
+	diagramTidyNothing: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​a​r​r​a​n​g​e​ ​t​h​e​ ​d​i​a​g​r​a​m​.
+	 */
+	diagramTidyError: string
+	/**
+	 * A​d​d​ ​f​r​o​m​ ​S​Q​L
+	 */
+	diagramSqlAdd: string
+	/**
+	 * U​p​d​a​t​e​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​o​f​ ​t​a​b​l​e​s​ ​a​l​r​e​a​d​y​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m
+	 */
+	diagramSqlUpdate: string
+	/**
+	 * P​r​e​v​i​e​w​ ​c​h​a​n​g​e​s
+	 */
+	diagramSqlPreview: string
+	/**
+	 * A​p​p​l​y
+	 */
+	diagramSqlApply: string
+	/**
+	 * T​a​b​l​e​s​ ​t​o​ ​a​d​d​:​ ​{​t​a​b​l​e​s​}
+	 * @param {string} tables
+	 */
+	diagramSqlAdded: RequiredParams<'tables'>
+	/**
+	 * T​a​b​l​e​s​ ​t​o​ ​u​p​d​a​t​e​:​ ​{​t​a​b​l​e​s​}
+	 * @param {string} tables
+	 */
+	diagramSqlUpdated: RequiredParams<'tables'>
+	/**
+	 * C​o​n​n​e​c​t​o​r​s​ ​t​o​ ​a​d​d​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramSqlConnectors: RequiredParams<'count'>
+	/**
+	 * O​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​b​u​t​ ​n​o​t​ ​i​n​ ​t​h​e​ ​S​Q​L​,​ ​a​n​d​ ​k​e​p​t​:​ ​{​t​a​b​l​e​s​}
+	 * @param {string} tables
+	 */
+	diagramSqlMissingTables: RequiredParams<'tables'>
+	/**
+	 * C​o​n​n​e​c​t​o​r​s​ ​n​o​t​ ​i​n​ ​t​h​e​ ​S​Q​L​,​ ​a​n​d​ ​k​e​p​t​:​ ​{​c​o​n​n​e​c​t​o​r​s​}
+	 * @param {string} connectors
+	 */
+	diagramSqlMissingConnectors: RequiredParams<'connectors'>
+	/**
+	 * T​h​e​ ​d​i​a​g​r​a​m​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​e​v​e​r​y​t​h​i​n​g​ ​c​h​o​s​e​n​.
+	 */
+	diagramSqlNoChanges: string
+	/**
+	 * T​h​a​t​ ​w​o​u​l​d​ ​p​u​t​ ​m​o​r​e​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​t​h​a​n​ ​i​t​ ​c​a​n​ ​h​o​l​d​.​ ​C​h​o​o​s​e​ ​f​e​w​e​r​ ​t​a​b​l​e​s​.
+	 */
+	diagramSqlFull: string
+	/**
 	 * P​a​s​t​i​n​g​ ​t​h​a​t​ ​w​o​u​l​d​ ​p​u​t​ ​m​o​r​e​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​t​h​a​n​ ​i​t​ ​c​a​n​ ​h​o​l​d​.
 	 */
 	diagramPasteTooLarge: string
@@ -46144,6 +46205,62 @@ export type TranslationFunctions = {
 	 * Document
 	 */
 	diagramShapeDocument: () => LocalizedString
+	/**
+	 * Tidy up
+	 */
+	diagramTidy: () => LocalizedString
+	/**
+	 * Nothing needed to move.
+	 */
+	diagramTidyNothing: () => LocalizedString
+	/**
+	 * Couldn’t arrange the diagram.
+	 */
+	diagramTidyError: () => LocalizedString
+	/**
+	 * Add from SQL
+	 */
+	diagramSqlAdd: () => LocalizedString
+	/**
+	 * Update the columns of tables already on the diagram
+	 */
+	diagramSqlUpdate: () => LocalizedString
+	/**
+	 * Preview changes
+	 */
+	diagramSqlPreview: () => LocalizedString
+	/**
+	 * Apply
+	 */
+	diagramSqlApply: () => LocalizedString
+	/**
+	 * Tables to add: {tables}
+	 */
+	diagramSqlAdded: (arg: { tables: string }) => LocalizedString
+	/**
+	 * Tables to update: {tables}
+	 */
+	diagramSqlUpdated: (arg: { tables: string }) => LocalizedString
+	/**
+	 * Connectors to add: {count}
+	 */
+	diagramSqlConnectors: (arg: { count: number }) => LocalizedString
+	/**
+	 * On the diagram but not in the SQL, and kept: {tables}
+	 */
+	diagramSqlMissingTables: (arg: { tables: string }) => LocalizedString
+	/**
+	 * Connectors not in the SQL, and kept: {connectors}
+	 */
+	diagramSqlMissingConnectors: (arg: { connectors: string }) => LocalizedString
+	/**
+	 * The diagram already has everything chosen.
+	 */
+	diagramSqlNoChanges: () => LocalizedString
+	/**
+	 * That would put more on the diagram than it can hold. Choose fewer tables.
+	 */
+	diagramSqlFull: () => LocalizedString
 	/**
 	 * Pasting that would put more on the diagram than it can hold.
 	 */
