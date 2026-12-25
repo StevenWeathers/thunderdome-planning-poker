@@ -3690,15 +3690,22 @@ const de: Translation = {
     'Zeile {line:number}: ein Verbinder von einer Form zu sich selbst kann nicht gezeichnet werden',
   diagramMermaidLineComment: 'Zeile {line:number}: der Kommentar des Attributs wurde ausgelassen',
   diagramMermaidLineTruncated: 'Zeile {line:number}: der Text war zu lang und wurde gekürzt',
+  diagramDdlDatabase: 'Datenbank',
+  diagramDdlUnkeyable:
+    '{subject:string}: MySQL kann keine Text-, Blob- oder JSON-Spalte als Schlüssel verwenden, der Schlüssel wurde ausgelassen',
+  diagramDdlNoColumns: '{subject:string}: keine Spalte kann angelegt werden, die Tabelle wurde ausgelassen',
+  diagramDdlConverted: 'Geänderte Typen ({count:number})',
+  diagramDdlNoDatabase:
+    '{subject:string}: MySQL braucht den Datenbanknamen der referenzierten Tabelle, der Schlüssel wurde ausgelassen',
   diagramDdlExport: 'Als SQL exportieren',
   diagramDdlTitle: 'SQL aus dem Diagramm',
   diagramDdlHelp:
-    'Erzeugt PostgreSQL-Anweisungen aus den Tabellenformen. Spalten ohne Schlüssel werden als optional geschrieben, da die Zeichnung dazu nichts sagt.',
+    'Schreibt SQL-Anweisungen aus den Tabellenformen. Spalten ohne Schlüssel werden als optional geschrieben, da die Zeichnung dazu nichts sagt.',
   diagramDdlDownload: 'SQL herunterladen',
   diagramDdlError: 'SQL konnte nicht erzeugt werden',
   diagramDdlNoType: '{subject:string}: die Spalte hat keinen Typ und wurde ausgelassen',
   diagramDdlUnknownType:
-    '{subject:string}: der Typ ist nicht wie ein PostgreSQL-Typ geschrieben, die Spalte wurde ausgelassen',
+    '{subject:string}: diesen Typ gibt es in dieser Datenbank so nicht, die Spalte wurde ausgelassen',
   diagramDdlRepeated: '{subject:string}: mehr als einmal genannt, nur die erste wird geschrieben',
   diagramDdlHidden: '{subject:string}: die Beschriftung zeigt nicht alle Spalten',
   diagramDdlNoKeyColumn:

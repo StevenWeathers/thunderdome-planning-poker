@@ -27,7 +27,12 @@
 
   let { xfetch, notifications, projectId, diagramId, name, tables, selected = [], save, onClose }: Props = $props();
 
-  type Exported = { sql: string; tables: number; problems: { subject: string; reason: string }[] };
+  type Exported = {
+    sql: string;
+    tables: number;
+    problems: { subject: string; reason: string }[];
+    converted: { column: string; from: string; to: string }[];
+  };
 
   const title = (node: DiagramNode) => node.text.split('\n')[0].trim();
   const named = $derived(tables.filter(title));
@@ -38,6 +43,7 @@
   // svelte-ignore state_referenced_locally
   let chosen = $state<string[]>(start.length ? start : tables.filter(title).map(t => t.id));
   let exported = $state.raw<Exported | null>(null);
+  let dialect = $state('postgresql');
   let busy = $state(false);
 
   function reason({ subject, reason }: Exported['problems'][number]) {
@@ -56,6 +62,12 @@
         return $LL.diagramDdlNotIncluded({ subject });
       case 'unconnected':
         return $LL.diagramDdlUnconnected({ subject });
+      case 'unkeyable':
+        return $LL.diagramDdlUnkeyable({ subject });
+      case 'no_columns':
+        return $LL.diagramDdlNoColumns({ subject });
+      case 'no_database':
+        return $LL.diagramDdlNoDatabase({ subject });
       default:
         return $LL.diagramDdlNoKeyColumn({ subject });
     }
@@ -76,7 +88,11 @@
         return;
       }
       // left unsaid when it is all of them, which keeps the address short
-      const query = chosen.length === named.length ? '' : `?ids=${chosen.map(encodeURIComponent).join(',')}`;
+      const params = [
+        ...(dialect === 'postgresql' ? [] : [`dialect=${dialect}`]),
+        ...(chosen.length === named.length ? [] : [`ids=${chosen.map(encodeURIComponent).join(',')}`]),
+      ];
+      const query = params.length ? `?${params.join('&')}` : '';
       const res = await xfetch(`/api/projects/${projectId}/diagrams/${diagramId}/sql${query}`);
       exported = (await res.json()).data;
     } catch {
@@ -93,6 +109,17 @@
 
     {#if !exported}
       <p>{$LL.diagramDdlHelp()}</p>
+      <label class="block">
+        <span class="mb-1 block font-semibold">{$LL.diagramDdlDatabase()}</span>
+        <select
+          class="rounded border border-gray-300 bg-white p-2 pe-8 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+          bind:value={dialect}
+          data-testid="diagram-ddl-dialect"
+        >
+          <option value="postgresql">PostgreSQL</option>
+          <option value="mysql">MySQL</option>
+        </select>
+      </label>
       <fieldset>
         <legend class="mb-1 font-semibold">
           {$LL.diagramSqlTables({ count: chosen.length, total: named.length })}
@@ -127,6 +154,16 @@
         aria-label={$LL.diagramSqlScript()}
         value={exported.sql}
         data-testid="diagram-ddl-script"></textarea>
+      {#if exported.converted.length}
+        <div class="text-sm" data-testid="diagram-ddl-converted">
+          <p class="font-semibold">{$LL.diagramDdlConverted({ count: exported.converted.length })}</p>
+          <ul class="max-h-40 list-disc overflow-y-auto ps-5">
+            {#each exported.converted as change (change.column)}
+              <li class="break-words"><span dir="ltr">{change.column}: {change.from} → {change.to}</span></li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
       {#if exported.problems.length}
         <div class="text-sm" role="status" data-testid="diagram-ddl-problems">
           <p class="font-semibold">{$LL.diagramSqlSkipped({ count: exported.problems.length })}</p>

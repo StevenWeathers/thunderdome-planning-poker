@@ -88052,7 +88052,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagrams/{diagramId}/sql": {
             "get": {
-                "description": "writes PostgreSQL CREATE TABLE and foreign key statements for a diagram's table shapes, read as SQL\nimport writes them: the name, then a line for each column as name, type and PK, FK or UQ. What couldn't\nbe read is listed in problems and left out. Columns that aren't keys are written as optional, as the\ndrawing doesn't say.",
+                "description": "writes PostgreSQL or MySQL CREATE TABLE and foreign key statements for a diagram's table shapes, read as SQL\nimport writes them: the name, then a line for each column as name, type and PK, FK or UQ. What couldn't\nbe read is listed in problems and left out. Columns that aren't keys are written as optional, as the\ndrawing doesn't say. PostgreSQL types that MySQL names otherwise are changed and listed in converted.",
                 "produces": [
                     "application/json"
                 ],
@@ -88080,6 +88080,17 @@ const docTemplate = `{
                         "description": "the table shapes to write, separated by commas, all when left out",
                         "name": "ids",
                         "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "postgresql",
+                            "mysql"
+                        ],
+                        "type": "string",
+                        "default": "postgresql",
+                        "description": "the database to write for",
+                        "name": "dialect",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -88099,6 +88110,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "404": {
@@ -157096,9 +157113,29 @@ const docTemplate = `{
                 }
             }
         },
+        "sqlschema.Conversion": {
+            "type": "object",
+            "properties": {
+                "column": {
+                    "type": "string"
+                },
+                "from": {
+                    "type": "string"
+                },
+                "to": {
+                    "type": "string"
+                }
+            }
+        },
         "sqlschema.Exported": {
             "type": "object",
             "properties": {
+                "converted": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sqlschema.Conversion"
+                    }
+                },
                 "problems": {
                     "type": "array",
                     "items": {

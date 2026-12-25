@@ -3667,14 +3667,22 @@ const it: Translation = {
   diagramMermaidLineSelf: 'Riga {line:number}: non si può disegnare un connettore da una forma a se stessa',
   diagramMermaidLineComment: 'Riga {line:number}: il commento dell’attributo è stato omesso',
   diagramMermaidLineTruncated: 'Riga {line:number}: il testo era troppo lungo ed è stato troncato',
+  diagramDdlDatabase: 'Database',
+  diagramDdlUnkeyable:
+    '{subject:string}: MySQL non può creare una chiave su una colonna di testo, blob o JSON, quindi la chiave è omessa',
+  diagramDdlNoColumns: '{subject:string}: nessuna delle sue colonne può essere creata, quindi la tabella è omessa',
+  diagramDdlConverted: 'Tipi modificati ({count:number})',
+  diagramDdlNoDatabase:
+    '{subject:string}: MySQL richiede il database nel nome della tabella referenziata, quindi la chiave è omessa',
   diagramDdlExport: 'Esporta in SQL',
   diagramDdlTitle: 'SQL dal diagramma',
   diagramDdlHelp:
-    'Scrive istruzioni PostgreSQL dalle forme tabella. Le colonne che non sono chiavi sono scritte come facoltative, perché il disegno non lo dice.',
+    'Scrive istruzioni SQL dalle forme tabella. Le colonne che non sono chiavi sono scritte come facoltative, perché il disegno non lo dice.',
   diagramDdlDownload: 'Scarica SQL',
   diagramDdlError: 'Impossibile scrivere l’SQL',
   diagramDdlNoType: '{subject:string}: la colonna non ha un tipo ed è omessa',
-  diagramDdlUnknownType: '{subject:string}: il tipo non è scritto come un tipo PostgreSQL, quindi la colonna è omessa',
+  diagramDdlUnknownType:
+    '{subject:string}: questo database non accetta il tipo così come è scritto, quindi la colonna è omessa',
   diagramDdlRepeated: '{subject:string}: nominato più volte, viene scritto solo il primo',
   diagramDdlHidden: '{subject:string}: l’etichetta non elenca tutte le colonne',
   diagramDdlNoKeyColumn:

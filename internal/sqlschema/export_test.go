@@ -39,7 +39,7 @@ CREATE TABLE orders (
 CREATE TABLE audit.entries (id int PRIMARY KEY, order_id bigint NOT NULL REFERENCES orders);`
 	data := drawingOf(t, script)
 
-	exported := Export(data, nil)
+	exported := Export(data, nil, PostgreSQL)
 	assert.Empty(t, exported.Problems)
 	assert.Equal(t, 4, exported.Tables)
 	for _, want := range []string{
@@ -92,7 +92,7 @@ func TestExportByHand(t *testing.T) {
 		},
 	}
 
-	exported := Export(data, nil)
+	exported := Export(data, nil, PostgreSQL)
 	assert.Contains(t, exported.SQL, `ALTER TABLE "posts" ADD FOREIGN KEY ("editor") REFERENCES "users" ("id");`)
 	assert.Contains(t, exported.SQL, `ALTER TABLE "posts" ADD FOREIGN KEY ("author") REFERENCES "users" ("id");`,
 		"the one column left for the one connector that says nothing")
@@ -104,7 +104,7 @@ func TestExportByHand(t *testing.T) {
 		{"users → tags", ManyToMany},
 	}, exported.Problems)
 
-	chosen := Export(data, []string{"p"})
+	chosen := Export(data, []string{"p"}, PostgreSQL)
 	assert.Equal(t, 1, chosen.Tables)
 	assert.NotContains(t, chosen.SQL, "ALTER")
 	assert.Contains(t, chosen.Problems, Problem{"posts → users", NotIncluded})
@@ -118,11 +118,74 @@ func TestExportIsOnlyTables(t *testing.T) {
 		"d int); DROP TABLE users; --\n" +
 		"e text DEFAULT 'x'"}}}
 
-	exported := Export(data, nil)
+	exported := Export(data, nil, PostgreSQL)
 	assert.Equal(t, "-- 1 tables, written for PostgreSQL from a Thunderdome diagram\n\n"+
 		"CREATE TABLE \"t\"\"; DROP TABLE users; --\" (\n  \"c\"\");\" int\n);\n", exported.SQL)
 	assert.Len(t, exported.Problems, 2)
 	parsed := Parse(exported.SQL)
 	assert.Len(t, parsed.Tables, 1)
 	assert.Empty(t, parsed.Skipped)
+}
+
+func TestExportMySQL(t *testing.T) {
+	data := drawingOf(t, strings.ReplaceAll("CREATE TABLE $users$ ($id$ int unsigned PRIMARY KEY, $state$ enum('on','off'), $at$ datetime(3));"+
+		"CREATE TABLE $posts$ ($id$ bigint PRIMARY KEY, $by$ int unsigned NOT NULL, FOREIGN KEY ($by$) REFERENCES $users$ ($id$));", "$", "`"))
+
+	exported := Export(data, nil, MySQL)
+	assert.Empty(t, exported.Problems)
+	assert.Empty(t, exported.Converted)
+	for _, want := range []string{
+		"written for MySQL", "CREATE TABLE $users$ (", "$id$ int unsigned NOT NULL", "$state$ enum('on','off')",
+		"$at$ datetime(3)", "ALTER TABLE $posts$ ADD FOREIGN KEY ($by$) REFERENCES $users$ ($id$);",
+	} {
+		assert.Contains(t, exported.SQL, strings.ReplaceAll(want, "$", "`"))
+	}
+	parsed := Parse(exported.SQL)
+	assert.Len(t, parsed.Tables, 2)
+	assert.Empty(t, parsed.Skipped)
+}
+
+func TestExportToMySQLFromPostgreSQL(t *testing.T) {
+	data := drawingOf(t, `
+CREATE TABLE a (id bigserial PRIMARY KEY, ref uuid UNIQUE, doc jsonb, at timestamp with time zone, seen timestamptz,
+  tags text[], name character varying, slug text UNIQUE, n serial);
+CREATE TABLE b (slug text PRIMARY KEY, a_ref uuid REFERENCES a (ref), a_slug text REFERENCES a (slug));`)
+
+	exported := Export(data, nil, MySQL)
+	assert.ElementsMatch(t, []Conversion{
+		{"a.id", "bigserial", "bigint AUTO_INCREMENT"}, {"a.ref", "uuid", "char(36)"}, {"a.doc", "jsonb", "json"},
+		{"a.at", "timestamp with time zone", "timestamp(6)"}, {"a.seen", "timestamptz", "timestamp(6)"},
+		{"a.n", "serial", "int"}, {"b.a_ref", "uuid", "char(36)"},
+	}, exported.Converted)
+	assert.ElementsMatch(t, []Problem{
+		{"a.tags", UnknownType}, {"a.name", UnknownType}, {"a.slug", Unkeyable}, {"b.slug", Unkeyable},
+		{"b.a_slug", Unkeyable},
+	}, exported.Problems)
+	assert.Contains(t, exported.SQL, "REFERENCES `a` (`ref`);")
+	assert.NotContains(t, exported.SQL, "(`slug`)")
+}
+
+// text in a shape can't add a statement to a MySQL script either
+func TestExportMySQLIsOnlyTables(t *testing.T) {
+	data := thunderdome.DiagramData{Nodes: []thunderdome.DiagramNode{{ID: "a", Type: "table", Text: "" +
+		"t`; DROP TABLE users; --\n" +
+		"c`) int\n" +
+		"d enum('a'); DROP TABLE users; --')\n" +
+		"e enum('a\\')"}, {ID: "b", Type: "table", Text: "empty"}}}
+
+	exported := Export(data, nil, MySQL)
+	assert.Equal(t, "-- 1 tables, written for MySQL from a Thunderdome diagram\n\n"+
+		"CREATE TABLE `t``; DROP TABLE users; --` (\n  `c``)` int\n);\n", exported.SQL)
+	assert.Contains(t, exported.Problems, Problem{"empty", NoColumns})
+}
+
+// MySQL looks for an unqualified table in the database of the table with the key, not the one in use
+func TestExportMySQLAcrossDatabases(t *testing.T) {
+	data := drawingOf(t, "CREATE TABLE users (id int PRIMARY KEY);"+
+		"CREATE TABLE shop.posts (id int PRIMARY KEY, by_id int REFERENCES users);")
+
+	exported := Export(data, nil, MySQL)
+	assert.Equal(t, []Problem{{"shop.posts → users", NoDatabase}}, exported.Problems)
+	assert.NotContains(t, exported.SQL, "ALTER TABLE")
+	assert.Contains(t, Export(data, nil, PostgreSQL).SQL, `ALTER TABLE "shop"."posts"`)
 }

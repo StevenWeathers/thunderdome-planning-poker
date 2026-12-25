@@ -1,6 +1,7 @@
 package sqlschema
 
 import (
+	"cmp"
 	"regexp"
 	"slices"
 	"strconv"
@@ -12,9 +13,9 @@ import (
 
 // The reasons something drawn was left out of a script
 const (
-	// NoType is a column with no type, which PostgreSQL requires
+	// NoType is a column with no type, which a table can't be made with
 	NoType = "no_type"
-	// UnknownType is a column whose type isn't written as PostgreSQL types are
+	// UnknownType is a column whose type the database doesn't take
 	UnknownType = "unknown_type"
 	// Repeated is a table or column named the same as one before it
 	Repeated = "repeated"
@@ -28,6 +29,12 @@ const (
 	NotIncluded = "not_included"
 	// Unconnected is a column marked as a foreign key that no connector explains
 	Unconnected = "unconnected"
+	// Unkeyable is a column of a key that the database can't make a key of
+	Unkeyable = "unkeyable"
+	// NoColumns is a table with no column to make it of, which MySQL won't
+	NoColumns = "no_columns"
+	// NoDatabase is a key from a table in a named database to one in none, which MySQL would look for in the first
+	NoDatabase = "no_database"
 )
 
 // Problem is something drawn that isn't, or isn't all, in the script
@@ -41,12 +48,15 @@ type Problem struct {
 type Exported struct {
 	SQL string `json:"sql"`
 	// Tables is how many the script makes
-	Tables   int       `json:"tables"`
-	Problems []Problem `json:"problems"`
+	Tables    int          `json:"tables"`
+	Problems  []Problem    `json:"problems"`
+	Converted []Conversion `json:"converted"`
+	dialect   dialect
 }
 
 type drawnColumn struct {
 	name, kind   string
+	written      writtenType
 	primary      bool
 	foreign      bool
 	notNull      bool
@@ -78,40 +88,16 @@ func (t *drawnTable) column(name string) *drawnColumn {
 }
 
 var (
-	// a type can't be quoted, so only what reads as one is written
-	columnType = regexp.MustCompile(`(?i)^(double precision|character varying|bit varying|national character varying|national character|[a-z_][a-z0-9_]*)( ?\( ?\d+( ?, ?-?\d+)?\))?( (with|without) time zone)?( ?\[\d*\])*$`)
 	uniqueMark = regexp.MustCompile(`^UQ\d*$`)
 	cutMark    = regexp.MustCompile(`^… \+\d+$`)
 )
 
-// quote writes a name so that nothing in it is read as anything but a name
-func quote(name string) string {
-	name = strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) {
-			return -1
-		}
-
-		return r
-	}, name)
-
-	return `"` + strings.ReplaceAll(name, `"`, `""`) + `"`
-}
-
-func qualified(name string) string {
-	if schema, table, ok := strings.Cut(name, "."); ok && schema != "" && table != "" {
-		return quote(schema) + "." + quote(table)
+func printable(r rune) rune {
+	if unicode.IsControl(r) {
+		return -1
 	}
 
-	return quote(name)
-}
-
-func list(names []string) string {
-	quoted := make([]string, len(names))
-	for i, n := range names {
-		quoted[i] = quote(n)
-	}
-
-	return strings.Join(quoted, ", ")
+	return r
 }
 
 // readTable reads a table shape's label: its name, then a line for each column as name, type and the marks of its keys
@@ -149,12 +135,14 @@ func (x *Exported) readTable(node thunderdome.DiagramNode) *drawnTable {
 		}
 		column.kind = strings.Join(parts, " ")
 		subject := table.name + "." + column.name
+		written, known := x.dialect.read(column.kind)
+		column.written = written
 		switch {
 		case table.column(column.name) != nil && table.column(column.name).name == column.name:
 			x.problem(subject, Repeated)
 		case column.kind == "":
 			x.problem(subject, NoType)
-		case !columnType.MatchString(column.kind):
+		case !known:
 			x.problem(subject, UnknownType)
 		default:
 			table.columns = append(table.columns, column)
@@ -264,10 +252,36 @@ func keys(edge thunderdome.DiagramEdge, child *drawnTable, parent *drawnTable) [
 
 func many(head string) bool { return head == "zeroOrMany" || head == "oneOrMany" }
 
-// Export writes PostgreSQL statements that make the tables drawn, all of them when no IDs are given. It reads labels
-// as SQL import writes them, and lists what it couldn't rather than guessing.
-func Export(data thunderdome.DiagramData, ids []string) Exported {
-	x := Exported{Problems: []Problem{}}
+// keyable reports whether a key can be made of the columns, saying which can't
+func (x *Exported) keyable(table *drawnTable, names []string) bool {
+	ok := true
+	for _, name := range names {
+		if c := table.column(name); c != nil && c.written.unkeyable {
+			x.problem(table.name+"."+c.name, Unkeyable)
+			ok = false
+		}
+	}
+
+	return ok
+}
+
+// numbered is the column that numbers the table's rows, which must be a key by itself or the start of one
+func (t *drawnTable) numbered() *drawnColumn {
+	for _, c := range t.columns {
+		primary := t.primary()
+		if c.written.auto && (len(primary) > 0 && primary[0] == c.name || slices.Contains(c.unique, "UQ")) {
+			return c
+		}
+	}
+
+	return nil
+}
+
+// Export writes statements for a database that make the tables drawn, all of them when no IDs are given. It reads
+// labels as SQL import writes them, and lists what it couldn't rather than guessing.
+func Export(data thunderdome.DiagramData, ids []string, database string) Exported {
+	in := dialects[cmp.Or(database, PostgreSQL)]
+	x := Exported{Problems: []Problem{}, Converted: []Conversion{}, dialect: in}
 	tables := map[string]*drawnTable{}
 	names := map[string]bool{}
 	var order []*drawnTable
@@ -279,7 +293,7 @@ func Export(data thunderdome.DiagramData, ids []string) Exported {
 		// problems of tables not chosen aren't the reader's concern
 		read := &x
 		if !chosen {
-			read = &Exported{}
+			read = &Exported{dialect: in}
 		}
 		table := read.readTable(node)
 		if table == nil {
@@ -287,6 +301,11 @@ func Export(data thunderdome.DiagramData, ids []string) Exported {
 		}
 		table.chosen = chosen
 		tables[node.ID] = table
+		if chosen && len(table.columns) == 0 && database == MySQL {
+			x.problem(table.name, NoColumns)
+			table.chosen = false
+			continue
+		}
 		if !chosen {
 			continue
 		}
@@ -325,12 +344,21 @@ func Export(data thunderdome.DiagramData, ids []string) Exported {
 			x.problem(subject, NotIncluded)
 			return
 		}
+		// both are checked, so that each column is said
+		mine, theirs := x.keyable(child, own), x.keyable(parent, references)
+		if !mine || !theirs {
+			return
+		}
+		if database == MySQL && strings.Contains(child.name, ".") && !strings.Contains(parent.name, ".") {
+			x.problem(subject, NoDatabase)
+			return
+		}
 		named := make([]string, len(references))
 		for i, n := range references {
 			named[i] = parent.column(n).name
 		}
-		statement := "ALTER TABLE " + qualified(child.name) + " ADD FOREIGN KEY (" + list(own) + ") REFERENCES " +
-			qualified(parent.name) + " (" + list(named) + ");"
+		statement := "ALTER TABLE " + in.qualified(child.name) + " ADD FOREIGN KEY (" + in.list(own) + ") REFERENCES " +
+			in.qualified(parent.name) + " (" + in.list(named) + ");"
 		if !slices.Contains(child.keys, statement) {
 			child.keys = append(child.keys, statement)
 		}
@@ -388,32 +416,42 @@ func Export(data thunderdome.DiagramData, ids []string) Exported {
 	for _, t := range order {
 		if schema, table, ok := strings.Cut(t.name, "."); ok && schema != "" && table != "" && !slices.Contains(schemas, schema) {
 			schemas = append(schemas, schema)
-			script.WriteString("CREATE SCHEMA IF NOT EXISTS " + quote(schema) + ";\n\n")
+			script.WriteString("CREATE SCHEMA IF NOT EXISTS " + in.quote(schema) + ";\n\n")
 		}
 	}
 	for _, t := range order {
 		var lines []string
+		numbered := t.numbered()
 		for _, c := range t.columns {
-			line := "  " + quote(c.name) + " " + c.kind
+			kind := c.written.name
+			if c == numbered && database == MySQL {
+				kind += " AUTO_INCREMENT"
+			}
+			line := "  " + in.quote(c.name) + " " + kind
 			if c.notNull {
 				line += " NOT NULL"
+			}
+			if c.written.name != c.kind {
+				x.Converted = append(x.Converted, Conversion{Column: t.name + "." + c.name, From: c.kind, To: kind})
 			}
 			lines = append(lines, line)
 			if c.foreign && !c.claimedByKey {
 				x.problem(t.name+"."+c.name, Unconnected)
 			}
 		}
-		if primary := t.primary(); primary != nil {
-			lines = append(lines, "  PRIMARY KEY ("+list(primary)+")")
+		if primary := t.primary(); primary != nil && x.keyable(t, primary) {
+			lines = append(lines, "  PRIMARY KEY ("+in.list(primary)+")")
 		}
 		for _, unique := range t.uniques() {
-			lines = append(lines, "  UNIQUE ("+list(unique)+")")
+			if x.keyable(t, unique) {
+				lines = append(lines, "  UNIQUE ("+in.list(unique)+")")
+			}
 		}
 		body := ""
 		if len(lines) > 0 {
 			body = "\n" + strings.Join(lines, ",\n") + "\n"
 		}
-		script.WriteString("CREATE TABLE " + qualified(t.name) + " (" + body + ");\n\n")
+		script.WriteString("CREATE TABLE " + in.qualified(t.name) + " (" + body + ");\n\n")
 		for _, statement := range t.keys {
 			after.WriteString(statement + "\n")
 		}
@@ -422,7 +460,7 @@ func Export(data thunderdome.DiagramData, ids []string) Exported {
 	x.SQL = script.String() + after.String()
 	if x.Tables > 0 {
 		x.SQL = strings.TrimRight(x.SQL, "\n") + "\n"
-		x.SQL = "-- " + strconv.Itoa(x.Tables) + " tables, written for PostgreSQL from a Thunderdome diagram\n\n" + x.SQL
+		x.SQL = "-- " + strconv.Itoa(x.Tables) + " tables, written for " + in.title + " from a Thunderdome diagram\n\n" + x.SQL
 	}
 
 	return x

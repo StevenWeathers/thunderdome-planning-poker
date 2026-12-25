@@ -3656,15 +3656,22 @@ const pt: Translation = {
   diagramMermaidLineSelf: 'Linha {line:number}: não é possível desenhar um conector de uma forma para ela mesma',
   diagramMermaidLineComment: 'Linha {line:number}: o comentário do atributo foi omitido',
   diagramMermaidLineTruncated: 'Linha {line:number}: o texto era longo demais e foi cortado',
+  diagramDdlDatabase: 'Banco de dados',
+  diagramDdlUnkeyable:
+    '{subject:string}: o MySQL não cria chave em coluna de texto, blob ou JSON, então a chave foi omitida',
+  diagramDdlNoColumns: '{subject:string}: nenhuma de suas colunas pode ser criada, então a tabela foi omitida',
+  diagramDdlConverted: 'Tipos alterados ({count:number})',
+  diagramDdlNoDatabase:
+    '{subject:string}: o MySQL precisa do banco de dados no nome da tabela referenciada, então a chave foi omitida',
   diagramDdlExport: 'Exportar para SQL',
   diagramDdlTitle: 'SQL a partir do diagrama',
   diagramDdlHelp:
-    'Gera instruções PostgreSQL a partir das formas de tabela. Colunas que não são chaves são escritas como opcionais, pois o desenho não informa.',
+    'Gera instruções SQL a partir das formas de tabela. Colunas que não são chaves são escritas como opcionais, pois o desenho não informa.',
   diagramDdlDownload: 'Baixar SQL',
   diagramDdlError: 'Não foi possível gerar o SQL',
   diagramDdlNoType: '{subject:string}: a coluna não tem tipo e foi omitida',
   diagramDdlUnknownType:
-    '{subject:string}: o tipo não está escrito como um tipo PostgreSQL, então a coluna foi omitida',
+    '{subject:string}: este banco de dados não aceita o tipo como está escrito, então a coluna foi omitida',
   diagramDdlRepeated: '{subject:string}: aparece mais de uma vez, apenas o primeiro é escrito',
   diagramDdlHidden: '{subject:string}: o rótulo não lista todas as colunas',
   diagramDdlNoKeyColumn:

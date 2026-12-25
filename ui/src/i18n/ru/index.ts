@@ -3645,14 +3645,20 @@ const ru: Translation = {
   diagramMermaidLineSelf: 'Строка {line:number}: нельзя нарисовать связь фигуры с самой собой',
   diagramMermaidLineComment: 'Строка {line:number}: комментарий атрибута пропущен',
   diagramMermaidLineTruncated: 'Строка {line:number}: слишком длинный текст обрезан',
+  diagramDdlDatabase: 'База данных',
+  diagramDdlUnkeyable:
+    '{subject:string}: MySQL не может создать ключ по текстовому, blob- или JSON-столбцу, ключ пропущен',
+  diagramDdlNoColumns: '{subject:string}: ни один из столбцов нельзя создать, таблица пропущена',
+  diagramDdlConverted: 'Изменённые типы ({count:number})',
+  diagramDdlNoDatabase: '{subject:string}: MySQL требует имя базы данных у связанной таблицы, ключ пропущен',
   diagramDdlExport: 'Экспорт в SQL',
   diagramDdlTitle: 'SQL из диаграммы',
   diagramDdlHelp:
-    'Создаёт команды PostgreSQL по фигурам таблиц. Столбцы, не являющиеся ключами, записываются как необязательные, так как рисунок этого не указывает.',
+    'Создаёт команды SQL по фигурам таблиц. Столбцы, не являющиеся ключами, записываются как необязательные, так как рисунок этого не указывает.',
   diagramDdlDownload: 'Скачать SQL',
   diagramDdlError: 'Не удалось сформировать SQL',
   diagramDdlNoType: '{subject:string}: у столбца нет типа, он пропущен',
-  diagramDdlUnknownType: '{subject:string}: тип записан не как тип PostgreSQL, столбец пропущен',
+  diagramDdlUnknownType: '{subject:string}: эта база данных не принимает тип в таком виде, столбец пропущен',
   diagramDdlRepeated: '{subject:string}: указано несколько раз, записано только первое',
   diagramDdlHidden: '{subject:string}: в подписи перечислены не все столбцы',
   diagramDdlNoKeyColumn:

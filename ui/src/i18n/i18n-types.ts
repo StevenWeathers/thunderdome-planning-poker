@@ -14556,6 +14556,30 @@ type RootTranslation = {
 	 */
 	diagramMermaidLineTruncated: RequiredParams<'line'>
 	/**
+	 * D​a​t​a​b​a​s​e
+	 */
+	diagramDdlDatabase: string
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​M​y​S​Q​L​ ​c​a​n​’​t​ ​m​a​k​e​ ​a​ ​k​e​y​ ​o​f​ ​a​ ​t​e​x​t​,​ ​b​l​o​b​ ​o​r​ ​J​S​O​N​ ​c​o​l​u​m​n​,​ ​s​o​ ​t​h​e​ ​k​e​y​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlUnkeyable: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​n​o​n​e​ ​o​f​ ​i​t​s​ ​c​o​l​u​m​n​s​ ​c​a​n​ ​b​e​ ​c​r​e​a​t​e​d​,​ ​s​o​ ​t​h​e​ ​t​a​b​l​e​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlNoColumns: RequiredParams<'subject'>
+	/**
+	 * T​y​p​e​s​ ​c​h​a​n​g​e​d​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	diagramDdlConverted: RequiredParams<'count'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​M​y​S​Q​L​ ​n​e​e​d​s​ ​t​h​e​ ​r​e​f​e​r​e​n​c​e​d​ ​t​a​b​l​e​’​s​ ​d​a​t​a​b​a​s​e​ ​i​n​ ​i​t​s​ ​n​a​m​e​,​ ​s​o​ ​t​h​e​ ​k​e​y​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlNoDatabase: RequiredParams<'subject'>
+	/**
 	 * E​x​p​o​r​t​ ​t​o​ ​S​Q​L
 	 */
 	diagramDdlExport: string
@@ -14564,7 +14588,7 @@ type RootTranslation = {
 	 */
 	diagramDdlTitle: string
 	/**
-	 * W​r​i​t​e​s​ ​P​o​s​t​g​r​e​S​Q​L​ ​s​t​a​t​e​m​e​n​t​s​ ​f​r​o​m​ ​t​h​e​ ​t​a​b​l​e​ ​s​h​a​p​e​s​.​ ​C​o​l​u​m​n​s​ ​t​h​a​t​ ​a​r​e​n​’​t​ ​k​e​y​s​ ​a​r​e​ ​w​r​i​t​t​e​n​ ​a​s​ ​o​p​t​i​o​n​a​l​,​ ​a​s​ ​t​h​e​ ​d​r​a​w​i​n​g​ ​d​o​e​s​n​’​t​ ​s​a​y​.
+	 * W​r​i​t​e​s​ ​S​Q​L​ ​s​t​a​t​e​m​e​n​t​s​ ​f​r​o​m​ ​t​h​e​ ​t​a​b​l​e​ ​s​h​a​p​e​s​.​ ​C​o​l​u​m​n​s​ ​t​h​a​t​ ​a​r​e​n​’​t​ ​k​e​y​s​ ​a​r​e​ ​w​r​i​t​t​e​n​ ​a​s​ ​o​p​t​i​o​n​a​l​,​ ​a​s​ ​t​h​e​ ​d​r​a​w​i​n​g​ ​d​o​e​s​n​’​t​ ​s​a​y​.
 	 */
 	diagramDdlHelp: string
 	/**
@@ -14581,7 +14605,7 @@ type RootTranslation = {
 	 */
 	diagramDdlNoType: RequiredParams<'subject'>
 	/**
-	 * {​s​u​b​j​e​c​t​}​:​ ​t​h​e​ ​t​y​p​e​ ​i​s​n​’​t​ ​w​r​i​t​t​e​n​ ​a​s​ ​a​ ​P​o​s​t​g​r​e​S​Q​L​ ​t​y​p​e​,​ ​s​o​ ​t​h​e​ ​c​o​l​u​m​n​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * {​s​u​b​j​e​c​t​}​:​ ​t​h​i​s​ ​d​a​t​a​b​a​s​e​ ​d​o​e​s​n​’​t​ ​t​a​k​e​ ​t​h​e​ ​t​y​p​e​ ​a​s​ ​w​r​i​t​t​e​n​,​ ​s​o​ ​t​h​e​ ​c​o​l​u​m​n​ ​i​s​ ​l​e​f​t​ ​o​u​t
 	 * @param {string} subject
 	 */
 	diagramDdlUnknownType: RequiredParams<'subject'>
@@ -46671,6 +46695,26 @@ export type TranslationFunctions = {
 	 */
 	diagramMermaidLineTruncated: (arg: { line: number }) => LocalizedString
 	/**
+	 * Database
+	 */
+	diagramDdlDatabase: () => LocalizedString
+	/**
+	 * {subject}: MySQL can’t make a key of a text, blob or JSON column, so the key is left out
+	 */
+	diagramDdlUnkeyable: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: none of its columns can be created, so the table is left out
+	 */
+	diagramDdlNoColumns: (arg: { subject: string }) => LocalizedString
+	/**
+	 * Types changed ({count})
+	 */
+	diagramDdlConverted: (arg: { count: number }) => LocalizedString
+	/**
+	 * {subject}: MySQL needs the referenced table’s database in its name, so the key is left out
+	 */
+	diagramDdlNoDatabase: (arg: { subject: string }) => LocalizedString
+	/**
 	 * Export to SQL
 	 */
 	diagramDdlExport: () => LocalizedString
@@ -46679,7 +46723,7 @@ export type TranslationFunctions = {
 	 */
 	diagramDdlTitle: () => LocalizedString
 	/**
-	 * Writes PostgreSQL statements from the table shapes. Columns that aren’t keys are written as optional, as the drawing doesn’t say.
+	 * Writes SQL statements from the table shapes. Columns that aren’t keys are written as optional, as the drawing doesn’t say.
 	 */
 	diagramDdlHelp: () => LocalizedString
 	/**
@@ -46695,7 +46739,7 @@ export type TranslationFunctions = {
 	 */
 	diagramDdlNoType: (arg: { subject: string }) => LocalizedString
 	/**
-	 * {subject}: the type isn’t written as a PostgreSQL type, so the column is left out
+	 * {subject}: this database doesn’t take the type as written, so the column is left out
 	 */
 	diagramDdlUnknownType: (arg: { subject: string }) => LocalizedString
 	/**
