@@ -20,6 +20,7 @@ type DiagramDataSvc interface {
 		decision string, note string) error
 	RemoveDiagramApprover(ctx context.Context, projectID string, diagramID string, version int, approverID string,
 		isAdmin bool) error
+	DropForeignDiagramLinks(ctx context.Context, projectID string, data *thunderdome.DiagramData) error
 	IsDiagramFavorite(ctx context.Context, projectID string, diagramID string, userID string) (bool, error)
 	SetDiagramFavorite(ctx context.Context, projectID string, diagramID string, userID string, favorite bool) error
 	GetDiagram(ctx context.Context, projectID string, diagramID string) (*thunderdome.Diagram, error)

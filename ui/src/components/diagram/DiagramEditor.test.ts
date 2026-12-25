@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
+import { clipText } from './diagramClipboard';
 import DiagramEditor from './DiagramEditor.svelte';
 import { applyOps } from './diagramOps';
 import type { DiagramData, DiagramNode, DiagramOp } from '../../types/diagram';
@@ -194,5 +195,55 @@ describe('DiagramEditor', () => {
     await page.getByRole('link', { name: 'Open diagram Payments' }).click();
     expect(onOpenDiagram).toHaveBeenCalledWith('diagram-a');
     await expect.element(page.getByRole('link', { name: 'Diagram Old is unavailable' })).toBeInTheDocument();
+  });
+});
+
+describe('DiagramEditor paste', () => {
+  const shape = (id: string): DiagramNode => ({
+    id,
+    type: 'server',
+    x: 0,
+    y: 0,
+    w: 160,
+    h: 80,
+    text: id,
+    color: 'default',
+    link: { type: 'workItem', id: 'i', label: 'POC-1' },
+  });
+  const pasting = (text: string) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    (document.querySelector('[data-testid="diagram-canvas"]') as SVGElement).focus();
+    document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true }));
+  };
+
+  it('takes shapes copied from another project, without their links, and ignores other text', async () => {
+    const onOps = vi.fn();
+    render(DiagramEditor, { data: { nodes: [], edges: [] }, onOps, origin: { projectId: 'here', diagramId: 'd' } });
+
+    pasting('just some text');
+    expect(onOps).not.toHaveBeenCalled();
+    pasting(clipText({ nodes: [shape('a')], edges: [] }, { projectId: 'there', diagramId: 'e' }));
+
+    expect(onOps).toHaveBeenCalledTimes(1);
+    const added = onOps.mock.calls[0][0][0].node;
+    expect(added.id).not.toBe('a');
+    expect(added.text).toBe('a');
+    expect(added.link).toBeUndefined();
+  });
+
+  it('refuses more than a diagram holds', async () => {
+    const onOps = vi.fn();
+    const onPasteRefused = vi.fn();
+    render(DiagramEditor, {
+      data: { nodes: Array.from({ length: 500 }, (_, i) => shape(`n${i}`)), edges: [] },
+      onOps,
+      onPasteRefused,
+    });
+
+    pasting(clipText({ nodes: [shape('a')], edges: [] }, { projectId: '', diagramId: '' }));
+
+    expect(onPasteRefused).toHaveBeenCalled();
+    expect(onOps).not.toHaveBeenCalled();
   });
 });

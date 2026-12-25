@@ -6,6 +6,7 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
   import DiagramLabels from '../../components/diagram/DiagramLabels.svelte';
+  import DiagramJsonImport from '../../components/diagram/DiagramJsonImport.svelte';
   import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import FavoriteButton from '../../components/global/FavoriteButton.svelte';
@@ -133,6 +134,12 @@
           <HollowButton onClick={() => (managing = true)} testid="diagram-labels">{$LL.diagramLabels()}</HollowButton>
         {/if}
         {#if ready && canEdit}
+          <DiagramJsonImport
+            {xfetch}
+            {notifications}
+            {projectId}
+            onDone={id => router.route(`${appRoutes.projects}/${projectId}/diagrams/${id}`)}
+          />
           <HollowButton onClick={() => (importing = true)} testid="diagram-sql-open">{$LL.diagramSqlImport()}</HollowButton>
           <SolidButton onClick={create} disabled={creating} testid="diagram-create">{$LL.diagramCreate()}</SolidButton>
         {/if}

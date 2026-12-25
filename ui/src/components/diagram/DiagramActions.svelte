@@ -19,7 +19,7 @@
     onClone: () => void;
     onMove: () => void;
     onTransparent: () => void;
-    onExport: (format: 'PNG' | 'SVG' | 'PDF') => void;
+    onExport: (format: 'PNG' | 'SVG' | 'PDF' | 'JSON') => void;
   }
 
   let {
@@ -60,7 +60,7 @@
       pressed: transparent,
       testId: 'diagram-transparent',
     },
-    ...(['PNG', 'SVG', 'PDF'] as const).map(format => ({
+    ...(['PNG', 'SVG', 'PDF', 'JSON'] as const).map(format => ({
       label: $LL.diagramExport({ format }),
       icon: Download,
       onclick: () => onExport(format),

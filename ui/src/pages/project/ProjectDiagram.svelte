@@ -18,7 +18,7 @@
   import Modal from '../../components/global/Modal.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
-  import { downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
+  import { downloadJson, downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
   import { printDiagram } from '../../components/diagram/diagramPrint';
   import { MessageSquare } from '@lucide/svelte';
   import { diagramToken } from '../../components/wiki/diagramBlock';
@@ -219,8 +219,10 @@
       .then(() => notifications.success($LL.diagramCopied()))
       .catch(() => notifications.danger($LL.diagramCopyError()));
 
-  function download(format: 'PNG' | 'SVG' | 'PDF') {
-    if (format === 'PNG') {
+  function download(format: 'PNG' | 'SVG' | 'PDF' | 'JSON') {
+    if (format === 'JSON') {
+      downloadJson(data, name, about.description);
+    } else if (format === 'PNG') {
       downloadPng(data, name, transparent).catch(() => notifications.danger($LL.diagramExportError()));
     } else if (format === 'SVG') {
       downloadSvg(data, name, transparent);
@@ -483,6 +485,8 @@
           {others}
           readonly={!canEdit}
           onOps={ops => live?.commit(ops)}
+          origin={{ projectId, diagramId }}
+          onPasteRefused={() => notifications.danger($LL.diagramPasteTooLarge())}
           onPointer={state => live?.pointer(state)}
           {following}
           onUnfollow={() => (following = null)}

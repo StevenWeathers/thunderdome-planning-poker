@@ -20,6 +20,15 @@ export function downloadSvg(data: DiagramData, name: string, transparent = false
   save(new Blob([diagramSvg(data, { transparent }).svg], { type: 'image/svg+xml' }), fileName(name, 'svg'));
 }
 
+/** the diagram as a file it can be made again from, here or on another instance */
+export function diagramFile(data: DiagramData, name: string, description: string) {
+  return JSON.stringify({ format: 'thunderdome-diagram', version: 1, name, description, data }, null, 2);
+}
+
+export function downloadJson(data: DiagramData, name: string, description: string) {
+  save(new Blob([diagramFile(data, name, description)], { type: 'application/json' }), fileName(name, 'diagram.json'));
+}
+
 /** the diagram painted as a PNG, at twice its size unless that is more than a canvas can be */
 export async function diagramPng(data: DiagramData, transparent = false): Promise<Blob> {
   const { svg, width, height } = diagramSvg(data, { transparent });
