@@ -15111,6 +15111,47 @@ type RootTranslation = {
 	 */
 	diagramTableUnique: string
 	/**
+	 * E​d​i​t​ ​c​o​l​u​m​n​s
+	 */
+	diagramTableEdit: string
+	/**
+	 * T​a​b​l​e​ ​n​a​m​e
+	 */
+	diagramTableName: string
+	/**
+	 * C​o​l​u​m​n
+	 */
+	diagramTableColumn: string
+	/**
+	 * T​y​p​e
+	 */
+	diagramTableType: string
+	/**
+	 * R​e​f​e​r​e​n​c​e​s
+	 */
+	diagramTableReferences: string
+	/**
+	 * N​o​n​e
+	 */
+	diagramTableNoReference: string
+	/**
+	 * A​d​d​ ​c​o​l​u​m​n
+	 */
+	diagramTableAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​{​c​o​l​u​m​n​}
+	 * @param {string} column
+	 */
+	diagramTableRemove: RequiredParams<'column'>
+	/**
+	 * T​w​o​ ​c​o​l​u​m​n​s​ ​h​a​v​e​ ​t​h​e​ ​s​a​m​e​ ​n​a​m​e​.
+	 */
+	diagramTableRepeated: string
+	/**
+	 * T​h​i​s​ ​i​s​ ​m​o​r​e​ ​t​h​a​n​ ​a​ ​s​h​a​p​e​ ​c​a​n​ ​h​o​l​d​.​ ​R​e​m​o​v​e​ ​s​o​m​e​ ​c​o​l​u​m​n​s​.
+	 */
+	diagramTableTooLong: string
+	/**
 	 * T​i​t​l​e​
 ​W​h​a​t​ ​i​t​ ​d​o​e​s
 	 */
@@ -47482,6 +47523,46 @@ export type TranslationFunctions = {
 	 * Unique
 	 */
 	diagramTableUnique: () => LocalizedString
+	/**
+	 * Edit columns
+	 */
+	diagramTableEdit: () => LocalizedString
+	/**
+	 * Table name
+	 */
+	diagramTableName: () => LocalizedString
+	/**
+	 * Column
+	 */
+	diagramTableColumn: () => LocalizedString
+	/**
+	 * Type
+	 */
+	diagramTableType: () => LocalizedString
+	/**
+	 * References
+	 */
+	diagramTableReferences: () => LocalizedString
+	/**
+	 * None
+	 */
+	diagramTableNoReference: () => LocalizedString
+	/**
+	 * Add column
+	 */
+	diagramTableAdd: () => LocalizedString
+	/**
+	 * Remove {column}
+	 */
+	diagramTableRemove: (arg: { column: string }) => LocalizedString
+	/**
+	 * Two columns have the same name.
+	 */
+	diagramTableRepeated: () => LocalizedString
+	/**
+	 * This is more than a shape can hold. Remove some columns.
+	 */
+	diagramTableTooLong: () => LocalizedString
 	/**
 	 * Title
 What it does

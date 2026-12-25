@@ -90,7 +90,8 @@
     type DiagramTheme,
   } from './diagramRender';
   import { applyOps, diffData } from './diagramOps';
-  import { keyRows } from './diagramTable';
+  import { keyRows, writeTable, type EditColumn } from './diagramTable';
+  import DiagramTableEditor from './DiagramTableEditor.svelte';
   import { elementName, shapeName, shapeMatches, colorName, headName, sideName } from './diagramNames';
   import type { Collaborator, CursorState } from './diagramPresence';
   import type {
@@ -183,6 +184,8 @@
   let textField = $state<HTMLTextAreaElement>();
   let inline = $state<HTMLTextAreaElement>();
   let editing = $state<string | null>(null);
+  // the table whose columns are open in the form
+  let tabled = $state<string | null>(null);
   let menu = $state<{ x: number; y: number } | null>(null);
   let pointer: { x: number; y: number } | undefined;
 
@@ -474,6 +477,13 @@
       nodes: data.nodes.map(n => (n.id === id && n.text !== text ? fitNode({ ...n, text }) : n)),
       edges: data.edges.map(e => (e.id === id && e.text !== text ? { ...e, text } : e)),
     });
+  }
+
+  function saveTable(id: string, name: string, columns: EditColumn[]) {
+    tabled = null;
+    const next = writeTable(data, id, name, columns);
+    if (next.edges.length > MAX_EDGES) return onPasteRefused();
+    commit({ ...next, nodes: next.nodes.map(n => (n.id === id ? fitNode(n) : n)) });
   }
 
   function reverse(edge: DiagramEdge) {
@@ -1542,6 +1552,16 @@
             ></textarea>
           </label>
         {/if}
+        {#if oneNode?.type === 'table'}
+          <button
+            type="button"
+            class="text-blue-600 hover:underline dark:text-sky-400"
+            data-testid="diagram-table-edit"
+            onclick={() => (tabled = oneNode.id)}
+          >
+            {$LL.diagramTableEdit()}
+          </button>
+        {/if}
         {#if oneNode && isC4(oneNode.type) && oneNode.type !== 'c4Person' && oneNode.type !== 'c4System'}
           <label class="block">
             <span class="mb-1 block font-semibold">
@@ -1700,6 +1720,11 @@
     {/if}
   </div>
 </div>
+
+<!-- someone else may have removed or locked it meanwhile -->
+{#if tabled && !readonly && data.nodes.some(n => n.id === tabled && !n.locked)}
+  <DiagramTableEditor {data} id={tabled} onSave={(name, columns) => saveTable(tabled!, name, columns)} onClose={() => (tabled = null)} />
+{/if}
 
 <!-- over the tag of a shape linked to a diagram, to follow it by -->
 {#snippet diagramLinkTarget(node: DiagramNode)}
