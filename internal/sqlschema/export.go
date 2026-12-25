@@ -383,6 +383,14 @@ func Export(data thunderdome.DiagramData, ids []string) Exported {
 	}
 
 	var script, after strings.Builder
+	// a schema has to be there before a table can be made in it
+	var schemas []string
+	for _, t := range order {
+		if schema, table, ok := strings.Cut(t.name, "."); ok && schema != "" && table != "" && !slices.Contains(schemas, schema) {
+			schemas = append(schemas, schema)
+			script.WriteString("CREATE SCHEMA IF NOT EXISTS " + quote(schema) + ";\n\n")
+		}
+	}
 	for _, t := range order {
 		var lines []string
 		for _, c := range t.columns {
