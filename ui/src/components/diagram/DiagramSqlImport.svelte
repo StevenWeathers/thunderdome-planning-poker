@@ -65,8 +65,6 @@
         return $LL.diagramSqlUnreadable({ statement, count });
       case 'unknown_table':
         return $LL.diagramSqlUnknownTable({ statement });
-      case 'self_reference':
-        return $LL.diagramSqlSelfReference({ statement });
       case 'truncated':
         return $LL.diagramSqlTruncated({ statement });
       default:

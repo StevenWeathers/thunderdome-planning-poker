@@ -16,7 +16,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-var tableMark = regexp.MustCompile(`^(PK|FK|UQ\d*)$`)
+var tableMark = regexp.MustCompile(`^(PK|FK|UQ\d*|NN)$`)
 
 const (
 	grid = 10
@@ -151,7 +151,7 @@ func Build(spec thunderdome.DiagramSpec) (thunderdome.DiagramData, error) {
 	for _, i := range order {
 		n := spec.Nodes[i]
 		data.Nodes = append(data.Nodes, thunderdome.DiagramNode{
-			ID: n.ID, Type: n.Type, Text: n.Text, Caption: n.Caption, Tech: n.Tech, Color: cmp.Or(n.Color, "default"),
+			ID: n.ID, Type: n.Type, Text: n.Text, Caption: n.Caption, Tech: n.Tech, Color: cmp.Or(n.Color, "default"), Table: n.Table,
 			X: boxes[i].x, Y: boxes[i].y, W: boxes[i].w, H: boxes[i].h,
 		})
 	}

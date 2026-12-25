@@ -43,8 +43,9 @@ CREATE TABLE audit.entries (id int PRIMARY KEY, order_id bigint NOT NULL REFEREN
 	assert.Empty(t, exported.Problems)
 	assert.Equal(t, 4, exported.Tables)
 	for _, want := range []string{
-		`CREATE SCHEMA IF NOT EXISTS "audit";`, `CREATE TABLE "audit"."entries" (`, // only keys say whether a column is required, which the drawing doesn't
-		`"email" character varying(320),`, `"order_id" bigint NOT NULL,`, `UNIQUE ("billing", "sku")`,
+		`CREATE SCHEMA IF NOT EXISTS "audit";`, `CREATE TABLE "audit"."entries" (`,
+		// required columns stay so, keys or not
+		`"email" character varying(320) NOT NULL,`, `"order_id" bigint NOT NULL,`, `UNIQUE ("billing", "sku")`,
 		`PRIMARY KEY ("sku", "region")`,
 		`ALTER TABLE "orders" ADD FOREIGN KEY ("billing") REFERENCES "customers" ("id");`,
 		`ALTER TABLE "orders" ADD FOREIGN KEY ("shipping") REFERENCES "customers" ("id");`,

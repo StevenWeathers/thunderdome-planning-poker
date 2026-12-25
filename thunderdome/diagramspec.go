@@ -27,6 +27,8 @@ type DiagramSpecNode struct {
 	Y *float64 `json:"y,omitempty"`
 	W *float64 `json:"w,omitempty"`
 	H *float64 `json:"h,omitempty"`
+	// Table is what of a data model's table its label doesn't list
+	Table *DiagramTableDetail `json:"table,omitempty"`
 }
 
 // DiagramSpecEdge joins two shapes of a description
@@ -93,6 +95,8 @@ func (s DiagramSpec) Validate() error {
 			return invalid(subject, "has a caption of over %d characters", DiagramNameMaxLength)
 		case utf8.RuneCountInString(n.Tech) > DiagramNameMaxLength:
 			return invalid(subject, "has a technology of over %d characters", DiagramNameMaxLength)
+		case !diagramTableDetail(n.Table):
+			return invalid(subject, "has table constraints that are too long or unknown")
 		}
 		nodes[n.ID] = n
 	}

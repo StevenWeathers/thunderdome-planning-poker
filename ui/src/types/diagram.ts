@@ -104,6 +104,22 @@ export interface DiagramNode {
   tech?: string;
   /** guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it */
   locked?: boolean;
+  /** what of a data model's table its text doesn't list */
+  table?: DiagramTableDetail;
+}
+
+export interface DiagramTableDetail {
+  /** default values as SQL, by column name */
+  defaults?: Record<string, string>;
+  checks?: string[];
+  indexes?: DiagramIndex[];
+  /** the foreign keys to the table itself */
+  keys?: DiagramKey[];
+}
+
+export interface DiagramIndex {
+  columns: string[];
+  unique?: boolean;
 }
 
 export interface DiagramEdge {
@@ -132,8 +148,13 @@ export interface DiagramEdge {
   locked?: boolean;
 }
 
+export type DiagramKeyAction = 'cascade' | 'restrict' | 'setNull' | 'setDefault';
+
 /** a foreign key of the table a connector points to */
 export interface DiagramKey {
+  /** left out for no action */
+  onDelete?: DiagramKeyAction;
+  onUpdate?: DiagramKeyAction;
   columns: string[];
   /** left out for the primary key */
   references?: string[];

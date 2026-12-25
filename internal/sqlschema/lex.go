@@ -18,6 +18,8 @@ const (
 type token struct {
 	kind kind
 	text string
+	// from and to are where it is in the script
+	from, to int
 }
 
 // is reports whether the token is the keyword or mark, whatever its case
@@ -43,8 +45,9 @@ func statements(script string) [][]token {
 		}
 		current, depth = nil, 0
 	}
+	start := 0
 	add := func(k kind, text string) {
-		current = append(current, token{k, text})
+		current = append(current, token{kind: k, text: text, from: start, to: i})
 	}
 	line := func() string {
 		rest := script[i:]
@@ -86,6 +89,7 @@ func statements(script string) [][]token {
 
 	for i < len(script) {
 		c := script[i]
+		start = i
 		switch {
 		case c == ' ' || c == '\t' || c == '\r' || c == '\n':
 			i++
@@ -104,13 +108,18 @@ func statements(script string) [][]token {
 			i += len(end)
 			finish()
 		case c == '\'':
-			add(literal, quote('\'', backslash))
+			// read first, so that where it ends is known
+			text := quote('\'', backslash)
+			add(literal, text)
 		case c == '"':
-			add(quoted, quote('"', false))
+			text := quote('"', false)
+			add(quoted, text)
 		case c == '`':
-			add(quoted, quote('`', false))
+			text := quote('`', false)
+			add(quoted, text)
 		case c == '[' && !arrayBrackets(script, i):
-			add(quoted, quote(']', false))
+			text := quote(']', false)
+			add(quoted, text)
 		case c == '$' && dollarTag(script[i:]) != "":
 			tag := dollarTag(script[i:])
 			at := strings.Index(script[i+len(tag):], tag)
@@ -121,7 +130,6 @@ func statements(script string) [][]token {
 			}
 			add(literal, "")
 		case isWord(c):
-			start := i
 			for i < len(script) && isWord(script[i]) {
 				i++
 			}

@@ -572,8 +572,14 @@ const TABLE_SIDE = 10;
 const TABLE_GAP = 10;
 const MARK = 16;
 
-const marks = (column: TableColumn) =>
-  Number(column.primary) + Number(column.foreign) + Math.min(column.unique.length, 2);
+const kindsOf = (column: TableColumn) =>
+  [
+    column.primary && 'PK',
+    column.foreign && 'FK',
+    ...column.unique.slice(0, 2),
+    column.required && !column.primary && 'NN',
+  ].filter((kind): kind is string => !!kind);
+const marks = (column: TableColumn) => kindsOf(column).length;
 
 /** the widths of the columns of names, types and key marks of a table's text */
 function tableColumnsWidth(text: string, size: number) {
@@ -612,7 +618,13 @@ function mark(kind: string, x: number, y: number, theme: DiagramTheme) {
             lineColor('blue', theme),
             '<path d="M6 4.5H4a2.5 2.5 0 0 0 0 5H6M8 4.5H10a2.5 2.5 0 0 1 0 5H8M4.5 7H9.5"/>',
           ]
-        : [words.diagramTableUnique(), muted[theme], ''];
+        : kind === 'NN'
+          ? [
+              words.diagramTableRequired(),
+              theme === 'dark' ? '#f87171' : '#b91c1c',
+              '<path d="M7 3.5V10.5M4 5.2L10 8.8M10 5.2L4 8.8"/>',
+            ]
+          : [words.diagramTableUnique(), muted[theme], ''];
   const inside =
     drawing ||
     `<rect x="0.5" y="1.5" width="13" height="11" rx="3" stroke-width="1"/>` +
@@ -665,9 +677,7 @@ function tableWords(node: DiagramNode, theme: DiagramTheme, size: number, color:
         font: MONO,
       });
     }
-    const kinds = [column.primary && 'PK', column.foreign && 'FK', ...column.unique.slice(0, 2)].filter(
-      (kind): kind is string => !!kind,
-    );
+    const kinds = kindsOf(column);
     kinds.forEach((kind, i) => {
       markup += mark(kind, node.w - TABLE_SIDE + 3 - MARK * (kinds.length - i), y, theme);
     });
@@ -692,6 +702,43 @@ export function rowAt(node: DiagramNode, y: number) {
   const row = Math.floor((y - node.y - tableRowTop(size, 0)) / lineHeight(size));
 
   return row >= 0 ? row : undefined;
+}
+
+/** the rows each key of a table to itself joins, with the columns referred to and those referring */
+export function selfRows(node: DiagramNode) {
+  return (node.table?.keys ?? []).map(key => keyRows([key], node.text, node.text));
+}
+
+// how far outside its table the first key to itself loops, and each further one
+const LOOP = 20;
+const LOOP_STEP = 6;
+const loopReach = (node: DiagramNode) =>
+  node.type === 'table' && node.table?.keys?.length ? LOOP + LOOP_STEP * (node.table.keys.length - 1) : 0;
+
+// a key to the table itself, out of the referring rows and back into those referred to. On the left, as the tables
+// referring to this one are usually to its right.
+function selfKeys(node: DiagramNode, theme: DiagramTheme) {
+  const color = lineColor(node.color, theme);
+  const middle = (rows: number[]) => {
+    const boxes = rowBoxes({ ...node, x: 0, y: 0 }, rows);
+    if (!boxes.length || boxes.length !== rows.length) return undefined;
+    return (boxes[0].y + boxes[boxes.length - 1].y + boxes[boxes.length - 1].h) / 2;
+  };
+
+  return selfRows(node)
+    .map(({ from, to }, i) => {
+      const [parent, child] = [middle(from), middle(to)];
+      if (parent === undefined || child === undefined) return '';
+      const x = -(LOOP + LOOP_STEP * i);
+
+      return (
+        `<path d="M0 ${num(child)}H${num(x)}V${num(parent)}H0" fill="none" ` +
+        `stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>` +
+        head('many', [0, child], [x, child], color, theme) +
+        head('one', [0, parent], [x, parent], color, theme)
+      );
+    })
+    .join('');
 }
 
 /** what is written on a shape, placed as its kind has it */
@@ -823,6 +870,7 @@ export function nodeMarkup(node: DiagramNode, theme: DiagramTheme, images = ''):
   return (
     `<g transform="translate(${num(node.x)} ${num(node.y)})" direction="ltr">` +
     tilted +
+    (node.type === 'table' ? selfKeys(node, theme) : '') +
     (node.link ? tag(node, theme) : '') +
     (node.step ? badge(node.step, theme) : '') +
     '</g>'
@@ -1203,7 +1251,7 @@ export function bounds(data: DiagramData) {
     return { x: 0, y: 0, w: 320, h: 200 };
   }
   const bends = data.edges.flatMap(edge => edge.points ?? []);
-  const xs = [...data.nodes.flatMap(node => [node.x, node.x + node.w]), ...bends.map(p => p.x)];
+  const xs = [...data.nodes.flatMap(node => [node.x - loopReach(node), node.x + node.w]), ...bends.map(p => p.x)];
   const ys = [...data.nodes.flatMap(node => [node.y, node.y + node.h]), ...bends.map(p => p.y)];
   const x = Math.min(...xs);
   const y = Math.min(...ys);

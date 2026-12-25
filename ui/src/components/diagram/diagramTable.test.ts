@@ -89,7 +89,7 @@ describe('editing a table', () => {
 
   it('draws a connector for a new reference and removes it with the reference', () => {
     expect(referred.edges).toMatchObject([
-      { from: 'u', to: 'o', keys: [{ columns: ['user_id'] }], startHead: 'one', endHead: 'zeroOrMany' },
+      { from: 'u', to: 'o', keys: [{ columns: ['user_id'] }], startHead: 'zeroOrOne', endHead: 'zeroOrMany' },
     ]);
     expect(editColumns(referred, 'o')[1].references).toEqual({ table: 'u', column: 'id' });
     expect(change(referred, 'o', columns => columns.map(c => ({ ...c, references: undefined }))).edges).toEqual([]);
@@ -142,5 +142,54 @@ describe('editing a table', () => {
       columns.map(c => ({ ...c, foreign: true, references: { table: 'o', column: c.name } })),
     );
     expect(next.edges).toMatchObject([{ text: 'order_id, line', keys: [{ columns: ['order_id', 'line'] }] }]);
+  });
+});
+
+describe('a table’s constraints', () => {
+  const data: DiagramData = {
+    nodes: [
+      table('u', 0, 0, 'users\nid uuid PK'),
+      table('o', 400, 0, 'orders\nid bigint PK\nuser_id uuid FK\nparent bigint\nplaced timestamptz'),
+    ],
+    edges: [],
+  };
+  const columns = editColumns(data, 'o').map(c => {
+    if (c.name === 'user_id')
+      return { ...c, required: true, references: { table: 'u', column: 'id' }, onDelete: 'cascade' as const };
+    if (c.name === 'parent') return { ...c, foreign: true, references: { table: 'o', column: 'id' } };
+    if (c.name === 'placed') return { ...c, default: 'now()' };
+    return c;
+  });
+  const saved = writeTable(data, 'o', 'orders', columns, {
+    checks: ['id > 0'],
+    indexes: [{ columns: ['user_id'] }],
+  });
+  const orders = saved.nodes[1];
+
+  it('keeps what the text can’t say beside it, a key to itself among them', () => {
+    expect(orders.text).toBe('orders\nid bigint PK\nuser_id uuid FK NN\nparent bigint FK\nplaced timestamptz');
+    expect(orders.table).toEqual({
+      defaults: { placed: 'now()' },
+      checks: ['id > 0'],
+      indexes: [{ columns: ['user_id'] }],
+      keys: [{ columns: ['parent'] }],
+    });
+    expect(saved.edges).toMatchObject([{ startHead: 'one', keys: [{ columns: ['user_id'], onDelete: 'cascade' }] }]);
+    expect(editColumns(saved, 'o')[2].references).toEqual({ table: 'o', column: 'id' });
+  });
+
+  it('follows renamed columns', () => {
+    const renamed = editColumns(saved, 'o').map(c => (c.name === 'id' ? { ...c, name: 'number' } : c));
+    const next = writeTable(saved, 'o', 'orders', renamed, { checks: [], indexes: [{ columns: ['id'] }] });
+    expect(next.nodes[1].table).toMatchObject({
+      indexes: [{ columns: ['number'] }],
+      keys: [{ columns: ['parent'] }],
+    });
+  });
+
+  it('draws a key to itself as a loop, and required columns with a mark', () => {
+    const { svg } = diagramSvg({ nodes: [orders], edges: [] });
+    expect(svg).toContain('H-20V41H0');
+    expect(svg).toContain('<title>Required</title>');
   });
 });
