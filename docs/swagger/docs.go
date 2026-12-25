@@ -88051,6 +88051,75 @@ const docTemplate = `{
             }
         },
         "/projects/{projectId}/diagrams/{diagramId}/sql": {
+            "get": {
+                "description": "writes PostgreSQL CREATE TABLE and foreign key statements for a diagram's table shapes, read as SQL\nimport writes them: the name, then a line for each column as name, type and PK, FK or UQ. What couldn't\nbe read is listed in problems and left out. Columns that aren't keys are written as optional, as the\ndrawing doesn't say.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Export Project Diagram To SQL",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the diagram ID",
+                        "name": "diagramId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the table shapes to write, separated by commas, all when left out",
+                        "name": "ids",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/sqlschema.Exported"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
             "post": {
                 "description": "gives the changes that add the tables of a PostgreSQL, MySQL or SQL Server script to a diagram, without\nmoving or removing what is drawn. Nothing is saved: the changes are made over the diagram's websocket.\nThe script is neither stored nor logged, and the request is at most 2 MB.",
                 "consumes": [
@@ -157027,6 +157096,24 @@ const docTemplate = `{
                 }
             }
         },
+        "sqlschema.Exported": {
+            "type": "object",
+            "properties": {
+                "problems": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sqlschema.Problem"
+                    }
+                },
+                "sql": {
+                    "type": "string"
+                },
+                "tables": {
+                    "description": "Tables is how many the script makes",
+                    "type": "integer"
+                }
+            }
+        },
         "sqlschema.Merged": {
             "type": "object",
             "properties": {
@@ -157070,6 +157157,18 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "sqlschema.Problem": {
+            "type": "object",
+            "properties": {
+                "reason": {
+                    "type": "string"
+                },
+                "subject": {
+                    "description": "Subject names the table, column or connector",
+                    "type": "string"
                 }
             }
         },
@@ -159698,6 +159797,13 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "keys": {
+                    "description": "Keys are the foreign keys a connector of a data model stands for, which the drawing doesn't show",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramKey"
+                    }
+                },
                 "locked": {
                     "description": "Locked guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it",
                     "type": "boolean"
@@ -159767,6 +159873,24 @@ const docTemplate = `{
                 },
                 "updatedAt": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.DiagramKey": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "references": {
+                    "description": "References are the columns referred to, left out for the primary key",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

@@ -10,6 +10,7 @@ export const MAX_EDGES = 1000;
 const MAX_TEXT = 2000;
 const MAX_NAME = 200;
 const MAX_POINTS = 20;
+const MAX_KEYS = 32;
 const MAX_COORDINATE = 100000;
 
 /** the diagram shapes were copied from, which says which of their links still hold */
@@ -93,6 +94,15 @@ function readEdge(value: unknown): DiagramEdge | null {
     startHead: v => heads.includes(v),
     endHead: v => heads.includes(v),
   });
+  const names = (list: unknown) =>
+    Array.isArray(list) && list.length <= MAX_KEYS && list.every(n => isText(n, MAX_NAME));
+  const { keys } = value;
+  if (Array.isArray(keys) && keys.length <= MAX_KEYS) {
+    const read = keys
+      .filter(k => isObject(k) && names(k.columns))
+      .map(({ columns, references }) => ({ columns, ...(names(references) && { references }) }));
+    if (read.length) edge.keys = read;
+  }
   if (Array.isArray(points) && points.length <= MAX_POINTS) {
     const bends = points.filter(p => isObject(p) && within(p.x) && within(p.y)).map(({ x, y }) => ({ x, y }));
     if (bends.length) edge.points = bends;

@@ -127,7 +127,16 @@ export interface DiagramEdge {
   /** left out to follow arrows */
   startHead?: DiagramHead;
   endHead?: DiagramHead;
+  /** the foreign keys a connector of a data model stands for, which the drawing doesn't show */
+  keys?: DiagramKey[];
   locked?: boolean;
+}
+
+/** a foreign key of the table a connector points to */
+export interface DiagramKey {
+  columns: string[];
+  /** left out for the primary key */
+  references?: string[];
 }
 
 export interface DiagramData {

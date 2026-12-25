@@ -154,7 +154,7 @@ func Build(spec thunderdome.DiagramSpec) (thunderdome.DiagramData, error) {
 	for i, e := range spec.Edges {
 		data.Edges = append(data.Edges, thunderdome.DiagramEdge{
 			ID: "_" + strconv.Itoa(i+1), From: e.From, To: e.To, Text: e.Text, Tech: e.Tech, Color: e.Color, Dashed: e.Dashed,
-			Route: cmp.Or(e.Route, "elbow"), Arrows: cmp.Or(e.Arrows, "end"), StartHead: e.StartHead, EndHead: e.EndHead,
+			Route: cmp.Or(e.Route, "elbow"), Arrows: cmp.Or(e.Arrows, "end"), StartHead: e.StartHead, EndHead: e.EndHead, Keys: e.Keys,
 		})
 	}
 

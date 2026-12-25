@@ -14556,6 +14556,66 @@ type RootTranslation = {
 	 */
 	diagramMermaidLineTruncated: RequiredParams<'line'>
 	/**
+	 * E​x​p​o​r​t​ ​t​o​ ​S​Q​L
+	 */
+	diagramDdlExport: string
+	/**
+	 * S​Q​L​ ​f​r​o​m​ ​t​h​e​ ​d​i​a​g​r​a​m
+	 */
+	diagramDdlTitle: string
+	/**
+	 * W​r​i​t​e​s​ ​P​o​s​t​g​r​e​S​Q​L​ ​s​t​a​t​e​m​e​n​t​s​ ​f​r​o​m​ ​t​h​e​ ​t​a​b​l​e​ ​s​h​a​p​e​s​.​ ​C​o​l​u​m​n​s​ ​t​h​a​t​ ​a​r​e​n​’​t​ ​k​e​y​s​ ​a​r​e​ ​w​r​i​t​t​e​n​ ​a​s​ ​o​p​t​i​o​n​a​l​,​ ​a​s​ ​t​h​e​ ​d​r​a​w​i​n​g​ ​d​o​e​s​n​’​t​ ​s​a​y​.
+	 */
+	diagramDdlHelp: string
+	/**
+	 * D​o​w​n​l​o​a​d​ ​S​Q​L
+	 */
+	diagramDdlDownload: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​w​r​i​t​e​ ​t​h​e​ ​S​Q​L
+	 */
+	diagramDdlError: string
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​t​h​e​ ​c​o​l​u​m​n​ ​h​a​s​ ​n​o​ ​t​y​p​e​ ​a​n​d​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlNoType: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​t​h​e​ ​t​y​p​e​ ​i​s​n​’​t​ ​w​r​i​t​t​e​n​ ​a​s​ ​a​ ​P​o​s​t​g​r​e​S​Q​L​ ​t​y​p​e​,​ ​s​o​ ​t​h​e​ ​c​o​l​u​m​n​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlUnknownType: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​n​a​m​e​d​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​c​e​,​ ​o​n​l​y​ ​t​h​e​ ​f​i​r​s​t​ ​i​s​ ​w​r​i​t​t​e​n
+	 * @param {string} subject
+	 */
+	diagramDdlRepeated: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​t​h​e​ ​l​a​b​e​l​ ​d​o​e​s​n​’​t​ ​l​i​s​t​ ​a​l​l​ ​t​h​e​ ​c​o​l​u​m​n​s
+	 * @param {string} subject
+	 */
+	diagramDdlHidden: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​i​t​ ​i​s​n​’​t​ ​c​l​e​a​r​ ​w​h​i​c​h​ ​c​o​l​u​m​n​s​ ​a​r​e​ ​t​h​e​ ​f​o​r​e​i​g​n​ ​k​e​y​.​ ​M​a​r​k​ ​t​h​e​m​ ​F​K​ ​a​n​d​ ​n​a​m​e​ ​t​h​e​m​ ​o​n​ ​t​h​e​ ​c​o​n​n​e​c​t​o​r​.
+	 * @param {string} subject
+	 */
+	diagramDdlNoKeyColumn: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​m​a​n​y​ ​t​o​ ​m​a​n​y​ ​n​e​e​d​s​ ​a​ ​t​a​b​l​e​ ​o​f​ ​i​t​s​ ​o​w​n
+	 * @param {string} subject
+	 */
+	diagramDdlManyToMany: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​t​h​e​ ​r​e​f​e​r​e​n​c​e​d​ ​t​a​b​l​e​ ​w​a​s​ ​n​o​t​ ​c​h​o​s​e​n​,​ ​s​o​ ​t​h​e​ ​k​e​y​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlNotIncluded: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​m​a​r​k​e​d​ ​F​K​,​ ​b​u​t​ ​n​o​ ​c​o​n​n​e​c​t​o​r​ ​s​a​y​s​ ​w​h​a​t​ ​i​t​ ​r​e​f​e​r​s​ ​t​o
+	 * @param {string} subject
+	 */
+	diagramDdlUnconnected: RequiredParams<'subject'>
+	/**
 	 * P​a​s​t​i​n​g​ ​t​h​a​t​ ​w​o​u​l​d​ ​p​u​t​ ​m​o​r​e​ ​o​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​t​h​a​n​ ​i​t​ ​c​a​n​ ​h​o​l​d​.
 	 */
 	diagramPasteTooLarge: string
@@ -46610,6 +46670,58 @@ export type TranslationFunctions = {
 	 * Line {line}: text was too long and is cut short
 	 */
 	diagramMermaidLineTruncated: (arg: { line: number }) => LocalizedString
+	/**
+	 * Export to SQL
+	 */
+	diagramDdlExport: () => LocalizedString
+	/**
+	 * SQL from the diagram
+	 */
+	diagramDdlTitle: () => LocalizedString
+	/**
+	 * Writes PostgreSQL statements from the table shapes. Columns that aren’t keys are written as optional, as the drawing doesn’t say.
+	 */
+	diagramDdlHelp: () => LocalizedString
+	/**
+	 * Download SQL
+	 */
+	diagramDdlDownload: () => LocalizedString
+	/**
+	 * Unable to write the SQL
+	 */
+	diagramDdlError: () => LocalizedString
+	/**
+	 * {subject}: the column has no type and is left out
+	 */
+	diagramDdlNoType: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: the type isn’t written as a PostgreSQL type, so the column is left out
+	 */
+	diagramDdlUnknownType: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: named more than once, only the first is written
+	 */
+	diagramDdlRepeated: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: the label doesn’t list all the columns
+	 */
+	diagramDdlHidden: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: it isn’t clear which columns are the foreign key. Mark them FK and name them on the connector.
+	 */
+	diagramDdlNoKeyColumn: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: many to many needs a table of its own
+	 */
+	diagramDdlManyToMany: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: the referenced table was not chosen, so the key is left out
+	 */
+	diagramDdlNotIncluded: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: marked FK, but no connector says what it refers to
+	 */
+	diagramDdlUnconnected: (arg: { subject: string }) => LocalizedString
 	/**
 	 * Pasting that would put more on the diagram than it can hold.
 	 */

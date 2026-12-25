@@ -3690,6 +3690,23 @@ const de: Translation = {
     'Zeile {line:number}: ein Verbinder von einer Form zu sich selbst kann nicht gezeichnet werden',
   diagramMermaidLineComment: 'Zeile {line:number}: der Kommentar des Attributs wurde ausgelassen',
   diagramMermaidLineTruncated: 'Zeile {line:number}: der Text war zu lang und wurde gekürzt',
+  diagramDdlExport: 'Als SQL exportieren',
+  diagramDdlTitle: 'SQL aus dem Diagramm',
+  diagramDdlHelp:
+    'Erzeugt PostgreSQL-Anweisungen aus den Tabellenformen. Spalten ohne Schlüssel werden als optional geschrieben, da die Zeichnung dazu nichts sagt.',
+  diagramDdlDownload: 'SQL herunterladen',
+  diagramDdlError: 'SQL konnte nicht erzeugt werden',
+  diagramDdlNoType: '{subject:string}: die Spalte hat keinen Typ und wurde ausgelassen',
+  diagramDdlUnknownType:
+    '{subject:string}: der Typ ist nicht wie ein PostgreSQL-Typ geschrieben, die Spalte wurde ausgelassen',
+  diagramDdlRepeated: '{subject:string}: mehr als einmal genannt, nur die erste wird geschrieben',
+  diagramDdlHidden: '{subject:string}: die Beschriftung zeigt nicht alle Spalten',
+  diagramDdlNoKeyColumn:
+    '{subject:string}: es ist unklar, welche Spalten der Fremdschlüssel sind. Markiere sie mit FK und nenne sie am Verbinder.',
+  diagramDdlManyToMany: '{subject:string}: eine n:m-Beziehung braucht eine eigene Tabelle',
+  diagramDdlNotIncluded:
+    '{subject:string}: die referenzierte Tabelle wurde nicht ausgewählt, der Schlüssel wurde ausgelassen',
+  diagramDdlUnconnected: '{subject:string}: als FK markiert, aber kein Verbinder sagt, worauf es verweist',
   diagramPasteTooLarge: 'Mit dem Eingefügten würde das Diagramm zu groß.',
   diagramJsonImport: 'JSON importieren',
   diagramFileUnreadable: 'Diese Datei ist kein Diagrammexport.',

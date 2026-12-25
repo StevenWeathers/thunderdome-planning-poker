@@ -36,6 +36,8 @@ type DiagramSpecEdge struct {
 	Dashed    bool   `json:"dashed,omitempty"`
 	StartHead string `json:"startHead,omitempty"`
 	EndHead   string `json:"endHead,omitempty"`
+	// Keys are the foreign keys of a data model's connector, on the table it points to
+	Keys []DiagramKey `json:"keys,omitempty"`
 }
 
 // DiagramSpecError says which shape or connector of a description is wrong, and why
@@ -123,6 +125,8 @@ func (s DiagramSpec) Validate() error {
 			return invalid(subject, "has a label of over %d characters", DiagramTextMaxLength)
 		case utf8.RuneCountInString(e.Tech) > DiagramNameMaxLength:
 			return invalid(subject, "has a technology of over %d characters", DiagramNameMaxLength)
+		case !diagramKeys(e.Keys):
+			return invalid(subject, "has too many keys or one too long")
 		}
 	}
 

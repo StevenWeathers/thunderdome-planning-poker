@@ -3656,6 +3656,22 @@ const pt: Translation = {
   diagramMermaidLineSelf: 'Linha {line:number}: não é possível desenhar um conector de uma forma para ela mesma',
   diagramMermaidLineComment: 'Linha {line:number}: o comentário do atributo foi omitido',
   diagramMermaidLineTruncated: 'Linha {line:number}: o texto era longo demais e foi cortado',
+  diagramDdlExport: 'Exportar para SQL',
+  diagramDdlTitle: 'SQL a partir do diagrama',
+  diagramDdlHelp:
+    'Gera instruções PostgreSQL a partir das formas de tabela. Colunas que não são chaves são escritas como opcionais, pois o desenho não informa.',
+  diagramDdlDownload: 'Baixar SQL',
+  diagramDdlError: 'Não foi possível gerar o SQL',
+  diagramDdlNoType: '{subject:string}: a coluna não tem tipo e foi omitida',
+  diagramDdlUnknownType:
+    '{subject:string}: o tipo não está escrito como um tipo PostgreSQL, então a coluna foi omitida',
+  diagramDdlRepeated: '{subject:string}: aparece mais de uma vez, apenas o primeiro é escrito',
+  diagramDdlHidden: '{subject:string}: o rótulo não lista todas as colunas',
+  diagramDdlNoKeyColumn:
+    '{subject:string}: não está claro quais colunas são a chave estrangeira. Marque-as com FK e indique-as no conector.',
+  diagramDdlManyToMany: '{subject:string}: muitos para muitos precisa de uma tabela própria',
+  diagramDdlNotIncluded: '{subject:string}: a tabela referenciada não foi escolhida, então a chave foi omitida',
+  diagramDdlUnconnected: '{subject:string}: marcada como FK, mas nenhum conector diz a que ela se refere',
   diagramPasteTooLarge: 'Colar isso colocaria no diagrama mais do que ele comporta.',
   diagramJsonImport: 'Importar JSON',
   diagramFileUnreadable: 'Esse arquivo não é uma exportação de diagrama.',

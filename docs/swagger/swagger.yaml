@@ -5294,6 +5294,18 @@ definitions:
       userName:
         type: string
     type: object
+  sqlschema.Exported:
+    properties:
+      problems:
+        items:
+          $ref: '#/definitions/sqlschema.Problem'
+        type: array
+      sql:
+        type: string
+      tables:
+        description: Tables is how many the script makes
+        type: integer
+    type: object
   sqlschema.Merged:
     properties:
       added:
@@ -5325,6 +5337,14 @@ definitions:
         items:
           type: string
         type: array
+    type: object
+  sqlschema.Problem:
+    properties:
+      reason:
+        type: string
+      subject:
+        description: Subject names the table, column or connector
+        type: string
     type: object
   sqlschema.Skipped:
     properties:
@@ -7192,6 +7212,12 @@ definitions:
         type: string
       id:
         type: string
+      keys:
+        description: Keys are the foreign keys a connector of a data model stands
+          for, which the drawing doesn't show
+        items:
+          $ref: '#/definitions/thunderdome.DiagramKey'
+        type: array
       locked:
         description: Locked guards against moving, resizing, changing or deleting
           it, until anyone who can edit unlocks it
@@ -7243,6 +7269,19 @@ definitions:
         type: string
       updatedAt:
         type: string
+    type: object
+  thunderdome.DiagramKey:
+    properties:
+      columns:
+        items:
+          type: string
+        type: array
+      references:
+        description: References are the columns referred to, left out for the primary
+          key
+        items:
+          type: string
+        type: array
     type: object
   thunderdome.DiagramLabel:
     properties:
@@ -75045,6 +75084,53 @@ paths:
       tags:
       - diagram
   /projects/{projectId}/diagrams/{diagramId}/sql:
+    get:
+      description: |-
+        writes PostgreSQL CREATE TABLE and foreign key statements for a diagram's table shapes, read as SQL
+        import writes them: the name, then a line for each column as name, type and PK, FK or UQ. What couldn't
+        be read is listed in problems and left out. Columns that aren't keys are written as optional, as the
+        drawing doesn't say.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the diagram ID
+        in: path
+        name: diagramId
+        required: true
+        type: string
+      - description: the table shapes to write, separated by commas, all when left
+          out
+        in: query
+        name: ids
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/sqlschema.Exported'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Project Diagram To SQL
+      tags:
+      - diagram
     post:
       consumes:
       - application/json

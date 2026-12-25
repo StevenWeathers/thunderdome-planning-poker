@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { uniqueSuffix } from "@fixtures/random";
@@ -5,8 +7,8 @@ import { uniqueSuffix } from "@fixtures/random";
 // users seeded by createUser have this password
 const password = "kentRules!";
 
-test.describe("Diagram from Mermaid", { tag: ["@project"] }, () => {
-  test("makes a diagram and adds to it", async ({ page, testDatabase }) => {
+test.describe("Diagram from Mermaid and to SQL", { tag: ["@project"] }, () => {
+  test("draws a data model and writes it as SQL", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
     const run = `m${uniqueSuffix()}`;
     const user = await seeder.createUser(`DM ${run}`, `mermaid-${run}@thunderdome.dev`);
@@ -51,5 +53,18 @@ test.describe("Diagram from Mermaid", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("diagram-mermaid-preview")).toContainText("Shapes to add: 1");
     await page.getByTestId("diagram-mermaid-submit").click();
     await expect(page.getByTestId("diagram-mermaid")).toHaveCount(0);
+
+    await page.getByTestId("diagram-actions").click();
+    await page.getByTestId("diagram-ddl-export").click();
+    await page.getByTestId("diagram-ddl-submit").click();
+    // the one column marked FK is the key of the one connector
+    await expect(page.getByTestId("diagram-ddl-script")).toHaveValue(
+      /ALTER TABLE "orders" ADD FOREIGN KEY \("customers_id"\) REFERENCES "customers" \("id"\);/,
+    );
+    const downloading = page.waitForEvent("download");
+    await page.getByTestId("diagram-ddl-submit").click();
+    const download = await downloading;
+    expect(download.suggestedFilename()).toBe("Mermaid diagram.sql");
+    expect(await readFile(await download.path(), "utf8")).toContain('CREATE TABLE "customers"');
   });
 });
