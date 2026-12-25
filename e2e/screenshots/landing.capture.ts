@@ -1366,6 +1366,56 @@ test("projects", async () => {
   );
 });
 
+// an architecture diagram in the Storefront project, so it has to run after "projects"
+test("diagrams", async () => {
+  expect(storefront.projectId, "run the projects scene first").not.toBe("");
+  const facilitator = p("avery");
+  const node = (id: string, type: string, text: string, extra = {}) => ({
+    id,
+    type,
+    text,
+    ...extra,
+  });
+  const diagram = await api(
+    facilitator,
+    "POST",
+    `/api/projects/${storefront.projectId}/diagram-spec`,
+    {
+      name: "Checkout architecture",
+      nodes: [
+        node("shopper", "user", "Shopper"),
+        node("web", "browser", "Web shop", { color: "blue" }),
+        node("app", "mobile", "Mobile app", { color: "blue" }),
+        node("back", "group", "Checkout services"),
+        node("gateway", "gateway", "API gateway", { parent: "back" }),
+        node("api", "server", "Checkout API", { parent: "back", color: "teal" }),
+        node("db", "database", "Orders", { parent: "back" }),
+        node("queue", "queue", "Order events", { parent: "back" }),
+        node("worker", "function", "Send receipt", { parent: "back", color: "teal" }),
+        node("mail", "cloud", "Email service", { color: "purple" }),
+      ],
+      edges: [
+        { from: "shopper", to: "web" },
+        { from: "shopper", to: "app" },
+        { from: "web", to: "gateway" },
+        { from: "app", to: "gateway" },
+        { from: "gateway", to: "api" },
+        { from: "api", to: "db" },
+        { from: "api", to: "queue" },
+        { from: "queue", to: "worker" },
+        { from: "worker", to: "mail" },
+      ],
+    },
+  );
+
+  const page = facilitator.page;
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`/projects/${storefront.projectId}/diagrams/${diagram.id}`);
+  await expect(page.getByTestId("diagram-actions")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await capture(page, "project_diagram", { height: 920 });
+});
+
 // roadmaps, the service catalog, objectives and initiatives of the demo team, planned over the Storefront project, so it
 // has to run after "projects"
 test("planning", async () => {

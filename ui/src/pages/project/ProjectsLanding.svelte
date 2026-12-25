@@ -8,6 +8,7 @@
   import { guidePath } from '../../components/guides/guides';
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { diagramFeature } from '../../components/landing/diagramFeature';
 
   onMount(() => window.scrollTo(0, 0));
 
@@ -46,7 +47,7 @@
       '<strong>The difference?</strong> Planning, doing and improving share one set of work items, so nothing falls between meetings.',
   };
 
-  const features = [
+  const features = $derived([
     {
       title: 'A Board Everyone Can Read',
       description: 'See the sprint at a glance, move work along and spot what is stuck, without a meeting to find out.',
@@ -100,6 +101,7 @@
           },
         ]
       : []),
+    diagramFeature($LL),
     {
       title: 'Roadmaps You Can Drag Around',
       description: 'Show stakeholders what is coming, and change the plan by moving a bar.',
@@ -146,7 +148,7 @@
       ],
       shot: { name: 'poker_import', alt: 'Choosing where to import Planning Poker stories from, including a project' },
     },
-  ];
+  ]);
 
   const benefitsData = {
     title: 'Planning, Doing and Improving in One Place',

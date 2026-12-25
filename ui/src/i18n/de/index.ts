@@ -504,6 +504,41 @@ const de: Translation = {
     '<strong>Ein Service-Katalog:</strong> Liste, was ihr betreibt, wer es verantwortet, wovon es abhängt und welche Arbeit und Dokumente dazugehören',
   landingGoalsBadge: 'Lesen ist kostenlos, Änderungen gibt es in bezahlten Tarifen',
   landingGoalsAlt: 'Ein Ziel mit seinen Key Results, deren Fortschritt und einem Check-in-Verlauf',
+  landingToolDiagramsName: 'Diagramme',
+  landingToolDiagramsSummary: 'Zeichnen Sie Systeme, Abläufe und Datenmodelle gemeinsam.',
+  landingDiagramsTitle: 'Diagramme neben der Arbeit',
+  landingDiagramsDescription:
+    'Zeichnen Sie, wie Ihr System zusammenpasst, und behalten Sie es im Projekt, das es baut.',
+  landingDiagramsShapes:
+    '<strong>Formen für Software und Infrastruktur:</strong> Flussdiagramme, Architektur, C4-Modelle, Datenmodelle, Swimlanes und eigene Bilder',
+  landingDiagramsTogether:
+    '<strong>Gemeinsam und nachvollziehbar:</strong> Live zusammen bearbeiten, kommentieren, Versionen veröffentlichen, um Freigabe bitten und jede Änderung sehen',
+  landingDiagramsImport:
+    '<strong>Nicht bei null anfangen:</strong> Nutzen Sie eine Vorlage oder importieren Sie SQL, Mermaid oder JSON, und exportieren Sie ein Datenmodell zurück nach SQL',
+  landingDiagramsExport:
+    '<strong>Überall verwendbar:</strong> Mit Work Items verknüpfen und als PNG, SVG oder PDF exportieren',
+  landingDiagramsWiki: '<strong>Im Wiki:</strong> Zeigen Sie ein Diagramm auf den Seiten, die es erklären',
+  landingDiagramsAgents:
+    '<strong>Fragen Sie Ihre KI-Tools:</strong> Ihr Assistent kann über MCP ein Diagramm aus einer Beschreibung oder einem SQL-Schema zeichnen',
+  landingDiagramsBadge: 'Kostenlos; öffentliche Links und eigene Vorlagen in bezahlten Tarifen',
+  landingDiagramsBadgeTemplates: 'Kostenlos; eigene Vorlagen in bezahlten Tarifen',
+  landingDiagramsAlt: 'Ein Architekturdiagramm eines Shops im Diagrammeditor',
+  landingDiagramsCta: 'Diagramme ausprobieren',
+  pricingDiagramsSummary: 'Systeme, Abläufe und Datenmodelle zeichnen, neben der Arbeit, die sie beschreiben.',
+  pricingDiagramsFreeEditor:
+    'Formen für Flussdiagramme, Architektur, C4, Datenmodelle und eigene Bilder, mit eingebauten Vorlagen',
+  pricingDiagramsFreeTogether:
+    'Gemeinsames Bearbeiten in Echtzeit, Kommentare, veröffentlichte Versionen, Freigaben und Änderungsverlauf',
+  pricingDiagramsFreeImport: 'SQL, Mermaid und JSON importieren; SQL, PNG, SVG, PDF und JSON exportieren',
+  pricingDiagramsFreeImages: 'Bilder in Diagrammen, angerechnet auf die 100 MB Bilder pro Projekt',
+  pricingDiagramsFreeWiki: 'Diagramme in Wiki-Seiten',
+  pricingDiagramsPremiumLinks: 'Öffentliche Nur-Lese-Links zu Diagrammen',
+  pricingDiagramsPremiumTemplates: 'Eigene Diagramme als Vorlagen des Projekts speichern',
+  pricingDiagramsWhy:
+    'Zeichnen ist kostenlos. Bezahlen Sie, um Diagramme außerhalb der App zu teilen und neue aus Ihren eigenen zu beginnen.',
+  pricingDiagramsWhyTemplates: 'Zeichnen ist kostenlos. Bezahlen Sie, um neue Diagramme aus Ihren eigenen zu beginnen.',
+  pricingPlanTeamDiagrams: 'Öffentliche Diagramm-Links und eigene Diagrammvorlagen',
+  pricingPlanTeamDiagramTemplates: 'Eigene Diagrammvorlagen',
   pricingPlanningName: 'Planung und Ziele',
   pricingPlanningSummary:
     'Plane Arbeit projektübergreifend über die Zeit und verbinde sie mit Zielen und den Services, die du betreibst.',

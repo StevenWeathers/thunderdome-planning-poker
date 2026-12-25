@@ -1924,6 +1924,110 @@ type RootTranslation = {
 	 */
 	landingGoalsAlt: string
 	/**
+	 * D​i​a​g​r​a​m​s
+	 */
+	landingToolDiagramsName: string
+	/**
+	 * D​r​a​w​ ​s​y​s​t​e​m​s​,​ ​f​l​o​w​s​ ​a​n​d​ ​d​a​t​a​ ​m​o​d​e​l​s​ ​t​o​g​e​t​h​e​r​.
+	 */
+	landingToolDiagramsSummary: string
+	/**
+	 * D​i​a​g​r​a​m​s​ ​B​e​s​i​d​e​ ​t​h​e​ ​W​o​r​k
+	 */
+	landingDiagramsTitle: string
+	/**
+	 * D​r​a​w​ ​h​o​w​ ​y​o​u​r​ ​s​y​s​t​e​m​ ​f​i​t​s​ ​t​o​g​e​t​h​e​r​,​ ​a​n​d​ ​k​e​e​p​ ​i​t​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​t​h​a​t​ ​b​u​i​l​d​s​ ​i​t​.
+	 */
+	landingDiagramsDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​S​h​a​p​e​s​ ​f​o​r​ ​s​o​f​t​w​a​r​e​ ​a​n​d​ ​i​n​f​r​a​s​t​r​u​c​t​u​r​e​:​<​/​s​t​r​o​n​g​>​ ​F​l​o​w​c​h​a​r​t​s​,​ ​a​r​c​h​i​t​e​c​t​u​r​e​,​ ​C​4​ ​m​o​d​e​l​s​,​ ​d​a​t​a​ ​m​o​d​e​l​s​,​ ​s​w​i​m​l​a​n​e​s​ ​a​n​d​ ​y​o​u​r​ ​o​w​n​ ​i​m​a​g​e​s
+	 */
+	landingDiagramsShapes: string
+	/**
+	 * <​s​t​r​o​n​g​>​T​o​g​e​t​h​e​r​,​ ​w​i​t​h​ ​a​ ​r​e​c​o​r​d​:​<​/​s​t​r​o​n​g​>​ ​E​d​i​t​ ​l​i​v​e​,​ ​c​o​m​m​e​n​t​,​ ​p​u​b​l​i​s​h​ ​v​e​r​s​i​o​n​s​,​ ​a​s​k​ ​f​o​r​ ​s​i​g​n​-​o​f​f​ ​a​n​d​ ​s​e​e​ ​e​v​e​r​y​ ​c​h​a​n​g​e
+	 */
+	landingDiagramsTogether: string
+	/**
+	 * <​s​t​r​o​n​g​>​N​o​ ​b​l​a​n​k​ ​p​a​g​e​:​<​/​s​t​r​o​n​g​>​ ​S​t​a​r​t​ ​f​r​o​m​ ​a​ ​t​e​m​p​l​a​t​e​ ​o​r​ ​i​m​p​o​r​t​ ​S​Q​L​,​ ​M​e​r​m​a​i​d​ ​o​r​ ​J​S​O​N​,​ ​a​n​d​ ​e​x​p​o​r​t​ ​a​ ​d​a​t​a​ ​m​o​d​e​l​ ​b​a​c​k​ ​t​o​ ​S​Q​L
+	 */
+	landingDiagramsImport: string
+	/**
+	 * <​s​t​r​o​n​g​>​U​s​e​ ​i​t​ ​a​n​y​w​h​e​r​e​:​<​/​s​t​r​o​n​g​>​ ​L​i​n​k​ ​i​t​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​a​n​d​ ​e​x​p​o​r​t​ ​i​t​ ​a​s​ ​P​N​G​,​ ​S​V​G​ ​o​r​ ​P​D​F
+	 */
+	landingDiagramsExport: string
+	/**
+	 * <​s​t​r​o​n​g​>​I​n​ ​t​h​e​ ​w​i​k​i​:​<​/​s​t​r​o​n​g​>​ ​S​h​o​w​ ​a​ ​d​i​a​g​r​a​m​ ​o​n​ ​t​h​e​ ​p​a​g​e​s​ ​t​h​a​t​ ​e​x​p​l​a​i​n​ ​i​t
+	 */
+	landingDiagramsWiki: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​s​k​ ​y​o​u​r​ ​A​I​ ​t​o​o​l​s​:​<​/​s​t​r​o​n​g​>​ ​Y​o​u​r​ ​a​s​s​i​s​t​a​n​t​ ​c​a​n​ ​d​r​a​w​ ​a​ ​d​i​a​g​r​a​m​ ​f​r​o​m​ ​a​ ​d​e​s​c​r​i​p​t​i​o​n​ ​o​r​ ​a​ ​S​Q​L​ ​s​c​h​e​m​a​ ​o​v​e​r​ ​M​C​P
+	 */
+	landingDiagramsAgents: string
+	/**
+	 * F​r​e​e​,​ ​w​i​t​h​ ​p​u​b​l​i​c​ ​l​i​n​k​s​ ​a​n​d​ ​y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s​ ​o​n​ ​p​a​i​d​ ​p​l​a​n​s
+	 */
+	landingDiagramsBadge: string
+	/**
+	 * F​r​e​e​,​ ​w​i​t​h​ ​y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s​ ​o​n​ ​p​a​i​d​ ​p​l​a​n​s
+	 */
+	landingDiagramsBadgeTemplates: string
+	/**
+	 * A​n​ ​a​r​c​h​i​t​e​c​t​u​r​e​ ​d​i​a​g​r​a​m​ ​o​f​ ​a​ ​s​h​o​p​ ​i​n​ ​t​h​e​ ​d​i​a​g​r​a​m​ ​e​d​i​t​o​r
+	 */
+	landingDiagramsAlt: string
+	/**
+	 * T​r​y​ ​D​i​a​g​r​a​m​s
+	 */
+	landingDiagramsCta: string
+	/**
+	 * D​r​a​w​ ​s​y​s​t​e​m​s​,​ ​f​l​o​w​s​ ​a​n​d​ ​d​a​t​a​ ​m​o​d​e​l​s​ ​b​e​s​i​d​e​ ​t​h​e​ ​w​o​r​k​ ​t​h​e​y​ ​d​e​s​c​r​i​b​e​.
+	 */
+	pricingDiagramsSummary: string
+	/**
+	 * S​h​a​p​e​s​ ​f​o​r​ ​f​l​o​w​c​h​a​r​t​s​,​ ​a​r​c​h​i​t​e​c​t​u​r​e​,​ ​C​4​,​ ​d​a​t​a​ ​m​o​d​e​l​s​ ​a​n​d​ ​y​o​u​r​ ​o​w​n​ ​i​m​a​g​e​s​,​ ​w​i​t​h​ ​b​u​i​l​t​-​i​n​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingDiagramsFreeEditor: string
+	/**
+	 * L​i​v​e​ ​e​d​i​t​i​n​g​ ​t​o​g​e​t​h​e​r​,​ ​c​o​m​m​e​n​t​s​,​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​s​,​ ​s​i​g​n​-​o​f​f​ ​a​n​d​ ​c​h​a​n​g​e​ ​h​i​s​t​o​r​y
+	 */
+	pricingDiagramsFreeTogether: string
+	/**
+	 * I​m​p​o​r​t​ ​S​Q​L​,​ ​M​e​r​m​a​i​d​ ​a​n​d​ ​J​S​O​N​;​ ​e​x​p​o​r​t​ ​S​Q​L​,​ ​P​N​G​,​ ​S​V​G​,​ ​P​D​F​ ​a​n​d​ ​J​S​O​N
+	 */
+	pricingDiagramsFreeImport: string
+	/**
+	 * I​m​a​g​e​s​ ​i​n​ ​d​i​a​g​r​a​m​s​,​ ​c​o​u​n​t​e​d​ ​i​n​ ​t​h​e​ ​1​0​0​ ​M​B​ ​o​f​ ​i​m​a​g​e​s​ ​p​e​r​ ​p​r​o​j​e​c​t
+	 */
+	pricingDiagramsFreeImages: string
+	/**
+	 * D​i​a​g​r​a​m​s​ ​s​h​o​w​n​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	pricingDiagramsFreeWiki: string
+	/**
+	 * R​e​a​d​ ​o​n​l​y​ ​p​u​b​l​i​c​ ​l​i​n​k​s​ ​t​o​ ​d​i​a​g​r​a​m​s
+	 */
+	pricingDiagramsPremiumLinks: string
+	/**
+	 * S​a​v​e​ ​y​o​u​r​ ​o​w​n​ ​d​i​a​g​r​a​m​s​ ​a​s​ ​t​h​e​ ​p​r​o​j​e​c​t​’​s​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingDiagramsPremiumTemplates: string
+	/**
+	 * D​r​a​w​i​n​g​ ​i​s​ ​f​r​e​e​.​ ​P​a​y​ ​t​o​ ​s​h​a​r​e​ ​a​ ​d​i​a​g​r​a​m​ ​o​u​t​s​i​d​e​ ​t​h​e​ ​a​p​p​ ​a​n​d​ ​t​o​ ​s​t​a​r​t​ ​n​e​w​ ​o​n​e​s​ ​f​r​o​m​ ​y​o​u​r​ ​o​w​n​.
+	 */
+	pricingDiagramsWhy: string
+	/**
+	 * D​r​a​w​i​n​g​ ​i​s​ ​f​r​e​e​.​ ​P​a​y​ ​t​o​ ​s​t​a​r​t​ ​n​e​w​ ​d​i​a​g​r​a​m​s​ ​f​r​o​m​ ​y​o​u​r​ ​o​w​n​.
+	 */
+	pricingDiagramsWhyTemplates: string
+	/**
+	 * P​u​b​l​i​c​ ​d​i​a​g​r​a​m​ ​l​i​n​k​s​ ​a​n​d​ ​y​o​u​r​ ​o​w​n​ ​d​i​a​g​r​a​m​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPlanTeamDiagrams: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​d​i​a​g​r​a​m​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPlanTeamDiagramTemplates: string
+	/**
 	 * P​l​a​n​n​i​n​g​ ​a​n​d​ ​g​o​a​l​s
 	 */
 	pricingPlanningName: string
@@ -34640,6 +34744,110 @@ export type TranslationFunctions = {
 	 * An objective with its key results, their progress and a check-in history
 	 */
 	landingGoalsAlt: () => LocalizedString
+	/**
+	 * Diagrams
+	 */
+	landingToolDiagramsName: () => LocalizedString
+	/**
+	 * Draw systems, flows and data models together.
+	 */
+	landingToolDiagramsSummary: () => LocalizedString
+	/**
+	 * Diagrams Beside the Work
+	 */
+	landingDiagramsTitle: () => LocalizedString
+	/**
+	 * Draw how your system fits together, and keep it in the project that builds it.
+	 */
+	landingDiagramsDescription: () => LocalizedString
+	/**
+	 * <strong>Shapes for software and infrastructure:</strong> Flowcharts, architecture, C4 models, data models, swimlanes and your own images
+	 */
+	landingDiagramsShapes: () => LocalizedString
+	/**
+	 * <strong>Together, with a record:</strong> Edit live, comment, publish versions, ask for sign-off and see every change
+	 */
+	landingDiagramsTogether: () => LocalizedString
+	/**
+	 * <strong>No blank page:</strong> Start from a template or import SQL, Mermaid or JSON, and export a data model back to SQL
+	 */
+	landingDiagramsImport: () => LocalizedString
+	/**
+	 * <strong>Use it anywhere:</strong> Link it to work items, and export it as PNG, SVG or PDF
+	 */
+	landingDiagramsExport: () => LocalizedString
+	/**
+	 * <strong>In the wiki:</strong> Show a diagram on the pages that explain it
+	 */
+	landingDiagramsWiki: () => LocalizedString
+	/**
+	 * <strong>Ask your AI tools:</strong> Your assistant can draw a diagram from a description or a SQL schema over MCP
+	 */
+	landingDiagramsAgents: () => LocalizedString
+	/**
+	 * Free, with public links and your own templates on paid plans
+	 */
+	landingDiagramsBadge: () => LocalizedString
+	/**
+	 * Free, with your own templates on paid plans
+	 */
+	landingDiagramsBadgeTemplates: () => LocalizedString
+	/**
+	 * An architecture diagram of a shop in the diagram editor
+	 */
+	landingDiagramsAlt: () => LocalizedString
+	/**
+	 * Try Diagrams
+	 */
+	landingDiagramsCta: () => LocalizedString
+	/**
+	 * Draw systems, flows and data models beside the work they describe.
+	 */
+	pricingDiagramsSummary: () => LocalizedString
+	/**
+	 * Shapes for flowcharts, architecture, C4, data models and your own images, with built-in templates
+	 */
+	pricingDiagramsFreeEditor: () => LocalizedString
+	/**
+	 * Live editing together, comments, published versions, sign-off and change history
+	 */
+	pricingDiagramsFreeTogether: () => LocalizedString
+	/**
+	 * Import SQL, Mermaid and JSON; export SQL, PNG, SVG, PDF and JSON
+	 */
+	pricingDiagramsFreeImport: () => LocalizedString
+	/**
+	 * Images in diagrams, counted in the 100 MB of images per project
+	 */
+	pricingDiagramsFreeImages: () => LocalizedString
+	/**
+	 * Diagrams shown in wiki pages
+	 */
+	pricingDiagramsFreeWiki: () => LocalizedString
+	/**
+	 * Read only public links to diagrams
+	 */
+	pricingDiagramsPremiumLinks: () => LocalizedString
+	/**
+	 * Save your own diagrams as the project’s templates
+	 */
+	pricingDiagramsPremiumTemplates: () => LocalizedString
+	/**
+	 * Drawing is free. Pay to share a diagram outside the app and to start new ones from your own.
+	 */
+	pricingDiagramsWhy: () => LocalizedString
+	/**
+	 * Drawing is free. Pay to start new diagrams from your own.
+	 */
+	pricingDiagramsWhyTemplates: () => LocalizedString
+	/**
+	 * Public diagram links and your own diagram templates
+	 */
+	pricingPlanTeamDiagrams: () => LocalizedString
+	/**
+	 * Your own diagram templates
+	 */
+	pricingPlanTeamDiagramTemplates: () => LocalizedString
 	/**
 	 * Planning and goals
 	 */
