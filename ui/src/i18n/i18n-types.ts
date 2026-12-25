@@ -15099,6 +15099,18 @@ type RootTranslation = {
 	 */
 	diagramShapeTable: string
 	/**
+	 * P​r​i​m​a​r​y​ ​k​e​y
+	 */
+	diagramTablePrimaryKey: string
+	/**
+	 * F​o​r​e​i​g​n​ ​k​e​y
+	 */
+	diagramTableForeignKey: string
+	/**
+	 * U​n​i​q​u​e
+	 */
+	diagramTableUnique: string
+	/**
 	 * T​i​t​l​e​
 ​W​h​a​t​ ​i​t​ ​d​o​e​s
 	 */
@@ -47458,6 +47470,18 @@ export type TranslationFunctions = {
 	 * Table
 	 */
 	diagramShapeTable: () => LocalizedString
+	/**
+	 * Primary key
+	 */
+	diagramTablePrimaryKey: () => LocalizedString
+	/**
+	 * Foreign key
+	 */
+	diagramTableForeignKey: () => LocalizedString
+	/**
+	 * Unique
+	 */
+	diagramTableUnique: () => LocalizedString
 	/**
 	 * Title
 What it does

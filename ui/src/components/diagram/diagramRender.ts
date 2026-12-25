@@ -2,6 +2,7 @@
 // what was drawn. Everything written into the markup is a number, a color from the palette or escaped text.
 import { get } from 'svelte/store';
 import LL from '../../i18n/i18n-svelte';
+import { hiddenLine, keyRows, parseTable, type TableColumn } from './diagramTable';
 import type {
   DiagramColor,
   DiagramData,
@@ -563,6 +564,136 @@ function c4Words(node: DiagramNode, theme: DiagramTheme, text: NonNullable<Drawi
   return markup;
 }
 
+// the sizes of a table's parts, which fitting and routing go by too
+const tableHead = (size: number) => lineHeight(size) + 10;
+const tableRowTop = (size: number, row: number) => tableHead(size) + 4 + lineHeight(size) * row;
+const monoWidth = (size: number) => size * 0.61;
+const TABLE_SIDE = 10;
+const TABLE_GAP = 10;
+const MARK = 16;
+
+const marks = (column: TableColumn) =>
+  Number(column.primary) + Number(column.foreign) + Math.min(column.unique.length, 2);
+
+/** the widths of the columns of names, types and key marks of a table's text */
+function tableColumnsWidth(text: string, size: number) {
+  const { columns } = parseTable(text);
+  const longest = (values: string[]) => Math.max(0, ...values.map(v => v.length)) * monoWidth(size);
+
+  return {
+    name: longest(columns.map(c => c.name)),
+    type: longest(columns.map(c => c.type)),
+    marks: Math.max(0, ...columns.map(marks)) * MARK,
+  };
+}
+
+/** the width that shows every part of a table's text */
+function tableWidth(text: string, size: number) {
+  const { name, type, marks } = tableColumnsWidth(text, size);
+  const title = parseTable(text).name.length * monoWidth(size);
+  const row = name + (type && TABLE_GAP + type) + (marks && TABLE_GAP + marks);
+
+  return Math.max(title, row) + TABLE_SIDE * 2;
+}
+
+// a key, a link to elsewhere, and a U with the number of what it is unique together with
+function mark(kind: string, x: number, y: number, theme: DiagramTheme) {
+  const words = get(LL);
+  const [title, color, drawing] =
+    kind === 'PK'
+      ? [
+          words.diagramTablePrimaryKey(),
+          theme === 'dark' ? '#facc15' : '#a16207',
+          '<circle cx="4" cy="7" r="3"/><path d="M7 7H13M11 7V10M13 7V9.5"/>',
+        ]
+      : kind === 'FK'
+        ? [
+            words.diagramTableForeignKey(),
+            lineColor('blue', theme),
+            '<path d="M6 4.5H4a2.5 2.5 0 0 0 0 5H6M8 4.5H10a2.5 2.5 0 0 1 0 5H8M4.5 7H9.5"/>',
+          ]
+        : [words.diagramTableUnique(), muted[theme], ''];
+  const inside =
+    drawing ||
+    `<rect x="0.5" y="1.5" width="13" height="11" rx="3" stroke-width="1"/>` +
+      `<text x="7" y="7.5" text-anchor="middle" dominant-baseline="central" font-family="${MONO}" font-size="8" ` +
+      `font-weight="700" fill="${color}" stroke="none">U${escape(kind.slice(2))}</text>`;
+
+  return (
+    `<g transform="translate(${num(x)} ${num(y - 7)})" fill="none" stroke="${color}" stroke-width="1.5" ` +
+    `stroke-linecap="round"><title>${escape(title)}</title>${inside}</g>`
+  );
+}
+
+/** a table's name, and under it its columns' names, types and keys, each lined up */
+function tableWords(node: DiagramNode, theme: DiagramTheme, size: number, color: string) {
+  const [title = '', ...lines] = node.text.split('\n');
+  const step = lineHeight(size);
+  const rule = lineColor(node.color, theme);
+  const widths = tableColumnsWidth(node.text, size);
+  const room = node.w - TABLE_SIDE * 2 - (widths.marks && TABLE_GAP + widths.marks);
+  // names keep their room, up to most of it, and types have what is left
+  const nameRoom = widths.type ? Math.min(widths.name, Math.max(room * 0.6, room - TABLE_GAP - widths.type)) : room;
+  const clipTo = (text: string, width: number) => {
+    const max = Math.max(1, Math.floor(width / monoWidth(size) + 0.01));
+    return text.length > max ? `${text.slice(0, Math.max(1, max - 1))}…` : text;
+  };
+  const columns = new Map(parseTable(node.text).columns.map(c => [c.row, c]));
+  let markup = line(
+    clip(title, node.w - 20, size),
+    node.w / 2,
+    tableHead(size) / 2,
+    { size, color, bold: true },
+    'middle',
+  );
+  markup += `<path d="M0 ${num(tableHead(size))}H${num(node.w)}" stroke="${rule}" stroke-width="1.25" fill="none"/>`;
+  lines.forEach((text, row) => {
+    const y = tableRowTop(size, row) + step / 2;
+    if (y + step / 2 > node.h) return;
+    const column = columns.get(row);
+    if (!column) {
+      if (hiddenLine.test(text.trim()))
+        markup += line(text.trim(), TABLE_SIDE, y, { size, color: muted[theme], font: MONO });
+      return;
+    }
+    markup += line(clipTo(column.name, nameRoom), TABLE_SIDE, y, { size, color, font: MONO });
+    if (column.type) {
+      const x = TABLE_SIDE + nameRoom + TABLE_GAP;
+      markup += line(clipTo(column.type, room - nameRoom - TABLE_GAP), x, y, {
+        size,
+        color: muted[theme],
+        font: MONO,
+      });
+    }
+    const kinds = [column.primary && 'PK', column.foreign && 'FK', ...column.unique.slice(0, 2)].filter(
+      (kind): kind is string => !!kind,
+    );
+    kinds.forEach((kind, i) => {
+      markup += mark(kind, node.w - TABLE_SIDE + 3 - MARK * (kinds.length - i), y, theme);
+    });
+  });
+
+  return markup;
+}
+
+/** where the rows of a table are, in the drawing, or none of those the table is too small to show */
+export function rowBoxes(node: DiagramNode, rows: number[]) {
+  const size = node.fontSize || FONT_SIZE;
+  const step = lineHeight(size);
+
+  return rows
+    .filter(row => tableRowTop(size, row) + step <= node.h)
+    .map(row => ({ x: node.x, y: node.y + tableRowTop(size, row), w: node.w, h: step }));
+}
+
+/** the row of a table at a height in the drawing */
+export function rowAt(node: DiagramNode, y: number) {
+  const size = node.fontSize || FONT_SIZE;
+  const row = Math.floor((y - node.y - tableRowTop(size, 0)) / lineHeight(size));
+
+  return row >= 0 ? row : undefined;
+}
+
 /** what is written on a shape, placed as its kind has it */
 function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
   const size = node.fontSize || FONT_SIZE;
@@ -618,20 +749,7 @@ function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
 
     return markup;
   }
-  if (node.type === 'table') {
-    const [title = '', ...rows] = node.text.split('\n');
-    const step = lineHeight(size);
-    const head = step + 10;
-    const rule = lineColor(node.color, theme);
-    let markup = line(clip(title, node.w - 20, size), node.w / 2, head / 2, { size, color, bold: true }, 'middle');
-    markup += `<path d="M0 ${num(head)}H${num(node.w)}" stroke="${rule}" stroke-width="1.25" fill="none"/>`;
-    rows.forEach((row, i) => {
-      const y = head + 4 + step * i + step / 2;
-      if (y + step / 2 <= node.h) markup += line(clip(row, node.w - 20, size), 10, y, { size, color, font: MONO });
-    });
-
-    return markup;
-  }
+  if (node.type === 'table') return tableWords(node, theme, size, color);
   if (!text) return '';
   if (node.type === 'note') {
     const chosen = node.textColor ? color : node.color === 'default' ? sticky[theme].ink : color;
@@ -735,8 +853,7 @@ export function fitNode(node: DiagramNode): DiagramNode {
   }
   if (node.type === 'table') {
     const lines = node.text.split('\n');
-    const widest = Math.max(...lines.map(row => row.length));
-    w = Math.max(w, Math.ceil((widest * charWidth(size) * 1.08 + 24) / 10) * 10);
+    w = Math.max(w, Math.ceil(tableWidth(node.text, size) / 10) * 10);
     h = Math.max(h, Math.ceil((lines.length * lineHeight(size) + 20) / 10) * 10);
 
     return w === node.w && h === node.h ? node : { ...node, w, h };
@@ -780,11 +897,44 @@ function facing(node: DiagramNode, [x, y]: Point): DiagramSide {
   return dy > 0 ? 'bottom' : 'top';
 }
 
-type Route = Pick<DiagramEdge, 'route' | 'fromSide' | 'toSide' | 'points'>;
+type Route = Pick<DiagramEdge, 'route' | 'fromSide' | 'toSide' | 'points' | 'keys'>;
+
+// how far the bracket around the rows of a key of several columns stands from its table
+const BRACKET = 7;
+
+/** the rows of each table a foreign key connector meets, empty for an end that meets the side as any connector does */
+function meets(edge: Route, from: DiagramNode, to: DiagramNode) {
+  if (!edge.keys?.length || from.type !== 'table' || to.type !== 'table') return undefined;
+  const rows = keyRows(edge.keys, from.text, to.text);
+  const at = (node: DiagramNode, side: DiagramSide | undefined, found: number[]) => {
+    // one held to the top or bottom has no row to meet there
+    const boxes = side === 'top' || side === 'bottom' ? [] : rowBoxes(node, found);
+    return boxes.length === found.length ? boxes : [];
+  };
+  const ends = { from: at(from, edge.fromSide, rows.from), to: at(to, edge.toSide, rows.to), row: rows.to[0] ?? 0 };
+
+  return ends.from.length || ends.to.length ? ends : undefined;
+}
+
+/** the sides tables joined by rows leave and arrive by: those facing each other, or the same one when they overlap */
+function rowSides(from: DiagramNode, to: DiagramNode): [DiagramSide, DiagramSide] {
+  if (to.x >= from.x + from.w + STUB * 2) return ['right', 'left'];
+  if (from.x >= to.x + to.w + STUB * 2) return ['left', 'right'];
+
+  return to.x + to.w / 2 < from.x + from.w / 2 ? ['left', 'left'] : ['right', 'right'];
+}
 
 /** the sides a connector leaves and arrives by */
 export function edgeSides(edge: Route, from: DiagramNode, to: DiagramNode): [DiagramSide, DiagramSide] {
   const bends = edge.points ?? [];
+  const rows = meets(edge, from, to);
+  if (rows) {
+    const sideways = (node: DiagramNode, x: number) => (x < node.x + node.w / 2 ? 'left' : 'right');
+    const [out, into] = bends.length
+      ? [sideways(from, bends[0].x), sideways(to, bends[bends.length - 1].x)]
+      : rowSides(from, to);
+    return [edge.fromSide ?? out, edge.toSide ?? into];
+  }
   if (bends.length) {
     const first = bends[0];
     const last = bends[bends.length - 1];
@@ -801,7 +951,7 @@ export function edgeSides(edge: Route, from: DiagramNode, to: DiagramNode): [Dia
 }
 
 /** the right-angled way from one side to another */
-function elbow(start: Point, out: DiagramSide, end: Point, into: DiagramSide): Point[] {
+function elbow(start: Point, out: DiagramSide, end: Point, into: DiagramSide, shift = 0): Point[] {
   const [ox, oy] = normals[out];
   const [ix, iy] = normals[into];
   const s: Point = [start[0] + ox * STUB, start[1] + oy * STUB];
@@ -809,11 +959,12 @@ function elbow(start: Point, out: DiagramSide, end: Point, into: DiagramSide): P
 
   if (flat(out) && flat(into)) {
     if (out === into) {
-      const x = out === 'right' ? Math.max(s[0], e[0]) : Math.min(s[0], e[0]);
+      const x = out === 'right' ? Math.max(s[0], e[0]) + Math.abs(shift) : Math.min(s[0], e[0]) - Math.abs(shift);
       return [start, [x, start[1]], [x, end[1]], end];
     }
     if ((end[0] - start[0]) * ox >= 0) {
-      const x = (start[0] + end[0]) / 2;
+      const room = Math.max(0, Math.abs(end[0] - start[0]) / 2 - STUB / 2);
+      const x = (start[0] + end[0]) / 2 + Math.max(-room, Math.min(room, shift));
       return [start, [x, start[1]], [x, end[1]], end];
     }
     const y = (start[1] + end[1]) / 2;
@@ -844,11 +995,20 @@ function elbow(start: Point, out: DiagramSide, end: Point, into: DiagramSide): P
 /** the points a connector runs through, from one shape, through its bends, to the other */
 export function edgePoints(edge: Route, from: DiagramNode, to: DiagramNode): Point[] {
   const [out, into] = edgeSides(edge, from, to);
-  const start = sidePoint(from, out);
-  const end = sidePoint(to, into);
+  const rows = meets(edge, from, to);
+  const meet = (node: DiagramNode, side: DiagramSide, boxes: { y: number; h: number }[]): Point => {
+    if (!boxes.length) return sidePoint(node, side);
+    const [first, last] = [boxes[0], boxes[boxes.length - 1]];
+    const stand = boxes.length > 1 ? BRACKET : 0;
+    return [side === 'left' ? node.x - stand : node.x + node.w + stand, (first.y + last.y + last.h) / 2];
+  };
+  const start = meet(from, out, rows?.from ?? []);
+  const end = meet(to, into, rows?.to ?? []);
+  // the keys of one table turn at different places, so that their lines can be told apart
+  const shift = rows ? ((rows.row % 5) - 2) * 7 : 0;
   const bends: Point[] = (edge.points ?? []).map(p => [p.x, p.y]);
   if (edge.route !== 'elbow') return [start, ...bends, end];
-  if (!bends.length) return elbow(start, out, end, into);
+  if (!bends.length) return elbow(start, out, end, into, shift);
 
   const through = [start, ...bends, end];
   const path: Point[] = [start];
@@ -962,6 +1122,20 @@ export function edgeMarkup(edge: DiagramEdge, from: DiagramNode, to: DiagramNode
   let markup =
     `<path d="${pointsPath(points)}" fill="none" stroke="${color}" stroke-width="1.75" stroke-linejoin="round"` +
     `${edge.dashed ? ' stroke-dasharray="7 5"' : ''}/>`;
+  const rows = meets(edge, from, to);
+  const sidesAt = edgeSides(edge, from, to);
+  [
+    { node: from, side: sidesAt[0], boxes: rows?.from ?? [] },
+    { node: to, side: sidesAt[1], boxes: rows?.to ?? [] },
+  ].forEach(({ node, side, boxes }) => {
+    if (boxes.length < 2) return;
+    const x = side === 'left' ? node.x : node.x + node.w;
+    const out = x + (side === 'left' ? -BRACKET : BRACKET);
+    const last = boxes[boxes.length - 1];
+    markup +=
+      `<path d="M${num(x)} ${num(boxes[0].y + 3)}H${num(out)}V${num(last.y + last.h - 3)}H${num(x)}" ` +
+      `fill="none" stroke="${color}" stroke-width="1.5"/>`;
+  });
   if (legs.length > 1) {
     const [start, end] = edgeHeads(edge);
     markup += head(end, legs[legs.length - 1], legs[legs.length - 2], color, theme);
