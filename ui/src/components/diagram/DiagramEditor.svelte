@@ -81,6 +81,7 @@
     pointsPath,
     rowAt,
     rowBoxes,
+    selfRows,
     shapeGroups,
     sidePoint,
     sides,
@@ -90,7 +91,7 @@
     type DiagramTheme,
   } from './diagramRender';
   import { applyOps, diffData } from './diagramOps';
-  import { keyRows, writeTable, type EditColumn } from './diagramTable';
+  import { keyRows, writeTable, type EditColumn, type EditConstraints } from './diagramTable';
   import DiagramTableEditor from './DiagramTableEditor.svelte';
   import { elementName, shapeName, shapeMatches, colorName, headName, sideName } from './diagramNames';
   import type { Collaborator, CursorState } from './diagramPresence';
@@ -254,6 +255,17 @@
       if (!touched && pointed.edge !== edge.id && !selected.has(edge.id)) return [];
       return [{ edge, from, to, boxes: [...rowBoxes(from, rows.from), ...rowBoxes(to, rows.to)] }];
     }),
+  );
+
+  // the rows of keys tables have to themselves, when one of them is pointed at
+  const litOwn = $derived(
+    shown.nodes.flatMap(node =>
+      node.type !== 'table' || pointed.node !== node.id
+        ? []
+        : selfRows(node)
+            .filter(({ from, to }) => from.includes(pointed.row!) || to.includes(pointed.row!))
+            .flatMap(({ from, to }) => rowBoxes(node, [...new Set([...from, ...to])])),
+    ),
   );
 
   let search = $state('');
@@ -479,9 +491,9 @@
     });
   }
 
-  function saveTable(id: string, name: string, columns: EditColumn[]) {
+  function saveTable(id: string, name: string, columns: EditColumn[], constraints: EditConstraints) {
     tabled = null;
-    const next = writeTable(data, id, name, columns);
+    const next = writeTable(data, id, name, columns, constraints);
     if (next.edges.length > MAX_EDGES) return onPasteRefused();
     commit({ ...next, nodes: next.nodes.map(n => (n.id === id ? fitNode(n) : n)) });
   }
@@ -1191,6 +1203,17 @@
           {/each}
 
           <g pointer-events="none">
+            {#each litOwn as box, i (i)}
+              <rect
+                x={box.x}
+                y={box.y}
+                width={box.w}
+                height={box.h}
+                fill="#3b82f6"
+                fill-opacity="0.18"
+                data-testid="diagram-lit-row"
+              />
+            {/each}
             {#each lit as { edge, from, to, boxes } (edge.id)}
               <path
                 d={pointsPath(edgePoints(edge, from, to))}
@@ -1723,7 +1746,7 @@
 
 <!-- someone else may have removed or locked it meanwhile -->
 {#if tabled && !readonly && data.nodes.some(n => n.id === tabled && !n.locked)}
-  <DiagramTableEditor {data} id={tabled} onSave={(name, columns) => saveTable(tabled!, name, columns)} onClose={() => (tabled = null)} />
+  <DiagramTableEditor {data} id={tabled} onSave={(name, columns, constraints) => saveTable(tabled!, name, columns, constraints)} onClose={() => (tabled = null)} />
 {/if}
 
 <!-- over the tag of a shape linked to a diagram, to follow it by -->

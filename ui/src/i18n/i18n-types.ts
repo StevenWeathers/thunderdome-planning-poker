@@ -13954,11 +13954,6 @@ type RootTranslation = {
 	 */
 	diagramSqlUnknownTable: RequiredParams<'statement'>
 	/**
-	 * {​s​t​a​t​e​m​e​n​t​}​:​ ​t​h​e​ ​k​e​y​ ​t​o​ ​i​t​s​e​l​f​ ​i​s​ ​m​a​r​k​e​d​ ​o​n​ ​t​h​e​ ​c​o​l​u​m​n​,​ ​n​o​t​ ​d​r​a​w​n
-	 * @param {string} statement
-	 */
-	diagramSqlSelfReference: RequiredParams<'statement'>
-	/**
 	 * {​s​t​a​t​e​m​e​n​t​}​:​ ​t​o​o​ ​m​a​n​y​ ​c​o​l​u​m​n​s​ ​t​o​ ​s​h​o​w​ ​t​h​e​m​ ​a​l​l
 	 * @param {string} statement
 	 */
@@ -15151,6 +15146,99 @@ type RootTranslation = {
 	 * T​h​i​s​ ​i​s​ ​m​o​r​e​ ​t​h​a​n​ ​a​ ​s​h​a​p​e​ ​c​a​n​ ​h​o​l​d​.​ ​R​e​m​o​v​e​ ​s​o​m​e​ ​c​o​l​u​m​n​s​.
 	 */
 	diagramTableTooLong: string
+	/**
+	 * R​e​q​u​i​r​e​d
+	 */
+	diagramTableRequired: string
+	/**
+	 * D​e​f​a​u​l​t
+	 */
+	diagramTableDefault: string
+	/**
+	 * O​n​ ​d​e​l​e​t​e
+	 */
+	diagramTableOnDelete: string
+	/**
+	 * O​n​ ​u​p​d​a​t​e
+	 */
+	diagramTableOnUpdate: string
+	/**
+	 * N​o​ ​a​c​t​i​o​n
+	 */
+	diagramTableNoAction: string
+	/**
+	 * C​a​s​c​a​d​e
+	 */
+	diagramTableCascade: string
+	/**
+	 * R​e​s​t​r​i​c​t
+	 */
+	diagramTableRestrict: string
+	/**
+	 * S​e​t​ ​n​u​l​l
+	 */
+	diagramTableSetNull: string
+	/**
+	 * S​e​t​ ​d​e​f​a​u​l​t
+	 */
+	diagramTableSetDefault: string
+	/**
+	 * U​n​i​q​u​e​ ​t​o​g​e​t​h​e​r
+	 */
+	diagramTableTogether: string
+	/**
+	 * A​d​d​ ​u​n​i​q​u​e​ ​c​o​n​s​t​r​a​i​n​t
+	 */
+	diagramTableAddTogether: string
+	/**
+	 * I​n​d​e​x​e​s
+	 */
+	diagramTableIndexes: string
+	/**
+	 * A​d​d​ ​i​n​d​e​x
+	 */
+	diagramTableAddIndex: string
+	/**
+	 * C​o​l​u​m​n​s​,​ ​s​e​p​a​r​a​t​e​d​ ​b​y​ ​c​o​m​m​a​s
+	 */
+	diagramTableColumnList: string
+	/**
+	 * C​h​e​c​k​s
+	 */
+	diagramTableChecks: string
+	/**
+	 * O​n​e​ ​S​Q​L​ ​e​x​p​r​e​s​s​i​o​n​ ​a​ ​l​i​n​e
+	 */
+	diagramTableCheckHint: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​c​o​l​u​m​n​ ​{​c​o​l​u​m​n​}​.
+	 * @param {string} column
+	 */
+	diagramTableNoColumn: RequiredParams<'column'>
+	/**
+	 * A​t​ ​m​o​s​t​ ​3​2​ ​c​h​e​c​k​s​ ​o​f​ ​5​0​0​ ​c​h​a​r​a​c​t​e​r​s​ ​e​a​c​h​.
+	 */
+	diagramTableCheckTooLong: string
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​t​h​e​ ​d​e​f​a​u​l​t​ ​i​s​n​’​t​ ​o​n​e​ ​e​x​p​r​e​s​s​i​o​n​ ​t​h​e​ ​d​a​t​a​b​a​s​e​ ​t​a​k​e​s​ ​h​e​r​e​,​ ​s​o​ ​i​t​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlBadDefault: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​a​ ​c​h​e​c​k​ ​i​s​n​’​t​ ​o​n​e​ ​e​x​p​r​e​s​s​i​o​n​,​ ​s​o​ ​i​t​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlBadCheck: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​a​n​ ​i​n​d​e​x​ ​n​a​m​e​s​ ​a​ ​c​o​l​u​m​n​ ​t​h​e​ ​t​a​b​l​e​ ​d​o​e​s​n​’​t​ ​l​i​s​t​,​ ​s​o​ ​i​t​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlBadIndex: RequiredParams<'subject'>
+	/**
+	 * {​s​u​b​j​e​c​t​}​:​ ​t​h​e​ ​d​a​t​a​b​a​s​e​ ​c​a​n​’​t​ ​d​o​ ​t​h​i​s​ ​O​N​ ​D​E​L​E​T​E​ ​o​r​ ​O​N​ ​U​P​D​A​T​E​ ​r​u​l​e​ ​w​i​t​h​ ​t​h​e​s​e​ ​c​o​l​u​m​n​s​,​ ​s​o​ ​i​t​ ​i​s​ ​l​e​f​t​ ​o​u​t
+	 * @param {string} subject
+	 */
+	diagramDdlBadAction: RequiredParams<'subject'>
 	/**
 	 * T​i​t​l​e​
 ​W​h​a​t​ ​i​t​ ​d​o​e​s
@@ -46424,10 +46512,6 @@ export type TranslationFunctions = {
 	 */
 	diagramSqlUnknownTable: (arg: { statement: string }) => LocalizedString
 	/**
-	 * {statement}: the key to itself is marked on the column, not drawn
-	 */
-	diagramSqlSelfReference: (arg: { statement: string }) => LocalizedString
-	/**
 	 * {statement}: too many columns to show them all
 	 */
 	diagramSqlTruncated: (arg: { statement: string }) => LocalizedString
@@ -47563,6 +47647,94 @@ export type TranslationFunctions = {
 	 * This is more than a shape can hold. Remove some columns.
 	 */
 	diagramTableTooLong: () => LocalizedString
+	/**
+	 * Required
+	 */
+	diagramTableRequired: () => LocalizedString
+	/**
+	 * Default
+	 */
+	diagramTableDefault: () => LocalizedString
+	/**
+	 * On delete
+	 */
+	diagramTableOnDelete: () => LocalizedString
+	/**
+	 * On update
+	 */
+	diagramTableOnUpdate: () => LocalizedString
+	/**
+	 * No action
+	 */
+	diagramTableNoAction: () => LocalizedString
+	/**
+	 * Cascade
+	 */
+	diagramTableCascade: () => LocalizedString
+	/**
+	 * Restrict
+	 */
+	diagramTableRestrict: () => LocalizedString
+	/**
+	 * Set null
+	 */
+	diagramTableSetNull: () => LocalizedString
+	/**
+	 * Set default
+	 */
+	diagramTableSetDefault: () => LocalizedString
+	/**
+	 * Unique together
+	 */
+	diagramTableTogether: () => LocalizedString
+	/**
+	 * Add unique constraint
+	 */
+	diagramTableAddTogether: () => LocalizedString
+	/**
+	 * Indexes
+	 */
+	diagramTableIndexes: () => LocalizedString
+	/**
+	 * Add index
+	 */
+	diagramTableAddIndex: () => LocalizedString
+	/**
+	 * Columns, separated by commas
+	 */
+	diagramTableColumnList: () => LocalizedString
+	/**
+	 * Checks
+	 */
+	diagramTableChecks: () => LocalizedString
+	/**
+	 * One SQL expression a line
+	 */
+	diagramTableCheckHint: () => LocalizedString
+	/**
+	 * There is no column {column}.
+	 */
+	diagramTableNoColumn: (arg: { column: string }) => LocalizedString
+	/**
+	 * At most 32 checks of 500 characters each.
+	 */
+	diagramTableCheckTooLong: () => LocalizedString
+	/**
+	 * {subject}: the default isn’t one expression the database takes here, so it is left out
+	 */
+	diagramDdlBadDefault: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: a check isn’t one expression, so it is left out
+	 */
+	diagramDdlBadCheck: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: an index names a column the table doesn’t list, so it is left out
+	 */
+	diagramDdlBadIndex: (arg: { subject: string }) => LocalizedString
+	/**
+	 * {subject}: the database can’t do this ON DELETE or ON UPDATE rule with these columns, so it is left out
+	 */
+	diagramDdlBadAction: (arg: { subject: string }) => LocalizedString
 	/**
 	 * Title
 What it does

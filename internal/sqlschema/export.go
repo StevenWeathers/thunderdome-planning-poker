@@ -35,6 +35,14 @@ const (
 	NoColumns = "no_columns"
 	// NoDatabase is a key from a table in a named database to one in none, which MySQL would look for in the first
 	NoDatabase = "no_database"
+	// BadDefault is a default value that isn't one expression, or that the database wouldn't take
+	BadDefault = "bad_default"
+	// BadCheck is a check that isn't one expression
+	BadCheck = "bad_check"
+	// BadIndex is an index of no column, or of one the table doesn't list
+	BadIndex = "bad_index"
+	// BadAction is an ON DELETE or ON UPDATE that the database can't do with these columns
+	BadAction = "bad_action"
 )
 
 // Problem is something drawn that isn't, or isn't all, in the script
@@ -70,6 +78,7 @@ type drawnTable struct {
 	// foreign keys are added after all the tables are made
 	keys   []string
 	chosen bool
+	detail thunderdome.DiagramTableDetail
 }
 
 func (t *drawnTable) column(name string) *drawnColumn {
@@ -104,6 +113,9 @@ func printable(r rune) rune {
 func (x *Exported) readTable(node thunderdome.DiagramNode) *drawnTable {
 	lines := strings.Split(node.Text, "\n")
 	table := &drawnTable{id: node.ID, name: strings.TrimSpace(lines[0])}
+	if node.Table != nil {
+		table.detail = *node.Table
+	}
 	if table.name == "" {
 		return nil
 	}
@@ -126,6 +138,8 @@ func (x *Exported) readTable(node thunderdome.DiagramNode) *drawnTable {
 				column.primary, column.notNull = true, true
 			case mark == "FK":
 				column.foreign = true
+			case mark == "NN":
+				column.notNull = true
 			case uniqueMark.MatchString(mark):
 				column.unique = append(column.unique, mark)
 			default:
@@ -325,6 +339,10 @@ func Export(data thunderdome.DiagramData, ids []string, database string) Exporte
 	var unsaid []pending
 	write := func(child *drawnTable, parent *drawnTable, key thunderdome.DiagramKey, required bool) {
 		columns := child.foreign(key.Columns)
+		if columns == nil {
+			x.problem(child.name+" → "+parent.name, NoKeyColumn)
+			return
+		}
 		subject := child.name + " → " + parent.name
 		references := key.References
 		if len(references) == 0 {
@@ -358,7 +376,7 @@ func Export(data thunderdome.DiagramData, ids []string, database string) Exporte
 			named[i] = parent.column(n).name
 		}
 		statement := "ALTER TABLE " + in.qualified(child.name) + " ADD FOREIGN KEY (" + in.list(own) + ") REFERENCES " +
-			in.qualified(parent.name) + " (" + in.list(named) + ");"
+			in.qualified(parent.name) + " (" + in.list(named) + ")" + x.actions(subject, columns, key, database) + ";"
 		if !slices.Contains(child.keys, statement) {
 			child.keys = append(child.keys, statement)
 		}
@@ -410,7 +428,15 @@ func Export(data thunderdome.DiagramData, ids []string, database string) Exporte
 		x.problem(p.child.name+" → "+p.parent.name, NoKeyColumn)
 	}
 
-	var script, after strings.Builder
+	// the keys tables have to themselves
+	for _, t := range order {
+		for _, key := range t.detail.Keys {
+			write(t, t, key, false)
+		}
+	}
+
+	var script, indexes, after strings.Builder
+	indexed := map[string]bool{}
 	// a schema has to be there before a table can be made in it
 	var schemas []string
 	for _, t := range order {
@@ -431,6 +457,14 @@ func Export(data thunderdome.DiagramData, ids []string, database string) Exporte
 			if c.notNull {
 				line += " NOT NULL"
 			}
+			if value := strings.TrimSpace(t.detail.Defaults[c.name]); value != "" {
+				written, ok := defaultValue(value, kind, database)
+				if ok && !c.written.auto {
+					line += " DEFAULT " + written
+				} else {
+					x.problem(t.name+"."+c.name, BadDefault)
+				}
+			}
 			if c.written.name != c.kind {
 				x.Converted = append(x.Converted, Conversion{Column: t.name + "." + c.name, From: c.kind, To: kind})
 			}
@@ -447,6 +481,18 @@ func Export(data thunderdome.DiagramData, ids []string, database string) Exporte
 				lines = append(lines, "  UNIQUE ("+in.list(unique)+")")
 			}
 		}
+		for _, check := range t.detail.Checks {
+			if check = strings.TrimSpace(check); expression(check) {
+				lines = append(lines, "  CHECK ("+check+")")
+			} else if check != "" {
+				x.problem(t.name, BadCheck)
+			}
+		}
+		for _, index := range t.detail.Indexes {
+			if statement := x.index(t, index, indexed, database); statement != "" {
+				indexes.WriteString(statement + "\n")
+			}
+		}
 		body := ""
 		if len(lines) > 0 {
 			body = "\n" + strings.Join(lines, ",\n") + "\n"
@@ -457,7 +503,10 @@ func Export(data thunderdome.DiagramData, ids []string, database string) Exporte
 		}
 	}
 	x.Tables = len(order)
-	x.SQL = script.String() + after.String()
+	if indexes.Len() > 0 && after.Len() > 0 {
+		indexes.WriteString("\n")
+	}
+	x.SQL = script.String() + indexes.String() + after.String()
 	if x.Tables > 0 {
 		x.SQL = strings.TrimRight(x.SQL, "\n") + "\n"
 		x.SQL = "-- " + strconv.Itoa(x.Tables) + " tables, written for " + in.title + " from a Thunderdome diagram\n\n" + x.SQL

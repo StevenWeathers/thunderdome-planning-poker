@@ -160302,6 +160302,20 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.DiagramIndex": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "unique": {
+                    "type": "boolean"
+                }
+            }
+        },
         "thunderdome.DiagramKey": {
             "type": "object",
             "properties": {
@@ -160310,6 +160324,13 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "onDelete": {
+                    "description": "OnDelete and OnUpdate are what becomes of the rows referring, left out for no action",
+                    "type": "string"
+                },
+                "onUpdate": {
+                    "type": "string"
                 },
                 "references": {
                     "description": "References are the columns referred to, left out for the primary key",
@@ -160394,6 +160415,14 @@ const docTemplate = `{
                 "step": {
                     "description": "Step numbers the shape in the order of what is drawn, none when 0",
                     "type": "integer"
+                },
+                "table": {
+                    "description": "Table is what of a data model's table the drawing doesn't show",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.DiagramTableDetail"
+                        }
+                    ]
                 },
                 "tech": {
                     "description": "Tech is the technology of a C4 element, or what kind of thing a C4 boundary is around",
@@ -160527,6 +160556,14 @@ const docTemplate = `{
                     "description": "Parent is the group or lane the shape is inside, empty for one that is in none",
                     "type": "string"
                 },
+                "table": {
+                    "description": "Table is what of a data model's table its label doesn't list",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.DiagramTableDetail"
+                        }
+                    ]
+                },
                 "tech": {
                     "type": "string"
                 },
@@ -160545,6 +160582,37 @@ const docTemplate = `{
                 },
                 "y": {
                     "type": "number"
+                }
+            }
+        },
+        "thunderdome.DiagramTableDetail": {
+            "type": "object",
+            "properties": {
+                "checks": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "defaults": {
+                    "description": "Defaults are the columns' default values as SQL, by column name",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "indexes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramIndex"
+                    }
+                },
+                "keys": {
+                    "description": "Keys are the foreign keys to the table itself, which no connector can stand for",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DiagramKey"
+                    }
                 }
             }
         },

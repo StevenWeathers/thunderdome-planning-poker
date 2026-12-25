@@ -1,7 +1,7 @@
 // Shapes copied from a diagram are written to the clipboard as text, so that they can be pasted into another diagram,
 // project or tab. What is read back may have been written by anyone, so only what a diagram can hold is taken from it.
 import { nodeColors, shapeGroups } from './diagramRender';
-import type { DiagramData, DiagramEdge, DiagramNode } from '../../types/diagram';
+import type { DiagramData, DiagramEdge, DiagramNode, DiagramKey, DiagramTableDetail } from '../../types/diagram';
 
 const MARK = 'thunderdomeDiagram';
 const VERSION = 1;
@@ -54,6 +54,49 @@ function optional(to: object, from: Loose, checks: Record<string, (value: unknow
   }
 }
 
+const MAX_EXPRESSION = 500;
+const actions: unknown[] = ['cascade', 'restrict', 'setNull', 'setDefault'];
+const names = (list: unknown): list is string[] =>
+  Array.isArray(list) && list.length <= MAX_KEYS && list.every(n => isText(n, MAX_NAME));
+
+function readKeys(value: unknown): DiagramKey[] {
+  if (!Array.isArray(value) || value.length > MAX_KEYS) return [];
+
+  return value
+    .filter(k => isObject(k) && names(k.columns))
+    .map(({ columns, references, onDelete, onUpdate }) => ({
+      columns,
+      ...(names(references) && { references }),
+      ...(actions.includes(onDelete) && { onDelete }),
+      ...(actions.includes(onUpdate) && { onUpdate }),
+    }));
+}
+
+function readTableDetail({ defaults, checks, indexes, keys }: Loose): DiagramTableDetail {
+  const detail: DiagramTableDetail = {};
+  if (isObject(defaults)) {
+    const read = Object.entries(defaults).filter(
+      ([column, sql]) => isText(column, MAX_NAME) && isText(sql, MAX_EXPRESSION),
+    );
+    if (read.length) detail.defaults = Object.fromEntries(read) as Record<string, string>;
+  }
+  if (Array.isArray(checks)) {
+    const read = checks.filter((sql): sql is string => isText(sql, MAX_EXPRESSION)).slice(0, MAX_KEYS);
+    if (read.length) detail.checks = read;
+  }
+  if (Array.isArray(indexes)) {
+    const read = indexes
+      .filter(i => isObject(i) && names(i.columns))
+      .slice(0, MAX_KEYS)
+      .map(({ columns, unique }) => ({ columns, ...(unique === true && { unique }) }));
+    if (read.length) detail.indexes = read;
+  }
+  const own = readKeys(keys);
+  if (own.length) detail.keys = own;
+
+  return detail;
+}
+
 function readNode(value: unknown): DiagramNode | null {
   if (!isObject(value)) return null;
   const { id, type, x, y, w, h, text, color, link } = value;
@@ -69,6 +112,10 @@ function readNode(value: unknown): DiagramNode | null {
     caption: v => isText(v, MAX_NAME),
     tech: v => isText(v, MAX_NAME),
   });
+  if (isObject(value.table)) {
+    const table = readTableDetail(value.table);
+    if (Object.keys(table).length) node.table = table;
+  }
   if (isObject(link) && linkTypes.includes(link.type) && isId(link.id) && isText(link.label, MAX_NAME)) {
     node.link = { type: link.type, id: link.id, label: link.label } as DiagramNode['link'];
   }
@@ -94,15 +141,8 @@ function readEdge(value: unknown): DiagramEdge | null {
     startHead: v => heads.includes(v),
     endHead: v => heads.includes(v),
   });
-  const names = (list: unknown) =>
-    Array.isArray(list) && list.length <= MAX_KEYS && list.every(n => isText(n, MAX_NAME));
-  const { keys } = value;
-  if (Array.isArray(keys) && keys.length <= MAX_KEYS) {
-    const read = keys
-      .filter(k => isObject(k) && names(k.columns))
-      .map(({ columns, references }) => ({ columns, ...(names(references) && { references }) }));
-    if (read.length) edge.keys = read;
-  }
+  const keys = readKeys(value.keys);
+  if (keys.length) edge.keys = keys;
   if (Array.isArray(points) && points.length <= MAX_POINTS) {
     const bends = points.filter(p => isObject(p) && within(p.x) && within(p.y)).map(({ x, y }) => ({ x, y }));
     if (bends.length) edge.points = bends;

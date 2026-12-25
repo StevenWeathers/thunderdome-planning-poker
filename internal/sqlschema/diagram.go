@@ -83,6 +83,10 @@ func (t *Table) label(name string, keysOnly bool) (string, bool) {
 		if keysOnly && len(marks) == 0 {
 			continue
 		}
+		// a primary key's columns are required without saying
+		if c.NotNull && !has(t.PrimaryKey, c.Name) {
+			marks = append(marks, "NN")
+		}
 		lines = append(lines, strings.Join(slices.DeleteFunc(
 			[]string{c.Name, c.Type, strings.Join(marks, " ")}, func(part string) bool { return part == "" }), " "))
 	}
@@ -106,6 +110,40 @@ func (t *Table) label(name string, keysOnly bool) (string, bool) {
 	return strings.Join(lines[:kept], "\n") + fmt.Sprintf("\n… +%d", len(lines)-kept), true
 }
 
+// detail is what of a table its label doesn't list, nil when there is nothing
+func (s *Schema) detail(t *Table, keysOnly bool) *thunderdome.DiagramTableDetail {
+	detail := thunderdome.DiagramTableDetail{}
+	for _, key := range t.ForeignKeys {
+		if s.Table(key.Table) != t {
+			continue
+		}
+		references := key.References
+		if same(references, t.PrimaryKey) {
+			references = nil
+		}
+		detail.Keys = append(detail.Keys, thunderdome.DiagramKey{
+			Columns: key.Columns, References: references, OnDelete: key.OnDelete, OnUpdate: key.OnUpdate,
+		})
+	}
+	if !keysOnly {
+		for _, c := range t.Columns {
+			if c.Default != "" {
+				if detail.Defaults == nil {
+					detail.Defaults = map[string]string{}
+				}
+				detail.Defaults[c.Name] = c.Default
+			}
+		}
+		detail.Checks = t.Checks[:min(len(t.Checks), 32)]
+		detail.Indexes = t.Indexes[:min(len(t.Indexes), 32)]
+	}
+	if len(detail.Defaults) == 0 && len(detail.Checks) == 0 && len(detail.Indexes) == 0 && len(detail.Keys) == 0 {
+		return nil
+	}
+
+	return &detail
+}
+
 // Diagram describes the chosen tables, or all of them when none are named, as shapes joined with crow's feet from
 // each referenced table to those referencing it. It also gives what couldn't be drawn.
 func (s *Schema) Diagram(names []string, keysOnly bool) (thunderdome.DiagramSpec, []Skipped) {
@@ -126,7 +164,9 @@ func (s *Schema) Diagram(names []string, keysOnly bool) (thunderdome.DiagramSpec
 		if cut {
 			notes.skip(t.Name, Truncated)
 		}
-		spec.Nodes = append(spec.Nodes, thunderdome.DiagramSpecNode{ID: ids[t], Type: "table", Text: label})
+		spec.Nodes = append(spec.Nodes, thunderdome.DiagramSpecNode{
+			ID: ids[t], Type: "table", Text: label, Table: s.detail(t, keysOnly),
+		})
 	}
 
 	for _, t := range chosen {
@@ -145,7 +185,7 @@ func (s *Schema) Diagram(names []string, keysOnly bool) (thunderdome.DiagramSpec
 				notes.skip(t.Name+" → "+key.Table, UnknownTable)
 				continue
 			case target == t:
-				notes.skip(t.Name, SelfReference)
+				// held by the table itself
 				continue
 			case ids[target] == "":
 				// left out by choice
@@ -167,7 +207,9 @@ func (s *Schema) Diagram(names []string, keysOnly bool) (thunderdome.DiagramSpec
 			if same(references, target.PrimaryKey) {
 				references = nil
 			}
-			found.keys = append(found.keys, thunderdome.DiagramKey{Columns: key.Columns, References: references})
+			found.keys = append(found.keys, thunderdome.DiagramKey{
+				Columns: key.Columns, References: references, OnDelete: key.OnDelete, OnUpdate: key.OnUpdate,
+			})
 			found.nullable = found.nullable || nullable
 			found.repeated = found.repeated || !unique
 		}

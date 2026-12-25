@@ -66,6 +66,14 @@
         return $LL.diagramDdlUnkeyable({ subject });
       case 'no_columns':
         return $LL.diagramDdlNoColumns({ subject });
+      case 'bad_default':
+        return $LL.diagramDdlBadDefault({ subject });
+      case 'bad_check':
+        return $LL.diagramDdlBadCheck({ subject });
+      case 'bad_index':
+        return $LL.diagramDdlBadIndex({ subject });
+      case 'bad_action':
+        return $LL.diagramDdlBadAction({ subject });
       case 'no_database':
         return $LL.diagramDdlNoDatabase({ subject });
       default:

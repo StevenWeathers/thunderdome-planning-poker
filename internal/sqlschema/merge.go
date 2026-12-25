@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"errors"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -146,16 +147,26 @@ func (s *Schema) Merge(data thunderdome.DiagramData, options MergeOptions) (Merg
 		if _, columns, has := strings.Cut(shape.Text, "\n"); has {
 			text += "\n" + columns
 		}
-		if text == node.Text || len([]rune(text)) > thunderdome.DiagramTextMaxLength {
+		if len([]rune(text)) > thunderdome.DiagramTextMaxLength {
 			continue
 		}
-		encoded, err := json.Marshal(text)
-		if err != nil {
-			return merged, err
+		// a script without any constraints leaves those drawn
+		detail := cmp.Or(shape.Table, node.Table)
+		if text == node.Text && reflect.DeepEqual(detail, node.Table) {
+			continue
 		}
-		merged.Ops = append(merged.Ops, thunderdome.DiagramOp{
-			Op: thunderdome.DiagramOpSet, ID: node.ID, Fields: map[string]json.RawMessage{"text": encoded},
-		})
+		fields := map[string]json.RawMessage{}
+		for name, value := range map[string]any{"text": text, "table": detail} {
+			encoded, err := json.Marshal(value)
+			if err != nil {
+				return merged, err
+			}
+			fields[name] = encoded
+		}
+		if detail == nil {
+			delete(fields, "table")
+		}
+		merged.Ops = append(merged.Ops, thunderdome.DiagramOp{Op: thunderdome.DiagramOpSet, ID: node.ID, Fields: fields})
 		merged.Updated = append(merged.Updated, t.Name)
 	}
 

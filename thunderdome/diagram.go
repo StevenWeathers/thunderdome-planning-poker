@@ -103,8 +103,26 @@ type DiagramNode struct {
 	Caption string `json:"caption,omitempty"`
 	// Tech is the technology of a C4 element, or what kind of thing a C4 boundary is around
 	Tech string `json:"tech,omitempty"`
+	// Table is what of a data model's table the drawing doesn't show
+	Table *DiagramTableDetail `json:"table,omitempty"`
 	// Locked guards against moving, resizing, changing or deleting it, until anyone who can edit unlocks it
 	Locked bool `json:"locked,omitempty"`
+}
+
+// DiagramTableDetail is what a table has beside the columns its label lists
+type DiagramTableDetail struct {
+	// Defaults are the columns' default values as SQL, by column name
+	Defaults map[string]string `json:"defaults,omitempty"`
+	Checks   []string          `json:"checks,omitempty"`
+	Indexes  []DiagramIndex    `json:"indexes,omitempty"`
+	// Keys are the foreign keys to the table itself, which no connector can stand for
+	Keys []DiagramKey `json:"keys,omitempty"`
+}
+
+// DiagramIndex is an index of a table
+type DiagramIndex struct {
+	Columns []string `json:"columns"`
+	Unique  bool     `json:"unique,omitempty"`
 }
 
 // DiagramEdge is a connector between two shapes
@@ -141,6 +159,36 @@ type DiagramKey struct {
 	Columns []string `json:"columns"`
 	// References are the columns referred to, left out for the primary key
 	References []string `json:"references,omitempty"`
+	// OnDelete and OnUpdate are what becomes of the rows referring, left out for no action
+	OnDelete string `json:"onDelete,omitempty"`
+	OnUpdate string `json:"onUpdate,omitempty"`
+}
+
+var diagramKeyActions = []string{"", "cascade", "restrict", "setNull", "setDefault"}
+
+// the most checks or indexes of a table, and the longest a default or check is
+const (
+	diagramMaxConstraints      = 32
+	DiagramExpressionMaxLength = 500
+)
+
+func diagramTableDetail(t *DiagramTableDetail) bool {
+	if t == nil {
+		return true
+	}
+	long := func(name string) bool { return diagramLonger(name, DiagramNameMaxLength) }
+	longer := func(sql string) bool { return diagramLonger(sql, DiagramExpressionMaxLength) }
+	for column, value := range t.Defaults {
+		if long(column) || longer(value) {
+			return false
+		}
+	}
+
+	return len(t.Defaults) <= DiagramTextMaxLength && len(t.Checks) <= diagramMaxConstraints &&
+		len(t.Indexes) <= diagramMaxConstraints && diagramKeys(t.Keys) && !slices.ContainsFunc(t.Checks, longer) &&
+		!slices.ContainsFunc(t.Indexes, func(i DiagramIndex) bool {
+			return len(i.Columns) > diagramMaxKeys || slices.ContainsFunc(i.Columns, long)
+		})
 }
 
 // the most keys a connector stands for, and the most columns of one
@@ -151,7 +199,8 @@ func diagramKeys(keys []DiagramKey) bool {
 
 	return len(keys) <= diagramMaxKeys && !slices.ContainsFunc(keys, func(k DiagramKey) bool {
 		return len(k.Columns) > diagramMaxKeys || len(k.References) > diagramMaxKeys ||
-			slices.ContainsFunc(k.Columns, long) || slices.ContainsFunc(k.References, long)
+			slices.ContainsFunc(k.Columns, long) || slices.ContainsFunc(k.References, long) ||
+			!slices.Contains(diagramKeyActions, k.OnDelete) || !slices.Contains(diagramKeyActions, k.OnUpdate)
 	})
 }
 
@@ -239,6 +288,8 @@ func (n *DiagramNode) problem(taken map[string]bool) string {
 		return "has an unusable link"
 	case n.Image != "" && !diagramImageID.MatchString(n.Image):
 		return "has an unusable image"
+	case !diagramTableDetail(n.Table):
+		return "has table constraints that are too long or unknown"
 	}
 
 	return ""

@@ -50,10 +50,10 @@ func TestPostgres(t *testing.T) {
 	tables, joins := shapes(t, s)
 
 	require.Len(t, tables, 5)
-	assert.Equal(t, "id uuid PK\nemail character varying(320) UQ\nDisplay Name text UQ\ntags text[]\n"+
-		"created_at timestamp with time zone", tables["users"])
+	assert.Equal(t, "id uuid PK\nemail character varying(320) UQ NN\nDisplay Name text UQ\ntags text[]\n"+
+		"created_at timestamp with time zone NN", tables["users"])
 	assert.Equal(t, "user_id uuid PK FK\nbio text", tables["profiles"])
-	assert.Contains(t, tables["billing.orders"], "state order_state\ntotal numeric(10,2)")
+	assert.Contains(t, tables["billing.orders"], "state order_state NN\ntotal numeric(10,2)")
 	assert.Equal(t, "order_id bigint PK FK\nline_no integer PK\nnote text", tables["billing.lines"])
 	assert.ElementsMatch(t, []string{
 		"users one-zeroOrOne profiles",
@@ -67,9 +67,9 @@ func TestMySQL(t *testing.T) {
 	tables, joins := shapes(t, s)
 
 	require.Len(t, tables, 2)
-	assert.Equal(t, "id int unsigned PK\nuser_id int FK\nstatus enum('new','paid; done')\nkey varchar(20)\n"+
-		"created_at timestamp", tables["orders"])
-	assert.Equal(t, "id int PK\nemail varchar(255) UQ", tables["users"])
+	assert.Equal(t, "id int unsigned PK\nuser_id int FK NN\nstatus enum('new','paid; done')\nkey varchar(20)\n"+
+		"created_at timestamp NN", tables["orders"])
+	assert.Equal(t, "id int PK\nemail varchar(255) UQ NN", tables["users"])
 	assert.Equal(t, []string{"users one-zeroOrMany orders"}, joins)
 }
 
@@ -78,7 +78,7 @@ func TestSQLServer(t *testing.T) {
 	tables, joins := shapes(t, s)
 
 	require.Len(t, tables, 3)
-	assert.Equal(t, "Id int PK\nName nvarchar(100) UQ\nNotes nvarchar(max)", tables["Customers"])
+	assert.Equal(t, "Id int PK\nName nvarchar(100) UQ NN\nNotes nvarchar(max)", tables["Customers"])
 	assert.Contains(t, tables["sales.Invoices"], "CustomerId int FK\nTotal\nNet decimal(18,2)")
 	assert.Equal(t, "Id int PK\nNote nvarchar(10)", tables["Audit"])
 	assert.Equal(t, []string{"Customers zeroOrOne-zeroOrMany sales.Invoices"}, joins)
@@ -99,9 +99,8 @@ func TestSkipsAndChoices(t *testing.T) {
 	}, s.Skipped)
 
 	spec, notes := s.Diagram(nil, true)
-	assert.Equal(t, "b\na_id int FK", spec.Nodes[1].Text)
+	assert.Equal(t, "b\na_id int FK NN", spec.Nodes[1].Text)
 	assert.Equal(t, []sqlschema.Skipped{
-		{Statement: "a", Reason: sqlschema.SelfReference, Count: 1},
 		{Statement: "a → elsewhere", Reason: sqlschema.UnknownTable, Count: 1},
 	}, notes)
 

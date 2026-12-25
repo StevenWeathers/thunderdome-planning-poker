@@ -5,6 +5,9 @@ package sqlschema
 import (
 	"slices"
 	"strings"
+	"unicode/utf8"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // The reasons something of a script was left out
@@ -15,8 +18,6 @@ const (
 	Unreadable = "unreadable"
 	// UnknownTable is a foreign key to a table the script doesn't make
 	UnknownTable = "unknown_table"
-	// SelfReference is a foreign key to its own table, which is marked on the column but not drawn
-	SelfReference = "self_reference"
 	// Truncated is a table with more columns than a label holds
 	Truncated = "truncated"
 )
@@ -33,6 +34,8 @@ type Column struct {
 	Name    string
 	Type    string
 	NotNull bool
+	// Default is its default value as written
+	Default string
 }
 
 // ForeignKey is columns of a table pointing at another's
@@ -42,6 +45,8 @@ type ForeignKey struct {
 	Table string
 	// References are the referenced columns, none when the script leaves them to the primary key
 	References []string
+	// OnDelete and OnUpdate are as a diagram's keys have them
+	OnDelete, OnUpdate string
 }
 
 // Table is one table of the script
@@ -54,12 +59,16 @@ type Table struct {
 	PrimaryKey  []string
 	Uniques     [][]string
 	ForeignKeys []ForeignKey
+	Checks      []string
+	Indexes     []thunderdome.DiagramIndex
 }
 
 // Schema is what was read of a script
 type Schema struct {
 	Tables  []*Table
 	Skipped []Skipped
+	// script is what the tokens being read are of
+	script string
 }
 
 func (s *Schema) skip(statement string, reason string) {
@@ -192,8 +201,9 @@ func (c *cursor) columnList() []string {
 
 // Parse reads a script
 func Parse(script string) *Schema {
-	s := &Schema{Tables: []*Table{}, Skipped: []Skipped{}}
-	for _, tokens := range statements(strings.TrimPrefix(script, "\ufeff")) {
+	script = strings.TrimPrefix(script, "\ufeff")
+	s := &Schema{Tables: []*Table{}, Skipped: []Skipped{}, script: script}
+	for _, tokens := range statements(script) {
 		c := &cursor{tokens: tokens}
 		// a script made to be run again guards each table with IF, or BEGIN
 		if c.peek(0).is("IF") || c.peek(0).is("BEGIN") {
@@ -240,6 +250,10 @@ func (s *Schema) create(c *cursor) {
 	c.take("OR", "ALTER")
 	if c.take("UNIQUE") {
 		s.uniqueIndex(c)
+		return
+	}
+	if c.take("INDEX") {
+		s.index(c)
 		return
 	}
 	for c.take("GLOBAL") || c.take("LOCAL") || c.take("UNLOGGED") || c.take("FOREIGN") {
@@ -290,6 +304,129 @@ func (s *Schema) uniqueIndex(c *cursor) {
 		return
 	}
 	table.Uniques = append(table.Uniques, columns)
+}
+
+// index reads CREATE INDEX of plain columns, those of expressions or only some rows being left
+func (s *Schema) index(c *cursor) {
+	for !c.done() && !c.take("ON") {
+		c.next()
+	}
+	c.take("ONLY")
+	table := s.Table(c.name())
+	if c.take("USING") {
+		c.next()
+	}
+	columns := plainColumns(c)
+	if table == nil || columns == nil || slices.ContainsFunc(c.tokens[c.at:], func(t token) bool { return t.is("WHERE") }) {
+		s.skip("CREATE INDEX", Unsupported)
+		return
+	}
+	table.Indexes = append(table.Indexes, thunderdome.DiagramIndex{Columns: columns})
+}
+
+// plainColumns is a column list with nothing made of the columns
+func plainColumns(c *cursor) []string {
+	at := c.at
+	parts, ok := c.group()
+	if !ok {
+		return nil
+	}
+	for _, part := range parts {
+		// a length after a name, as MySQL indexes a part of it, is not an expression
+		if len(part) > 2 && part[1].is("(") && part[2].kind == word && (part[2].text[0] < '0' || part[2].text[0] > '9') {
+			return nil
+		}
+		if len(part) > 0 && len(part) > 1 && part[1].is(".") {
+			return nil
+		}
+	}
+	c.at = at
+
+	return c.columnList()
+}
+
+// text is the script from one token to another, both included
+func (s *Schema) text(from token, to token) string { return s.script[from.from:to.to] }
+
+// check reads the parentheses of a CHECK
+func (s *Schema) check(table *Table, c *cursor) {
+	if !c.peek(0).is("(") {
+		return
+	}
+	open, depth := c.peek(0), 0
+	for !c.done() {
+		t := c.next()
+		if t.is("(") {
+			depth++
+		} else if t.is(")") {
+			if depth--; depth == 0 {
+				inside := strings.TrimSpace(s.script[open.to:t.from])
+				if inside != "" && utf8.RuneCountInString(inside) <= thunderdome.DiagramExpressionMaxLength {
+					table.Checks = append(table.Checks, inside)
+				} else {
+					s.skip("TABLE "+table.Name+" CHECK", Unsupported)
+				}
+				return
+			}
+		}
+	}
+}
+
+// defaulted reads the value after DEFAULT, up to the next of a column's constraints
+func (s *Schema) defaulted(table *Table, column *Column, c *cursor) {
+	if c.done() {
+		return
+	}
+	first := c.next()
+	last, depth := first, 0
+	if first.is("(") {
+		depth = 1
+	}
+	for !c.done() {
+		t := c.peek(0)
+		if depth == 0 && t.kind == word && slices.ContainsFunc(constraintWords, t.is) {
+			break
+		}
+		if t.is("(") {
+			depth++
+		} else if t.is(")") {
+			depth--
+		}
+		last = c.next()
+	}
+	value := s.text(first, last)
+	switch {
+	case strings.EqualFold(value, "NULL"):
+	// a sequence the script makes elsewhere wouldn't be there
+	case strings.HasPrefix(strings.ToLower(value), "nextval"),
+		utf8.RuneCountInString(value) > thunderdome.DiagramExpressionMaxLength:
+		s.skip("TABLE "+table.Name+" DEFAULT", Unsupported)
+	default:
+		column.Default = value
+	}
+}
+
+// actions reads ON DELETE and ON UPDATE after what a key refers to
+func actions(c *cursor, key *ForeignKey) {
+	for c.peek(0).is("ON") && (c.peek(1).is("DELETE") || c.peek(1).is("UPDATE")) {
+		c.next()
+		into := &key.OnDelete
+		if c.next().is("UPDATE") {
+			into = &key.OnUpdate
+		}
+		switch {
+		case c.take("CASCADE"):
+			*into = "cascade"
+		case c.take("RESTRICT"):
+			*into = "restrict"
+		case c.take("SET", "NULL"):
+			*into = "setNull"
+		case c.take("SET", "DEFAULT"):
+			*into = "setDefault"
+		default:
+			c.take("NO", "ACTION")
+		}
+	}
 }
 
 func (s *Schema) alter(c *cursor) {
@@ -375,9 +512,18 @@ func (s *Schema) element(table *Table, c *cursor) {
 		}
 		key := ForeignKey{Columns: columns, Table: c.name()}
 		key.References = c.columnList()
+		actions(c, &key)
 		table.ForeignKeys = append(table.ForeignKeys, key)
-	case c.peek(0).is("CHECK") || c.peek(0).is("EXCLUDE") || c.peek(0).is("LIKE") || c.peek(0).is("DEFAULT") ||
-		c.peek(0).is("PERIOD") || isIndex(c):
+	case c.take("CHECK"):
+		s.check(table, c)
+	case isIndex(c):
+		if c.take("KEY") || c.take("INDEX") {
+			toColumns()
+			if columns := plainColumns(c); columns != nil {
+				table.Indexes = append(table.Indexes, thunderdome.DiagramIndex{Columns: columns})
+			}
+		}
+	case c.peek(0).is("EXCLUDE") || c.peek(0).is("LIKE") || c.peek(0).is("DEFAULT") || c.peek(0).is("PERIOD"):
 	default:
 		s.column(table, c)
 	}
@@ -449,6 +595,10 @@ func (s *Schema) column(table *Table, c *cursor) {
 		case t.is(")"):
 			depth--
 		case depth > 0:
+		case t.is("DEFAULT"):
+			s.defaulted(table, &column, c)
+		case t.is("CHECK"):
+			s.check(table, c)
 		case t.is("NOT") && c.take("NULL"):
 			column.NotNull = true
 		case t.is("PRIMARY") && c.take("KEY"):
@@ -458,6 +608,7 @@ func (s *Schema) column(table *Table, c *cursor) {
 		case t.is("REFERENCES"):
 			key := ForeignKey{Columns: []string{column.Name}, Table: c.name()}
 			key.References = c.columnList()
+			actions(c, &key)
 			table.ForeignKeys = append(table.ForeignKeys, key)
 		}
 	}
