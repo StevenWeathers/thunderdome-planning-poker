@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Copy, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Square, SquareCheck, Upload } from '@lucide/svelte';
+  import { Copy, DatabaseZap, Download, Eye, EyeOff, FileClock, FolderInput, History, Info, Link, Square, SquareCheck, Upload } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -19,6 +19,8 @@
     onClone: () => void;
     onMove: () => void;
     onTransparent: () => void;
+    /** its public link, left out for those who can't change it */
+    onShare?: () => void;
     /** adds tables of a SQL script */
     onSql: () => void;
     onExport: (format: 'PNG' | 'SVG' | 'PDF' | 'JSON') => void;
@@ -37,6 +39,7 @@
     onClone,
     onMove,
     onTransparent,
+    onShare,
     onSql,
     onExport,
   }: Props = $props();
@@ -53,6 +56,7 @@
     { label: $LL.diagramVersions(), icon: FileClock, onclick: onVersions, testId: 'diagram-history' },
     { label: $LL.diagramHistory(), icon: History, onclick: onHistory, testId: 'diagram-changes' },
     { label: $LL.diagramDetails(), icon: Info, onclick: onDetails, testId: 'diagram-details' },
+    ...(onShare ? [{ label: $LL.diagramShare(), icon: Link, onclick: onShare, testId: 'diagram-share' }] : []),
     ...(canEdit ? [{ label: $LL.diagramClone(), icon: Copy, onclick: onClone, testId: 'diagram-clone' }] : []),
     ...(canEdit && isAdmin
       ? [{ label: $LL.diagramMove(), icon: FolderInput, onclick: onMove, testId: 'diagram-move' }]

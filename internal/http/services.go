@@ -123,6 +123,7 @@ type built struct {
 	feedbackVoteLimiter    *ratelimit.Limiter
 	feedbackReadLimiter    *ratelimit.Limiter
 	storyboardShareLimiter *ratelimit.Limiter
+	diagramShareLimiters   *projectapi.SharedDiagramLimiters
 	// feedbackVoterLimiter counts votes by who casts them, feedbackDuplicates remembers what clients posted
 	feedbackVoterLimiter *ratelimit.Limiter
 	feedbackDuplicates   *feedbackapi.DuplicateGuard

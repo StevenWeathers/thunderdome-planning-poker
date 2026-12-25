@@ -12,6 +12,7 @@
   import DiagramSignOff from '../../components/diagram/DiagramSignOff.svelte';
   import WikiApprovalBadge from '../../components/wiki/WikiApprovalBadge.svelte';
   import DiagramActions from '../../components/diagram/DiagramActions.svelte';
+  import DiagramShare from '../../components/diagram/DiagramShare.svelte';
   import DiagramCompare from '../../components/diagram/DiagramCompare.svelte';
   import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
   import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
@@ -59,6 +60,7 @@
   let version = $state(0);
   let about = $state.raw<{ description: string; labels: DiagramLabel[] }>({ description: '', labels: [] });
   let showDetails = $state(false);
+  let sharing = $state(false);
   let showChanges = $state(false);
   let transfer = $state.raw<{ mode: 'clone' | 'move'; version?: number } | null>(null);
   // set once this tab moves the diagram, whose closing of the connection is then expected
@@ -504,6 +506,9 @@
           onMove={() => openTransfer('move')}
           onTransparent={() => (transparent = !transparent)}
           onSql={() => (addingSql = true)}
+          onShare={isAdmin && !meta.archivedAt && AppConfig.FeatureDiagramPublicLinks
+            ? () => (sharing = true)
+            : undefined}
           onExport={download}
         />
       </div>
@@ -589,6 +594,10 @@
       }}
       onClose={() => (showDetails = false)}
     />
+  {/if}
+
+  {#if sharing}
+    <DiagramShare {xfetch} {notifications} {diagramPath} onClose={() => (sharing = false)} />
   {/if}
 
   {#if transfer}

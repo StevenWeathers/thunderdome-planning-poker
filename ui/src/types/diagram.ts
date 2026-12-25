@@ -235,3 +235,6 @@ export interface DiagramComment extends ThreadedComment {
   targetType: string;
   targetText: string;
 }
+
+/** the published version a diagram's public link shows, as anyone with the link reads it */
+export type SharedDiagram = { name: string; version: number; publishedAt: string; data: DiagramData };

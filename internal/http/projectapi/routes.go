@@ -256,6 +256,15 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/imports/{importId}/mapping", projectImport(s.handleProjectImportMappingSave()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/imports/{importId}/run", projectImport(s.handleProjectImportRun()))
 		diagrams := prefix + "/api/projects/{projectId}/diagrams"
+		// a diagram's public link is made and taken away by the project's admins, and read by anyone with it
+		router.Handle("GET "+diagrams+"/{diagramId}/share", s.ProjectAdmin(s.handleGetProjectDiagramShare()))
+		router.Handle("POST "+diagrams+"/{diagramId}/share", s.ProjectAdmin(s.handleProjectDiagramShareCreate()))
+		router.Handle("DELETE "+diagrams+"/{diagramId}/share", s.ProjectAdmin(s.handleProjectDiagramShareDelete()))
+		if s.Config.FeatureDiagramPublicLinks {
+			shared := prefix + "/api/shared/diagrams/{token}"
+			router.Handle("GET "+shared, s.handleGetSharedDiagram())
+			router.Handle("GET "+shared+"/files/{fileId}", s.handleGetSharedDiagramFile())
+		}
 		diagramSQL := prefix + "/api/projects/{projectId}/diagram-sql"
 		router.Handle("POST "+diagramSQL, s.ProjectUser(s.handleProjectDiagramSQLCreate()))
 		router.Handle("POST "+diagramSQL+"/tables", s.ProjectUser(s.handleProjectDiagramSQLTables()))
