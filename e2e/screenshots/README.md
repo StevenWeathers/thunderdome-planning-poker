@@ -101,6 +101,11 @@ whose names match, so delete the pictures you don't want to keep before committi
 The guide scene `projects, wiki and roadmaps` makes its own small Storefront project and writes `project-*.png` and
 `roadmap.png` to `docs/img`. Retake it with `npm run screenshots -- guide -g "projects, wiki"`.
 
+## Diagram picture
+
+The `diagrams` scene draws in the Storefront project that the `projects` scene makes, so run them together:
+`-g "projects|diagrams"`, then delete the other pictures that took.
+
 ## Admin panel pictures
 
 [admin.capture.ts](admin.capture.ts) takes the pictures of the self-hosting page (`selfhost_admin_dashboard`,

@@ -85,3 +85,16 @@ describe('Projects landing page guides', () => {
     await expect.element(page.getByRole('link', { name })).toHaveAttribute('href', `/guides/${slug}`);
   });
 });
+
+describe('Projects landing page diagrams', () => {
+  it('writes up diagrams with its picture', async () => {
+    render(ProjectsLanding);
+
+    await expect.element(page.getByRole('heading', { name: 'Diagrams Beside the Work' })).toBeInTheDocument();
+    await expect.element(page.getByText('Shapes for software and infrastructure:')).toBeInTheDocument();
+    await expect.element(page.getByText('In the wiki:')).toBeInTheDocument();
+    await expect
+      .element(page.getByAltText('An architecture diagram of a shop in the diagram editor').first())
+      .toBeInTheDocument();
+  });
+});

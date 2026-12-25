@@ -35,6 +35,7 @@ const premiumItem = (text: string) => page.getByRole('listitem').filter({ hasTex
 describe('Pricing page', () => {
   afterEach(() => {
     delete flags.SubscriptionsEnabled;
+    delete flags.FeatureDiagramPublicLinks;
     subscription.Individual.Enabled = true;
     subscription.Team.Enabled = true;
     subscription.Organization.Enabled = true;
@@ -48,6 +49,23 @@ describe('Pricing page', () => {
       .toBeInTheDocument();
     await expect.element(premiumItem('Attach files to wiki pages')).toBeInTheDocument();
     await expect.element(premiumItem('Import from Confluence')).toBeInTheDocument();
+  });
+
+  it('lists diagrams, with public links and own templates as paid', async () => {
+    flags.FeatureDiagramPublicLinks = true;
+    render(Pricing);
+
+    await expect.element(page.getByText(/Live editing together, comments, published versions/)).toBeInTheDocument();
+    await expect.element(premiumItem('Read only public links to diagrams')).toHaveTextContent('Team');
+    await expect.element(premiumItem('Save your own diagrams as the project’s templates')).toHaveTextContent('Team');
+  });
+
+  it('leaves out public diagram links where they are turned off', async () => {
+    flags.FeatureDiagramPublicLinks = false;
+    render(Pricing);
+
+    await expect.element(page.getByText('Your own diagram templates')).toBeInTheDocument();
+    expect(page.getByText('Read only public links to diagrams').query()).toBeNull();
   });
 
   it('lists what planning and goals give for free and what they cost', async () => {

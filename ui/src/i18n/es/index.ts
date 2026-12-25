@@ -503,6 +503,40 @@ const es: Translation = {
     '<strong>Un catálogo de servicios:</strong> Enumera lo que operas, quién es su responsable, de qué depende y el trabajo y los documentos relacionados',
   landingGoalsBadge: 'Leer es gratis, los cambios están en los planes de pago',
   landingGoalsAlt: 'Un objetivo con sus resultados clave, su progreso y un historial de check-ins',
+  landingToolDiagramsName: 'Diagramas',
+  landingToolDiagramsSummary: 'Dibujen juntos sistemas, flujos y modelos de datos.',
+  landingDiagramsTitle: 'Diagramas junto al trabajo',
+  landingDiagramsDescription: 'Dibujen cómo encaja su sistema y guárdenlo en el proyecto que lo construye.',
+  landingDiagramsShapes:
+    '<strong>Formas para software e infraestructura:</strong> Diagramas de flujo, arquitectura, modelos C4, modelos de datos, carriles y sus propias imágenes',
+  landingDiagramsTogether:
+    '<strong>En equipo y con registro:</strong> Editen en directo, comenten, publiquen versiones, pidan aprobación y vean cada cambio',
+  landingDiagramsImport:
+    '<strong>Sin partir de cero:</strong> Empiecen con una plantilla o importen SQL, Mermaid o JSON, y exporten un modelo de datos de vuelta a SQL',
+  landingDiagramsExport:
+    '<strong>Úsenlos donde quieran:</strong> Vincúlenlos a elementos de trabajo y expórtenlos como PNG, SVG o PDF',
+  landingDiagramsWiki: '<strong>En la wiki:</strong> Muestren un diagrama en las páginas que lo explican',
+  landingDiagramsAgents:
+    '<strong>Pregunten a sus herramientas de IA:</strong> Su asistente puede dibujar un diagrama a partir de una descripción o un esquema SQL mediante MCP',
+  landingDiagramsBadge: 'Gratis; enlaces públicos y plantillas propias en los planes de pago',
+  landingDiagramsBadgeTemplates: 'Gratis; plantillas propias en los planes de pago',
+  landingDiagramsAlt: 'Un diagrama de arquitectura de una tienda en el editor de diagramas',
+  landingDiagramsCta: 'Probar los diagramas',
+  pricingDiagramsSummary: 'Dibujen sistemas, flujos y modelos de datos junto al trabajo que describen.',
+  pricingDiagramsFreeEditor:
+    'Formas para diagramas de flujo, arquitectura, C4, modelos de datos e imágenes propias, con plantillas incluidas',
+  pricingDiagramsFreeTogether:
+    'Edición conjunta en directo, comentarios, versiones publicadas, aprobaciones e historial de cambios',
+  pricingDiagramsFreeImport: 'Importen SQL, Mermaid y JSON; exporten SQL, PNG, SVG, PDF y JSON',
+  pricingDiagramsFreeImages: 'Imágenes en los diagramas, incluidas en los 100 MB de imágenes por proyecto',
+  pricingDiagramsFreeWiki: 'Diagramas en páginas de la wiki',
+  pricingDiagramsPremiumLinks: 'Enlaces públicos de solo lectura a diagramas',
+  pricingDiagramsPremiumTemplates: 'Guardar sus diagramas como plantillas del proyecto',
+  pricingDiagramsWhy:
+    'Dibujar es gratis. Paguen para compartir un diagrama fuera de la aplicación y empezar nuevos a partir de los suyos.',
+  pricingDiagramsWhyTemplates: 'Dibujar es gratis. Paguen para empezar nuevos diagramas a partir de los suyos.',
+  pricingPlanTeamDiagrams: 'Enlaces públicos a diagramas y plantillas de diagramas propias',
+  pricingPlanTeamDiagramTemplates: 'Plantillas de diagramas propias',
   pricingPlanningName: 'Planificación y objetivos',
   pricingPlanningSummary:
     'Planifica el trabajo entre proyectos a lo largo del tiempo y vincúlalo con objetivos y con los servicios que operas.',

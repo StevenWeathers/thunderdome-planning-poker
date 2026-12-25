@@ -13,11 +13,13 @@
     Plug,
     RefreshCw,
     Route,
+    Shapes,
     Target,
     Users,
     Zap,
   } from '@lucide/svelte';
   import LL from '../i18n/i18n-svelte';
+  import { diagramFeature } from '../components/landing/diagramFeature';
   import Countries from '../components/user/Countries.svelte';
   import HeroSection from '../components/landing/HeroSection.svelte';
   import FeatureSection from '../components/landing/FeatureSection.svelte';
@@ -61,9 +63,10 @@
   const teamPlans = SubscriptionsEnabled ? 'Team and Organization plans' : undefined;
   const paidPlans = SubscriptionsEnabled ? 'Included in every paid plan' : undefined;
   // the sections after the ones every instance has are numbered in the order they appear, to alternate sides
-  const planningIndex = 5 + (FeatureHealthCheck ? 1 : 0);
+  const diagramsIndex = 5 + (FeatureHealthCheck ? 1 : 0);
+  const planningIndex = diagramsIndex + 1;
   const goalsIndex = planningIndex + 1;
-  const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 3 : 0);
+  const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 4 : 0);
   const mcpIndex = wikiIndex + (FeatureWiki ? 1 : 0);
   const organizationsIndex = mcpIndex + (FeatureMCP ? 1 : 0);
 
@@ -115,6 +118,12 @@
       : []),
     ...(FeatureProject
       ? [
+          {
+            id: 'diagrams',
+            icon: Shapes,
+            name: $LL.landingToolDiagramsName(),
+            summary: $LL.landingToolDiagramsSummary(),
+          },
           {
             id: 'planning',
             icon: Route,
@@ -333,6 +342,14 @@
     {/if}
 
     {#if FeatureProject}
+      <div id="diagrams" class="scroll-mt-8" data-testid="landing-diagrams">
+        <FeatureSection
+          index={diagramsIndex}
+          {...diagramFeature($LL)}
+          cta={{ label: $LL.landingDiagramsCta(), href: appRoutes.projects }}
+        />
+      </div>
+
       <div id="planning" class="scroll-mt-8" data-testid="landing-planning">
         <FeatureSection
           index={planningIndex}

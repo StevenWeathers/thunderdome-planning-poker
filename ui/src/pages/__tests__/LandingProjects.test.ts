@@ -9,7 +9,13 @@ vi.mock('../../config', async importOriginal => {
 
   return {
     ...config,
-    AppConfig: { ...config.AppConfig, FeatureProject: true, FeatureWiki: true, SubscriptionsEnabled: true },
+    AppConfig: {
+      ...config.AppConfig,
+      FeatureProject: true,
+      FeatureWiki: true,
+      FeatureDiagramPublicLinks: true,
+      SubscriptionsEnabled: true,
+    },
   };
 });
 
@@ -90,5 +96,18 @@ describe('Landing page Wiki', () => {
     const overview = page.getByRole('region', { name: 'Every Agile Ceremony, One Arena' });
     await expect.element(overview.getByRole('link', { name: /Wiki/ })).toHaveAttribute('href', '#wiki');
     expect(document.getElementById('wiki')).not.toBeNull();
+  });
+});
+
+describe('Landing page Diagrams', () => {
+  it('has a section, linked from the overview, that says what is paid', async () => {
+    render(Landing, { xfetch: () => Promise.resolve(new Response()) });
+
+    const overview = page.getByRole('region', { name: 'Every Agile Ceremony, One Arena' });
+    await expect.element(overview.getByRole('link', { name: /Diagrams/ })).toHaveAttribute('href', '#diagrams');
+    await expect.element(page.getByRole('heading', { name: 'Diagrams Beside the Work' })).toBeInTheDocument();
+    await expect
+      .element(page.getByText('Free, with public links and your own templates on paid plans'))
+      .toBeInTheDocument();
   });
 });

@@ -495,6 +495,39 @@ const fa: Translation = {
     '<strong>فهرست سرویس‌ها:</strong> آنچه اجرا می‌کنید، مسئول آن، وابستگی‌هایش و کارها و اسناد مرتبط را فهرست کنید',
   landingGoalsBadge: 'خواندن رایگان است و ویرایش در طرح‌های پولی قرار دارد',
   landingGoalsAlt: 'یک هدف با نتایج کلیدی، پیشرفت آن‌ها و تاریخچه ثبت پیشرفت',
+  landingToolDiagramsName: 'نمودارها',
+  landingToolDiagramsSummary: 'سیستم‌ها، جریان‌ها و مدل‌های داده را با هم رسم کنید.',
+  landingDiagramsTitle: 'نمودارها در کنار کار',
+  landingDiagramsDescription:
+    'نحوهٔ کنار هم قرار گرفتن سیستم خود را رسم کنید و آن را در همان پروژه‌ای که آن را می‌سازد نگه دارید.',
+  landingDiagramsShapes:
+    '<strong>شکل‌هایی برای نرم‌افزار و زیرساخت:</strong> فلوچارت، معماری، مدل‌های C4، مدل‌های داده، مسیرهای شنا و تصاویر خودتان',
+  landingDiagramsTogether:
+    '<strong>با هم و با سابقه:</strong> زنده ویرایش کنید، نظر بدهید، نسخه منتشر کنید، تأیید بخواهید و هر تغییر را ببینید',
+  landingDiagramsImport:
+    '<strong>بدون صفحهٔ خالی:</strong> از یک قالب شروع کنید یا SQL، Mermaid یا JSON وارد کنید و مدل داده را دوباره به SQL خروجی بگیرید',
+  landingDiagramsExport:
+    '<strong>همه‌جا قابل استفاده:</strong> آن را به موارد کاری پیوند دهید و به صورت PNG، SVG یا PDF خروجی بگیرید',
+  landingDiagramsWiki: '<strong>در ویکی:</strong> نمودار را در صفحه‌هایی که توضیحش می‌دهند نمایش دهید',
+  landingDiagramsAgents:
+    '<strong>از ابزارهای هوش مصنوعی خود بخواهید:</strong> دستیار شما می‌تواند از طریق MCP از روی یک توضیح یا طرح‌وارهٔ SQL نمودار بکشد',
+  landingDiagramsBadge: 'رایگان؛ پیوندهای عمومی و قالب‌های خودتان در طرح‌های پولی',
+  landingDiagramsBadgeTemplates: 'رایگان؛ قالب‌های خودتان در طرح‌های پولی',
+  landingDiagramsAlt: 'نمودار معماری یک فروشگاه در ویرایشگر نمودار',
+  landingDiagramsCta: 'نمودارها را امتحان کنید',
+  pricingDiagramsSummary: 'سیستم‌ها، جریان‌ها و مدل‌های داده را در کنار کاری که توصیف می‌کنند رسم کنید.',
+  pricingDiagramsFreeEditor: 'شکل‌هایی برای فلوچارت، معماری، C4، مدل‌های داده و تصاویر خودتان، همراه با قالب‌های آماده',
+  pricingDiagramsFreeTogether: 'ویرایش زندهٔ گروهی، نظرها، نسخه‌های منتشرشده، تأیید و تاریخچهٔ تغییرات',
+  pricingDiagramsFreeImport: 'وارد کردن SQL، Mermaid و JSON؛ خروجی SQL، PNG، SVG، PDF و JSON',
+  pricingDiagramsFreeImages: 'تصاویر در نمودارها، محاسبه‌شده در ۱۰۰ مگابایت تصویر هر پروژه',
+  pricingDiagramsFreeWiki: 'نمایش نمودارها در صفحه‌های ویکی',
+  pricingDiagramsPremiumLinks: 'پیوندهای عمومی فقط‌خواندنی به نمودارها',
+  pricingDiagramsPremiumTemplates: 'ذخیرهٔ نمودارهای خودتان به عنوان قالب‌های پروژه',
+  pricingDiagramsWhy:
+    'رسم کردن رایگان است. برای اشتراک‌گذاری نمودار خارج از برنامه و شروع نمودارهای تازه از روی نمودارهای خودتان هزینه بپردازید.',
+  pricingDiagramsWhyTemplates: 'رسم کردن رایگان است. برای شروع نمودارهای تازه از روی نمودارهای خودتان هزینه بپردازید.',
+  pricingPlanTeamDiagrams: 'پیوندهای عمومی نمودار و قالب‌های نمودار خودتان',
+  pricingPlanTeamDiagramTemplates: 'قالب‌های نمودار خودتان',
   pricingPlanningName: 'برنامه‌ریزی و اهداف',
   pricingPlanningSummary:
     'کار را در میان پروژه‌ها و در طول زمان برنامه‌ریزی کنید و آن را به اهداف و سرویس‌هایی که اجرا می‌کنید پیوند دهید.',

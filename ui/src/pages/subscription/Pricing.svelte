@@ -18,6 +18,7 @@
     RefreshCw,
     Route,
     Settings,
+    Shapes,
     ShieldCheck,
     Sparkles,
     Sprout,
@@ -51,6 +52,7 @@
     FeatureProjectWebhooks,
     FeatureWiki,
     FeatureMCP,
+    FeatureDiagramPublicLinks,
     FeatureUserAvatarUploads,
     OrganizationsEnabled,
     Subscription,
@@ -222,6 +224,30 @@
               { text: '200 MB of images per project, twice the free amount', tier: 'team' as Tier },
             ],
             why: 'Everyday tracking and reports are free. Pay when you want to bring an existing backlog over, model your own workflow, let others send in requests, connect other tools, or invite the people outside your organization who need to see the work.',
+          },
+        ]
+      : []),
+    ...(FeatureProject
+      ? [
+          {
+            id: 'diagrams',
+            icon: Shapes,
+            name: $LL.landingToolDiagramsName(),
+            summary: $LL.pricingDiagramsSummary(),
+            free: [
+              { text: $LL.pricingDiagramsFreeEditor() },
+              { text: $LL.pricingDiagramsFreeTogether() },
+              { text: $LL.pricingDiagramsFreeImport() },
+              { text: $LL.pricingDiagramsFreeImages() },
+              ...(FeatureWiki ? [{ text: $LL.pricingDiagramsFreeWiki() }] : []),
+            ],
+            premium: [
+              ...(FeatureDiagramPublicLinks
+                ? [{ text: $LL.pricingDiagramsPremiumLinks(), tier: 'team' as Tier }]
+                : []),
+              { text: $LL.pricingDiagramsPremiumTemplates(), tier: 'team' as Tier },
+            ],
+            why: FeatureDiagramPublicLinks ? $LL.pricingDiagramsWhy() : $LL.pricingDiagramsWhyTemplates(),
           },
         ]
       : []),
@@ -436,6 +462,9 @@
             {@render planItem(FolderKanban, 'Projects', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {/if}
           {#if FeatureProject}
+            {@render planItem(Shapes, $LL.landingToolDiagramsName(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {/if}
+          {#if FeatureProject}
             {@render planItem(Route, $LL.pricingPlanFreePlanning(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {/if}
           {#if FeatureWiki}
@@ -508,6 +537,9 @@
             {/if}
             {#if FeatureProject}
               {@render planItem(FolderKanban, 'Project imports, custom workflows, forms, webhooks, attachments and outside collaborators', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+            {/if}
+            {#if FeatureProject}
+              {@render planItem(Shapes, FeatureDiagramPublicLinks ? $LL.pricingPlanTeamDiagrams() : $LL.pricingPlanTeamDiagramTemplates(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
             {#if FeatureProject}
               {@render planItem(Route, $LL.pricingPlanTeamPlanning(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}

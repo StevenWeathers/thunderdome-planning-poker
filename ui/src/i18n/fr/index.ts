@@ -503,6 +503,40 @@ const fr: Translation = {
     '<strong>Un catalogue de services :</strong> Listez ce que vous exploitez, qui en est responsable, ses dépendances, ainsi que le travail et les documents associés',
   landingGoalsBadge: 'Lecture gratuite, modifications dans les offres payantes',
   landingGoalsAlt: "Un objectif avec ses résultats clés, leur avancement et l'historique des points d'étape",
+  landingToolDiagramsName: 'Diagrammes',
+  landingToolDiagramsSummary: 'Dessinez ensemble systèmes, flux et modèles de données.',
+  landingDiagramsTitle: 'Des diagrammes à côté du travail',
+  landingDiagramsDescription: 'Dessinez comment votre système s’articule et gardez-le dans le projet qui le construit.',
+  landingDiagramsShapes:
+    '<strong>Des formes pour le logiciel et l’infrastructure :</strong> organigrammes, architecture, modèles C4, modèles de données, couloirs et vos propres images',
+  landingDiagramsTogether:
+    '<strong>Ensemble, avec une trace :</strong> modifiez en direct, commentez, publiez des versions, demandez une approbation et voyez chaque changement',
+  landingDiagramsImport:
+    '<strong>Pas de page blanche :</strong> partez d’un modèle ou importez du SQL, du Mermaid ou du JSON, et réexportez un modèle de données en SQL',
+  landingDiagramsExport:
+    '<strong>Utilisable partout :</strong> liez-le à des éléments de travail et exportez-le en PNG, SVG ou PDF',
+  landingDiagramsWiki: '<strong>Dans le wiki :</strong> affichez un diagramme sur les pages qui l’expliquent',
+  landingDiagramsAgents:
+    '<strong>Demandez à vos outils d’IA :</strong> votre assistant peut dessiner un diagramme à partir d’une description ou d’un schéma SQL via MCP',
+  landingDiagramsBadge: 'Gratuit ; liens publics et modèles personnels dans les offres payantes',
+  landingDiagramsBadgeTemplates: 'Gratuit ; modèles personnels dans les offres payantes',
+  landingDiagramsAlt: 'Un diagramme d’architecture d’une boutique dans l’éditeur de diagrammes',
+  landingDiagramsCta: 'Essayer les diagrammes',
+  pricingDiagramsSummary: 'Dessinez systèmes, flux et modèles de données à côté du travail qu’ils décrivent.',
+  pricingDiagramsFreeEditor:
+    'Des formes pour organigrammes, architecture, C4, modèles de données et vos images, avec des modèles intégrés',
+  pricingDiagramsFreeTogether:
+    'Modification en direct à plusieurs, commentaires, versions publiées, approbations et historique',
+  pricingDiagramsFreeImport: 'Import SQL, Mermaid et JSON ; export SQL, PNG, SVG, PDF et JSON',
+  pricingDiagramsFreeImages: 'Images dans les diagrammes, comptées dans les 100 Mo d’images par projet',
+  pricingDiagramsFreeWiki: 'Des diagrammes dans les pages du wiki',
+  pricingDiagramsPremiumLinks: 'Liens publics en lecture seule vers les diagrammes',
+  pricingDiagramsPremiumTemplates: 'Enregistrer vos diagrammes comme modèles du projet',
+  pricingDiagramsWhy:
+    'Dessiner est gratuit. Payez pour partager un diagramme hors de l’application et en créer à partir des vôtres.',
+  pricingDiagramsWhyTemplates: 'Dessiner est gratuit. Payez pour créer des diagrammes à partir des vôtres.',
+  pricingPlanTeamDiagrams: 'Liens publics vers les diagrammes et vos modèles de diagrammes',
+  pricingPlanTeamDiagramTemplates: 'Vos modèles de diagrammes',
   pricingPlanningName: 'Planification et objectifs',
   pricingPlanningSummary:
     'Planifiez le travail entre les projets au fil du temps et reliez-le aux objectifs et aux services que vous exploitez.',
