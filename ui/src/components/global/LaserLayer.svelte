@@ -53,7 +53,7 @@
         Math.min(ease(1 - (now - point.time) / DECAY_MS), ease(1 - (last - i) / DECAY_LENGTH)),
       ]);
       const outline = getStroke(input, {
-        size: 5,
+        size: 3.5,
         thinning: 1,
         smoothing: 0.5,
         streamline: 0.4,

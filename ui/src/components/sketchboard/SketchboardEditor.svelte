@@ -168,7 +168,7 @@
     ['yellow', $LL.diagramColorYellow()],
     ['pink', $LL.diagramColorPink()],
   ]);
-  const SELF_LASER = '#ef4444';
+  const SELF_LASER = '#dc2626';
   // the trail is so many points long, so they are taken about once a frame: a fast mouse would use them up at once
   const LASER_APART = 14;
   let pointedAt = 0;
