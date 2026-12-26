@@ -18,6 +18,7 @@
 
   let diagram = $state.raw<SharedDiagram | null>(null);
   let missing = $state(false);
+  let full = $state(false);
   let editor = $state<ReturnType<typeof DiagramEditor>>();
 
   onMount(() => {
@@ -54,8 +55,11 @@
       <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">
         {$LL.diagramVersionNumber({ version: diagram.version })} · {new Date(diagram.publishedAt).toLocaleDateString()}
       </p>
-      <div class="h-[calc(100vh-14rem)] min-h-[24rem]" data-testid="shared-diagram">
-        <DiagramEditor bind:this={editor} data={diagram.data} readonly />
+      <div
+        class={full ? 'fixed inset-0 z-40 bg-slate-100 p-3 dark:bg-gray-900' : 'h-[calc(100vh-14rem)] min-h-[24rem]'}
+        data-testid="shared-diagram"
+      >
+        <DiagramEditor bind:this={editor} data={diagram.data} readonly {full} onFull={next => (full = next)} />
       </div>
     {/if}
   </div>

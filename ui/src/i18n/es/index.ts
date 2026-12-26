@@ -3871,6 +3871,8 @@ const es: Translation = {
   diagramZoomIn: 'Acercar',
   diagramZoomOut: 'Alejar',
   diagramFit: 'Ajustar a la pantalla',
+  diagramFullScreen: 'Pantalla completa',
+  diagramExitFullScreen: 'Salir de pantalla completa',
   diagramProperties: 'Propiedades',
   diagramLabel: 'Etiqueta',
   diagramColor: 'Color',

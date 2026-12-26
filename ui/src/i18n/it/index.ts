@@ -3872,6 +3872,8 @@ const it: Translation = {
   diagramZoomIn: 'Ingrandisci',
   diagramZoomOut: 'Riduci',
   diagramFit: 'Adatta allo schermo',
+  diagramFullScreen: 'Schermo intero',
+  diagramExitFullScreen: 'Esci da schermo intero',
   diagramProperties: 'Proprietà',
   diagramLabel: 'Etichetta',
   diagramColor: 'Colore',

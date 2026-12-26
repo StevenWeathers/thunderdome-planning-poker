@@ -15359,6 +15359,14 @@ type RootTranslation = {
 	 */
 	diagramFit: string
 	/**
+	 * F​u​l​l​ ​s​c​r​e​e​n
+	 */
+	diagramFullScreen: string
+	/**
+	 * E​x​i​t​ ​f​u​l​l​ ​s​c​r​e​e​n
+	 */
+	diagramExitFullScreen: string
+	/**
 	 * P​r​o​p​e​r​t​i​e​s
 	 */
 	diagramProperties: string
@@ -48924,6 +48932,14 @@ export type TranslationFunctions = {
 	 * Fit to screen
 	 */
 	diagramFit: () => LocalizedString
+	/**
+	 * Full screen
+	 */
+	diagramFullScreen: () => LocalizedString
+	/**
+	 * Exit full screen
+	 */
+	diagramExitFullScreen: () => LocalizedString
 	/**
 	 * Properties
 	 */

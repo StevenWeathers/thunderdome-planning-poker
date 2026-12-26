@@ -3891,6 +3891,8 @@ const fr: Translation = {
   diagramZoomIn: 'Zoom avant',
   diagramZoomOut: 'Zoom arrière',
   diagramFit: 'Ajuster à l’écran',
+  diagramFullScreen: 'Plein écran',
+  diagramExitFullScreen: 'Quitter le plein écran',
   diagramProperties: 'Propriétés',
   diagramLabel: 'Libellé',
   diagramColor: 'Couleur',

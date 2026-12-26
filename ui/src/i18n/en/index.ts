@@ -3839,6 +3839,8 @@ const en: BaseTranslation = {
   diagramZoomIn: 'Zoom in',
   diagramZoomOut: 'Zoom out',
   diagramFit: 'Fit to screen',
+  diagramFullScreen: 'Full screen',
+  diagramExitFullScreen: 'Exit full screen',
   diagramProperties: 'Properties',
   diagramLabel: 'Label',
   diagramColor: 'Color',

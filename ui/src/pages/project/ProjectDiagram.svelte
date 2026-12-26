@@ -60,6 +60,7 @@
   let saved = $state(true);
   let connected = $state(false);
   let others = $state.raw<Collaborator[]>([]);
+  let full = $state(false);
   let version = $state(0);
   let about = $state.raw<{ description: string; labels: DiagramLabel[] }>({ description: '', labels: [] });
   let showDetails = $state(false);
@@ -400,7 +401,13 @@
   archivedByName={meta.archivedByName}
 >
   {#if diagram}
-    <div class="flex h-[calc(100vh-8rem)] min-h-[32rem] flex-col gap-3 p-3 text-gray-800 dark:text-gray-200">
+    <!-- full screen is under dialogs and notifications, over everything else -->
+    <div
+      class="flex flex-col gap-3 p-3 text-gray-800 dark:text-gray-200 {full
+        ? 'fixed inset-0 z-40 bg-slate-100 dark:bg-gray-900'
+        : 'h-[calc(100vh-8rem)] min-h-[32rem]'}"
+      data-testid="diagram-workspace"
+    >
       <nav aria-label={$LL.diagramTrail()} data-testid="diagram-trail">
         <ol class="flex flex-wrap items-center gap-1 text-sm">
           <li>
@@ -554,6 +561,8 @@
           onComment={() => (showComments = true)}
           onSelect={ids => (selectedIds = ids)}
           hideProperties={showComments}
+          {full}
+          onFull={next => (full = next)}
         >
           {#snippet linkSection(link, change)}
             <DiagramLinkSection

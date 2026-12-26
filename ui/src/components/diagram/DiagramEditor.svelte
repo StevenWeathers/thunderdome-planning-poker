@@ -21,7 +21,9 @@
     Network,
     Lock,
     LockOpen,
+    Expand,
     Maximize,
+    Shrink,
     Redo2,
     SendToBack,
     Spline,
@@ -145,6 +147,10 @@
     onSelect?: (ids: string[]) => void;
     /** leaves out the panel of what is selected, where something else is beside the drawing */
     hideProperties?: boolean;
+    /** whether the editor has the whole window, which what holds it lays out */
+    full?: boolean;
+    /** asks for the whole window, or gives it back. Left out where it can't be had. */
+    onFull?: (full: boolean) => void;
   }
 
   let {
@@ -167,6 +173,8 @@
     onComment,
     onSelect,
     hideProperties = false,
+    full = false,
+    onFull,
   }: Props = $props();
 
   const HISTORY = 100;
@@ -712,6 +720,8 @@
     else if (command && key === 'y') step('future');
     else if (key === 'delete' || key === 'backspace') deleteSelected();
     else if (key === 'escape') {
+      // backed out of one thing at a time, leaving full screen last
+      if (!menu && !selected.size) return;
       menu = null;
       select([]);
     } else if (key === 'pagedown' || key === 'pageup') cycle(key === 'pagedown' ? 1 : -1);
@@ -722,6 +732,13 @@
     } else return;
     event.preventDefault();
     event.stopPropagation();
+  }
+
+  // Escape reaches here from anywhere on the page, once nothing nearer has used it
+  function leaveFull(event: KeyboardEvent) {
+    if (!full || event.key !== 'Escape' || event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
+    if ((event.target as Element | null)?.closest?.('input, textarea, select, [role="menu"]')) return;
+    onFull?.(false);
   }
 
   const chosenIds = () => chosenNodes.map(node => node.id);
@@ -943,6 +960,7 @@
   const menuClass = 'block w-full px-3 py-1.5 text-start hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700';
 </script>
 
+<svelte:window onkeydown={leaveFull} />
 <svelte:document oncopy={copyEvent} onpaste={pasteEvent} />
 
 {#snippet swatches(
@@ -1051,6 +1069,11 @@
       unfollow();
       fit();
     })}
+    {#if onFull}
+      {@render tool(full ? $LL.diagramExitFullScreen() : $LL.diagramFullScreen(), full ? Shrink : Expand, () =>
+        onFull(!full),
+      )}
+    {/if}
   </div>
 
   <div class="flex min-h-0 flex-1" dir="ltr">

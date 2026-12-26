@@ -82,6 +82,22 @@ describe('DiagramEditor', () => {
     expect(latest().nodes[0].text).toBe('API');
   });
 
+  it('asks for the whole window, and leaves it with Escape once nothing else is to be backed out of', async () => {
+    const onFull = vi.fn();
+    const { view } = open({ nodes: [server], edges: [] }, { onFull });
+
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    expect(onFull).toHaveBeenLastCalledWith(true);
+
+    await view.rerender({ full: true });
+    canvas().focus();
+    await userEvent.keyboard('{Control>}a{/Control}{Escape}');
+    // the first one only lets go of what was selected
+    expect(onFull).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard('{Escape}');
+    expect(onFull).toHaveBeenLastCalledWith(false);
+  });
+
   it('shows where others are', async () => {
     open(
       { nodes: [server], edges: [] },
