@@ -7,6 +7,10 @@
   import SketchboardSaveTemplate from './SketchboardSaveTemplate.svelte';
   import SketchboardHistory from './SketchboardHistory.svelte';
   import SketchboardVersions from './SketchboardVersions.svelte';
+  import SketchboardComments from './SketchboardComments.svelte';
+  import { elementKindName } from './sketchNames';
+  import { MessageSquare, Eye } from '@lucide/svelte';
+  import type { SketchElement } from './sketchModel';
   import { createSaver, type SaveState } from './sketchSync';
   import { openSketchLive, type Collaborator, type SketchLive } from './sketchLive';
   import type { SketchChange } from './sketchMerge';
@@ -18,7 +22,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { CanvasColor, Sketchboard } from '../../types/sketchboard';
+  import type { CanvasColor, Sketchboard, SketchboardComment } from '../../types/sketchboard';
 
   interface Props {
     xfetch: ApiClient;
@@ -49,6 +53,44 @@
   let canSaveTemplate = $state(false);
   let savingTemplate = $state(false);
   let showing = $state<'history' | 'versions'>();
+  let comments = $state.raw<SketchboardComment[]>([]);
+  let commenting = $state(false);
+  let watching = $state(false);
+  let chosen = $state.raw<string[]>([]);
+  let drawnNow = $state.raw<SketchElement[]>([]);
+  let asked = 0;
+
+  // the open threads about each element
+  const marks = $derived.by(() => {
+    const counts = new Map<string, number>();
+    const roots = new Map(comments.filter(c => !c.parent_id && !c.resolvedAt && c.targetId).map(c => [c.id, c.targetId]));
+    for (const comment of comments) {
+      const target = roots.get(comment.parent_id || comment.id);
+      if (target) counts.set(target, (counts.get(target) ?? 0) + 1);
+    }
+
+    return [...counts].map(([id, count]) => {
+      const type = drawnNow.find(el => el.id === id)?.type ?? '';
+      return { id, count, label: $LL.sketchCommentsOn({ count, name: elementKindName($LL, type) }) };
+    });
+  });
+
+  function loadComments() {
+    const ticket = ++asked;
+    xfetch(`${path}/comments`)
+      .then(res => res.json())
+      .then(result => ticket === asked && Array.isArray(result.data) && (comments = result.data))
+      .catch(() => {});
+  }
+
+  function toggleWatch() {
+    const next = !watching;
+    watching = next;
+    xfetch(`${path}/watch`, { method: 'PUT', body: { watching: next } }).catch(() => {
+      watching = !next;
+      notifications.danger($LL.sketchWatchError());
+    });
+  }
 
   const path = $derived(`${apiPrefix}/sketchboards/${sketchboardId}`);
 
@@ -129,6 +171,8 @@
     live = connect(path, {
       connected: () => {
         offline = false;
+        // some may have been made while away
+        loadComments();
         // a little of the board says whether anything was missed, without reading all of it
         read('?preview=true')
           .then(found => {
@@ -148,6 +192,7 @@
       others: found => (others = found),
       denied: ids => editor?.denied(ids),
       gone: () => (gone = true),
+      commented: loadComments,
     });
   }
 
@@ -225,6 +270,13 @@
 
   onMount(() => {
     load();
+    loadComments();
+    // a notification about a comment opens them
+    commenting = new URLSearchParams(window.location.search).has('comments');
+    xfetch(`${path}/watch`)
+      .then(res => res.json())
+      .then(result => (watching = result.data.watching))
+      .catch(() => {});
     if (canManage && !readOnly) {
       xfetch(`${apiPrefix}/sketchboard-templates`)
         .then(res => res.json())
@@ -270,6 +322,15 @@
   {/snippet}
   <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400">
     {@render status()}
+    <HollowButton color={watching ? 'blue' : 'gray'} onClick={toggleWatch} testid="sketchboard-watch">
+      <Eye class="me-1 inline-block h-4 w-4" aria-hidden="true" />
+      {watching ? $LL.sketchWatching() : $LL.sketchWatch()}
+    </HollowButton>
+    <HollowButton onClick={() => (commenting = !commenting)} testid="sketchboard-comments">
+      <MessageSquare class="me-1 inline-block h-4 w-4" aria-hidden="true" />
+      {$LL.sketchComments()}
+      {#if comments.length}({comments.length}){/if}
+    </HollowButton>
     <HollowButton
       onClick={async () => {
         // so that the last of what was drawn is in it
@@ -319,8 +380,19 @@
       onClose={() => (savingTemplate = false)}
     />
   {/if}
-  <SketchboardEditor
-    {status}
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start">
+    <div class="min-w-0 flex-1">
+      <SketchboardEditor
+        {marks}
+        onmark={id => {
+          editor?.show(id);
+          commenting = true;
+        }}
+        onselect={(ids, elements) => {
+          chosen = ids;
+          drawnNow = elements;
+        }}
+        {status}
     {background}
     onbackground={readOnly ? undefined : recolor}
     onlaser={(trail, points) => live?.laser(trail, points)}
@@ -335,7 +407,24 @@
     onfull={() => notifications.danger($LL.sketchboardFull())}
     {images}
     onproblem={message => notifications.danger(message)}
-  />
+      />
+    </div>
+    {#if commenting}
+      <SketchboardComments
+        {xfetch}
+        {notifications}
+        boardPath={path}
+        elements={drawnNow}
+        {comments}
+        subject={chosen.length === 1 ? chosen[0] : null}
+        {readOnly}
+        isAdmin={canManage}
+        onChanged={loadComments}
+        onShow={id => editor?.show(id)}
+        onClose={() => (commenting = false)}
+      />
+    {/if}
+  </div>
 {/if}
 {#if leaving}
   <DeleteConfirmation

@@ -51,6 +51,8 @@ export interface LiveHandlers {
   /** elements asked for that someone else has */
   denied: (ids: string[]) => void;
   gone: () => void;
+  /** the comments are to be read again */
+  commented?: () => void;
   /** more of the trail of someone's laser pointer, as x, y pairs */
   laser?: (trail: string, color: string, points: number[]) => void;
 }
@@ -258,6 +260,8 @@ export function openSketchLive(path: string, handlers: LiveHandlers) {
     } else if (message.type === 'user_left') {
       for (const [key, other] of others) if (other.userId === message.userId) others.delete(key);
       present();
+    } else if (message.type === 'comments') {
+      handlers.commented?.();
     } else if (message.type === 'gone') {
       handlers.gone();
     }

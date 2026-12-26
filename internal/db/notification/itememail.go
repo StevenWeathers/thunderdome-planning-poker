@@ -96,8 +96,10 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(i.title, ''), COALESCE(project.id::text, hp.id::text, ''), COALESCE(project.name, hp.name, ''),
 			COALESCE(dg.id::text, ''), COALESCE(dg.name, ''), COALESCE(c.data->>'version', ''),
 			COALESCE(c.data->>'status', ''), COALESCE(r.id::text, ''), COALESCE(r.name, ''), COALESCE(c.data->>'health', ''),
-			COALESCE(c.data->>'projectId', ''), COALESCE(c.data->>'teamId', ''), COALESCE(c.data->>'departmentId', ''),
-			COALESCE(c.data->>'organizationId', ''),
+			COALESCE(c.data->>'projectId', skb.project_id::text, ''), COALESCE(c.data->>'teamId', skb.team_id::text, ''),
+			COALESCE(c.data->>'departmentId', skb.department_id::text, ''),
+			COALESCE(c.data->>'organizationId', skb.organization_id::text, skbd.organization_id::text, ''),
+			COALESCE(skb.id::text, ''), COALESCE(skb.name, ''),
 			COALESCE(sb.id::text, ''), COALESCE(sb.name, ''), COALESCE(c.data->>'storyId', ''), COALESCE(story.name, ''),
 			COALESCE(tm.id::text, ''), COALESCE(tm.name, ''), COALESCE(rt.id::text, ''), COALESCE(rt.name, ''),
 			COALESCE(c.data->>'checkinId', ''), COALESCE(c.data->>'checkinDate', ''),
@@ -113,6 +115,7 @@ func (s *Service) ItemEmailClaim(
 				OR (wp.id IS NOT NULL AND `+wikiNoticeAudience("c.type", "u", "c.user_id", "c.reference_id")+`)
 				OR (wq.id IS NOT NULL AND `+wikiQuestionAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (dg.id IS NOT NULL AND `+diagramAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (skb.id IS NOT NULL AND `+sketchboardAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (hp.id IS NOT NULL AND `+projectAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
@@ -124,6 +127,8 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type = ANY($10::text[])
 		LEFT JOIN thunderdome.diagram dg ON dg.id = c.reference_id AND c.type = ANY($19::text[])
 		LEFT JOIN thunderdome.project ON project.id = COALESCE(i.project_id, dg.project_id)
+		LEFT JOIN thunderdome.sketchboard skb ON skb.id = c.reference_id AND c.type = ANY($20::text[])
+		LEFT JOIN thunderdome.organization_department skbd ON skbd.id = skb.department_id
 		LEFT JOIN thunderdome.roadmap r ON r.id = c.reference_id AND c.type = $6
 		LEFT JOIN thunderdome.storyboard sb ON sb.id = c.reference_id AND c.type = ANY($7::text[])
 		LEFT JOIN thunderdome.storyboard_story story ON story.id = NULLIF(c.data->>'storyId', '')::uuid AND story.storyboard_id = sb.id
@@ -148,7 +153,8 @@ func (s *Service) ItemEmailClaim(
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
 			thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes,
-			thunderdome.ReviewReminderNotificationTypes, thunderdome.DiagramNotificationTypes),
+			thunderdome.ReviewReminderNotificationTypes, thunderdome.DiagramNotificationTypes,
+			thunderdome.SketchboardNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth,
 			thunderdome.NotificationTypeWikiMentioned, thunderdome.NotificationTypeWikiCommentMentioned,
 			thunderdome.NotificationTypeWikiCommentReply, thunderdome.NotificationTypeWikiPageUpdated,
@@ -164,6 +170,7 @@ func (s *Service) ItemEmailClaim(
 		thunderdome.NotificationTypeWikiPageUpdated, wikiSaveQuietWindow, thunderdome.WikiQuestionNotificationTypes,
 		thunderdome.NotificationTypeOrgCredentialExpiring, thunderdome.ReviewReminderNotificationTypes,
 		thunderdome.NotificationTypeReviewOverdue, thunderdome.DiagramNotificationTypes,
+		thunderdome.SketchboardNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -179,7 +186,7 @@ func (s *Service) ItemEmailClaim(
 		if err := rows.Scan(
 			&q.ID, &q.Type, &q.UserName, &q.UserEmail, &q.Actor, &q.ItemID, &q.ItemKey, &q.ItemTitle, &q.ProjectID,
 			&q.ProjectName, &q.DiagramID, &q.DiagramName, &q.Version, &q.Status, &q.RoadmapID, &q.RoadmapName, &q.Health, &q.OwnerProjectID, &q.OwnerTeamID,
-			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
+			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.SketchboardID, &q.SketchboardName, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
 			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
 			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle, &q.CredentialName, &q.CredentialExpiry,
 			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName, &attempts, &sendable,

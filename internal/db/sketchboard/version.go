@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -56,6 +57,9 @@ func (s *Service) PublishSketchboard(ctx context.Context, scope thunderdome.Sket
 	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("publish sketchboard error: %w", err)
 	}
+
+	s.tellWatchers(ctx, thunderdome.NotificationTypeSketchboardPublished, id, userID,
+		map[string]string{"version": strconv.Itoa(version)}, nil)
 
 	return version, nil
 }
@@ -159,7 +163,10 @@ func (s *Service) SketchboardImages(ctx context.Context, id string) ([]string, e
 		UNION SELECT p.value->>'image' FROM thunderdome.sketchboard_history h CROSS JOIN LATERAL jsonb_each(h.previous) p
 			WHERE h.sketchboard_id = $1 AND p.value ? 'image'
 		UNION SELECT e->>'image' FROM thunderdome.sketchboard_version v
-			CROSS JOIN LATERAL jsonb_array_elements(v.data->'elements') e WHERE v.sketchboard_id = $1 AND e ? 'image'`, id)
+			CROSS JOIN LATERAL jsonb_array_elements(v.data->'elements') e WHERE v.sketchboard_id = $1 AND e ? 'image'
+		UNION SELECT m[1] FROM thunderdome.sketchboard_comment c
+			CROSS JOIN LATERAL regexp_matches(c.comment, '/sketchboards/[0-9a-f-]+/images/([0-9a-f-]{36})', 'g') m
+			WHERE c.sketchboard_id = $1`, id)
 	if err != nil {
 		return nil, fmt.Errorf("list sketchboard pictures error: %w", err)
 	}

@@ -21276,6 +21276,441 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments": {
+            "get": {
+                "description": "get the comments of a sketchboard, replies among them, oldest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a sketchboard or one of its elements, or replies to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Create Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments/{commentId}": {
+            "put": {
+                "description": "changes what a comment says, only its writer may",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Update Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the person's reaction to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "takes back the person's own reaction",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reactionId",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread a comment starts as done, or open again",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Resolve Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
                 "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
@@ -21798,6 +22233,61 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/mentionable": {
+            "get": {
+                "description": "get the people a comment on the sketchboard can mention, those who can open it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Mentionable",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiMentionable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/move": {
             "post": {
                 "description": "moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns\nit. Its pictures are copied along, and it isn't moved when there is no room for them.",
@@ -22121,6 +22611,108 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/watch": {
+            "get": {
+                "description": "get whether the person is told of new versions of and comments on a sketchboard",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardWatch"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "starts or stops telling the person of new versions of and comments on a sketchboard",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Set Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardWatch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -29347,6 +29939,441 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments": {
+            "get": {
+                "description": "get the comments of a sketchboard, replies among them, oldest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a sketchboard or one of its elements, or replies to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Create Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}": {
+            "put": {
+                "description": "changes what a comment says, only its writer may",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Update Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the person's reaction to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "takes back the person's own reaction",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reactionId",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread a comment starts as done, or open again",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Resolve Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
                 "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
@@ -29869,6 +30896,61 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/mentionable": {
+            "get": {
+                "description": "get the people a comment on the sketchboard can mention, those who can open it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Mentionable",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiMentionable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/move": {
             "post": {
                 "description": "moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns\nit. Its pictures are copied along, and it isn't moved when there is no room for them.",
@@ -30192,6 +31274,108 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/watch": {
+            "get": {
+                "description": "get whether the person is told of new versions of and comments on a sketchboard",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardWatch"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "starts or stops telling the person of new versions of and comments on a sketchboard",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Set Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardWatch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -60645,6 +61829,441 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/comments": {
+            "get": {
+                "description": "get the comments of a sketchboard, replies among them, oldest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a sketchboard or one of its elements, or replies to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Create Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/comments/{commentId}": {
+            "put": {
+                "description": "changes what a comment says, only its writer may",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Update Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the person's reaction to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "takes back the person's own reaction",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reactionId",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread a comment starts as done, or open again",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Resolve Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
                 "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
@@ -61167,6 +62786,61 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/mentionable": {
+            "get": {
+                "description": "get the people a comment on the sketchboard can mention, those who can open it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Mentionable",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiMentionable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/sketchboards/{sketchboardId}/move": {
             "post": {
                 "description": "moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns\nit. Its pictures are copied along, and it isn't moved when there is no room for them.",
@@ -61490,6 +63164,108 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/watch": {
+            "get": {
+                "description": "get whether the person is told of new versions of and comments on a sketchboard",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardWatch"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "starts or stops telling the person of new versions of and comments on a sketchboard",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Set Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardWatch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -71125,6 +72901,441 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments": {
+            "get": {
+                "description": "get the comments of a sketchboard, replies among them, oldest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a sketchboard or one of its elements, or replies to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Create Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}": {
+            "put": {
+                "description": "changes what a comment says, only its writer may",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Update Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the person's reaction to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "takes back the person's own reaction",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reactionId",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread a comment starts as done, or open again",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Resolve Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
                 "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
@@ -71647,6 +73858,61 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/mentionable": {
+            "get": {
+                "description": "get the people a comment on the sketchboard can mention, those who can open it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Mentionable",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiMentionable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/move": {
             "post": {
                 "description": "moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns\nit. Its pictures are copied along, and it isn't moved when there is no room for them.",
@@ -71970,6 +74236,108 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/watch": {
+            "get": {
+                "description": "get whether the person is told of new versions of and comments on a sketchboard",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardWatch"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "starts or stops telling the person of new versions of and comments on a sketchboard",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Set Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardWatch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -112678,6 +115046,441 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/comments": {
+            "get": {
+                "description": "get the comments of a sketchboard, replies among them, oldest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a sketchboard or one of its elements, or replies to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Create Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/comments/{commentId}": {
+            "put": {
+                "description": "changes what a comment says, only its writer may",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Update Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the person's reaction to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "takes back the person's own reaction",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reactionId",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread a comment starts as done, or open again",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Resolve Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
                 "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
@@ -113200,6 +116003,61 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/mentionable": {
+            "get": {
+                "description": "get the people a comment on the sketchboard can mention, those who can open it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Mentionable",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiMentionable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/sketchboards/{sketchboardId}/move": {
             "post": {
                 "description": "moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns\nit. Its pictures are copied along, and it isn't moved when there is no room for them.",
@@ -113523,6 +116381,108 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/watch": {
+            "get": {
+                "description": "get whether the person is told of new versions of and comments on a sketchboard",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardWatch"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "starts or stops telling the person of new versions of and comments on a sketchboard",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Set Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardWatch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -144266,6 +147226,441 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/comments": {
+            "get": {
+                "description": "get the comments of a sketchboard, replies among them, oldest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a sketchboard or one of its elements, or replies to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Create Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}": {
+            "put": {
+                "description": "changes what a comment says, only its writer may",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Update Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the person's reaction to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "takes back the person's own reaction",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Delete Sketchboard Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reactionId",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread a comment starts as done, or open again",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Resolve Sketchboard Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the commentId",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
                 "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
@@ -144788,6 +148183,61 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/mentionable": {
+            "get": {
+                "description": "get the people a comment on the sketchboard can mention, those who can open it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Mentionable",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiMentionable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/sketchboards/{sketchboardId}/move": {
             "post": {
                 "description": "moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns\nit. Its pictures are copied along, and it isn't moved when there is no room for them.",
@@ -145111,6 +148561,108 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/watch": {
+            "get": {
+                "description": "get whether the person is told of new versions of and comments on a sketchboard",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardWatch"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "starts or stops telling the person of new versions of and comments on a sketchboard",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Set Sketchboard Watch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to send",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardWatch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -166079,6 +169631,47 @@ const docTemplate = `{
                 }
             }
         },
+        "http.sketchboardCommentReactionRequestBody": {
+            "type": "object",
+            "required": [
+                "reaction"
+            ],
+            "properties": {
+                "reaction": {
+                    "description": "Reaction is an emoji",
+                    "type": "string"
+                }
+            }
+        },
+        "http.sketchboardCommentRequestBody": {
+            "type": "object",
+            "required": [
+                "comment"
+            ],
+            "properties": {
+                "comment": {
+                    "description": "Comment is HTML, it is sanitized and must have text or an image",
+                    "type": "string"
+                },
+                "parentId": {
+                    "description": "ParentID is the comment replied to, only used when creating",
+                    "type": "string"
+                },
+                "targetId": {
+                    "description": "TargetID is the element commented on, left out for the board, only used when creating",
+                    "type": "string",
+                    "maxLength": 32
+                }
+            }
+        },
+        "http.sketchboardCommentResolveRequestBody": {
+            "type": "object",
+            "properties": {
+                "resolved": {
+                    "type": "boolean"
+                }
+            }
+        },
         "http.sketchboardFavoriteRequestBody": {
             "type": "object",
             "properties": {
@@ -166221,6 +169814,14 @@ const docTemplate = `{
             "properties": {
                 "id": {
                     "type": "string"
+                }
+            }
+        },
+        "http.sketchboardWatch": {
+            "type": "object",
+            "properties": {
+                "watching": {
+                    "type": "boolean"
                 }
             }
         },
@@ -182337,6 +185938,81 @@ const docTemplate = `{
                 },
                 "removed": {
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.SketchboardComment": {
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "type": "string"
+                },
+                "comment": {
+                    "description": "Comment is sanitized HTML",
+                    "type": "string"
+                },
+                "created_date": {
+                    "type": "string"
+                },
+                "gravatarHash": {
+                    "description": "GravatarHash stands in for the email, which isn't shared",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "parent_id": {
+                    "description": "ParentID is the comment this replies to, null for one that starts a thread",
+                    "type": "string"
+                },
+                "pictureUrl": {
+                    "type": "string"
+                },
+                "reactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SketchboardCommentReaction"
+                    }
+                },
+                "resolvedAt": {
+                    "description": "ResolvedAt is when the thread was marked done, nil while it is open. Only the comment that starts a thread has it.",
+                    "type": "string"
+                },
+                "resolvedByName": {
+                    "type": "string"
+                },
+                "targetId": {
+                    "description": "TargetID is the element the thread is about, empty for one about the board. It may no longer be on it, so\nTargetType and TargetText say what it was when it was commented on.",
+                    "type": "string"
+                },
+                "targetText": {
+                    "type": "string"
+                },
+                "targetType": {
+                    "type": "string"
+                },
+                "updated_date": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "user_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SketchboardCommentReaction": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "reaction": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
                 }
             }
         },

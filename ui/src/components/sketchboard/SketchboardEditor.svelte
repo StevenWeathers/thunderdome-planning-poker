@@ -100,6 +100,11 @@
     onpresence?: (state: PresenceState) => void;
     /** the elements we are in the middle of changing, none when done */
     onchanging?: (ids: string[]) => void;
+    /** what is selected, and what is on the board, as either changes */
+    onselect?: (ids: string[], elements: SketchElement[]) => void;
+    /** elements something was said about, which are marked with how much */
+    marks?: { id: string; count: number; label: string }[];
+    onmark?: (id: string) => void;
   }
 
   let {
@@ -117,6 +122,9 @@
     others = [],
     onpresence,
     onchanging,
+    onselect,
+    marks = [],
+    onmark,
   }: Props = $props();
 
   type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
@@ -403,6 +411,36 @@
     if (editing && news.remove.includes(editing.id)) editing = composing = undefined;
     invalidate();
   }
+
+  /** selects an element and brings it into the middle */
+  export function show(id: string) {
+    const el = byId.get(id);
+    if (!el || !holder) return;
+    selected = new Set([id]);
+    const box = bounds(el, byId);
+    view = {
+      ...view,
+      x: holder.clientWidth / 2 - (box.x + box.w / 2) * view.zoom,
+      y: holder.clientHeight / 2 - (box.y + box.h / 2) * view.zoom,
+    };
+    invalidate();
+  }
+
+  $effect(() => {
+    const ids = [...selected];
+    const all = elements;
+    untrack(() => onselect?.(ids, all));
+  });
+
+  // where the marks go, at the top right of what they are about
+  const marked = $derived(
+    marks.flatMap(mark => {
+      const el = elements.find(found => found.id === mark.id);
+      if (!el) return [];
+      const box = bounds(el, byId);
+      return [{ ...mark, left: view.x + (box.x + box.w) * view.zoom, top: view.y + box.y * view.zoom }];
+    }),
+  );
 
   /** shows someone else's laser pointer, given as x, y pairs */
   export function pointed(trail: string, color: string, points: number[]) {
@@ -1680,6 +1718,20 @@
       ondblclick={doubleClick}
     ></canvas>
     <LaserLayer bind:this={laser} {view} />
+    {#each marked as mark (mark.id)}
+      <button
+        type="button"
+        class="absolute flex h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-amber-500 px-1 text-xs font-bold text-gray-900"
+        style:left="{mark.left}px"
+        style:top="{mark.top}px"
+        aria-label={mark.label}
+        title={mark.label}
+        data-testid="sketchboard-comment-mark"
+        onclick={() => onmark?.(mark.id)}
+      >
+        {mark.count}
+      </button>
+    {/each}
     {#if others.length}
       <!-- over the board: a row that came and went above it would move it from under the pointer -->
       <div class="absolute end-2 top-2 flex max-w-[60%] flex-wrap justify-end gap-2 text-sm">

@@ -79,6 +79,13 @@ func diagramAudience(users string, userID string, ref string) string {
 		WHERE dgm.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
 }
 
+// sketchboardAudience is everyone who works in what owns the board, and admins, unless its project is archived
+func sketchboardAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.sketchboard r WHERE r.id = ` + ref + `
+		AND (r.project_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.Active + `))
+		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `))`
+}
+
 // wikiAudience is everyone who can read the page's wiki, and admins, unless the page is in the trash or its project
 // is archived, and who can read the page, which may be restricted
 func wikiAudience(users string, userID string, ref string) string {
@@ -129,6 +136,8 @@ func audienceOf(notificationType string) (audience, error) {
 		return itemAudience, nil
 	case slices.Contains(thunderdome.DiagramNotificationTypes, notificationType):
 		return diagramAudience, nil
+	case slices.Contains(thunderdome.SketchboardNotificationTypes, notificationType):
+		return sketchboardAudience, nil
 	case slices.Contains(thunderdome.ProjectNotificationTypes, notificationType):
 		return projectAudience, nil
 	case notificationType == thunderdome.NotificationTypeWikiPageDeleted:

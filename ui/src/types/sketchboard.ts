@@ -67,6 +67,26 @@ export type SketchboardVersion = {
   content?: SketchboardContent;
 };
 
+export type SketchboardComment = {
+  id: string;
+  user_id: string;
+  user_name: string;
+  avatar: string;
+  gravatarHash: string;
+  pictureUrl: string;
+  comment: string;
+  created_date: string;
+  updated_date: string;
+  parent_id: string | null;
+  reactions: { id: string; user_id: string; reaction: string }[];
+  /** the element the thread is about, empty for the board, with what it was when commented on */
+  targetId: string;
+  targetType: string;
+  targetText: string;
+  resolvedAt: string | null;
+  resolvedByName: string;
+};
+
 export type SketchboardTarget = {
   kind: 'project' | 'team' | 'department' | 'organization';
   id: string;

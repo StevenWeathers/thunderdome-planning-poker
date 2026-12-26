@@ -17,6 +17,8 @@ import (
 type Owners interface {
 	// Paid is whether the owner gets the paid features, orgID being that of the organization it is in
 	Paid(ctx context.Context, scope thunderdome.SketchboardScope, orgID string) (bool, error)
+	// Mentionable are the people a comment on one of the owner's boards can mention
+	Mentionable(ctx context.Context, scope thunderdome.SketchboardScope) ([]*thunderdome.WikiMentionable, error)
 	CanDraw(ctx context.Context, userID string, userType string, target thunderdome.SketchboardTarget) bool
 }
 

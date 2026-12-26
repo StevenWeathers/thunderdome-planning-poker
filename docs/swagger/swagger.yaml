@@ -3742,6 +3742,35 @@ definitions:
     required:
     - reaction
     type: object
+  http.sketchboardCommentReactionRequestBody:
+    properties:
+      reaction:
+        description: Reaction is an emoji
+        type: string
+    required:
+    - reaction
+    type: object
+  http.sketchboardCommentRequestBody:
+    properties:
+      comment:
+        description: Comment is HTML, it is sanitized and must have text or an image
+        type: string
+      parentId:
+        description: ParentID is the comment replied to, only used when creating
+        type: string
+      targetId:
+        description: TargetID is the element commented on, left out for the board,
+          only used when creating
+        maxLength: 32
+        type: string
+    required:
+    - comment
+    type: object
+  http.sketchboardCommentResolveRequestBody:
+    properties:
+      resolved:
+        type: boolean
+    type: object
   http.sketchboardFavoriteRequestBody:
     properties:
       favorite:
@@ -3842,6 +3871,11 @@ definitions:
     properties:
       id:
         type: string
+    type: object
+  http.sketchboardWatch:
+    properties:
+      watching:
+        type: boolean
     type: object
   http.skillCategoryRequestBody:
     properties:
@@ -15334,6 +15368,61 @@ definitions:
         type: integer
       removed:
         type: integer
+    type: object
+  thunderdome.SketchboardComment:
+    properties:
+      avatar:
+        type: string
+      comment:
+        description: Comment is sanitized HTML
+        type: string
+      created_date:
+        type: string
+      gravatarHash:
+        description: GravatarHash stands in for the email, which isn't shared
+        type: string
+      id:
+        type: string
+      parent_id:
+        description: ParentID is the comment this replies to, null for one that starts
+          a thread
+        type: string
+      pictureUrl:
+        type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.SketchboardCommentReaction'
+        type: array
+      resolvedAt:
+        description: ResolvedAt is when the thread was marked done, nil while it is
+          open. Only the comment that starts a thread has it.
+        type: string
+      resolvedByName:
+        type: string
+      targetId:
+        description: |-
+          TargetID is the element the thread is about, empty for one about the board. It may no longer be on it, so
+          TargetType and TargetText say what it was when it was commented on.
+        type: string
+      targetText:
+        type: string
+      targetType:
+        type: string
+      updated_date:
+        type: string
+      user_id:
+        type: string
+      user_name:
+        type: string
+    type: object
+  thunderdome.SketchboardCommentReaction:
+    properties:
+      id:
+        type: string
+      reaction:
+        type: string
+      user_id:
+        type: string
     type: object
   thunderdome.SketchboardContent:
     properties:
@@ -32710,6 +32799,286 @@ paths:
       summary: Clone Sketchboard
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments:
+    get:
+      description: get the comments of a sketchboard, replies among them, oldest first
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Comments
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: comments on a sketchboard or one of its elements, or replies to
+        a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard Comment
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: changes what a comment says, only its writer may
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard Comment
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the person's reaction to a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: takes back the person's own reaction
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reactionId
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: marks the thread a comment starts as done, or open again
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Sketchboard Comment
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -33044,6 +33413,39 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/mentionable:
+    get:
+      description: get the people a comment on the sketchboard can mention, those
+        who can open it
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiMentionable'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Mentionable
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/move:
     post:
       consumes:
@@ -33250,6 +33652,70 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Sketchboard Version
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/watch:
+    get:
+      description: get whether the person is told of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardWatch'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Watch
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: starts or stops telling the person of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardWatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Watch
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams:
@@ -37804,6 +38270,286 @@ paths:
       summary: Clone Sketchboard
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments:
+    get:
+      description: get the comments of a sketchboard, replies among them, oldest first
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Comments
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: comments on a sketchboard or one of its elements, or replies to
+        a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard Comment
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: changes what a comment says, only its writer may
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard Comment
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the person's reaction to a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  ? /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}
+  : delete:
+      description: takes back the person's own reaction
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reactionId
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: marks the thread a comment starts as done, or open again
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Sketchboard Comment
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -38138,6 +38884,39 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/mentionable:
+    get:
+      description: get the people a comment on the sketchboard can mention, those
+        who can open it
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiMentionable'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Mentionable
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/move:
     post:
       consumes:
@@ -38344,6 +39123,70 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Sketchboard Version
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/watch:
+    get:
+      description: get whether the person is told of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardWatch'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Watch
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: starts or stops telling the person of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardWatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Watch
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates:
@@ -57917,6 +58760,286 @@ paths:
       summary: Clone Sketchboard
       tags:
       - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/comments:
+    get:
+      description: get the comments of a sketchboard, replies among them, oldest first
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Comments
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: comments on a sketchboard or one of its elements, or replies to
+        a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard Comment
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: changes what a comment says, only its writer may
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard Comment
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the person's reaction to a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: takes back the person's own reaction
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reactionId
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: marks the thread a comment starts as done, or open again
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Sketchboard Comment
+      tags:
+      - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -58251,6 +59374,39 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/mentionable:
+    get:
+      description: get the people a comment on the sketchboard can mention, those
+        who can open it
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiMentionable'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Mentionable
+      tags:
+      - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/move:
     post:
       consumes:
@@ -58457,6 +59613,70 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Sketchboard Version
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/watch:
+    get:
+      description: get whether the person is told of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardWatch'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Watch
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: starts or stops telling the person of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardWatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Watch
       tags:
       - sketchboard
   /organizations/{orgId}/skill-categories:
@@ -64539,6 +65759,286 @@ paths:
       summary: Clone Sketchboard
       tags:
       - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments:
+    get:
+      description: get the comments of a sketchboard, replies among them, oldest first
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Comments
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: comments on a sketchboard or one of its elements, or replies to
+        a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard Comment
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: changes what a comment says, only its writer may
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard Comment
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the person's reaction to a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: takes back the person's own reaction
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reactionId
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: marks the thread a comment starts as done, or open again
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Sketchboard Comment
+      tags:
+      - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -64873,6 +66373,39 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/mentionable:
+    get:
+      description: get the people a comment on the sketchboard can mention, those
+        who can open it
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiMentionable'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Mentionable
+      tags:
+      - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/move:
     post:
       consumes:
@@ -65079,6 +66612,70 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Sketchboard Version
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/watch:
+    get:
+      description: get whether the person is told of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardWatch'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Watch
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: starts or stops telling the person of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardWatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Watch
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/storyboard-templates:
@@ -91364,6 +92961,286 @@ paths:
       summary: Clone Sketchboard
       tags:
       - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/comments:
+    get:
+      description: get the comments of a sketchboard, replies among them, oldest first
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Comments
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: comments on a sketchboard or one of its elements, or replies to
+        a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard Comment
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: changes what a comment says, only its writer may
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard Comment
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the person's reaction to a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: takes back the person's own reaction
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reactionId
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: marks the thread a comment starts as done, or open again
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Sketchboard Comment
+      tags:
+      - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -91698,6 +93575,39 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/mentionable:
+    get:
+      description: get the people a comment on the sketchboard can mention, those
+        who can open it
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiMentionable'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Mentionable
+      tags:
+      - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/move:
     post:
       consumes:
@@ -91904,6 +93814,70 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Sketchboard Version
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/watch:
+    get:
+      description: get whether the person is told of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardWatch'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Watch
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: starts or stops telling the person of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardWatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Watch
       tags:
       - sketchboard
   /projects/{projectId}/sprint-settings:
@@ -111531,6 +113505,286 @@ paths:
       summary: Clone Sketchboard
       tags:
       - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/comments:
+    get:
+      description: get the comments of a sketchboard, replies among them, oldest first
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Comments
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: comments on a sketchboard or one of its elements, or replies to
+        a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard Comment
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: changes what a comment says, only its writer may
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard Comment
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the person's reaction to a comment
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: takes back the person's own reaction
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reactionId
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Comment Reaction
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: marks the thread a comment starts as done, or open again
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the commentId
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Sketchboard Comment
+      tags:
+      - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -111865,6 +114119,39 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/mentionable:
+    get:
+      description: get the people a comment on the sketchboard can mention, those
+        who can open it
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiMentionable'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Mentionable
+      tags:
+      - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/move:
     post:
       consumes:
@@ -112071,6 +114358,70 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Sketchboard Version
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/watch:
+    get:
+      description: get whether the person is told of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardWatch'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Watch
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: starts or stops telling the person of new versions of and comments
+        on a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to send
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardWatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Watch
       tags:
       - sketchboard
   /teams/{teamId}/sprint-summary:

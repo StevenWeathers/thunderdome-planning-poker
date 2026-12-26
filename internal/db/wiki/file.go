@@ -56,6 +56,10 @@ const pruneFiles = `DELETE FROM thunderdome.wiki_file f
 			JOIN thunderdome.sketchboard sb ON sb.id = sv.sketchboard_id
 			WHERE (sb.project_id = w.project_id OR sb.team_id = w.team_id OR sb.department_id = w.department_id
 				OR sb.organization_id = w.organization_id) AND strpos(sv.data::text, f.id::text) > 0)
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_comment scm
+			JOIN thunderdome.sketchboard sb ON sb.id = scm.sketchboard_id
+			WHERE (sb.project_id = w.project_id OR sb.team_id = w.team_id OR sb.department_id = w.department_id
+				OR sb.organization_id = w.organization_id) AND strpos(scm.comment, f.id::text) > 0)
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_template st
 			WHERE (st.project_id = w.project_id OR st.team_id = w.team_id OR st.department_id = w.department_id
 				OR st.organization_id = w.organization_id) AND strpos(st.data::text, f.id::text) > 0)`

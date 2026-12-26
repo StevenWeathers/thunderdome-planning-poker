@@ -14062,6 +14062,74 @@ type RootTranslation = {
 	 */
 	sketchCardButton: string
 	/**
+	 * C​o​m​m​e​n​t​s
+	 */
+	sketchComments: string
+	/**
+	 * C​l​o​s​e​ ​c​o​m​m​e​n​t​s
+	 */
+	sketchCloseComments: string
+	/**
+	 * C​o​m​m​e​n​t​i​n​g​ ​o​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sketchCommentAbout: RequiredParams<'name'>
+	/**
+	 * t​h​e​ ​w​h​o​l​e​ ​b​o​a​r​d
+	 */
+	sketchWholeBoard: string
+	/**
+	 * H​i​d​e​ ​r​e​s​o​l​v​e​d
+	 */
+	sketchHideResolved: string
+	/**
+	 * N​o​ ​c​o​m​m​e​n​t​s​ ​y​e​t​.
+	 */
+	sketchNoComments: string
+	/**
+	 * A​b​o​u​t​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sketchAbout: RequiredParams<'name'>
+	/**
+	 * A​b​o​u​t​ ​{​n​a​m​e​}​,​ ​w​h​i​c​h​ ​w​a​s​ ​r​e​m​o​v​e​d
+	 * @param {string} name
+	 */
+	sketchAboutDeleted: RequiredParams<'name'>
+	/**
+	 * E​l​e​m​e​n​t
+	 */
+	sketchElement: string
+	/**
+	 * C​o​m​m​e​n​t​s​ ​o​n​ ​{​n​a​m​e​}​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 * @param {string} name
+	 */
+	sketchCommentsOn: RequiredParams<'count' | 'name'>
+	/**
+	 * W​a​t​c​h
+	 */
+	sketchWatch: string
+	/**
+	 * W​a​t​c​h​i​n​g
+	 */
+	sketchWatching: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​w​a​t​c​h​e​d​.
+	 */
+	sketchWatchError: string
+	/**
+	 * {​a​c​t​o​r​}​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationSketchboardPublished: RequiredParams<'actor' | 'version'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 */
+	notificationSketchboardCommented: RequiredParams<'actor'>
+	/**
 	 * H​i​s​t​o​r​y
 	 */
 	sketchHistory: string
@@ -47437,6 +47505,66 @@ export type TranslationFunctions = {
 	 * Button
 	 */
 	sketchCardButton: () => LocalizedString
+	/**
+	 * Comments
+	 */
+	sketchComments: () => LocalizedString
+	/**
+	 * Close comments
+	 */
+	sketchCloseComments: () => LocalizedString
+	/**
+	 * Commenting on {name}
+	 */
+	sketchCommentAbout: (arg: { name: string }) => LocalizedString
+	/**
+	 * the whole board
+	 */
+	sketchWholeBoard: () => LocalizedString
+	/**
+	 * Hide resolved
+	 */
+	sketchHideResolved: () => LocalizedString
+	/**
+	 * No comments yet.
+	 */
+	sketchNoComments: () => LocalizedString
+	/**
+	 * About {name}
+	 */
+	sketchAbout: (arg: { name: string }) => LocalizedString
+	/**
+	 * About {name}, which was removed
+	 */
+	sketchAboutDeleted: (arg: { name: string }) => LocalizedString
+	/**
+	 * Element
+	 */
+	sketchElement: () => LocalizedString
+	/**
+	 * Comments on {name}: {count}
+	 */
+	sketchCommentsOn: (arg: { count: number, name: string }) => LocalizedString
+	/**
+	 * Watch
+	 */
+	sketchWatch: () => LocalizedString
+	/**
+	 * Watching
+	 */
+	sketchWatching: () => LocalizedString
+	/**
+	 * The sketchboard could not be watched.
+	 */
+	sketchWatchError: () => LocalizedString
+	/**
+	 * {actor} published version {version} of a sketchboard
+	 */
+	notificationSketchboardPublished: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * {actor} commented on a sketchboard
+	 */
+	notificationSketchboardCommented: (arg: { actor: string }) => LocalizedString
 	/**
 	 * History
 	 */

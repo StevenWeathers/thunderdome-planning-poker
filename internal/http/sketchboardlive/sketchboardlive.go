@@ -26,6 +26,8 @@ const (
 	EventLaser    = "laser"
 	// EventLock says which elements someone is changing, so that no one else does at the same time
 	EventLock = "lock"
+	// EventComments says the comments are to be read again
+	EventComments = "comments"
 	// EventGone says the sketchboard was deleted
 	EventGone = "gone"
 
@@ -266,6 +268,11 @@ func (s *Service) Recolored(boardID string, revision int, background string, cli
 	s.broadcast(boardID, EventChanges, map[string]any{
 		"revision": revision, "clientId": clientID, "background": background,
 	})
+}
+
+// Commented tells those with the sketchboard open to read its comments again
+func (s *Service) Commented(boardID string) {
+	s.broadcast(boardID, EventComments, struct{}{})
 }
 
 // Deleted tells those with the sketchboard open that it is gone

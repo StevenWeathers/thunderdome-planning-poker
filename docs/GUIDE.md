@@ -1402,6 +1402,16 @@ and restored. A board can have 100. Anyone who can draw can publish and restore;
 
 Cloning a board starts the copy without the history and versions of the original. Moving a board takes them along.
 
+### Comments and watching
+
+**Comments** opens the threads beside the board. With one element selected, a new comment is about it, and the element is
+marked with the number of comments in its open threads; otherwise it is about the whole board. Reply, mention people with
+`@`, react, add images, and resolve a thread when it is done. Writers edit and delete their own comments, and admins of
+the owner can delete any. Viewers can read them.
+
+**Watch** tells you of new comments and published versions, in the app and by email as your notification settings say.
+You are also told when someone mentions you or replies to you.
+
 ### Templates
 
 A new sketchboard can start blank, from a built-in template (web page wireframe, mobile wireframe, flowchart, mind map,

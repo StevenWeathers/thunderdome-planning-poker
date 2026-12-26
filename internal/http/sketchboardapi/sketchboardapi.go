@@ -45,6 +45,15 @@ type SketchboardDataSvc interface {
 	GetSketchboardVersion(ctx context.Context, scope thunderdome.SketchboardScope, id string, version int) (*thunderdome.SketchboardVersion, error)
 	RestoreSketchboardVersion(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, version int) (*thunderdome.SketchboardRestored, error)
 	SketchboardImages(ctx context.Context, id string) ([]string, error)
+	ListSketchboardComments(ctx context.Context, scope thunderdome.SketchboardScope, id string) ([]*thunderdome.SketchboardComment, error)
+	AddSketchboardComment(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, html string, parentID string, targetID string) error
+	UpdateSketchboardComment(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, commentID string, html string) error
+	DeleteSketchboardComment(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, commentID string, isAdmin bool) error
+	ResolveSketchboardComment(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, commentID string, resolved bool) error
+	AddSketchboardCommentReaction(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, commentID string, reaction string) error
+	RemoveSketchboardCommentReaction(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, reactionID string) error
+	IsSketchboardWatched(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string) (bool, error)
+	SetSketchboardWatch(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, watching bool) error
 	MoveSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, target thunderdome.SketchboardScope, userID string, images map[string]string) error
 	SetSketchboardBackground(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, background string) (int, error)
 	UpdateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, input thunderdome.SketchboardInput) error
@@ -57,6 +66,7 @@ type Live interface {
 	Held(sketchboardID string, userID string, ids []string) []string
 	Changed(sketchboardID string, revision int, change thunderdome.SketchboardChange)
 	Recolored(sketchboardID string, revision int, background string, clientID string)
+	Commented(sketchboardID string)
 	Deleted(sketchboardID string)
 	ServeWs(access sketchboardlive.Access) http.HandlerFunc
 }
@@ -134,6 +144,12 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrSketchboardVersionNotFound, http.StatusNotFound, web.ENOTFOUND},
 		{thunderdome.ErrSketchboardVersionsReached, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrSketchboardChanged, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrCommentNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrCommentReactionNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrCommentEmpty, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentReplyInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentReactionInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
 	} {
 		if errors.Is(err, known.err) {
 			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))

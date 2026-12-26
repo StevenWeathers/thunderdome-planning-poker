@@ -70,21 +70,73 @@ func roadmapHealthName(health string) string {
 
 // roadmapPath is where a roadmap is in the app, relative to its address, by its narrowest owner
 func roadmapPath(n thunderdome.QueuedItemEmail) string {
+	return ownerPath(n) + "/roadmaps/" + n.RoadmapID
+}
+
+// ownerPath is where the pages of what the notice names as owner are
+func ownerPath(n thunderdome.QueuedItemEmail) string {
 	switch {
 	case n.OwnerProjectID != "":
-		return "projects/" + n.OwnerProjectID + "/roadmaps/" + n.RoadmapID
+		return "projects/" + n.OwnerProjectID
 	case n.OwnerTeamID != "" && n.OwnerOrgID != "" && n.OwnerDepartmentID != "":
-		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.OwnerTeamID +
-			"/roadmaps/" + n.RoadmapID
+		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.OwnerTeamID
 	case n.OwnerTeamID != "" && n.OwnerOrgID != "":
-		return "organization/" + n.OwnerOrgID + "/team/" + n.OwnerTeamID + "/roadmaps/" + n.RoadmapID
+		return "organization/" + n.OwnerOrgID + "/team/" + n.OwnerTeamID
 	case n.OwnerTeamID != "":
-		return "team/" + n.OwnerTeamID + "/roadmaps/" + n.RoadmapID
+		return "team/" + n.OwnerTeamID
 	case n.OwnerDepartmentID != "":
-		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/roadmaps/" + n.RoadmapID
+		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID
 	default:
-		return "organization/" + n.OwnerOrgID + "/roadmaps/" + n.RoadmapID
+		return "organization/" + n.OwnerOrgID
 	}
+}
+
+// sendSketchboardNotification emails a person about a new version of a sketchboard they watch, a comment on one, or a
+// mention or reply in its comments
+func (s *Service) sendSketchboardNotification(n thunderdome.QueuedItemEmail) error {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+	intro := fmt.Sprintf("%s published version %s of the sketchboard %s, which you watch.", actor, n.Version,
+		n.SketchboardName)
+	link := s.Config.AppURL + ownerPath(n) + "/sketchboards/" + n.SketchboardID
+	if n.Type != thunderdome.NotificationTypeSketchboardPublished {
+		summary := "%s commented on the sketchboard %s, which you watch."
+		switch n.Type {
+		case thunderdome.NotificationTypeSketchboardCommentMentioned:
+			summary = "%s mentioned you in a comment on the sketchboard %s."
+		case thunderdome.NotificationTypeSketchboardCommentReply:
+			summary = "%s replied to your comment on the sketchboard %s."
+		}
+		intro = fmt.Sprintf(summary, actor, n.SketchboardName)
+		link += "?comments"
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   n.UserName,
+			Intros: []string{intro},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the sketchboard to see it.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Sketchboard",
+						Link:  link,
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate sketchboard email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.SketchboardName, emailBody)
 }
 
 // sendRoadmapNotification emails a person about a status update on a roadmap
@@ -318,6 +370,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	}
 	if slices.Contains(thunderdome.DiagramNotificationTypes, n.Type) {
 		return s.sendDiagramNotification(n)
+	}
+	if slices.Contains(thunderdome.SketchboardNotificationTypes, n.Type) {
+		return s.sendSketchboardNotification(n)
 	}
 	if n.Type == thunderdome.NotificationTypeProjectHealth {
 		return s.sendProjectNotification(n)

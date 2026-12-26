@@ -57,6 +57,16 @@ const diagramComment = (message: (LL: TranslationFunctions, actor: string) => st
     `${appRoutes.projects}/${data.projectId}/diagrams/${referenceId}?comments`,
 });
 
+// about a sketchboard, which the owner named in the data has
+const sketchboardPath = ({ referenceId, data }: UserNotification) =>
+  `${roadmapOwner(data).route.replace(/\/roadmaps$/, '/sketchboards')}/${referenceId}`;
+
+const sketchboardComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser()),
+  href: (notification: UserNotification) => `${sketchboardPath(notification)}?comments`,
+});
+
 // about a comment on a storyboard story
 const storyboardComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
@@ -287,6 +297,15 @@ export const notificationTypes: Record<string, NotificationType> = {
   DIAGRAM_CHANGES_REQUESTED: diagramSignOff((LL, actor, version) =>
     LL.notificationDiagramChangesRequested({ actor, version }),
   ),
+  // a new version of a sketchboard the person watches, and the comments on one
+  SKETCHBOARD_PUBLISHED: {
+    message: (LL, _, data) =>
+      LL.notificationSketchboardPublished({ actor: data.actor || LL.commentDeletedUser(), version: data.version }),
+    href: sketchboardPath,
+  },
+  SKETCHBOARD_COMMENTED: sketchboardComment((LL, actor) => LL.notificationSketchboardCommented({ actor })),
+  SKETCHBOARD_COMMENT_MENTIONED: sketchboardComment((LL, actor) => LL.notificationItemMentioned({ actor })),
+  SKETCHBOARD_COMMENT_REPLY: sketchboardComment((LL, actor) => LL.notificationItemReply({ actor })),
   WIKI_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_REPLY: wikiPage((LL, actor) => LL.notificationItemReply({ actor })),

@@ -460,6 +460,34 @@ func (s *Service) MoveSketchboard(ctx context.Context, scope thunderdome.Sketchb
 			}
 		}
 	}
+	// comments show pictures by the board's address, which names the owner it had
+	var address string
+	if err := tx.QueryRowContext(ctx,
+		`SELECT '/api/' || CASE
+				WHEN s.project_id IS NOT NULL THEN 'projects/' || s.project_id
+				WHEN s.team_id IS NOT NULL THEN 'teams/' || s.team_id
+				WHEN s.organization_id IS NOT NULL THEN 'organizations/' || s.organization_id
+				ELSE 'organizations/' || od.organization_id || '/departments/' || s.department_id
+			END || '/sketchboards/' || s.id || '/images/'
+		FROM thunderdome.sketchboard s
+		LEFT JOIN thunderdome.organization_department od ON od.id = s.department_id
+		WHERE s.id = $1`, id).Scan(&address); err != nil {
+		return fmt.Errorf("move sketchboard comments error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.sketchboard_comment
+		SET comment = regexp_replace(comment, '/api/(projects|teams|organizations)/[^"<>]*?/sketchboards/' || $2 ||
+			'/images/', $3, 'g')
+		WHERE sketchboard_id = $1`, id, id, address); err != nil {
+		return fmt.Errorf("move sketchboard comments error: %w", err)
+	}
+	for from, to := range images {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.sketchboard_comment SET comment = replace(comment, $2, $3)
+			WHERE sketchboard_id = $1 AND strpos(comment, $2) > 0`, id, from, to); err != nil {
+			return fmt.Errorf("move sketchboard comments error: %w", err)
+		}
+	}
 	where, args, err := visible(ctx, tx, target, "l")
 	if err != nil {
 		return err

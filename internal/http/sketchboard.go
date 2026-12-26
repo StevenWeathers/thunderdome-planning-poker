@@ -39,6 +39,11 @@ func (o sketchboardOwners) CanDraw(ctx context.Context, userID string, userType 
 	})
 }
 
+func (o sketchboardOwners) Mentionable(ctx context.Context, scope thunderdome.SketchboardScope,
+) ([]*thunderdome.WikiMentionable, error) {
+	return o.s.WikiDataSvc.Mentionable(ctx, thunderdome.WikiScope(scope))
+}
+
 // sketchboardImages keeps a project's board pictures with the project's, and those of other owners in the owner's wiki,
 // which works for this whether or not the wiki itself is turned on
 type sketchboardImages struct{ s *Service }
