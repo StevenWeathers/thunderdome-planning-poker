@@ -193,6 +193,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.sketchboard", true)
 	viper.SetDefault("feature.wiki_public_links", true)
 	viper.SetDefault("feature.diagram_public_links", true)
+	viper.SetDefault("feature.sketchboard_public_links", true)
 	viper.SetDefault("feature.wiki_embeds", true)
 	viper.SetDefault("feature.wiki_embed_services", []string{})
 	viper.SetDefault("feature.project_feedback_portal", true)

@@ -1562,6 +1562,7 @@ func (s *Service) RegisterWikiRoutes(router *http.ServeMux, path string, pathNam
 	router.Handle("GET "+path+"/items", member(s.handleGetWikiItems(pathName)))
 	router.Handle("GET "+path+"/items/options", member(s.handleGetWikiItemOptions(pathName)))
 	router.Handle("GET "+path+"/diagrams", member(s.handleGetWikiDiagrams(pathName)))
+	router.Handle("GET "+path+"/sketchboards", member(s.handleGetWikiSketchboards(pathName)))
 	router.Handle("GET "+path+"/report", member(s.handleGetWikiReport(pathName)))
 	router.Handle("GET "+path+"/search", member(s.handleSearchWikiPages(pathName)))
 	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))

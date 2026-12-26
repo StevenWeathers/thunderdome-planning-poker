@@ -24,7 +24,8 @@
   import { sticky } from '../diagram/stickyNote';
   import { fonts } from './sketchRender';
   import { nodeColors } from '../diagram/diagramRender';
-  import { linkFrom } from './sketchModel';
+  import { linkFrom, linkHref } from './sketchModel';
+  import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { DiagramColor } from '../../types/diagram';
@@ -69,21 +70,44 @@
       group: () => void;
       ungroup: () => void;
       toggleLock: () => void;
-      setLink: (link: string | undefined) => void;
+      setLink: (link: string | undefined, label?: string) => void;
+      linkLabel?: string;
     };
+    /** finds things of the app of a kind to link to, left out where there is nothing to ask */
+    findLinks?: (kind: string, search: string) => Promise<{ label: string; path: string }[]>;
     /** whether the address of the link is being typed */
     linking?: boolean;
   }
 
-  let { values, shown, dark, note, onset, selection, linking = $bindable(false) }: Props = $props();
+  let { values, shown, dark, note, onset, selection, linking = $bindable(false), findLinks }: Props = $props();
 
   let address = $state('');
   let invalid = $state(false);
 
   $effect(() => {
     if (!linking) return;
-    address = selection?.link ?? '';
+    address = selection?.link?.startsWith('/') ? '' : (selection?.link ?? '');
     invalid = false;
+  });
+
+  // what is being looked for among the things of the app
+  let kind = $state('');
+  let search = $state('');
+  let found = $state.raw<{ label: string; path: string }[]>([]);
+  let asked = 0;
+
+  $effect(() => {
+    if (!linking) kind = search = '';
+  });
+
+  $effect(() => {
+    const ask = ++asked;
+    found = [];
+    if (!kind || !findLinks) return;
+    findLinks(kind, search)
+      // an answer to what is no longer asked is dropped
+      .then(list => ask === asked && (found = list))
+      .catch(() => {});
   });
 
   function saveLink(event: Event) {
@@ -440,13 +464,54 @@
             {#if invalid}<p class="text-red-600 dark:text-red-400" role="alert">{$LL.sketchLinkInvalid()}</p>{/if}
             <button type="submit" class="{button} font-semibold text-blue-600 dark:text-sky-400">{$LL.save()}</button>
           </form>
+          {#if findLinks}
+            <div class="space-y-1" data-testid="sketchboard-link-find">
+              <select
+                class="w-full rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-900"
+                aria-label={$LL.diagramLinkKind()}
+                bind:value={kind}
+              >
+                <option value="">{$LL.sketchLinkSomething()}</option>
+                <option value="workItem">{$LL.diagramLinkWorkItem()}</option>
+                <option value="service">{$LL.diagramLinkService()}</option>
+                <option value="diagram">{$LL.sketchLinkDiagram()}</option>
+                <option value="sketchboard">{$LL.sketchLinkBoard()}</option>
+              </select>
+              {#if kind}
+                <input
+                  class="w-full rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-900"
+                  aria-label={$LL.search()}
+                  placeholder={$LL.search()}
+                  maxlength="100"
+                  bind:value={search}
+                />
+                <ul class="max-h-40 overflow-y-auto">
+                  {#each found as target (target.path)}
+                    <li>
+                      <button
+                        type="button"
+                        class="{button} w-full truncate text-start"
+                        dir="auto"
+                        onclick={() => {
+                          linking = false;
+                          selection?.setLink(target.path, target.label);
+                        }}
+                      >
+                        {target.label}
+                      </button>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+            </div>
+          {/if}
         {:else if selection.link}
           <a
             class="block truncate text-blue-600 hover:underline dark:text-sky-400"
-            href={selection.link}
+            href={linkHref(selection.link, AppConfig.PathPrefix)}
             target="_blank"
             rel="noopener noreferrer"
-            dir="ltr">{selection.link}</a
+            dir="auto">{selection.linkLabel || selection.link}</a
           >
           <button type="button" class={button} onclick={() => selection.setLink(undefined)}>
             {$LL.sketchLinkRemove()}

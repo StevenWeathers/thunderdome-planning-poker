@@ -103,6 +103,29 @@ export type SketchboardApproval = {
   approvers: SketchboardApprover[];
 };
 
+export type SharedSketchboard = {
+  name: string;
+  version: number;
+  publishedAt: string;
+  content: { elements: SketchElement[]; background?: CanvasColor };
+};
+
+export type WikiSketchboard = {
+  id: string;
+  ownerName: string;
+  name: string;
+  /** the newest published one, 0 when none has been */
+  version: number;
+};
+
+export type ItemSketchboard = {
+  id: string;
+  name: string;
+  attached: boolean;
+  /** an element of it links to the item */
+  onShape: boolean;
+};
+
 export type SketchboardTarget = {
   kind: 'project' | 'team' | 'department' | 'organization';
   id: string;

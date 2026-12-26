@@ -9,6 +9,8 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import LL from '../../i18n/i18n-svelte';
   import type { WikiDiagram } from '../../types/diagram';
+  import type { WikiSketchboard } from '../../types/sketchboard';
+  import { AppConfig } from '../../config';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -64,6 +66,12 @@
     xfetch(`${apiPrefix}/wiki/diagrams`)
       .then((response: Response) => response.json())
       .then((result: { data: WikiDiagram[] }) => result.data);
+  const findSketchboards = AppConfig.FeatureSketchboard
+    ? (): Promise<WikiSketchboard[]> =>
+        xfetch(`${apiPrefix}/wiki/sketchboards`)
+          .then((response: Response) => response.json())
+          .then((result: { data: WikiSketchboard[] }) => result.data)
+    : undefined;
   // content of another service being embedded, for either way of writing, when the instance allows any
   let embedding = $state<{ apply: (link: string) => void } | null>(null);
   const chooseEmbed = (apply: (link: string) => void) => (embedding = { apply });
@@ -330,6 +338,7 @@
         {pageLinks}
         {labelNames}
         {findDiagrams}
+        {findSketchboards}
       />
     {:else}
       <!-- kept while the preview shows, so that nothing typed or its undo history is lost -->
@@ -356,6 +365,7 @@
               onEmbed={canEmbed ? chooseEmbed : undefined}
               {labelNames}
               {findDiagrams}
+              {findSketchboards}
               onChange={(next: string) => (html = next)}
             />
             {/key}

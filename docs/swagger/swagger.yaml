@@ -3858,6 +3858,39 @@ definitions:
       revision:
         type: integer
     type: object
+  http.sketchboardShareRequestBody:
+    properties:
+      version:
+        description: Version is the published version to show, 0 or left out for whichever
+          is newest
+        type: integer
+    type: object
+  http.sketchboardShareResponse:
+    properties:
+      canCreate:
+        description: CanCreate is whether a link may be made, or the one there is
+          replaced
+        type: boolean
+      lockReason:
+        description: LockReason is why it was locked
+        type: string
+      locked:
+        description: Locked is set while an admin has locked public sharing, when
+          a link isn't served and none can be made
+        type: boolean
+      needsSubscription:
+        description: NeedsSubscription is set when a link could be made if the owner
+          were subscribed
+        type: boolean
+      token:
+        description: Token is empty when the board has no public link. The link is
+          the app's /shared/sketchboards/{token} page.
+        type: string
+      version:
+        description: Version is the published version the link shows, 0 for the newest
+          one
+        type: integer
+    type: object
   http.sketchboardTemplateRequestBody:
     properties:
       name:
@@ -6042,6 +6075,10 @@ definitions:
       serviceCount:
         type: integer
       shoutoutCount:
+        type: integer
+      sketchboardCount:
+        type: integer
+      sketchboardLast30DaysCount:
         type: integer
       skillCount:
         type: integer
@@ -10328,6 +10365,19 @@ definitions:
         $ref: '#/definitions/thunderdome.LookupSummary'
       updatedAt:
         type: string
+    type: object
+  thunderdome.ItemSketchboard:
+    properties:
+      attached:
+        description: Attached is whether it was attached to the item, and OnShape
+          whether an element of it links to the item
+        type: boolean
+      id:
+        type: string
+      name:
+        type: string
+      onShape:
+        type: boolean
     type: object
   thunderdome.ItemSkill:
     properties:
@@ -14867,6 +14917,17 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.SharedSketchboard:
+    properties:
+      content:
+        $ref: '#/definitions/thunderdome.SketchboardContent'
+      name:
+        type: string
+      publishedAt:
+        type: string
+      version:
+        type: integer
+    type: object
   thunderdome.SharedStoryboard:
     properties:
       color_legend:
@@ -15245,7 +15306,12 @@ definitions:
           the board owner's
         type: string
       link:
-        description: Link is a web or mail address the element opens
+        description: Link is a web or mail address the element opens, or the path
+          of a page of the app
+        type: string
+      linkLabel:
+        description: LinkLabel is what the thing of the app linked to was called when
+          it was linked
         type: string
       locked:
         description: Locked elements are not moved or changed until unlocked, by anyone
@@ -15524,6 +15590,38 @@ definitions:
         description: Inherited labels belong to an owner above, where they are changed
         type: boolean
       name:
+        type: string
+    type: object
+  thunderdome.SketchboardLinkTarget:
+    properties:
+      id:
+        type: string
+      label:
+        description: Label is what it is called, a work item by its key
+        type: string
+      path:
+        description: Path is where it is opened in the app, without the app's path
+          prefix, which the link of an element is
+        type: string
+      type:
+        enum:
+        - workItem
+        - service
+        - diagram
+        - sketchboard
+        type: string
+    type: object
+  thunderdome.SketchboardLocation:
+    properties:
+      apiPath:
+        description: APIPath is the board in the API, without the app's path prefix
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      path:
+        description: Path is the board's page in the app, without the app's path prefix
         type: string
     type: object
   thunderdome.SketchboardTarget:
@@ -18930,6 +19028,20 @@ definitions:
           copying them there, as such a page is public at once
         type: boolean
     type: object
+  thunderdome.WikiSketchboard:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      ownerName:
+        description: OwnerName is what the board belongs to
+        type: string
+      version:
+        description: Version is the newest published one, 0 when none has been and
+          there is nothing to show yet
+        type: integer
+    type: object
   thunderdome.WikiTarget:
     properties:
       apiPrefix:
@@ -20609,7 +20721,7 @@ paths:
       description: |-
         lists the wiki pages, storyboards, roadmaps and diagrams that have a public link and the feedback portals that
         are on, and those of each whose sharing is locked, the locked first. The public page of one with a token is
-        the app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token}, /shared/diagrams/{token} or, for
+        the app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token}, /shared/diagrams/{token}, /shared/sketchboards/{token} or, for
         a feedback portal, whose token is its address, /feedback/{token}.
       parameters:
       - description: the kind of content
@@ -20618,6 +20730,7 @@ paths:
         - storyboard
         - roadmap
         - diagram
+        - sketchboard
         - feedback_portal
         in: query
         name: type
@@ -20677,6 +20790,7 @@ paths:
         - storyboard
         - roadmap
         - diagram
+        - sketchboard
         - feedback_portal
         in: path
         name: linkType
@@ -20726,6 +20840,7 @@ paths:
         - storyboard
         - roadmap
         - diagram
+        - sketchboard
         - feedback_portal
         in: path
         name: linkType
@@ -21308,8 +21423,8 @@ paths:
         type: string
       - description: 'comma separated metrics, all by default: the _total and _new
           counts of users_registered, users_guest, organizations, teams, projects,
-          games, retros, storyboards, work_items, wiki_pages and diagrams, and active_users_1d,
-          active_users_7d and active_users_30d'
+          games, retros, storyboards, work_items, wiki_pages, diagrams and sketchboards,
+          and active_users_1d, active_users_7d and active_users_30d'
         in: query
         name: metrics
         type: string
@@ -33519,6 +33634,58 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/link-targets:
+    get:
+      description: |-
+        find the work items, services, diagrams or sketchboards of the board's owner, or of the projects under
+        it, that the person asking can open, for an element to link to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to find
+        enum:
+        - workItem
+        - service
+        - diagram
+        - sketchboard
+        in: query
+        name: kind
+        required: true
+        type: string
+      - description: words of the name, or of a work item's key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLinkTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Link Targets
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/mentionable:
     get:
       description: get the people a comment on the sketchboard can mention, those
@@ -33602,6 +33769,125 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/share:
+    delete:
+      description: takes a board's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: gets a board's public link, with an empty token when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Share
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives a board a view only link that anyone who has it can read, without signing in. It shows a
+        published version, never the board being worked on: the one asked for, or with 0 whichever is newest
+        when it is read. Links to pages of the app aren't served. A new link replaces the old one, and moving
+        the board ends it. Admins of the owner only, and the owner must be subscribed when subscriptions are on.
+        Refused with SKETCHBOARD_UNPUBLISHED for a board with no published version, and with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: which version the link shows
+        in: body
+        name: share
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardShareRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Sketchboard
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions:
@@ -39238,6 +39524,58 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/link-targets:
+    get:
+      description: |-
+        find the work items, services, diagrams or sketchboards of the board's owner, or of the projects under
+        it, that the person asking can open, for an element to link to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to find
+        enum:
+        - workItem
+        - service
+        - diagram
+        - sketchboard
+        in: query
+        name: kind
+        required: true
+        type: string
+      - description: words of the name, or of a work item's key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLinkTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Link Targets
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/mentionable:
     get:
       description: get the people a comment on the sketchboard can mention, those
@@ -39321,6 +39659,125 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/share:
+    delete:
+      description: takes a board's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: gets a board's public link, with an empty token when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Share
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives a board a view only link that anyone who has it can read, without signing in. It shows a
+        published version, never the board being worked on: the one asked for, or with 0 whichever is newest
+        when it is read. Links to pages of the app aren't served. A new link replaces the old one, and moving
+        the board ends it. Admins of the owner only, and the owner must be subscribed when subscriptions are on.
+        Refused with SKETCHBOARD_UNPUBLISHED for a board with no published version, and with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: which version the link shows
+        in: body
+        name: share
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardShareRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Sketchboard
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions:
@@ -44436,6 +44893,47 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Public Link Settings
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/sketchboards:
+    get:
+      description: |-
+        lists the sketchboards of the wiki's owner and of what is under it that the person asking can open,
+        each with its newest published version, which is what a page can show
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSketchboard'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards for a Wiki
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/transfer-targets:
@@ -50024,6 +50522,43 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Public Link Settings
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/sketchboards:
+    get:
+      description: |-
+        lists the sketchboards of the wiki's owner and of what is under it that the person asking can open,
+        each with its newest published version, which is what a page can show
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSketchboard'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards for a Wiki
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/templates:
@@ -60001,6 +60536,58 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/link-targets:
+    get:
+      description: |-
+        find the work items, services, diagrams or sketchboards of the board's owner, or of the projects under
+        it, that the person asking can open, for an element to link to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to find
+        enum:
+        - workItem
+        - service
+        - diagram
+        - sketchboard
+        in: query
+        name: kind
+        required: true
+        type: string
+      - description: words of the name, or of a work item's key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLinkTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Link Targets
+      tags:
+      - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/mentionable:
     get:
       description: get the people a comment on the sketchboard can mention, those
@@ -60084,6 +60671,125 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/share:
+    delete:
+      description: takes a board's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: gets a board's public link, with an empty token when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Share
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives a board a view only link that anyone who has it can read, without signing in. It shows a
+        published version, never the board being worked on: the one asked for, or with 0 whichever is newest
+        when it is read. Links to pages of the app aren't served. A new link replaces the old one, and moving
+        the board ends it. Admins of the owner only, and the owner must be subscribed when subscriptions are on.
+        Refused with SKETCHBOARD_UNPUBLISHED for a board with no published version, and with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: which version the link shows
+        in: body
+        name: share
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardShareRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Sketchboard
       tags:
       - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/versions:
@@ -67248,6 +67954,58 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/link-targets:
+    get:
+      description: |-
+        find the work items, services, diagrams or sketchboards of the board's owner, or of the projects under
+        it, that the person asking can open, for an element to link to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to find
+        enum:
+        - workItem
+        - service
+        - diagram
+        - sketchboard
+        in: query
+        name: kind
+        required: true
+        type: string
+      - description: words of the name, or of a work item's key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLinkTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Link Targets
+      tags:
+      - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/mentionable:
     get:
       description: get the people a comment on the sketchboard can mention, those
@@ -67331,6 +68089,125 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/share:
+    delete:
+      description: takes a board's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: gets a board's public link, with an empty token when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Share
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives a board a view only link that anyone who has it can read, without signing in. It shows a
+        published version, never the board being worked on: the one asked for, or with 0 whichever is newest
+        when it is read. Links to pages of the app aren't served. A new link replaces the old one, and moving
+        the board ends it. Admins of the owner only, and the owner must be subscribed when subscriptions are on.
+        Refused with SKETCHBOARD_UNPUBLISHED for a board with no published version, and with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: which version the link shows
+        in: body
+        name: share
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardShareRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Sketchboard
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions:
@@ -72170,6 +73047,43 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Public Link Settings
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/sketchboards:
+    get:
+      description: |-
+        lists the sketchboards of the wiki's owner and of what is under it that the person asking can open,
+        each with its newest published version, which is what a page can show
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSketchboard'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards for a Wiki
       tags:
       - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/transfer-targets:
@@ -78105,6 +79019,39 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Public Link Settings
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/sketchboards:
+    get:
+      description: |-
+        lists the sketchboards of the wiki's owner and of what is under it that the person asking can open,
+        each with its newest published version, which is what a page can show
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSketchboard'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards for a Wiki
       tags:
       - wiki
   /organizations/{orgId}/wiki/templates:
@@ -89749,6 +90696,110 @@ paths:
       summary: Restore Project Item
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/sketchboards:
+    get:
+      description: get the project's sketchboards attached to a work item, or with
+        an element linking to it
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemSketchboard'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Sketchboards
+      tags:
+      - sketchboard
+  /projects/{projectId}/items/{itemId}/sketchboards/{sketchboardId}:
+    delete:
+      description: take a sketchboard off a work item, leaving any element linking
+        to the item
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Detach Sketchboard from Work Item
+      tags:
+      - sketchboard
+    put:
+      description: attach a sketchboard of the project to a work item of it
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Attach Sketchboard to Work Item
+      tags:
+      - sketchboard
   /projects/{projectId}/items/{itemId}/skill-holders:
     get:
       description: |-
@@ -94723,6 +95774,58 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/link-targets:
+    get:
+      description: |-
+        find the work items, services, diagrams or sketchboards of the board's owner, or of the projects under
+        it, that the person asking can open, for an element to link to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to find
+        enum:
+        - workItem
+        - service
+        - diagram
+        - sketchboard
+        in: query
+        name: kind
+        required: true
+        type: string
+      - description: words of the name, or of a work item's key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLinkTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Link Targets
+      tags:
+      - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/mentionable:
     get:
       description: get the people a comment on the sketchboard can mention, those
@@ -94806,6 +95909,125 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Sketchboard
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/share:
+    delete:
+      description: takes a board's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: gets a board's public link, with an empty token when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Share
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives a board a view only link that anyone who has it can read, without signing in. It shows a
+        published version, never the board being worked on: the one asked for, or with 0 whichever is newest
+        when it is read. Links to pages of the app aren't served. A new link replaces the old one, and moving
+        the board ends it. Admins of the owner only, and the owner must be subscribed when subscriptions are on.
+        Refused with SKETCHBOARD_UNPUBLISHED for a board with no published version, and with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: which version the link shows
+        in: body
+        name: share
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardShareRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Sketchboard
       tags:
       - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/versions:
@@ -101624,6 +102846,39 @@ paths:
       summary: Update Wiki Public Link Settings
       tags:
       - wiki
+  /projects/{projectId}/wiki/sketchboards:
+    get:
+      description: |-
+        lists the sketchboards of the wiki's owner and of what is under it that the person asking can open,
+        each with its newest published version, which is what a page can show
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSketchboard'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards for a Wiki
+      tags:
+      - wiki
   /projects/{projectId}/wiki/templates:
     get:
       description: gets the templates a new page of the wiki can start with, by name
@@ -103835,6 +105090,75 @@ paths:
       summary: Get Shared Roadmap
       tags:
       - roadmap
+  /shared/sketchboards/{token}:
+    get:
+      description: |-
+        gets the published version of a board that its public link shows, for anyone who has the link. It has
+        no links to pages of the app, and nothing says who made it.
+      parameters:
+      - description: the share token
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SharedSketchboard'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Sketchboard
+      tags:
+      - sketchboard
+  /shared/sketchboards/{token}/images/{imageId}:
+    get:
+      description: gets a picture that the board of a public link shows, and no other
+      parameters:
+      - description: the share token
+        in: path
+        name: token
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      - image/webp
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Sketchboard Image
+      tags:
+      - sketchboard
   /shared/storyboards/{token}:
     get:
       description: gets a storyboard shared by a view only link. No authentication;
@@ -104348,6 +105672,37 @@ paths:
       summary: Get Shoutout People
       tags:
       - shoutout
+  /sketchboards/{sketchboardId}/location:
+    get:
+      description: get where a sketchboard the person asking can open now is, by its
+        ID alone
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLocation'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Location
+      tags:
+      - sketchboard
   /storyboard-templates:
     get:
       description: get the storyboard templates everyone can start a storyboard from
@@ -115515,6 +116870,58 @@ paths:
       summary: Set Sketchboard Labels
       tags:
       - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/link-targets:
+    get:
+      description: |-
+        find the work items, services, diagrams or sketchboards of the board's owner, or of the projects under
+        it, that the person asking can open, for an element to link to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: what to find
+        enum:
+        - workItem
+        - service
+        - diagram
+        - sketchboard
+        in: query
+        name: kind
+        required: true
+        type: string
+      - description: words of the name, or of a work item's key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLinkTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Link Targets
+      tags:
+      - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/mentionable:
     get:
       description: get the people a comment on the sketchboard can mention, those
@@ -115598,6 +117005,125 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Sketchboard
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/share:
+    delete:
+      description: takes a board's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: gets a board's public link, with an empty token when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Share
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        gives a board a view only link that anyone who has it can read, without signing in. It shows a
+        published version, never the board being worked on: the one asked for, or with 0 whichever is newest
+        when it is read. Links to pages of the app aren't served. A new link replaces the old one, and moving
+        the board ends it. Admins of the owner only, and the owner must be subscribed when subscriptions are on.
+        Refused with SKETCHBOARD_UNPUBLISHED for a board with no published version, and with
+        PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: which version the link shows
+        in: body
+        name: share
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardShareRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Sketchboard
       tags:
       - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/versions:
@@ -121463,6 +122989,39 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Public Link Settings
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/sketchboards:
+    get:
+      description: |-
+        lists the sketchboards of the wiki's owner and of what is under it that the person asking can open,
+        each with its newest published version, which is what a page can show
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSketchboard'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards for a Wiki
       tags:
       - wiki
   /teams/{teamId}/wiki/templates:

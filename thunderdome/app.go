@@ -46,29 +46,30 @@ type AppConfig struct {
 	PasskeyEnabled            bool
 	RequireVerifiedEmail      bool
 	// OrgSSOEnabled is whether organizations may sign their members in through their own identity provider
-	OrgSSOEnabled                bool
-	GoogleAuthEnabled            bool
-	OIDCAuthEnabled              bool
-	OIDCProviderName             string
-	FeaturePoker                 bool
-	FeatureRetro                 bool
-	FeatureStoryboard            bool
-	FeatureProject               bool
-	FeatureHealthCheck           bool
-	FeatureMCP                   bool
-	FeatureMCPOAuth              bool
-	FeatureProjectImageUploads   bool
-	FeatureUserAvatarUploads     bool
-	FeatureLogoUploads           bool
-	FeatureStoryImageImport      bool
-	FeatureProjectAttachments    bool
-	FeatureStoryboardAttachments bool
-	FeatureProjectWebhooks       bool
-	FeatureWiki                  bool
-	FeatureSketchboard           bool
-	FeatureStoryboardPublicLinks bool
-	FeatureWikiPublicLinks       bool
-	FeatureDiagramPublicLinks    bool
+	OrgSSOEnabled                 bool
+	GoogleAuthEnabled             bool
+	OIDCAuthEnabled               bool
+	OIDCProviderName              string
+	FeaturePoker                  bool
+	FeatureRetro                  bool
+	FeatureStoryboard             bool
+	FeatureProject                bool
+	FeatureHealthCheck            bool
+	FeatureMCP                    bool
+	FeatureMCPOAuth               bool
+	FeatureProjectImageUploads    bool
+	FeatureUserAvatarUploads      bool
+	FeatureLogoUploads            bool
+	FeatureStoryImageImport       bool
+	FeatureProjectAttachments     bool
+	FeatureStoryboardAttachments  bool
+	FeatureProjectWebhooks        bool
+	FeatureWiki                   bool
+	FeatureSketchboard            bool
+	FeatureSketchboardPublicLinks bool
+	FeatureStoryboardPublicLinks  bool
+	FeatureWikiPublicLinks        bool
+	FeatureDiagramPublicLinks     bool
 	// FeatureWikiEmbeds is whether pages may embed content of other services, WikiEmbedServices the ones allowed
 	FeatureWikiEmbeds           bool
 	WikiEmbedServices           []WikiEmbedService

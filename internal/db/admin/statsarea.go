@@ -70,6 +70,8 @@ var areaCounts = map[string][]statCount{
 		{"oneOnOneMeetingCount", `SELECT COUNT(*) FROM thunderdome.one_on_one_meeting WHERE closed_at IS NOT NULL`},
 		{"personalGoalCount", `SELECT COUNT(*) FROM thunderdome.goal`},
 		{"competencyCount", `SELECT COUNT(*) FROM thunderdome.competency`},
+		{"sketchboardCount", `SELECT COUNT(*) FROM thunderdome.sketchboard`},
+		{"sketchboardLast30DaysCount", `SELECT COUNT(*) FROM thunderdome.sketchboard WHERE created_at > NOW() - INTERVAL '30 days'`},
 		{"teamCheckinsCount", `SELECT COUNT(*) FROM thunderdome.team_checkin`},
 		{"teamHealthChecksCount", `SELECT COUNT(*) FROM thunderdome.health_check`},
 		{"shoutoutCount", `SELECT COUNT(*) FROM thunderdome.shoutout`},

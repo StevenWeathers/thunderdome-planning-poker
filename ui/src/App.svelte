@@ -849,6 +849,18 @@
       });
     }
 
+    if (AppConfig.FeatureSketchboardPublicLinks) {
+      router.on(`${appRoutes.sharedSketchboard}/:token`, params => {
+        showPage(() => import('./pages/sketchboard/SharedSketchboard.svelte'), params, 'shared-sketchboard');
+      });
+    }
+    // a link to a board by its ID alone, which goes to wherever the board now is
+    if (AppConfig.FeatureSketchboard) {
+      router.on(`${appRoutes.sketchboard}/:sketchboardId`, params => {
+        showPage(() => import('./pages/sketchboard/SketchboardRedirect.svelte'), params, 'sketchboard-redirect');
+      });
+    }
+
     // a roadmap shared by link, which anyone with the link can read
     router.on(`${appRoutes.sharedRoadmap}/:token`, params => {
       showPage(() => import('./pages/roadmap/SharedRoadmap.svelte'), params, 'shared-roadmap');

@@ -2,6 +2,7 @@ import { get } from 'svelte/store';
 import { LL, locale } from '../../i18n/i18n-svelte';
 import { sortedChildren } from './treeOrder';
 import { diagramBlock, parseDiagramToken, type ReadDiagram } from './diagramBlock';
+import { parseSketchboardToken, sketchboardBlock, type ReadSketchboard } from './sketchboardBlock';
 import type { DiagramData } from '../../types/diagram';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { WikiDecisionRow, WikiPageSummary } from '../../types/wiki';
@@ -70,6 +71,8 @@ export interface BlockContext {
   include?: (pageId: string) => Promise<{ title: string; bodyHtml: string } | null>;
   /** reads a published version of a diagram; without it a page's diagrams show nothing but their text */
   diagram?: ReadDiagram;
+  /** reads a published version of a sketchboard, as diagram does a diagram's */
+  sketchboard?: ReadSketchboard;
   /** is given what a block is still reading, which print waits for */
   track?: (reading: Promise<unknown>) => void;
 }
@@ -505,6 +508,7 @@ function includeBlock(
         pageId,
         basePath: context.basePath,
         diagram: context.diagram,
+        sketchboard: context.sketchboard,
       }),
     );
   });
@@ -585,6 +589,11 @@ export function renderWikiBlocks(root: HTMLElement, context: BlockContext = {}):
       swap([paragraph], [decisionsBlock(query, context, () => stopped)]);
     } else if (context.diagram && text && parseDiagramToken(text)) {
       swap([paragraph], [diagramBlock(parseDiagramToken(text)!, context.diagram, () => stopped, context.track)]);
+    } else if (context.sketchboard && text && parseSketchboardToken(text)) {
+      swap(
+        [paragraph],
+        [sketchboardBlock(parseSketchboardToken(text)!, context.sketchboard, () => stopped, context.track)],
+      );
     } else if (text?.startsWith('{{include:') && text.endsWith('}}')) {
       const id = text.slice('{{include:'.length, -2).trim();
       swap(
@@ -657,7 +666,7 @@ export type BlockChoice = {
   dialog?: BlockDialog;
 };
 
-export type BlockDialog = 'date' | 'status' | 'report' | 'include' | 'diagram';
+export type BlockDialog = 'date' | 'status' | 'report' | 'include' | 'diagram' | 'sketchboard';
 
 /** what a writer can add, in the words of their language */
 export function blockChoices(text: TranslationFunctions): BlockChoice[] {
@@ -673,6 +682,7 @@ export function blockChoices(text: TranslationFunctions): BlockChoice[] {
     { id: 'decisions', keyword: 'decisions', label: text.wikiBlockDecisions(), lines: () => ['{{decisions}}'] },
     { id: 'include', keyword: 'include', label: text.wikiBlockInclude(), dialog: 'include' },
     { id: 'diagram', keyword: 'diagram', label: text.wikiBlockDiagram(), dialog: 'diagram' },
+    { id: 'sketchboard', keyword: 'sketchboard', label: text.sketchboards(), dialog: 'sketchboard' },
   ];
 }
 
@@ -707,7 +717,7 @@ export function inlineAt(text: string, offset: number): { start: number; end: nu
 
 /** whether a dialog makes a paragraph of its own, rather than words among others */
 export const isParagraphDialog = (dialog: BlockDialog) =>
-  dialog === 'report' || dialog === 'include' || dialog === 'diagram';
+  dialog === 'report' || dialog === 'include' || dialog === 'diagram' || dialog === 'sketchboard';
 
 /** the start of the paragraph a dialog's block is written as */
 export const paragraphPrefix = (dialog: BlockDialog) => `{{${dialog}:`;
@@ -716,8 +726,28 @@ export const paragraphPrefix = (dialog: BlockDialog) => `{{${dialog}:`;
 export function blockReaders(
   apiPrefix: string,
   xfetch: (path: string, options?: any) => Promise<any>,
-): Pick<BlockContext, 'report' | 'decisions' | 'include' | 'diagram'> {
+): Pick<BlockContext, 'report' | 'decisions' | 'include' | 'diagram' | 'sketchboard'> {
+  const data = (path: string) =>
+    xfetch(path)
+      .then((response: Response) => response.json())
+      .then((result: { data?: any }) => result?.data);
+
   return {
+    sketchboard: async ({ sketchboardId, version }) => {
+      const found = await data(`/api/sketchboards/${sketchboardId}/location`);
+      if (!found?.apiPath) return null;
+      const published = await data(`${found.apiPath}/versions/${version}`);
+
+      return published?.content
+        ? {
+            name: found.name,
+            path: found.path,
+            apiPath: found.apiPath,
+            elements: published.content.elements ?? [],
+            background: published.content.background,
+          }
+        : null;
+    },
     diagram: ({ diagramId, version }) =>
       xfetch(`/api/diagrams/${diagramId}/versions/${version}`)
         .then((response: Response) => response.json())

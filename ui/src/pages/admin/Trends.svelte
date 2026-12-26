@@ -63,6 +63,8 @@
         { metric: 'retros_new', title: $LL.adminTrendsNewRetros(), enabled: FeatureRetro },
         { metric: 'diagrams_new', title: $LL.adminTrendsNewDiagrams(), enabled: FeatureProject },
         { metric: 'diagrams_total', title: $LL.adminTrendsTotalDiagrams(), enabled: FeatureProject },
+        { metric: 'sketchboards_new', title: $LL.adminTrendsNewSketchboards(), enabled: AppConfig.FeatureSketchboard },
+        { metric: 'sketchboards_total', title: $LL.adminTrendsTotalSketchboards(), enabled: AppConfig.FeatureSketchboard },
         { metric: 'storyboards_new', title: $LL.adminTrendsNewStoryboards(), enabled: FeatureStoryboard },
         { metric: 'wiki_pages_new', title: $LL.adminTrendsNewWikiPages(), enabled: FeatureWiki },
       ]

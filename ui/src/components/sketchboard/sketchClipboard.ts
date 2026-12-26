@@ -1,7 +1,7 @@
 // Copying elements from one board to another, as text on the system clipboard. What is pasted comes from anywhere, so
 // it is rebuilt from what is known and within what the server takes: one bad element would stop the board being saved.
 import { palette } from '../diagram/palette';
-import { KINDS, MAX_COORDINATE, MAX_ELEMENTS, MAX_POINTS, MAX_TEXT, linkFrom, newId } from './sketchModel';
+import { KINDS, MAX_COORDINATE, MAX_ELEMENTS, MAX_POINTS, MAX_TEXT, isAppLink, linkFrom, newId } from './sketchModel';
 import type { SketchElement } from './sketchModel';
 
 const SCHEMA = 'thunderdome.sketchboard';
@@ -64,6 +64,9 @@ function read(value: any, z: number): SketchElement | undefined {
     ...(['dashed', 'dotted'].includes(value.dash) ? { dash: value.dash } : {}),
     ...(Number.isInteger(value.opacity) && value.opacity > 0 && value.opacity < 100 ? { opacity: value.opacity } : {}),
     ...(typeof value.link === 'string' && linkFrom(value.link) ? { link: linkFrom(value.link) } : {}),
+    ...(typeof value.linkLabel === 'string' && typeof value.link === 'string' && isAppLink(value.link)
+      ? { linkLabel: value.linkLabel.slice(0, 256) }
+      : {}),
     ...(image ? { image } : {}),
     ...(points ? { points } : {}),
     ...(points && pressures?.length === points.length / 2 ? { pressures } : {}),

@@ -87,9 +87,10 @@
     labelNames?: string[];
     /** reads the diagrams a page can show, they are only offered when given */
     findDiagrams?: () => Promise<WikiDiagram[]>;
+    findSketchboards?: () => Promise<import('../../types/sketchboard').WikiSketchboard[]>;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, onEmbed, labelNames = [], findLinks, findDiagrams, formattingOnly = false }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, onEmbed, labelNames = [], findLinks, findDiagrams, findSketchboards, formattingOnly = false }: Props = $props();
 
   function chooseWorkItems() {
     onWorkItems?.(editor?.workItemsText() ?? null, text => editor?.setWorkItems(text));
@@ -101,7 +102,7 @@
 
   // a date or status is made in a dialog, which changes the one the cursor is in when there is one
   let blockDialog = $state<{ kind: BlockDialog; existing: string | null } | null>(null);
-  const blocks = $derived(blockChoices($LL).filter(choice => choice.dialog !== 'diagram' || findDiagrams));
+  const blocks = $derived(blockChoices($LL).filter(choice => (choice.dialog !== 'diagram' || findDiagrams) && (choice.dialog !== 'sketchboard' || findSketchboards)));
 
   function chooseBlock(choice: BlockChoice) {
     const lines = choice.lines?.();
@@ -1089,6 +1090,7 @@
       labels={labelNames}
       pages={pageLinks.filter(link => !link.linkOnly)}
       {findDiagrams}
+      {findSketchboards}
       onApply={text => {
         if (isParagraphDialog(blockDialog!.kind)) {
           editor?.setParagraphBlock(paragraphPrefix(blockDialog!.kind), text);

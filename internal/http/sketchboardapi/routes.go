@@ -33,6 +33,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("DELETE "+path+"/{sketchboardId}", write(s.handleDelete(pathName)))
 		router.Handle("PUT "+path+"/{sketchboardId}/background", write(s.handleBackground(pathName)))
 		router.Handle("PATCH "+path+"/{sketchboardId}/elements", write(s.handleSaveElements(pathName)))
+		router.Handle("GET "+path+"/{sketchboardId}/link-targets", write(s.handleLinkTargets(pathName)))
+		s.registerShare(router, path, pathName, write)
 		s.registerHistory(router, path, pathName, read, write)
 		s.registerDiscussion(router, path, pathName, read, write)
 		s.registerApproval(router, path, pathName, read, write)
@@ -68,8 +70,12 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 	} {
 		register(prefix+teamPath+"/sketchboards", "teamId", team, team)
 	}
+	router.Handle("GET "+prefix+"/api/sketchboards/{sketchboardId}/location", s.Guard.UserOnly(s.handleLocation()))
+	s.registerShared(router, prefix, projects)
 	if projects {
 		register(prefix+"/api/projects/{projectId}/sketchboards", "projectId",
+			member(s.Guard.ProjectReaderOnly), member(s.Guard.ProjectUserOnly))
+		s.registerItems(router, prefix+"/api/projects/{projectId}",
 			member(s.Guard.ProjectReaderOnly), member(s.Guard.ProjectUserOnly))
 	}
 }

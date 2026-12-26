@@ -39,6 +39,7 @@ func instanceConfig(c config.Config, signIn signInSettings, files fileSettings) 
 				f.Storyboard && files.storyboardAttachmentsEnabled),
 			setting("feature.project", f.Project),
 			dependent("feature.diagram_public_links", f.DiagramPublicLinks, f.Project),
+			dependent("feature.sketchboard_public_links", f.SketchboardPublicLinks, f.Sketchboard),
 			dependent("feature.project_attachments", f.ProjectAttachments, writing && files.attachmentsEnabled),
 			dependent("feature.project_image_uploads", f.ProjectImageUploads, writing),
 			dependent("feature.project_outbound_webhooks", f.ProjectOutboundWebhooks,

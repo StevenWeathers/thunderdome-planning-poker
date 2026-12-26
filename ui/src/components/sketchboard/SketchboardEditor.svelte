@@ -31,6 +31,7 @@
   import type { Snippet } from 'svelte';
   import type { CanvasColor } from '../../types/sketchboard';
   import { NOTE_SIZE } from '../diagram/stickyNote';
+  import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import {
     MAX_ELEMENTS,
@@ -48,7 +49,7 @@
     isLinear,
     isShape,
     lassoed,
-    linkMark,
+    linkHref, linkMark,
     moved,
     newId,
     overlaps,
@@ -109,6 +110,8 @@
     onmark?: (id: string) => void;
     /** export and import are offered by the page's menu, so the toolbar has them only when it fills the screen */
     filesInMenu?: boolean;
+    /** finds things of the app of a kind for an element to link to */
+    findLinks?: (kind: string, search: string) => Promise<{ label: string; path: string }[]>;
   }
 
   let {
@@ -130,6 +133,7 @@
     marks = [],
     onmark,
     filesInMenu = false,
+    findLinks,
   }: Props = $props();
 
   type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
@@ -861,7 +865,8 @@
         const mark = linkMark(el, byId);
         return Math.hypot(mark.x - from.x, mark.y - from.y) <= 10;
       });
-      if (marked) return void window.open(marked.link, '_blank', 'noopener,noreferrer');
+      if (marked)
+        return void window.open(linkHref(marked.link!, AppConfig.PathPrefix), '_blank', 'noopener,noreferrer');
     }
     linking = false;
     const base = { pointer: event.pointerId, before: elements, from };
@@ -1281,7 +1286,8 @@
     change(elements.map(el => (ids.has(el.id) ? { ...el, locked } : el)));
   }
 
-  const setLink = (link: string | undefined) => apply(el => (el.link === link ? undefined : { ...el, link }));
+  const setLink = (link: string | undefined, linkLabel?: string) =>
+    apply(el => (el.link === link && el.linkLabel === linkLabel ? undefined : { ...el, link, linkLabel }));
 
   function copied() {
     const ids = carried();
@@ -1859,7 +1865,7 @@
         class="overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
         aria-label={$LL.sketchProperties()}
       >
-        <SketchProperties
+        <SketchProperties {findLinks}
           {values}
           {shown}
           {dark}
@@ -1880,6 +1886,7 @@
                 ungroup,
                 toggleLock,
                 setLink,
+                linkLabel: picked.length === 1 ? picked[0].linkLabel : undefined,
               }
             : undefined}
         />

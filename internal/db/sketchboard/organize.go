@@ -454,11 +454,18 @@ func (s *Service) MoveSketchboard(ctx context.Context, scope thunderdome.Sketchb
 			set[i] = owner + " = $3"
 		}
 	}
+	// its public link was the former owner's to give
+	set = append(set, "share_token = NULL", "share_version = NULL")
 	result, err := tx.ExecContext(ctx,
 		`UPDATE thunderdome.sketchboard SET `+strings.Join(set, ", ")+`, revision = revision + 1, updated_by = $4,
 			updated_at = NOW() WHERE `+column+` = $1 AND id = $2`, ownerID, id, targetID, userID)
 	if err := one(result, err, thunderdome.ErrSketchboardNotFound); err != nil {
 		return err
+	}
+	// it is no longer of the project whose work items it was attached to
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.sketchboard_item_link WHERE sketchboard_id = $1`, id); err != nil {
+		return fmt.Errorf("move sketchboard work items error: %w", err)
 	}
 	for from, to := range images {
 		if _, err := tx.ExecContext(ctx,

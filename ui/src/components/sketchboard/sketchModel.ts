@@ -61,8 +61,10 @@ export interface SketchElement {
   round?: boolean;
   /** a percentage, left out when solid */
   opacity?: number;
-  /** a web or mail address it opens */
+  /** a web or mail address it opens, or the path of a page of the app */
   link?: string;
+  /** what the thing of the app linked to was called when it was linked */
+  linkLabel?: string;
   /** the ID of the picture an image element shows */
   image?: string;
 }
@@ -74,10 +76,18 @@ export const MAX_TEXT = 2000;
 export const MAX_COORDINATE = 1_000_000;
 export const MAX_LINK = 2000;
 
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+// the pages of the app an element may link to by path, see thunderdome/sketchboardlink.go
+const APP_PATH = new RegExp(
+  `^/(?:projects/${UUID}/(?:items|diagrams)/${UUID}|(?:team/${UUID}|organization/${UUID}(?:/department/${UUID})?)/services/${UUID}|sketchboards/${UUID})$`,
+);
+export const isAppLink = (link: string) => APP_PATH.test(link);
+
 /** the address a link would open, taken as a web address when it names no kind, or nothing if it isn't safe to open */
 export function linkFrom(text: string) {
   const typed = text.trim();
   if (!typed) return;
+  if (isAppLink(typed)) return typed;
   const full = /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(typed) ? typed : `https://${typed}`;
   try {
     const url = new URL(full);
@@ -87,6 +97,9 @@ export function linkFrom(text: string) {
     return;
   }
 }
+
+/** where a link goes from here: a page of the app is under the app's path */
+export const linkHref = (link: string, prefix: string = '') => (link.startsWith('/') ? `${prefix}${link}` : link);
 
 /** where the mark of an element's link is, at its top right */
 export function linkMark(el: SketchElement, byId: Map<string, SketchElement>): Point {

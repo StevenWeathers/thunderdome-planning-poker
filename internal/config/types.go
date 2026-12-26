@@ -196,6 +196,8 @@ type Feature struct {
 	Sketchboard bool `mapstructure:"sketchboard"`
 	// DiagramPublicLinks lets project admins give diagrams view only links that anyone reads without signing in
 	DiagramPublicLinks bool `mapstructure:"diagram_public_links"`
+	// SketchboardPublicLinks lets admins give sketchboards view only links that anyone reads without signing in
+	SketchboardPublicLinks bool `mapstructure:"sketchboard_public_links"`
 	// WikiPublicLinks lets admins give wiki pages links that anyone reads without signing in
 	WikiPublicLinks bool `mapstructure:"wiki_public_links"`
 	// WikiEmbeds lets wiki pages embed videos, designs and boards of the services WikiEmbedServices allows

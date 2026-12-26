@@ -1369,7 +1369,7 @@ This is where you can define what each color means.
 ## Sketchboards
 
 A sketchboard is a freeform board for whiteboarding and rough wireframes. Organizations, departments, teams and projects
-each have their own, under **Sketchboards** in their sidebar. They are free, and on unless the `feature.sketchboard`
+each have their own, under **Sketchboards** in their sidebar. Drawing on them is free, and they are on unless the `feature.sketchboard`
 setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 [hide them](#hide-features-you-dont-use) where they aren't used.
 
@@ -1521,6 +1521,31 @@ The JSON is versioned, and an import accepts only a version it knows:
 `name`, `background` (gray, blue, yellow or pink) and `images` may be left out. `elements` are as the
 [API](swagger/swagger.yaml) describes a sketchboard element.
 
+
+### Link and attach
+
+A link can also lead to something in Thunderdome. In the link panel (Ctrl+K), choose **Or link to something here** and
+pick a work item, service, diagram or another sketchboard of the board's owner, or of a project under it. Only what you
+can open is offered, and whoever follows the link needs access to what it leads to. A link to another sketchboard keeps
+working after that board is moved.
+
+On a project's work item, **Add sketchboard** attaches a sketchboard of that project. The item also lists the project's
+sketchboards with a shape linking to it. Moving a sketchboard out of the project takes it off its work items.
+
+### Show on wiki pages
+
+In a wiki page, insert the **Sketchboards** block and choose a board and one of its published versions. It can show
+boards of the wiki's owner and of what is under it that you can open. The page keeps showing that version until you
+choose another. Readers who can't open the board are told that it can't be shown.
+
+### Public links
+
+Admins of what owns a sketchboard can choose **Public link** in the board's **…** menu to let anyone with the link view a
+published version, without signing in: a chosen version, or always the latest. Links to pages in Thunderdome are left
+out; web and email links stay. Comments, history and who made the board aren't shown. **Stop sharing** ends the link, as
+does moving the board. Creating a link needs a subscription where the instance requires one. Instance admins can lock
+public sharing of a board. The `feature.sketchboard_public_links` setting turns public links off, see
+[Configuration](CONFIGURATION.md).
 
 ### Work together
 

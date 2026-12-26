@@ -14062,6 +14062,179 @@ type RootTranslation = {
 	 */
 	sketchCardButton: string
 	/**
+	 * T​h​i​n​k​ ​i​t​ ​t​h​r​o​u​g​h​ ​o​n​ ​a​ ​s​h​a​r​e​d​ ​c​a​n​v​a​s
+	 */
+	landingSketchTitle: string
+	/**
+	 * W​h​i​t​e​b​o​a​r​d​ ​i​d​e​a​s​ ​a​n​d​ ​w​i​r​e​f​r​a​m​e​ ​s​c​r​e​e​n​s​ ​w​i​t​h​ ​y​o​u​r​ ​t​e​a​m​,​ ​r​i​g​h​t​ ​n​e​x​t​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​t​h​e​y​ ​a​r​e​ ​a​b​o​u​t​.
+	 */
+	landingSketchDescription: string
+	/**
+	 * S​h​a​p​e​s​,​ ​a​r​r​o​w​s​,​ ​s​t​i​c​k​y​ ​n​o​t​e​s​,​ ​f​r​e​e​h​a​n​d​ ​d​r​a​w​i​n​g​,​ ​p​i​c​t​u​r​e​s​ ​a​n​d​ ​r​e​a​d​y​-​m​a​d​e​ ​c​o​m​p​o​n​e​n​t​s
+	 */
+	landingSketchShapes: string
+	/**
+	 * D​r​a​w​ ​t​o​g​e​t​h​e​r​ ​l​i​v​e​,​ ​w​i​t​h​ ​e​a​c​h​ ​o​t​h​e​r​’​s​ ​c​u​r​s​o​r​s​ ​a​n​d​ ​a​ ​l​a​s​e​r​ ​p​o​i​n​t​e​r
+	 */
+	landingSketchTogether: string
+	/**
+	 * C​o​m​m​e​n​t​s​,​ ​h​i​s​t​o​r​y​,​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​s​i​g​n​-​o​f​f
+	 */
+	landingSketchReview: string
+	/**
+	 * E​x​p​o​r​t​ ​a​s​ ​P​N​G​,​ ​S​V​G​,​ ​P​D​F​ ​o​r​ ​a​ ​f​i​l​e​ ​y​o​u​ ​c​a​n​ ​i​m​p​o​r​t​ ​a​g​a​i​n
+	 */
+	landingSketchExport: string
+	/**
+	 * S​h​o​w​ ​p​u​b​l​i​s​h​e​d​ ​b​o​a​r​d​s​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	landingSketchWiki: string
+	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k​s​ ​a​n​d​ ​y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s​ ​o​n​ ​p​a​i​d​ ​p​l​a​n​s
+	 */
+	landingSketchBadge: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s​ ​o​n​ ​p​a​i​d​ ​p​l​a​n​s
+	 */
+	landingSketchBadgeTemplates: string
+	/**
+	 * A​ ​s​k​e​t​c​h​b​o​a​r​d​ ​w​i​t​h​ ​s​h​a​p​e​s​,​ ​a​r​r​o​w​s​ ​a​n​d​ ​s​t​i​c​k​y​ ​n​o​t​e​s
+	 */
+	landingSketchAlt: string
+	/**
+	 * T​r​y​ ​S​k​e​t​c​h​b​o​a​r​d
+	 */
+	landingSketchCta: string
+	/**
+	 * W​h​i​t​e​b​o​a​r​d​ ​i​d​e​a​s​ ​a​n​d​ ​w​i​r​e​f​r​a​m​e​ ​s​c​r​e​e​n​s​ ​t​o​g​e​t​h​e​r​.
+	 */
+	landingToolSketchSummary: string
+	/**
+	 * W​h​i​t​e​b​o​a​r​d​i​n​g​ ​a​n​d​ ​w​i​r​e​f​r​a​m​i​n​g​ ​w​i​t​h​ ​y​o​u​r​ ​t​e​a​m​.
+	 */
+	pricingSketchSummary: string
+	/**
+	 * U​n​l​i​m​i​t​e​d​ ​d​r​a​w​i​n​g​ ​w​i​t​h​ ​s​h​a​p​e​s​,​ ​s​t​i​c​k​y​ ​n​o​t​e​s​ ​a​n​d​ ​f​r​e​e​h​a​n​d
+	 */
+	pricingSketchFreeCanvas: string
+	/**
+	 * R​e​a​l​-​t​i​m​e​ ​c​o​l​l​a​b​o​r​a​t​i​o​n
+	 */
+	pricingSketchFreeTogether: string
+	/**
+	 * C​o​m​m​e​n​t​s​,​ ​h​i​s​t​o​r​y​,​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​s​i​g​n​-​o​f​f
+	 */
+	pricingSketchFreeReview: string
+	/**
+	 * P​N​G​,​ ​S​V​G​,​ ​P​D​F​ ​a​n​d​ ​J​S​O​N​ ​e​x​p​o​r​t​ ​a​n​d​ ​i​m​p​o​r​t
+	 */
+	pricingSketchFreeExport: string
+	/**
+	 * P​u​b​l​i​s​h​e​d​ ​b​o​a​r​d​s​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	pricingSketchFreeWiki: string
+	/**
+	 * V​i​e​w​-​o​n​l​y​ ​p​u​b​l​i​c​ ​l​i​n​k​s
+	 */
+	pricingSketchPremiumLinks: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​r​e​u​s​a​b​l​e​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingSketchPremiumTemplates: string
+	/**
+	 * S​h​a​r​e​ ​b​o​a​r​d​s​ ​o​u​t​s​i​d​e​ ​y​o​u​r​ ​t​e​a​m​ ​a​n​d​ ​r​e​u​s​e​ ​t​h​e​ ​l​a​y​o​u​t​s​ ​t​h​a​t​ ​w​o​r​k​.
+	 */
+	pricingSketchWhy: string
+	/**
+	 * R​e​u​s​e​ ​t​h​e​ ​l​a​y​o​u​t​s​ ​t​h​a​t​ ​w​o​r​k​.
+	 */
+	pricingSketchWhyTemplates: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​p​u​b​l​i​c​ ​l​i​n​k​s​ ​a​n​d​ ​y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPlanTeamSketch: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​S​k​e​t​c​h​b​o​a​r​d​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPlanTeamSketchTemplates: string
+	/**
+	 * N​e​w​ ​s​k​e​t​c​h​b​o​a​r​d​s
+	 */
+	adminStatNewSketchboards: string
+	/**
+	 * N​e​w​ ​s​k​e​t​c​h​b​o​a​r​d​s
+	 */
+	adminTrendsNewSketchboards: string
+	/**
+	 * T​o​t​a​l​ ​s​k​e​t​c​h​b​o​a​r​d​s
+	 */
+	adminTrendsTotalSketchboards: string
+	/**
+	 * A​n​y​o​n​e​ ​w​i​t​h​ ​t​h​e​ ​l​i​n​k​ ​c​a​n​ ​v​i​e​w​ ​a​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​,​ ​w​i​t​h​o​u​t​ ​s​i​g​n​i​n​g​ ​i​n​.
+	 */
+	sketchShareHint: string
+	/**
+	 * P​u​b​l​i​s​h​ ​a​ ​v​e​r​s​i​o​n​ ​f​i​r​s​t​.​ ​A​ ​l​i​n​k​ ​n​e​v​e​r​ ​s​h​o​w​s​ ​t​h​e​ ​b​o​a​r​d​ ​b​e​i​n​g​ ​w​o​r​k​e​d​ ​o​n​.
+	 */
+	sketchShareUnpublished: string
+	/**
+	 * T​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​ ​i​s​n​’​t​ ​a​v​a​i​l​a​b​l​e​.​ ​T​h​e​ ​l​i​n​k​ ​m​a​y​ ​h​a​v​e​ ​b​e​e​n​ ​t​u​r​n​e​d​ ​o​f​f​.
+	 */
+	sketchShareNotFound: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	publicLinkTypeSketchboard: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​k​e​e​p​s​ ​s​h​o​w​i​n​g​ ​t​h​i​s​ ​v​e​r​s​i​o​n​ ​u​n​t​i​l​ ​y​o​u​ ​c​h​o​o​s​e​ ​a​n​o​t​h​e​r​.
+	 */
+	wikiBlockSketchboardHint: string
+	/**
+	 * T​h​e​ ​w​o​r​k​ ​i​t​e​m​’​s​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d​.
+	 */
+	workItemSketchboardError: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​a​t​t​a​c​h​e​d​.
+	 */
+	workItemSketchboardAdded: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​d​e​t​a​c​h​e​d​.
+	 */
+	workItemSketchboardRemoved: string
+	/**
+	 * A​d​d​ ​s​k​e​t​c​h​b​o​a​r​d
+	 */
+	workItemSketchboardAdd: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 */
+	workItemSketchboardChoose: string
+	/**
+	 * L​i​n​k​e​d​ ​f​r​o​m​ ​a​ ​s​h​a​p​e
+	 */
+	workItemSketchboardOnShape: string
+	/**
+	 * D​e​t​a​c​h​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	workItemSketchboardRemove: RequiredParams<'name'>
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​o​t​h​e​r​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​t​o​ ​a​t​t​a​c​h​.
+	 */
+	workItemSketchboardNone: string
+	/**
+	 * O​r​ ​l​i​n​k​ ​t​o​ ​s​o​m​e​t​h​i​n​g​ ​h​e​r​e
+	 */
+	sketchLinkSomething: string
+	/**
+	 * D​i​a​g​r​a​m
+	 */
+	sketchLinkDiagram: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sketchLinkBoard: string
+	/**
 	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​a​p​p​r​o​v​e​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
 	 * @param {string} actor
 	 * @param {string} version
@@ -47519,6 +47692,178 @@ export type TranslationFunctions = {
 	 * Button
 	 */
 	sketchCardButton: () => LocalizedString
+	/**
+	 * Think it through on a shared canvas
+	 */
+	landingSketchTitle: () => LocalizedString
+	/**
+	 * Whiteboard ideas and wireframe screens with your team, right next to the work they are about.
+	 */
+	landingSketchDescription: () => LocalizedString
+	/**
+	 * Shapes, arrows, sticky notes, freehand drawing, pictures and ready-made components
+	 */
+	landingSketchShapes: () => LocalizedString
+	/**
+	 * Draw together live, with each other’s cursors and a laser pointer
+	 */
+	landingSketchTogether: () => LocalizedString
+	/**
+	 * Comments, history, published versions and sign-off
+	 */
+	landingSketchReview: () => LocalizedString
+	/**
+	 * Export as PNG, SVG, PDF or a file you can import again
+	 */
+	landingSketchExport: () => LocalizedString
+	/**
+	 * Show published boards in wiki pages
+	 */
+	landingSketchWiki: () => LocalizedString
+	/**
+	 * Public links and your own templates on paid plans
+	 */
+	landingSketchBadge: () => LocalizedString
+	/**
+	 * Your own templates on paid plans
+	 */
+	landingSketchBadgeTemplates: () => LocalizedString
+	/**
+	 * A sketchboard with shapes, arrows and sticky notes
+	 */
+	landingSketchAlt: () => LocalizedString
+	/**
+	 * Try Sketchboard
+	 */
+	landingSketchCta: () => LocalizedString
+	/**
+	 * Whiteboard ideas and wireframe screens together.
+	 */
+	landingToolSketchSummary: () => LocalizedString
+	/**
+	 * Whiteboarding and wireframing with your team.
+	 */
+	pricingSketchSummary: () => LocalizedString
+	/**
+	 * Unlimited drawing with shapes, sticky notes and freehand
+	 */
+	pricingSketchFreeCanvas: () => LocalizedString
+	/**
+	 * Real-time collaboration
+	 */
+	pricingSketchFreeTogether: () => LocalizedString
+	/**
+	 * Comments, history, versions and sign-off
+	 */
+	pricingSketchFreeReview: () => LocalizedString
+	/**
+	 * PNG, SVG, PDF and JSON export and import
+	 */
+	pricingSketchFreeExport: () => LocalizedString
+	/**
+	 * Published boards in wiki pages
+	 */
+	pricingSketchFreeWiki: () => LocalizedString
+	/**
+	 * View-only public links
+	 */
+	pricingSketchPremiumLinks: () => LocalizedString
+	/**
+	 * Your own reusable templates
+	 */
+	pricingSketchPremiumTemplates: () => LocalizedString
+	/**
+	 * Share boards outside your team and reuse the layouts that work.
+	 */
+	pricingSketchWhy: () => LocalizedString
+	/**
+	 * Reuse the layouts that work.
+	 */
+	pricingSketchWhyTemplates: () => LocalizedString
+	/**
+	 * Sketchboard public links and your own templates
+	 */
+	pricingPlanTeamSketch: () => LocalizedString
+	/**
+	 * Your own Sketchboard templates
+	 */
+	pricingPlanTeamSketchTemplates: () => LocalizedString
+	/**
+	 * New sketchboards
+	 */
+	adminStatNewSketchboards: () => LocalizedString
+	/**
+	 * New sketchboards
+	 */
+	adminTrendsNewSketchboards: () => LocalizedString
+	/**
+	 * Total sketchboards
+	 */
+	adminTrendsTotalSketchboards: () => LocalizedString
+	/**
+	 * Anyone with the link can view a published version, without signing in.
+	 */
+	sketchShareHint: () => LocalizedString
+	/**
+	 * Publish a version first. A link never shows the board being worked on.
+	 */
+	sketchShareUnpublished: () => LocalizedString
+	/**
+	 * This sketchboard isn’t available. The link may have been turned off.
+	 */
+	sketchShareNotFound: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	publicLinkTypeSketchboard: () => LocalizedString
+	/**
+	 * The page keeps showing this version until you choose another.
+	 */
+	wikiBlockSketchboardHint: () => LocalizedString
+	/**
+	 * The work item’s sketchboards could not be changed.
+	 */
+	workItemSketchboardError: () => LocalizedString
+	/**
+	 * Sketchboard attached.
+	 */
+	workItemSketchboardAdded: () => LocalizedString
+	/**
+	 * Sketchboard detached.
+	 */
+	workItemSketchboardRemoved: () => LocalizedString
+	/**
+	 * Add sketchboard
+	 */
+	workItemSketchboardAdd: () => LocalizedString
+	/**
+	 * Choose a sketchboard
+	 */
+	workItemSketchboardChoose: () => LocalizedString
+	/**
+	 * Linked from a shape
+	 */
+	workItemSketchboardOnShape: () => LocalizedString
+	/**
+	 * Detach {name}
+	 */
+	workItemSketchboardRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * There are no other sketchboards to attach.
+	 */
+	workItemSketchboardNone: () => LocalizedString
+	/**
+	 * Or link to something here
+	 */
+	sketchLinkSomething: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	sketchLinkDiagram: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	sketchLinkBoard: () => LocalizedString
 	/**
 	 * {actor} asked you to approve version {version} of a sketchboard
 	 */

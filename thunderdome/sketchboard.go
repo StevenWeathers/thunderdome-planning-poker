@@ -24,7 +24,9 @@ const (
 	SketchboardMaxPoints = 2000
 	// SketchboardTextMaxLength is the longest text of an element, in characters
 	SketchboardLinkMaxLength = 2000
-	SketchboardTextMaxLength = 2000
+	// sketchboardLinkLabelMaxLength is the longest name kept with a link to something of the app, in characters
+	sketchboardLinkLabelMaxLength = 256
+	SketchboardTextMaxLength      = 2000
 	// SketchboardPreviewElements is the most elements read to draw a sketchboard's thumbnail
 	SketchboardPreviewElements = 500
 
@@ -145,8 +147,10 @@ type SketchElement struct {
 	Round bool `json:"round,omitempty"`
 	// Opacity is a percentage, left out when solid
 	Opacity int `json:"opacity,omitempty"`
-	// Link is a web or mail address the element opens
+	// Link is a web or mail address the element opens, or the path of a page of the app
 	Link string `json:"link,omitempty"`
+	// LinkLabel is what the thing of the app linked to was called when it was linked
+	LinkLabel string `json:"linkLabel,omitempty"`
 	// Image is the ID of the picture an image element shows, one of the board owner's
 	Image string `json:"image,omitempty"`
 }
@@ -161,7 +165,7 @@ var sketchElementStyles = []string{"clean", "sketchy", "cartoon"}
 
 // validSketchLink allows only addresses that are safe to open, as anyone on the board can follow them
 func validSketchLink(link string) bool {
-	if link == "" {
+	if link == "" || SketchboardAppLink(link) {
 		return true
 	}
 	if len(link) > SketchboardLinkMaxLength {
@@ -204,7 +208,8 @@ func (e *SketchElement) Validate() error {
 	case !ValidSketchID(e.ID), !slices.Contains(sketchElementTypes, e.Type),
 		!slices.Contains(sketchElementStyles, e.Style),
 		e.StrokeWidth < 0 || e.StrokeWidth > 3, e.Opacity < 0 || e.Opacity > 100,
-		!validSketchLink(e.Link), !slices.Contains([]string{"", "hand", "sans", "serif", "mono"}, e.Font),
+		!validSketchLink(e.Link), utf8.RuneCountInString(e.LinkLabel) > sketchboardLinkLabelMaxLength,
+		e.LinkLabel != "" && !SketchboardAppLink(e.Link), !slices.Contains([]string{"", "hand", "sans", "serif", "mono"}, e.Font),
 		e.FontSize != 0 && (e.FontSize < 8 || e.FontSize > 96), !slices.Contains([]string{"", "start", "center", "end"}, e.Align),
 		!slices.Contains([]string{"", "top", "bottom"}, e.VAlign), e.Dash != "" && e.Dash != "dashed" && e.Dash != "dotted",
 		!withinSketch(e.X, e.Y, e.W, e.H, e.Angle), e.Z < math.MinInt32 || e.Z > math.MaxInt32,

@@ -5,11 +5,12 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SketchboardSaveTemplate from './SketchboardSaveTemplate.svelte';
+  import SketchboardShare from './SketchboardShare.svelte';
   import SketchboardHistory from './SketchboardHistory.svelte';
   import SketchboardVersions from './SketchboardVersions.svelte';
   import SketchboardComments from './SketchboardComments.svelte';
   import { elementKindName } from './sketchNames';
-  import { Download, Eye, EyeOff, FileClock, History, LayoutTemplate, MessageSquare, Upload } from '@lucide/svelte';
+  import { Download, Eye, EyeOff, FileClock, History, LayoutTemplate, MessageSquare, Share2, Upload } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import FavoriteButton from '../global/FavoriteButton.svelte';
   import type { SketchElement } from './sketchModel';
@@ -55,6 +56,7 @@
   // whether the owner takes new templates, which may need a subscription
   let canSaveTemplate = $state(false);
   let savingTemplate = $state(false);
+  let sharing = $state(false);
   let showing = $state<'history' | 'versions'>();
   // the version a notification of a sign-off names
   let signOff = $state(0);
@@ -92,6 +94,16 @@
     },
     { label: $LL.sketchVersions(), icon: FileClock, onclick: () => (showing = 'versions'), testId: 'sketchboard-versions' },
     { label: $LL.sketchHistory(), icon: History, onclick: openHistory, testId: 'sketchboard-history' },
+    ...(canManage && AppConfig.FeatureSketchboardPublicLinks
+      ? [
+          {
+            label: $LL.diagramShare(),
+            icon: Share2,
+            onclick: () => (sharing = true),
+            testId: 'sketchboard-share',
+          },
+        ]
+      : []),
     ...(canSaveTemplate
       ? [
           {
@@ -414,6 +426,9 @@
       onClose={() => (showing = undefined)}
     />
   {/if}
+  {#if sharing}
+    <SketchboardShare {xfetch} {notifications} {path} onClose={() => (sharing = false)} />
+  {/if}
   {#if savingTemplate}
     <SketchboardSaveTemplate
       {xfetch}
@@ -429,6 +444,12 @@
       <SketchboardEditor
         {marks}
         filesInMenu
+        findLinks={readOnly
+          ? undefined
+          : (kind, search) =>
+              xfetch(`${path}/link-targets?${new URLSearchParams({ kind, q: search })}`)
+                .then(res => res.json())
+                .then(result => result.data)}
         onmark={id => {
           editor?.show(id);
           commenting = true;

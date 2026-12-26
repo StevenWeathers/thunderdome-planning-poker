@@ -28,6 +28,9 @@ func publicLinkManagers(id string) string {
 				SELECT dg.project_id, NULL, NULL, NULL
 				FROM thunderdome.diagram dg WHERE dg.id = ` + id + ` AND dg.share_locked_at IS NOT NULL
 				UNION ALL
+				SELECT sk.project_id, sk.team_id, sk.department_id, sk.organization_id
+				FROM thunderdome.sketchboard sk WHERE sk.id = ` + id + ` AND sk.share_locked_at IS NOT NULL
+				UNION ALL
 				SELECT fp.project_id, NULL, NULL, NULL
 				FROM thunderdome.feedback_portal fp
 				WHERE fp.project_id = ` + id + ` AND fp.share_locked_at IS NOT NULL
@@ -92,6 +95,9 @@ func (s *Service) NotifyPublicLinkLocked(ctx context.Context, linkType string, i
 			UNION ALL
 			SELECT id, name::text, share_lock_reason, project_id FROM thunderdome.diagram
 			WHERE $2::text = '`+thunderdome.PublicLinkDiagram+`' AND id = $1 AND share_locked_at IS NOT NULL
+			UNION ALL
+			SELECT id, name::text, share_lock_reason, project_id FROM thunderdome.sketchboard
+			WHERE $2::text = '`+thunderdome.PublicLinkSketchboard+`' AND id = $1 AND share_locked_at IS NOT NULL
 			UNION ALL
 			SELECT pj.id, pj.name::text, fp.share_lock_reason, pj.id
 			FROM thunderdome.feedback_portal fp JOIN thunderdome.project pj ON pj.id = fp.project_id

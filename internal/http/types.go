@@ -167,7 +167,8 @@ type Config struct {
 	// FeatureStoryboardPublicLinks lets facilitators give storyboards links that are read without signing in
 	FeatureStoryboardPublicLinks bool
 	// FeatureSketchboard gives projects, teams, departments and organizations sketchboards
-	FeatureSketchboard bool
+	FeatureSketchboard            bool
+	FeatureSketchboardPublicLinks bool
 	// FeatureDiagramPublicLinks lets project admins give diagrams links that are read without signing in
 	FeatureDiagramPublicLinks bool
 	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in

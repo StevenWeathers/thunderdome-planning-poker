@@ -16,7 +16,7 @@ import (
 
 // publicLinkTypes limits a kind of content to those that can have a public link
 const publicLinkTypes = "oneof=" + thunderdome.PublicLinkWikiPage + " " + thunderdome.PublicLinkStoryboard + " " +
-	thunderdome.PublicLinkRoadmap + " " + thunderdome.PublicLinkDiagram + " " + thunderdome.PublicLinkFeedbackPortal
+	thunderdome.PublicLinkRoadmap + " " + thunderdome.PublicLinkDiagram + " " + thunderdome.PublicLinkSketchboard + " " + thunderdome.PublicLinkFeedbackPortal
 
 type publicLinkLockRequestBody struct {
 	Reason string `json:"reason" validate:"required,max=500" maxLength:"500"`
@@ -27,11 +27,11 @@ type publicLinkLockRequestBody struct {
 //	@Summary		List Public Links
 //	@Description	lists the wiki pages, storyboards, roadmaps and diagrams that have a public link and the feedback portals that
 //	@Description	are on, and those of each whose sharing is locked, the locked first. The public page of one with a token is
-//	@Description	the app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token}, /shared/diagrams/{token} or, for
+//	@Description	the app's /shared/wiki/{token}, /shared/storyboards/{token}, /shared/roadmaps/{token}, /shared/diagrams/{token}, /shared/sketchboards/{token} or, for
 //	@Description	a feedback portal, whose token is its address, /feedback/{token}.
 //	@Tags			admin
 //	@Produce		json
-//	@Param			type	query		string	false	"the kind of content"	Enums(wiki_page, storyboard, roadmap, diagram, feedback_portal)
+//	@Param			type	query		string	false	"the kind of content"	Enums(wiki_page, storyboard, roadmap, diagram, sketchboard, feedback_portal)
 //	@Param			locked	query		bool	false	"only what is locked, or only what isn't"
 //	@Param			search	query		string	false	"part of the name"
 //	@Param			limit	query		int		false	"Max number of results to return"
@@ -117,7 +117,7 @@ func (s *Service) publicLinkFailure(w http.ResponseWriter, r *http.Request, acti
 //	@Tags			admin
 //	@Accept			json
 //	@Produce		json
-//	@Param			linkType	path		string						true	"the kind of content"	Enums(wiki_page, storyboard, roadmap, diagram, feedback_portal)
+//	@Param			linkType	path		string						true	"the kind of content"	Enums(wiki_page, storyboard, roadmap, diagram, sketchboard, feedback_portal)
 //	@Param			linkId		path		string						true	"the wiki page, storyboard, roadmap or diagram ID, or the project ID of a feedback portal"
 //	@Param			lock		body		publicLinkLockRequestBody	true	"why it is locked"
 //	@Success		200			{object}	http.standardJsonResponse{}
@@ -164,7 +164,7 @@ func (s *Service) handlePublicLinkLock() http.HandlerFunc {
 //	@Description	restored.
 //	@Tags			admin
 //	@Produce		json
-//	@Param			linkType	path		string	true	"the kind of content"	Enums(wiki_page, storyboard, roadmap, diagram, feedback_portal)
+//	@Param			linkType	path		string	true	"the kind of content"	Enums(wiki_page, storyboard, roadmap, diagram, sketchboard, feedback_portal)
 //	@Param			linkId		path		string	true	"the wiki page, storyboard, roadmap or diagram ID, or the project ID of a feedback portal"
 //	@Success		200			{object}	http.standardJsonResponse{}
 //	@Failure		400			{object}	http.standardJsonResponse{}

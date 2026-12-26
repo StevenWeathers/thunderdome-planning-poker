@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/netip"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -22,6 +23,15 @@ import (
 
 // SketchboardDataSvc stores sketchboards and their elements
 type SketchboardDataSvc interface {
+	SketchboardLinkTargets(ctx context.Context, scope thunderdome.SketchboardScope, id string, viewerID string, kind string, search string) ([]*thunderdome.SketchboardLinkTarget, error)
+	ListItemSketchboards(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemSketchboard, error)
+	AttachSketchboard(ctx context.Context, projectID string, itemID string, id string, userID string) error
+	DetachSketchboard(ctx context.Context, projectID string, itemID string, id string) error
+	FindSketchboard(ctx context.Context, id string, viewerID string) (*thunderdome.SketchboardLocation, error)
+	GetSketchboardShare(ctx context.Context, scope thunderdome.SketchboardScope, id string) (*thunderdome.SketchboardShare, error)
+	CreateSketchboardShare(ctx context.Context, scope thunderdome.SketchboardScope, id string, version int) (string, error)
+	DeleteSketchboardShare(ctx context.Context, scope thunderdome.SketchboardScope, id string) error
+	GetSharedSketchboard(ctx context.Context, token string) (*thunderdome.SharedSketchboard, error)
 	ListSketchboards(ctx context.Context, scope thunderdome.SketchboardScope, userID string, search string) ([]*thunderdome.Sketchboard, error)
 	GetSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, limit int) (*thunderdome.Sketchboard, error)
 	CreateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, userID string, input thunderdome.SketchboardInput, content thunderdome.SketchboardContent) (*thunderdome.Sketchboard, error)
@@ -113,6 +123,10 @@ type Service struct {
 	Owners Owners
 	// ImageUploads is off where the instance takes no pictures, those already there still being shown
 	ImageUploads bool
+	// PublicLinks is whether boards can be given view only links that are read without signing in
+	PublicLinks bool
+	// TrustedProxies are those whose word is taken for who is reading a public link
+	TrustedProxies []netip.Prefix
 }
 
 type sketchboardRequestBody struct {
@@ -134,6 +148,8 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		status int
 		code   string
 	}{
+		{thunderdome.ErrSketchboardUnpublished, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrPublicLinkLocked, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrSketchboardNotFound, http.StatusNotFound, web.ENOTFOUND},
 		{thunderdome.ErrSketchboardInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrSketchboardLimitReached, http.StatusConflict, web.ECONFLICT},
