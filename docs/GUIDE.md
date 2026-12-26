@@ -1393,6 +1393,8 @@ setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 | Sticky note | N | Click to place one and type. |
 | Card | C | Click to place a card made of several elements, which are grouped. |
 | Frame | F | Drag around a part of the board to name it. Moving the frame moves what is wholly inside it. |
+| Lasso | Q | Draw around elements to select those wholly inside. |
+| Bucket fill | B | Click a shape, a sticky note or a closed pencil loop to color it. |
 | Eraser | E | Drag over what you want to remove. |
 
 - Double click a shape, note or frame to write on it.

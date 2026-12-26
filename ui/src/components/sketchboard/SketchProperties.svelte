@@ -374,7 +374,7 @@
       </div>
     </div>
   {/if}
-  <div>
+  <div class={shown.has('opacity') ? '' : 'hidden'} hidden={!shown.has('opacity')}>
     <label class="{title} flex justify-between" for="sketchOpacity">
       <span>{$LL.sketchOpacity()}</span>
       <span aria-hidden="true">{values.opacity ?? ''}</span>

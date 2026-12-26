@@ -286,6 +286,38 @@ describe('SketchboardEditor', () => {
     expect(board.elements()[0]).toMatchObject({ color: 'red', font: 'hand', fontSize: 30, align: 'center', h: 42 });
   });
 
+  it('selects what a lasso is drawn around', async () => {
+    const board = setup([rect('a', 300, 40), rect('b', 300, 200)]);
+    await board.pick('Lasso');
+    board.drag([
+      [280, 20],
+      [460, 20],
+      [460, 160],
+      [280, 160],
+    ]);
+    await userEvent.click(page.getByRole('button', { name: 'Delete', exact: true }));
+
+    expect(board.elements().map(el => el.id)).toEqual(['b']);
+  });
+
+  it('fills what the bucket is pressed in, and takes the fill away again', async () => {
+    const board = setup([rect('a', 300, 40)]);
+    await board.pick('Bucket fill');
+    const press = () =>
+      board.drag([
+        [340, 70],
+        [340, 70],
+      ]);
+
+    press();
+    expect(board.elements()[0].fill).toBe('yellow');
+
+    const background = page.getByRole('group', { name: 'Background color' });
+    await userEvent.click(background.getByRole('button', { name: 'Default' }));
+    press();
+    expect(board.elements()[0].fill).toBeUndefined();
+  });
+
   it('shows the properties of what is selected, and only those that apply', async () => {
     const board = setup([{ ...rect('n', 40, 40), type: 'note' }]);
     expect(page.getByRole('group', { name: 'Layers' }).query()).toBeNull();

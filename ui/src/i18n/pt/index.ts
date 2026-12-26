@@ -3539,6 +3539,8 @@ const pt: Translation = {
   sketchAlignMiddle: 'Alinhar ao meio',
   sketchAlignBottom: 'Alinhar à base',
   sketchVerticalAlign: 'Alinhamento vertical',
+  sketchToolLasso: 'Laço',
+  sketchToolBucket: 'Balde de tinta',
   sketchExport: 'Exportar JSON',
   sketchText: 'Texto',
   sketchCardTitle: 'Título do cartão',

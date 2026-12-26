@@ -7,7 +7,7 @@ import { getStroke } from 'perfect-freehand';
 
 import { palette } from '../diagram/palette';
 import { HAND, NOTE_TILT, sticky } from '../diagram/stickyNote';
-import { arrowEnds, bounds, center, isLinear, linkMark, overlaps, seedOf } from './sketchModel';
+import { arrowEnds, bounds, center, isClosed, isLinear, linkMark, overlaps, seedOf } from './sketchModel';
 import type { Box, Point, SketchElement } from './sketchModel';
 
 export interface View {
@@ -306,6 +306,13 @@ function drawBox(ctx: CanvasRenderingContext2D, roughCanvas: RoughCanvas, el: Sk
   ctx.rotate(el.angle);
   ctx.translate(-el.w / 2, -el.h / 2);
   if (el.type === 'draw') {
+    if (el.fill && isClosed(el)) {
+      const loop = new Path2D();
+      const points = el.points!;
+      for (let i = 0; i < points.length; i += 2) loop.lineTo(points[i], points[i + 1]);
+      ctx.fillStyle = palette[theme.name][el.fill].fill;
+      ctx.fill(loop);
+    }
     ctx.fillStyle = inkOf(el, theme);
     ctx.fill(strokePath(el));
   } else if (el.type === 'note') {

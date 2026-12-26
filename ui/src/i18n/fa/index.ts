@@ -3508,6 +3508,8 @@ const fa: Translation = {
   sketchAlignMiddle: 'تراز میانی',
   sketchAlignBottom: 'تراز پایین',
   sketchVerticalAlign: 'ترازبندی عمودی',
+  sketchToolLasso: 'کمند',
+  sketchToolBucket: 'سطل رنگ',
   sketchExport: 'خروجی JSON',
   sketchText: 'متن',
   sketchCardTitle: 'عنوان کارت',

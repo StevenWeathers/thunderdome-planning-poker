@@ -7,9 +7,11 @@
     Eraser,
     Frame,
     Hand,
+    Lasso,
     Minus,
     MousePointer2,
     MoveUpRight,
+    PaintBucket,
     PanelsTopLeft,
     Pencil,
     Redo2,
@@ -33,9 +35,12 @@
     corners,
     framed,
     hitTest,
+    fillTarget,
     hits,
+    isClosed,
     isLinear,
     isShape,
+    lassoed,
     linkMark,
     moved,
     newId,
@@ -86,7 +91,7 @@
   }: Props = $props();
 
   type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
-  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'card' | 'eraser';
+  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'card' | 'eraser' | 'lasso' | 'bucket';
   const isDrawn = (t: Tool): t is Drawn => ['rect', 'ellipse', 'diamond', 'arrow', 'line', 'frame'].includes(t);
   const tools = $derived([
     { tool: 'select' as const, label: $LL.sketchToolSelect(), key: 'v', icon: MousePointer2 },
@@ -101,6 +106,8 @@
     { tool: 'note' as const, label: $LL.sketchToolNote(), key: 'n', icon: StickyNote },
     { tool: 'card' as const, label: $LL.sketchToolCard(), key: 'c', icon: PanelsTopLeft },
     { tool: 'frame' as const, label: $LL.sketchToolFrame(), key: 'f', icon: Frame },
+    { tool: 'lasso' as const, label: $LL.sketchToolLasso(), key: 'q', icon: Lasso },
+    { tool: 'bucket' as const, label: $LL.sketchToolBucket(), key: 'b', icon: PaintBucket },
     { tool: 'eraser' as const, label: $LL.sketchToolEraser(), key: 'e', icon: Eraser },
   ]);
   type Raw = Point & { pressure?: number };
@@ -114,6 +121,7 @@
     | { kind: 'resize'; id: string; sx: -1 | 1; sy: -1 | 1 }
     | { kind: 'end'; id: string; end: 0 | 1 }
     | { kind: 'band'; to: Point }
+    | { kind: 'lasso'; path: Point[] }
   );
 
   // someone who can't draw can still move around
@@ -127,6 +135,8 @@
   });
   // notes keep their own, so that a color chosen for shapes does not take the yellow from the next note
   let nextNote = $state<Look>({ ...untrack(() => next), font: 'hand', align: 'center' });
+  // what the bucket pours, where the usual color takes a shape's fill away
+  let poured = $state<DiagramColor>('yellow');
   let linking = $state(false);
   // goes up with each change to the elements, for what is shown about the selection
   let version = $state(0);
@@ -239,19 +249,26 @@
         .map(key => [key, kept(key, nextFor(kind)[key], kind)]),
     ) as Partial<SketchElement>;
 
-  const panelKind = $derived(tool === 'select' || tool === 'hand' || tool === 'card' || tool === 'eraser' ? undefined : tool);
+  const panelKind = $derived(isDrawn(tool) || tool === 'draw' || tool === 'text' || tool === 'note' ? tool : undefined);
+
+  /** whether a property changes this element, which for a pencil stroke depends on it making a loop */
+  const takes = (key: keyof Look, el: SketchElement) => applies[key](el.type) || (key === 'fill' && isClosed(el));
   const shown = $derived(
     new Set(
       (Object.keys(applies) as (keyof Look)[]).filter(key =>
-        picked.length ? picked.some(el => applies[key](el.type)) : panelKind && applies[key](panelKind),
+        picked.length
+          ? picked.some(el => takes(key, el))
+          : tool === 'bucket'
+            ? key === 'fill'
+            : panelKind && applies[key](panelKind),
       ),
     ),
   );
   const values = $derived.by(() => {
-    if (!picked.length) return nextFor(panelKind);
+    if (!picked.length) return tool === 'bucket' ? { fill: poured } : nextFor(panelKind);
     const found: Partial<Look> = {};
     for (const key of shown) {
-      const all = new Set(picked.filter(el => applies[key](el.type)).map(el => lookOf(el)[key]));
+      const all = new Set(picked.filter(el => takes(key, el)).map(el => lookOf(el)[key]));
       if (all.size === 1) Object.assign(found, { [key]: [...all][0] });
     }
     return found;
@@ -355,7 +372,7 @@
     }
     if (!onpresence || !holder) return;
     const drawing = gesture?.kind === 'draw' ? gesture : undefined;
-    const dragged = gesture && !drawing && gesture.kind !== 'pan' && gesture.kind !== 'band' ? [...liveIds] : [];
+    const dragged = gesture && !drawing && gesture.kind !== 'pan' && gesture.kind !== 'band' && gesture.kind !== 'lasso' ? [...liveIds] : [];
     onpresence({
       ...(hover ? { x: Math.round(hover.x), y: Math.round(hover.y) } : {}),
       selected: [...selected].slice(0, 500),
@@ -539,6 +556,14 @@
       const { from, to } = gesture;
       ctx.strokeRect(from.x, from.y, to.x - from.x, to.y - from.y);
     }
+    if (gesture?.kind === 'lasso') {
+      ctx.setLineDash([5 / view.zoom, 4 / view.zoom]);
+      ctx.beginPath();
+      gesture.path.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     const shown = gesture?.kind === 'draw' ? undefined : handles();
     if (!shown) return;
     if (shown.outline.length) {
@@ -641,7 +666,7 @@
   /** a drawing tool lets go of the selection, so the look chosen next is for what is drawn, not for what was */
   function pick(picked: Tool) {
     tool = picked;
-    if (picked !== 'select' && picked !== 'hand') selected = new Set();
+    if (!['select', 'hand', 'lasso'].includes(picked)) selected = new Set();
     linking = false;
     schedule();
   }
@@ -695,6 +720,19 @@
     if (tool === 'eraser') {
       gesture = { ...base, kind: 'erase', last: from };
       return erase(from, from);
+    }
+    if (tool === 'bucket') {
+      const target = fillTarget(elements, from, byId);
+      const fill = poured === 'default' ? undefined : poured;
+      if (target && !fixed(target) && target.fill !== fill) {
+        change(elements.map(el => (el === target ? { ...el, fill } : el)));
+      }
+      return;
+    }
+    if (tool === 'lasso') {
+      if (!event.shiftKey) selected = new Set();
+      gesture = { ...base, kind: 'lasso', path: [from] };
+      return schedule();
     }
     if (isDrawn(tool)) {
       const id = newId();
@@ -813,6 +851,9 @@
       case 'band':
         gesture.to = at;
         break;
+      case 'lasso':
+        gesture.path.push(at);
+        break;
       case 'erase':
         erase(gesture.last, at);
         gesture.last = at;
@@ -897,6 +938,10 @@
     } else if (done.kind === 'band') {
       const band = boxOf([done.from, at]);
       selected = withGroups(elements.filter(el => !el.locked && overlaps(bounds(el, byId), band)).map(el => el.id));
+    } else if (done.kind === 'lasso') {
+      const found = lassoed(elements, done.path, byId).filter(el => !el.locked);
+      selected = withGroups([...selected, ...found.map(el => el.id)]);
+      tool = 'select';
     } else if (done.kind === 'create') {
       const el = byId.get(done.id)!;
       if (Math.hypot(at.x - done.from.x, at.y - done.from.y) < 4) {
@@ -1030,10 +1075,11 @@
   /** changes how the selection looks, and what is drawn next */
   function paintWith<K extends keyof Look>(key: K, value: Look[K]) {
     const notes = picked.length ? picked.every(el => el.type === 'note') : panelKind === 'note';
-    (notes ? nextNote : next)[key] = value;
+    if (tool === 'bucket' && !picked.length) poured = value as DiagramColor;
+    else (notes ? nextNote : next)[key] = value;
     apply(el => {
       const stored = kept(key, value, el.type);
-      if (!applies[key](el.type) || el[key] === stored) return;
+      if (!takes(key, el) || el[key] === stored) return;
       const changed = { ...el, [key]: stored };
       // other writing wraps elsewhere, and the box of a text is as tall as what it holds
       if (el.type === 'text' && (key === 'font' || key === 'fontSize')) changed.h = textHeight(changed);
@@ -1336,7 +1382,7 @@
         }}></textarea>
     {/if}
   </div>
-    {#if !readOnly && (picked.length || panelKind)}
+    {#if !readOnly && (picked.length || panelKind || tool === 'bucket')}
       <!-- beside the board's own keys, so typing here moves and deletes nothing -->
       <aside
         style:position="absolute"

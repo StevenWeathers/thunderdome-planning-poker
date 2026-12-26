@@ -3529,6 +3529,8 @@ const ru: Translation = {
   sketchAlignMiddle: 'По середине',
   sketchAlignBottom: 'По низу',
   sketchVerticalAlign: 'Выравнивание по вертикали',
+  sketchToolLasso: 'Лассо',
+  sketchToolBucket: 'Заливка',
   sketchExport: 'Экспорт в JSON',
   sketchText: 'Текст',
   sketchCardTitle: 'Заголовок карточки',

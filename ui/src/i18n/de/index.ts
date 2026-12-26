@@ -3570,6 +3570,8 @@ const de: Translation = {
   sketchAlignMiddle: 'Mittig ausrichten',
   sketchAlignBottom: 'Unten ausrichten',
   sketchVerticalAlign: 'Vertikale Ausrichtung',
+  sketchToolLasso: 'Lasso',
+  sketchToolBucket: 'Farbeimer',
   sketchExport: 'JSON exportieren',
   sketchText: 'Text',
   sketchCardTitle: 'Kartentitel',

@@ -276,6 +276,8 @@ export function hits(el: SketchElement, at: Point, byId: Map<string, SketchEleme
     );
   }
   if (el.type !== 'draw') return true;
+  // a filled loop is taken hold of anywhere inside
+  if (el.fill && isClosed(el) && within(local, outlineOf(el))) return true;
   const points = el.points ?? [];
   if (points.length === 2) return true;
   for (let i = 2; i < points.length; i += 2) {
@@ -284,6 +286,76 @@ export function hits(el: SketchElement, at: Point, byId: Map<string, SketchEleme
     if (distanceToSegment(local, a, b) <= slack) return true;
   }
   return false;
+}
+
+/** a pencil stroke that ends about where it began, which makes a loop that can be filled */
+export function isClosed(el: SketchElement) {
+  const points = el.points ?? [];
+  if (el.type !== 'draw' || points.length < 6) return false;
+  const gap = Math.hypot(points.at(-2)! - points[0], points.at(-1)! - points[1]);
+  return gap <= Math.max(16, Math.hypot(el.w, el.h) * 0.1);
+}
+
+/** the points of a stroke, before it is turned */
+function outlineOf(el: SketchElement): Point[] {
+  const points = el.points ?? [];
+  return Array.from({ length: points.length / 2 }, (_, i) => ({
+    x: el.x + points[i * 2],
+    y: el.y + points[i * 2 + 1],
+  }));
+}
+
+/** whether a point is inside the loop through others */
+export function within(at: Point, loop: Point[]) {
+  let inside = false;
+  for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+    const [a, b] = [loop[i], loop[j]];
+    if (a.y > at.y !== b.y > at.y && at.x < ((b.x - a.x) * (at.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/** whether filling would color it: a shape, a note's paper, or a stroke that makes a loop */
+export const canFill = (el: SketchElement) => ['rect', 'ellipse', 'diamond', 'note'].includes(el.type) || isClosed(el);
+
+/** the topmost element that filling at a point would color */
+export function fillTarget(elements: SketchElement[], at: Point, byId: Map<string, SketchElement>) {
+  return elements.findLast(el =>
+    el.type === 'draw'
+      ? isClosed(el) && within(rotate(at, center(el), -el.angle), outlineOf(el))
+      : canFill(el) && hits(el, at, byId, 0),
+  );
+}
+
+/** points around what is seen of an element, which for a round or pointed shape is not its box */
+function extent(el: SketchElement, byId: Map<string, SketchElement>): Point[] {
+  if (isLinear(el)) return arrowEnds(el, byId);
+  const c = center(el);
+  const turn = (points: Point[]) => points.map(p => rotate(p, c, el.angle));
+  if (el.type === 'draw') return turn(outlineOf(el));
+  if (el.type === 'ellipse') {
+    return turn(
+      Array.from({ length: 12 }, (_, i) => ({
+        x: c.x + (el.w / 2) * Math.cos((i * Math.PI) / 6),
+        y: c.y + (el.h / 2) * Math.sin((i * Math.PI) / 6),
+      })),
+    );
+  }
+  if (el.type === 'diamond') {
+    return turn([
+      { x: c.x, y: el.y },
+      { x: el.x + el.w, y: c.y },
+      { x: c.x, y: el.y + el.h },
+      { x: el.x, y: c.y },
+    ]);
+  }
+  return corners(el);
+}
+
+/** the elements a freeform outline goes right around */
+export function lassoed(elements: SketchElement[], loop: Point[], byId: Map<string, SketchElement>) {
+  if (loop.length < 3) return [];
+  return elements.filter(el => extent(el, byId).every(point => within(point, loop)));
 }
 
 /** the topmost element at a point */

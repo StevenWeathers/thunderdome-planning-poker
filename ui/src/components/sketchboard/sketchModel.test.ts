@@ -11,6 +11,8 @@ import {
   strokeElement,
   turned,
   linkFrom,
+  fillTarget,
+  lassoed,
   restacked,
 } from './sketchModel';
 import type { SketchElement } from './sketchModel';
@@ -109,6 +111,40 @@ describe('sketchModel', () => {
     expect(order(restacked(up, new Set(['a']), 'backward'))).toEqual(['far', 'a', 'b']);
     // nothing over it to get past
     expect(restacked(list, new Set(['far']), 'forward')).toBe(list);
+  });
+
+  it('goes around what a lasso is drawn right around, however its box sits', () => {
+    const list: SketchElement[] = [{ ...rect('round', 0, 0), type: 'ellipse', w: 100, h: 100 }, rect('out', 90, 90)];
+    const byId = new Map(list.map(el => [el.id, el]));
+    // a loop that cuts off the corners of the circle's box but not the circle
+    const loop = [
+      [20, -10],
+      [80, -10],
+      [110, 20],
+      [110, 80],
+      [80, 110],
+      [20, 110],
+      [-10, 80],
+      [-10, 20],
+    ].map(([x, y]) => ({ x, y }));
+
+    expect(lassoed(list, loop, byId).map(el => el.id)).toEqual(['round']);
+  });
+
+  it('fills a pencil stroke only when it makes a loop', () => {
+    const stroke = (id: string, points: number[]): SketchElement => ({
+      ...rect(id, 0, 0),
+      type: 'draw',
+      w: 100,
+      h: 100,
+      points,
+    });
+    const loop = stroke('loop', [0, 0, 100, 0, 100, 100, 0, 100, 0, 6]);
+    const open = stroke('open', [0, 0, 100, 0, 100, 100]);
+    const byId = new Map([loop, open].map(el => [el.id, el]));
+
+    expect(fillTarget([loop, open], { x: 50, y: 50 }, byId)).toBe(loop);
+    expect(fillTarget([open], { x: 80, y: 20 }, byId)).toBeUndefined();
   });
 
   it('takes only addresses that are safe to open', () => {

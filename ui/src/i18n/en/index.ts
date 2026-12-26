@@ -3516,6 +3516,8 @@ const en: BaseTranslation = {
   sketchAlignMiddle: 'Align middle',
   sketchAlignBottom: 'Align bottom',
   sketchVerticalAlign: 'Vertical align',
+  sketchToolLasso: 'Lasso',
+  sketchToolBucket: 'Bucket fill',
   sketchExport: 'Export JSON',
   sketchText: 'Text',
   sketchCardTitle: 'Card title',

@@ -14022,6 +14022,14 @@ type RootTranslation = {
 	 */
 	sketchVerticalAlign: string
 	/**
+	 * L​a​s​s​o
+	 */
+	sketchToolLasso: string
+	/**
+	 * B​u​c​k​e​t​ ​f​i​l​l
+	 */
+	sketchToolBucket: string
+	/**
 	 * E​x​p​o​r​t​ ​J​S​O​N
 	 */
 	sketchExport: string
@@ -46988,6 +46996,14 @@ export type TranslationFunctions = {
 	 * Vertical align
 	 */
 	sketchVerticalAlign: () => LocalizedString
+	/**
+	 * Lasso
+	 */
+	sketchToolLasso: () => LocalizedString
+	/**
+	 * Bucket fill
+	 */
+	sketchToolBucket: () => LocalizedString
 	/**
 	 * Export JSON
 	 */
