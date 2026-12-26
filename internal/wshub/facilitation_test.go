@@ -94,16 +94,17 @@ func TestFacilitatorOnlyEvents(t *testing.T) {
 	handled := 0
 	hub := NewHub(nil, RoomType{
 		Events: map[string]Handler{
-			"end": func(context.Context, string, string, string) (any, []byte, error, bool) {
-				handled++
-				return nil, nil, nil, false
-			},
-			"vote": func(context.Context, string, string, string) (any, []byte, error, bool) {
+			"vote":func(context.Context, string, string, string) (any, []byte, error, bool) {
 				handled++
 				return nil, nil, nil, false
 			},
 		},
-		FacilitatorOnly: map[string]struct{}{"end": {}},
+		FacilitatorEvents: map[string]Handler{
+			"end": func(context.Context, string, string, string) (any, []byte, error, bool) {
+				handled++
+				return nil, nil, nil, false
+			},
+		},
 		ConfirmFacilitator: func(_ string, userID string) error {
 			if userID != "ann" {
 				return errors.New("REQUIRES_FACILITATOR")

@@ -7,7 +7,7 @@ import (
 
 // Facilitation is how a game lets its rooms' facilitators be made and unmade: a facilitator adds or removes another,
 // and anyone who has the room's facilitator code makes themselves one. The game says how it keeps them, and what the
-// room is told afterwards; what they may do is the hub's FacilitatorOnly rule.
+// room is told afterwards; what they may do is the hub's FacilitatorEvents rule.
 type Facilitation struct {
 	// Event is the event the room is told of the change with
 	Event string

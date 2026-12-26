@@ -143,8 +143,9 @@ func TestMergeAndUngroupGroups(t *testing.T) {
 
 	t.Run("only facilitators can", func(t *testing.T) {
 		// the events are registered as facilitator only, which the hub enforces before a handler runs
-		assert.Contains(t, facilitatorOnlyEvents(), "merge_groups")
-		assert.Contains(t, facilitatorOnlyEvents(), "ungroup")
+		_, facilitatorEvents := (&Service{}).events(wshub.Facilitation{})
+		assert.Contains(t, facilitatorEvents, "merge_groups")
+		assert.Contains(t, facilitatorEvents, "ungroup")
 	})
 }
 
