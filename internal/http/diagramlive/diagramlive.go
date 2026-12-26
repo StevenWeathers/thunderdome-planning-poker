@@ -22,6 +22,8 @@ const (
 	EventOps = "ops"
 	// EventPresence says where someone is pointing and what they have selected
 	EventPresence = "presence"
+	// EventLaser carries the trail of someone's laser pointer
+	EventLaser = "laser"
 	// EventReload says the diagram was changed some other way and is to be read again
 	EventReload = "reload"
 	// EventComments says the diagram's comments changed and are to be read again
@@ -101,7 +103,7 @@ func New(
 
 	s.hub = wshub.NewHub(logger, wshub.RoomType{
 		Config: config.Room("diagramlive").ReportingEventErrors(),
-		Events: map[string]wshub.Handler{EventOps: s.Ops, EventPresence: s.Presence},
+		Events: map[string]wshub.Handler{EventOps: s.Ops, EventPresence: s.Presence, EventLaser: s.Laser},
 		// the hub tells the others that someone left
 		RetreatUser: func(string, string) string { return "" },
 		Membership: func(ctx context.Context, diagramID string, userID string) bool {
@@ -191,6 +193,23 @@ func (s *Service) Presence(_ context.Context, _ string, userID string, value str
 	}
 
 	return nil, wshub.CreateSocketEvent(EventPresence, string(encoded), userID), nil, false
+}
+
+// Laser passes on the trail of a laser pointer, which those who only look may use to point too. None of it is kept.
+func (s *Service) Laser(_ context.Context, _ string, userID string, value string) (any, []byte, error, bool) {
+	if len(value) > presenceMaxBytes {
+		return nil, nil, thunderdome.ErrDiagramInvalid, false
+	}
+	input := make(map[string]any)
+	if err := json.Unmarshal([]byte(value), &input); err != nil {
+		return nil, nil, thunderdome.ErrDiagramInvalid, false
+	}
+	encoded, err := json.Marshal(input)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, wshub.CreateSocketEvent(EventLaser, string(encoded), userID), nil, false
 }
 
 // Reload tells those with the diagram open to read it again, or that it is gone

@@ -3872,6 +3872,7 @@ const it: Translation = {
   diagramZoomIn: 'Ingrandisci',
   diagramZoomOut: 'Riduci',
   diagramFit: 'Adatta allo schermo',
+  diagramLaser: 'Puntatore laser',
   diagramFullScreen: 'Schermo intero',
   diagramExitFullScreen: 'Esci da schermo intero',
   diagramProperties: 'Proprietà',

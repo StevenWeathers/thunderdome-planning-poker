@@ -3850,6 +3850,7 @@ const ru: Translation = {
   diagramZoomIn: 'Увеличить',
   diagramZoomOut: 'Уменьшить',
   diagramFit: 'По размеру экрана',
+  diagramLaser: 'Лазерная указка',
   diagramFullScreen: 'Во весь экран',
   diagramExitFullScreen: 'Выйти из полноэкранного режима',
   diagramProperties: 'Свойства',

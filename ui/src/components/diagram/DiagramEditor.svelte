@@ -34,6 +34,8 @@
     ZoomOut,
   } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
+  import LaserLayer from '../global/LaserLayer.svelte';
+  import LaserPointer from '../icons/LaserPointer.svelte';
   import {
     addNode,
     align,
@@ -151,6 +153,8 @@
     full?: boolean;
     /** asks for the whole window, or gives it back. Left out where it can't be had. */
     onFull?: (full: boolean) => void;
+    /** told where this person's laser pointer is going, as x, y pairs */
+    onLaser?: (trail: string, points: number[]) => void;
   }
 
   let {
@@ -175,6 +179,7 @@
     hideProperties = false,
     full = false,
     onFull,
+    onLaser,
   }: Props = $props();
 
   const HISTORY = 100;
@@ -285,6 +290,67 @@
       }))
       .filter(group => group.types.length),
   );
+
+  const SELF_LASER = '#dc2626';
+  // whether the laser pointer is the tool in hand, which points without changing anything
+  let pointing = $state(false);
+  let laser = $state<ReturnType<typeof LaserLayer>>();
+  // the press being followed: the trail being drawn, or where the view was last dragged from
+  let press: { id: number; trail: string } | { id: number; x: number; y: number } | undefined;
+
+  /** shows someone else's laser pointer, given as x, y pairs */
+  export function showLaser(trail: string, color: string, points: number[]) {
+    laser?.add(
+      trail,
+      color,
+      Array.from({ length: points.length / 2 }, (_, i) => ({ x: points[2 * i], y: points[2 * i + 1] })),
+    );
+  }
+
+  function shine(trail: string, at: { x: number; y: number }) {
+    laser?.add(`mine:${trail}`, SELF_LASER, [at]);
+    onLaser?.(trail, [Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10]);
+  }
+
+  function togglePointing() {
+    pointing = !pointing;
+    menu = null;
+    svg.focus({ preventScroll: true });
+  }
+
+  function laserDown(event: PointerEvent) {
+    if (event.button > 1) return;
+    event.preventDefault();
+    svg.focus({ preventScroll: true });
+    (event.currentTarget as Element).setPointerCapture(event.pointerId);
+    if (event.button === 1) {
+      press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    } else {
+      press = { id: event.pointerId, trail: newId() };
+      shine(press.trail, toWorld(event.clientX, event.clientY));
+    }
+  }
+
+  function laserMove(event: PointerEvent) {
+    pointer = toWorld(event.clientX, event.clientY);
+    if (press?.id === event.pointerId) {
+      if ('trail' in press) shine(press.trail, pointer);
+      else {
+        unfollow();
+        view = { ...view, x: view.x + event.clientX - press.x, y: view.y + event.clientY - press.y };
+        press = { ...press, x: event.clientX, y: event.clientY };
+      }
+    }
+    report();
+  }
+
+  const laserUp = () => (press = undefined);
+
+  // it covers the drawing, so it passes scrolling and zooming on
+  function scrolls(node: HTMLElement) {
+    node.addEventListener('wheel', wheel, { passive: false });
+    return () => node.removeEventListener('wheel', wheel);
+  }
 
   const select = (ids: Iterable<string>) => (selection = new Set(ids));
 
@@ -718,10 +784,12 @@
       else group();
     } else if (command && key === 'z') step(event.shiftKey ? 'future' : 'past');
     else if (command && key === 'y') step('future');
+    else if (key === 'k' && !command) togglePointing();
     else if (key === 'delete' || key === 'backspace') deleteSelected();
     else if (key === 'escape') {
       // backed out of one thing at a time, leaving full screen last
-      if (!menu && !selected.size) return;
+      if (!menu && !selected.size && !pointing) return;
+      pointing = false;
       menu = null;
       select([]);
     } else if (key === 'pagedown' || key === 'pageup') cycle(key === 'pagedown' ? 1 : -1);
@@ -1061,6 +1129,16 @@
       )}
       {@render tool($LL.diagramDeleteSelected(), Trash2, deleteSelected, !canDelete)}
     {/if}
+    <button
+      type="button"
+      class="{toolClass} {pointing ? 'bg-gray-200 dark:bg-gray-700' : ''}"
+      title="{$LL.diagramLaser()} (K)"
+      aria-label={$LL.diagramLaser()}
+      aria-pressed={pointing}
+      onclick={togglePointing}
+    >
+      <LaserPointer class="h-5 w-5" aria-hidden="true" />
+    </button>
     <span class="ms-auto"></span>
     {@render tool($LL.diagramZoomOut(), ZoomOut, () => zoomAt(1 / 1.2))}
     <span class="w-12 text-center text-sm text-gray-600 dark:text-gray-400">{Math.round(view.zoom * 100)}%</span>
@@ -1469,6 +1547,20 @@
           {/if}
         {/each}
       </svg>
+
+      {#if pointing}
+        <div
+          class="absolute inset-0 cursor-crosshair touch-none"
+          role="presentation"
+          data-testid="diagram-laser"
+          onpointerdown={laserDown}
+          onpointermove={laserMove}
+          onpointerup={laserUp}
+          onpointercancel={laserUp}
+          {@attach scrolls}
+        ></div>
+      {/if}
+      <LaserLayer bind:this={laser} {view} />
 
       {#if leader}
         <div

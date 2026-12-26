@@ -3827,6 +3827,7 @@ const fa: Translation = {
   diagramZoomIn: 'بزرگ‌نمایی',
   diagramZoomOut: 'کوچک‌نمایی',
   diagramFit: 'متناسب با صفحه',
+  diagramLaser: 'نشانگر لیزری',
   diagramFullScreen: 'تمام‌صفحه',
   diagramExitFullScreen: 'خروج از تمام‌صفحه',
   diagramProperties: 'ویژگی‌ها',

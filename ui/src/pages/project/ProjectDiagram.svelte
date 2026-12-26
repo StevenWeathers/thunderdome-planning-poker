@@ -336,6 +336,7 @@
           },
           connection: is => (connected = is),
           others: list => (others = list),
+          laser: (trail, color, points) => editor?.showLaser(trail, color, points),
           refused: () => notifications.danger($LL.diagramSaveError()),
           gone,
           comments: () => void readComments(),
@@ -553,6 +554,7 @@
           onImage={canEdit && uploadImage ? async file => (await uploadImage(file)).split('/').pop()! : undefined}
           onImagesOff={() => notifications.danger($LL.diagramImagesOff())}
           onPointer={state => live?.pointer(state)}
+          onLaser={(trail, points) => live?.laser(trail, points)}
           {following}
           onUnfollow={() => (following = null)}
           diagrams={known}

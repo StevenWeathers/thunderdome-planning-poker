@@ -98,6 +98,24 @@ describe('DiagramEditor', () => {
     expect(onFull).toHaveBeenLastCalledWith(false);
   });
 
+  it('points with the laser pointer without changing anything, those who only look too', async () => {
+    const onLaser = vi.fn();
+    const { onOps } = open({ nodes: [server], edges: [] }, { onLaser, readonly: true });
+
+    canvas().focus();
+    await userEvent.keyboard('k');
+    // without the page's styles it has no size to be clicked, so it is pressed directly
+    const surface = page.getByTestId('diagram-laser').element() as HTMLElement;
+    surface.setPointerCapture = () => {};
+    surface.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1 }));
+
+    expect(onLaser).toHaveBeenCalledWith(expect.any(String), [expect.any(Number), expect.any(Number)]);
+    expect(onOps).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByTestId('diagram-laser')).not.toBeInTheDocument();
+  });
+
   it('shows where others are', async () => {
     open(
       { nodes: [server], edges: [] },

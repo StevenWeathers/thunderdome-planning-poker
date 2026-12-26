@@ -3898,6 +3898,7 @@ const de: Translation = {
   diagramZoomIn: 'Vergrößern',
   diagramZoomOut: 'Verkleinern',
   diagramFit: 'An Bildschirm anpassen',
+  diagramLaser: 'Laserpointer',
   diagramFullScreen: 'Vollbild',
   diagramExitFullScreen: 'Vollbild verlassen',
   diagramProperties: 'Eigenschaften',

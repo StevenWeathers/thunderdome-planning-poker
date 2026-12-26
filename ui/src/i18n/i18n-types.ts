@@ -15359,6 +15359,10 @@ type RootTranslation = {
 	 */
 	diagramFit: string
 	/**
+	 * L​a​s​e​r​ ​p​o​i​n​t​e​r
+	 */
+	diagramLaser: string
+	/**
 	 * F​u​l​l​ ​s​c​r​e​e​n
 	 */
 	diagramFullScreen: string
@@ -48932,6 +48936,10 @@ export type TranslationFunctions = {
 	 * Fit to screen
 	 */
 	diagramFit: () => LocalizedString
+	/**
+	 * Laser pointer
+	 */
+	diagramLaser: () => LocalizedString
 	/**
 	 * Full screen
 	 */
