@@ -62,6 +62,7 @@
       changes.changed && $LL.diagramHistoryChanged({ count: changes.changed }),
       changes.moved && $LL.diagramHistoryMoved({ count: changes.moved }),
       changes.renamed && $LL.diagramHistoryRenamed(),
+      changes.canvas && $LL.diagramHistoryCanvas(),
     ].filter(Boolean);
     // shapes stacked in another order are none of these
     const what = parts.join(', ') || $LL.diagramHistoryArranged();

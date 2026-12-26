@@ -20,6 +20,7 @@
     ListOrdered,
     Network,
     Lock,
+    Palette,
     LockOpen,
     Expand,
     Maximize,
@@ -34,6 +35,8 @@
     ZoomOut,
   } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { canvasColors } from '../global/canvasColors';
+  import type { CanvasColor } from '../../types/sketchboard';
   import LaserLayer from '../global/LaserLayer.svelte';
   import LaserPointer from '../icons/LaserPointer.svelte';
   import {
@@ -82,6 +85,7 @@
     lineColor,
     nodeColors,
     nodeMarkup,
+    paperColor,
     pointsPath,
     rowAt,
     rowBoxes,
@@ -290,6 +294,20 @@
       }))
       .filter(group => group.types.length),
   );
+
+  // whether the choices of how the canvas looks are open
+  let styling = $state(false);
+  const paper = $derived(paperColor(data, theme));
+  const backgrounds = $derived<[CanvasColor, string][]>([
+    ['', $LL.diagramColorDefault()],
+    ['gray', $LL.diagramColorGray()],
+    ['blue', $LL.diagramColorBlue()],
+    ['yellow', $LL.diagramColorYellow()],
+    ['pink', $LL.diagramColorPink()],
+  ]);
+
+  // how the canvas looks is everyone's, and not something to be undone along with the drawing
+  const setCanvas = (fields: Record<string, string>) => onOps([{ op: 'canvas', fields }]);
 
   const SELF_LASER = '#dc2626';
   // whether the laser pointer is the tool in hand, which points without changing anything
@@ -788,8 +806,9 @@
     else if (key === 'delete' || key === 'backspace') deleteSelected();
     else if (key === 'escape') {
       // backed out of one thing at a time, leaving full screen last
-      if (!menu && !selected.size && !pointing) return;
+      if (!menu && !selected.size && !pointing && !styling) return;
       pointing = false;
+      styling = false;
       menu = null;
       select([]);
     } else if (key === 'pagedown' || key === 'pageup') cycle(key === 'pagedown' ? 1 : -1);
@@ -1139,6 +1158,18 @@
     >
       <LaserPointer class="h-5 w-5" aria-hidden="true" />
     </button>
+    {#if !readonly}
+      <button
+        type="button"
+        class="{toolClass} {styling ? 'bg-gray-200 dark:bg-gray-700' : ''}"
+        title={$LL.diagramCanvasBackground()}
+        aria-label={$LL.diagramCanvasBackground()}
+        aria-expanded={styling}
+        onclick={() => (styling = !styling)}
+      >
+        <Palette class="h-5 w-5" aria-hidden="true" />
+      </button>
+    {/if}
     <span class="ms-auto"></span>
     {@render tool($LL.diagramZoomOut(), ZoomOut, () => zoomAt(1 / 1.2))}
     <span class="w-12 text-center text-sm text-gray-600 dark:text-gray-400">{Math.round(view.zoom * 100)}%</span>
@@ -1223,7 +1254,13 @@
       </div>
     {/if}
 
-    <div class="relative min-w-0 flex-1 overflow-hidden" bind:clientWidth={width} bind:clientHeight={height}>
+    <div
+      class="relative min-w-0 flex-1 overflow-hidden"
+      style:background-color={paper}
+      bind:clientWidth={width}
+      bind:clientHeight={height}
+      data-testid="diagram-surface"
+    >
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
       <svg
         bind:this={svg}
@@ -1281,7 +1318,7 @@
                   <path d={path} fill="none" stroke="#3b82f6" stroke-width="7" stroke-opacity="0.45" />
                 {/if}
                 <path d={path} fill="none" stroke="transparent" stroke-width="14" />
-                {@html edgeMarkup(edge, from, to, theme)}
+                {@html edgeMarkup(edge, from, to, theme, paper)}
               </g>
             {/if}
           {/each}
@@ -1298,7 +1335,7 @@
                 data-id={edge.id}
                 oncontextmenu={event => openMenu(event, edge.id)}
               >
-                {@html edgeLabelMarkup(edge, from, to, theme)}
+                {@html edgeLabelMarkup(edge, from, to, theme, paper)}
               </g>
             {/if}
           {/each}
@@ -1561,6 +1598,29 @@
         ></div>
       {/if}
       <LaserLayer bind:this={laser} {view} />
+
+      {#if styling && !readonly}
+        <div
+          class="absolute end-2 top-2 z-10 space-y-2 rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+          dir="auto"
+        >
+          <div class="flex gap-1" role="group" aria-label={$LL.diagramCanvasBackground()}>
+            {#each backgrounds as [value, label] (value)}
+              <button
+                type="button"
+                class="h-7 w-7 rounded-md border {(data.background ?? '') === value
+                  ? 'outline-2 outline-offset-1 outline-blue-500'
+                  : 'border-gray-300 dark:border-gray-600'}"
+                style:background-color={canvasColors[theme][value]}
+                title={label}
+                aria-label={label}
+                aria-pressed={(data.background ?? '') === value}
+                onclick={() => setCanvas({ background: value })}
+              ></button>
+            {/each}
+          </div>
+        </div>
+      {/if}
 
       {#if leader}
         <div
@@ -1945,6 +2005,6 @@
       <rect x={node.x} y={node.y} width={node.w} height={node.type === 'group' ? 36 : 48} fill="transparent" />
       <rect x={node.x} y={node.y} width={node.w} height={node.h} fill="none" stroke="transparent" stroke-width="14" />
     {/if}
-    {@html nodeMarkup(node, theme, images)}
+    {@html nodeMarkup(node, theme, images, paper)}
   </g>
 {/snippet}

@@ -3862,6 +3862,8 @@ const pt: Translation = {
   diagramZoomIn: 'Aumentar zoom',
   diagramZoomOut: 'Diminuir zoom',
   diagramFit: 'Ajustar à tela',
+  diagramHistoryCanvas: 'Tela alterada',
+  diagramCanvasBackground: 'Fundo da tela',
   diagramLaser: 'Ponteiro laser',
   diagramFullScreen: 'Ecrã inteiro',
   diagramExitFullScreen: 'Sair do ecrã inteiro',

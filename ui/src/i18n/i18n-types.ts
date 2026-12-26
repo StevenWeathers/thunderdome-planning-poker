@@ -15359,6 +15359,14 @@ type RootTranslation = {
 	 */
 	diagramFit: string
 	/**
+	 * C​a​n​v​a​s​ ​c​h​a​n​g​e​d
+	 */
+	diagramHistoryCanvas: string
+	/**
+	 * C​a​n​v​a​s​ ​b​a​c​k​g​r​o​u​n​d
+	 */
+	diagramCanvasBackground: string
+	/**
 	 * L​a​s​e​r​ ​p​o​i​n​t​e​r
 	 */
 	diagramLaser: string
@@ -48936,6 +48944,14 @@ export type TranslationFunctions = {
 	 * Fit to screen
 	 */
 	diagramFit: () => LocalizedString
+	/**
+	 * Canvas changed
+	 */
+	diagramHistoryCanvas: () => LocalizedString
+	/**
+	 * Canvas background
+	 */
+	diagramCanvasBackground: () => LocalizedString
 	/**
 	 * Laser pointer
 	 */

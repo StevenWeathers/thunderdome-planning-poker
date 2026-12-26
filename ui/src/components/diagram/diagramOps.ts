@@ -34,6 +34,7 @@ function set<T extends Item>(items: T[], id: string, fields: Record<string, unkn
 export function applyOps(state: DiagramState, ops: DiagramOp[]): DiagramState {
   let { name } = state;
   let { nodes, edges } = state.data;
+  const canvas: Record<string, unknown> = {};
   const remove = (id: string) => {
     nodes = nodes.filter(node => node.id !== id);
     edges = edges.filter(edge => edge.id !== id);
@@ -57,6 +58,8 @@ export function applyOps(state: DiagramState, ops: DiagramOp[]): DiagramState {
       const named = nodes.filter(node => rank.has(node.id)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
       let next = 0;
       nodes = nodes.map(node => (rank.has(node.id) ? named[next++] : node));
+    } else if (op.op === 'canvas') {
+      Object.assign(canvas, op.fields);
     } else if (op.op === 'name') {
       name = op.name;
     }
@@ -67,7 +70,11 @@ export function applyOps(state: DiagramState, ops: DiagramOp[]): DiagramState {
     edges = edges.filter(edge => shapes.has(edge.from) && shapes.has(edge.to));
   }
 
-  return { name, data: { nodes, edges } };
+  const data: Record<string, unknown> = { ...state.data, ...canvas, nodes, edges };
+  // the default is left out, as the API leaves it
+  for (const key of Object.keys(canvas)) if (!data[key]) delete data[key];
+
+  return { name, data: data as unknown as DiagramData };
 }
 
 function fieldsChanged(before: object, after: object) {

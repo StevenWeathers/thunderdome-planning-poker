@@ -1,3 +1,5 @@
+import { canvasColors } from '../global/canvasColors';
+import type { CanvasColor } from '../../types/sketchboard';
 // Draws a diagram as SVG markup. The editor, the thumbnails and the downloads all use it, so what is downloaded is
 // what was drawn. Everything written into the markup is a number, a color from the palette or escaped text.
 import { palette } from './palette';
@@ -145,7 +147,9 @@ export const defaultSize = (type: DiagramNodeType): [number, number] => sizes[ty
 export const swatch = (color: DiagramColor, theme: DiagramTheme) => palette[theme][color];
 
 const ink: Record<DiagramTheme, string> = { light: '#111827', dark: '#f9fafb' };
-export const background: Record<DiagramTheme, string> = { light: '#ffffff', dark: '#111827' };
+/** the color of the canvas, which shows through where a label or a hollow head covers a line */
+export const paperColor = (data: { background?: CanvasColor }, theme: DiagramTheme) =>
+  canvasColors[theme][data.background ?? ''] ?? canvasColors[theme][''];
 const FONT = 'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace';
 const muted: Record<DiagramTheme, string> = { light: '#6b7280', dark: '#9ca3af' };
@@ -774,9 +778,9 @@ function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
 }
 
 // the step a shape is in, on its top left corner
-const badge = (step: number, theme: DiagramTheme) =>
-  `<circle cx="0" cy="0" r="15" fill="${ink[theme]}" stroke="${background[theme]}" stroke-width="2"/>` +
-  line(String(step), 0, 0, { size: 13, color: background[theme], bold: true, font: MONO }, 'middle');
+const badge = (step: number, theme: DiagramTheme, paper: string) =>
+  `<circle cx="0" cy="0" r="15" fill="${ink[theme]}" stroke="${paper}" stroke-width="2"/>` +
+  line(String(step), 0, 0, { size: 13, color: paper, bold: true, font: MONO }, 'middle');
 
 /** what is written in the tag of a linked shape, and the tag's place within the shape */
 export function linkTag(node: DiagramNode) {
@@ -789,13 +793,13 @@ export function linkTag(node: DiagramNode) {
 }
 
 // what a shape is tied to, on its bottom edge
-function tag(node: DiagramNode, theme: DiagramTheme) {
+function tag(node: DiagramNode, theme: DiagramTheme, paper: string) {
   const { name, x, y, width, height } = linkTag(node);
   const color = lineColor('blue', theme);
 
   return (
     `<rect x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${height}" rx="9" ` +
-    `fill="${background[theme]}" stroke="${color}"/>` +
+    `fill="${paper}" stroke="${color}"/>` +
     line(name, node.w / 2, node.h, { size: CAPTION, color, font: MONO }, 'middle')
   );
 }
@@ -820,7 +824,12 @@ function picture(node: DiagramNode, theme: DiagramTheme, images: string) {
 }
 
 /** images is where an image shape's picture is fetched from, its ID following */
-export function nodeMarkup(node: DiagramNode, theme: DiagramTheme, images = ''): string {
+export function nodeMarkup(
+  node: DiagramNode,
+  theme: DiagramTheme,
+  images = '',
+  paper = canvasColors[theme][''],
+): string {
   let { fill, stroke } = palette[theme][node.color] ?? palette[theme].default;
   if (node.type === 'note' && node.color === 'default') fill = sticky[theme].fill;
   if (node.color === 'default' && c4[node.type]) ({ fill, stroke } = c4[node.type]!);
@@ -839,8 +848,8 @@ export function nodeMarkup(node: DiagramNode, theme: DiagramTheme, images = ''):
     `<g transform="translate(${num(node.x)} ${num(node.y)})" direction="ltr">` +
     tilted +
     (node.type === 'table' ? selfKeys(node, theme) : '') +
-    (node.link ? tag(node, theme) : '') +
-    (node.step ? badge(node.step, theme) : '') +
+    (node.link ? tag(node, theme, paper) : '') +
+    (node.step ? badge(node.step, theme, paper) : '') +
     '</g>'
   );
 }
@@ -1086,7 +1095,7 @@ export const edgeHeads = (edge: DiagramEdge): [DiagramHead, DiagramHead] => [
 ];
 
 // heads are drawn as shapes of their own, which every program that opens the file shows
-function head(kind: DiagramHead, tip: Point, from: Point, color: string, theme: DiagramTheme) {
+function head(kind: DiagramHead, tip: Point, from: Point, color: string, paper: string) {
   if (kind === 'none') return '';
   const angle = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
   const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
@@ -1097,7 +1106,7 @@ function head(kind: DiagramHead, tip: Point, from: Point, color: string, theme: 
   const open = (d: string) => solid(d, 'none');
   const ring = (back: number) => {
     const [cx, cy] = [tip[0] - ux * back, tip[1] - uy * back];
-    return `<circle cx="${num(cx)}" cy="${num(cy)}" r="4.5" fill="${background[theme]}" stroke="${color}" stroke-width="1.5"/>`;
+    return `<circle cx="${num(cx)}" cy="${num(cy)}" r="4.5" fill="${paper}" stroke="${color}" stroke-width="1.5"/>`;
   };
   const bar = (back: number) => open(`M${at(back, 7)}L${at(back, -7)}`);
   const foot = open(`M${at(0, 7)}L${at(13)}L${at(0, -7)}`);
@@ -1109,9 +1118,9 @@ function head(kind: DiagramHead, tip: Point, from: Point, color: string, theme: 
     case 'open':
       return open(`M${at(10, 6)}L${at(0)}L${at(10, -6)}`);
     case 'triangle':
-      return solid(`M${at(0)}L${at(13, 7)}L${at(13, -7)}Z`, background[theme]);
+      return solid(`M${at(0)}L${at(13, 7)}L${at(13, -7)}Z`, paper);
     case 'diamond':
-      return solid(rhombus, background[theme]);
+      return solid(rhombus, paper);
     case 'diamondFilled':
       return solid(rhombus, color);
     case 'one':
@@ -1130,7 +1139,13 @@ function head(kind: DiagramHead, tip: Point, from: Point, color: string, theme: 
 export const pointsPath = (points: Point[]) =>
   points.map((p, i) => `${i ? 'L' : 'M'}${num(p[0])} ${num(p[1])}`).join('');
 
-export function edgeMarkup(edge: DiagramEdge, from: DiagramNode, to: DiagramNode, theme: DiagramTheme): string {
+export function edgeMarkup(
+  edge: DiagramEdge,
+  from: DiagramNode,
+  to: DiagramNode,
+  theme: DiagramTheme,
+  paper = canvasColors[theme][''],
+): string {
   const color = lineColor(edge.color, theme);
   const points = edgePoints(edge, from, to);
   // an elbow's last leg can have no length, so the heads follow the last that does
@@ -1154,8 +1169,8 @@ export function edgeMarkup(edge: DiagramEdge, from: DiagramNode, to: DiagramNode
   });
   if (legs.length > 1) {
     const [start, end] = edgeHeads(edge);
-    markup += head(end, legs[legs.length - 1], legs[legs.length - 2], color, theme);
-    markup += head(start, legs[0], legs[1], color, theme);
+    markup += head(end, legs[legs.length - 1], legs[legs.length - 2], color, paper);
+    markup += head(start, legs[0], legs[1], color, paper);
   }
 
   return markup;
@@ -1182,7 +1197,13 @@ export function labelPlace(edge: DiagramEdge, from: DiagramNode, to: DiagramNode
 }
 
 /** a connector's label, drawn over every shape so that a short connector's can still be read */
-export function edgeLabelMarkup(edge: DiagramEdge, from: DiagramNode, to: DiagramNode, theme: DiagramTheme): string {
+export function edgeLabelMarkup(
+  edge: DiagramEdge,
+  from: DiagramNode,
+  to: DiagramNode,
+  theme: DiagramTheme,
+  paper = canvasColors[theme][''],
+): string {
   if (!edge.text && !edge.tech) {
     return '';
   }
@@ -1200,7 +1221,7 @@ export function edgeLabelMarkup(edge: DiagramEdge, from: DiagramNode, to: Diagra
 
   return (
     `<rect x="${num(x - width / 2)}" y="${num(y - height / 2)}" width="${num(width)}" height="${num(height)}" ` +
-    `rx="3" fill="${background[theme]}"/>` +
+    `rx="3" fill="${paper}"/>` +
     lines.map((row, i) => line(row, x, top + i * lineHeight(size), { size, color, font: MONO }, 'middle')).join('')
   );
 }
@@ -1244,23 +1265,22 @@ export function diagramSvg(
   const height = Math.ceil(box.h + padding * 2);
   const byId = new Map(data.nodes.map(node => [node.id, node]));
   const { groups, shapes } = layers(data);
+  const paper = paperColor(data, theme);
   const connectors = (markup: typeof edgeMarkup) =>
     data.edges
       .map(edge => {
         const from = byId.get(edge.from);
         const to = byId.get(edge.to);
-        return from && to ? markup(edge, from, to, theme) : '';
+        return from && to ? markup(edge, from, to, theme, paper) : '';
       })
       .join('');
-  const fill = transparent
-    ? ''
-    : `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${background[theme]}"/>`;
+  const fill = transparent ? '' : `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${paper}"/>`;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}">` +
     fill +
-    groups.map(node => nodeMarkup(node, theme)).join('') +
+    groups.map(node => nodeMarkup(node, theme, '', paper)).join('') +
     connectors(edgeMarkup) +
-    shapes.map(node => nodeMarkup(node, theme)).join('') +
+    shapes.map(node => nodeMarkup(node, theme, '', paper)).join('') +
     connectors(edgeLabelMarkup) +
     '</svg>';
 

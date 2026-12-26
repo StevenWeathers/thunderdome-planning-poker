@@ -116,6 +116,20 @@ describe('DiagramEditor', () => {
     await expect.element(page.getByTestId('diagram-laser')).not.toBeInTheDocument();
   });
 
+  it('sets the color of the canvas for everyone, which undo leaves alone', async () => {
+    const { latest } = open({ nodes: [server], edges: [] });
+
+    await page.getByRole('button', { name: 'Canvas background' }).click();
+    await page.getByRole('button', { name: 'Blue', exact: true }).click();
+    expect(latest().background).toBe('blue');
+    canvas().focus();
+    await userEvent.keyboard('{Control>}z{/Control}');
+    expect(latest().background).toBe('blue');
+
+    await page.getByRole('button', { name: 'Default', exact: true }).click();
+    expect(latest()).not.toHaveProperty('background');
+  });
+
   it('shows where others are', async () => {
     open(
       { nodes: [server], edges: [] },

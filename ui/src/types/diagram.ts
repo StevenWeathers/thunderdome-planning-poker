@@ -1,3 +1,4 @@
+import type { CanvasColor } from './sketchboard';
 import type { ThreadedComment } from '../components/comments/threads';
 
 export type DiagramNodeType =
@@ -160,7 +161,12 @@ export interface DiagramKey {
   references?: string[];
 }
 
-export interface DiagramData {
+/** how the canvas under a drawing looks, a field left out being the default */
+export interface DiagramCanvas {
+  background?: CanvasColor;
+}
+
+export interface DiagramData extends DiagramCanvas {
   nodes: DiagramNode[];
   edges: DiagramEdge[];
 }
@@ -169,6 +175,7 @@ export type DiagramOp =
   | { op: 'add'; node?: DiagramNode; edge?: DiagramEdge; at?: number }
   | { op: 'set'; id: string; fields: Record<string, unknown> }
   | { op: 'remove'; id: string }
+  | { op: 'canvas'; fields: Record<string, string> }
   | { op: 'order'; ids: string[] }
   | { op: 'name'; name: string };
 
@@ -238,7 +245,14 @@ export type WikiDiagram = {
 export type DiagramLabel = { id: string; name: string; color: string };
 
 /** what differs from one drawing to another, shapes and connectors together */
-export type DiagramChanges = { added: number; removed: number; changed: number; moved: number; renamed: boolean };
+export type DiagramChanges = {
+  added: number;
+  removed: number;
+  changed: number;
+  moved: number;
+  renamed: boolean;
+  canvas?: boolean;
+};
 
 /** one person's changes made close together */
 export type DiagramHistoryEntry = {
