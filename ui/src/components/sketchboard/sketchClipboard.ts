@@ -6,7 +6,23 @@ import type { SketchElement } from './sketchModel';
 
 const SCHEMA = 'thunderdome.sketchboard';
 
-export const clipboardText = (elements: SketchElement[]) => JSON.stringify({ schema: SCHEMA, version: 1, elements });
+const IMAGE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+// where a board's pictures are read from, which is only ever another board here
+const BOARD = /^(\/[\w-]+)*\/sketchboards\/[0-9a-f-]{36}\/images\/$/;
+
+/** `from` says where the pictures are, for a paste onto a board that can't show them */
+export const clipboardText = (elements: SketchElement[], from?: string) =>
+  JSON.stringify({ schema: SCHEMA, version: 1, ...(from ? { from } : {}), elements });
+
+/** where the pictures of copied elements are read from, when it is a board of this instance */
+export function pastedFrom(text: string): string | undefined {
+  try {
+    const { from } = JSON.parse(text);
+    return typeof from === 'string' && BOARD.test(from) ? from : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 const number = (value: unknown) => (typeof value === 'number' && Math.abs(value) <= MAX_COORDINATE ? value : undefined);
 
@@ -24,6 +40,8 @@ function read(value: any, z: number): SketchElement | undefined {
   if (value.type === 'draw' && !(points && points.length > 0 && points.length % 2 === 0)) return;
   if (points && points.length > 2 * MAX_POINTS) return;
   const pressures = points && numbers(value.pressures);
+  const image = value.type === 'image' && IMAGE_ID.test(value.image) ? (value.image as string) : undefined;
+  if (value.type === 'image' && !image) return;
 
   return {
     id: newId(),
@@ -46,6 +64,7 @@ function read(value: any, z: number): SketchElement | undefined {
     ...(['dashed', 'dotted'].includes(value.dash) ? { dash: value.dash } : {}),
     ...(Number.isInteger(value.opacity) && value.opacity > 0 && value.opacity < 100 ? { opacity: value.opacity } : {}),
     ...(typeof value.link === 'string' && linkFrom(value.link) ? { link: linkFrom(value.link) } : {}),
+    ...(image ? { image } : {}),
     ...(points ? { points } : {}),
     ...(points && pressures?.length === points.length / 2 ? { pressures } : {}),
     ...(typeof value.text === 'string' && value.text ? { text: value.text.slice(0, MAX_TEXT) } : {}),

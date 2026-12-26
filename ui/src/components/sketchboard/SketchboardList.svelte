@@ -2,10 +2,12 @@
   import { onMount } from 'svelte';
   import { Pencil, Trash2 } from '@lucide/svelte';
   import SolidButton from '../global/SolidButton.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import SketchboardForm from './SketchboardForm.svelte';
   import SketchboardThumbnail from './SketchboardThumbnail.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { importBoard } from './sketchImport';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -43,6 +45,27 @@
       });
   }
 
+  let importer = $state<HTMLInputElement>();
+  let importing = $state(false);
+
+  async function handleImport(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const chosen = input.files?.[0];
+    input.value = '';
+    if (!chosen) return;
+    importing = true;
+    try {
+      const { id, missing } = await importBoard(xfetch, notifications, apiPrefix, chosen);
+      if (missing) notifications.danger($LL.sketchPicturesMissing());
+      router.route(`${route}/${id}`);
+    } catch (error) {
+      notifications.danger(error instanceof Error ? $LL.sketchImportInvalid() : $LL.sketchboardSaveError());
+      load();
+    } finally {
+      importing = false;
+    }
+  }
+
   function handleDelete() {
     const sketchboard = deleting;
     deleting = null;
@@ -71,7 +94,16 @@
 
 <div class="text-gray-800 dark:text-gray-200">
   {#if ready && !readOnly}
-    <div class="mb-4 text-end">
+    <div class="mb-4 flex justify-end gap-2">
+      <HollowButton onClick={() => importer?.click()} disabled={importing}>{$LL.sketchImport()}</HollowButton>
+      <input
+        bind:this={importer}
+        type="file"
+        accept="application/json,.json"
+        class="hidden"
+        aria-label={$LL.sketchImport()}
+        onchange={handleImport}
+      />
       <SolidButton onClick={() => (showCreate = true)} testid="sketchboard-create">{$LL.sketchboardCreate()}</SolidButton>
     </div>
   {/if}

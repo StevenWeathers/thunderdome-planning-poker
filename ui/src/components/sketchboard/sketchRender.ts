@@ -7,6 +7,7 @@ import { getStroke } from 'perfect-freehand';
 
 import { palette } from '../diagram/palette';
 import { HAND, NOTE_TILT, sticky } from '../diagram/stickyNote';
+import { pathOf } from './sketchPath';
 import { arrowEnds, bounds, center, isClosed, isLinear, linkMark, overlaps, seedOf } from './sketchModel';
 import type { Box, Point, SketchElement } from './sketchModel';
 import type { CanvasColor } from '../../types/sketchboard';
@@ -22,6 +23,8 @@ export interface Theme {
   name: 'light' | 'dark';
   ink: string;
   background: string;
+  /** the picture of an image element, once it has arrived */
+  picture?: (id: string) => CanvasImageSource | undefined;
 }
 
 export const themes: Record<'light' | 'dark', Theme> = {
@@ -83,13 +86,11 @@ export function strokePath(el: SketchElement) {
     simulatePressure: !el.pressures,
     last: true,
   });
-  path = new Path2D();
-  outline.forEach(([x, y], i) => {
+  const curve = outline.map(([x, y], i) => {
     const [nextX, nextY] = outline[(i + 1) % outline.length];
-    if (i === 0) path!.moveTo(x, y);
-    path!.quadraticCurveTo(x, y, (x + nextX) / 2, (y + nextY) / 2);
+    return `${i ? '' : `M ${x} ${y} `}Q ${x} ${y} ${(x + nextX) / 2} ${(y + nextY) / 2}`;
   });
-  path.closePath();
+  path = pathOf(curve.length ? `${curve.join(' ')} Z` : '');
   strokes.set(el, path);
   return path;
 }
@@ -152,13 +153,14 @@ function roundedPath(el: SketchElement) {
 
 /** the outline of a shape, for filling it and for drawing it clean */
 function outline(el: SketchElement) {
-  if (el.round && el.type !== 'ellipse') return new Path2D(roundedPath(el));
-  const path = new Path2D();
-  if (el.type === 'ellipse') path.ellipse(el.w / 2, el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2);
-  else if (el.type === 'diamond') diamondPoints(el).forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
-  else path.rect(0, 0, el.w, el.h);
-  path.closePath();
-  return path;
+  if (el.round && el.type !== 'ellipse') return pathOf(roundedPath(el));
+  const { w, h } = el;
+  if (el.type === 'ellipse') {
+    const half = `A ${w / 2} ${h / 2} 0 1 1`;
+    return pathOf(`M ${w} ${h / 2} ${half} 0 ${h / 2} ${half} ${w} ${h / 2} Z`);
+  }
+  if (el.type === 'diamond') return pathOf(`M ${diamondPoints(el).join(' L ').replaceAll(',', ' ')} Z`);
+  return pathOf(`M 0 0 H ${w} V ${h} H 0 Z`);
 }
 
 function sketchyShape(roughCanvas: RoughCanvas, el: SketchElement, theme: Theme) {
@@ -315,9 +317,8 @@ function drawBox(ctx: CanvasRenderingContext2D, roughCanvas: RoughCanvas, el: Sk
   ctx.translate(-el.w / 2, -el.h / 2);
   if (el.type === 'draw') {
     if (el.fill && isClosed(el)) {
-      const loop = new Path2D();
       const points = el.points!;
-      for (let i = 0; i < points.length; i += 2) loop.lineTo(points[i], points[i + 1]);
+      const loop = pathOf(points.reduce((d, n, i) => `${d}${i % 2 ? '' : i ? ' L' : 'M'} ${n}`, ''));
       ctx.fillStyle = palette[theme.name][el.fill].fill;
       ctx.fill(loop);
     }
@@ -327,6 +328,8 @@ function drawBox(ctx: CanvasRenderingContext2D, roughCanvas: RoughCanvas, el: Sk
     drawNote(ctx, el, theme);
   } else if (el.type === 'frame') {
     drawFrame(ctx, el, theme);
+  } else if (el.type === 'image') {
+    drawPicture(ctx, el, theme);
   } else if (el.type !== 'text') {
     if (el.fill) {
       ctx.fillStyle = palette[theme.name][el.fill].fill;
@@ -356,8 +359,17 @@ function drawLinkMark(ctx: CanvasRenderingContext2D, at: Point, theme: Theme) {
   ctx.arc(0, 0, 9, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  ctx.stroke(new Path2D('M -4 4 L 4 -4 M -1 -4 L 4 -4 L 4 1'));
+  ctx.stroke(pathOf('M -4 4 L 4 -4 M -1 -4 L 4 -4 L 4 1'));
   ctx.restore();
+}
+
+function drawPicture(ctx: CanvasRenderingContext2D, el: SketchElement, theme: Theme) {
+  const picture = theme.picture?.(el.image!);
+  if (picture) return ctx.drawImage(picture, 0, 0, el.w, el.h);
+  // where it will be, or where one that is gone was
+  ctx.strokeStyle = '#9ca3af';
+  ctx.lineWidth = 1;
+  ctx.stroke(pathOf(`M 0 0 H ${el.w} V ${el.h} H 0 Z M 0 0 L ${el.w} ${el.h} M 0 ${el.h} L ${el.w} 0`));
 }
 
 /** a thin box with its name inside the top, around a part of the board */
@@ -377,13 +389,13 @@ function drawFrame(ctx: CanvasRenderingContext2D, el: SketchElement, theme: Them
 
 export const roughFor = (canvas: HTMLCanvasElement) => rough.canvas(canvas);
 
-/** draws the elements that can be seen, and gives how many that was */
 /** what a canvas may be colored, apart from the page behind it */
 export const canvasColors: Record<'light' | 'dark', Record<CanvasColor, string>> = {
   light: { '': '#ffffff', gray: '#e2e5ea', blue: '#eaf3ff', yellow: '#fdf8dc', pink: '#fdeef5' },
   dark: { '': '#1f2937', gray: '#374151', blue: '#1a2540', yellow: '#2b2716', pink: '#2e1c28' },
 };
 
+/** draws the elements that can be seen, and gives how many that was */
 export function drawScene(
   canvas: HTMLCanvasElement,
   roughCanvas: RoughCanvas,

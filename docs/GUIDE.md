@@ -1391,7 +1391,7 @@ setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 | Draw | D | Draw freehand, with pressure from a pen. |
 | Text | T | Click and type. |
 | Sticky note | N | Click to place one and type. |
-| Card | C | Click to place a card made of several elements, which are grouped. |
+| Components | C | Pick a piece of an interface, then click to place it, see [Components](#components). |
 | Frame | F | Drag around a part of the board to name it. Moving the frame moves what is wholly inside it. |
 | Lasso | Q | Draw around elements to select those wholly inside. |
 | Bucket fill | B | Click a shape, a sticky note or a closed pencil loop to color it. |
@@ -1427,7 +1427,43 @@ With something selected you can also:
 - Hold Shift while rotating to turn in steps of 15 degrees.
 - Scroll to move around, and pinch or hold Ctrl while scrolling to zoom.
 - Ctrl+Z undoes and Ctrl+Y redoes. Delete removes what is selected.
-- **Export JSON** downloads the board.
+
+### Components
+
+Button, text input, checkbox, dropdown, form, card, list, table, navigation bar, dialog and image placeholder. Each is a
+group of ordinary shapes and text, in your language, that you can ungroup and change.
+
+### Pictures
+
+Add a PNG, JPEG, GIF or WebP image of up to 5 MB with the image button, by pasting it or by dropping it on the board.
+Pictures count towards the images of the project, or of the owner's wiki for a team, department or organization, even
+where the wiki is turned off: 200 MB, or 100 MB without a subscription where the instance requires one. A picture no
+board or other page uses is removed. Adding pictures needs the `feature.project_image_uploads` setting.
+
+### Export and import
+
+**Export** saves the board, or only what is selected, as a PNG or SVG picture, with or without the canvas color, or as
+JSON. **Print or PDF** opens the browser's print, which can save a PDF.
+
+**Import**, on an open board, adds what a JSON export holds to it. **Import** above the list of sketchboards makes a new
+board from one. The pictures travel inside the file, so a board can be moved to another owner or instance.
+
+The JSON is versioned, and an import accepts only a version it knows:
+
+```json
+{
+  "schema": "thunderdome.sketchboard",
+  "version": 1,
+  "name": "Checkout",
+  "background": "blue",
+  "elements": [{ "id": "a1", "type": "rect", "x": 0, "y": 0, "w": 120, "h": 80, "angle": 0, "z": 1, "style": "sketchy" }],
+  "images": { "<image id>": "data:image/png;base64,..." }
+}
+```
+
+`name`, `background` (gray, blue, yellow or pink) and `images` may be left out. `elements` are as the
+[API](swagger/swagger.yaml) describes a sketchboard element.
+
 
 ### Work together
 

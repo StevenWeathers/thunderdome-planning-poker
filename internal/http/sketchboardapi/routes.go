@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardlive"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 )
 
 type guard func(http.HandlerFunc) http.HandlerFunc
@@ -31,6 +32,13 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("DELETE "+path+"/{sketchboardId}", write(s.handleDelete(pathName)))
 		router.Handle("PUT "+path+"/{sketchboardId}/background", write(s.handleBackground(pathName)))
 		router.Handle("PATCH "+path+"/{sketchboardId}/elements", write(s.handleSaveElements(pathName)))
+		if s.Images != nil {
+			if s.ImageUploads {
+				router.Handle("POST "+path+"/{sketchboardId}/images", write(s.handleImageUpload(pathName)))
+			}
+			router.Handle("GET "+path+"/{sketchboardId}/images/{imageId}",
+				web.WithImageNotice(read(s.handleGetImage(pathName))))
+		}
 		if s.Live != nil {
 			// those with a board open see one another, who may is checked as they connect
 			router.Handle("GET "+path+"/{sketchboardId}/live", s.Live.ServeWs(sketchboardlive.Access{

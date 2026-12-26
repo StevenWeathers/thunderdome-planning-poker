@@ -2,6 +2,8 @@
   // a small picture of a board, fetched and drawn once it is scrolled to
   import { onMount } from 'svelte';
   import { bounds, boxOf } from './sketchModel';
+  import { picture } from './sketchImages';
+  import { AppConfig } from '../../config';
   import { canvasColors, drawScene, roughFor, themes } from './sketchRender';
 
   import type { CanvasColor } from '../../types/sketchboard';
@@ -36,7 +38,12 @@
     const zoom = Math.min(1, (width - 16) / Math.max(box.w, 1), (height - 16) / Math.max(box.h, 1));
     const view = { x: (width - box.w * zoom) / 2 - box.x * zoom, y: (height - box.h * zoom) / 2 - box.y * zoom, zoom };
     const mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    const theme = { ...themes[mode], background: canvasColors[mode][background] };
+    const theme = {
+      ...themes[mode],
+      background: canvasColors[mode][background],
+      // drawn again as each picture arrives
+      picture: (id: string) => picture(`${AppConfig.PathPrefix}${path}/images/${id}`, () => draw(elements)),
+    };
     canvas.style.backgroundColor = theme.background;
     drawScene(canvas, roughFor(canvas), elements, byId, view, theme, ratio);
   }

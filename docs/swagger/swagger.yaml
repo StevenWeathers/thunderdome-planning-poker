@@ -15091,6 +15091,10 @@ definitions:
         type: number
       id:
         type: string
+      image:
+        description: Image is the ID of the picture an image element shows, one of
+          the board owner's
+        type: string
       link:
         description: Link is a web or mail address the element opens
         type: string
@@ -15139,6 +15143,7 @@ definitions:
         - draw
         - line
         - arrow
+        - image
         type: string
       valign:
         enum:
@@ -32238,6 +32243,102 @@ paths:
       summary: Save Sketchboard Elements
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/images:
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: |-
+        stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
+        and 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,
+        which may take 200 MB, or 100 MB without a subscription where the instance requires one.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image file
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Sketchboard Image
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/images/{imageId}:
+    get:
+      description: get a picture of the sketchboard's owner, for everyone who can
+        see the sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Image
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams:
     get:
       description: Gets a list of organization department teams, non organization
@@ -36514,6 +36615,102 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/images:
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: |-
+        stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
+        and 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,
+        which may take 200 MB, or 100 MB without a subscription where the instance requires one.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image file
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Sketchboard Image
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/images/{imageId}:
+    get:
+      description: get a picture of the sketchboard's owner, for everyone who can
+        see the sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Image
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates:
@@ -55813,6 +56010,102 @@ paths:
       summary: Save Sketchboard Elements
       tags:
       - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/images:
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: |-
+        stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
+        and 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,
+        which may take 200 MB, or 100 MB without a subscription where the instance requires one.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image file
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Sketchboard Image
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/images/{imageId}:
+    get:
+      description: get a picture of the sketchboard's owner, for everyone who can
+        see the sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Image
+      tags:
+      - sketchboard
   /organizations/{orgId}/skill-categories:
     put:
       description: rename a category on every skill in it
@@ -61617,6 +61910,102 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/images:
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: |-
+        stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
+        and 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,
+        which may take 200 MB, or 100 MB without a subscription where the instance requires one.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image file
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Sketchboard Image
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/images/{imageId}:
+    get:
+      description: get a picture of the sketchboard's owner, for everyone who can
+        see the sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Image
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/storyboard-templates:
@@ -87628,6 +88017,102 @@ paths:
       summary: Save Sketchboard Elements
       tags:
       - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/images:
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: |-
+        stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
+        and 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,
+        which may take 200 MB, or 100 MB without a subscription where the instance requires one.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image file
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Sketchboard Image
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/images/{imageId}:
+    get:
+      description: get a picture of the sketchboard's owner, for everyone who can
+        see the sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Image
+      tags:
+      - sketchboard
   /projects/{projectId}/sprint-settings:
     put:
       consumes:
@@ -106977,6 +107462,102 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/images:
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: |-
+        stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
+        and 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,
+        which may take 200 MB, or 100 MB without a subscription where the instance requires one.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image file
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Sketchboard Image
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/images/{imageId}:
+    get:
+      description: get a picture of the sketchboard's owner, for everyone who can
+        see the sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Image
       tags:
       - sketchboard
   /teams/{teamId}/sprint-summary:

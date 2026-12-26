@@ -14046,10 +14046,6 @@ type RootTranslation = {
 	 */
 	sketchExitFullScreen: string
 	/**
-	 * E​x​p​o​r​t​ ​J​S​O​N
-	 */
-	sketchExport: string
-	/**
 	 * T​e​x​t
 	 */
 	sketchText: string
@@ -14065,6 +14061,126 @@ type RootTranslation = {
 	 * B​u​t​t​o​n
 	 */
 	sketchCardButton: string
+	/**
+	 * C​o​m​p​o​n​e​n​t​s
+	 */
+	sketchLibrary: string
+	/**
+	 * B​u​t​t​o​n
+	 */
+	sketchLibButton: string
+	/**
+	 * T​e​x​t​ ​i​n​p​u​t
+	 */
+	sketchLibInput: string
+	/**
+	 * C​h​e​c​k​b​o​x
+	 */
+	sketchLibCheckbox: string
+	/**
+	 * D​r​o​p​d​o​w​n
+	 */
+	sketchLibDropdown: string
+	/**
+	 * F​o​r​m
+	 */
+	sketchLibForm: string
+	/**
+	 * L​i​s​t
+	 */
+	sketchLibList: string
+	/**
+	 * T​a​b​l​e
+	 */
+	sketchLibTable: string
+	/**
+	 * N​a​v​i​g​a​t​i​o​n​ ​b​a​r
+	 */
+	sketchLibNav: string
+	/**
+	 * D​i​a​l​o​g
+	 */
+	sketchLibDialog: string
+	/**
+	 * I​m​a​g​e​ ​p​l​a​c​e​h​o​l​d​e​r
+	 */
+	sketchLibPlaceholder: string
+	/**
+	 * T​i​t​l​e
+	 */
+	sketchWordHeading: string
+	/**
+	 * L​a​b​e​l
+	 */
+	sketchWordLabel: string
+	/**
+	 * T​y​p​e​ ​h​e​r​e​…
+	 */
+	sketchWordHint: string
+	/**
+	 * O​p​t​i​o​n
+	 */
+	sketchWordOption: string
+	/**
+	 * I​t​e​m
+	 */
+	sketchWordItem: string
+	/**
+	 * N​a​m​e
+	 */
+	sketchWordName: string
+	/**
+	 * E​m​a​i​l
+	 */
+	sketchWordEmail: string
+	/**
+	 * C​o​l​u​m​n
+	 */
+	sketchWordColumn: string
+	/**
+	 * S​u​b​m​i​t
+	 */
+	sketchWordSubmit: string
+	/**
+	 * I​m​a​g​e
+	 */
+	sketchWordImage: string
+	/**
+	 * A​d​d​ ​i​m​a​g​e
+	 */
+	sketchAddImage: string
+	/**
+	 * I​m​p​o​r​t
+	 */
+	sketchImport: string
+	/**
+	 * E​x​p​o​r​t
+	 */
+	sketchExport: string
+	/**
+	 * P​r​i​n​t​ ​o​r​ ​P​D​F
+	 */
+	sketchPrint: string
+	/**
+	 * I​n​c​l​u​d​e​ ​c​a​n​v​a​s​ ​c​o​l​o​r
+	 */
+	sketchExportBackground: string
+	/**
+	 * S​e​l​e​c​t​i​o​n​ ​o​n​l​y
+	 */
+	sketchExportSelection: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​t​h​i​n​g​ ​t​o​ ​e​x​p​o​r​t​.
+	 */
+	sketchExportEmpty: string
+	/**
+	 * T​h​a​t​ ​f​i​l​e​ ​i​s​ ​n​o​t​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d​ ​e​x​p​o​r​t​.
+	 */
+	sketchImportInvalid: string
+	/**
+	 * S​o​m​e​ ​p​i​c​t​u​r​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​b​r​o​u​g​h​t​ ​a​c​r​o​s​s​ ​a​n​d​ ​w​e​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 */
+	sketchPicturesMissing: string
 	/**
 	 * D​i​a​g​r​a​m​s
 	 */
@@ -47037,10 +47153,6 @@ export type TranslationFunctions = {
 	 */
 	sketchExitFullScreen: () => LocalizedString
 	/**
-	 * Export JSON
-	 */
-	sketchExport: () => LocalizedString
-	/**
 	 * Text
 	 */
 	sketchText: () => LocalizedString
@@ -47056,6 +47168,126 @@ export type TranslationFunctions = {
 	 * Button
 	 */
 	sketchCardButton: () => LocalizedString
+	/**
+	 * Components
+	 */
+	sketchLibrary: () => LocalizedString
+	/**
+	 * Button
+	 */
+	sketchLibButton: () => LocalizedString
+	/**
+	 * Text input
+	 */
+	sketchLibInput: () => LocalizedString
+	/**
+	 * Checkbox
+	 */
+	sketchLibCheckbox: () => LocalizedString
+	/**
+	 * Dropdown
+	 */
+	sketchLibDropdown: () => LocalizedString
+	/**
+	 * Form
+	 */
+	sketchLibForm: () => LocalizedString
+	/**
+	 * List
+	 */
+	sketchLibList: () => LocalizedString
+	/**
+	 * Table
+	 */
+	sketchLibTable: () => LocalizedString
+	/**
+	 * Navigation bar
+	 */
+	sketchLibNav: () => LocalizedString
+	/**
+	 * Dialog
+	 */
+	sketchLibDialog: () => LocalizedString
+	/**
+	 * Image placeholder
+	 */
+	sketchLibPlaceholder: () => LocalizedString
+	/**
+	 * Title
+	 */
+	sketchWordHeading: () => LocalizedString
+	/**
+	 * Label
+	 */
+	sketchWordLabel: () => LocalizedString
+	/**
+	 * Type here…
+	 */
+	sketchWordHint: () => LocalizedString
+	/**
+	 * Option
+	 */
+	sketchWordOption: () => LocalizedString
+	/**
+	 * Item
+	 */
+	sketchWordItem: () => LocalizedString
+	/**
+	 * Name
+	 */
+	sketchWordName: () => LocalizedString
+	/**
+	 * Email
+	 */
+	sketchWordEmail: () => LocalizedString
+	/**
+	 * Column
+	 */
+	sketchWordColumn: () => LocalizedString
+	/**
+	 * Submit
+	 */
+	sketchWordSubmit: () => LocalizedString
+	/**
+	 * Image
+	 */
+	sketchWordImage: () => LocalizedString
+	/**
+	 * Add image
+	 */
+	sketchAddImage: () => LocalizedString
+	/**
+	 * Import
+	 */
+	sketchImport: () => LocalizedString
+	/**
+	 * Export
+	 */
+	sketchExport: () => LocalizedString
+	/**
+	 * Print or PDF
+	 */
+	sketchPrint: () => LocalizedString
+	/**
+	 * Include canvas color
+	 */
+	sketchExportBackground: () => LocalizedString
+	/**
+	 * Selection only
+	 */
+	sketchExportSelection: () => LocalizedString
+	/**
+	 * There is nothing to export.
+	 */
+	sketchExportEmpty: () => LocalizedString
+	/**
+	 * That file is not a sketchboard export.
+	 */
+	sketchImportInvalid: () => LocalizedString
+	/**
+	 * Some pictures could not be brought across and were left out.
+	 */
+	sketchPicturesMissing: () => LocalizedString
 	/**
 	 * Diagrams
 	 */

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -102,7 +103,7 @@ func (s *SketchboardInput) Normalize() error {
 // SketchElement is one thing on a sketchboard: a shape, a frame, a note, text, a pen stroke, a line or an arrow
 type SketchElement struct {
 	ID   string `json:"id"`
-	Type string `json:"type" enums:"rect,ellipse,diamond,frame,note,text,draw,line,arrow"`
+	Type string `json:"type" enums:"rect,ellipse,diamond,frame,note,text,draw,line,arrow,image"`
 	// X and Y are the top left before rotation, of an arrow its start
 	X float64 `json:"x"`
 	Y float64 `json:"y"`
@@ -143,10 +144,14 @@ type SketchElement struct {
 	Opacity int `json:"opacity,omitempty"`
 	// Link is a web or mail address the element opens
 	Link string `json:"link,omitempty"`
+	// Image is the ID of the picture an image element shows, one of the board owner's
+	Image string `json:"image,omitempty"`
 }
 
+var sketchImageID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+
 var sketchElementTypes = []string{
-	"rect", "ellipse", "diamond", "frame", "note", "text", "draw", "line", "arrow",
+	"rect", "ellipse", "diamond", "frame", "note", "text", "draw", "line", "arrow", "image",
 }
 
 var sketchElementStyles = []string{"clean", "sketchy", "cartoon"}
@@ -203,6 +208,7 @@ func (e *SketchElement) Validate() error {
 		points%2 != 0 || points > 2*SketchboardMaxPoints || !withinSketch(e.Points...),
 		len(e.Pressures) > 0 && len(e.Pressures) != points/2 || !withinSketch(e.Pressures...),
 		(e.Type == "draw") != (points > 0),
+		(e.Type == "image") != (e.Image != ""), e.Image != "" && !sketchImageID.MatchString(e.Image),
 		utf8.RuneCountInString(e.Text) > SketchboardTextMaxLength,
 		e.From != "" && !ValidSketchID(e.From), e.To != "" && !ValidSketchID(e.To),
 		e.Group != "" && !ValidSketchID(e.Group),

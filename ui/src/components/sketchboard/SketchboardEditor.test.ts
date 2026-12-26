@@ -118,6 +118,7 @@ describe('SketchboardEditor', () => {
   it('moves and turns a card as one', async () => {
     const board = setup();
 
+    await board.pick('Components');
     await board.pick('Card');
     board.drag([
       [50, 50],
@@ -194,7 +195,7 @@ describe('SketchboardEditor', () => {
     const onchange = vi.fn();
     render(SketchboardEditor, { initial: [rect('a', 20, 20)], readOnly: true, onchange });
 
-    await expect.element(page.getByRole('button', { name: 'Export JSON' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
     expect(page.getByRole('button', { name: 'Rectangle' }).query()).toBeNull();
     await userEvent.keyboard('{Delete}');
     expect(onchange).not.toHaveBeenCalled();
@@ -674,5 +675,47 @@ describe('SketchboardEditor', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(board.elements()).toMatchObject([{ type: 'note', text: 'Ask about limits' }]);
+  });
+});
+
+describe('sketchboard pictures and pieces', () => {
+  it('puts down a library piece and uploads a chosen picture', async () => {
+    let latest: SketchElement[] = [];
+    const png = await new Promise<Blob>(resolve => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 40;
+      canvas.height = 20;
+      canvas.toBlob(blob => resolve(blob!));
+    });
+    const address = URL.createObjectURL(png);
+    const upload = vi.fn().mockResolvedValue('');
+    render(SketchboardEditor, {
+      initial: [],
+      onchange: (elements: SketchElement[]) => (latest = elements),
+      images: { base: address, upload },
+    });
+
+    await userEvent.upload(page.getByLabelText('Add image').last(), new File([png], 'a.png', { type: 'image/png' }));
+    await expect.poll(() => latest).toMatchObject([{ type: 'image', w: 40, h: 20 }]);
+    expect(upload).toHaveBeenCalledOnce();
+  });
+
+  it('brings a file in', async () => {
+    let latest: SketchElement[] = [];
+    const onproblem = vi.fn();
+    render(SketchboardEditor, {
+      initial: [],
+      onchange: (elements: SketchElement[]) => (latest = elements),
+      onproblem,
+    });
+    const chooser = page.getByLabelText('Import').last();
+
+    await userEvent.upload(chooser, new File(['{}'], 'a.json', { type: 'application/json' }));
+    await expect.poll(() => onproblem.mock.calls.length).toBe(1);
+
+    const file = { schema: 'thunderdome.sketchboard', version: 1, elements: [rect('a', 0, 0), rect('b', 200, 0)] };
+    await userEvent.upload(chooser, new File([JSON.stringify(file)], 'b.json', { type: 'application/json' }));
+    await expect.poll(() => latest.length).toBe(2);
+    expect(latest[1].x - latest[0].x).toBe(200);
   });
 });

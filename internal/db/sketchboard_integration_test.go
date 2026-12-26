@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sketchboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -110,4 +112,68 @@ func TestSketchboard(t *testing.T) {
 		_, err = boards.CreateSketchboard(ctx, scope, author, thunderdome.SketchboardInput{Name: "one too many"})
 		assert.ErrorIs(t, err, thunderdome.ErrSketchboardLimitReached)
 	})
+}
+
+func TestSketchboardImagesAreKeptWhileShown(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	boards := &sketchboard.Service{DB: d.DB, Logger: d.Logger}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger}
+	wikis := &wiki.Service{DB: d.DB, Logger: d.Logger}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	author := insertUser(t, d)
+	picture := thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("png")}
+	const room = 1 << 20
+
+	// one the board shows and one nothing does, each uploaded longer than a day ago
+	show := func(t *testing.T, scope thunderdome.SketchboardScope, upload func() string, age string) (string, string) {
+		shown, unused := upload(), upload()
+		b, err := boards.CreateSketchboard(ctx, scope, author, thunderdome.SketchboardInput{Name: "Pictures"})
+		require.NoError(t, err)
+		_, err = boards.SaveSketchboardElements(ctx, scope, b.ID, author, thunderdome.SketchboardChange{
+			Upsert: []*thunderdome.SketchElement{{ID: "i", Type: "image", W: 10, H: 10, Style: "clean", Image: shown}},
+		})
+		require.NoError(t, err)
+		_, err = d.DB.ExecContext(ctx, `UPDATE thunderdome.`+age+` SET created_at = NOW() - INTERVAL '2 days'`)
+		require.NoError(t, err)
+		return shown, unused
+	}
+
+	t.Run("a project's", func(t *testing.T) {
+		upload := func() string {
+			id, err := items.CreateImage(ctx, f.teamProject, author, picture, room)
+			require.NoError(t, err)
+			return id
+		}
+		shown, unused := show(t, thunderdome.SketchboardScope{ProjectID: f.teamProject}, upload, "project_image")
+		// an upload tidies up first
+		upload()
+
+		_, err := items.GetImage(ctx, f.teamProject, shown)
+		assert.NoError(t, err)
+		_, err = items.GetImage(ctx, f.teamProject, unused)
+		assert.ErrorIs(t, err, thunderdome.ErrImageNotFound)
+	})
+
+	for name, scope := range map[string]thunderdome.SketchboardScope{
+		"a team's": {TeamID: f.team}, "a department's": {DepartmentID: f.dept}, "an organization's": {OrganizationID: f.org},
+	} {
+		t.Run(name, func(t *testing.T) {
+			wikiScope := thunderdome.WikiScope(scope)
+			wikiID, err := wikis.EnsureWiki(ctx, wikiScope)
+			require.NoError(t, err)
+			upload := func() string {
+				id, err := wikis.CreateImage(ctx, wikiScope, wikiID, author, picture, room)
+				require.NoError(t, err)
+				return id
+			}
+			shown, unused := show(t, scope, upload, "wiki_file")
+			upload()
+
+			_, err = wikis.GetImage(ctx, wikiID, shown)
+			assert.NoError(t, err)
+			_, err = wikis.GetImage(ctx, wikiID, unused)
+			assert.ErrorIs(t, err, thunderdome.ErrImageNotFound)
+		})
+	}
 }

@@ -224,7 +224,7 @@ func (s *Service) handleWikiPageTransfer(pathName string) http.HandlerFunc {
 				return
 			}
 		}
-		maxImages, err := s.wikiImagesLimitFor(ctx, target.Scope(), target.OrganizationID)
+		maxImages, err := s.WikiImagesLimit(ctx, target.Scope(), target.OrganizationID)
 		if err != nil {
 			s.wikiFailure(w, r, "transfer wiki page", err)
 			return

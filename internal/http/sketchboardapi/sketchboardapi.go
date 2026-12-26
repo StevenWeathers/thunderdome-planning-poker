@@ -50,6 +50,14 @@ func IsElementsSave(r *http.Request, prefix string) bool {
 		strings.HasSuffix(path, "/elements")
 }
 
+// Images keeps the pictures of an owner's boards, with the rest of its images and within the same allowance
+type Images interface {
+	// Add stores a picture, orgID being that of the request's path where it has one
+	Add(ctx context.Context, scope thunderdome.SketchboardScope, orgID string, userID string,
+		image thunderdome.ProjectImage) (string, error)
+	Get(ctx context.Context, scope thunderdome.SketchboardScope, imageID string) (*thunderdome.ProjectImage, error)
+}
+
 // Service serves the handlers
 type Service struct {
 	// Guard checks who may make each request, needed to register routes
@@ -58,6 +66,10 @@ type Service struct {
 	SketchboardDataSvc SketchboardDataSvc
 	// Live is left out where boards are not worked on together, as in tests
 	Live Live
+	// Images is left out where boards hold no pictures, as in tests
+	Images Images
+	// ImageUploads is off where the instance takes no pictures, those already there still being shown
+	ImageUploads bool
 }
 
 type sketchboardRequestBody struct {

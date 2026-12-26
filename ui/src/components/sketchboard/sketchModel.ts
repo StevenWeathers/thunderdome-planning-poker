@@ -4,7 +4,7 @@
 
 import type { DiagramColor } from '../../types/diagram';
 
-export const KINDS = ['rect', 'ellipse', 'diamond', 'frame', 'note', 'text', 'draw', 'line', 'arrow'] as const;
+export const KINDS = ['rect', 'ellipse', 'diamond', 'frame', 'note', 'text', 'draw', 'line', 'arrow', 'image'] as const;
 export type SketchKind = (typeof KINDS)[number];
 /** how sloppily a shape or line is drawn */
 export type SketchStyle = 'clean' | 'sketchy' | 'cartoon';
@@ -63,6 +63,8 @@ export interface SketchElement {
   opacity?: number;
   /** a web or mail address it opens */
   link?: string;
+  /** the ID of the picture an image element shows */
+  image?: string;
 }
 
 /** as the API enforces them, see thunderdome/sketchboard.go */
@@ -437,8 +439,13 @@ export function resized(el: SketchElement, sx: -1 | 1, sy: -1 | 1, to: Point, mi
   const c = center(el);
   const anchor = rotate({ x: c.x - (sx * el.w) / 2, y: c.y - (sy * el.h) / 2 }, c, el.angle);
   const local = rotate(to, anchor, -el.angle);
-  const w = Math.max(min, (local.x - anchor.x) * sx);
-  const h = Math.max(min, (local.y - anchor.y) * sy);
+  let w = Math.max(min, (local.x - anchor.x) * sx);
+  let h = Math.max(min, (local.y - anchor.y) * sy);
+  // a picture keeps its shape
+  if (el.type === 'image' && el.w && el.h) {
+    const scale = Math.max(w / el.w, h / el.h);
+    [w, h] = [el.w * scale, el.h * scale];
+  }
   const middle = rotate({ x: anchor.x + (sx * w) / 2, y: anchor.y + (sy * h) / 2 }, anchor, el.angle);
   const next = { ...el, x: middle.x - w / 2, y: middle.y - h / 2, w, h };
   if (el.points) {
@@ -447,32 +454,4 @@ export function resized(el: SketchElement, sx: -1 | 1, sy: -1 | 1, to: Point, mi
     next.points = el.points.map((n, i) => round(n * (i % 2 ? scaleY : scaleX)));
   }
   return next;
-}
-
-/** a card made of simpler elements in one group, as the UI element library would insert */
-export function cardElements(
-  at: Point,
-  style: SketchStyle,
-  words: { title: string; text: string; button: string },
-): SketchElement[] {
-  const group = newId();
-  const part = (type: SketchKind, x: number, y: number, w: number, h: number, text?: string): SketchElement => ({
-    id: newId(),
-    type,
-    x: at.x + x,
-    y: at.y + y,
-    w,
-    h,
-    angle: 0,
-    z: 0,
-    style,
-    group,
-    ...(text ? { text } : {}),
-  });
-  return [
-    part('rect', 0, 0, 220, 150),
-    part('text', 12, 10, 196, 24, words.title),
-    part('text', 12, 44, 196, 48, words.text),
-    part('rect', 128, 106, 80, 30, words.button),
-  ];
 }

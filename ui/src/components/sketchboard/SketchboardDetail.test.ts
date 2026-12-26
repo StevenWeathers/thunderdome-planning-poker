@@ -33,6 +33,7 @@ describe('SketchboardDetail', () => {
   it('saves what is drawn, saying which tab drew it', async () => {
     const { xfetch } = setup();
 
+    await userEvent.click(page.getByRole('button', { name: 'Components', exact: true }));
     await userEvent.click(page.getByRole('button', { name: 'Card', exact: true }));
     await userEvent.click(page.getByTestId('sketchboard-canvas'));
 

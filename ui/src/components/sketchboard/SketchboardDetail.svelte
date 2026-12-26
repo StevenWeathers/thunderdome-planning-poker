@@ -8,6 +8,8 @@
   import type { SketchChange } from './sketchMerge';
   import { apiErrorCode } from '../workitem/itemLookups';
   import { guardLeaving } from '../../leaveGuard';
+  import { projectImageUploader } from '../workitem/uploadImage';
+  import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -37,6 +39,16 @@
   }: Props = $props();
 
   const path = $derived(`${apiPrefix}/sketchboards/${sketchboardId}`);
+
+  // pictures are added only where the instance takes them
+  const images = $derived.by(() => {
+    const upload = readOnly ? undefined : projectImageUploader(xfetch, notifications, path);
+    return {
+      base: `${AppConfig.PathPrefix}${path}/images/`,
+      // the address of the upload, of which the ID is the end
+      upload: upload && (async (file: File) => (await upload(file)).split('/').at(-1)!),
+    };
+  });
 
   let sketchboard = $state.raw<Sketchboard>();
   let editor = $state<ReturnType<typeof SketchboardEditor>>();
@@ -242,6 +254,8 @@
     onchanging={changing}
     onchange={elements => saver?.changed(elements)}
     onfull={() => notifications.danger($LL.sketchboardFull())}
+    {images}
+    onproblem={message => notifications.danger(message)}
   />
 {/if}
 {#if leaving}

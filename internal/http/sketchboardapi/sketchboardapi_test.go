@@ -1,13 +1,17 @@
 package sketchboardapi
 
 import (
+	"bytes"
 	"context"
+	"image"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
@@ -194,4 +198,66 @@ func TestBackground(t *testing.T) {
 func TestIsElementsSave(t *testing.T) {
 	assert.True(t, IsElementsSave(httptest.NewRequest(http.MethodPatch, "/app/api/teams/1/sketchboards/2/elements", nil), "/app"))
 	assert.False(t, IsElementsSave(httptest.NewRequest(http.MethodPost, "/api/teams/1/sketchboards", nil), ""))
+}
+
+type stubImages struct {
+	added []string
+	err   error
+}
+
+func (s *stubImages) Add(_ context.Context, scope thunderdome.SketchboardScope, orgID string, userID string,
+	image thunderdome.ProjectImage,
+) (string, error) {
+	s.added = append(s.added, scope.TeamID, orgID, userID, image.ContentType)
+	return "image-id", s.err
+}
+
+func (s *stubImages) Get(context.Context, thunderdome.SketchboardScope, string) (*thunderdome.ProjectImage, error) {
+	return &thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("png")}, s.err
+}
+
+func TestImages(t *testing.T) {
+	var pixels bytes.Buffer
+	require.NoError(t, png.Encode(&pixels, image.NewRGBA(image.Rect(0, 0, 2, 2))))
+
+	tests := []struct {
+		name   string
+		kind   string
+		body   string
+		err    error
+		status int
+	}{
+		{"a picture", "image/png", pixels.String(), nil, http.StatusOK},
+		{"not a picture", "image/png", "<svg/>", nil, http.StatusBadRequest},
+		{"claiming to be something else", "text/plain", pixels.String(), nil, http.StatusBadRequest},
+		{"no room left", "image/png", pixels.String(), thunderdome.ErrImageQuotaReached, http.StatusConflict},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			images := &stubImages{err: tt.err}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), SketchboardDataSvc: &stubData{}, Images: images}
+			w := httptest.NewRecorder()
+			r := request(http.MethodPost, tt.body, map[any]any{web.ContextKeyUserID: "me"})
+			r.Header.Set("Content-Type", tt.kind)
+
+			s.handleImageUpload("teamId")(w, r)
+
+			assert.Equal(t, tt.status, w.Code)
+			if tt.status == http.StatusOK {
+				assert.Equal(t, []string{ownerID, ownerID, "me", "image/png"}, images.added)
+				assert.Contains(t, w.Body.String(), "image-id")
+			}
+		})
+	}
+}
+
+func TestImageRequestPaths(t *testing.T) {
+	for path, want := range map[string]bool{
+		"/api/teams/1/sketchboards/2/images": true,
+		"/api/projects/1/images":             false,
+		"/api/teams/1/sketchboards/2":        false,
+	} {
+		assert.Equal(t, want, IsImageUpload(httptest.NewRequest(http.MethodPost, path, nil), ""), path)
+	}
 }

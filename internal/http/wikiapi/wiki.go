@@ -1264,11 +1264,11 @@ func (s *Service) handleGetWikiAttachment(pathName string) http.HandlerFunc {
 
 // wikiImagesLimit is the most the images counting towards the same total as the wiki's may take up
 func (s *Service) wikiImagesLimit(r *http.Request, scope thunderdome.WikiScope) (int64, error) {
-	return s.wikiImagesLimitFor(r.Context(), scope, r.PathValue("orgId"))
+	return s.WikiImagesLimit(r.Context(), scope, r.PathValue("orgId"))
 }
 
-// wikiImagesLimitFor is wikiImagesLimit for a wiki that isn't the one in the request's path
-func (s *Service) wikiImagesLimitFor(ctx context.Context, scope thunderdome.WikiScope, orgID string) (int64, error) {
+// WikiImagesLimit is wikiImagesLimit for a wiki that isn't the one in the request's path
+func (s *Service) WikiImagesLimit(ctx context.Context, scope thunderdome.WikiScope, orgID string) (int64, error) {
 	if scope.ProjectID != "" {
 		return s.ProjectImagesLimit(ctx, scope.ProjectID)
 	}

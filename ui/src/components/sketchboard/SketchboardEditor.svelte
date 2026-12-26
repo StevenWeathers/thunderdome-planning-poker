@@ -7,6 +7,7 @@
     Eraser,
     Frame,
     Hand,
+    Image as ImageIcon,
     Lasso,
     Maximize,
     Minimize,
@@ -22,6 +23,7 @@
     StickyNote,
     Type,
     Undo2,
+    Upload,
     Wand,
   } from '@lucide/svelte';
 
@@ -37,7 +39,6 @@
     arrowEnds,
     bounds,
     boxOf,
-    cardElements,
     center,
     corners,
     framed,
@@ -60,7 +61,11 @@
     turned,
   } from './sketchModel';
   import type { Point, SketchElement, SketchKind } from './sketchModel';
-  import { clipboardText, pasted } from './sketchClipboard';
+  import { clipboardText, pasted, pastedFrom } from './sketchClipboard';
+  import { fileText, fromFile, readFile, rehomed } from './sketchFile';
+  import { fetchPicture, loadPicture, picture } from './sketchImages';
+  import { printBoard, saveAs, toPng, toSvg } from './sketchExport';
+  import { LIBRARY, libraryElements, type LibraryItem } from './sketchLibrary';
   import { merged, ordered } from './sketchMerge';
   import type { SketchChange } from './sketchMerge';
   import type { Collaborator, PresenceState } from './sketchLive';
@@ -78,6 +83,10 @@
     onchange?: (elements: SketchElement[]) => void;
     /** something was not added because the board holds as much as it can */
     onfull?: () => void;
+    /** where the pictures of image elements are read from, their ID following, and how more are added */
+    images?: { base: string; upload?: (file: File) => Promise<string> };
+    /** something went wrong that the person should be told of */
+    onproblem?: (message: string) => void;
     /** those with the board open in other tabs, ours included */
     others?: Collaborator[];
     background?: CanvasColor;
@@ -102,13 +111,15 @@
     fileName = 'sketchboard',
     onchange,
     onfull,
+    images,
+    onproblem,
     others = [],
     onpresence,
     onchanging,
   }: Props = $props();
 
   type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
-  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'card' | 'eraser' | 'lasso' | 'bucket' | 'laser';
+  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'stamp' | 'eraser' | 'lasso' | 'bucket' | 'laser';
   const isDrawn = (t: Tool): t is Drawn => ['rect', 'ellipse', 'diamond', 'arrow', 'line', 'frame'].includes(t);
   const tools = $derived([
     { tool: 'select' as const, label: $LL.sketchToolSelect(), key: 'v', icon: MousePointer2 },
@@ -121,7 +132,6 @@
     { tool: 'draw' as const, label: $LL.sketchToolDraw(), key: 'd', icon: Pencil },
     { tool: 'text' as const, label: $LL.sketchToolText(), key: 't', icon: Type },
     { tool: 'note' as const, label: $LL.sketchToolNote(), key: 'n', icon: StickyNote },
-    { tool: 'card' as const, label: $LL.sketchToolCard(), key: 'c', icon: PanelsTopLeft },
     { tool: 'frame' as const, label: $LL.sketchToolFrame(), key: 'f', icon: Frame },
     { tool: 'lasso' as const, label: $LL.sketchToolLasso(), key: 'q', icon: Lasso },
     { tool: 'bucket' as const, label: $LL.sketchToolBucket(), key: 'b', icon: PaintBucket },
@@ -160,6 +170,45 @@
   // whether the board takes over the window
   let full = $state(false);
   let coloring = $state(false);
+  // which of the other panels is open over the board
+  let browsing = $state(false);
+  let exporting = $state(false);
+  // the piece of interface that pressing the board puts down
+  let stamp = $state<LibraryItem>('button');
+  let onlySelected = $state(false);
+  let withCanvas = $state(true);
+  let picker = $state<HTMLInputElement>();
+  let importer = $state<HTMLInputElement>();
+  const libraryNames = $derived<Record<LibraryItem, string>>({
+    button: $LL.sketchLibButton(),
+    input: $LL.sketchLibInput(),
+    checkbox: $LL.sketchLibCheckbox(),
+    dropdown: $LL.sketchLibDropdown(),
+    form: $LL.sketchLibForm(),
+    card: $LL.sketchToolCard(),
+    list: $LL.sketchLibList(),
+    table: $LL.sketchLibTable(),
+    nav: $LL.sketchLibNav(),
+    dialog: $LL.sketchLibDialog(),
+    placeholder: $LL.sketchLibPlaceholder(),
+  });
+  const libraryWords = () => ({
+    title: $LL.sketchCardTitle(),
+    heading: $LL.sketchWordHeading(),
+    text: $LL.sketchCardText(),
+    button: $LL.sketchCardButton(),
+    label: $LL.sketchWordLabel(),
+    hint: $LL.sketchWordHint(),
+    option: $LL.sketchWordOption(),
+    item: $LL.sketchWordItem(),
+    name: $LL.sketchWordName(),
+    email: $LL.sketchWordEmail(),
+    column: $LL.sketchWordColumn(),
+    link: $LL.sketchLink(),
+    submit: $LL.sketchWordSubmit(),
+    cancel: $LL.cancel(),
+    image: $LL.sketchWordImage(),
+  });
   let laser = $state<ReturnType<typeof LaserLayer>>();
   const canvasColorNames = $derived<[CanvasColor, string][]>([
     ['', $LL.diagramColorDefault()],
@@ -229,7 +278,7 @@
   const LINES: SketchKind[] = [...SHAPES, 'arrow', 'line'];
   /** which kinds of element each property changes */
   const applies: Record<keyof Look, (kind: SketchKind) => boolean> = {
-    color: () => true,
+    color: kind => kind !== 'image',
     fill: kind => SHAPES.includes(kind) || kind === 'note',
     strokeWidth: kind => LINES.includes(kind) || kind === 'draw',
     dash: kind => LINES.includes(kind),
@@ -716,6 +765,10 @@
     invalidate();
   }
 
+  function closePanels() {
+    coloring = browsing = exporting = false;
+  }
+
   /** a drawing tool lets go of the selection, so the look chosen next is for what is drawn, not for what was */
   function pick(picked: Tool) {
     tool = picked;
@@ -761,7 +814,7 @@
     linking = false;
     const base = { pointer: event.pointerId, before: elements, from };
 
-    coloring = false;
+    closePanels();
     if (tool === 'laser' && event.button === 0) {
       const trail = newId();
       gesture = { ...base, kind: 'laser', trail };
@@ -829,11 +882,10 @@
       event.preventDefault();
       return void edit(elements.at(-1)!);
     }
-    if (tool === 'card') {
-      const words = { title: $LL.sketchCardTitle(), text: $LL.sketchCardText(), button: $LL.sketchCardButton() };
-      const card = cardElements(from, next.style, words);
-      if (!room(card.length)) return;
-      add(...card);
+    if (tool === 'stamp') {
+      const piece = libraryElements(stamp, from, next.style, libraryWords());
+      if (!room(piece.length)) return;
+      add(...piece);
       record(base.before);
       tool = 'select';
       return invalidate();
@@ -1181,16 +1233,14 @@
   function copied() {
     const ids = carried();
     // attached arrows also carry where their ends are, for when they are pasted without their shapes
-    return clipboardText(
-      elements
-        .filter(el => ids.has(el.id))
-        .map(el => (el.type === 'arrow' ? { ...freed(el), from: el.from, to: el.to } : el)),
-    );
+    const taken = elements
+      .filter(el => ids.has(el.id))
+      .map(el => (el.type === 'arrow' ? { ...freed(el), from: el.from, to: el.to } : el));
+    return clipboardText(taken, taken.some(el => el.image) ? images?.base : undefined);
   }
 
   /** adds copied elements, moved by what the given function says of the box around them */
-  function place(text: string, offset: (box: { x: number; y: number; w: number; h: number }) => Point) {
-    const found = pasted(text);
+  function place(found: SketchElement[], offset: (box: { x: number; y: number; w: number; h: number }) => Point) {
     if (!found.length || !room(found.length)) return false;
     const map = new Map(found.map(el => [el.id, el]));
     const box = boxOf(
@@ -1208,7 +1258,7 @@
   }
 
   const duplicate = () => {
-    if (selected.size) place(copied(), () => ({ x: 16, y: 16 }));
+    if (selected.size) place(pasted(copied()), () => ({ x: 16, y: 16 }));
   };
 
   function copy(event: ClipboardEvent) {
@@ -1223,12 +1273,100 @@
     remove();
   }
 
-  /** puts what was copied, from this board or another, under the pointer */
+  const middle = () => boardPoint({ x: holder.clientWidth / 2, y: holder.clientHeight / 2 });
+  const centeredOn = (at: Point) => (box: { x: number; y: number; w: number; h: number }) => ({
+    x: at.x - box.x - box.w / 2,
+    y: at.y - box.y - box.h / 2,
+  });
+
+  /** the files that are pictures, of those pasted or dropped */
+  const picturesIn = (files: FileList | undefined) => [...(files ?? [])].filter(file => file.type.startsWith('image/'));
+
+  /** uploads pictures and puts each on the board, no larger than fits comfortably */
+  async function insertPictures(files: File[], at: Point) {
+    if (!images?.upload) return;
+    let placed = 0;
+    for (const file of files) {
+      if (!room(1)) return;
+      let id: string;
+      try {
+        id = await images.upload(file);
+      } catch {
+        continue;
+      }
+      const loaded = await loadPicture(images.base + id);
+      if (!loaded) continue;
+      const scale = Math.min(
+        1,
+        480 / loaded.naturalWidth,
+        360 / loaded.naturalHeight,
+        (holder.clientWidth * 0.8) / view.zoom / loaded.naturalWidth,
+      );
+      const [w, h] = [loaded.naturalWidth * scale, loaded.naturalHeight * scale];
+      const x = at.x - w / 2 + placed * 24;
+      const y = at.y - h / 2 + placed++ * 24;
+      const before = elements;
+      add({ id: newId(), type: 'image', x, y, w, h, angle: 0, z: 0, style: next.style, image: id });
+      record(before);
+      tool = 'select';
+      invalidate();
+    }
+  }
+
+  /** puts down elements that came from elsewhere, bringing their pictures with them */
+  async function arrive(
+    found: SketchElement[],
+    source: (id: string) => Promise<Blob | null>,
+    here: ((id: string) => Promise<boolean>) | undefined,
+    at: Point,
+  ) {
+    const ready = found.some(el => el.image) ? await rehomed(found, source, images?.upload, here) : found;
+    if (ready.length < found.length) onproblem?.($LL.sketchPicturesMissing());
+    place(ready, centeredOn(at));
+  }
+
+  const shownHere = async (id: string) => !!images && !!(await fetchPicture(images.base + id));
+
+  /** puts what was copied, from this board or another, or a picture, under the pointer */
   function paste(event: ClipboardEvent) {
     if (editing || readOnly || gesture) return;
-    const at = hover ?? boardPoint({ x: holder.clientWidth / 2, y: holder.clientHeight / 2 });
+    const at = hover ?? middle();
+    const files = picturesIn(event.clipboardData?.files);
+    if (files.length && images?.upload) {
+      event.preventDefault();
+      return void insertPictures(files, at);
+    }
     const text = event.clipboardData?.getData('text/plain') ?? '';
-    if (place(text, box => ({ x: at.x - box.x - box.w / 2, y: at.y - box.y - box.h / 2 }))) event.preventDefault();
+    const found = pasted(text);
+    if (!found.length) return;
+    event.preventDefault();
+    const from = pastedFrom(text);
+    if (!found.some(el => el.image) || from === images?.base) return void place(found, centeredOn(at));
+    void arrive(found, async id => (from ? fetchPicture(from + id) : null), shownHere, at);
+  }
+
+  function drop(event: DragEvent) {
+    const files = picturesIn(event.dataTransfer?.files);
+    if (readOnly || !files.length || !images?.upload) return;
+    event.preventDefault();
+    void insertPictures(files, boardPoint(screenPoint(event)));
+  }
+
+  function pickedFiles(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    void insertPictures(picturesIn(input.files ?? undefined), middle());
+    input.value = '';
+  }
+
+  async function importFile(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const chosenFile = input.files?.[0];
+    input.value = '';
+    if (!chosenFile) return;
+    const file = readFile(await chosenFile.text());
+    if (!file?.elements.length) return onproblem?.($LL.sketchImportInvalid());
+    // a picture this board already has is not stored twice
+    await arrive(file.elements, fromFile(file), shownHere, middle());
   }
 
   function keydown(event: KeyboardEvent) {
@@ -1249,12 +1387,15 @@
     } else if (key === 'delete' || key === 'backspace') remove();
     else if (key === 'escape') {
       // leaves full screen once there is nothing else to back out of
-      if (full && !gesture && !coloring && !selected.size && ['select', 'hand'].includes(tool)) full = false;
-      coloring = false;
+      if (full && !gesture && !coloring && !browsing && !exporting && !selected.size && ['select', 'hand'].includes(tool))
+        full = false;
+      closePanels();
       cancel();
       selected = new Set();
       tool = readOnly ? 'hand' : 'select';
       schedule();
+    } else if (key === 'c') {
+      browsing = !browsing;
     } else {
       const found = tools.find(t => t.key === key);
       if (!found) return;
@@ -1263,13 +1404,28 @@
     event.preventDefault();
   }
 
-  function download() {
-    const file = { schema: 'thunderdome.sketchboard', version: 1, ...(background ? { background } : {}), elements };
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: 'application/json' }));
-    link.download = `${fileName}.json`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+  async function exportAs(format: 'png' | 'svg' | 'print' | 'json') {
+    const ids = onlySelected && selected.size ? carried() : undefined;
+    const out = ids ? elements.filter(el => ids.has(el.id)) : elements;
+    closePanels();
+    if (format === 'json') {
+      const text = await fileText({ name: fileName, background, elements: out }, images?.base);
+      return saveAs(new Blob([text], { type: 'application/json' }), `${fileName}.json`);
+    }
+    if (!out.length) return onproblem?.($LL.sketchExportEmpty());
+    const drawing = {
+      elements: out,
+      background,
+      filled: withCanvas,
+      base: images?.base,
+      direction: getComputedStyle(holder).direction as 'ltr' | 'rtl',
+    };
+    if (format === 'print') return printBoard(drawing, fileName);
+    if (format === 'svg') {
+      return saveAs(new Blob([(await toSvg(drawing)).svg], { type: 'image/svg+xml' }), `${fileName}.svg`);
+    }
+    const png = await toPng(drawing);
+    if (png) saveAs(png, `${fileName}.png`);
   }
 
   onMount(() => {
@@ -1310,7 +1466,12 @@
 
   $effect(() => {
     const mode = dark ? 'dark' : 'light';
-    theme = { ...themes[mode], background: canvasColors[mode][background] };
+    const base = images?.base;
+    theme = {
+      ...themes[mode],
+      background: canvasColors[mode][background],
+      picture: base ? id => picture(base + id, invalidate) : undefined,
+    };
     untrack(invalidate);
   });
 
@@ -1352,6 +1513,33 @@
             <Icon class="h-5 w-5" aria-hidden="true" />
           </button>
         {/each}
+        {#if !readOnly}
+          <button
+            type="button"
+            class="{button} {browsing || tool === 'stamp' ? pressed : ''}"
+            aria-label={$LL.sketchLibrary()}
+            aria-expanded={browsing}
+            title="{$LL.sketchLibrary()} (C)"
+            onclick={() => {
+              const open = !browsing;
+              closePanels();
+              browsing = open;
+            }}
+          >
+            <PanelsTopLeft class="h-5 w-5" aria-hidden="true" />
+          </button>
+          {#if images?.upload}
+            <button
+              type="button"
+              class={button}
+              aria-label={$LL.sketchAddImage()}
+              title={$LL.sketchAddImage()}
+              onclick={() => picker?.click()}
+            >
+              <ImageIcon class="h-5 w-5" aria-hidden="true" />
+            </button>
+          {/if}
+        {/if}
       </div>
     {#if !readOnly}
       <div class={box}>
@@ -1364,9 +1552,31 @@
       </div>
     {/if}
     <div class={box}>
-      <button type="button" class={button} aria-label={$LL.sketchExport()} title={$LL.sketchExport()} onclick={download}>
+      <button
+        type="button"
+        class="{button} {exporting ? pressed : ''}"
+        aria-label={$LL.sketchExport()}
+        aria-expanded={exporting}
+        title={$LL.sketchExport()}
+        onclick={() => {
+          const open = !exporting;
+          closePanels();
+          exporting = open;
+        }}
+      >
         <Download class="h-5 w-5" aria-hidden="true" />
       </button>
+      {#if !readOnly}
+        <button
+          type="button"
+          class={button}
+          aria-label={$LL.sketchImport()}
+          title={$LL.sketchImport()}
+          onclick={() => importer?.click()}
+        >
+          <Upload class="h-5 w-5" aria-hidden="true" />
+        </button>
+      {/if}
       {#if !readOnly && onbackground}
         <button
           type="button"
@@ -1374,7 +1584,11 @@
           aria-label={$LL.sketchCanvasBackground()}
           aria-expanded={coloring}
           title={$LL.sketchCanvasBackground()}
-          onclick={() => (coloring = !coloring)}
+          onclick={() => {
+            const open = !coloring;
+            closePanels();
+            coloring = open;
+          }}
         >
           <Palette class="h-5 w-5" aria-hidden="true" />
         </button>
@@ -1391,6 +1605,58 @@
     </div>
     {#if full}<div class="ms-auto text-sm">{@render status?.()}</div>{/if}
   </div>
+  <input
+    bind:this={picker}
+    type="file"
+    accept="image/png,image/jpeg,image/gif,image/webp"
+    multiple
+    class="hidden"
+    aria-label={$LL.sketchAddImage()}
+    onchange={pickedFiles}
+  />
+  <input
+    bind:this={importer}
+    type="file"
+    accept="application/json,.json"
+    class="hidden"
+    aria-label={$LL.sketchImport()}
+    onchange={importFile}
+  />
+  {#if browsing}
+    <div class="{box} flex-wrap" role="group" aria-label={$LL.sketchLibrary()}>
+      {#each LIBRARY as item (item)}
+        <button
+          type="button"
+          class="{button} text-sm {tool === 'stamp' && stamp === item ? pressed : ''}"
+          onclick={() => {
+            stamp = item;
+            pick('stamp');
+            browsing = false;
+          }}
+        >
+          {libraryNames[item]}
+        </button>
+      {/each}
+    </div>
+  {/if}
+  {#if exporting}
+    <div class="{box} flex-wrap items-center gap-3 text-sm" role="group" aria-label={$LL.sketchExport()}>
+      <button type="button" class={button} onclick={() => exportAs('png')}>PNG</button>
+      <button type="button" class={button} onclick={() => exportAs('svg')}>SVG</button>
+      <button type="button" class={button} onclick={() => exportAs('print')}>{$LL.sketchPrint()}</button>
+      <button type="button" class={button} onclick={() => exportAs('json')}>JSON</button>
+      <label class="flex items-center gap-1">
+        <input type="checkbox" bind:checked={withCanvas} />
+        {$LL.sketchExportBackground()}
+      </label>
+      {#if selected.size}
+        <label class="flex items-center gap-1">
+          <input type="checkbox" bind:checked={onlySelected} />
+          {$LL.sketchExportSelection()}
+        </label>
+      {/if}
+    </div>
+  {/if}
 
   <div style:position="relative" style:flex={full ? '1' : undefined} style:min-height="0">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
@@ -1407,6 +1673,8 @@
     oncopy={copy}
     oncut={cut}
     onpaste={paste}
+    ondrop={drop}
+    ondragover={event => !readOnly && event.preventDefault()}
   >
     <canvas bind:this={still} style:position="absolute" style:inset="0" style:width="100%" style:height="100%"></canvas>
     <canvas

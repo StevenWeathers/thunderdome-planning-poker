@@ -14,8 +14,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// pruneImages removes the project's images that no item, comment, work log entry, wiki page, diagram, diagram comment or
-// Planning Poker story uses. Uploads are kept for a day, so that one added to an item that hasn't been saved yet survives.
+// pruneImages removes the project's images that no item, comment, work log entry, wiki page, diagram, diagram comment,
+// sketchboard or Planning Poker story uses. Uploads are kept for a day, so that one added to an item that hasn't been saved yet survives.
 func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 	if _, err := tx.ExecContext(ctx,
 		`DELETE FROM thunderdome.project_image img
@@ -48,6 +48,9 @@ func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_comment dc
 				JOIN thunderdome.diagram d ON d.id = dc.diagram_id
 				WHERE d.project_id = img.project_id AND strpos(dc.comment, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_element se
+				JOIN thunderdome.sketchboard sb ON sb.id = se.sketchboard_id
+				WHERE sb.project_id = img.project_id AND se.data->>'image' = img.id::text)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.poker_story_image s WHERE s.image_id = img.id)`,
 		projectID,
 	); err != nil {
