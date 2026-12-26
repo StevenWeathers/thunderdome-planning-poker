@@ -48,6 +48,10 @@ test.describe("Sketchboard organizing", { tag: ["@sketchboard"] }, () => {
     await expect(page.getByTestId("sketchboard-card")).toHaveCount(2);
 
     await page.getByRole("button", { name: "Favorite Onboarding" }).click();
+    // the board's own page says so too
+    await page.locator("a", { hasText: /^Onboarding$/ }).click();
+    await expect(page.getByTestId("sketchboard-favorite")).toHaveAttribute("aria-pressed", "true");
+    await page.goBack();
     await page.getByLabel("Favorites only").check();
     await expect(page.getByTestId("sketchboard-card")).toHaveCount(1);
     await page.reload();
@@ -79,6 +83,7 @@ test.describe("Sketchboard organizing", { tag: ["@sketchboard"] }, () => {
     const flow = new SketchboardPage(page, `${boards.api}/${page.url().split("/").at(-1)}`);
     await expect.poll(async () => (await flow.stored()).elements?.length ?? 0).toBe(9);
 
+    await page.getByTestId("sketchboard-actions").click();
     await page.getByTestId("sketchboard-save-template").click();
     await page.getByLabel("Template name").fill("Our flow");
     await page.getByTestId("sketchboard-template-save").click();

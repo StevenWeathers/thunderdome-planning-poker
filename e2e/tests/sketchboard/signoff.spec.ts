@@ -27,12 +27,14 @@ test.describe("Sketchboard compare and sign-off", { tag: ["@sketchboard"] }, () 
       page.request.patch(`${boards.api}/${id}/elements`, { data: { upsert, remove: [] } });
     await change([rect("a", 100, "Cart")]);
     await page.goto(`${boards.route}/${id}`);
+    await page.getByTestId("sketchboard-actions").click();
     await page.getByTestId("sketchboard-versions").click();
     await page.getByTestId("sketchboard-publish").click();
     await expect(page.getByTestId("sketchboard-version")).toHaveCount(1);
 
     await change([rect("a", 400, "Cart"), rect("b", 100, "Pay")]);
     await page.reload();
+    await page.getByTestId("sketchboard-actions").click();
     await page.getByTestId("sketchboard-versions").click();
     await page.getByTestId("sketchboard-version-compare").click();
     await expect(page.getByTestId("sketchboard-compare-side")).toHaveCount(2);

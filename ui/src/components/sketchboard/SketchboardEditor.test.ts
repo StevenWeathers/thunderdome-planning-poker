@@ -115,6 +115,35 @@ describe('SketchboardEditor', () => {
     expect(board.elements()[0]).toMatchObject({ x: 100, y: 100 });
   });
 
+  it('keeps the drawer open to place one component after another, until another tool is picked', async () => {
+    const board = setup();
+    const at = (x: number, y: number) =>
+      board.drag([
+        [x, y],
+        [x, y],
+      ]);
+    const drawer = page.getByRole('group', { name: 'Components' });
+
+    await board.pick('Components');
+    await board.pick('Button');
+    at(50, 50);
+    const one = board.elements().length;
+    at(250, 50);
+    expect(board.elements()).toHaveLength(one * 2);
+    await expect.element(drawer).toBeVisible();
+
+    await board.pick('Select');
+    await expect.element(drawer).not.toBeInTheDocument();
+
+    // picking the component again lets go of it, and the drawer with it
+    await board.pick('Components');
+    await board.pick('Button');
+    await board.pick('Button');
+    await expect.element(drawer).not.toBeInTheDocument();
+    at(450, 50);
+    expect(board.elements()).toHaveLength(one * 2);
+  });
+
   it('moves and turns a card as one', async () => {
     const board = setup();
 
@@ -126,6 +155,7 @@ describe('SketchboardEditor', () => {
     ]);
     expect(board.elements()).toHaveLength(4);
 
+    await board.pick('Select');
     board.drag([
       [60, 190],
       [160, 190],

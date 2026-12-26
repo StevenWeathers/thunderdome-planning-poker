@@ -68,7 +68,7 @@
     const set = (value: boolean) =>
       (sketchboards = sketchboards.map(other => (other.id === board.id ? { ...other, favorite: value } : other)));
     set(favorite);
-    xfetch(`${apiPrefix}/sketchboards/${board.id}/favorite`, { method: 'PUT', body: { favorite } }).catch(() => {
+    xfetch(`${apiPrefix}/sketchboards/${board.id}/favorite`, { method: favorite ? 'PUT' : 'DELETE' }).catch(() => {
       set(!favorite);
       notifications.danger($LL.sketchboardSaveError());
     });

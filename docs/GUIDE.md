@@ -1409,7 +1409,7 @@ marked with the number of comments in its open threads; otherwise it is about th
 `@`, react, add images, and resolve a thread when it is done. Writers edit and delete their own comments, and admins of
 the owner can delete any. Viewers can read them.
 
-**Watch** tells you of new comments and published versions, in the app and by email as your notification settings say.
+**Watch**, in the board's **…** menu with its versions and history, tells you of new comments and published versions, in the app and by email as your notification settings say.
 You are also told when someone mentions you or replies to you.
 
 ### Compare and sign-off
@@ -1486,6 +1486,9 @@ With something selected you can also:
 Button, text input, checkbox, dropdown, form, card, list, table, navigation bar, dialog and image placeholder. Each is a
 group of ordinary shapes and text, in your language, that you can ungroup and change.
 
+The component stays picked, and the list open, so each click places another. Pick another tool, press the component
+again or press Escape when you are done.
+
 ### Pictures
 
 Add a PNG, JPEG, GIF or WebP image of up to 5 MB with the image button, by pasting it or by dropping it on the board.
@@ -1496,7 +1499,8 @@ board or other page uses is removed. Adding pictures needs the `feature.project_
 ### Export and import
 
 **Export** saves the board, or only what is selected, as a PNG or SVG picture, with or without the canvas color, or as
-JSON. **Print or PDF** opens the browser's print, which can save a PDF.
+JSON. **Print or PDF** opens the browser's print, which can save a PDF. **Export** and **Import** are in the board's
+**…** menu, and in the toolbar when the board fills the screen.
 
 **Import**, on an open board, adds what a JSON export holds to it. **Import** above the list of sketchboards makes a new
 board from one. The pictures travel inside the file, so a board can be moved to another owner or instance.

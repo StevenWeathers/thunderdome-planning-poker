@@ -171,7 +171,8 @@ test.describe("Sketchboard drawing", { tag: ["@sketchboard"] }, () => {
 
     await board.draw("Rectangle", [340, 60], [440, 140]);
     const download = page.waitForEvent("download");
-    await board.button("Export").click();
+    await page.getByTestId("sketchboard-actions").click();
+    await page.getByTestId("sketchboard-export").click();
     await board.choose("Export", "JSON");
     expect((await download).suggestedFilename()).toBe("Board.json");
   });

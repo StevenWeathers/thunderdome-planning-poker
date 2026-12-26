@@ -3803,7 +3803,7 @@ definitions:
     required:
     - decision
     type: object
-  http.sketchboardFavoriteRequestBody:
+  http.sketchboardFavorite:
     properties:
       favorite:
         type: boolean
@@ -33198,23 +33198,15 @@ paths:
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/favorite:
-    put:
-      consumes:
-      - application/json
-      description: marks a sketchboard as a favorite of the person asking, or takes
-        the mark back
+    delete:
+      description: takes back the mark of a sketchboard as a favorite of the person
+        asking
       parameters:
       - description: the sketchboard ID
         in: path
         name: sketchboardId
         required: true
         type: string
-      - description: whether it is one
-        in: body
-        name: favorite
-        required: true
-        schema:
-          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
       produces:
       - application/json
       responses:
@@ -33228,7 +33220,60 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Set Sketchboard Favorite
+      summary: Remove Sketchboard Favorite
+      tags:
+      - sketchboard
+    get:
+      description: get whether a sketchboard is a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardFavorite'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Favorite
+      tags:
+      - sketchboard
+    put:
+      description: marks a sketchboard as a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Favorite
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/history:
@@ -38872,23 +38917,15 @@ paths:
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite:
-    put:
-      consumes:
-      - application/json
-      description: marks a sketchboard as a favorite of the person asking, or takes
-        the mark back
+    delete:
+      description: takes back the mark of a sketchboard as a favorite of the person
+        asking
       parameters:
       - description: the sketchboard ID
         in: path
         name: sketchboardId
         required: true
         type: string
-      - description: whether it is one
-        in: body
-        name: favorite
-        required: true
-        schema:
-          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
       produces:
       - application/json
       responses:
@@ -38902,7 +38939,60 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Set Sketchboard Favorite
+      summary: Remove Sketchboard Favorite
+      tags:
+      - sketchboard
+    get:
+      description: get whether a sketchboard is a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardFavorite'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Favorite
+      tags:
+      - sketchboard
+    put:
+      description: marks a sketchboard as a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Favorite
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/history:
@@ -59590,23 +59680,15 @@ paths:
       tags:
       - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/favorite:
-    put:
-      consumes:
-      - application/json
-      description: marks a sketchboard as a favorite of the person asking, or takes
-        the mark back
+    delete:
+      description: takes back the mark of a sketchboard as a favorite of the person
+        asking
       parameters:
       - description: the sketchboard ID
         in: path
         name: sketchboardId
         required: true
         type: string
-      - description: whether it is one
-        in: body
-        name: favorite
-        required: true
-        schema:
-          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
       produces:
       - application/json
       responses:
@@ -59620,7 +59702,60 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Set Sketchboard Favorite
+      summary: Remove Sketchboard Favorite
+      tags:
+      - sketchboard
+    get:
+      description: get whether a sketchboard is a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardFavorite'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Favorite
+      tags:
+      - sketchboard
+    put:
+      description: marks a sketchboard as a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Favorite
       tags:
       - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/history:
@@ -66792,23 +66927,15 @@ paths:
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite:
-    put:
-      consumes:
-      - application/json
-      description: marks a sketchboard as a favorite of the person asking, or takes
-        the mark back
+    delete:
+      description: takes back the mark of a sketchboard as a favorite of the person
+        asking
       parameters:
       - description: the sketchboard ID
         in: path
         name: sketchboardId
         required: true
         type: string
-      - description: whether it is one
-        in: body
-        name: favorite
-        required: true
-        schema:
-          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
       produces:
       - application/json
       responses:
@@ -66822,7 +66949,60 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Set Sketchboard Favorite
+      summary: Remove Sketchboard Favorite
+      tags:
+      - sketchboard
+    get:
+      description: get whether a sketchboard is a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardFavorite'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Favorite
+      tags:
+      - sketchboard
+    put:
+      description: marks a sketchboard as a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Favorite
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/history:
@@ -94222,23 +94402,15 @@ paths:
       tags:
       - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/favorite:
-    put:
-      consumes:
-      - application/json
-      description: marks a sketchboard as a favorite of the person asking, or takes
-        the mark back
+    delete:
+      description: takes back the mark of a sketchboard as a favorite of the person
+        asking
       parameters:
       - description: the sketchboard ID
         in: path
         name: sketchboardId
         required: true
         type: string
-      - description: whether it is one
-        in: body
-        name: favorite
-        required: true
-        schema:
-          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
       produces:
       - application/json
       responses:
@@ -94252,7 +94424,60 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Set Sketchboard Favorite
+      summary: Remove Sketchboard Favorite
+      tags:
+      - sketchboard
+    get:
+      description: get whether a sketchboard is a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardFavorite'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Favorite
+      tags:
+      - sketchboard
+    put:
+      description: marks a sketchboard as a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Favorite
       tags:
       - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/history:
@@ -114969,23 +115194,15 @@ paths:
       tags:
       - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/favorite:
-    put:
-      consumes:
-      - application/json
-      description: marks a sketchboard as a favorite of the person asking, or takes
-        the mark back
+    delete:
+      description: takes back the mark of a sketchboard as a favorite of the person
+        asking
       parameters:
       - description: the sketchboard ID
         in: path
         name: sketchboardId
         required: true
         type: string
-      - description: whether it is one
-        in: body
-        name: favorite
-        required: true
-        schema:
-          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
       produces:
       - application/json
       responses:
@@ -114999,7 +115216,60 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Set Sketchboard Favorite
+      summary: Remove Sketchboard Favorite
+      tags:
+      - sketchboard
+    get:
+      description: get whether a sketchboard is a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardFavorite'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Favorite
+      tags:
+      - sketchboard
+    put:
+      description: marks a sketchboard as a favorite of the person asking
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sketchboard Favorite
       tags:
       - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/history:

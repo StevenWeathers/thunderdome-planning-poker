@@ -9,7 +9,9 @@
   import SketchboardVersions from './SketchboardVersions.svelte';
   import SketchboardComments from './SketchboardComments.svelte';
   import { elementKindName } from './sketchNames';
-  import { MessageSquare, Eye } from '@lucide/svelte';
+  import { Download, Eye, EyeOff, FileClock, History, LayoutTemplate, MessageSquare, Upload } from '@lucide/svelte';
+  import ActionsMenu from '../global/ActionsMenu.svelte';
+  import FavoriteButton from '../global/FavoriteButton.svelte';
   import type { SketchElement } from './sketchModel';
   import { createSaver, type SaveState } from './sketchSync';
   import { openSketchLive, type Collaborator, type SketchLive } from './sketchLive';
@@ -77,6 +79,40 @@
       return { id, count, label: $LL.sketchCommentsOn({ count, name: elementKindName($LL, type) }) };
     });
   });
+
+  const openThreads = $derived(comments.filter(c => !c.parent_id && !c.resolvedAt).length);
+
+  // what can be done with the board besides drawing and talking about it, as with a diagram
+  const actions = $derived([
+    {
+      label: watching ? $LL.diagramUnwatch() : $LL.sketchWatch(),
+      icon: watching ? EyeOff : Eye,
+      onclick: toggleWatch,
+      testId: 'sketchboard-watch',
+    },
+    { label: $LL.sketchVersions(), icon: FileClock, onclick: () => (showing = 'versions'), testId: 'sketchboard-versions' },
+    { label: $LL.sketchHistory(), icon: History, onclick: openHistory, testId: 'sketchboard-history' },
+    ...(canSaveTemplate
+      ? [
+          {
+            label: $LL.sketchSaveTemplate(),
+            icon: LayoutTemplate,
+            onclick: () => (savingTemplate = true),
+            testId: 'sketchboard-save-template',
+          },
+        ]
+      : []),
+    { label: $LL.sketchExport(), icon: Download, onclick: () => editor?.openExport(), testId: 'sketchboard-export' },
+    ...(readOnly
+      ? []
+      : [{ label: $LL.sketchImport(), icon: Upload, onclick: () => editor?.openImport(), testId: 'sketchboard-import' }]),
+  ]);
+
+  async function openHistory() {
+    // so that the last of what was drawn is in it
+    await saver?.flush();
+    showing = 'history';
+  }
 
   function loadComments() {
     const ticket = ++asked;
@@ -329,33 +365,30 @@
   {/snippet}
   <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400">
     {@render status()}
-    <HollowButton color={watching ? 'blue' : 'gray'} onClick={toggleWatch} testid="sketchboard-watch">
-      <Eye class="me-1 inline-block h-4 w-4" aria-hidden="true" />
-      {watching ? $LL.sketchWatching() : $LL.sketchWatch()}
-    </HollowButton>
-    <HollowButton onClick={() => (commenting = !commenting)} testid="sketchboard-comments">
-      <MessageSquare class="me-1 inline-block h-4 w-4" aria-hidden="true" />
-      {$LL.sketchComments()}
-      {#if comments.length}({comments.length}){/if}
-    </HollowButton>
-    <HollowButton
-      onClick={async () => {
-        // so that the last of what was drawn is in it
-        await saver?.flush();
-        showing = 'history';
-      }}
-      testid="sketchboard-history"
+    <FavoriteButton
+      {xfetch}
+      {notifications}
+      url="{path}/favorite"
+      addLabel={$LL.projectFavoriteAdd({ name: sketchboard.name })}
+      removeLabel={$LL.projectFavoriteRemove({ name: sketchboard.name })}
+      errorMessage={$LL.projectFavoriteError()}
+      testid="sketchboard-favorite"
+    />
+    <button
+      type="button"
+      class="flex items-center gap-1 rounded-lg p-1.5 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:hover:bg-gray-700 {commenting
+        ? 'bg-gray-100 text-blue-600 dark:bg-gray-700 dark:text-sky-400'
+        : 'text-gray-500 dark:text-gray-400'}"
+      aria-label={openThreads ? `${$LL.sketchComments()} (${openThreads})` : $LL.sketchComments()}
+      aria-pressed={commenting}
+      title={$LL.sketchComments()}
+      onclick={() => (commenting = !commenting)}
+      data-testid="sketchboard-comments"
     >
-      {$LL.sketchHistory()}
-    </HollowButton>
-    <HollowButton onClick={() => (showing = 'versions')} testid="sketchboard-versions">
-      {$LL.sketchVersions()}
-    </HollowButton>
-    {#if canSaveTemplate}
-      <HollowButton onClick={() => (savingTemplate = true)} testid="sketchboard-save-template">
-        {$LL.sketchSaveTemplate()}
-      </HollowButton>
-    {/if}
+      <MessageSquare class="h-5 w-5" aria-hidden="true" />
+      {#if openThreads}<span class="text-sm font-semibold">{openThreads}</span>{/if}
+    </button>
+    <ActionsMenu ariaLabel={$LL.actions()} testId="sketchboard-actions" iconSize="medium" minWidthClass="min-w-56" {actions} />
   </div>
   {#if showing === 'history'}
     <SketchboardHistory
@@ -395,6 +428,7 @@
     <div class="min-w-0 flex-1">
       <SketchboardEditor
         {marks}
+        filesInMenu
         onmark={id => {
           editor?.show(id);
           commenting = true;

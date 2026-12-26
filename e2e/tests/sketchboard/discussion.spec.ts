@@ -30,8 +30,11 @@ test.describe("Sketchboard comments and watching", { tag: ["@sketchboard"] }, ()
     });
     const route = `${boards.route}/${id}`;
     await page.goto(route);
+    await page.getByTestId("sketchboard-actions").click();
     await page.getByTestId("sketchboard-watch").click();
-    await expect(page.getByTestId("sketchboard-watch")).toContainText("Watching");
+    await page.getByTestId("sketchboard-actions").click();
+    await expect(page.getByTestId("sketchboard-watch")).toContainText("Stop watching");
+    await page.keyboard.press("Escape");
 
     const { page: other } = await teammate(browser, testDatabase, boards.team.id);
     await other.goto(route);

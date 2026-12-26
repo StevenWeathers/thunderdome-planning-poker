@@ -105,6 +105,8 @@
     /** elements something was said about, which are marked with how much */
     marks?: { id: string; count: number; label: string }[];
     onmark?: (id: string) => void;
+    /** export and import are offered by the page's menu, so the toolbar has them only when it fills the screen */
+    filesInMenu?: boolean;
   }
 
   let {
@@ -125,6 +127,7 @@
     onselect,
     marks = [],
     onmark,
+    filesInMenu = false,
   }: Props = $props();
 
   type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
@@ -410,6 +413,16 @@
     selected = new Set([...selected].filter(id => byId.has(id)));
     if (editing && news.remove.includes(editing.id)) editing = composing = undefined;
     invalidate();
+  }
+
+  export function openExport() {
+    closePanels();
+    exporting = true;
+  }
+
+  /** asks for the file to bring in */
+  export function openImport() {
+    importer?.click();
   }
 
   /** selects an element and brings it into the middle */
@@ -790,15 +803,28 @@
   }
 
   function closePanels() {
-    coloring = browsing = exporting = false;
+    // the components drawer stays, to place one after another, until another tool is picked
+    coloring = exporting = false;
   }
 
   /** a drawing tool lets go of the selection, so the look chosen next is for what is drawn, not for what was */
   function pick(picked: Tool) {
     tool = picked;
+    if (picked !== 'stamp') browsing = false;
     if (!['select', 'hand', 'lasso'].includes(picked)) selected = new Set();
     linking = false;
     schedule();
+  }
+
+  // the other panels take the drawer's place while they are open
+  const libraryShown = $derived(browsing && !coloring && !exporting);
+
+  /** closing the drawer lets go of the piece that was picked from it */
+  function toggleLibrary() {
+    const open = !libraryShown;
+    closePanels();
+    browsing = open;
+    if (!open && tool === 'stamp') pick('select');
   }
 
   function press(event: PointerEvent) {
@@ -911,7 +937,8 @@
       if (!room(piece.length)) return;
       add(...piece);
       record(base.before);
-      tool = 'select';
+      // the piece is still picked, so the next press puts down another
+      selected = new Set();
       return invalidate();
     }
 
@@ -1414,12 +1441,13 @@
       if (full && !gesture && !coloring && !browsing && !exporting && !selected.size && ['select', 'hand'].includes(tool))
         full = false;
       closePanels();
+      browsing = false;
       cancel();
       selected = new Set();
       tool = readOnly ? 'hand' : 'select';
       schedule();
     } else if (key === 'c') {
-      browsing = !browsing;
+      toggleLibrary();
     } else {
       const found = tools.find(t => t.key === key);
       if (!found) return;
@@ -1540,15 +1568,11 @@
         {#if !readOnly}
           <button
             type="button"
-            class="{button} {browsing || tool === 'stamp' ? pressed : ''}"
+            class="{button} {libraryShown || tool === 'stamp' ? pressed : ''}"
             aria-label={$LL.sketchLibrary()}
-            aria-expanded={browsing}
+            aria-expanded={libraryShown}
             title="{$LL.sketchLibrary()} (C)"
-            onclick={() => {
-              const open = !browsing;
-              closePanels();
-              browsing = open;
-            }}
+            onclick={toggleLibrary}
           >
             <PanelsTopLeft class="h-5 w-5" aria-hidden="true" />
           </button>
@@ -1576,30 +1600,32 @@
       </div>
     {/if}
     <div class={box}>
-      <button
-        type="button"
-        class="{button} {exporting ? pressed : ''}"
-        aria-label={$LL.sketchExport()}
-        aria-expanded={exporting}
-        title={$LL.sketchExport()}
-        onclick={() => {
-          const open = !exporting;
-          closePanels();
-          exporting = open;
-        }}
-      >
-        <Download class="h-5 w-5" aria-hidden="true" />
-      </button>
-      {#if !readOnly}
+      {#if !filesInMenu || full}
         <button
           type="button"
-          class={button}
-          aria-label={$LL.sketchImport()}
-          title={$LL.sketchImport()}
-          onclick={() => importer?.click()}
+          class="{button} {exporting ? pressed : ''}"
+          aria-label={$LL.sketchExport()}
+          aria-expanded={exporting}
+          title={$LL.sketchExport()}
+          onclick={() => {
+            const open = !exporting;
+            closePanels();
+            exporting = open;
+          }}
         >
-          <Upload class="h-5 w-5" aria-hidden="true" />
+          <Download class="h-5 w-5" aria-hidden="true" />
         </button>
+        {#if !readOnly}
+          <button
+            type="button"
+            class={button}
+            aria-label={$LL.sketchImport()}
+            title={$LL.sketchImport()}
+            onclick={() => importer?.click()}
+          >
+            <Upload class="h-5 w-5" aria-hidden="true" />
+          </button>
+        {/if}
       {/if}
       {#if !readOnly && onbackground}
         <button
@@ -1646,16 +1672,18 @@
     aria-label={$LL.sketchImport()}
     onchange={importFile}
   />
-  {#if browsing}
+  {#if libraryShown}
     <div class="{box} flex-wrap" role="group" aria-label={$LL.sketchLibrary()}>
       {#each LIBRARY as item (item)}
         <button
           type="button"
           class="{button} text-sm {tool === 'stamp' && stamp === item ? pressed : ''}"
+          aria-pressed={tool === 'stamp' && stamp === item}
           onclick={() => {
+            // picking it again lets go of it
+            if (tool === 'stamp' && stamp === item) return toggleLibrary();
             stamp = item;
             pick('stamp');
-            browsing = false;
           }}
         >
           {libraryNames[item]}

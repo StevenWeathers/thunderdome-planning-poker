@@ -31,6 +31,7 @@ test.describe("Sketchboard history and versions", { tag: ["@sketchboard"] }, () 
     await page.goto(`${boards.route}/${api.split("/").at(-1)}`);
     await expect(page.getByTestId("sketchboard-canvas")).toBeVisible();
 
+    await page.getByTestId("sketchboard-actions").click();
     await page.getByTestId("sketchboard-versions").click();
     await page.getByRole("textbox", { name: "Note (optional)" }).fill("The first");
     await page.getByTestId("sketchboard-publish").click();
@@ -41,6 +42,7 @@ test.describe("Sketchboard history and versions", { tag: ["@sketchboard"] }, () 
     await page.request.patch(`${api}/elements`, { data: { upsert: [], remove: ["a"] } });
     await expect.poll(texts).toEqual([]);
 
+    await page.getByTestId("sketchboard-actions").click();
     await page.getByTestId("sketchboard-versions").click();
     await page.getByTestId("sketchboard-version-view").click();
     await expect(page.getByTestId("sketchboard-version-image")).toBeVisible();
@@ -48,6 +50,7 @@ test.describe("Sketchboard history and versions", { tag: ["@sketchboard"] }, () 
     await expect.poll(texts).toEqual(["first"]);
     expect((await board.stored()).background ?? "").toBe("");
 
+    await page.getByTestId("sketchboard-actions").click();
     await page.getByTestId("sketchboard-history").click();
     const entries = page.getByTestId("sketchboard-history-entry");
     await expect(entries.first()).toContainText("Restored: 1 added");

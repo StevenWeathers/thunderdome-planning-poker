@@ -73,7 +73,25 @@ func one(result sql.Result, err error, notFound error) error {
 	return nil
 }
 
-// SetSketchboardFavorite marks a sketchboard as a favorite of the user, or takes the mark back
+// IsSketchboardFavorite says whether the user marked a board
+func (s *Service) IsSketchboardFavorite(ctx context.Context, scope thunderdome.SketchboardScope, id string,
+	userID string,
+) (bool, error) {
+	if err := s.owned(ctx, scope, id); err != nil {
+		return false, err
+	}
+	var favorite bool
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.sketchboard_favorite WHERE sketchboard_id = $1 AND user_id = $2)`,
+		id, userID,
+	).Scan(&favorite); err != nil {
+		return false, fmt.Errorf("get sketchboard favorite error: %w", err)
+	}
+
+	return favorite, nil
+}
+
+// SetSketchboardFavorite marks a board as a favorite of the user, or takes the mark back
 func (s *Service) SetSketchboardFavorite(ctx context.Context, scope thunderdome.SketchboardScope, id string,
 	userID string, favorite bool,
 ) error {

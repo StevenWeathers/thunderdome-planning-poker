@@ -14129,10 +14129,6 @@ type RootTranslation = {
 	 */
 	sketchWatch: string
 	/**
-	 * W​a​t​c​h​i​n​g
-	 */
-	sketchWatching: string
-	/**
 	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​w​a​t​c​h​e​d​.
 	 */
 	sketchWatchError: string
@@ -47579,10 +47575,6 @@ export type TranslationFunctions = {
 	 * Watch
 	 */
 	sketchWatch: () => LocalizedString
-	/**
-	 * Watching
-	 */
-	sketchWatching: () => LocalizedString
 	/**
 	 * The sketchboard could not be watched.
 	 */

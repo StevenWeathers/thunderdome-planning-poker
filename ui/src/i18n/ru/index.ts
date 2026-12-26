@@ -3553,7 +3553,6 @@ const ru: Translation = {
   sketchElement: 'Элемент',
   sketchCommentsOn: 'Комментарии к {name:string}: {count:number}',
   sketchWatch: 'Следить',
-  sketchWatching: 'Отслеживается',
   sketchWatchError: 'Не удалось подписаться на скетчборд.',
   notificationSketchboardPublished: '{actor:string} опубликовал(а) версию {version:string} скетчборда',
   notificationSketchboardCommented: '{actor:string} прокомментировал(а) скетчборд',

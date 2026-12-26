@@ -3532,7 +3532,6 @@ const fa: Translation = {
   sketchElement: 'عنصر',
   sketchCommentsOn: 'دیدگاه‌ها درباره {name:string}: {count:number}',
   sketchWatch: 'دنبال کردن',
-  sketchWatching: 'دنبال می‌شود',
   sketchWatchError: 'دنبال کردن تخته ممکن نشد.',
   notificationSketchboardPublished: '{actor:string} نسخه {version:string} یک تخته را منتشر کرد',
   notificationSketchboardCommented: '{actor:string} روی یک تخته دیدگاه نوشت',

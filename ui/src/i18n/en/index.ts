@@ -3542,7 +3542,6 @@ const en: BaseTranslation = {
   sketchElement: 'Element',
   sketchCommentsOn: 'Comments on {name:string}: {count:number}',
   sketchWatch: 'Watch',
-  sketchWatching: 'Watching',
   sketchWatchError: 'The sketchboard could not be watched.',
   notificationSketchboardPublished: '{actor:string} published version {version:string} of a sketchboard',
   notificationSketchboardCommented: '{actor:string} commented on a sketchboard',

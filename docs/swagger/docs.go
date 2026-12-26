@@ -21800,18 +21800,15 @@ const docTemplate = `{
             }
         },
         "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/favorite": {
-            "put": {
-                "description": "marks a sketchboard as a favorite of the person asking, or takes the mark back",
-                "consumes": [
-                    "application/json"
-                ],
+            "get": {
+                "description": "get whether a sketchboard is a favorite of the person asking",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "sketchboard"
                 ],
-                "summary": "Set Sketchboard Favorite",
+                "summary": "Get Sketchboard Favorite",
                 "parameters": [
                     {
                         "type": "string",
@@ -21819,15 +21816,94 @@ const docTemplate = `{
                         "name": "sketchboardId",
                         "in": "path",
                         "required": true
-                    },
-                    {
-                        "description": "whether it is one",
-                        "name": "favorite",
-                        "in": "body",
-                        "required": true,
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.sketchboardFavoriteRequestBody"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardFavorite"
+                                        }
+                                    }
+                                }
+                            ]
                         }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "marks a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes back the mark of a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Remove Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -30775,18 +30851,15 @@ const docTemplate = `{
             }
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite": {
-            "put": {
-                "description": "marks a sketchboard as a favorite of the person asking, or takes the mark back",
-                "consumes": [
-                    "application/json"
-                ],
+            "get": {
+                "description": "get whether a sketchboard is a favorite of the person asking",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "sketchboard"
                 ],
-                "summary": "Set Sketchboard Favorite",
+                "summary": "Get Sketchboard Favorite",
                 "parameters": [
                     {
                         "type": "string",
@@ -30794,15 +30867,94 @@ const docTemplate = `{
                         "name": "sketchboardId",
                         "in": "path",
                         "required": true
-                    },
-                    {
-                        "description": "whether it is one",
-                        "name": "favorite",
-                        "in": "body",
-                        "required": true,
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.sketchboardFavoriteRequestBody"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardFavorite"
+                                        }
+                                    }
+                                }
+                            ]
                         }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "marks a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes back the mark of a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Remove Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -63012,18 +63164,15 @@ const docTemplate = `{
             }
         },
         "/organizations/{orgId}/sketchboards/{sketchboardId}/favorite": {
-            "put": {
-                "description": "marks a sketchboard as a favorite of the person asking, or takes the mark back",
-                "consumes": [
-                    "application/json"
-                ],
+            "get": {
+                "description": "get whether a sketchboard is a favorite of the person asking",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "sketchboard"
                 ],
-                "summary": "Set Sketchboard Favorite",
+                "summary": "Get Sketchboard Favorite",
                 "parameters": [
                     {
                         "type": "string",
@@ -63031,15 +63180,94 @@ const docTemplate = `{
                         "name": "sketchboardId",
                         "in": "path",
                         "required": true
-                    },
-                    {
-                        "description": "whether it is one",
-                        "name": "favorite",
-                        "in": "body",
-                        "required": true,
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.sketchboardFavoriteRequestBody"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardFavorite"
+                                        }
+                                    }
+                                }
+                            ]
                         }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "marks a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes back the mark of a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Remove Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -74396,18 +74624,15 @@ const docTemplate = `{
             }
         },
         "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite": {
-            "put": {
-                "description": "marks a sketchboard as a favorite of the person asking, or takes the mark back",
-                "consumes": [
-                    "application/json"
-                ],
+            "get": {
+                "description": "get whether a sketchboard is a favorite of the person asking",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "sketchboard"
                 ],
-                "summary": "Set Sketchboard Favorite",
+                "summary": "Get Sketchboard Favorite",
                 "parameters": [
                     {
                         "type": "string",
@@ -74415,15 +74640,94 @@ const docTemplate = `{
                         "name": "sketchboardId",
                         "in": "path",
                         "required": true
-                    },
-                    {
-                        "description": "whether it is one",
-                        "name": "favorite",
-                        "in": "body",
-                        "required": true,
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.sketchboardFavoriteRequestBody"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardFavorite"
+                                        }
+                                    }
+                                }
+                            ]
                         }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "marks a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes back the mark of a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Remove Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -116888,18 +117192,15 @@ const docTemplate = `{
             }
         },
         "/projects/{projectId}/sketchboards/{sketchboardId}/favorite": {
-            "put": {
-                "description": "marks a sketchboard as a favorite of the person asking, or takes the mark back",
-                "consumes": [
-                    "application/json"
-                ],
+            "get": {
+                "description": "get whether a sketchboard is a favorite of the person asking",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "sketchboard"
                 ],
-                "summary": "Set Sketchboard Favorite",
+                "summary": "Get Sketchboard Favorite",
                 "parameters": [
                     {
                         "type": "string",
@@ -116907,15 +117208,94 @@ const docTemplate = `{
                         "name": "sketchboardId",
                         "in": "path",
                         "required": true
-                    },
-                    {
-                        "description": "whether it is one",
-                        "name": "favorite",
-                        "in": "body",
-                        "required": true,
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.sketchboardFavoriteRequestBody"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardFavorite"
+                                        }
+                                    }
+                                }
+                            ]
                         }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "marks a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes back the mark of a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Remove Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -149380,18 +149760,15 @@ const docTemplate = `{
             }
         },
         "/teams/{teamId}/sketchboards/{sketchboardId}/favorite": {
-            "put": {
-                "description": "marks a sketchboard as a favorite of the person asking, or takes the mark back",
-                "consumes": [
-                    "application/json"
-                ],
+            "get": {
+                "description": "get whether a sketchboard is a favorite of the person asking",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "sketchboard"
                 ],
-                "summary": "Set Sketchboard Favorite",
+                "summary": "Get Sketchboard Favorite",
                 "parameters": [
                     {
                         "type": "string",
@@ -149399,15 +149776,94 @@ const docTemplate = `{
                         "name": "sketchboardId",
                         "in": "path",
                         "required": true
-                    },
-                    {
-                        "description": "whether it is one",
-                        "name": "favorite",
-                        "in": "body",
-                        "required": true,
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/http.sketchboardFavoriteRequestBody"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardFavorite"
+                                        }
+                                    }
+                                }
+                            ]
                         }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "marks a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Add Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes back the mark of a sketchboard as a favorite of the person asking",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Remove Sketchboard Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -171695,7 +172151,7 @@ const docTemplate = `{
                 }
             }
         },
-        "http.sketchboardFavoriteRequestBody": {
+        "http.sketchboardFavorite": {
             "type": "object",
             "properties": {
                 "favorite": {

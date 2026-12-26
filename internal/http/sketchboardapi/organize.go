@@ -22,9 +22,9 @@ type Owners interface {
 	CanDraw(ctx context.Context, userID string, userType string, target thunderdome.SketchboardTarget) bool
 }
 
-type sketchboardFavoriteRequestBody struct {
+type sketchboardFavorite struct {
 	Favorite bool `json:"favorite"`
-} //	@name	http.sketchboardFavoriteRequestBody
+} //	@name	http.sketchboardFavorite
 
 type sketchboardLabelRequestBody struct {
 	Name  string `json:"name"`
@@ -63,7 +63,9 @@ type sketchboardTransferResponse struct {
 // registerOrganizing adds what sketchboards are kept in order with. ownerPath is the owner's, boards under it.
 func (s *Service) registerOrganizing(router *http.ServeMux, ownerPath string, pathName string, read guard, write guard) {
 	boards := ownerPath + "/sketchboards/{sketchboardId}"
+	router.Handle("GET "+boards+"/favorite", read(s.handleGetFavorite(pathName)))
 	router.Handle("PUT "+boards+"/favorite", read(s.handleFavorite(pathName)))
+	router.Handle("DELETE "+boards+"/favorite", read(s.handleUnfavorite(pathName)))
 	router.Handle("PUT "+boards+"/labels", write(s.handleBoardLabels(pathName)))
 	labels := ownerPath + "/sketchboard-labels"
 	router.Handle("GET "+labels, read(s.handleLabels(pathName)))
@@ -150,15 +152,44 @@ func copied(content thunderdome.SketchboardContent, copies map[string]string) th
 	return content
 }
 
-// handleFavorite marks a sketchboard as a favorite
+// handleGetFavorite gets whether the person marked a board
 //
-//	@Summary		Set Sketchboard Favorite
-//	@Description	marks a sketchboard as a favorite of the person asking, or takes the mark back
+//	@Summary		Get Sketchboard Favorite
+//	@Description	get whether a sketchboard is a favorite of the person asking
 //	@Tags			sketchboard
-//	@Accept			json
 //	@Produce		json
-//	@Param			sketchboardId	path		string							true	"the sketchboard ID"
-//	@Param			favorite		body		sketchboardFavoriteRequestBody	true	"whether it is one"
+//	@Param			sketchboardId	path		string	true	"the sketchboard ID"
+//	@Success		200				{object}	http.standardJsonResponse{data=sketchboardFavorite}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards/{sketchboardId}/favorite [get]
+//	@Router			/teams/{teamId}/sketchboards/{sketchboardId}/favorite [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/favorite [get]
+//	@Router			/organizations/{orgId}/sketchboards/{sketchboardId}/favorite [get]
+func (s *Service) handleGetFavorite(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := scopeAndID(w, r, pathName)
+		if !ok {
+			return
+		}
+		favorite, err := s.SketchboardDataSvc.IsSketchboardFavorite(r.Context(), owner, id, userID(r))
+		if err != nil {
+			s.failure(w, r, "get sketchboard favorite", err)
+			return
+		}
+		web.Success(w, http.StatusOK, sketchboardFavorite{Favorite: favorite}, nil)
+	}
+}
+
+// handleFavorite marks a board as a favorite
+//
+//	@Summary		Add Sketchboard Favorite
+//	@Description	marks a sketchboard as a favorite of the person asking
+//	@Tags			sketchboard
+//	@Produce		json
+//	@Param			sketchboardId	path		string	true	"the sketchboard ID"
 //	@Success		200				{object}	http.standardJsonResponse{}
 //	@Failure		404				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -169,16 +200,37 @@ func copied(content thunderdome.SketchboardContent, copies map[string]string) th
 //	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/favorite [put]
 //	@Router			/organizations/{orgId}/sketchboards/{sketchboardId}/favorite [put]
 func (s *Service) handleFavorite(pathName string) http.HandlerFunc {
+	return s.setFavorite(pathName, true)
+}
+
+// handleUnfavorite takes the mark back
+//
+//	@Summary		Remove Sketchboard Favorite
+//	@Description	takes back the mark of a sketchboard as a favorite of the person asking
+//	@Tags			sketchboard
+//	@Produce		json
+//	@Param			sketchboardId	path		string	true	"the sketchboard ID"
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards/{sketchboardId}/favorite [delete]
+//	@Router			/teams/{teamId}/sketchboards/{sketchboardId}/favorite [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/favorite [delete]
+//	@Router			/organizations/{orgId}/sketchboards/{sketchboardId}/favorite [delete]
+func (s *Service) handleUnfavorite(pathName string) http.HandlerFunc {
+	return s.setFavorite(pathName, false)
+}
+
+// setFavorite marks a board as a favorite of the person asking, or takes the mark back
+func (s *Service) setFavorite(pathName string, favorite bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		owner, id, ok := scopeAndID(w, r, pathName)
 		if !ok {
 			return
 		}
-		var body sketchboardFavoriteRequestBody
-		if !web.DecodeBody(w, r, &body) {
-			return
-		}
-		if err := s.SketchboardDataSvc.SetSketchboardFavorite(r.Context(), owner, id, userID(r), body.Favorite); err != nil {
+		if err := s.SketchboardDataSvc.SetSketchboardFavorite(r.Context(), owner, id, userID(r), favorite); err != nil {
 			s.failure(w, r, "set sketchboard favorite", err)
 			return
 		}

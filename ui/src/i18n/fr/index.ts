@@ -3593,7 +3593,6 @@ const fr: Translation = {
   sketchElement: 'Élément',
   sketchCommentsOn: 'Commentaires sur {name:string} : {count:number}',
   sketchWatch: 'Suivre',
-  sketchWatching: 'Suivi',
   sketchWatchError: 'Impossible de suivre le sketchboard.',
   notificationSketchboardPublished: '{actor:string} a publié la version {version:string} d’un sketchboard',
   notificationSketchboardCommented: '{actor:string} a commenté un sketchboard',

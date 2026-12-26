@@ -21,7 +21,8 @@ test.describe("Sketchboard components, pictures and files", { tag: ["@sketchboar
   });
 
   const download = async (format: string) => {
-    await board.button("Export").click();
+    await board.page.getByTestId("sketchboard-actions").click();
+    await board.page.getByTestId("sketchboard-export").click();
     const waiting = board.page.waitForEvent("download");
     await board.choose("Export", format);
     const file = await waiting;

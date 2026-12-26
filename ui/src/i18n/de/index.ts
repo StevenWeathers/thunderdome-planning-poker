@@ -3596,7 +3596,6 @@ const de: Translation = {
   sketchElement: 'Element',
   sketchCommentsOn: 'Kommentare zu {name:string}: {count:number}',
   sketchWatch: 'Beobachten',
-  sketchWatching: 'Wird beobachtet',
   sketchWatchError: 'Das Sketchboard konnte nicht beobachtet werden.',
   notificationSketchboardPublished: '{actor:string} hat Version {version:string} eines Sketchboards veröffentlicht',
   notificationSketchboardCommented: '{actor:string} hat ein Sketchboard kommentiert',

@@ -25,6 +25,7 @@ type SketchboardDataSvc interface {
 	ListSketchboards(ctx context.Context, scope thunderdome.SketchboardScope, userID string, search string) ([]*thunderdome.Sketchboard, error)
 	GetSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, limit int) (*thunderdome.Sketchboard, error)
 	CreateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, userID string, input thunderdome.SketchboardInput, content thunderdome.SketchboardContent) (*thunderdome.Sketchboard, error)
+	IsSketchboardFavorite(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string) (bool, error)
 	SetSketchboardFavorite(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, favorite bool) error
 	ListSketchboardLabels(ctx context.Context, scope thunderdome.SketchboardScope) ([]*thunderdome.SketchboardLabel, error)
 	CreateSketchboardLabel(ctx context.Context, scope thunderdome.SketchboardScope, name string, color string) (*thunderdome.SketchboardLabel, error)
