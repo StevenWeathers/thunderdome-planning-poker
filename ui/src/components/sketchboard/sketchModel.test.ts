@@ -15,6 +15,7 @@ import {
   lassoed,
   restacked,
 } from './sketchModel';
+import { strokePath } from './sketchRender';
 import type { SketchElement } from './sketchModel';
 
 const rect = (id: string, x: number, y: number, angle = 0): SketchElement => ({
@@ -145,6 +146,19 @@ describe('sketchModel', () => {
 
     expect(fillTarget([loop, open], { x: 50, y: 50 }, byId)).toBe(loop);
     expect(fillTarget([open], { x: 80, y: 20 }, byId)).toBeUndefined();
+  });
+
+  it('draws a saved stroke along its points, though few are kept on a straight run', () => {
+    const stroke: SketchElement = { ...rect('s', 0, 0), type: 'draw', points: [0, 0, 100, 0, 100, 100] };
+    const ctx = document.createElement('canvas').getContext('2d')!;
+
+    for (const [x, y] of [
+      [50, 0],
+      [90, 0],
+      [100, 40],
+    ]) {
+      expect(ctx.isPointInPath(strokePath(stroke), x, y)).toBe(true);
+    }
   });
 
   it('takes only addresses that are safe to open', () => {

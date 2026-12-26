@@ -63,9 +63,16 @@ export function strokePath(el: SketchElement) {
   let path = strokes.get(el);
   if (path) return path;
   const points = el.points ?? [];
+  // a saved stroke has no points along its straight runs, and smoothing would cut across the corners between them
   const input: number[][] = [];
   for (let i = 0; i < points.length; i += 2) {
-    input.push([points[i], points[i + 1], el.pressures?.[i / 2] ?? 0.5]);
+    const next = [points[i], points[i + 1], el.pressures?.[i / 2] ?? 0.5];
+    const last = input.at(-1);
+    if (last) {
+      const steps = Math.ceil(Math.hypot(next[0] - last[0], next[1] - last[1]) / 4);
+      for (let step = 1; step < steps; step++) input.push(last.map((v, k) => v + ((next[k] - v) * step) / steps));
+    }
+    input.push(next);
   }
   const outline = getStroke(input, {
     size: [5, 9, 14][(el.strokeWidth ?? 1) - 1],
