@@ -94,7 +94,7 @@ func TestFacilitatorOnlyEvents(t *testing.T) {
 	handled := 0
 	hub := NewHub(nil, RoomType{
 		Events: map[string]Handler{
-			"vote":func(context.Context, string, string, string) (any, []byte, error, bool) {
+			"vote": func(context.Context, string, string, string) (any, []byte, error, bool) {
 				handled++
 				return nil, nil, nil, false
 			},
