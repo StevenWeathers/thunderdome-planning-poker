@@ -43,6 +43,16 @@ function read(value: any, z: number): SketchElement | undefined {
   };
 }
 
+const ID = /^[a-z0-9]{1,32}$/;
+const named = (value: unknown) => (typeof value === 'string' && ID.test(value) ? value : undefined);
+
+/** an element someone else is in the middle of making, as itself, or nothing if it couldn't be one */
+export function checked(value: any): SketchElement | undefined {
+  const el = read(value, number(value?.z) ?? 0);
+  if (!el || !named(value.id)) return;
+  return { ...el, id: value.id, from: named(value.from), to: named(value.to) };
+}
+
 /** the elements in copied text, as new ones: their own IDs and groups, still attached to one another. None if it is
  * anything else */
 export function pasted(text: string): SketchElement[] {

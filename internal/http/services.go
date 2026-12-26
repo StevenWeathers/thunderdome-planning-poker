@@ -6,6 +6,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/scim"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
@@ -110,6 +111,8 @@ type built struct {
 	projectLive projectapi.Broadcaster
 	// diagramLive tells those with a diagram open when it is changed through the API, set by New
 	diagramLive projectapi.DiagramReloader
+	// sketchboardLive lets those with a sketchboard open work on it together, set by New when there are sketchboards
+	sketchboardLive sketchboardapi.Live
 	// projectDrags holds the work items people are dragging, set by New
 	projectDrags projectapi.DragLocks
 	// wikiLive relays what people writing a wiki page together type, set by New when there are wikis

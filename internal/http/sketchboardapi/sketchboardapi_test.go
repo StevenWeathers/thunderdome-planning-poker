@@ -115,6 +115,51 @@ func TestSaveElements(t *testing.T) {
 	}
 }
 
+type stubLive struct {
+	Live
+	held    []string
+	changed *thunderdome.SketchboardChange
+}
+
+func (l *stubLive) Held(string, string, []string) []string { return l.held }
+
+func (l *stubLive) Changed(_ string, _ int, change thunderdome.SketchboardChange) {
+	l.changed = &change
+}
+
+type savingData struct{ stubData }
+
+func (s *savingData) SaveSketchboardElements(context.Context, thunderdome.SketchboardScope, string, string, thunderdome.SketchboardChange) (int, error) {
+	return 8, nil
+}
+
+func TestSaveLeavesWhatOthersAreChanging(t *testing.T) {
+	element := func(id string) string {
+		return `{"id":"` + id + `","type":"rect","x":0,"y":0,"w":1,"h":1,"angle":0,"z":1,"style":"clean"}`
+	}
+	save := func(held []string, body string) (*stubLive, string) {
+		live := &stubLive{held: held}
+		data := &savingData{stubData{board: thunderdome.Sketchboard{Revision: 7}}}
+		s := &Service{Logger: otelzap.New(zap.NewNop()), SketchboardDataSvc: data, Live: live}
+		w := httptest.NewRecorder()
+		s.handleSaveElements("orgId")(w, request(http.MethodPatch, body, nil))
+		assert.Equal(t, http.StatusOK, w.Code)
+
+		return live, w.Body.String()
+	}
+
+	live, response := save([]string{"a1"}, `{"upsert":[`+element("a1")+`,`+element("b2")+`],"clientId":"tab"}`)
+	assert.Contains(t, response, `"refused":["a1"]`)
+	assert.Contains(t, response, `"revision":8`)
+	assert.Len(t, live.changed.Upsert, 1)
+	assert.Equal(t, "tab", live.changed.ClientID)
+
+	// with nothing left to save the board stays as it was, and no one is told anything
+	live, response = save([]string{"a1"}, `{"remove":["a1"]}`)
+	assert.Contains(t, response, `"revision":7`)
+	assert.Nil(t, live.changed)
+}
+
 func TestIsElementsSave(t *testing.T) {
 	assert.True(t, IsElementsSave(httptest.NewRequest(http.MethodPatch, "/app/api/teams/1/sketchboards/2/elements", nil), "/app"))
 	assert.False(t, IsElementsSave(httptest.NewRequest(http.MethodPost, "/api/teams/1/sketchboards", nil), ""))

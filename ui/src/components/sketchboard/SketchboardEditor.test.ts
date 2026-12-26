@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 
 import SketchboardEditor from './SketchboardEditor.svelte';
+import type { Collaborator } from './sketchLive';
 import type { SketchElement } from './sketchModel';
 
 function setup(initial: SketchElement[] = []) {
@@ -367,6 +368,94 @@ describe('SketchboardEditor', () => {
     expect(second.elements()).toHaveLength(1);
     expect(second.elements()[0]).toMatchObject({ type: 'rect', w: 100 });
     expect(second.elements()[0].id).not.toBe('a');
+  });
+
+  const bob = (more: Partial<Collaborator> = {}): Collaborator => ({
+    id: 'bob',
+    userId: 'u2',
+    name: 'Bob',
+    color: '#000000',
+    selected: [],
+    draft: [],
+    editing: [],
+    ...more,
+  });
+
+  function together(initial: SketchElement[], others: Collaborator[] = []) {
+    let latest = initial;
+    const onchanging = vi.fn();
+    const screen = render(SketchboardEditor, {
+      initial,
+      others,
+      onchanging,
+      onchange: (elements: SketchElement[]) => (latest = elements),
+    });
+    const canvas = screen.getByTestId('sketchboard-canvas').element() as HTMLCanvasElement;
+    const drag = (from: [number, number], to: [number, number]) => {
+      const box = canvas.getBoundingClientRect();
+      for (const [type, point] of [
+        ['pointerdown', from],
+        ['pointermove', to],
+        ['pointerup', to],
+      ] as const) {
+        const [clientX, clientY] = [box.left + point[0], box.top + point[1]];
+        canvas.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX, clientY }),
+        );
+      }
+    };
+
+    return { drag, onchanging, component: screen.component, elements: () => latest };
+  }
+
+  it('undoes only what was done here', async () => {
+    const board = together([rect('a', 40, 40), rect('b', 240, 40)]);
+    board.drag([80, 60], [80, 160]);
+    board.component.receive({ upsert: [{ ...rect('b', 500, 500), z: 1 }], remove: [] });
+
+    await userEvent.click(page.getByRole('button', { name: 'Undo' }));
+
+    const byId = new Map(board.elements().map(el => [el.id, el]));
+    expect(byId.get('a')!.y).toBe(40);
+    expect(byId.get('b')!.x).toBe(500);
+  });
+
+  it('leaves alone what someone else has since changed', async () => {
+    const board = together([rect('a', 40, 40)]);
+    board.drag([80, 60], [80, 160]);
+    board.component.receive({ upsert: [rect('a', 300, 300)], remove: [] });
+    const onchange = board.elements();
+
+    await userEvent.click(page.getByRole('button', { name: 'Undo' }));
+
+    expect(board.elements()).toBe(onchange);
+  });
+
+  it('does not move what someone else is changing', async () => {
+    const board = together([rect('a', 40, 40)], [bob({ editing: ['a'] })]);
+
+    board.drag([80, 60], [80, 160]);
+    await userEvent.click(page.getByRole('button', { name: 'Delete' }));
+
+    expect(board.elements()).toMatchObject([{ y: 40 }]);
+    expect(board.onchanging).not.toHaveBeenCalled();
+  });
+
+  it('says what it is changing while it changes it', async () => {
+    const board = together([rect('a', 40, 40)]);
+    const canvas = page.getByTestId('sketchboard-canvas').element();
+    const box = canvas.getBoundingClientRect();
+    const fire = (type: string, y: number) =>
+      canvas.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: box.left + 80, clientY: box.top + y }),
+      );
+
+    fire('pointerdown', 60);
+    fire('pointermove', 90);
+    await vi.waitFor(() => expect(board.onchanging).toHaveBeenLastCalledWith(['a']));
+
+    fire('pointerup', 90);
+    await vi.waitFor(() => expect(board.onchanging).toHaveBeenLastCalledWith([]));
   });
 
   it('writes on a new sticky note', async () => {

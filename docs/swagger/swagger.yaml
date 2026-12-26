@@ -3751,6 +3751,12 @@ definitions:
     type: object
   http.sketchboardSaveResponse:
     properties:
+      refused:
+        description: Refused are the elements left as they were, someone else being
+          in the middle of changing them
+        items:
+          type: string
+        type: array
       revision:
         type: integer
     type: object
@@ -15135,6 +15141,10 @@ definitions:
     type: object
   thunderdome.SketchboardChange:
     properties:
+      clientId:
+        description: ClientID names the tab that made the change, so it can tell its
+          own from those of others
+        type: string
       remove:
         description: Remove are the IDs of the elements taken away
         items:
@@ -32057,9 +32067,10 @@ paths:
     patch:
       consumes:
       - application/json
-      description: adds, changes and removes elements of a sketchboard. Where two
-        people change one element the later save stays. The body may be at most 1
-        MB.
+      description: adds, changes and removes elements of a sketchboard, and tells
+        those with it open. Where two people change one element the later save stays,
+        except for elements someone is in the middle of changing, which are refused.
+        The body may be at most 1 MB.
       parameters:
       - description: the sketchboard ID
         in: path
@@ -36284,9 +36295,10 @@ paths:
     patch:
       consumes:
       - application/json
-      description: adds, changes and removes elements of a sketchboard. Where two
-        people change one element the later save stays. The body may be at most 1
-        MB.
+      description: adds, changes and removes elements of a sketchboard, and tells
+        those with it open. Where two people change one element the later save stays,
+        except for elements someone is in the middle of changing, which are refused.
+        The body may be at most 1 MB.
       parameters:
       - description: the sketchboard ID
         in: path
@@ -55530,9 +55542,10 @@ paths:
     patch:
       consumes:
       - application/json
-      description: adds, changes and removes elements of a sketchboard. Where two
-        people change one element the later save stays. The body may be at most 1
-        MB.
+      description: adds, changes and removes elements of a sketchboard, and tells
+        those with it open. Where two people change one element the later save stays,
+        except for elements someone is in the middle of changing, which are refused.
+        The body may be at most 1 MB.
       parameters:
       - description: the sketchboard ID
         in: path
@@ -61285,9 +61298,10 @@ paths:
     patch:
       consumes:
       - application/json
-      description: adds, changes and removes elements of a sketchboard. Where two
-        people change one element the later save stays. The body may be at most 1
-        MB.
+      description: adds, changes and removes elements of a sketchboard, and tells
+        those with it open. Where two people change one element the later save stays,
+        except for elements someone is in the middle of changing, which are refused.
+        The body may be at most 1 MB.
       parameters:
       - description: the sketchboard ID
         in: path
@@ -87243,9 +87257,10 @@ paths:
     patch:
       consumes:
       - application/json
-      description: adds, changes and removes elements of a sketchboard. Where two
-        people change one element the later save stays. The body may be at most 1
-        MB.
+      description: adds, changes and removes elements of a sketchboard, and tells
+        those with it open. Where two people change one element the later save stays,
+        except for elements someone is in the middle of changing, which are refused.
+        The body may be at most 1 MB.
       parameters:
       - description: the sketchboard ID
         in: path
@@ -106543,9 +106558,10 @@ paths:
     patch:
       consumes:
       - application/json
-      description: adds, changes and removes elements of a sketchboard. Where two
-        people change one element the later save stays. The body may be at most 1
-        MB.
+      description: adds, changes and removes elements of a sketchboard, and tells
+        those with it open. Where two people change one element the later save stays,
+        except for elements someone is in the middle of changing, which are refused.
+        The body may be at most 1 MB.
       parameters:
       - description: the sketchboard ID
         in: path

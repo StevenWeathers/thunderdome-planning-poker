@@ -12,6 +12,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retro"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikilive"
@@ -133,6 +134,13 @@ func (s *Service) startLiveServices() liveServices {
 		s.userSockets = append(s.userSockets, wikiLive)
 		s.teamSockets = append(s.teamSockets, wikiLive)
 		s.wikiLive = wikiLive
+	}
+
+	if s.Config.FeatureSketchboard {
+		sketchboardLive := sketchboardlive.New(transport, s.Logger, s.UserDataSvc)
+		s.userSockets = append(s.userSockets, sketchboardLive.Hub())
+		s.teamSockets = append(s.teamSockets, sketchboardLive.Hub())
+		s.sketchboardLive = sketchboardLive
 	}
 
 	return liveServices{

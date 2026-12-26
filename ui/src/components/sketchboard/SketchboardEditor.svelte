@@ -61,6 +61,9 @@
   } from './sketchModel';
   import type { Point, SketchElement, SketchKind, SketchStyle } from './sketchModel';
   import { clipboardText, pasted } from './sketchClipboard';
+  import { merged, ordered } from './sketchMerge';
+  import type { SketchChange } from './sketchMerge';
+  import type { Collaborator, PresenceState } from './sketchLive';
   import { drawElement, drawScene, roughFor, themes } from './sketchRender';
   import type { Theme, View } from './sketchRender';
   import type { DiagramColor } from '../../types/diagram';
@@ -75,9 +78,24 @@
     onchange?: (elements: SketchElement[]) => void;
     /** something was not added because the board holds as much as it can */
     onfull?: () => void;
+    /** those with the board open in other tabs, ours included */
+    others?: Collaborator[];
+    /** where we are and what we are drawing, told often */
+    onpresence?: (state: PresenceState) => void;
+    /** the elements we are in the middle of changing, none when done */
+    onchanging?: (ids: string[]) => void;
   }
 
-  let { initial = [], readOnly = false, fileName = 'sketchboard', onchange, onfull }: Props = $props();
+  let {
+    initial = [],
+    readOnly = false,
+    fileName = 'sketchboard',
+    onchange,
+    onfull,
+    others = [],
+    onpresence,
+    onchanging,
+  }: Props = $props();
 
   type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
   type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'card' | 'eraser';
@@ -118,7 +136,7 @@
   type Raw = Point & { pressure?: number };
   type Gesture = { pointer: number; before: SketchElement[]; from: Point } & (
     | { kind: 'pan'; view: View; screen: Point }
-    | { kind: 'draw'; raw: Raw[] }
+    | { kind: 'draw'; raw: Raw[]; id: string }
     | { kind: 'create'; id: string }
     | { kind: 'move'; moving: ReadonlySet<string> }
     | { kind: 'erase'; last: Point }
@@ -137,6 +155,8 @@
   let color = $state<DiagramColor>();
   let fill = $state<DiagramColor>();
   let picking = $state<'color' | 'fill'>();
+  // whose view is being kept to
+  let following = $state<string>();
   let dark = $state(false);
   let selected = $state.raw<ReadonlySet<string>>(new Set());
   let view = $state.raw<View>({ x: 0, y: 0, zoom: 1 });
@@ -150,8 +170,15 @@
   // not reactive: the canvases are redrawn by hand, and a board can hold thousands of elements
   let elements: SketchElement[] = [];
   let byId = new Map<string, SketchElement>();
-  let past: SketchElement[][] = [];
-  let future: SketchElement[][] = [];
+  // each step is what it did to the elements it touched, so undoing it leaves everyone else's work alone
+  type Step = { id: string; from?: SketchElement; to?: SketchElement }[];
+  let past: Step[] = [];
+  let future: Step[] = [];
+  /** the elements someone else is in the middle of changing, and who */
+  let busy = new Map<string, Collaborator>();
+  let hidden = '';
+  let changing = '';
+  let active = 0;
   let gesture: Gesture | undefined;
   // what the board held before text that is still being written was added to it
   let composing: SketchElement[] | undefined;
@@ -193,13 +220,19 @@
     },
   ]);
   /** what is selected and may be changed */
-  const unlocked = () => new Set(chosen().flatMap(el => (el.locked ? [] : [el.id])));
+  const unlocked = () => new Set(chosen().flatMap(el => (fixed(el) ? [] : [el.id])));
   /** what goes along when the selection is moved or copied, which for a frame is what is inside it */
   const carried = () => new Set([...selected, ...framed(elements, selected, byId)]);
 
   function record(before: SketchElement[]) {
     if (before === elements) return;
-    past.push(before);
+    const was = new Map(before.map(el => [el.id, el]));
+    const made: Step = [
+      ...elements.filter(el => was.get(el.id) !== el).map(el => ({ id: el.id, from: was.get(el.id), to: el })),
+      ...before.filter(el => !byId.has(el.id)).map(el => ({ id: el.id, from: el })),
+    ];
+    if (!made.length) return;
+    past.push(made);
     if (past.length > 100) past.shift();
     future = [];
     saved();
@@ -212,18 +245,104 @@
     invalidate();
   }
 
-  function step(from: SketchElement[][], to: SketchElement[][]) {
-    const next = from.pop();
-    if (!next) return;
-    to.push(elements);
-    set(next);
+  /** undoes or redoes the latest step of ours that still can be: what others have changed since is left as it is */
+  function step(from: Step[], to: Step[], back: boolean) {
+    let made: Step | undefined;
+    while ((made = from.pop())) {
+      const next = new Map(byId);
+      const applied = made.filter(c => !busy.has(c.id) && next.get(c.id) === (back ? c.to : c.from));
+      if (!applied.length) continue;
+      for (const c of applied) {
+        const el = back ? c.from : c.to;
+        if (el) next.set(c.id, el);
+        else next.delete(c.id);
+      }
+      to.push(applied);
+      set(ordered([...next.values()]));
+      selected = new Set([...selected].filter(id => byId.has(id)));
+      saved();
+      invalidate();
+      return;
+    }
+  }
+
+  const undo = () => step(past, future, true);
+  const redo = () => step(future, past, false);
+
+  /** takes in what others have saved, under whatever we are in the middle of */
+  export function receive(news: SketchChange) {
+    if (!news.upsert.length && !news.remove.length) return;
+    set(merged(elements, news));
+    if (gesture) {
+      gesture.before = merged(gesture.before, news);
+      if (gesture.kind === 'rotate') gesture.turning = merged(gesture.turning, news);
+    }
+    if (composing) composing = merged(composing, news);
     selected = new Set([...selected].filter(id => byId.has(id)));
-    saved();
+    if (editing && news.remove.includes(editing.id)) editing = composing = undefined;
     invalidate();
   }
 
-  const undo = () => step(past, future);
-  const redo = () => step(future, past);
+  /** what we are changing this moment */
+  function changingNow() {
+    if (editing) return [editing.id];
+    if (gesture?.kind === 'move' || gesture?.kind === 'rotate') return [...gesture.moving];
+    if (gesture?.kind === 'resize' || gesture?.kind === 'end') return [gesture.id];
+    return [];
+  }
+
+  /** gives up what we are in the middle of, as when someone else has it or we have left it too long */
+  function letGo() {
+    if (editing) {
+      if (composing) set(composing);
+      editing = composing = undefined;
+    }
+    cancel();
+    invalidate();
+  }
+
+  /** someone else got there first */
+  export function denied(ids: string[]) {
+    if (changingNow().some(id => ids.includes(id))) letGo();
+  }
+
+  const fixed = (el: SketchElement) => !!el.locked || busy.has(el.id);
+
+  function tell() {
+    const now = changingNow();
+    const key = now.join();
+    if (key !== changing) {
+      changing = key;
+      active = Date.now();
+      onchanging?.(now);
+    }
+    if (!onpresence || !holder) return;
+    const drawing = gesture?.kind === 'draw' ? gesture : undefined;
+    const dragged = gesture && !drawing && gesture.kind !== 'pan' && gesture.kind !== 'band' ? [...liveIds] : [];
+    onpresence({
+      ...(hover ? { x: Math.round(hover.x), y: Math.round(hover.y) } : {}),
+      selected: [...selected].slice(0, 500),
+      view: {
+        x: Math.round((holder.clientWidth / 2 - view.x) / view.zoom),
+        y: Math.round((holder.clientHeight / 2 - view.y) / view.zoom),
+        zoom: view.zoom,
+      },
+      // a large selection is shown once it has been saved
+      ...(dragged.length && dragged.length <= 30
+        ? { draft: dragged.map(id => byId.get(id)).filter(el => el !== undefined && el.type !== 'draw') as SketchElement[] }
+        : {}),
+      ...(drawing
+        ? {
+            stroke: {
+              id: drawing.id,
+              style,
+              color,
+              points: drawing.raw.flatMap(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]),
+            },
+          }
+        : {}),
+    });
+  }
 
   function schedule() {
     pending ||= requestAnimationFrame(render);
@@ -246,9 +365,17 @@
   function render() {
     pending = 0;
     if (!still) return;
+    // what others are making is drawn from what they send, not from what was last saved
+    const drafts = others.flatMap(other => other.draft);
+    const draftIds = drafts.map(el => el.id).join();
+    if (draftIds !== hidden) {
+      hidden = draftIds;
+      stillDirty = true;
+    }
     if (stillDirty) {
       stillDirty = false;
-      const rest = liveIds.size ? elements.filter(el => !liveIds.has(el.id)) : elements;
+      const away = new Set([...liveIds, ...drafts.map(el => el.id)]);
+      const rest = away.size ? elements.filter(el => !away.has(el.id)) : elements;
       drawScene(still, roughFor(still), rest, byId, view, theme, ratio);
     }
     const ctx = live.getContext('2d')!;
@@ -261,9 +388,54 @@
       if (el) drawElement(ctx, roughCanvas, el, byId, theme);
     }
     if (gesture?.kind === 'draw' && gesture.raw.length > 1) {
-      drawElement(ctx, roughCanvas, strokeElement(gesture.raw, style, 0, 'drawing'), byId, theme);
+      drawElement(ctx, roughCanvas, { ...strokeElement(gesture.raw, style, 0, gesture.id), color }, byId, theme);
     }
+    for (const el of drafts) drawElement(ctx, roughCanvas, el, byId, theme);
+    drawOthers(ctx);
     drawSelection(ctx);
+    tell();
+  }
+
+  /** where the others are, what they have selected and what they are changing */
+  function drawOthers(ctx: CanvasRenderingContext2D) {
+    const scale = 1 / view.zoom;
+    const name = (other: Collaborator, x: number, y: number) => {
+      ctx.font = `${12 * scale}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'start';
+      ctx.fillStyle = other.color;
+      ctx.fillRect(x, y, ctx.measureText(other.name).width + 8 * scale, 16 * scale);
+      ctx.fillStyle = '#ffffff';
+      // drawn from its left whichever way the language reads
+      ctx.direction = 'ltr';
+      ctx.fillText(other.name, x + 4 * scale, y + 2 * scale);
+      ctx.direction = 'inherit';
+    };
+    for (const other of others) {
+      ctx.strokeStyle = other.color;
+      ctx.lineWidth = 1.5 * scale;
+      for (const id of new Set([...other.selected, ...other.editing])) {
+        const el = other.draft.find(d => d.id === id) ?? byId.get(id);
+        if (!el) continue;
+        const b = bounds(el, byId);
+        // held while being changed, only selected otherwise
+        const has = other.editing.includes(id);
+        ctx.setLineDash(has ? [] : [5 * scale, 4 * scale]);
+        ctx.strokeRect(b.x - 4 * scale, b.y - 4 * scale, b.w + 8 * scale, b.h + 8 * scale);
+        if (has) name(other, b.x - 4 * scale, b.y - 20 * scale);
+      }
+      ctx.setLineDash([]);
+      if (other.x === undefined || other.y === undefined) continue;
+      ctx.fillStyle = other.color;
+      ctx.beginPath();
+      ctx.moveTo(other.x, other.y);
+      ctx.lineTo(other.x, other.y + 16 * scale);
+      ctx.lineTo(other.x + 4 * scale, other.y + 12 * scale);
+      ctx.lineTo(other.x + 11 * scale, other.y + 11 * scale);
+      ctx.closePath();
+      ctx.fill();
+      name(other, other.x + 10 * scale, other.y + 14 * scale);
+    }
   }
 
   interface Handles {
@@ -279,8 +451,8 @@
     if (!shown.length) return;
     const stalk = 28 / view.zoom;
     // a locked element is outlined, with nothing to take hold of
-    const fixed = shown.some(el => el.locked);
-    if (shown.length === 1 && isLinear(shown[0]) && !fixed) {
+    const still = shown.some(fixed);
+    if (shown.length === 1 && isLinear(shown[0]) && !still) {
       const ends = arrowEnds(shown[0], byId);
       return { outline: [], corners: [], ends, middle: center(shown[0]) };
     }
@@ -295,9 +467,9 @@
       ] as const;
       return {
         outline: points,
-        corners: fixed ? [] : points.map((at, i) => ({ at, sx: signs[i][0], sy: signs[i][1] })),
+        corners: still ? [] : points.map((at, i) => ({ at, sx: signs[i][0], sy: signs[i][1] })),
         ends: [],
-        turn: fixed ? undefined : rotate({ x: el.x + el.w / 2, y: el.y - stalk }, center(el), el.angle),
+        turn: still ? undefined : rotate({ x: el.x + el.w / 2, y: el.y - stalk }, center(el), el.angle),
         middle: center(el),
       };
     }
@@ -316,7 +488,7 @@
       ],
       corners: [],
       ends: [],
-      turn: fixed ? undefined : { x: box.x + box.w / 2, y: box.y - stalk },
+      turn: still ? undefined : { x: box.x + box.w / 2, y: box.y - stalk },
       middle: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
     };
   }
@@ -419,7 +591,7 @@
     for (let i = 0; i <= steps; i++) {
       const at = { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps };
       for (const el of elements) {
-        if (!el.locked && hits(el, at, byId, slack)) gone.add(el.id);
+        if (!fixed(el) && hits(el, at, byId, slack)) gone.add(el.id);
       }
     }
     if (!gone.size) return;
@@ -429,7 +601,10 @@
   }
 
   function press(event: PointerEvent) {
-    holder.focus();
+    // scrolling the board into view would move it from under the pointer
+    holder.focus({ preventScroll: true });
+    following = undefined;
+    active = Date.now();
     if (event.pointerType === 'touch') {
       // a resting hand while writing with a pen is not a touch
       if (penDown) return;
@@ -454,7 +629,7 @@
     }
     if (tool === 'draw') {
       selected = new Set();
-      gesture = { ...base, kind: 'draw', raw: [rawPoint(event)] };
+      gesture = { ...base, kind: 'draw', raw: [rawPoint(event)], id: newId() };
       return schedule();
     }
     if (tool === 'eraser') {
@@ -511,7 +686,7 @@
     const end = shown?.ends.findIndex(near) ?? -1;
 
     if (shown?.turn && near(shown.turn)) {
-      const moving = carried();
+      const moving = new Set([...carried()].filter(id => !fixed(byId.get(id)!)));
       // attached arrows that are turned by hand let go of what they are not turned with
       set(elements.map(el => (moving.has(el.id) && el.type === 'arrow' ? freed(el, id => moving.has(id)) : el)));
       gesture = { ...base, kind: 'rotate', around: shown.middle, moving, turning: elements };
@@ -536,8 +711,8 @@
       }
       if (!selected.has(hit.id)) selected = withGroups([hit.id]);
       // nothing moves when what was taken hold of is locked
-      if (hit.locked) return schedule();
-      const moving = new Set([...carried()].filter(id => !byId.get(id)!.locked));
+      if (fixed(hit)) return schedule();
+      const moving = new Set([...carried()].filter(id => !fixed(byId.get(id)!)));
       gesture = { ...base, kind: 'move', moving };
       return lift(moving);
     }
@@ -552,7 +727,8 @@
     const screen = screenPoint(event);
     const at = boardPoint(screen);
     hover = at;
-    if (!gesture || event.pointerId !== gesture.pointer) return;
+    active = Date.now();
+    if (!gesture || event.pointerId !== gesture.pointer) return schedule();
     const { before, from } = gesture;
     const update = (id: string, next: (el: SketchElement) => SketchElement) =>
       set(elements.map(el => (el.id === id ? next(el) : el)));
@@ -650,7 +826,11 @@
 
     if (done.kind === 'draw' && done.raw.length > 1) {
       // half a screen pixel, so a stroke drawn zoomed in keeps its detail
-      if (room(1)) set([...elements, { ...strokeElement(done.raw, style, 0.5 / view.zoom), z: topZ(elements) + 1 }]);
+      if (room(1)) {
+        // under the ID it was shown to others by, so theirs becomes the saved one
+        const stroke = strokeElement(done.raw, style, 0.5 / view.zoom, done.id);
+        set([...elements, { ...stroke, z: topZ(elements) + 1, color }]);
+      }
     } else if (done.kind === 'band') {
       const band = boxOf([done.from, at]);
       selected = withGroups(elements.filter(el => !el.locked && overlaps(bounds(el, byId), band)).map(el => el.id));
@@ -715,6 +895,7 @@
 
   function wheel(event: WheelEvent) {
     event.preventDefault();
+    following = undefined;
     view =
       event.ctrlKey || event.metaKey
         ? zoomed(view, screenPoint(event), view.zoom * Math.exp(-event.deltaY / 200))
@@ -724,6 +905,7 @@
 
   async function edit(el: SketchElement) {
     editing = el;
+    schedule();
     await tick();
     textbox?.focus();
   }
@@ -731,7 +913,7 @@
   function doubleClick(event: MouseEvent) {
     if (readOnly) return;
     const hit = hitTest(elements, boardPoint(screenPoint(event)), byId);
-    if (hit && isShape(hit) && !hit.locked) void edit(hit);
+    if (hit && isShape(hit) && !fixed(hit)) void edit(hit);
   }
 
   function finishEditing() {
@@ -742,6 +924,7 @@
     const height = el.type === 'text' ? Math.max(24, Math.round(textbox.scrollHeight / view.zoom)) : el.h;
     const before = composing;
     editing = composing = undefined;
+    schedule();
     if (el.type === 'text' && !text.trim()) {
       // text with nothing written is nothing
       if (before) {
@@ -810,7 +993,7 @@
   const ungroup = () => apply(el => (el.group ? { ...el, group: undefined } : undefined));
 
   function toggleLock() {
-    const ids = new Set(selected);
+    const ids = new Set([...selected].filter(id => !busy.has(id)));
     if (!ids.size) return;
     const locked = anyLocked ? undefined : true;
     change(elements.map(el => (ids.has(el.id) ? { ...el, locked } : el)));
@@ -876,8 +1059,8 @@
     if (readOnly && key !== 'h') return;
     if (event.ctrlKey || event.metaKey) {
       // copy, cut and paste are left to the browser, which then says so with their own events
-      if (key === 'z' && !event.shiftKey) step(past, future);
-      else if (key === 'y' || key === 'z') step(future, past);
+      if (key === 'z' && !event.shiftKey) undo();
+      else if (key === 'y' || key === 'z') redo();
       else if (key === 'd') duplicate();
       else if (key === 'g') event.shiftKey ? ungroup() : group();
       else return;
@@ -937,12 +1120,28 @@
     paint();
 
     live.addEventListener('wheel', wheel, { passive: false });
+    // what is left in the middle of being changed is given up, so others can have it
+    const idle = setInterval(() => {
+      if (changing && Date.now() - active > 60_000) letGo();
+    }, 5000);
     return () => {
+      clearInterval(idle);
       sized.disconnect();
       themed.disconnect();
       live.removeEventListener('wheel', wheel);
       cancelAnimationFrame(pending);
     };
+  });
+
+  $effect(() => {
+    busy = new Map(others.flatMap(other => other.editing.map(id => [id, other] as const)));
+    const kept = others.find(other => other.id === following)?.view;
+    if (kept && holder) {
+      const zoom = Math.min(8, Math.max(0.1, kept.zoom));
+      view = { x: holder.clientWidth / 2 - kept.x * zoom, y: holder.clientHeight / 2 - kept.y * zoom, zoom };
+      stillDirty = true;
+    }
+    untrack(schedule);
   });
 
   const box = 'flex gap-1 rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-800';
@@ -1078,8 +1277,32 @@
       onpointermove={drag}
       onpointerup={release}
       onpointercancel={abort}
+      onpointerleave={() => {
+        hover = undefined;
+        schedule();
+      }}
       ondblclick={doubleClick}
     ></canvas>
+    {#if others.length}
+      <!-- over the board: a row that came and went above it would move it from under the pointer -->
+      <div class="absolute end-2 top-2 flex max-w-[60%] flex-wrap justify-end gap-2 text-sm">
+        {#each others as other (other.id)}
+          <button
+            type="button"
+            class="rounded-full border-2 px-3 py-0.5 {following === other.id
+              ? 'text-white'
+              : 'bg-white dark:bg-gray-800'}"
+            style:border-color={other.color}
+            style:background-color={following === other.id ? other.color : undefined}
+            aria-pressed={following === other.id}
+            title={$LL.sketchFollow({ name: other.name })}
+            onclick={() => (following = following === other.id ? undefined : other.id)}
+          >
+            {other.name}
+          </button>
+        {/each}
+      </div>
+    {/if}
     {#if editing}
       <textarea
         bind:this={textbox}
@@ -1096,6 +1319,7 @@
         style:transform="rotate({editing.angle}rad)"
         aria-label={$LL.sketchText()}
         maxlength={MAX_TEXT}
+        onkeyup={() => (active = Date.now())}
         dir="auto"
         value={editing.text ?? ''}
         onblur={finishEditing}

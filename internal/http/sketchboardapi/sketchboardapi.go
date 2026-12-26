@@ -6,12 +6,14 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -24,6 +26,14 @@ type SketchboardDataSvc interface {
 	UpdateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, input thunderdome.SketchboardInput) error
 	DeleteSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string) error
 	SaveSketchboardElements(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, change thunderdome.SketchboardChange) (int, error)
+}
+
+// Live tells those with a sketchboard open what happens to it, and knows what they are in the middle of changing
+type Live interface {
+	Held(sketchboardID string, userID string, ids []string) []string
+	Changed(sketchboardID string, revision int, change thunderdome.SketchboardChange)
+	Deleted(sketchboardID string)
+	ServeWs(access sketchboardlive.Access) http.HandlerFunc
 }
 
 // MaxElementsRequestBytes is the largest body a save of elements may have, more than other requests since a stroke
@@ -44,6 +54,8 @@ type Service struct {
 	Guard              *access.Guard
 	Logger             *otelzap.Logger
 	SketchboardDataSvc SketchboardDataSvc
+	// Live is left out where boards are not worked on together, as in tests
+	Live Live
 }
 
 type sketchboardRequestBody struct {
@@ -53,6 +65,8 @@ type sketchboardRequestBody struct {
 
 type sketchboardSaveResponse struct {
 	Revision int `json:"revision"`
+	// Refused are the elements left as they were, someone else being in the middle of changing them
+	Refused []string `json:"refused,omitempty"`
 } //	@name	http.sketchboardSaveResponse
 
 func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string, err error) {
@@ -79,24 +93,26 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 
 // scope reads the owner of the sketchboards from the route, pathName being the path value holding its ID
 func scope(w http.ResponseWriter, r *http.Request, pathName string) (thunderdome.SketchboardScope, bool) {
-	var owner thunderdome.SketchboardScope
 	ids, ok := web.PathIDs(w, r, pathName)
 	if !ok {
-		return owner, false
+		return thunderdome.SketchboardScope{}, false
 	}
 
+	return ownerScope(pathName, ids[0]), true
+}
+
+// ownerScope is the owner a route's path value names
+func ownerScope(pathName string, id string) thunderdome.SketchboardScope {
 	switch pathName {
 	case "projectId":
-		owner.ProjectID = ids[0]
+		return thunderdome.SketchboardScope{ProjectID: id}
 	case "teamId":
-		owner.TeamID = ids[0]
+		return thunderdome.SketchboardScope{TeamID: id}
 	case "departmentId":
-		owner.DepartmentID = ids[0]
+		return thunderdome.SketchboardScope{DepartmentID: id}
 	default:
-		owner.OrganizationID = ids[0]
+		return thunderdome.SketchboardScope{OrganizationID: id}
 	}
-
-	return owner, true
 }
 
 // scopeAndID reads the owner and the sketchboard's ID
@@ -374,15 +390,41 @@ func (s *Service) handleDelete(pathName string) http.HandlerFunc {
 			s.failure(w, r, "delete sketchboard", err)
 			return
 		}
+		if s.Live != nil {
+			s.Live.Deleted(id)
+		}
 
 		web.Success(w, http.StatusOK, nil, nil)
 	}
 }
 
+// withoutHeld takes out of a change the elements someone else is in the middle of changing, and returns their IDs
+func (s *Service) withoutHeld(id string, userID string, change *thunderdome.SketchboardChange) []string {
+	if s.Live == nil {
+		return nil
+	}
+	ids := slices.Clone(change.Remove)
+	for _, element := range change.Upsert {
+		ids = append(ids, element.ID)
+	}
+	held := s.Live.Held(id, userID, ids)
+	if len(held) == 0 {
+		return nil
+	}
+	isHeld := make(map[string]bool, len(held))
+	for _, h := range held {
+		isHeld[h] = true
+	}
+	change.Upsert = slices.DeleteFunc(change.Upsert, func(e *thunderdome.SketchElement) bool { return isHeld[e.ID] })
+	change.Remove = slices.DeleteFunc(change.Remove, func(e string) bool { return isHeld[e] })
+
+	return held
+}
+
 // handleSaveElements changes what is on a sketchboard
 //
 //	@Summary		Save Sketchboard Elements
-//	@Description	adds, changes and removes elements of a sketchboard. Where two people change one element the later save stays. The body may be at most 1 MB.
+//	@Description	adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.
 //	@Tags			sketchboard
 //	@Accept			json
 //	@Produce		json
@@ -416,12 +458,26 @@ func (s *Service) handleSaveElements(pathName string) http.HandlerFunc {
 			return
 		}
 
+		refused := s.withoutHeld(id, userID(r), &change)
+		if len(change.Upsert)+len(change.Remove) == 0 {
+			board, err := s.SketchboardDataSvc.GetSketchboard(r.Context(), owner, id, 1)
+			if err != nil {
+				s.failure(w, r, "get sketchboard", err)
+				return
+			}
+			web.Success(w, http.StatusOK, sketchboardSaveResponse{Revision: board.Revision, Refused: refused}, nil)
+			return
+		}
+
 		revision, err := s.SketchboardDataSvc.SaveSketchboardElements(r.Context(), owner, id, userID(r), change)
 		if err != nil {
 			s.failure(w, r, "save sketchboard elements", err)
 			return
 		}
+		if s.Live != nil {
+			s.Live.Changed(id, revision, change)
+		}
 
-		web.Success(w, http.StatusOK, sketchboardSaveResponse{Revision: revision}, nil)
+		web.Success(w, http.StatusOK, sketchboardSaveResponse{Revision: revision, Refused: refused}, nil)
 	}
 }

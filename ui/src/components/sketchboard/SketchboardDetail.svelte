@@ -1,10 +1,11 @@
 <script lang="ts">
-  // one sketchboard, saved as it is drawn on
+  // one sketchboard, saved as it is drawn on and worked on by everyone who has it open
   import { onMount } from 'svelte';
   import SketchboardEditor from './SketchboardEditor.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
-  import SolidButton from '../global/SolidButton.svelte';
   import { createSaver, type SaveState } from './sketchSync';
+  import { openSketchLive, type Collaborator, type SketchLive } from './sketchLive';
+  import type { SketchChange } from './sketchMerge';
   import { apiErrorCode } from '../workitem/itemLookups';
   import { guardLeaving } from '../../leaveGuard';
   import LL from '../../i18n/i18n-svelte';
@@ -21,35 +22,133 @@
     sketchboardId: string;
     readOnly?: boolean;
     onLoaded?: (sketchboard: Sketchboard) => void;
+    /** opens the connection to the others with the board open */
+    connect?: typeof openSketchLive;
   }
 
-  let { xfetch, notifications, apiPrefix, sketchboardId, readOnly = false, onLoaded }: Props = $props();
+  let {
+    xfetch,
+    notifications,
+    apiPrefix,
+    sketchboardId,
+    readOnly = false,
+    onLoaded,
+    connect = openSketchLive,
+  }: Props = $props();
 
   const path = $derived(`${apiPrefix}/sketchboards/${sketchboardId}`);
 
   let sketchboard = $state.raw<Sketchboard>();
-  let loads = $state(0);
+  let editor = $state<ReturnType<typeof SketchboardEditor>>();
+  let others = $state.raw<Collaborator[]>([]);
   let saveState = $state<SaveState>('saved');
-  let changedElsewhere = $state(false);
+  let offline = $state(false);
+  let gone = $state(false);
   let leaving = $state.raw<() => void>();
   let saver: ReturnType<typeof createSaver> | undefined;
+  let live: SketchLive | undefined;
+  // the last save all of whose predecessors have been taken in, and those heard of ahead of it
   let revision = 0;
+  let ahead = new Set<number>();
+  let gap: ReturnType<typeof setTimeout> | undefined;
+  let reading: Promise<void> | undefined;
+  let holding: string[] = [];
+  let closed = false;
+
+  const read = (query = '') =>
+    xfetch(`${path}${query}`)
+      .then(res => res.json())
+      .then(result => result.data as Sketchboard);
+
+  function heard(latest: number) {
+    if (latest <= revision) return;
+    ahead.add(latest);
+    while (ahead.delete(revision + 1)) revision++;
+    clearTimeout(gap);
+    // one that doesn't arrive is made up for by reading the board
+    if (ahead.size) gap = setTimeout(resync, 1500);
+  }
+
+  function absorb(change: SketchChange) {
+    if (!saver) return [];
+    const { conflicts, ...news } = saver.absorb(change);
+    editor?.receive(news);
+    return conflicts;
+  }
+
+  /** reads the board again, for what was missed or where two people changed one thing */
+  function resync() {
+    reading ??= (async () => {
+      for (let tries = 0; tries < 3 && saver && !closed; tries++) {
+        await saver.flush();
+        const found = await read();
+        // more was saved while this was on its way
+        if (found.revision < revision) continue;
+        const server = found.elements ?? [];
+        const ids = new Set(server.map(el => el.id));
+        absorb({ upsert: server, remove: saver.known().filter(id => !ids.has(id)) });
+        revision = found.revision;
+        ahead = new Set([...ahead].filter(n => n > revision));
+        return;
+      }
+    })()
+      .catch(error => {
+        if (error?.[1]?.status === 404) gone = true;
+      })
+      .finally(() => (reading = undefined));
+    return reading;
+  }
+
+  function join() {
+    live = connect(path, {
+      connected: () => {
+        offline = false;
+        // a little of the board says whether anything was missed, without reading all of it
+        read('?preview=true')
+          .then(found => {
+            if (found.revision !== revision) void resync();
+          })
+          .catch(() => {});
+        if (saver?.pending()) void saver.flush();
+      },
+      disconnected: () => (offline = true),
+      changes: message => {
+        const conflicts = message.clientId === live?.id ? [] : absorb(message);
+        heard(message.revision);
+        if (conflicts.length) void resync();
+      },
+      others: found => (others = found),
+      denied: ids => editor?.denied(ids),
+      gone: () => (gone = true),
+    });
+  }
+
+  function changing(ids: string[]) {
+    const added = ids.filter(id => !holding.includes(id));
+    const done = holding.filter(id => !ids.includes(id));
+    holding = ids;
+    if (added.length) live?.claim(added);
+    // others may have them once what was done to them is saved
+    if (done.length) void saver?.flush().then(() => live?.release(done.filter(id => !holding.includes(id))));
+  }
 
   function load() {
-    xfetch(path)
-      .then(res => res.json())
-      .then(result => {
-        const found: Sketchboard = result.data;
+    read()
+      .then(found => {
+        if (closed) return;
         revision = found.revision;
-        changedElsewhere = false;
-        saveState = 'saved';
         saver = createSaver({
           elements: found.elements ?? [],
+          // soon, so others see it soon
+          delay: 150,
           send: async change => {
-            const saved = await xfetch(`${path}/elements`, { method: 'PATCH', body: change }).then(res => res.json());
-            // a revision skipped is a save by someone else
-            if (saved.data.revision !== revision + 1) changedElsewhere = true;
-            revision = saved.data.revision;
+            const saved = await xfetch(`${path}/elements`, {
+              method: 'PATCH',
+              body: { ...change, clientId: live?.id },
+            }).then(res => res.json());
+            heard(saved.data.revision);
+            // someone else was changing some of it, so what they have is read back
+            if (saved.data.refused?.length) setTimeout(resync);
           },
           onState: (state, error) => {
             saveState = state;
@@ -57,8 +156,8 @@
           },
         });
         sketchboard = found;
-        loads++;
         onLoaded?.(found);
+        join();
       })
       .catch(() => {
         notifications.danger($LL.sketchboardLoadError());
@@ -78,20 +177,24 @@
       ask: proceed => void saver?.flush().then(() => (saver?.pending() ? (leaving = proceed) : proceed())),
     });
     return () => {
+      closed = true;
       unguard();
-      void saver?.flush();
+      clearTimeout(gap);
+      const leave = live;
+      void Promise.resolve(saver?.flush()).finally(() => leave?.close());
     };
   });
 </script>
 
-{#if sketchboard}
+{#if gone}
+  <p class="py-8 text-center text-gray-600 dark:text-gray-400" role="alert">{$LL.sketchboardDeleted()}</p>
+{:else if sketchboard}
   {#if sketchboard.description}
     <p class="mb-2 whitespace-pre-line break-words text-gray-600 dark:text-gray-400">{sketchboard.description}</p>
   {/if}
-  <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-2 text-sm text-gray-600 dark:text-gray-400">
-    {#if changedElsewhere}
-      <span role="alert">{$LL.sketchboardChangedElsewhere()}</span>
-      <SolidButton onClick={load} testid="sketchboard-reload">{$LL.sketchboardReload()}</SolidButton>
+  <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400">
+    {#if offline}
+      <span role="alert">{$LL.sketchboardOffline()}</span>
     {/if}
     <span role="status" data-testid="sketchboard-state">
       {#if readOnly}
@@ -105,15 +208,17 @@
       {/if}
     </span>
   </div>
-  {#key loads}
-    <SketchboardEditor
-      initial={sketchboard.elements}
-      {readOnly}
-      fileName={sketchboard.name}
-      onchange={elements => saver?.changed(elements)}
-      onfull={() => notifications.danger($LL.sketchboardFull())}
-    />
-  {/key}
+  <SketchboardEditor
+    bind:this={editor}
+    initial={sketchboard.elements}
+    {readOnly}
+    fileName={sketchboard.name}
+    {others}
+    onpresence={state => live?.presence(state)}
+    onchanging={changing}
+    onchange={elements => saver?.changed(elements)}
+    onfull={() => notifications.danger($LL.sketchboardFull())}
+  />
 {/if}
 {#if leaving}
   <DeleteConfirmation

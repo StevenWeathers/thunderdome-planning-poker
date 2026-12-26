@@ -1,11 +1,10 @@
 // Saving a sketchboard as it is drawn on. Only what differs from what was last saved is sent, which elements being
 // replaced rather than changed makes a matter of comparing objects. One save is under way at a time.
+import { merged, same } from './sketchMerge';
+import type { SketchChange } from './sketchMerge';
 import type { SketchElement } from './sketchModel';
 
-export interface SketchChange {
-  upsert: SketchElement[];
-  remove: string[];
-}
+export type { SketchChange };
 
 export type SaveState = 'saved' | 'saving' | 'failed';
 
@@ -82,6 +81,25 @@ export function createSaver(options: {
   }
 
   return {
+    /**
+     * takes in what the server now has, and gives what of it is to be shown. What is changed here and not yet saved is
+     * left alone, as saving it will put it over theirs, and is named so the board can be read again to make sure.
+     */
+    absorb(change: SketchChange) {
+      const mine = new Map(latest.map(el => [el.id, el]));
+      const dirty = (id: string) => mine.get(id) !== saved.get(id);
+      const conflicts = [...change.upsert.map(el => el.id), ...change.remove].filter(dirty);
+      const news: SketchChange = {
+        upsert: change.upsert.filter(el => !dirty(el.id) && !same(saved.get(el.id), el)),
+        remove: change.remove.filter(id => !dirty(id) && saved.has(id)),
+      };
+      news.upsert.forEach(el => saved.set(el.id, el));
+      news.remove.forEach(id => saved.delete(id));
+      latest = merged(latest, news);
+      return { ...news, conflicts };
+    },
+    /** the IDs of everything the server is known to have */
+    known: () => [...saved.keys()],
     changed(elements: SketchElement[]) {
       latest = elements;
       options.onState('saving');

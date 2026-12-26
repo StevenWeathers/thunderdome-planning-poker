@@ -37,7 +37,8 @@ var (
 	// ErrSketchboardLimitReached is returned when the owner has as many sketchboards as it can
 	ErrSketchboardLimitReached = errors.New("SKETCHBOARD_LIMIT_REACHED")
 	// ErrSketchboardFull is returned when the sketchboard would hold more elements than it can
-	ErrSketchboardFull = errors.New("SKETCHBOARD_FULL")
+	ErrSketchboardFull          = errors.New("SKETCHBOARD_FULL")
+	ErrSketchboardElementLocked = errors.New("SKETCHBOARD_ELEMENT_LOCKED")
 	// ErrSketchboardDeleteForbidden is returned when someone who neither made a sketchboard nor admins its owner
 	// deletes it
 	ErrSketchboardDeleteForbidden = errors.New("SKETCHBOARD_DELETE_FORBIDDEN")
@@ -126,7 +127,8 @@ var sketchElementTypes = []string{
 	"rect", "ellipse", "diamond", "frame", "note", "text", "draw", "line", "arrow",
 }
 
-func validSketchID(id string) bool {
+// ValidSketchID reports whether the ID could be an element's
+func ValidSketchID(id string) bool {
 	if id == "" || len(id) > sketchboardElementIDMaxLength {
 		return false
 	}
@@ -153,15 +155,15 @@ func withinSketch(values ...float64) bool {
 func (e *SketchElement) Validate() error {
 	points := len(e.Points)
 	switch {
-	case !validSketchID(e.ID), !slices.Contains(sketchElementTypes, e.Type),
+	case !ValidSketchID(e.ID), !slices.Contains(sketchElementTypes, e.Type),
 		e.Style != "sketchy" && e.Style != "clean",
 		!withinSketch(e.X, e.Y, e.W, e.H, e.Angle), e.Z < math.MinInt32 || e.Z > math.MaxInt32,
 		points%2 != 0 || points > 2*SketchboardMaxPoints || !withinSketch(e.Points...),
 		len(e.Pressures) > 0 && len(e.Pressures) != points/2 || !withinSketch(e.Pressures...),
 		(e.Type == "draw") != (points > 0),
 		utf8.RuneCountInString(e.Text) > SketchboardTextMaxLength,
-		e.From != "" && !validSketchID(e.From), e.To != "" && !validSketchID(e.To),
-		e.Group != "" && !validSketchID(e.Group),
+		e.From != "" && !ValidSketchID(e.From), e.To != "" && !ValidSketchID(e.To),
+		e.Group != "" && !ValidSketchID(e.Group),
 		// the colors are those of diagrams
 		!diagramColor(e.Color), !diagramColor(e.Fill):
 		return ErrSketchboardInvalid
@@ -176,12 +178,14 @@ type SketchboardChange struct {
 	Upsert []*SketchElement `json:"upsert"`
 	// Remove are the IDs of the elements taken away
 	Remove []string `json:"remove"`
+	// ClientID names the tab that made the change, so it can tell its own from those of others
+	ClientID string `json:"clientId,omitempty"`
 }
 
 // Validate checks every element and that none is named twice
 func (c *SketchboardChange) Validate() error {
 	if len(c.Upsert)+len(c.Remove) == 0 || len(c.Upsert) > SketchboardMaxElements ||
-		len(c.Remove) > SketchboardMaxElements {
+		len(c.Remove) > SketchboardMaxElements || len(c.ClientID) > sketchboardElementIDMaxLength {
 		return ErrSketchboardInvalid
 	}
 	seen := make(map[string]bool, len(c.Upsert)+len(c.Remove))
@@ -193,7 +197,7 @@ func (c *SketchboardChange) Validate() error {
 		seen[element.ID] = true
 	}
 	for _, id := range c.Remove {
-		if !validSketchID(id) || seen[id] {
+		if !ValidSketchID(id) || seen[id] {
 			return ErrSketchboardInvalid
 		}
 		seen[id] = true

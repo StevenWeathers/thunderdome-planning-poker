@@ -20661,7 +20661,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
-                "description": "adds, changes and removes elements of a sketchboard. Where two people change one element the later save stays. The body may be at most 1 MB.",
+                "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
                 "consumes": [
                     "application/json"
                 ],
@@ -27340,7 +27340,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
-                "description": "adds, changes and removes elements of a sketchboard. Where two people change one element the later save stays. The body may be at most 1 MB.",
+                "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
                 "consumes": [
                     "application/json"
                 ],
@@ -57246,7 +57246,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
-                "description": "adds, changes and removes elements of a sketchboard. Where two people change one element the later save stays. The body may be at most 1 MB.",
+                "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
                 "consumes": [
                     "application/json"
                 ],
@@ -66334,7 +66334,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
-                "description": "adds, changes and removes elements of a sketchboard. Where two people change one element the later save stays. The body may be at most 1 MB.",
+                "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
                 "consumes": [
                     "application/json"
                 ],
@@ -106495,7 +106495,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
-                "description": "adds, changes and removes elements of a sketchboard. Where two people change one element the later save stays. The body may be at most 1 MB.",
+                "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
                 "consumes": [
                     "application/json"
                 ],
@@ -136691,7 +136691,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/sketchboards/{sketchboardId}/elements": {
             "patch": {
-                "description": "adds, changes and removes elements of a sketchboard. Where two people change one element the later save stays. The body may be at most 1 MB.",
+                "description": "adds, changes and removes elements of a sketchboard, and tells those with it open. Where two people change one element the later save stays, except for elements someone is in the middle of changing, which are refused. The body may be at most 1 MB.",
                 "consumes": [
                     "application/json"
                 ],
@@ -157741,6 +157741,13 @@ const docTemplate = `{
         "http.sketchboardSaveResponse": {
             "type": "object",
             "properties": {
+                "refused": {
+                    "description": "Refused are the elements left as they were, someone else being in the middle of changing them",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "revision": {
                     "type": "integer"
                 }
@@ -173723,6 +173730,10 @@ const docTemplate = `{
         "thunderdome.SketchboardChange": {
             "type": "object",
             "properties": {
+                "clientId": {
+                    "description": "ClientID names the tab that made the change, so it can tell its own from those of others",
+                    "type": "string"
+                },
                 "remove": {
                     "description": "Remove are the IDs of the elements taken away",
                     "type": "array",

@@ -46,6 +46,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Sketchboards](#sketchboards)
   - [Who can use them](#who-can-use-them)
   - [Draw](#draw)
+  - [Work together](#work-together)
 - [Teams, Organizations, and Departments](#teams-organizations-and-departments)
   - [Organizations](#organizations)
   - [Create Organization](#create-organization)
@@ -1406,8 +1407,17 @@ setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 - Ctrl+Z undoes and Ctrl+Y redoes. Delete removes what is selected.
 - **Export JSON** downloads the board.
 
-Changes are saved as you draw. People don't yet see one another's changes live: you are told when someone else has saved
-the board, so reload to see it. Where two people change the same element, the later save is what stays.
+### Work together
+
+Changes are saved as you draw, and everyone with the sketchboard open sees them.
+
+- You see where others are pointing, what they have selected, and what they are dragging or drawing before they let go.
+- While someone moves, resizes or writes on an element it is theirs: it is outlined with their name, and no one else can
+  change it until they are done. It is freed if they disconnect, or after about a minute of doing nothing. This is apart
+  from **Lock**, which lasts until someone unlocks it. Selecting an element doesn't hold it.
+- Undo and redo reverse only your own changes, and leave what someone else has changed since.
+- Click a name in the corner of the board to follow where they are looking. Move the board to stop.
+- Viewers of a project see all of this, without being able to change anything.
 
 An organization, department, team or project holds up to 200 sketchboards, and a sketchboard up to 5,000 elements.
 

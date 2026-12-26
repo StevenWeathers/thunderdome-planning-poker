@@ -13721,14 +13721,6 @@ type RootTranslation = {
 	 */
 	sketchboardReadOnly: string
 	/**
-	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​t​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​.
-	 */
-	sketchboardChangedElsewhere: string
-	/**
-	 * R​e​l​o​a​d
-	 */
-	sketchboardReload: string
-	/**
 	 * Y​o​u​r​ ​l​a​s​t​ ​c​h​a​n​g​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.​ ​L​e​a​v​e​ ​a​n​d​ ​l​o​s​e​ ​t​h​e​m​?
 	 */
 	sketchboardLeaveConfirm: string
@@ -13852,6 +13844,15 @@ type RootTranslation = {
 	 * U​n​l​o​c​k
 	 */
 	sketchUnlock: string
+	/**
+	 * R​e​c​o​n​n​e​c​t​i​n​g​.​ ​C​h​a​n​g​e​s​ ​b​y​ ​o​t​h​e​r​s​ ​m​a​y​ ​b​e​ ​m​i​s​s​i​n​g​.
+	 */
+	sketchboardOffline: string
+	/**
+	 * F​o​l​l​o​w​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sketchFollow: RequiredParams<'name'>
 	/**
 	 * E​x​p​o​r​t​ ​J​S​O​N
 	 */
@@ -46520,14 +46521,6 @@ export type TranslationFunctions = {
 	 */
 	sketchboardReadOnly: () => LocalizedString
 	/**
-	 * Someone else has changed this sketchboard.
-	 */
-	sketchboardChangedElsewhere: () => LocalizedString
-	/**
-	 * Reload
-	 */
-	sketchboardReload: () => LocalizedString
-	/**
 	 * Your last changes could not be saved. Leave and lose them?
 	 */
 	sketchboardLeaveConfirm: () => LocalizedString
@@ -46651,6 +46644,14 @@ export type TranslationFunctions = {
 	 * Unlock
 	 */
 	sketchUnlock: () => LocalizedString
+	/**
+	 * Reconnecting. Changes by others may be missing.
+	 */
+	sketchboardOffline: () => LocalizedString
+	/**
+	 * Follow {name}
+	 */
+	sketchFollow: (arg: { name: string }) => LocalizedString
 	/**
 	 * Export JSON
 	 */

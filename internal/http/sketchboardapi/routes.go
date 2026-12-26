@@ -1,8 +1,23 @@
 package sketchboardapi
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardlive"
+)
 
 type guard func(http.HandlerFunc) http.HandlerFunc
+
+// exists reports whether the request's sketchboard is one of its owner's
+func (s *Service) exists(pathName string) func(*http.Request) bool {
+	return func(r *http.Request) bool {
+		ownerID, id := r.PathValue(pathName), r.PathValue("sketchboardId")
+		owner := ownerScope(pathName, ownerID)
+		_, err := s.SketchboardDataSvc.GetSketchboard(r.Context(), owner, id, 1)
+
+		return err == nil
+	}
+}
 
 // RegisterRoutes adds the sketchboards of organizations, departments and teams (on each of their paths), and of
 // projects when the instance has them. Everyone who works in the owner reads and draws on them, a project's viewers only
@@ -15,6 +30,12 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("PUT "+path+"/{sketchboardId}", write(s.handleUpdate(pathName)))
 		router.Handle("DELETE "+path+"/{sketchboardId}", write(s.handleDelete(pathName)))
 		router.Handle("PATCH "+path+"/{sketchboardId}/elements", write(s.handleSaveElements(pathName)))
+		if s.Live != nil {
+			// those with a board open see one another, who may is checked as they connect
+			router.Handle("GET "+path+"/{sketchboardId}/live", s.Live.ServeWs(sketchboardlive.Access{
+				Read: read, Write: write, Exists: s.exists(pathName),
+			}))
+		}
 	}
 
 	member := func(check guard) guard {

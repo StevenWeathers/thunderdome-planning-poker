@@ -8,5 +8,6 @@ func (s *Service) sketchboardAPI() *sketchboardapi.Service {
 		Guard:              s.guard(),
 		Logger:             s.Logger,
 		SketchboardDataSvc: s.SketchboardDataSvc,
+		Live:               s.sketchboardLive,
 	}
 }
