@@ -89,11 +89,11 @@
 </script>
 
 <!-- on small screens the menu is a bar with a button that opens a drawer, on larger ones it is beside the page -->
-<div class="flex items-center gap-3 bg-gray-800 px-4 py-3 text-white print:hidden md:hidden dark:bg-gray-900">
+<div class="flex items-center gap-3 border-b border-gray-300 bg-gray-200 px-4 py-3 text-gray-800 print:hidden md:hidden dark:border-gray-800 dark:bg-gray-950 dark:text-white">
   <button
     bind:this={menuButton}
     type="button"
-    class="rounded p-1 hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+    class="rounded p-1 hover:bg-gray-300 dark:hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
     aria-label={$LL.navOpenMenu()}
     aria-expanded={drawerOpen}
     data-testid="{menuType}-nav-open"
@@ -116,7 +116,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
       bind:this={drawer}
-      class="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-gray-800 text-white shadow-xl dark:bg-gray-900"
+      class="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-gray-200 text-gray-800 shadow-xl dark:bg-gray-950 dark:text-white"
       role="dialog"
       tabindex="-1"
       aria-modal="true"
@@ -128,7 +128,7 @@
         <button
           bind:this={closeButton}
           type="button"
-          class="rounded p-1 hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+          class="rounded p-1 hover:bg-gray-300 dark:hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
           aria-label={$LL.navCloseMenu()}
           data-testid="{menuType}-nav-close"
           onclick={() => closeDrawer()}
@@ -154,7 +154,7 @@
 {/if}
 
 <aside
-  class="hidden min-h-screen shrink-0 bg-gray-800 text-white transition-all duration-300 ease-in-out print:hidden md:block dark:bg-gray-900 {rail
+  class="hidden min-h-screen shrink-0 border-e border-gray-300 bg-gray-200 text-gray-800 transition-all duration-300 ease-in-out print:hidden md:block dark:border-gray-800 dark:bg-gray-950 dark:text-white {rail
     ? 'w-16'
     : 'w-64'}"
 >
@@ -162,7 +162,7 @@
     <button
       type="button"
       onclick={toggleRail}
-      class="rounded p-1 text-white hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+      class="rounded p-1 hover:bg-gray-300 dark:hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
       aria-label={rail ? $LL.navExpandMenu() : $LL.navCollapseMenu()}
       aria-expanded={!rail}
       data-testid="{menuType}-nav-toggle"

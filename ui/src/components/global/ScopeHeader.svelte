@@ -257,7 +257,7 @@
 
 <div
   bind:this={root}
-  class="relative mx-3 mb-2 rounded-md border border-gray-700 bg-gray-900/60 p-2 dark:bg-black/30"
+  class="relative mx-3 mb-2 rounded-md border border-gray-300 bg-white p-2 dark:border-gray-700 dark:bg-gray-900"
   data-testid="nav-scope"
   role="presentation"
   onkeydown={onKeydown}
@@ -265,10 +265,10 @@
 >
   {#if info?.parents.length}
     <nav aria-label={typeLabel}>
-      <ol class="mb-1 flex flex-wrap items-center gap-x-1 text-xs text-gray-400">
+      <ol class="mb-1 flex flex-wrap items-center gap-x-1 text-xs text-gray-600 dark:text-gray-400">
         {#each info.parents as parent (parent.href)}
           <li class="flex min-w-0 items-center">
-            <a href={parent.href} class="truncate hover:text-white hover:underline" title={parent.name}>{parent.name}</a>
+            <a href={parent.href} class="truncate hover:text-gray-900 hover:underline dark:hover:text-white" title={parent.name}>{parent.name}</a>
             <ChevronRight size={12} class="ms-1 shrink-0 rtl:rotate-180" />
           </li>
         {/each}
@@ -277,16 +277,16 @@
   {/if}
   <div class="flex items-center justify-between gap-2">
     <div class="min-w-0">
-      <div class="break-words text-sm font-semibold text-white" data-testid="nav-scope-name">
+      <div class="break-words text-sm font-semibold text-gray-900 dark:text-white" data-testid="nav-scope-name">
         {info?.name ?? (scope.type === 'admin' ? typeLabel : '')}
       </div>
-      <div class="text-[10px] uppercase tracking-wider text-gray-400">{typeLabel}</div>
+      <div class="text-[10px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{typeLabel}</div>
     </div>
     {#if canSwitch}
       <button
         bind:this={toggle}
         type="button"
-        class="shrink-0 rounded p-1 text-gray-300 hover:bg-gray-700 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+        class="shrink-0 rounded p-1 text-gray-600 hover:bg-gray-200 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="{$LL.navSwitch()}: {typeLabel}"
@@ -299,25 +299,25 @@
   </div>
   {#if open}
     <ul
-      class="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-md border border-gray-700 bg-gray-800 py-1 shadow-lg dark:bg-gray-900"
+      class="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-md border border-gray-300 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
       data-testid="nav-scope-list"
     >
       {#if siblings === undefined}
-        <li class="px-3 py-1 text-xs text-gray-400" role="status">…</li>
+        <li class="px-3 py-1 text-xs text-gray-600 dark:text-gray-400" role="status">…</li>
       {:else}
         {#each siblings as sibling (sibling.id)}
           <li>
             <a
               href={sibling.href}
-              class="block break-words px-3 py-1.5 text-sm text-gray-200 hover:bg-gray-700 {sibling.id === currentScopeId
-                ? 'font-semibold text-white'
+              class="block break-words px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200 dark:text-gray-200 dark:hover:bg-gray-700 {sibling.id === currentScopeId
+                ? 'font-semibold text-gray-900 dark:text-white'
                 : ''}"
               aria-current={sibling.id === currentScopeId ? 'true' : undefined}
               onclick={() => closeList()}>{sibling.name}</a
             >
           </li>
         {:else}
-          <li class="px-3 py-1 text-xs text-gray-400">{$LL.navSwitchEmpty()}</li>
+          <li class="px-3 py-1 text-xs text-gray-600 dark:text-gray-400">{$LL.navSwitchEmpty()}</li>
         {/each}
       {/if}
     </ul>

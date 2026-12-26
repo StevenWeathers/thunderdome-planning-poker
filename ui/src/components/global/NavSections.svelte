@@ -34,11 +34,11 @@
     {@const label = group.key ? labels[group.key] : ''}
     {@const isCollapsed = !!group.key && !rail && collapsed.includes(group.key)}
     {@const listId = `${testPrefix}-section-${group.key || 'main'}`}
-    <li class={rail && index > 0 ? 'mt-2 border-t border-gray-700 pt-2' : 'mt-1'}>
+    <li class={rail && index > 0 ? 'mt-2 border-t border-gray-300 pt-2 dark:border-gray-700' : 'mt-1'}>
       {#if label && !rail}
         <button
           type="button"
-          class="flex w-full items-center justify-between px-4 py-1 text-start text-xs font-semibold uppercase tracking-wider text-gray-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+          class="flex w-full items-center justify-between px-4 py-1 text-start text-xs font-semibold uppercase tracking-wider text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
           aria-expanded={!isCollapsed}
           aria-controls={listId}
           data-testid="{testPrefix}-nav-section"
@@ -55,9 +55,9 @@
             <li>
               <a
                 href={item.path}
-                class="mx-2 flex items-center rounded-md p-2 text-sm hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 {rail
+                class="mx-2 flex items-center rounded-md p-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400 {rail
                   ? 'justify-center'
-                  : 'px-3'} {active ? 'bg-indigo-500 text-white hover:bg-indigo-500' : 'text-gray-200'}"
+                  : 'px-3'} {active ? 'bg-indigo-500 text-white' : 'text-gray-700 hover:bg-gray-300 dark:text-gray-200 dark:hover:bg-gray-700'}"
                 data-testid="{testPrefix}-nav-item"
                 aria-current={active ? 'page' : undefined}
                 aria-label={rail ? item.label : undefined}
