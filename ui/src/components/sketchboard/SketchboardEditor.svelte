@@ -18,6 +18,7 @@
     Palette,
     PanelsTopLeft,
     Pencil,
+    WandSparkles,
     Redo2,
     Square,
     StickyNote,
@@ -60,6 +61,7 @@
     topZ,
     turned,
   } from './sketchModel';
+  import { recognize } from './shapeRecognition';
   import type { Point, SketchElement, SketchKind } from './sketchModel';
   import { clipboardText, pasted, pastedFrom } from './sketchClipboard';
   import { fileText, fromFile, readFile, rehomed } from './sketchFile';
@@ -137,7 +139,7 @@
   }: Props = $props();
 
   type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
-  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'stamp' | 'eraser' | 'lasso' | 'bucket' | 'laser';
+  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'smart' | 'text' | 'note' | 'stamp' | 'eraser' | 'lasso' | 'bucket' | 'laser';
   const isDrawn = (t: Tool): t is Drawn => ['rect', 'ellipse', 'diamond', 'arrow', 'line', 'frame'].includes(t);
   const tools = $derived([
     { tool: 'select' as const, label: $LL.sketchToolSelect(), key: 'v', icon: MousePointer2 },
@@ -148,6 +150,8 @@
     { tool: 'arrow' as const, label: $LL.sketchToolArrow(), key: 'a', icon: MoveUpRight },
     { tool: 'line' as const, label: $LL.sketchToolLine(), key: 'l', icon: Minus },
     { tool: 'draw' as const, label: $LL.sketchToolDraw(), key: 'd', icon: Pencil },
+    // SPIKE: the label isn't translated yet
+    { tool: 'smart' as const, label: 'Draw to shape', key: 'x', icon: WandSparkles },
     { tool: 'text' as const, label: $LL.sketchToolText(), key: 't', icon: Type },
     { tool: 'note' as const, label: $LL.sketchToolNote(), key: 'n', icon: StickyNote },
     { tool: 'frame' as const, label: $LL.sketchToolFrame(), key: 'f', icon: Frame },
@@ -333,7 +337,7 @@
         .map(key => [key, kept(key, nextFor(kind)[key], kind)]),
     ) as Partial<SketchElement>;
 
-  const panelKind = $derived(isDrawn(tool) || tool === 'draw' || tool === 'text' || tool === 'note' ? tool : undefined);
+  const panelKind = $derived(tool === 'smart' ? 'draw' : isDrawn(tool) || tool === 'draw' || tool === 'text' || tool === 'note' ? tool : undefined);
 
   /** whether a property changes this element, which for a pencil stroke depends on it making a loop */
   const takes = (key: keyof Look, el: SketchElement) => applies[key](el.type) || (key === 'fill' && isClosed(el));
@@ -755,6 +759,21 @@
       byId,
     )?.id;
 
+  /** SPIKE: the element a stroke was meant to be, if it looks enough like one */
+  function shapeFrom(raw: Point[], id: string): SketchElement | undefined {
+    const found = recognize(raw, 24 / view.zoom);
+    if (!found) return;
+    const base = { id, z: 0, style: next.style };
+    if (found.type === 'line' || found.type === 'arrow') {
+      const { type, from, to } = found;
+      const ends = type === 'arrow' ? { from: shapeAt(from, id), to: shapeAt(to, id) } : {};
+      return { ...base, ...drawn(type), type, x: from.x, y: from.y, w: to.x - from.x, h: to.y - from.y, angle: 0, ...ends };
+    }
+    const type = found.type === 'rectangle' ? 'rect' : found.type;
+    const { x, y, w, h, angle } = found;
+    return { ...base, ...drawn(type), type, x, y, w, h, angle };
+  }
+
   /** an arrow as free ends where it is now drawn, keeping only the attachments to the shapes asked for */
   function freed(el: SketchElement, keep: (shape: string) => boolean = () => true): SketchElement {
     const [a, b] = arrowEnds(el, byId);
@@ -882,7 +901,7 @@
       gesture = { ...base, kind: 'pan', view, screen };
       return;
     }
-    if (tool === 'draw') {
+    if (tool === 'draw' || tool === 'smart') {
       selected = new Set();
       gesture = { ...base, kind: 'draw', raw: [rawPoint(event)], id: newId() };
       return schedule();
@@ -1108,8 +1127,12 @@
       // half a screen pixel, so a stroke drawn zoomed in keeps its detail
       if (room(1)) {
         // under the ID it was shown to others by, so theirs becomes the saved one
-        const stroke = strokeElement(done.raw, next.style, 0.5 / view.zoom, done.id);
-        set([...elements, { ...stroke, z: topZ(elements) + 1, ...drawn('draw') }]);
+        const shape = tool === 'smart' ? shapeFrom(done.raw, done.id) : undefined;
+        const stroke = shape ?? {
+          ...strokeElement(done.raw, next.style, 0.5 / view.zoom, done.id),
+          ...drawn('draw'),
+        };
+        set([...elements, { ...stroke, z: topZ(elements) + 1 }]);
       }
     } else if (done.kind === 'band') {
       const band = boxOf([done.from, at]);
