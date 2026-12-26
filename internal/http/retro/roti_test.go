@@ -118,7 +118,9 @@ func TestShowIcebreaker(t *testing.T) {
 	}
 
 	t.Run("is for facilitators", func(t *testing.T) {
-		assert.Contains(t, facilitatorOnlyEvents(), "icebreaker_show")
-		assert.NotContains(t, facilitatorOnlyEvents(), "roti_submit")
+		events, facilitatorEvents := (&Service{}).events(wshub.Facilitation{})
+		assert.Contains(t, facilitatorEvents, "icebreaker_show")
+		assert.Contains(t, events, "roti_submit")
+		assert.NotContains(t, facilitatorEvents, "roti_submit")
 	})
 }

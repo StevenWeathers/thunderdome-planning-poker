@@ -184,8 +184,9 @@ type RoomType struct {
 	Config Config
 	// Events are the events a client or the API may send, by name
 	Events map[string]Handler
-	// FacilitatorOnly names the events only a facilitator may send, as ConfirmFacilitator says
-	FacilitatorOnly map[string]struct{}
+	// FacilitatorEvents are the events only a facilitator may send, as ConfirmFacilitator says. An event is declared in
+	// Events or here, never both, so that one that needs a facilitator can't be left open by forgetting a second list.
+	FacilitatorEvents map[string]Handler
 	// ConfirmFacilitator returns an error unless the user is a facilitator of the room
 	ConfirmFacilitator func(roomID string, userID string) error
 	// RetreatUser marks a user who has left the room and returns what is told to the others, nothing when it is not
@@ -211,6 +212,19 @@ type RoomType struct {
 func NewHub(logger *otelzap.Logger, room RoomType) *Hub {
 	config := room.Config
 
+	handlers := make(map[string]Handler, len(room.Events)+len(room.FacilitatorEvents))
+	for name, handler := range room.Events {
+		handlers[name] = handler
+	}
+	facilitatorOnly := make(map[string]struct{}, len(room.FacilitatorEvents))
+	for name, handler := range room.FacilitatorEvents {
+		if _, declared := handlers[name]; declared {
+			panic("wshub: event " + name + " is declared both as an event and as a facilitator event")
+		}
+		handlers[name] = handler
+		facilitatorOnly[name] = struct{}{}
+	}
+
 	return &Hub{
 		broadcast:                 make(chan Message),
 		unicast:                   make(chan unicastMessage),
@@ -223,8 +237,8 @@ func NewHub(logger *otelzap.Logger, room RoomType) *Hub {
 		disconnect:                make(chan []member),
 		logger:                    logger,
 		config:                    &config,
-		eventHandlers:             room.Events,
-		facilitatorOnlyOperations: room.FacilitatorOnly,
+		eventHandlers:             handlers,
+		facilitatorOnlyOperations: facilitatorOnly,
 		confirmFacilitator:        room.ConfirmFacilitator,
 		retreatUser:               room.RetreatUser,
 		confirmParticipant:        room.RequireParticipant,
