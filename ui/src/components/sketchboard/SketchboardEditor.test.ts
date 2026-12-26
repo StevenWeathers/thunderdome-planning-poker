@@ -403,6 +403,23 @@ describe('SketchboardEditor', () => {
     fire('pointerup', 400);
   });
 
+  // Tailwind draws no outline from a width and color without the style
+  it('outlines the chosen swatch of an element, not only colors the outline', async () => {
+    const board = setup([]);
+    await board.pick('Rectangle');
+    for (const group of ['Stroke color', 'Background color']) {
+      const swatch = page.getByRole('group', { name: group }).getByRole('button', { name: 'Blue' });
+      await userEvent.click(swatch);
+      await expect.element(swatch).toHaveClass('outline', 'outline-2');
+    }
+  });
+
+  it('outlines the chosen canvas color', async () => {
+    render(SketchboardEditor, { initial: [], background: 'blue', onbackground: vi.fn() });
+    await userEvent.click(page.getByRole('button', { name: 'Canvas background', exact: true }));
+    await expect.element(page.getByRole('button', { name: 'Blue', exact: true })).toHaveClass('outline', 'outline-2');
+  });
+
   it('offers canvas colors and takes over the window until Escape', async () => {
     const onbackground = vi.fn();
     const screen = render(SketchboardEditor, { initial: [], onbackground });

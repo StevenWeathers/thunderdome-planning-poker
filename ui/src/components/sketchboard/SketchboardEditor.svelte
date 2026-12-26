@@ -1843,7 +1843,7 @@
           <button
             type="button"
             class="h-7 w-7 rounded-md border {background === value
-              ? 'outline-2 outline-offset-1 outline-blue-500'
+              ? 'outline outline-2 outline-offset-1 outline-blue-500'
               : 'border-gray-300 dark:border-gray-600'}"
             style:background-color={canvasColors[dark ? 'dark' : 'light'][value]}
             aria-label={label}
