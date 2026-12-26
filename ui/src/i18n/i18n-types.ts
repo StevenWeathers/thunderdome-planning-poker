@@ -15359,6 +15359,26 @@ type RootTranslation = {
 	 */
 	diagramFit: string
 	/**
+	 * G​r​i​d
+	 */
+	diagramGrid: string
+	/**
+	 * N​o​n​e
+	 */
+	diagramGridNone: string
+	/**
+	 * D​o​t​s
+	 */
+	diagramGridDots: string
+	/**
+	 * L​i​n​e​s
+	 */
+	diagramGridLines: string
+	/**
+	 * G​r​i​d​ ​c​o​l​o​r
+	 */
+	diagramGridColor: string
+	/**
 	 * C​a​n​v​a​s​ ​c​h​a​n​g​e​d
 	 */
 	diagramHistoryCanvas: string
@@ -48944,6 +48964,26 @@ export type TranslationFunctions = {
 	 * Fit to screen
 	 */
 	diagramFit: () => LocalizedString
+	/**
+	 * Grid
+	 */
+	diagramGrid: () => LocalizedString
+	/**
+	 * None
+	 */
+	diagramGridNone: () => LocalizedString
+	/**
+	 * Dots
+	 */
+	diagramGridDots: () => LocalizedString
+	/**
+	 * Lines
+	 */
+	diagramGridLines: () => LocalizedString
+	/**
+	 * Grid color
+	 */
+	diagramGridColor: () => LocalizedString
 	/**
 	 * Canvas changed
 	 */

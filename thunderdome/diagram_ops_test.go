@@ -110,7 +110,12 @@ func TestDiagramCanvasOp(t *testing.T) {
 	assert.Equal(t, "blue", data.Background)
 	require.NoError(t, set("background", `""`))
 	assert.Empty(t, data.Background)
-	for field, value := range map[string]string{"background": `"plaid"`, "nodes": `"blue"`} {
+	require.NoError(t, set("grid", `"lines"`))
+	require.NoError(t, set("gridColor", `"green"`))
+	assert.Equal(t, DiagramData{Nodes: []DiagramNode{}, Edges: []DiagramEdge{}, Grid: "lines", GridColor: "green"}, data)
+	for field, value := range map[string]string{
+		"background": `"plaid"`, "grid": `"hex"`, "gridColor": `"plaid"`, "nodes": `"blue"`,
+	} {
 		assert.ErrorIs(t, set(field, value), ErrDiagramInvalid)
 		data = DiagramData{}
 	}

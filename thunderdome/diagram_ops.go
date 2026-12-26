@@ -137,6 +137,10 @@ func (d *DiagramData) Apply(name string, ops []DiagramOp) (string, error) {
 				switch field {
 				case "background":
 					d.Background = set
+				case "grid":
+					d.Grid = set
+				case "gridColor":
+					d.GridColor = set
 				default:
 					return name, ErrDiagramInvalid
 				}

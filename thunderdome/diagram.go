@@ -210,6 +210,10 @@ type DiagramData struct {
 	Edges []DiagramEdge `json:"edges"`
 	// Background is the color of the canvas, empty for the default
 	Background string `json:"background,omitempty" enums:"gray,blue,yellow,pink"`
+	// Grid is the grid shown while editing, dots when empty
+	Grid string `json:"grid,omitempty" enums:"none,lines"`
+	// GridColor is the color of the grid, empty for the default
+	GridColor string `json:"gridColor,omitempty" enums:"blue,green,orange,pink"`
 }
 
 var diagramImageID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -232,6 +236,12 @@ func (d *DiagramData) Validate() error {
 	}
 	if !slices.Contains([]string{"", "gray", "blue", "yellow", "pink"}, d.Background) {
 		return &DiagramDataError{"its background isn't one there is"}
+	}
+	if !slices.Contains([]string{"", "none", "lines"}, d.Grid) {
+		return &DiagramDataError{"its grid isn't one there is"}
+	}
+	if !slices.Contains([]string{"", "blue", "green", "orange", "pink"}, d.GridColor) {
+		return &DiagramDataError{"its grid color isn't one there is"}
 	}
 	if len(d.Nodes) > DiagramMaxNodes {
 		return &DiagramDataError{fmt.Sprintf("it has more than %d shapes", DiagramMaxNodes)}

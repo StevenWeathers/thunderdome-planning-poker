@@ -161,9 +161,15 @@ export interface DiagramKey {
   references?: string[];
 }
 
+export type DiagramGrid = '' | 'none' | 'lines';
+export type DiagramGridColor = '' | 'blue' | 'green' | 'orange' | 'pink';
+
 /** how the canvas under a drawing looks, a field left out being the default */
 export interface DiagramCanvas {
   background?: CanvasColor;
+  /** the grid shown while editing, dots when left out */
+  grid?: DiagramGrid;
+  gridColor?: DiagramGridColor;
 }
 
 export interface DiagramData extends DiagramCanvas {

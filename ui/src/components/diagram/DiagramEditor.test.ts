@@ -130,6 +130,21 @@ describe('DiagramEditor', () => {
     expect(latest()).not.toHaveProperty('background');
   });
 
+  it('shows the grid chosen for the diagram', async () => {
+    const { latest, view } = open({ nodes: [server], edges: [] });
+    const shown = (id: string) => view.container.querySelector(`[data-testid="${id}"]`);
+
+    expect(shown('diagram-grid-dots')).not.toBeNull();
+    await page.getByRole('button', { name: 'Canvas background' }).click();
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Grid' }), 'Lines');
+    await page.getByRole('button', { name: 'Grid color: Green' }).click();
+    expect(latest()).toMatchObject({ grid: 'lines', gridColor: 'green' });
+    await expect.poll(() => shown('diagram-grid-lines')?.getAttribute('stroke')).toBe('#86efac');
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Grid' }), 'None');
+    await expect.poll(() => shown('diagram-grid')).toBeNull();
+  });
+
   it('shows where others are', async () => {
     open(
       { nodes: [server], edges: [] },

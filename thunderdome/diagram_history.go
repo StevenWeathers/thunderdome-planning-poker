@@ -100,7 +100,8 @@ func sameDiagramValue(a any, b any) bool {
 
 // CompareDiagrams counts what differs from one drawing to another
 func CompareDiagrams(beforeName string, before DiagramData, afterName string, after DiagramData) DiagramChanges {
-	changes := DiagramChanges{Renamed: beforeName != afterName, Canvas: before.Background != after.Background}
+	changes := DiagramChanges{Renamed: beforeName != afterName, Canvas: before.Background != after.Background ||
+		before.Grid != after.Grid || before.GridColor != after.GridColor}
 
 	nodes := make(map[string]DiagramNode, len(before.Nodes))
 	for _, n := range before.Nodes {

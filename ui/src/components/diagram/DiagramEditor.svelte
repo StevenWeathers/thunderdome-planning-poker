@@ -107,6 +107,8 @@
     DiagramColor,
     DiagramData,
     DiagramEdge,
+    DiagramGrid,
+    DiagramGridColor,
     DiagramHead,
     DiagramLink,
     DiagramNode,
@@ -305,6 +307,24 @@
     ['yellow', $LL.diagramColorYellow()],
     ['pink', $LL.diagramColorPink()],
   ]);
+
+  const GRID_COLORS: Record<DiagramTheme, Record<DiagramGridColor, string>> = {
+    light: { '': '#c3c9d2', blue: '#93c5fd', green: '#86efac', orange: '#fdba74', pink: '#f9a8d4' },
+    dark: { '': '#4b5563', blue: '#2b5a99', green: '#22703f', orange: '#9a4a20', pink: '#94305f' },
+  };
+  const grids = $derived<[DiagramGrid, string][]>([
+    ['none', $LL.diagramGridNone()],
+    ['', $LL.diagramGridDots()],
+    ['lines', $LL.diagramGridLines()],
+  ]);
+  const gridColors = $derived<[DiagramGridColor, string][]>([
+    ['', $LL.diagramColorDefault()],
+    ['blue', $LL.diagramColorBlue()],
+    ['green', $LL.diagramColorGreen()],
+    ['orange', $LL.diagramColorOrange()],
+    ['pink', $LL.diagramColorPink()],
+  ]);
+  const gridColor = $derived(GRID_COLORS[theme][data.gridColor ?? '']);
 
   // how the canvas looks is everyone's, and not something to be undone along with the drawing
   const setCanvas = (fields: Record<string, string>) => onOps([{ op: 'canvas', fields }]);
@@ -1293,10 +1313,22 @@
             patternUnits="userSpaceOnUse"
             patternTransform="translate({view.x} {view.y}) scale({view.zoom})"
           >
-            <circle cx="1" cy="1" r="1" class="fill-gray-300 dark:fill-gray-700" />
+            {#if data.grid === 'lines'}
+            <path
+              d="M{GRID * 2} 0H0V{GRID * 2}"
+              fill="none"
+              stroke={gridColor}
+              stroke-width={1 / view.zoom}
+              data-testid="diagram-grid-lines"
+            />
+          {:else}
+            <circle cx="1" cy="1" r="1" fill={gridColor} data-testid="diagram-grid-dots" />
+          {/if}
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#diagram-grid)" />
+        {#if data.grid !== 'none'}
+          <rect width="100%" height="100%" fill="url(#diagram-grid)" data-testid="diagram-grid" />
+        {/if}
 
         <g transform="translate({view.x} {view.y}) scale({view.zoom})">
           {#each stacked.groups as node (node.id)}
@@ -1619,6 +1651,35 @@
               ></button>
             {/each}
           </div>
+          <label class="block">
+            <span class="mb-1 block font-semibold">{$LL.diagramGrid()}</span>
+            <select
+              class={fieldClass}
+              value={data.grid ?? ''}
+              onchange={event => setCanvas({ grid: event.currentTarget.value })}
+            >
+              {#each grids as [value, label] (value)}
+                <option {value}>{label}</option>
+              {/each}
+            </select>
+          </label>
+          {#if data.grid !== 'none'}
+            <div class="flex gap-1" role="group" aria-label={$LL.diagramGridColor()}>
+              {#each gridColors as [value, label] (value)}
+                <button
+                  type="button"
+                  class="h-7 w-7 rounded-full border {(data.gridColor ?? '') === value
+                    ? 'outline-2 outline-offset-1 outline-blue-500'
+                    : 'border-gray-300 dark:border-gray-600'}"
+                  style:background-color={GRID_COLORS[theme][value]}
+                  title={label}
+                  aria-label="{$LL.diagramGridColor()}: {label}"
+                  aria-pressed={(data.gridColor ?? '') === value}
+                  onclick={() => setCanvas({ gridColor: value })}
+                ></button>
+              {/each}
+            </div>
+          {/if}
         </div>
       {/if}
 
