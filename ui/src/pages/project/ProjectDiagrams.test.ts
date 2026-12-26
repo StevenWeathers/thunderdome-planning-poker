@@ -38,4 +38,28 @@ describe('ProjectDiagrams search', () => {
     await expect.element(page.getByText('Second')).not.toBeInTheDocument();
     expect(page.getByRole('link', { name: 'First' }).element().getAttribute('href')).toMatch(/diagrams\/a\?show=n$/);
   });
+
+  it('acts on a diagram with icon buttons named for it', async () => {
+    user.create({ id: 'u', name: 'Sam', rank: 'REGISTERED' } as any);
+    const xfetch = vi.fn((path: string) =>
+      Promise.resolve({
+        json: () =>
+          Promise.resolve(
+            path.endsWith('/diagrams')
+              ? { data: [diagram('a', 'First', 'Orders DB')] }
+              : { data: { name: 'Project' }, meta: { role: 'ADMIN' } },
+          ),
+      }),
+    );
+    render(ProjectDiagrams, {
+      xfetch: xfetch as any,
+      router: { route: vi.fn() },
+      notifications: { danger: vi.fn() } as any,
+      projectId: 'p',
+    });
+
+    await expect.element(page.getByRole('button', { name: 'Clone First' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Move First' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Delete First' })).toBeVisible();
+  });
 });

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { Copy, FolderInput, Trash2 } from '@lucide/svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -255,30 +256,37 @@
               {diagram.version ? $LL.diagramVersionNumber({ version: diagram.version }) : $LL.diagramUnpublished()}
             </span>
             {#if canEdit}
-              <span class="flex gap-3">
+              <span class="flex items-center gap-3">
                 <button
                   type="button"
-                  class="text-blue-600 hover:underline dark:text-sky-400"
+                  class="hover:text-gray-900 dark:hover:text-white"
+                  aria-label="{$LL.diagramClone()} {diagram.name}"
+                  title={$LL.diagramClone()}
                   onclick={() => (transfer = { diagram, mode: 'clone' })}
                   data-testid="diagram-clone"
                 >
-                  {$LL.diagramClone()}
+                  <Copy class="h-4 w-4" />
                 </button>
                 {#if isAdmin}
                   <button
                     type="button"
-                    class="text-blue-600 hover:underline dark:text-sky-400"
+                    class="hover:text-gray-900 dark:hover:text-white"
+                    aria-label="{$LL.diagramMove()} {diagram.name}"
+                    title={$LL.diagramMove()}
                     onclick={() => (transfer = { diagram, mode: 'move' })}
                     data-testid="diagram-move"
                   >
-                    {$LL.diagramMove()}
+                    <FolderInput class="h-4 w-4" />
                   </button>
                   <button
                     type="button"
-                    class="text-red-600 hover:underline dark:text-red-400"
+                    class="hover:text-red-600"
+                    aria-label="{$LL.delete()} {diagram.name}"
+                    title={$LL.delete()}
                     onclick={() => (deleting = diagram)}
+                    data-testid="diagram-delete"
                   >
-                    {$LL.delete()}
+                    <Trash2 class="h-4 w-4" />
                   </button>
                 {/if}
               </span>
