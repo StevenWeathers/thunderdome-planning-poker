@@ -69,6 +69,8 @@ export type RoadmapOwnerInfo = {
   name: string;
   /** may create and change roadmaps */
   canManage: boolean;
+  /** a viewer of the project, or of one that is archived, who changes nothing in it */
+  readOnly?: boolean;
   /** the features a project has turned off */
   disabledFeatures?: ProjectFeature[];
   /** the names of what the owner is in, for the page heading */
@@ -90,6 +92,7 @@ export async function loadRoadmapOwner(
       return {
         name: data.name,
         canManage: globalAdmin || meta?.role === 'ADMIN' || !!meta?.canManage,
+        readOnly: (!globalAdmin && meta?.role === 'VIEWER') || !!data.archivedAt,
         disabledFeatures: meta?.disabledFeatures,
       };
     case 'team':

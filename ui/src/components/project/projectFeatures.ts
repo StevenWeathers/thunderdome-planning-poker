@@ -54,6 +54,7 @@ export function offeredFeatures(): ProjectFeature[] {
     'feedback',
     'dependencies',
     'diagrams',
+    'sketchboards',
     'cycles',
     'cooldown',
     'pitches',

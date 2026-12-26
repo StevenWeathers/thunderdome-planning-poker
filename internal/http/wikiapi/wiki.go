@@ -1070,12 +1070,12 @@ func (s *Service) handleWikiPagePurge(pathName string) http.HandlerFunc {
 
 // wikiIsPaid says whether the wiki's owner has a subscription, or the instance doesn't require one
 func (s *Service) wikiIsPaid(r *http.Request, scope thunderdome.WikiScope) (bool, error) {
-	return s.wikiPaid(r.Context(), scope, r.PathValue("orgId"))
+	return s.OwnerPaid(r.Context(), scope, r.PathValue("orgId"))
 }
 
-// wikiPaid is wikiIsPaid for a wiki that isn't the one in the request's path, whose organization is orgID where it has
+// OwnerPaid is wikiIsPaid for a wiki that isn't the one in the request's path, whose organization is orgID where it has
 // one
-func (s *Service) wikiPaid(ctx context.Context, scope thunderdome.WikiScope, orgID string) (bool, error) {
+func (s *Service) OwnerPaid(ctx context.Context, scope thunderdome.WikiScope, orgID string) (bool, error) {
 	switch {
 	case scope.ProjectID != "":
 		return s.Guard.ProjectIsPaid(ctx, scope.ProjectID)
@@ -1264,16 +1264,16 @@ func (s *Service) handleGetWikiAttachment(pathName string) http.HandlerFunc {
 
 // wikiImagesLimit is the most the images counting towards the same total as the wiki's may take up
 func (s *Service) wikiImagesLimit(r *http.Request, scope thunderdome.WikiScope) (int64, error) {
-	return s.wikiImagesLimitFor(r.Context(), scope, r.PathValue("orgId"))
+	return s.WikiImagesLimit(r.Context(), scope, r.PathValue("orgId"))
 }
 
-// wikiImagesLimitFor is wikiImagesLimit for a wiki that isn't the one in the request's path
-func (s *Service) wikiImagesLimitFor(ctx context.Context, scope thunderdome.WikiScope, orgID string) (int64, error) {
+// WikiImagesLimit is wikiImagesLimit for a wiki that isn't the one in the request's path
+func (s *Service) WikiImagesLimit(ctx context.Context, scope thunderdome.WikiScope, orgID string) (int64, error) {
 	if scope.ProjectID != "" {
 		return s.ProjectImagesLimit(ctx, scope.ProjectID)
 	}
 
-	paid, err := s.wikiPaid(ctx, scope, orgID)
+	paid, err := s.OwnerPaid(ctx, scope, orgID)
 	if err != nil || !paid {
 		return thunderdome.ProjectImagesMaxFreeBytes, err
 	}
@@ -1562,6 +1562,7 @@ func (s *Service) RegisterWikiRoutes(router *http.ServeMux, path string, pathNam
 	router.Handle("GET "+path+"/items", member(s.handleGetWikiItems(pathName)))
 	router.Handle("GET "+path+"/items/options", member(s.handleGetWikiItemOptions(pathName)))
 	router.Handle("GET "+path+"/diagrams", member(s.handleGetWikiDiagrams(pathName)))
+	router.Handle("GET "+path+"/sketchboards", member(s.handleGetWikiSketchboards(pathName)))
 	router.Handle("GET "+path+"/report", member(s.handleGetWikiReport(pathName)))
 	router.Handle("GET "+path+"/search", member(s.handleSearchWikiPages(pathName)))
 	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))

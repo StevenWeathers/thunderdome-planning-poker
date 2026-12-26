@@ -63,6 +63,9 @@ func (s *Service) registerPeopleRoutes(router *http.ServeMux, prefix string, sig
 	rituals.RegisterRoutes(router, prefix, live.checkin)
 	s.reviews().RegisterRoutes(router, prefix)
 	s.strategy().RegisterGoalRoutes(router, prefix)
+	if s.Config.FeatureSketchboard {
+		s.sketchboardAPI().RegisterRoutes(router, prefix, s.Config.FeatureProject)
+	}
 	orgs.RegisterRoutes(router, prefix)
 	if s.SCIMDataSvc != nil && s.Config.OrganizationsEnabled {
 		s.scimAPI().RegisterRoutes(router, prefix)

@@ -70,6 +70,12 @@ export function statisticSections(LL: TranslationFunctions, config: typeof AppCo
             { key: 'teamCheckinsCount', label: LL.teamCheckins() },
             { key: 'teamHealthChecksCount', label: LL.healthChecks(), enabled: config.FeatureHealthCheck },
             { key: 'shoutoutCount', label: LL.adminStatShoutouts() },
+            { key: 'sketchboardCount', label: LL.sketchboards(), enabled: config.FeatureSketchboard },
+            {
+              key: 'sketchboardLast30DaysCount',
+              label: LL.adminStatNewSketchboards(),
+              enabled: config.FeatureSketchboard,
+            },
             { key: 'privateFeedbackCount', label: LL.adminStatPrivateFeedback() },
             { key: 'disabledMemberCount', label: LL.adminStatDisabledMembers() },
             subscriptions('teamSubscriptionActiveCount'),

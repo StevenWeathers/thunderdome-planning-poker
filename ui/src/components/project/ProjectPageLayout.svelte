@@ -41,6 +41,7 @@
     MessageSquareText,
     ClipboardCheck,
     Shapes,
+    PencilRuler,
   } from '@lucide/svelte';
 
   interface Props {
@@ -104,6 +105,7 @@
     storyboards: 'storyboards',
     wiki: 'wiki',
     diagrams: 'diagrams',
+    sketchboards: 'sketchboards',
   };
   const pageFeature = $derived(feature ?? pageFeatures[activePage]);
   const turnedOff = $derived(pageFeature !== undefined && !on(pageFeature));
@@ -285,6 +287,14 @@
             path: `${appRoutes.projects}/${projectId}/diagrams`,
             icon: Shapes,
             enabled: on('diagrams'),
+          },
+          {
+            name: 'sketchboards',
+            section: 'knowledge',
+            label: $LL.sketchboards(),
+            path: `${appRoutes.projects}/${projectId}/sketchboards`,
+            icon: PencilRuler,
+            enabled: !!AppConfig.FeatureSketchboard && on('sketchboards'),
           },
           {
             name: 'peerReviews',

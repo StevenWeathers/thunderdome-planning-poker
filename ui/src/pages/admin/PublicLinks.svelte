@@ -34,6 +34,7 @@
     storyboard: appRoutes.sharedStoryboard,
     roadmap: appRoutes.sharedRoadmap,
     diagram: appRoutes.sharedDiagram,
+    sketchboard: appRoutes.sharedSketchboard,
     feedback_portal: appRoutes.feedbackPortal,
   };
 
@@ -55,6 +56,7 @@
       storyboard: $LL.publicLinkTypeStoryboard(),
       roadmap: $LL.publicLinkTypeRoadmap(),
       diagram: $LL.publicLinkTypeDiagram(),
+      sketchboard: $LL.publicLinkTypeSketchboard(),
       feedback_portal: $LL.publicLinkTypeFeedbackPortal(),
     })[value];
 
@@ -155,6 +157,7 @@
         <option value="roadmap">{$LL.publicLinkTypeRoadmap()}</option>
         {#if AppConfig.FeatureProject}
           <option value="diagram">{$LL.publicLinkTypeDiagram()}</option>
+          <option value="sketchboard">{$LL.publicLinkTypeSketchboard()}</option>
         {/if}
         <option value="feedback_portal">{$LL.publicLinkTypeFeedbackPortal()}</option>
       </SelectInput>

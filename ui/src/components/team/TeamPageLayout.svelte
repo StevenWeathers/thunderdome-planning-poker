@@ -26,6 +26,7 @@
     PartyPopper,
     ClipboardList,
     CalendarCheck,
+    PencilRuler,
   } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
@@ -51,6 +52,7 @@
     agreement: 'workingAgreement',
     projects: 'projects',
     roadmaps: 'roadmaps',
+    sketchboards: 'sketchboards',
     services: 'services',
     initiatives: 'initiatives',
     objectives: 'objectives',
@@ -206,6 +208,14 @@
             path: `${routePrefix}/wiki`,
             icon: BookOpen,
             enabled: visible('wiki'),
+          },
+          {
+            name: 'sketchboards',
+            section: 'knowledge',
+            label: $LL.sketchboards(),
+            path: `${routePrefix}/sketchboards`,
+            icon: PencilRuler,
+            enabled: visible('sketchboards'),
           },
           {
             name: 'Health Checks',

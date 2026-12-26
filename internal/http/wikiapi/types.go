@@ -31,6 +31,8 @@ type WikiDataSvc interface {
 	) ([]*thunderdome.WikiEmbeddedItem, error)
 	// Diagrams lists the diagrams a page of the wiki can show, of those the viewer can open
 	Diagrams(ctx context.Context, wikiID string, viewerID string) ([]*thunderdome.WikiDiagram, error)
+	// Sketchboards lists the sketchboards a page of the wiki can show, of those the viewer can open
+	Sketchboards(ctx context.Context, wikiID string, viewerID string) ([]*thunderdome.WikiSketchboard, error)
 	// EmbedOptions lists the projects of the wiki's owner the viewer can open, and the names of what a project of them has
 	// to filter a table by
 	EmbedOptions(ctx context.Context, wikiID string, viewerID string, projectKey string,

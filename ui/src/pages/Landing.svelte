@@ -14,12 +14,14 @@
     RefreshCw,
     Route,
     Shapes,
+    PenTool,
     Target,
     Users,
     Zap,
   } from '@lucide/svelte';
   import LL from '../i18n/i18n-svelte';
   import { diagramFeature } from '../components/landing/diagramFeature';
+  import { sketchboardFeature } from '../components/landing/sketchboardFeature';
   import Countries from '../components/user/Countries.svelte';
   import HeroSection from '../components/landing/HeroSection.svelte';
   import FeatureSection from '../components/landing/FeatureSection.svelte';
@@ -63,10 +65,12 @@
   const teamPlans = SubscriptionsEnabled ? 'Team and Organization plans' : undefined;
   const paidPlans = SubscriptionsEnabled ? 'Included in every paid plan' : undefined;
   // the sections after the ones every instance has are numbered in the order they appear, to alternate sides
-  const diagramsIndex = 5 + (FeatureHealthCheck ? 1 : 0);
+  const sketchSections = AppConfig.FeatureSketchboard ? 1 : 0;
+  const sketchboardIndex = (FeatureProject ? 5 : 4) + (FeatureHealthCheck ? 1 : 0);
+  const diagramsIndex = 5 + (FeatureHealthCheck ? 1 : 0) + sketchSections;
   const planningIndex = diagramsIndex + 1;
   const goalsIndex = planningIndex + 1;
-  const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 4 : 0);
+  const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 4 : 0) + sketchSections;
   const mcpIndex = wikiIndex + (FeatureWiki ? 1 : 0);
   const organizationsIndex = mcpIndex + (FeatureMCP ? 1 : 0);
 
@@ -113,6 +117,16 @@
             summary: FeatureWiki
               ? 'Track the work itself with boards, sprints, reports and a wiki.'
               : 'Track the work itself with boards, sprints and reports.',
+          },
+        ]
+      : []),
+    ...(AppConfig.FeatureSketchboard
+      ? [
+          {
+            id: 'sketchboards',
+            icon: PenTool,
+            name: $LL.sketchboards(),
+            summary: $LL.landingToolSketchSummary(),
           },
         ]
       : []),
@@ -337,6 +351,16 @@
           ]}
           shot={{ name: 'project_board', alt: 'A sprint board with progress, quick filters and cards for each work item' }}
           cta={{ label: $user.id ? 'Open Projects' : 'Try Projects', href: appRoutes.projects }}
+        />
+      </div>
+    {/if}
+
+    {#if AppConfig.FeatureSketchboard}
+      <div id="sketchboards" class="scroll-mt-8" data-testid="landing-sketchboards">
+        <FeatureSection
+          index={sketchboardIndex}
+          {...sketchboardFeature($LL)}
+          cta={{ label: $LL.landingSketchCta(), href: appRoutes.teams }}
         />
       </div>
     {/if}

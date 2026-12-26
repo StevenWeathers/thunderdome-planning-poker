@@ -1,5 +1,5 @@
-// Package publiclink provides what admins do with the public links of wiki pages, storyboards, roadmaps, diagrams and
-// feedback portals
+// Package publiclink provides what admins do with the public links of wiki pages, storyboards, roadmaps, diagrams,
+// sketchboards and feedback portals
 package publiclink
 
 import (
@@ -23,6 +23,7 @@ var tables = map[string]struct{ name, key string }{
 	thunderdome.PublicLinkStoryboard:     {"thunderdome.storyboard", "id"},
 	thunderdome.PublicLinkRoadmap:        {"thunderdome.roadmap", "id"},
 	thunderdome.PublicLinkDiagram:        {"thunderdome.diagram", "id"},
+	thunderdome.PublicLinkSketchboard:    {"thunderdome.sketchboard", "id"},
 	thunderdome.PublicLinkFeedbackPortal: {"thunderdome.feedback_portal", "project_id"},
 }
 
@@ -52,6 +53,12 @@ const links = `WITH links AS (
 			NULL::text, FALSE, FALSE
 		FROM thunderdome.diagram dg
 		WHERE dg.share_token IS NOT NULL OR dg.share_locked_at IS NOT NULL
+		UNION ALL
+		SELECT '` + thunderdome.PublicLinkSketchboard + `', sk.id, sk.name::text, sk.project_id, sk.team_id,
+			sk.department_id, sk.organization_id, NULL::uuid, sk.share_token, FALSE, sk.share_locked_at,
+			sk.share_locked_by, sk.share_lock_reason, NULL::text, FALSE, FALSE
+		FROM thunderdome.sketchboard sk
+		WHERE sk.share_token IS NOT NULL OR sk.share_locked_at IS NOT NULL
 		UNION ALL
 		SELECT '` + thunderdome.PublicLinkFeedbackPortal + `', f.project_id, p.name::text, f.project_id, NULL::uuid,
 			NULL::uuid, NULL::uuid, NULL::uuid, f.slug, FALSE, f.share_locked_at, f.share_locked_by,

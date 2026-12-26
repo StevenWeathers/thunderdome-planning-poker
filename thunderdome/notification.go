@@ -64,6 +64,16 @@ const (
 	NotificationTypeProjectHealth   = "PROJECT_HEALTH"
 	// NotificationTypeDiagramPublished tells those who watch a diagram, which is the reference, of a new version of it
 	NotificationTypeDiagramPublished = "DIAGRAM_PUBLISHED"
+	// NotificationTypeSketchboardPublished tells those who watch a sketchboard, which is the reference, of a new version
+	NotificationTypeSketchboardPublished = "SKETCHBOARD_PUBLISHED"
+	// the sign off of a sketchboard version: a person asked to approve one, and their answer to the one who asked
+	NotificationTypeSketchboardApprovalRequested = "SKETCHBOARD_APPROVAL_REQUESTED"
+	NotificationTypeSketchboardApproved          = "SKETCHBOARD_APPROVED"
+	NotificationTypeSketchboardChangesRequested  = "SKETCHBOARD_CHANGES_REQUESTED"
+	// the comments on a sketchboard: one added to a board the person watches, a mention in one and a reply to theirs
+	NotificationTypeSketchboardCommented        = "SKETCHBOARD_COMMENTED"
+	NotificationTypeSketchboardCommentMentioned = "SKETCHBOARD_COMMENT_MENTIONED"
+	NotificationTypeSketchboardCommentReply     = "SKETCHBOARD_COMMENT_REPLY"
 	// the comments on a diagram: one added to a diagram the person watches, a mention in one and a reply to theirs
 	NotificationTypeDiagramCommented        = "DIAGRAM_COMMENTED"
 	NotificationTypeDiagramCommentMentioned = "DIAGRAM_COMMENT_MENTIONED"
@@ -137,6 +147,14 @@ var DiagramNotificationTypes = []string{
 	NotificationTypeDiagramChangesRequested,
 }
 
+// SketchboardNotificationTypes are the notifications about a sketchboard, which their reference ID names
+var SketchboardNotificationTypes = []string{
+	NotificationTypeSketchboardPublished, NotificationTypeSketchboardCommented,
+	NotificationTypeSketchboardCommentMentioned, NotificationTypeSketchboardCommentReply,
+	NotificationTypeSketchboardApprovalRequested, NotificationTypeSketchboardApproved,
+	NotificationTypeSketchboardChangesRequested,
+}
+
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
 var ProjectNotificationTypes = []string{NotificationTypeProjectHealth}
 
@@ -188,16 +206,19 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeCheckinReminder:
 		return ""
 	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested,
-		NotificationTypeDiagramApprovalRequested, NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
+		NotificationTypeDiagramApprovalRequested, NotificationTypeSketchboardApprovalRequested, NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
 		NotificationTypeReviewOverdue:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
-		NotificationTypeWikiQuestionMentioned, NotificationTypeDiagramCommentMentioned:
+		NotificationTypeWikiQuestionMentioned, NotificationTypeDiagramCommentMentioned,
+		NotificationTypeSketchboardCommentMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply, NotificationTypeCheckinHelpOffered,
 		NotificationTypeRetroReply, NotificationTypeWikiCommentReply, NotificationTypeDiagramCommentReply,
-		NotificationTypeDiagramApproved, NotificationTypeDiagramChangesRequested:
+		NotificationTypeSketchboardCommentReply,
+		NotificationTypeDiagramApproved, NotificationTypeDiagramChangesRequested,
+		NotificationTypeSketchboardApproved, NotificationTypeSketchboardChangesRequested:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps
@@ -255,6 +276,8 @@ type QueuedItemEmail struct {
 	// RetroID and RetroName are of a retro comment. RetroItemID or RetroActionID is the feedback item or action item
 	// it is on.
 	RetroID, RetroName, RetroItemID, RetroActionID string
+	// SketchboardID and SketchboardName are of a sketchboard, whose owner IDs say where it is
+	SketchboardID, SketchboardName string
 	// DiagramID, DiagramName and Version are of a diagram that was published, whose project is above
 	DiagramID, DiagramName, Version string
 	// PageID and PageTitle are of a wiki page. The IDs of the wiki's owner say where it is.

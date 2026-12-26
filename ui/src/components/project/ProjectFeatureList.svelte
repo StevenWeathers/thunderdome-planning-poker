@@ -31,6 +31,7 @@
     feedback: () => $LL.feedback(),
     dependencies: () => $LL.dependencies(),
     diagrams: () => $LL.diagrams(),
+    sketchboards: () => $LL.sketchboards(),
     cycles: () => $LL.projectFeatureCyclesUnderSprints(),
     cooldown: () => $LL.projectFeatureCooldown(),
     pitches: () => $LL.projectFeaturePitches(),

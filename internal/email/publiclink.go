@@ -18,6 +18,7 @@ func (s *Service) SendPublicLinkLocked(userName string, userEmail string, linkTy
 		thunderdome.PublicLinkStoryboard:     "storyboard",
 		thunderdome.PublicLinkRoadmap:        "roadmap",
 		thunderdome.PublicLinkDiagram:        "diagram",
+		thunderdome.PublicLinkSketchboard:    "sketchboard",
 		thunderdome.PublicLinkFeedbackPortal: "feedback portal",
 	}[linkType]
 	lasts := "It isn't shown by a public link, and none can be made, until it is unlocked."

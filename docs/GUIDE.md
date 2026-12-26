@@ -43,6 +43,10 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Color Legend](#color-legend)
   - [Edit Legend](#edit-legend)
   - [Create a Storyboard](#create-a-storyboard)
+- [Sketchboards](#sketchboards)
+  - [Who can use them](#who-can-use-them)
+  - [Draw](#draw)
+  - [Work together](#work-together)
 - [Teams, Organizations, and Departments](#teams-organizations-and-departments)
   - [Organizations](#organizations)
   - [Create Organization](#create-organization)
@@ -1361,6 +1365,201 @@ This is where you can define what each color means.
 - Team (optional)
 - Passcode (optional)
 - Facilitator Code (optional)
+
+## Sketchboards
+
+A sketchboard is a freeform board for whiteboarding and rough wireframes. Organizations, departments, teams and projects
+each have their own, under **Sketchboards** in their sidebar. Drawing on them is free, and they are on unless the `feature.sketchboard`
+setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
+[hide them](#hide-features-you-dont-use) where they aren't used.
+
+### Who can use them
+
+- Anyone in the organization, department, team or project can create sketchboards, draw on them and rename them.
+- Project viewers, and everyone in an archived project, can only look.
+- Whoever made a sketchboard, and the admins of what owns it, can delete or move it.
+
+### Find and organize
+
+- **Search** looks in names, descriptions and what is written on the boards.
+- The star marks a favorite. Favorites are your own, and viewers can mark them too.
+- **Labels** adds, renames, recolors and deletes labels, for those who can draw. Edit a sketchboard to choose its labels,
+  up to 20. A team, department or project also sees the labels of what is above it, and each can have 100.
+- **Clone** copies a sketchboard, with its pictures and labels, to any project, team, department or organization you can
+  draw for, the one it is in too.
+- **Move** takes it there instead. It is for whoever made it and the admins of what owns it. Labels the new owner doesn't
+  see are dropped. Cloning or moving fails when the pictures don't fit the destination's image allowance.
+
+### History and versions
+
+**History** on a board lists who changed it and when. One person's changes made close together are one entry: after five
+minutes without any, or once an entry covers half an hour, the next starts another. **View** shows the board as an entry
+left it, and **Restore** takes it back there, which is itself an entry you can go back from. The last 100 entries are
+kept.
+
+**Versions** keeps the board as it is now, with an optional note. A published version never changes, and can be viewed
+and restored. A board can have 100. Anyone who can draw can publish and restore; viewers can look.
+
+Cloning a board starts the copy without the history and versions of the original. Moving a board takes them along.
+
+### Comments and watching
+
+**Comments** opens the threads beside the board. With one element selected, a new comment is about it, and the element is
+marked with the number of comments in its open threads; otherwise it is about the whole board. Reply, mention people with
+`@`, react, add images, and resolve a thread when it is done. Writers edit and delete their own comments, and admins of
+the owner can delete any. Viewers can read them.
+
+**Watch**, in the board's **…** menu with its versions and history, tells you of new comments and published versions, in the app and by email as your notification settings say.
+You are also told when someone mentions you or replies to you.
+
+### Compare and sign-off
+
+In **Versions**, **Compare** shows two states of the board side by side: two published versions, or a version and the
+board as it is now. What was added, removed, changed or moved is outlined and listed.
+
+**Sign-off** asks people who can open the board to approve a published version. Writers choose who to ask and whether
+all of them or a number must approve. Those asked, viewers too, approve or request changes with a note. They are told in
+the app and by email, as is whoever asked when they decide. Anyone requesting changes holds the approval back. A writer
+can take back a request not yet answered; only an admin of the owner can remove someone who has decided.
+
+### Templates
+
+A new sketchboard can start blank, from a built-in template (web page wireframe, mobile wireframe, flowchart, mind map,
+or a board with columns) or from a saved one.
+
+Admins of an owner save a board as a template with **Save as template** on the board, and rename or delete them under
+**Templates** above the list. Saving needs a subscription where the instance requires one; the built-in templates don't.
+Those below an owner see its templates. A template keeps the canvas color and everything drawn, and each owner can have
+50.
+
+### Draw
+
+| Tool | Key | What it does |
+|---|---|---|
+| Select | V | Move, resize and rotate. Drag over several to select them together, or Shift+click to add one. |
+| Hand | H | Move around the board. |
+| Rectangle, diamond, ellipse | R, I, O | Drag to draw one. |
+| Arrow | A | Drag to draw one. An end dropped on a shape or note stays attached to it. |
+| Line | L | Drag to draw one. |
+| Draw | D | Draw freehand, with pressure from a pen. |
+| Text | T | Click and type. |
+| Sticky note | N | Click to place one and type. |
+| Components | C | Pick a piece of an interface, then click to place it, see [Components](#components). |
+| Frame | F | Drag around a part of the board to name it. Moving the frame moves what is wholly inside it. |
+| Lasso | Q | Draw around elements to select those wholly inside. |
+| Bucket fill | B | Click a shape, a sticky note or a closed pencil loop to color it. |
+| Laser pointer | K | Point with a red trail that fades. Others see it in your color, and nothing is saved. Viewers can use it too. |
+| Eraser | E | Drag over what you want to remove. |
+
+- Double click a shape, note or frame to write on it.
+
+Select something, or pick a drawing tool, to open the properties on the board. They change what is selected, and what you
+draw next. Only those that apply are shown. A sticky note is yellow, as in diagrams, until you choose another color.
+
+| Property | Choices |
+|---|---|
+| Stroke color and background color | The colors of diagrams. For sticky notes the stroke color is the text color |
+| Font family, size and alignment | For text and sticky notes: handwritten, sans-serif, serif or monospace; four sizes; aligned across, and down on notes |
+| Stroke width | Thin, bold or extra bold |
+| Stroke style | Solid, dashed or dotted, for shapes, lines and arrows |
+| Sloppiness | Clean, sketchy or cartoon, for shapes, lines and arrows |
+| Edges | Sharp or rounded, for rectangles and diamonds |
+| Opacity | 10 to 100 percent |
+
+With something selected you can also:
+
+- Move it between layers: to the back, down one (Ctrl+[), up one (Ctrl+]) or to the front. Add Shift to the keys to go
+  all the way. One step goes past the next element that overlaps it.
+- Duplicate (Ctrl+D) or delete it, group it (Ctrl+G, ungroup with Ctrl+Shift+G) or lock it. A locked element can't be
+  moved, changed or erased until someone unlocks it; click it to select it.
+- Give it a link (Ctrl+K) to a web or email address. Click the mark at its corner to open it.
+
+- **Canvas background** colors the board for everyone.
+- **Full screen** gives the board the whole window. Press Escape, with nothing selected, or the button to leave.
+- Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste, also from one sketchboard to another. Ctrl+D duplicates.
+- Hold Shift while rotating to turn in steps of 15 degrees.
+- Scroll to move around, and pinch or hold Ctrl while scrolling to zoom.
+- Ctrl+Z undoes and Ctrl+Y redoes. Delete removes what is selected.
+
+### Components
+
+Button, text input, checkbox, dropdown, form, card, list, table, navigation bar, dialog and image placeholder. Each is a
+group of ordinary shapes and text, in your language, that you can ungroup and change.
+
+The component stays picked, and the list open, so each click places another. Pick another tool, press the component
+again or press Escape when you are done.
+
+### Pictures
+
+Add a PNG, JPEG, GIF or WebP image of up to 5 MB with the image button, by pasting it or by dropping it on the board.
+Pictures count towards the images of the project, or of the owner's wiki for a team, department or organization, even
+where the wiki is turned off: 200 MB, or 100 MB without a subscription where the instance requires one. A picture no
+board or other page uses is removed. Adding pictures needs the `feature.project_image_uploads` setting.
+
+### Export and import
+
+**Export** saves the board, or only what is selected, as a PNG or SVG picture, with or without the canvas color, or as
+JSON. **Print or PDF** opens the browser's print, which can save a PDF. **Export** and **Import** are in the board's
+**…** menu, and in the toolbar when the board fills the screen.
+
+**Import**, on an open board, adds what a JSON export holds to it. **Import** above the list of sketchboards makes a new
+board from one. The pictures travel inside the file, so a board can be moved to another owner or instance.
+
+The JSON is versioned, and an import accepts only a version it knows:
+
+```json
+{
+  "schema": "thunderdome.sketchboard",
+  "version": 1,
+  "name": "Checkout",
+  "background": "blue",
+  "elements": [{ "id": "a1", "type": "rect", "x": 0, "y": 0, "w": 120, "h": 80, "angle": 0, "z": 1, "style": "sketchy" }],
+  "images": { "<image id>": "data:image/png;base64,..." }
+}
+```
+
+`name`, `background` (gray, blue, yellow or pink) and `images` may be left out. `elements` are as the
+[API](swagger/swagger.yaml) describes a sketchboard element.
+
+
+### Link and attach
+
+A link can also lead to something in Thunderdome. In the link panel (Ctrl+K), choose **Or link to something here** and
+pick a work item, service, diagram or another sketchboard of the board's owner, or of a project under it. Only what you
+can open is offered, and whoever follows the link needs access to what it leads to. A link to another sketchboard keeps
+working after that board is moved.
+
+On a project's work item, **Add sketchboard** attaches a sketchboard of that project. The item also lists the project's
+sketchboards with a shape linking to it. Moving a sketchboard out of the project takes it off its work items.
+
+### Show on wiki pages
+
+In a wiki page, insert the **Sketchboards** block and choose a board and one of its published versions. It can show
+boards of the wiki's owner and of what is under it that you can open. The page keeps showing that version until you
+choose another. Readers who can't open the board are told that it can't be shown.
+
+### Public links
+
+Admins of what owns a sketchboard can choose **Public link** in the board's **…** menu to let anyone with the link view a
+published version, without signing in: a chosen version, or always the latest. Links to pages in Thunderdome are left
+out; web and email links stay. Comments, history and who made the board aren't shown. **Stop sharing** ends the link, as
+does moving the board. Creating a link needs a subscription where the instance requires one. Instance admins can lock
+public sharing of a board. The `feature.sketchboard_public_links` setting turns public links off, see
+[Configuration](CONFIGURATION.md).
+
+### Work together
+
+Changes are saved as you draw, and everyone with the sketchboard open sees them.
+
+- You see where others are pointing, what they have selected, and what they are dragging or drawing before they let go.
+- While someone moves, resizes or writes on an element it is theirs: it is outlined with their name, and no one else can
+  change it until they are done. It is freed if they disconnect, or after about a minute of doing nothing. This is apart
+  from **Lock**, which lasts until someone unlocks it. Selecting an element doesn't hold it.
+- Undo and redo reverse only your own changes, and leave what someone else has changed since.
+- Click a name in the corner of the board to follow where they are looking. Move the board to stop.
+- Viewers of a project see all of this, without being able to change anything.
+
+An organization, department, team or project holds up to 200 sketchboards, and a sketchboard up to 5,000 elements.
 
 ## Teams, Organizations, and Departments
 

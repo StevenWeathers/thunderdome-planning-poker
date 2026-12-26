@@ -16,6 +16,8 @@
     type StatusColor,
   } from './wikiBlocks';
   import { diagramToken, parseDiagramToken } from './diagramBlock';
+  import { parseSketchboardToken, sketchboardToken } from './sketchboardBlock';
+  import type { WikiSketchboard } from '../../types/sketchboard';
   import LL from '../../i18n/i18n-svelte';
   import type { WikiDiagram } from '../../types/diagram';
 
@@ -31,11 +33,12 @@
     pages?: { id: string; title: string }[];
     /** reads the diagrams a page can show */
     findDiagrams?: () => Promise<WikiDiagram[]>;
+    findSketchboards?: () => Promise<WikiSketchboard[]>;
     onApply: (text: string) => void;
     onClose: () => void;
   }
 
-  let { kind, existing, labels = [], pages = [], findDiagrams, onApply, onClose }: Props = $props();
+  let { kind, existing, labels = [], pages = [], findDiagrams, findSketchboards, onApply, onClose }: Props = $props();
 
   const today = () => dateToken(new Date()).slice('{{date:'.length, -2);
   const start = untrack(() => parseInline(existing ?? ''));
@@ -51,6 +54,21 @@
   let page = $state(
     untrack(() => (kind === 'include' && existing?.startsWith('{{include:') ? existing.slice('{{include:'.length, -2).trim() : '')),
   );
+
+  const sketched = untrack(() => (kind === 'sketchboard' ? parseSketchboardToken(existing ?? '') : null));
+  let boards = $state.raw<WikiSketchboard[] | null>(null);
+  let boardId = $state(sketched?.sketchboardId ?? '');
+  // 0 stands for the newest published one
+  let boardVersion = $state(sketched?.version ?? 0);
+  untrack(() => {
+    if (kind === 'sketchboard') {
+      findSketchboards?.()
+        .then(list => (boards = list))
+        .catch(() => (failed = true));
+    }
+  });
+  const board = $derived(boards?.find(found => found.id === boardId && found.version > 0));
+  const shownBoardVersion = $derived(boardVersion || (board?.version ?? 0));
 
   const drawn = untrack(() => (kind === 'diagram' ? parseDiagramToken(existing ?? '') : null));
   let diagrams = $state.raw<WikiDiagram[] | null>(null);
@@ -84,13 +102,14 @@
       report: $LL.wikiBlockReport(),
       include: $LL.wikiBlockInclude(),
       diagram: $LL.wikiBlockDiagram(),
+      sketchboard: $LL.sketchboards(),
     }[kind],
   );
 
   // a brace would end the text it is kept as
   const cleanLabel = $derived(label.replace(/[{}]/g, '').trim());
   const canApply = $derived(
-    kind === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(date) : kind === 'status' ? !!cleanLabel : kind === 'include' ? !!page : kind === 'diagram' ? !!diagram : true,
+    kind === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(date) : kind === 'status' ? !!cleanLabel : kind === 'include' ? !!page : kind === 'diagram' ? !!diagram : kind === 'sketchboard' ? !!board : true,
   );
   const field =
     'w-full rounded border-2 border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100';
@@ -109,6 +128,8 @@
             ? includeToken(page)
             : kind === 'diagram'
               ? diagramToken({ diagramId, version: shownVersion })
+            : kind === 'sketchboard'
+              ? sketchboardToken({ sketchboardId: boardId, version: shownBoardVersion })
             : reportToken({ label: reportLabel, review, owner }),
     );
   }
@@ -192,6 +213,48 @@
           </label>
         {/if}
         <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiBlockDiagramHint()}</p>
+      {/if}
+    {:else if kind === 'sketchboard'}
+      {#if failed}
+        <p role="alert" class="text-red-600 dark:text-red-400">{$LL.wikiBlockUnavailable()}</p>
+      {:else if boards && !boards.length}
+        <p>{$LL.workItemSketchboardNone()}</p>
+      {:else}
+        <label class="block">
+          <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.workItemSketchboardChoose()}</span>
+          <select
+            class={field}
+            bind:value={boardId}
+            onchange={() => (boardVersion = 0)}
+            required
+            data-testid="wiki-block-sketchboard"
+          >
+            <option value="">{$LL.workItemSketchboardChoose()}</option>
+            {#each boards ?? [] as found (found.id)}
+              <option value={found.id} disabled={!found.version}>
+                {found.ownerName}: {found.name}{found.version ? '' : ` (${$LL.diagramUnpublished()})`}
+              </option>
+            {/each}
+          </select>
+        </label>
+        {#if board}
+          <label class="block">
+            <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.diagramVersions()}</span>
+            <select
+              class={field}
+              value={shownBoardVersion}
+              onchange={event => (boardVersion = Number(event.currentTarget.value))}
+              data-testid="wiki-block-sketchboard-version"
+            >
+              {#each { length: board.version }, index (index)}
+                <option value={board.version - index}>
+                  {$LL.diagramVersionNumber({ version: board.version - index })}
+                </option>
+              {/each}
+            </select>
+          </label>
+        {/if}
+        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiBlockSketchboardHint()}</p>
       {/if}
     {:else}
       <label class="block">

@@ -29,6 +29,7 @@
     ClipboardList,
     CalendarCheck,
     Settings,
+    PencilRuler,
   } from '@lucide/svelte';
 
   interface Props {
@@ -75,6 +76,7 @@
     directory: 'directory',
     projects: 'projects',
     roadmaps: 'roadmaps',
+    sketchboards: 'sketchboards',
     services: 'services',
     initiatives: 'initiatives',
     objectives: 'objectives',
@@ -191,6 +193,14 @@
             path: `${routePrefix}/wiki`,
             icon: BookOpen,
             enabled: visible('wiki'),
+          },
+          {
+            name: 'sketchboards',
+            section: 'knowledge',
+            label: $LL.sketchboards(),
+            path: `${routePrefix}/sketchboards`,
+            icon: PencilRuler,
+            enabled: visible('sketchboards'),
           },
           {
             name: 'Shoutouts',

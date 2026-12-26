@@ -30,9 +30,10 @@
     /** the names of the wiki's labels, which a report of pages can be for */
     labelNames?: string[];
     findDiagrams?: () => Promise<WikiDiagram[]>;
+    findSketchboards?: () => Promise<import('../../types/sketchboard').WikiSketchboard[]>;
   }
 
-  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems, onEmbed, pageLinks = [], labelNames = [], findDiagrams }: Props = $props();
+  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems, onEmbed, pageLinks = [], labelNames = [], findDiagrams, findSketchboards }: Props = $props();
 
   type View = 'write' | 'preview' | 'split';
 
@@ -130,7 +131,7 @@
     kind: BlockDialog;
     existing: { start: number; end: number; token: string } | null;
   } | null>(null);
-  const blocks = $derived(blockChoices($LL).filter(choice => choice.dialog !== 'diagram' || findDiagrams));
+  const blocks = $derived(blockChoices($LL).filter(choice => (choice.dialog !== 'diagram' || findDiagrams) && (choice.dialog !== 'sketchboard' || findSketchboards)));
 
   function chooseBlock(choice: BlockChoice) {
     const lines = choice.lines?.();
@@ -396,6 +397,7 @@
     labels={labelNames}
     pages={pageLinks.filter(link => !link.linkOnly)}
     {findDiagrams}
+    {findSketchboards}
     onApply={applyBlock}
     onClose={() => (blockDialog = null)}
   />

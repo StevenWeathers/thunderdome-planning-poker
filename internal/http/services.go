@@ -6,6 +6,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/scim"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
@@ -73,18 +74,19 @@ type SessionServices struct {
 
 // ProjectServices keep projects and what is planned, tracked and written for them
 type ProjectServices struct {
-	ProjectDataSvc    ProjectDataSvc
-	WorkItemDataSvc   WorkItemDataSvc
-	DiagramDataSvc    DiagramDataSvc
-	RoadmapDataSvc    RoadmapDataSvc
-	CatalogDataSvc    CatalogDataSvc
-	FeedbackDataSvc   FeedbackDataSvc
-	JiraDataSvc       JiraDataSvc
-	IntegrationSvc    IntegrationSvc
-	ObjectiveDataSvc  ObjectiveDataSvc
-	GoalDataSvc       GoalDataSvc
-	InitiativeDataSvc InitiativeDataSvc
-	WikiDataSvc       WikiDataSvc
+	ProjectDataSvc     ProjectDataSvc
+	WorkItemDataSvc    WorkItemDataSvc
+	DiagramDataSvc     DiagramDataSvc
+	RoadmapDataSvc     RoadmapDataSvc
+	SketchboardDataSvc SketchboardDataSvc
+	CatalogDataSvc     CatalogDataSvc
+	FeedbackDataSvc    FeedbackDataSvc
+	JiraDataSvc        JiraDataSvc
+	IntegrationSvc     IntegrationSvc
+	ObjectiveDataSvc   ObjectiveDataSvc
+	GoalDataSvc        GoalDataSvc
+	InitiativeDataSvc  InitiativeDataSvc
+	WikiDataSvc        WikiDataSvc
 }
 
 // ReviewServices keep what people's reviews and growth are made of
@@ -109,6 +111,8 @@ type built struct {
 	projectLive projectapi.Broadcaster
 	// diagramLive tells those with a diagram open when it is changed through the API, set by New
 	diagramLive projectapi.DiagramReloader
+	// sketchboardLive lets those with a sketchboard open work on it together, set by New when there are sketchboards
+	sketchboardLive sketchboardapi.Live
 	// projectDrags holds the work items people are dragging, set by New
 	projectDrags projectapi.DragLocks
 	// wikiLive relays what people writing a wiki page together type, set by New when there are wikis

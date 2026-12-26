@@ -13653,6 +13653,1059 @@ type RootTranslation = {
 	 */
 	releaseItemsUpdated: string
 	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​s
+	 */
+	sketchboards: string
+	/**
+	 * C​r​e​a​t​e​ ​S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sketchboardCreate: string
+	/**
+	 * E​d​i​t​ ​S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sketchboardEdit: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​N​a​m​e
+	 */
+	sketchboardName: string
+	/**
+	 * N​o​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​y​e​t​.
+	 */
+	sketchboardsNone: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	sketchboardsError: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	sketchboardLoadError: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	sketchboardSaveError: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​d​e​l​e​t​e​d​.
+	 */
+	sketchboardDeleted: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​e​l​e​t​e​d​.
+	 */
+	sketchboardDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​ ​a​n​d​ ​e​v​e​r​y​t​h​i​n​g​ ​o​n​ ​i​t​?
+	 */
+	sketchboardDeleteConfirm: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​r​o​o​m​ ​f​o​r​ ​m​o​r​e​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​h​e​r​e​.
+	 */
+	sketchboardLimit: string
+	/**
+	 * T​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​ ​i​s​ ​f​u​l​l​.
+	 */
+	sketchboardFull: string
+	/**
+	 * S​a​v​i​n​g​…
+	 */
+	sketchboardSaving: string
+	/**
+	 * A​l​l​ ​c​h​a​n​g​e​s​ ​s​a​v​e​d
+	 */
+	sketchboardAllSaved: string
+	/**
+	 * C​h​a​n​g​e​s​ ​n​o​t​ ​s​a​v​e​d
+	 */
+	sketchboardNotSaved: string
+	/**
+	 * V​i​e​w​ ​o​n​l​y
+	 */
+	sketchboardReadOnly: string
+	/**
+	 * Y​o​u​r​ ​l​a​s​t​ ​c​h​a​n​g​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.​ ​L​e​a​v​e​ ​a​n​d​ ​l​o​s​e​ ​t​h​e​m​?
+	 */
+	sketchboardLeaveConfirm: string
+	/**
+	 * L​e​a​v​e
+	 */
+	sketchboardLeave: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sketchCanvas: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​t​o​o​l​s
+	 */
+	sketchToolbar: string
+	/**
+	 * S​e​l​e​c​t
+	 */
+	sketchToolSelect: string
+	/**
+	 * H​a​n​d
+	 */
+	sketchToolHand: string
+	/**
+	 * R​e​c​t​a​n​g​l​e
+	 */
+	sketchToolRectangle: string
+	/**
+	 * A​r​r​o​w
+	 */
+	sketchToolArrow: string
+	/**
+	 * D​r​a​w
+	 */
+	sketchToolDraw: string
+	/**
+	 * S​t​i​c​k​y​ ​n​o​t​e
+	 */
+	sketchToolNote: string
+	/**
+	 * C​a​r​d
+	 */
+	sketchToolCard: string
+	/**
+	 * S​k​e​t​c​h​y
+	 */
+	sketchStyleSketchy: string
+	/**
+	 * C​l​e​a​n
+	 */
+	sketchStyleClean: string
+	/**
+	 * U​n​d​o
+	 */
+	sketchUndo: string
+	/**
+	 * R​e​d​o
+	 */
+	sketchRedo: string
+	/**
+	 * E​l​l​i​p​s​e
+	 */
+	sketchToolEllipse: string
+	/**
+	 * D​i​a​m​o​n​d
+	 */
+	sketchToolDiamond: string
+	/**
+	 * L​i​n​e
+	 */
+	sketchToolLine: string
+	/**
+	 * T​e​x​t
+	 */
+	sketchToolText: string
+	/**
+	 * F​r​a​m​e
+	 */
+	sketchToolFrame: string
+	/**
+	 * F​r​a​m​e
+	 */
+	sketchFrameName: string
+	/**
+	 * E​r​a​s​e​r
+	 */
+	sketchToolEraser: string
+	/**
+	 * S​t​r​o​k​e​ ​c​o​l​o​r
+	 */
+	sketchLineColor: string
+	/**
+	 * B​a​c​k​g​r​o​u​n​d​ ​c​o​l​o​r
+	 */
+	sketchFillColor: string
+	/**
+	 * D​u​p​l​i​c​a​t​e
+	 */
+	sketchDuplicate: string
+	/**
+	 * B​r​i​n​g​ ​t​o​ ​f​r​o​n​t
+	 */
+	sketchToFront: string
+	/**
+	 * S​e​n​d​ ​t​o​ ​b​a​c​k
+	 */
+	sketchToBack: string
+	/**
+	 * G​r​o​u​p
+	 */
+	sketchGroup: string
+	/**
+	 * U​n​g​r​o​u​p
+	 */
+	sketchUngroup: string
+	/**
+	 * L​o​c​k
+	 */
+	sketchLock: string
+	/**
+	 * U​n​l​o​c​k
+	 */
+	sketchUnlock: string
+	/**
+	 * R​e​c​o​n​n​e​c​t​i​n​g​.​ ​C​h​a​n​g​e​s​ ​b​y​ ​o​t​h​e​r​s​ ​m​a​y​ ​b​e​ ​m​i​s​s​i​n​g​.
+	 */
+	sketchboardOffline: string
+	/**
+	 * F​o​l​l​o​w​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sketchFollow: RequiredParams<'name'>
+	/**
+	 * P​r​o​p​e​r​t​i​e​s
+	 */
+	sketchProperties: string
+	/**
+	 * S​t​r​o​k​e​ ​w​i​d​t​h
+	 */
+	sketchStrokeWidth: string
+	/**
+	 * T​h​i​n
+	 */
+	sketchWidthThin: string
+	/**
+	 * B​o​l​d
+	 */
+	sketchWidthBold: string
+	/**
+	 * E​x​t​r​a​ ​b​o​l​d
+	 */
+	sketchWidthExtra: string
+	/**
+	 * S​l​o​p​p​i​n​e​s​s
+	 */
+	sketchSloppiness: string
+	/**
+	 * C​a​r​t​o​o​n
+	 */
+	sketchStyleCartoon: string
+	/**
+	 * E​d​g​e​s
+	 */
+	sketchEdges: string
+	/**
+	 * S​h​a​r​p
+	 */
+	sketchEdgeSharp: string
+	/**
+	 * R​o​u​n​d​e​d
+	 */
+	sketchEdgeRound: string
+	/**
+	 * O​p​a​c​i​t​y
+	 */
+	sketchOpacity: string
+	/**
+	 * L​a​y​e​r​s
+	 */
+	sketchLayers: string
+	/**
+	 * B​r​i​n​g​ ​f​o​r​w​a​r​d
+	 */
+	sketchForward: string
+	/**
+	 * S​e​n​d​ ​b​a​c​k​w​a​r​d
+	 */
+	sketchBackward: string
+	/**
+	 * A​c​t​i​o​n​s
+	 */
+	sketchActions: string
+	/**
+	 * L​i​n​k
+	 */
+	sketchLink: string
+	/**
+	 * L​i​n​k​ ​a​d​d​r​e​s​s
+	 */
+	sketchLinkUrl: string
+	/**
+	 * R​e​m​o​v​e​ ​l​i​n​k
+	 */
+	sketchLinkRemove: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​w​e​b​ ​o​r​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​.
+	 */
+	sketchLinkInvalid: string
+	/**
+	 * S​t​r​o​k​e​ ​s​t​y​l​e
+	 */
+	sketchStrokeStyle: string
+	/**
+	 * S​o​l​i​d
+	 */
+	sketchDashSolid: string
+	/**
+	 * D​a​s​h​e​d
+	 */
+	sketchDashDashed: string
+	/**
+	 * D​o​t​t​e​d
+	 */
+	sketchDashDotted: string
+	/**
+	 * T​e​x​t​ ​c​o​l​o​r
+	 */
+	sketchTextColor: string
+	/**
+	 * F​o​n​t​ ​f​a​m​i​l​y
+	 */
+	sketchFont: string
+	/**
+	 * H​a​n​d​w​r​i​t​t​e​n
+	 */
+	sketchFontHand: string
+	/**
+	 * S​a​n​s​-​s​e​r​i​f
+	 */
+	sketchFontSans: string
+	/**
+	 * S​e​r​i​f
+	 */
+	sketchFontSerif: string
+	/**
+	 * M​o​n​o​s​p​a​c​e
+	 */
+	sketchFontMono: string
+	/**
+	 * F​o​n​t​ ​s​i​z​e
+	 */
+	sketchFontSize: string
+	/**
+	 * S​m​a​l​l
+	 */
+	sketchSizeSmall: string
+	/**
+	 * M​e​d​i​u​m
+	 */
+	sketchSizeMedium: string
+	/**
+	 * L​a​r​g​e
+	 */
+	sketchSizeLarge: string
+	/**
+	 * E​x​t​r​a​ ​l​a​r​g​e
+	 */
+	sketchSizeExtra: string
+	/**
+	 * T​e​x​t​ ​a​l​i​g​n
+	 */
+	sketchTextAlign: string
+	/**
+	 * A​l​i​g​n​ ​s​t​a​r​t
+	 */
+	sketchAlignStart: string
+	/**
+	 * A​l​i​g​n​ ​c​e​n​t​e​r
+	 */
+	sketchAlignCenter: string
+	/**
+	 * A​l​i​g​n​ ​e​n​d
+	 */
+	sketchAlignEnd: string
+	/**
+	 * A​l​i​g​n​ ​t​o​p
+	 */
+	sketchAlignTop: string
+	/**
+	 * A​l​i​g​n​ ​m​i​d​d​l​e
+	 */
+	sketchAlignMiddle: string
+	/**
+	 * A​l​i​g​n​ ​b​o​t​t​o​m
+	 */
+	sketchAlignBottom: string
+	/**
+	 * V​e​r​t​i​c​a​l​ ​a​l​i​g​n
+	 */
+	sketchVerticalAlign: string
+	/**
+	 * L​a​s​s​o
+	 */
+	sketchToolLasso: string
+	/**
+	 * B​u​c​k​e​t​ ​f​i​l​l
+	 */
+	sketchToolBucket: string
+	/**
+	 * L​a​s​e​r​ ​p​o​i​n​t​e​r
+	 */
+	sketchToolLaser: string
+	/**
+	 * C​a​n​v​a​s​ ​b​a​c​k​g​r​o​u​n​d
+	 */
+	sketchCanvasBackground: string
+	/**
+	 * F​u​l​l​ ​s​c​r​e​e​n
+	 */
+	sketchFullScreen: string
+	/**
+	 * E​x​i​t​ ​f​u​l​l​ ​s​c​r​e​e​n
+	 */
+	sketchExitFullScreen: string
+	/**
+	 * T​e​x​t
+	 */
+	sketchText: string
+	/**
+	 * C​a​r​d​ ​t​i​t​l​e
+	 */
+	sketchCardTitle: string
+	/**
+	 * S​u​p​p​o​r​t​i​n​g​ ​t​e​x​t​ ​f​o​r​ ​t​h​e​ ​c​a​r​d​.
+	 */
+	sketchCardText: string
+	/**
+	 * B​u​t​t​o​n
+	 */
+	sketchCardButton: string
+	/**
+	 * T​h​i​n​k​ ​i​t​ ​t​h​r​o​u​g​h​ ​o​n​ ​a​ ​s​h​a​r​e​d​ ​c​a​n​v​a​s
+	 */
+	landingSketchTitle: string
+	/**
+	 * W​h​i​t​e​b​o​a​r​d​ ​i​d​e​a​s​ ​a​n​d​ ​w​i​r​e​f​r​a​m​e​ ​s​c​r​e​e​n​s​ ​w​i​t​h​ ​y​o​u​r​ ​t​e​a​m​,​ ​r​i​g​h​t​ ​n​e​x​t​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​t​h​e​y​ ​a​r​e​ ​a​b​o​u​t​.
+	 */
+	landingSketchDescription: string
+	/**
+	 * S​h​a​p​e​s​,​ ​a​r​r​o​w​s​,​ ​s​t​i​c​k​y​ ​n​o​t​e​s​,​ ​f​r​e​e​h​a​n​d​ ​d​r​a​w​i​n​g​,​ ​p​i​c​t​u​r​e​s​ ​a​n​d​ ​r​e​a​d​y​-​m​a​d​e​ ​c​o​m​p​o​n​e​n​t​s
+	 */
+	landingSketchShapes: string
+	/**
+	 * D​r​a​w​ ​t​o​g​e​t​h​e​r​ ​l​i​v​e​,​ ​w​i​t​h​ ​e​a​c​h​ ​o​t​h​e​r​’​s​ ​c​u​r​s​o​r​s​ ​a​n​d​ ​a​ ​l​a​s​e​r​ ​p​o​i​n​t​e​r
+	 */
+	landingSketchTogether: string
+	/**
+	 * C​o​m​m​e​n​t​s​,​ ​h​i​s​t​o​r​y​,​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​s​i​g​n​-​o​f​f
+	 */
+	landingSketchReview: string
+	/**
+	 * E​x​p​o​r​t​ ​a​s​ ​P​N​G​,​ ​S​V​G​,​ ​P​D​F​ ​o​r​ ​a​ ​f​i​l​e​ ​y​o​u​ ​c​a​n​ ​i​m​p​o​r​t​ ​a​g​a​i​n
+	 */
+	landingSketchExport: string
+	/**
+	 * S​h​o​w​ ​p​u​b​l​i​s​h​e​d​ ​b​o​a​r​d​s​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	landingSketchWiki: string
+	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k​s​ ​a​n​d​ ​y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s​ ​o​n​ ​p​a​i​d​ ​p​l​a​n​s
+	 */
+	landingSketchBadge: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s​ ​o​n​ ​p​a​i​d​ ​p​l​a​n​s
+	 */
+	landingSketchBadgeTemplates: string
+	/**
+	 * A​ ​s​k​e​t​c​h​b​o​a​r​d​ ​w​i​t​h​ ​s​h​a​p​e​s​,​ ​a​r​r​o​w​s​ ​a​n​d​ ​s​t​i​c​k​y​ ​n​o​t​e​s
+	 */
+	landingSketchAlt: string
+	/**
+	 * T​r​y​ ​S​k​e​t​c​h​b​o​a​r​d
+	 */
+	landingSketchCta: string
+	/**
+	 * W​h​i​t​e​b​o​a​r​d​ ​i​d​e​a​s​ ​a​n​d​ ​w​i​r​e​f​r​a​m​e​ ​s​c​r​e​e​n​s​ ​t​o​g​e​t​h​e​r​.
+	 */
+	landingToolSketchSummary: string
+	/**
+	 * W​h​i​t​e​b​o​a​r​d​i​n​g​ ​a​n​d​ ​w​i​r​e​f​r​a​m​i​n​g​ ​w​i​t​h​ ​y​o​u​r​ ​t​e​a​m​.
+	 */
+	pricingSketchSummary: string
+	/**
+	 * U​n​l​i​m​i​t​e​d​ ​d​r​a​w​i​n​g​ ​w​i​t​h​ ​s​h​a​p​e​s​,​ ​s​t​i​c​k​y​ ​n​o​t​e​s​ ​a​n​d​ ​f​r​e​e​h​a​n​d
+	 */
+	pricingSketchFreeCanvas: string
+	/**
+	 * R​e​a​l​-​t​i​m​e​ ​c​o​l​l​a​b​o​r​a​t​i​o​n
+	 */
+	pricingSketchFreeTogether: string
+	/**
+	 * C​o​m​m​e​n​t​s​,​ ​h​i​s​t​o​r​y​,​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​s​i​g​n​-​o​f​f
+	 */
+	pricingSketchFreeReview: string
+	/**
+	 * P​N​G​,​ ​S​V​G​,​ ​P​D​F​ ​a​n​d​ ​J​S​O​N​ ​e​x​p​o​r​t​ ​a​n​d​ ​i​m​p​o​r​t
+	 */
+	pricingSketchFreeExport: string
+	/**
+	 * P​u​b​l​i​s​h​e​d​ ​b​o​a​r​d​s​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	pricingSketchFreeWiki: string
+	/**
+	 * V​i​e​w​-​o​n​l​y​ ​p​u​b​l​i​c​ ​l​i​n​k​s
+	 */
+	pricingSketchPremiumLinks: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​r​e​u​s​a​b​l​e​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingSketchPremiumTemplates: string
+	/**
+	 * S​h​a​r​e​ ​b​o​a​r​d​s​ ​o​u​t​s​i​d​e​ ​y​o​u​r​ ​t​e​a​m​ ​a​n​d​ ​r​e​u​s​e​ ​t​h​e​ ​l​a​y​o​u​t​s​ ​t​h​a​t​ ​w​o​r​k​.
+	 */
+	pricingSketchWhy: string
+	/**
+	 * R​e​u​s​e​ ​t​h​e​ ​l​a​y​o​u​t​s​ ​t​h​a​t​ ​w​o​r​k​.
+	 */
+	pricingSketchWhyTemplates: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​p​u​b​l​i​c​ ​l​i​n​k​s​ ​a​n​d​ ​y​o​u​r​ ​o​w​n​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPlanTeamSketch: string
+	/**
+	 * Y​o​u​r​ ​o​w​n​ ​S​k​e​t​c​h​b​o​a​r​d​ ​t​e​m​p​l​a​t​e​s
+	 */
+	pricingPlanTeamSketchTemplates: string
+	/**
+	 * N​e​w​ ​s​k​e​t​c​h​b​o​a​r​d​s
+	 */
+	adminStatNewSketchboards: string
+	/**
+	 * N​e​w​ ​s​k​e​t​c​h​b​o​a​r​d​s
+	 */
+	adminTrendsNewSketchboards: string
+	/**
+	 * T​o​t​a​l​ ​s​k​e​t​c​h​b​o​a​r​d​s
+	 */
+	adminTrendsTotalSketchboards: string
+	/**
+	 * A​n​y​o​n​e​ ​w​i​t​h​ ​t​h​e​ ​l​i​n​k​ ​c​a​n​ ​v​i​e​w​ ​a​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​,​ ​w​i​t​h​o​u​t​ ​s​i​g​n​i​n​g​ ​i​n​.
+	 */
+	sketchShareHint: string
+	/**
+	 * P​u​b​l​i​s​h​ ​a​ ​v​e​r​s​i​o​n​ ​f​i​r​s​t​.​ ​A​ ​l​i​n​k​ ​n​e​v​e​r​ ​s​h​o​w​s​ ​t​h​e​ ​b​o​a​r​d​ ​b​e​i​n​g​ ​w​o​r​k​e​d​ ​o​n​.
+	 */
+	sketchShareUnpublished: string
+	/**
+	 * T​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​ ​i​s​n​’​t​ ​a​v​a​i​l​a​b​l​e​.​ ​T​h​e​ ​l​i​n​k​ ​m​a​y​ ​h​a​v​e​ ​b​e​e​n​ ​t​u​r​n​e​d​ ​o​f​f​.
+	 */
+	sketchShareNotFound: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	publicLinkTypeSketchboard: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​k​e​e​p​s​ ​s​h​o​w​i​n​g​ ​t​h​i​s​ ​v​e​r​s​i​o​n​ ​u​n​t​i​l​ ​y​o​u​ ​c​h​o​o​s​e​ ​a​n​o​t​h​e​r​.
+	 */
+	wikiBlockSketchboardHint: string
+	/**
+	 * T​h​e​ ​w​o​r​k​ ​i​t​e​m​’​s​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d​.
+	 */
+	workItemSketchboardError: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​a​t​t​a​c​h​e​d​.
+	 */
+	workItemSketchboardAdded: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​d​e​t​a​c​h​e​d​.
+	 */
+	workItemSketchboardRemoved: string
+	/**
+	 * A​d​d​ ​s​k​e​t​c​h​b​o​a​r​d
+	 */
+	workItemSketchboardAdd: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 */
+	workItemSketchboardChoose: string
+	/**
+	 * L​i​n​k​e​d​ ​f​r​o​m​ ​a​ ​s​h​a​p​e
+	 */
+	workItemSketchboardOnShape: string
+	/**
+	 * D​e​t​a​c​h​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	workItemSketchboardRemove: RequiredParams<'name'>
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​o​t​h​e​r​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​t​o​ ​a​t​t​a​c​h​.
+	 */
+	workItemSketchboardNone: string
+	/**
+	 * O​r​ ​l​i​n​k​ ​t​o​ ​s​o​m​e​t​h​i​n​g​ ​h​e​r​e
+	 */
+	sketchLinkSomething: string
+	/**
+	 * D​i​a​g​r​a​m
+	 */
+	sketchLinkDiagram: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sketchLinkBoard: string
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​a​p​p​r​o​v​e​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationSketchboardApprovalRequested: RequiredParams<'actor' | 'version'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​p​p​r​o​v​e​d​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationSketchboardApproved: RequiredParams<'actor' | 'version'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​f​o​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationSketchboardChangesRequested: RequiredParams<'actor' | 'version'>
+	/**
+	 * C​o​m​m​e​n​t​s
+	 */
+	sketchComments: string
+	/**
+	 * C​l​o​s​e​ ​c​o​m​m​e​n​t​s
+	 */
+	sketchCloseComments: string
+	/**
+	 * C​o​m​m​e​n​t​i​n​g​ ​o​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sketchCommentAbout: RequiredParams<'name'>
+	/**
+	 * t​h​e​ ​w​h​o​l​e​ ​b​o​a​r​d
+	 */
+	sketchWholeBoard: string
+	/**
+	 * H​i​d​e​ ​r​e​s​o​l​v​e​d
+	 */
+	sketchHideResolved: string
+	/**
+	 * N​o​ ​c​o​m​m​e​n​t​s​ ​y​e​t​.
+	 */
+	sketchNoComments: string
+	/**
+	 * A​b​o​u​t​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sketchAbout: RequiredParams<'name'>
+	/**
+	 * A​b​o​u​t​ ​{​n​a​m​e​}​,​ ​w​h​i​c​h​ ​w​a​s​ ​r​e​m​o​v​e​d
+	 * @param {string} name
+	 */
+	sketchAboutDeleted: RequiredParams<'name'>
+	/**
+	 * E​l​e​m​e​n​t
+	 */
+	sketchElement: string
+	/**
+	 * C​o​m​m​e​n​t​s​ ​o​n​ ​{​n​a​m​e​}​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 * @param {string} name
+	 */
+	sketchCommentsOn: RequiredParams<'count' | 'name'>
+	/**
+	 * W​a​t​c​h
+	 */
+	sketchWatch: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​w​a​t​c​h​e​d​.
+	 */
+	sketchWatchError: string
+	/**
+	 * {​a​c​t​o​r​}​ ​p​u​b​l​i​s​h​e​d​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationSketchboardPublished: RequiredParams<'actor' | 'version'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 */
+	notificationSketchboardCommented: RequiredParams<'actor'>
+	/**
+	 * H​i​s​t​o​r​y
+	 */
+	sketchHistory: string
+	/**
+	 * N​o​ ​h​i​s​t​o​r​y​ ​y​e​t​.
+	 */
+	sketchHistoryNone: string
+	/**
+	 * C​r​e​a​t​e​d
+	 */
+	sketchHistoryCreated: string
+	/**
+	 * {​c​o​u​n​t​}​ ​a​d​d​e​d
+	 * @param {number} count
+	 */
+	sketchHistoryAdded: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​r​e​m​o​v​e​d
+	 * @param {number} count
+	 */
+	sketchHistoryRemoved: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​h​a​n​g​e​d
+	 * @param {number} count
+	 */
+	sketchHistoryChanged: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​m​o​v​e​d
+	 * @param {number} count
+	 */
+	sketchHistoryMoved: RequiredParams<'count'>
+	/**
+	 * c​a​n​v​a​s​ ​c​o​l​o​r​ ​c​h​a​n​g​e​d
+	 */
+	sketchHistoryBackground: string
+	/**
+	 * R​e​s​t​o​r​e​d
+	 */
+	sketchHistoryRestored: string
+	/**
+	 * V​i​e​w
+	 */
+	sketchView: string
+	/**
+	 * R​e​s​t​o​r​e
+	 */
+	sketchRestore: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​r​e​s​t​o​r​e​d​.
+	 */
+	sketchRestored: string
+	/**
+	 * V​e​r​s​i​o​n​s
+	 */
+	sketchVersions: string
+	/**
+	 * N​o​ ​v​e​r​s​i​o​n​s​ ​p​u​b​l​i​s​h​e​d​ ​y​e​t​.
+	 */
+	sketchVersionsNone: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}
+	 * @param {number} version
+	 */
+	sketchVersionNumber: RequiredParams<'version'>
+	/**
+	 * P​u​b​l​i​s​h​ ​v​e​r​s​i​o​n
+	 */
+	sketchPublish: string
+	/**
+	 * N​o​t​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	sketchPublishNote: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​p​u​b​l​i​s​h​e​d​.
+	 * @param {number} version
+	 */
+	sketchPublished: RequiredParams<'version'>
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​h​a​n​g​e​d​ ​w​h​i​l​e​ ​y​o​u​ ​w​e​r​e​ ​p​u​b​l​i​s​h​i​n​g​.​ ​T​r​y​ ​a​g​a​i​n​.
+	 */
+	sketchPublishChanged: string
+	/**
+	 * T​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​v​e​r​s​i​o​n​s​ ​a​s​ ​i​t​ ​c​a​n​.
+	 */
+	sketchVersionsLimit: string
+	/**
+	 * S​e​a​r​c​h​ ​n​a​m​e​s​ ​a​n​d​ ​t​e​x​t
+	 */
+	sketchSearch: string
+	/**
+	 * N​o​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​m​a​t​c​h​.
+	 */
+	sketchNoMatch: string
+	/**
+	 * F​a​v​o​r​i​t​e
+	 */
+	sketchFavorite: string
+	/**
+	 * F​a​v​o​r​i​t​e​s​ ​o​n​l​y
+	 */
+	sketchFavoritesOnly: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	sketchLabels: string
+	/**
+	 * N​o​ ​l​a​b​e​l​s​ ​o​f​ ​i​t​s​ ​o​w​n​ ​y​e​t​.
+	 */
+	sketchLabelsNone: string
+	/**
+	 * L​a​b​e​l​ ​n​a​m​e
+	 */
+	sketchLabelName: string
+	/**
+	 * L​a​b​e​l​ ​c​o​l​o​r
+	 */
+	sketchLabelColor: string
+	/**
+	 * A​d​d​ ​l​a​b​e​l
+	 */
+	sketchLabelAdd: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​l​a​b​e​l​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	sketchLabelExists: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	sketchLabelError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​l​a​b​e​l​ ​{​n​a​m​e​}​?​ ​I​t​ ​c​o​m​e​s​ ​o​f​f​ ​e​v​e​r​y​ ​s​k​e​t​c​h​b​o​a​r​d​.
+	 * @param {string} name
+	 */
+	sketchLabelDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * A​l​l​ ​l​a​b​e​l​s
+	 */
+	sketchLabelAll: string
+	/**
+	 * C​l​o​n​e
+	 */
+	sketchClone: string
+	/**
+	 * M​o​v​e
+	 */
+	sketchMove: string
+	/**
+	 * C​o​p​y​ ​o​f​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sketchCopyOf: RequiredParams<'name'>
+	/**
+	 * D​e​s​t​i​n​a​t​i​o​n
+	 */
+	sketchDestination: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​c​l​o​n​e​d​.
+	 */
+	sketchCloned: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​m​o​v​e​d​.
+	 */
+	sketchMoved: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​l​o​n​e​d​ ​o​r​ ​m​o​v​e​d​.
+	 */
+	sketchTransferError: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​r​o​o​m​ ​t​h​e​r​e​ ​f​o​r​ ​t​h​e​ ​p​i​c​t​u​r​e​s​.
+	 */
+	sketchNoRoom: string
+	/**
+	 * T​e​m​p​l​a​t​e​s
+	 */
+	sketchTemplates: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m
+	 */
+	sketchStartFrom: string
+	/**
+	 * B​l​a​n​k
+	 */
+	sketchBlank: string
+	/**
+	 * W​e​b​ ​p​a​g​e​ ​w​i​r​e​f​r​a​m​e
+	 */
+	sketchStarterWireframe: string
+	/**
+	 * M​o​b​i​l​e​ ​w​i​r​e​f​r​a​m​e
+	 */
+	sketchStarterMobile: string
+	/**
+	 * F​l​o​w​c​h​a​r​t
+	 */
+	sketchStarterFlowchart: string
+	/**
+	 * M​i​n​d​ ​m​a​p
+	 */
+	sketchStarterMindmap: string
+	/**
+	 * B​o​a​r​d​ ​w​i​t​h​ ​c​o​l​u​m​n​s
+	 */
+	sketchStarterKanban: string
+	/**
+	 * S​a​v​e​ ​a​s​ ​t​e​m​p​l​a​t​e
+	 */
+	sketchSaveTemplate: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​n​a​m​e
+	 */
+	sketchTemplateName: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​s​a​v​e​d​.
+	 */
+	sketchTemplateSaved: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​t​e​m​p​l​a​t​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	sketchTemplateExists: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	sketchTemplateError: string
+	/**
+	 * N​o​ ​t​e​m​p​l​a​t​e​s​ ​o​f​ ​i​t​s​ ​o​w​n​ ​y​e​t​.
+	 */
+	sketchTemplatesNone: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​{​n​a​m​e​}​?​ ​S​k​e​t​c​h​b​o​a​r​d​s​ ​m​a​d​e​ ​f​r​o​m​ ​i​t​ ​a​r​e​ ​k​e​p​t​.
+	 * @param {string} name
+	 */
+	sketchTemplateDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * S​t​a​r​t
+	 */
+	sketchWordStart: string
+	/**
+	 * S​t​e​p
+	 */
+	sketchWordStep: string
+	/**
+	 * D​e​c​i​s​i​o​n​?
+	 */
+	sketchWordDecision: string
+	/**
+	 * E​n​d
+	 */
+	sketchWordEnd: string
+	/**
+	 * I​d​e​a
+	 */
+	sketchWordIdea: string
+	/**
+	 * T​o​p​i​c
+	 */
+	sketchWordTopic: string
+	/**
+	 * T​o​ ​d​o
+	 */
+	sketchWordTodo: string
+	/**
+	 * D​o​i​n​g
+	 */
+	sketchWordDoing: string
+	/**
+	 * D​o​n​e
+	 */
+	sketchWordDone: string
+	/**
+	 * C​o​m​p​o​n​e​n​t​s
+	 */
+	sketchLibrary: string
+	/**
+	 * B​u​t​t​o​n
+	 */
+	sketchLibButton: string
+	/**
+	 * T​e​x​t​ ​i​n​p​u​t
+	 */
+	sketchLibInput: string
+	/**
+	 * C​h​e​c​k​b​o​x
+	 */
+	sketchLibCheckbox: string
+	/**
+	 * D​r​o​p​d​o​w​n
+	 */
+	sketchLibDropdown: string
+	/**
+	 * F​o​r​m
+	 */
+	sketchLibForm: string
+	/**
+	 * L​i​s​t
+	 */
+	sketchLibList: string
+	/**
+	 * T​a​b​l​e
+	 */
+	sketchLibTable: string
+	/**
+	 * N​a​v​i​g​a​t​i​o​n​ ​b​a​r
+	 */
+	sketchLibNav: string
+	/**
+	 * D​i​a​l​o​g
+	 */
+	sketchLibDialog: string
+	/**
+	 * I​m​a​g​e​ ​p​l​a​c​e​h​o​l​d​e​r
+	 */
+	sketchLibPlaceholder: string
+	/**
+	 * T​i​t​l​e
+	 */
+	sketchWordHeading: string
+	/**
+	 * L​a​b​e​l
+	 */
+	sketchWordLabel: string
+	/**
+	 * T​y​p​e​ ​h​e​r​e​…
+	 */
+	sketchWordHint: string
+	/**
+	 * O​p​t​i​o​n
+	 */
+	sketchWordOption: string
+	/**
+	 * I​t​e​m
+	 */
+	sketchWordItem: string
+	/**
+	 * N​a​m​e
+	 */
+	sketchWordName: string
+	/**
+	 * E​m​a​i​l
+	 */
+	sketchWordEmail: string
+	/**
+	 * C​o​l​u​m​n
+	 */
+	sketchWordColumn: string
+	/**
+	 * S​u​b​m​i​t
+	 */
+	sketchWordSubmit: string
+	/**
+	 * I​m​a​g​e
+	 */
+	sketchWordImage: string
+	/**
+	 * A​d​d​ ​i​m​a​g​e
+	 */
+	sketchAddImage: string
+	/**
+	 * I​m​p​o​r​t
+	 */
+	sketchImport: string
+	/**
+	 * E​x​p​o​r​t
+	 */
+	sketchExport: string
+	/**
+	 * P​r​i​n​t​ ​o​r​ ​P​D​F
+	 */
+	sketchPrint: string
+	/**
+	 * I​n​c​l​u​d​e​ ​c​a​n​v​a​s​ ​c​o​l​o​r
+	 */
+	sketchExportBackground: string
+	/**
+	 * S​e​l​e​c​t​i​o​n​ ​o​n​l​y
+	 */
+	sketchExportSelection: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​t​h​i​n​g​ ​t​o​ ​e​x​p​o​r​t​.
+	 */
+	sketchExportEmpty: string
+	/**
+	 * T​h​a​t​ ​f​i​l​e​ ​i​s​ ​n​o​t​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d​ ​e​x​p​o​r​t​.
+	 */
+	sketchImportInvalid: string
+	/**
+	 * S​o​m​e​ ​p​i​c​t​u​r​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​b​r​o​u​g​h​t​ ​a​c​r​o​s​s​ ​a​n​d​ ​w​e​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 */
+	sketchPicturesMissing: string
+	/**
 	 * D​i​a​g​r​a​m​s
 	 */
 	diagrams: string
@@ -46231,6 +47284,1034 @@ export type TranslationFunctions = {
 	 * Release items updated.
 	 */
 	releaseItemsUpdated: () => LocalizedString
+	/**
+	 * Sketchboards
+	 */
+	sketchboards: () => LocalizedString
+	/**
+	 * Create Sketchboard
+	 */
+	sketchboardCreate: () => LocalizedString
+	/**
+	 * Edit Sketchboard
+	 */
+	sketchboardEdit: () => LocalizedString
+	/**
+	 * Sketchboard Name
+	 */
+	sketchboardName: () => LocalizedString
+	/**
+	 * No sketchboards yet.
+	 */
+	sketchboardsNone: () => LocalizedString
+	/**
+	 * Sketchboards could not be loaded.
+	 */
+	sketchboardsError: () => LocalizedString
+	/**
+	 * The sketchboard could not be loaded.
+	 */
+	sketchboardLoadError: () => LocalizedString
+	/**
+	 * The sketchboard could not be saved.
+	 */
+	sketchboardSaveError: () => LocalizedString
+	/**
+	 * Sketchboard deleted.
+	 */
+	sketchboardDeleted: () => LocalizedString
+	/**
+	 * The sketchboard could not be deleted.
+	 */
+	sketchboardDeleteError: () => LocalizedString
+	/**
+	 * Delete this sketchboard and everything on it?
+	 */
+	sketchboardDeleteConfirm: () => LocalizedString
+	/**
+	 * There is no room for more sketchboards here.
+	 */
+	sketchboardLimit: () => LocalizedString
+	/**
+	 * This sketchboard is full.
+	 */
+	sketchboardFull: () => LocalizedString
+	/**
+	 * Saving…
+	 */
+	sketchboardSaving: () => LocalizedString
+	/**
+	 * All changes saved
+	 */
+	sketchboardAllSaved: () => LocalizedString
+	/**
+	 * Changes not saved
+	 */
+	sketchboardNotSaved: () => LocalizedString
+	/**
+	 * View only
+	 */
+	sketchboardReadOnly: () => LocalizedString
+	/**
+	 * Your last changes could not be saved. Leave and lose them?
+	 */
+	sketchboardLeaveConfirm: () => LocalizedString
+	/**
+	 * Leave
+	 */
+	sketchboardLeave: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	sketchCanvas: () => LocalizedString
+	/**
+	 * Sketchboard tools
+	 */
+	sketchToolbar: () => LocalizedString
+	/**
+	 * Select
+	 */
+	sketchToolSelect: () => LocalizedString
+	/**
+	 * Hand
+	 */
+	sketchToolHand: () => LocalizedString
+	/**
+	 * Rectangle
+	 */
+	sketchToolRectangle: () => LocalizedString
+	/**
+	 * Arrow
+	 */
+	sketchToolArrow: () => LocalizedString
+	/**
+	 * Draw
+	 */
+	sketchToolDraw: () => LocalizedString
+	/**
+	 * Sticky note
+	 */
+	sketchToolNote: () => LocalizedString
+	/**
+	 * Card
+	 */
+	sketchToolCard: () => LocalizedString
+	/**
+	 * Sketchy
+	 */
+	sketchStyleSketchy: () => LocalizedString
+	/**
+	 * Clean
+	 */
+	sketchStyleClean: () => LocalizedString
+	/**
+	 * Undo
+	 */
+	sketchUndo: () => LocalizedString
+	/**
+	 * Redo
+	 */
+	sketchRedo: () => LocalizedString
+	/**
+	 * Ellipse
+	 */
+	sketchToolEllipse: () => LocalizedString
+	/**
+	 * Diamond
+	 */
+	sketchToolDiamond: () => LocalizedString
+	/**
+	 * Line
+	 */
+	sketchToolLine: () => LocalizedString
+	/**
+	 * Text
+	 */
+	sketchToolText: () => LocalizedString
+	/**
+	 * Frame
+	 */
+	sketchToolFrame: () => LocalizedString
+	/**
+	 * Frame
+	 */
+	sketchFrameName: () => LocalizedString
+	/**
+	 * Eraser
+	 */
+	sketchToolEraser: () => LocalizedString
+	/**
+	 * Stroke color
+	 */
+	sketchLineColor: () => LocalizedString
+	/**
+	 * Background color
+	 */
+	sketchFillColor: () => LocalizedString
+	/**
+	 * Duplicate
+	 */
+	sketchDuplicate: () => LocalizedString
+	/**
+	 * Bring to front
+	 */
+	sketchToFront: () => LocalizedString
+	/**
+	 * Send to back
+	 */
+	sketchToBack: () => LocalizedString
+	/**
+	 * Group
+	 */
+	sketchGroup: () => LocalizedString
+	/**
+	 * Ungroup
+	 */
+	sketchUngroup: () => LocalizedString
+	/**
+	 * Lock
+	 */
+	sketchLock: () => LocalizedString
+	/**
+	 * Unlock
+	 */
+	sketchUnlock: () => LocalizedString
+	/**
+	 * Reconnecting. Changes by others may be missing.
+	 */
+	sketchboardOffline: () => LocalizedString
+	/**
+	 * Follow {name}
+	 */
+	sketchFollow: (arg: { name: string }) => LocalizedString
+	/**
+	 * Properties
+	 */
+	sketchProperties: () => LocalizedString
+	/**
+	 * Stroke width
+	 */
+	sketchStrokeWidth: () => LocalizedString
+	/**
+	 * Thin
+	 */
+	sketchWidthThin: () => LocalizedString
+	/**
+	 * Bold
+	 */
+	sketchWidthBold: () => LocalizedString
+	/**
+	 * Extra bold
+	 */
+	sketchWidthExtra: () => LocalizedString
+	/**
+	 * Sloppiness
+	 */
+	sketchSloppiness: () => LocalizedString
+	/**
+	 * Cartoon
+	 */
+	sketchStyleCartoon: () => LocalizedString
+	/**
+	 * Edges
+	 */
+	sketchEdges: () => LocalizedString
+	/**
+	 * Sharp
+	 */
+	sketchEdgeSharp: () => LocalizedString
+	/**
+	 * Rounded
+	 */
+	sketchEdgeRound: () => LocalizedString
+	/**
+	 * Opacity
+	 */
+	sketchOpacity: () => LocalizedString
+	/**
+	 * Layers
+	 */
+	sketchLayers: () => LocalizedString
+	/**
+	 * Bring forward
+	 */
+	sketchForward: () => LocalizedString
+	/**
+	 * Send backward
+	 */
+	sketchBackward: () => LocalizedString
+	/**
+	 * Actions
+	 */
+	sketchActions: () => LocalizedString
+	/**
+	 * Link
+	 */
+	sketchLink: () => LocalizedString
+	/**
+	 * Link address
+	 */
+	sketchLinkUrl: () => LocalizedString
+	/**
+	 * Remove link
+	 */
+	sketchLinkRemove: () => LocalizedString
+	/**
+	 * Enter a web or email address.
+	 */
+	sketchLinkInvalid: () => LocalizedString
+	/**
+	 * Stroke style
+	 */
+	sketchStrokeStyle: () => LocalizedString
+	/**
+	 * Solid
+	 */
+	sketchDashSolid: () => LocalizedString
+	/**
+	 * Dashed
+	 */
+	sketchDashDashed: () => LocalizedString
+	/**
+	 * Dotted
+	 */
+	sketchDashDotted: () => LocalizedString
+	/**
+	 * Text color
+	 */
+	sketchTextColor: () => LocalizedString
+	/**
+	 * Font family
+	 */
+	sketchFont: () => LocalizedString
+	/**
+	 * Handwritten
+	 */
+	sketchFontHand: () => LocalizedString
+	/**
+	 * Sans-serif
+	 */
+	sketchFontSans: () => LocalizedString
+	/**
+	 * Serif
+	 */
+	sketchFontSerif: () => LocalizedString
+	/**
+	 * Monospace
+	 */
+	sketchFontMono: () => LocalizedString
+	/**
+	 * Font size
+	 */
+	sketchFontSize: () => LocalizedString
+	/**
+	 * Small
+	 */
+	sketchSizeSmall: () => LocalizedString
+	/**
+	 * Medium
+	 */
+	sketchSizeMedium: () => LocalizedString
+	/**
+	 * Large
+	 */
+	sketchSizeLarge: () => LocalizedString
+	/**
+	 * Extra large
+	 */
+	sketchSizeExtra: () => LocalizedString
+	/**
+	 * Text align
+	 */
+	sketchTextAlign: () => LocalizedString
+	/**
+	 * Align start
+	 */
+	sketchAlignStart: () => LocalizedString
+	/**
+	 * Align center
+	 */
+	sketchAlignCenter: () => LocalizedString
+	/**
+	 * Align end
+	 */
+	sketchAlignEnd: () => LocalizedString
+	/**
+	 * Align top
+	 */
+	sketchAlignTop: () => LocalizedString
+	/**
+	 * Align middle
+	 */
+	sketchAlignMiddle: () => LocalizedString
+	/**
+	 * Align bottom
+	 */
+	sketchAlignBottom: () => LocalizedString
+	/**
+	 * Vertical align
+	 */
+	sketchVerticalAlign: () => LocalizedString
+	/**
+	 * Lasso
+	 */
+	sketchToolLasso: () => LocalizedString
+	/**
+	 * Bucket fill
+	 */
+	sketchToolBucket: () => LocalizedString
+	/**
+	 * Laser pointer
+	 */
+	sketchToolLaser: () => LocalizedString
+	/**
+	 * Canvas background
+	 */
+	sketchCanvasBackground: () => LocalizedString
+	/**
+	 * Full screen
+	 */
+	sketchFullScreen: () => LocalizedString
+	/**
+	 * Exit full screen
+	 */
+	sketchExitFullScreen: () => LocalizedString
+	/**
+	 * Text
+	 */
+	sketchText: () => LocalizedString
+	/**
+	 * Card title
+	 */
+	sketchCardTitle: () => LocalizedString
+	/**
+	 * Supporting text for the card.
+	 */
+	sketchCardText: () => LocalizedString
+	/**
+	 * Button
+	 */
+	sketchCardButton: () => LocalizedString
+	/**
+	 * Think it through on a shared canvas
+	 */
+	landingSketchTitle: () => LocalizedString
+	/**
+	 * Whiteboard ideas and wireframe screens with your team, right next to the work they are about.
+	 */
+	landingSketchDescription: () => LocalizedString
+	/**
+	 * Shapes, arrows, sticky notes, freehand drawing, pictures and ready-made components
+	 */
+	landingSketchShapes: () => LocalizedString
+	/**
+	 * Draw together live, with each other’s cursors and a laser pointer
+	 */
+	landingSketchTogether: () => LocalizedString
+	/**
+	 * Comments, history, published versions and sign-off
+	 */
+	landingSketchReview: () => LocalizedString
+	/**
+	 * Export as PNG, SVG, PDF or a file you can import again
+	 */
+	landingSketchExport: () => LocalizedString
+	/**
+	 * Show published boards in wiki pages
+	 */
+	landingSketchWiki: () => LocalizedString
+	/**
+	 * Public links and your own templates on paid plans
+	 */
+	landingSketchBadge: () => LocalizedString
+	/**
+	 * Your own templates on paid plans
+	 */
+	landingSketchBadgeTemplates: () => LocalizedString
+	/**
+	 * A sketchboard with shapes, arrows and sticky notes
+	 */
+	landingSketchAlt: () => LocalizedString
+	/**
+	 * Try Sketchboard
+	 */
+	landingSketchCta: () => LocalizedString
+	/**
+	 * Whiteboard ideas and wireframe screens together.
+	 */
+	landingToolSketchSummary: () => LocalizedString
+	/**
+	 * Whiteboarding and wireframing with your team.
+	 */
+	pricingSketchSummary: () => LocalizedString
+	/**
+	 * Unlimited drawing with shapes, sticky notes and freehand
+	 */
+	pricingSketchFreeCanvas: () => LocalizedString
+	/**
+	 * Real-time collaboration
+	 */
+	pricingSketchFreeTogether: () => LocalizedString
+	/**
+	 * Comments, history, versions and sign-off
+	 */
+	pricingSketchFreeReview: () => LocalizedString
+	/**
+	 * PNG, SVG, PDF and JSON export and import
+	 */
+	pricingSketchFreeExport: () => LocalizedString
+	/**
+	 * Published boards in wiki pages
+	 */
+	pricingSketchFreeWiki: () => LocalizedString
+	/**
+	 * View-only public links
+	 */
+	pricingSketchPremiumLinks: () => LocalizedString
+	/**
+	 * Your own reusable templates
+	 */
+	pricingSketchPremiumTemplates: () => LocalizedString
+	/**
+	 * Share boards outside your team and reuse the layouts that work.
+	 */
+	pricingSketchWhy: () => LocalizedString
+	/**
+	 * Reuse the layouts that work.
+	 */
+	pricingSketchWhyTemplates: () => LocalizedString
+	/**
+	 * Sketchboard public links and your own templates
+	 */
+	pricingPlanTeamSketch: () => LocalizedString
+	/**
+	 * Your own Sketchboard templates
+	 */
+	pricingPlanTeamSketchTemplates: () => LocalizedString
+	/**
+	 * New sketchboards
+	 */
+	adminStatNewSketchboards: () => LocalizedString
+	/**
+	 * New sketchboards
+	 */
+	adminTrendsNewSketchboards: () => LocalizedString
+	/**
+	 * Total sketchboards
+	 */
+	adminTrendsTotalSketchboards: () => LocalizedString
+	/**
+	 * Anyone with the link can view a published version, without signing in.
+	 */
+	sketchShareHint: () => LocalizedString
+	/**
+	 * Publish a version first. A link never shows the board being worked on.
+	 */
+	sketchShareUnpublished: () => LocalizedString
+	/**
+	 * This sketchboard isn’t available. The link may have been turned off.
+	 */
+	sketchShareNotFound: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	publicLinkTypeSketchboard: () => LocalizedString
+	/**
+	 * The page keeps showing this version until you choose another.
+	 */
+	wikiBlockSketchboardHint: () => LocalizedString
+	/**
+	 * The work item’s sketchboards could not be changed.
+	 */
+	workItemSketchboardError: () => LocalizedString
+	/**
+	 * Sketchboard attached.
+	 */
+	workItemSketchboardAdded: () => LocalizedString
+	/**
+	 * Sketchboard detached.
+	 */
+	workItemSketchboardRemoved: () => LocalizedString
+	/**
+	 * Add sketchboard
+	 */
+	workItemSketchboardAdd: () => LocalizedString
+	/**
+	 * Choose a sketchboard
+	 */
+	workItemSketchboardChoose: () => LocalizedString
+	/**
+	 * Linked from a shape
+	 */
+	workItemSketchboardOnShape: () => LocalizedString
+	/**
+	 * Detach {name}
+	 */
+	workItemSketchboardRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * There are no other sketchboards to attach.
+	 */
+	workItemSketchboardNone: () => LocalizedString
+	/**
+	 * Or link to something here
+	 */
+	sketchLinkSomething: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	sketchLinkDiagram: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	sketchLinkBoard: () => LocalizedString
+	/**
+	 * {actor} asked you to approve version {version} of a sketchboard
+	 */
+	notificationSketchboardApprovalRequested: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * {actor} approved version {version} of a sketchboard
+	 */
+	notificationSketchboardApproved: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * {actor} asked for changes to version {version} of a sketchboard
+	 */
+	notificationSketchboardChangesRequested: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * Comments
+	 */
+	sketchComments: () => LocalizedString
+	/**
+	 * Close comments
+	 */
+	sketchCloseComments: () => LocalizedString
+	/**
+	 * Commenting on {name}
+	 */
+	sketchCommentAbout: (arg: { name: string }) => LocalizedString
+	/**
+	 * the whole board
+	 */
+	sketchWholeBoard: () => LocalizedString
+	/**
+	 * Hide resolved
+	 */
+	sketchHideResolved: () => LocalizedString
+	/**
+	 * No comments yet.
+	 */
+	sketchNoComments: () => LocalizedString
+	/**
+	 * About {name}
+	 */
+	sketchAbout: (arg: { name: string }) => LocalizedString
+	/**
+	 * About {name}, which was removed
+	 */
+	sketchAboutDeleted: (arg: { name: string }) => LocalizedString
+	/**
+	 * Element
+	 */
+	sketchElement: () => LocalizedString
+	/**
+	 * Comments on {name}: {count}
+	 */
+	sketchCommentsOn: (arg: { count: number, name: string }) => LocalizedString
+	/**
+	 * Watch
+	 */
+	sketchWatch: () => LocalizedString
+	/**
+	 * The sketchboard could not be watched.
+	 */
+	sketchWatchError: () => LocalizedString
+	/**
+	 * {actor} published version {version} of a sketchboard
+	 */
+	notificationSketchboardPublished: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * {actor} commented on a sketchboard
+	 */
+	notificationSketchboardCommented: (arg: { actor: string }) => LocalizedString
+	/**
+	 * History
+	 */
+	sketchHistory: () => LocalizedString
+	/**
+	 * No history yet.
+	 */
+	sketchHistoryNone: () => LocalizedString
+	/**
+	 * Created
+	 */
+	sketchHistoryCreated: () => LocalizedString
+	/**
+	 * {count} added
+	 */
+	sketchHistoryAdded: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} removed
+	 */
+	sketchHistoryRemoved: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} changed
+	 */
+	sketchHistoryChanged: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} moved
+	 */
+	sketchHistoryMoved: (arg: { count: number }) => LocalizedString
+	/**
+	 * canvas color changed
+	 */
+	sketchHistoryBackground: () => LocalizedString
+	/**
+	 * Restored
+	 */
+	sketchHistoryRestored: () => LocalizedString
+	/**
+	 * View
+	 */
+	sketchView: () => LocalizedString
+	/**
+	 * Restore
+	 */
+	sketchRestore: () => LocalizedString
+	/**
+	 * Sketchboard restored.
+	 */
+	sketchRestored: () => LocalizedString
+	/**
+	 * Versions
+	 */
+	sketchVersions: () => LocalizedString
+	/**
+	 * No versions published yet.
+	 */
+	sketchVersionsNone: () => LocalizedString
+	/**
+	 * Version {version}
+	 */
+	sketchVersionNumber: (arg: { version: number }) => LocalizedString
+	/**
+	 * Publish version
+	 */
+	sketchPublish: () => LocalizedString
+	/**
+	 * Note (optional)
+	 */
+	sketchPublishNote: () => LocalizedString
+	/**
+	 * Version {version} published.
+	 */
+	sketchPublished: (arg: { version: number }) => LocalizedString
+	/**
+	 * The sketchboard changed while you were publishing. Try again.
+	 */
+	sketchPublishChanged: () => LocalizedString
+	/**
+	 * This sketchboard has as many versions as it can.
+	 */
+	sketchVersionsLimit: () => LocalizedString
+	/**
+	 * Search names and text
+	 */
+	sketchSearch: () => LocalizedString
+	/**
+	 * No sketchboards match.
+	 */
+	sketchNoMatch: () => LocalizedString
+	/**
+	 * Favorite
+	 */
+	sketchFavorite: () => LocalizedString
+	/**
+	 * Favorites only
+	 */
+	sketchFavoritesOnly: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	sketchLabels: () => LocalizedString
+	/**
+	 * No labels of its own yet.
+	 */
+	sketchLabelsNone: () => LocalizedString
+	/**
+	 * Label name
+	 */
+	sketchLabelName: () => LocalizedString
+	/**
+	 * Label color
+	 */
+	sketchLabelColor: () => LocalizedString
+	/**
+	 * Add label
+	 */
+	sketchLabelAdd: () => LocalizedString
+	/**
+	 * There is already a label with that name.
+	 */
+	sketchLabelExists: () => LocalizedString
+	/**
+	 * The labels could not be saved.
+	 */
+	sketchLabelError: () => LocalizedString
+	/**
+	 * Delete the label {name}? It comes off every sketchboard.
+	 */
+	sketchLabelDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * All labels
+	 */
+	sketchLabelAll: () => LocalizedString
+	/**
+	 * Clone
+	 */
+	sketchClone: () => LocalizedString
+	/**
+	 * Move
+	 */
+	sketchMove: () => LocalizedString
+	/**
+	 * Copy of {name}
+	 */
+	sketchCopyOf: (arg: { name: string }) => LocalizedString
+	/**
+	 * Destination
+	 */
+	sketchDestination: () => LocalizedString
+	/**
+	 * Sketchboard cloned.
+	 */
+	sketchCloned: () => LocalizedString
+	/**
+	 * Sketchboard moved.
+	 */
+	sketchMoved: () => LocalizedString
+	/**
+	 * The sketchboard could not be cloned or moved.
+	 */
+	sketchTransferError: () => LocalizedString
+	/**
+	 * There is no room there for the pictures.
+	 */
+	sketchNoRoom: () => LocalizedString
+	/**
+	 * Templates
+	 */
+	sketchTemplates: () => LocalizedString
+	/**
+	 * Start from
+	 */
+	sketchStartFrom: () => LocalizedString
+	/**
+	 * Blank
+	 */
+	sketchBlank: () => LocalizedString
+	/**
+	 * Web page wireframe
+	 */
+	sketchStarterWireframe: () => LocalizedString
+	/**
+	 * Mobile wireframe
+	 */
+	sketchStarterMobile: () => LocalizedString
+	/**
+	 * Flowchart
+	 */
+	sketchStarterFlowchart: () => LocalizedString
+	/**
+	 * Mind map
+	 */
+	sketchStarterMindmap: () => LocalizedString
+	/**
+	 * Board with columns
+	 */
+	sketchStarterKanban: () => LocalizedString
+	/**
+	 * Save as template
+	 */
+	sketchSaveTemplate: () => LocalizedString
+	/**
+	 * Template name
+	 */
+	sketchTemplateName: () => LocalizedString
+	/**
+	 * Template saved.
+	 */
+	sketchTemplateSaved: () => LocalizedString
+	/**
+	 * There is already a template with that name.
+	 */
+	sketchTemplateExists: () => LocalizedString
+	/**
+	 * The template could not be saved.
+	 */
+	sketchTemplateError: () => LocalizedString
+	/**
+	 * No templates of its own yet.
+	 */
+	sketchTemplatesNone: () => LocalizedString
+	/**
+	 * Delete the template {name}? Sketchboards made from it are kept.
+	 */
+	sketchTemplateDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Start
+	 */
+	sketchWordStart: () => LocalizedString
+	/**
+	 * Step
+	 */
+	sketchWordStep: () => LocalizedString
+	/**
+	 * Decision?
+	 */
+	sketchWordDecision: () => LocalizedString
+	/**
+	 * End
+	 */
+	sketchWordEnd: () => LocalizedString
+	/**
+	 * Idea
+	 */
+	sketchWordIdea: () => LocalizedString
+	/**
+	 * Topic
+	 */
+	sketchWordTopic: () => LocalizedString
+	/**
+	 * To do
+	 */
+	sketchWordTodo: () => LocalizedString
+	/**
+	 * Doing
+	 */
+	sketchWordDoing: () => LocalizedString
+	/**
+	 * Done
+	 */
+	sketchWordDone: () => LocalizedString
+	/**
+	 * Components
+	 */
+	sketchLibrary: () => LocalizedString
+	/**
+	 * Button
+	 */
+	sketchLibButton: () => LocalizedString
+	/**
+	 * Text input
+	 */
+	sketchLibInput: () => LocalizedString
+	/**
+	 * Checkbox
+	 */
+	sketchLibCheckbox: () => LocalizedString
+	/**
+	 * Dropdown
+	 */
+	sketchLibDropdown: () => LocalizedString
+	/**
+	 * Form
+	 */
+	sketchLibForm: () => LocalizedString
+	/**
+	 * List
+	 */
+	sketchLibList: () => LocalizedString
+	/**
+	 * Table
+	 */
+	sketchLibTable: () => LocalizedString
+	/**
+	 * Navigation bar
+	 */
+	sketchLibNav: () => LocalizedString
+	/**
+	 * Dialog
+	 */
+	sketchLibDialog: () => LocalizedString
+	/**
+	 * Image placeholder
+	 */
+	sketchLibPlaceholder: () => LocalizedString
+	/**
+	 * Title
+	 */
+	sketchWordHeading: () => LocalizedString
+	/**
+	 * Label
+	 */
+	sketchWordLabel: () => LocalizedString
+	/**
+	 * Type here…
+	 */
+	sketchWordHint: () => LocalizedString
+	/**
+	 * Option
+	 */
+	sketchWordOption: () => LocalizedString
+	/**
+	 * Item
+	 */
+	sketchWordItem: () => LocalizedString
+	/**
+	 * Name
+	 */
+	sketchWordName: () => LocalizedString
+	/**
+	 * Email
+	 */
+	sketchWordEmail: () => LocalizedString
+	/**
+	 * Column
+	 */
+	sketchWordColumn: () => LocalizedString
+	/**
+	 * Submit
+	 */
+	sketchWordSubmit: () => LocalizedString
+	/**
+	 * Image
+	 */
+	sketchWordImage: () => LocalizedString
+	/**
+	 * Add image
+	 */
+	sketchAddImage: () => LocalizedString
+	/**
+	 * Import
+	 */
+	sketchImport: () => LocalizedString
+	/**
+	 * Export
+	 */
+	sketchExport: () => LocalizedString
+	/**
+	 * Print or PDF
+	 */
+	sketchPrint: () => LocalizedString
+	/**
+	 * Include canvas color
+	 */
+	sketchExportBackground: () => LocalizedString
+	/**
+	 * Selection only
+	 */
+	sketchExportSelection: () => LocalizedString
+	/**
+	 * There is nothing to export.
+	 */
+	sketchExportEmpty: () => LocalizedString
+	/**
+	 * That file is not a sketchboard export.
+	 */
+	sketchImportInvalid: () => LocalizedString
+	/**
+	 * Some pictures could not be brought across and were left out.
+	 */
+	sketchPicturesMissing: () => LocalizedString
 	/**
 	 * Diagrams
 	 */

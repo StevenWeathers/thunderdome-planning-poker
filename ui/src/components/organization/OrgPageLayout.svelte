@@ -7,7 +7,29 @@
   import OrgProfilePrompt from './OrgProfilePrompt.svelte';
   import { loadOrgStructure, orgStructureEnabled } from './orgStructure.svelte';
   import { loadOrgProfiles, orgProfilesEnabled } from './orgProfiles.svelte';
-  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork, Sparkles, PartyPopper, ClipboardList, CalendarCheck } from '@lucide/svelte';
+  import {
+    Building,
+    Contact,
+    User,
+    Users,
+    Package,
+    Route,
+    Boxes,
+    Network,
+    BookOpen,
+    CalendarDays,
+    Settings,
+    Target,
+    UserPlus,
+    Layers,
+    BadgeCheck,
+    GitFork,
+    Sparkles,
+    PartyPopper,
+    ClipboardList,
+    CalendarCheck,
+    PencilRuler,
+  } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -32,6 +54,7 @@
     directory: 'directory',
     projects: 'projects',
     roadmaps: 'roadmaps',
+    sketchboards: 'sketchboards',
     services: 'services',
     initiatives: 'initiatives',
     objectives: 'objectives',
@@ -178,6 +201,14 @@
             path: `${appRoutes.organization}/${organizationId}/wiki`,
             icon: BookOpen,
             enabled: visible('wiki'),
+          },
+          {
+            name: 'sketchboards',
+            section: 'knowledge',
+            label: $LL.sketchboards(),
+            path: `${appRoutes.organization}/${organizationId}/sketchboards`,
+            icon: PencilRuler,
+            enabled: visible('sketchboards'),
           },
           {
             name: 'Shoutouts',

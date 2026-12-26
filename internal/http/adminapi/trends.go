@@ -25,7 +25,7 @@ const trendDays = 30
 //	@Produce		json
 //	@Param			from	query	string	false	"first day, YYYY-MM-DD, 29 days before the last day by default"
 //	@Param			to		query	string	false	"last day, YYYY-MM-DD, today (UTC) by default"
-//	@Param			metrics	query	string	false	"comma separated metrics, all by default: the _total and _new counts of users_registered, users_guest, organizations, teams, projects, games, retros, storyboards, work_items, wiki_pages and diagrams, and active_users_1d, active_users_7d and active_users_30d"
+//	@Param			metrics	query	string	false	"comma separated metrics, all by default: the _total and _new counts of users_registered, users_guest, organizations, teams, projects, games, retros, storyboards, work_items, wiki_pages, diagrams and sketchboards, and active_users_1d, active_users_7d and active_users_30d"
 //	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.DailyStat}
 //	@Failure		400		object	http.standardJsonResponse{}
 //	@Failure		500		object	http.standardJsonResponse{}

@@ -7,10 +7,11 @@ import (
 
 // The kinds of content that can have a public link
 const (
-	PublicLinkWikiPage   = "wiki_page"
-	PublicLinkStoryboard = "storyboard"
-	PublicLinkRoadmap    = "roadmap"
-	PublicLinkDiagram    = "diagram"
+	PublicLinkWikiPage    = "wiki_page"
+	PublicLinkStoryboard  = "storyboard"
+	PublicLinkRoadmap     = "roadmap"
+	PublicLinkDiagram     = "diagram"
+	PublicLinkSketchboard = "sketchboard"
 	// PublicLinkFeedbackPortal is a project's feedback portal, known by the ID of the project
 	PublicLinkFeedbackPortal = "feedback_portal"
 )

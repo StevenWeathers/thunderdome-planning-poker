@@ -147,6 +147,42 @@ func (s *Service) handleGetWikiDiagrams(pathName string) http.HandlerFunc {
 	}
 }
 
+// handleGetWikiSketchboards lists the sketchboards a page can show
+//
+//	@Summary		Get Sketchboards for a Wiki
+//	@Description	lists the sketchboards of the wiki's owner and of what is under it that the person asking can open,
+//	@Description	each with its newest published version, which is what a page can show
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.WikiSketchboard}
+//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/sketchboards [get]
+//	@Router			/teams/{teamId}/wiki/sketchboards [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/sketchboards [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/sketchboards [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/sketchboards [get]
+//	@Router			/organizations/{orgId}/wiki/sketchboards [get]
+func (s *Service) handleGetWikiSketchboards(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, ok := s.wikiLabelsRequest(w, r, pathName, false)
+		if !ok {
+			return
+		}
+		boards, err := s.WikiDataSvc.Sketchboards(r.Context(), wikiID, web.ViewerID(r))
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki sketchboards", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, boards, nil)
+	}
+}
+
 func lookupNames(lookups []*thunderdome.ItemLookup) []*thunderdome.WikiEmbedLookup {
 	names := make([]*thunderdome.WikiEmbedLookup, 0, len(lookups))
 	seen := make(map[string]bool, len(lookups))

@@ -51,6 +51,7 @@ export const previewStamps: Record<string, string> = {
   storyboard_story: '20261224',
   storyboard_users: '20261223',
   project_diagram: '20261224',
+  sketchboard: '20261226',
 };
 
 export interface Shot {

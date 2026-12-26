@@ -16,6 +16,10 @@ import (
 
 // ownerProjects is the condition that a project, queried as `project`, belongs to the owner of the wiki `w` or to
 // something within it. Keys are only read as these projects', as other owners may use the same ones.
+// OwnerProjects is the condition that a project, queried as `project`, is the owner of the wiki or whatever else
+// queried as `w` has owner columns, or belongs to it
+const OwnerProjects = ownerProjects
+
 const ownerProjects = `(project.id = w.project_id OR project.team_id = w.team_id
 	OR project.department_id = w.department_id OR project.organization_id = w.organization_id
 	OR EXISTS (SELECT 1 FROM thunderdome.team t
