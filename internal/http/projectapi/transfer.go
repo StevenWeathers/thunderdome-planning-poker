@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -23,13 +24,11 @@ type diagramMoveRequestBody struct {
 // writes reports whether the user may make things in the project
 func (s *Service) writes(r *http.Request, projectID string) bool {
 	ctx := r.Context()
-	if userType, _ := ctx.Value(web.ContextKeyUserType).(string); userType == thunderdome.AdminUserType {
-		return true
-	}
 	userID, _ := ctx.Value(web.ContextKeyUserID).(string)
-	member, role, err := s.ProjectDataSvc.IsUserProjectMember(ctx, userID, projectID)
+	userType, _ := ctx.Value(web.ContextKeyUserType).(string)
+	standing, err := access.ProjectStandingOf(ctx, s.ProjectDataSvc, userID, userType, projectID)
 
-	return err == nil && member && role != thunderdome.EntityViewerUserType
+	return err == nil && standing.Edit
 }
 
 // confirmDiagramTarget checks the target project named is one the user may put diagrams in. It writes the failure

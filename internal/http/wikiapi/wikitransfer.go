@@ -7,6 +7,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -64,8 +65,8 @@ func (s *Service) CanWriteTarget(ctx context.Context, userID string, userType st
 
 	switch t.Kind {
 	case thunderdome.WikiOwnerProject:
-		member, role, err := s.ProjectDataSvc.IsUserProjectMember(ctx, userID, t.ID)
-		return err == nil && member && role != thunderdome.EntityViewerUserType
+		standing, err := access.ProjectStandingOf(ctx, s.ProjectDataSvc, userID, userType, t.ID)
+		return err == nil && standing.Edit
 	case thunderdome.WikiOwnerTeam:
 		roles, err := s.TeamDataSvc.TeamUserRolesByUserID(ctx, userID, t.ID)
 		if err != nil || roles == nil {

@@ -13,6 +13,7 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -124,15 +125,16 @@ func New(
 
 // access reports whether the user may open the project, and whether they may change what is in it. Viewers only watch.
 func (s *Service) access(ctx context.Context, userID string, appAdmin bool, projectID string) (open bool, edit bool) {
+	userType := thunderdome.RegisteredUserType
 	if appAdmin {
-		return true, true
+		userType = thunderdome.AdminUserType
 	}
-	member, role, err := s.projectService.IsUserProjectMember(ctx, userID, projectID)
-	if err != nil || !member {
+	standing, err := access.ProjectStandingOf(ctx, s.projectService, userID, userType, projectID)
+	if err != nil {
 		return false, false
 	}
 
-	return true, role != thunderdome.EntityViewerUserType
+	return standing.Open, standing.Edit
 }
 
 // Ops saves changes someone made and passes them on. Who may make them is checked each time, as a role can change and a

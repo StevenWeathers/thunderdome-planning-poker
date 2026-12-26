@@ -33,12 +33,8 @@ func (s *Service) confirmMoveTarget(w http.ResponseWriter, r *http.Request, proj
 	ctx := r.Context()
 	userID, _ := ctx.Value(web.ContextKeyUserID).(string)
 	userType, _ := ctx.Value(web.ContextKeyUserType).(string)
-	if userType == thunderdome.AdminUserType {
-		return true
-	}
-
-	member, role, err := s.ProjectDataSvc.IsUserProjectMember(ctx, userID, targetID)
-	if err != nil || !member || role == thunderdome.EntityViewerUserType {
+	standing, err := access.ProjectStandingOf(ctx, s.ProjectDataSvc, userID, userType, targetID)
+	if err != nil || !standing.Edit {
 		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
 		return false
 	}
