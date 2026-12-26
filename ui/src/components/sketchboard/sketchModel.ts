@@ -384,9 +384,17 @@ export function hitTest(elements: SketchElement[], at: Point, byId: Map<string, 
 /** the points worth keeping, by Ramer-Douglas-Peucker: none dropped strays further than the tolerance */
 export function simplify<T extends Point>(points: T[], tolerance: number): T[] {
   if (points.length < 3) return points;
+  const end = points.length - 1;
   const keep = new Uint8Array(points.length);
-  keep[0] = keep[points.length - 1] = 1;
-  const spans: [number, number][] = [[0, points.length - 1]];
+  const spans: [number, number][] = [];
+  // a stretch at a time, as the time a long zigzag takes whole grows with the square of its length. The stretches get
+  // longer only so far that their ends alone never come to more than can be saved.
+  const stretch = Math.max(256, Math.ceil(end / (MAX_POINTS / 4)));
+  for (let first = 0; first < end; first += stretch) {
+    const last = Math.min(first + stretch, end);
+    keep[first] = keep[last] = 1;
+    spans.push([first, last]);
+  }
   while (spans.length) {
     const [first, last] = spans.pop()!;
     let furthest = 0;
