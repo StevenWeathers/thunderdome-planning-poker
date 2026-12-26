@@ -218,20 +218,24 @@ describe('SketchboardEditor', () => {
   });
 
   it('keeps written text, and nothing for text left empty', async () => {
-    const onchange = vi.fn();
-    render(SketchboardEditor, { initial: [], onchange });
+    const board = setup([]);
     const at = async () => {
-      await userEvent.click(page.getByRole('button', { name: 'Text', exact: true }));
-      await userEvent.click(page.getByTestId('sketchboard-canvas'));
+      await board.pick('Text');
+      // clear of the properties, which tests show without styles
+      board.drag([
+        [400, 100],
+        [400, 100],
+      ]);
+      await expect.element(page.getByRole('textbox', { name: 'Text' })).toHaveFocus();
     };
 
     await at();
     await userEvent.keyboard('{Escape}');
-    expect(onchange).not.toHaveBeenCalled();
+    expect(board.elements()).toEqual([]);
 
     await at();
     await userEvent.keyboard('Hello{Escape}');
-    expect(onchange.mock.lastCall![0]).toMatchObject([{ type: 'text', text: 'Hello' }]);
+    expect(board.elements()).toMatchObject([{ type: 'text', text: 'Hello' }]);
   });
 
   it('colors and sets the writing of a sticky note, without carrying over what shapes were given', async () => {
@@ -264,6 +268,22 @@ describe('SketchboardEditor', () => {
       align: 'end',
       valign: 'bottom',
     });
+  });
+
+  it('sets how text is written, its box fitting the writing', async () => {
+    const board = setup([{ ...rect('t', 40, 40), type: 'text', h: 24, text: 'Hello' }]);
+    board.drag([
+      [80, 50],
+      [80, 50],
+    ]);
+    expect(page.getByRole('group', { name: 'Vertical align' }).query()).toBeNull();
+
+    await userEvent.click(page.getByRole('group', { name: 'Stroke color' }).getByRole('button', { name: 'Red' }));
+    for (const name of ['Handwritten', 'Extra large', 'Align center']) {
+      await userEvent.click(page.getByRole('button', { name, exact: true }));
+    }
+
+    expect(board.elements()[0]).toMatchObject({ color: 'red', font: 'hand', fontSize: 30, align: 'center', h: 42 });
   });
 
   it('shows the properties of what is selected, and only those that apply', async () => {

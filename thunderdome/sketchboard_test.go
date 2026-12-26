@@ -53,6 +53,7 @@ func TestSketchboardChangeValidate(t *testing.T) {
 		{"a note written another way", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
 			e.Type, e.Font, e.FontSize, e.Align, e.VAlign = "note", "mono", 28, "end", "bottom"
 		})}}, true},
+		{"handwritten centered text", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Type, e.Font, e.Align = "text", "hand", "center" })}}, true},
 		{"unknown font", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Font = "wingdings" })}}, false},
 		{"huge writing", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.FontSize = 500 })}}, false},
 		{"a mail link", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Link = "mailto:a@example.com" })}}, true},

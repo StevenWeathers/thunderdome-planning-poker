@@ -173591,6 +173591,7 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "start",
+                        "center",
                         "end"
                     ]
                 },
@@ -173614,9 +173615,10 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "font": {
-                    "description": "Font, FontSize, Align and VAlign set how a sticky note is written on, left out when as usual",
+                    "description": "Font, FontSize, Align and VAlign set how a sticky note or text is written, left out when as usual for its kind",
                     "type": "string",
                     "enum": [
+                        "hand",
                         "sans",
                         "serif",
                         "mono"

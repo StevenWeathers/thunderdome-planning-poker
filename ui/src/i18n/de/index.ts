@@ -3569,6 +3569,7 @@ const de: Translation = {
   sketchAlignTop: 'Oben ausrichten',
   sketchAlignMiddle: 'Mittig ausrichten',
   sketchAlignBottom: 'Unten ausrichten',
+  sketchVerticalAlign: 'Vertikale Ausrichtung',
   sketchExport: 'JSON exportieren',
   sketchText: 'Text',
   sketchCardTitle: 'Kartentitel',

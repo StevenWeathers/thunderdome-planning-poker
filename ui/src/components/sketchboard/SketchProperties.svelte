@@ -54,8 +54,6 @@
     dark: boolean;
     /** only sticky notes are concerned, whose usual colors are their own */
     note: boolean;
-    /** the line color is only ever used for writing */
-    writing: boolean;
     onset: <K extends keyof Look>(key: K, value: Look[K]) => void;
     /** left out when nothing is selected */
     selection?: {
@@ -77,7 +75,7 @@
     linking?: boolean;
   }
 
-  let { values, shown, dark, note, writing, onset, selection, linking = $bindable(false) }: Props = $props();
+  let { values, shown, dark, note, onset, selection, linking = $bindable(false) }: Props = $props();
 
   let address = $state('');
   let invalid = $state(false);
@@ -215,7 +213,7 @@
 {/snippet}
 
 <div class="space-y-3 p-3">
-  {#if shown.has('color')}{@render swatches('color', writing ? $LL.sketchTextColor() : $LL.sketchLineColor())}{/if}
+  {#if shown.has('color')}{@render swatches('color', note ? $LL.sketchTextColor() : $LL.sketchLineColor())}{/if}
   {#if shown.has('fill')}{@render swatches('fill', $LL.sketchFillColor())}{/if}
   {#if shown.has('strokeWidth')}
     <div role="group" aria-label={$LL.sketchStrokeWidth()}>
@@ -354,7 +352,12 @@
           </button>
         {/each}
       </div>
-      <div class="{row} mt-1">
+    </div>
+  {/if}
+  {#if shown.has('valign')}
+    <div role="group" aria-label={$LL.sketchVerticalAlign()}>
+      <p class={title}>{$LL.sketchVerticalAlign()}</p>
+      <div class={row}>
         {#each valigns as item (item.value)}
           {@const Icon = item.icon}
           <button

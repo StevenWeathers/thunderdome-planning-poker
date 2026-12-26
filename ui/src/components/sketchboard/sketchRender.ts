@@ -37,11 +37,15 @@ export const fonts = {
   mono: 'ui-monospace, Consolas, Menlo, monospace',
 };
 
-/** how a note is written on, handwriting being italic as in diagrams */
-export function noteWriting(el: SketchElement) {
+/** how a note or text is written, handwriting being italic as in diagrams */
+export function writingOf(el: SketchElement) {
   const size = el.fontSize ?? 16;
-  return { size, line: Math.round(size * 1.25), family: fonts[el.font ?? 'hand'], italic: !el.font };
+  const font = el.font ?? (el.type === 'note' ? 'hand' : 'sans');
+  return { size, line: Math.round(size * 1.25), family: fonts[font], italic: font === 'hand' };
 }
+
+const canvasFont = ({ size, family, italic }: ReturnType<typeof writingOf>) =>
+  `${italic ? 'italic ' : ''}${size}px ${family}`;
 
 /** the paper of a note and the ink on it, which are a sticky note's yellow until colors are chosen */
 export function noteColors(el: SketchElement, theme: 'light' | 'dark') {
@@ -198,23 +202,31 @@ function wrap(ctx: CanvasRenderingContext2D, el: SketchElement) {
 function drawText(ctx: CanvasRenderingContext2D, el: SketchElement, color: string) {
   if (!el.text) return;
   // set before wrapping, which measures with it
-  const writing = el.type === 'note' ? noteWriting(el) : undefined;
-  ctx.font = writing ? `${writing.italic ? 'italic ' : ''}${writing.size}px ${writing.family}` : FONT;
+  const writing = el.type === 'note' || el.type === 'text' ? writingOf(el) : undefined;
+  ctx.font = writing ? canvasFont(writing) : FONT;
   const height = writing?.line ?? LINE_HEIGHT;
   ctx.fillStyle = color;
   ctx.textBaseline = 'top';
   const centered = ['rect', 'ellipse', 'diamond', 'note'].includes(el.type);
-  ctx.textAlign = centered ? 'center' : 'start';
+  const align = el.align ?? (centered ? 'center' : 'start');
+  ctx.textAlign = align;
   const wrapped = wrap(ctx, el);
   const room = el.h - wrapped.length * height;
   let top = centered ? room / 2 + 2 : 2;
-  let left = centered ? el.w / 2 : ctx.direction === 'rtl' ? el.w : 0;
+  // text fills its box, where a note keeps clear of its edges
+  const pad = el.type === 'note' ? 12 : 0;
+  const atRight = (align === 'start') === (ctx.direction === 'rtl');
+  const left = align === 'center' ? el.w / 2 : atRight ? el.w - pad : pad;
   if (el.valign) top = el.valign === 'top' ? 10 : room - 8;
-  if (el.align) {
-    ctx.textAlign = el.align;
-    left = (el.align === 'start') === (ctx.direction === 'rtl') ? el.w - 12 : 12;
-  }
   wrapped.forEach((line, i) => ctx.fillText(line, left, top + i * height));
+}
+
+/** how tall a text is once wrapped to its width */
+export function textHeight(el: SketchElement) {
+  const ctx = document.createElement('canvas').getContext('2d')!;
+  const writing = writingOf(el);
+  ctx.font = canvasFont(writing);
+  return Math.max(24, wrap(ctx, el).length * writing.line + 4);
 }
 
 // the same note a diagram has: a shadow under a plain yellow square, slightly askew

@@ -3548,6 +3548,7 @@ const it: Translation = {
   sketchAlignTop: 'Allinea in alto',
   sketchAlignMiddle: 'Allinea nel mezzo',
   sketchAlignBottom: 'Allinea in basso',
+  sketchVerticalAlign: 'Allineamento verticale',
   sketchExport: 'Esporta JSON',
   sketchText: 'Testo',
   sketchCardTitle: 'Titolo della scheda',

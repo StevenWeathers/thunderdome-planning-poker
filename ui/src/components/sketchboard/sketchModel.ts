@@ -49,10 +49,13 @@ export interface SketchElement {
   strokeWidth?: 2 | 3;
   /** of an outline or line, left out when solid */
   dash?: 'dashed' | 'dotted';
-  /** how a sticky note is written on, each left out when as usual: handwritten, 16, centered both ways */
-  font?: 'sans' | 'serif' | 'mono';
+  /**
+   * how a sticky note or text is written, each left out when as usual for its kind: size 16, and a note handwritten and
+   * centered both ways, text in sans-serif from the start of the line
+   */
+  font?: 'hand' | 'sans' | 'serif' | 'mono';
   fontSize?: number;
-  align?: 'start' | 'end';
+  align?: 'start' | 'center' | 'end';
   valign?: 'top' | 'bottom';
   /** rounded corners, of a rectangle or diamond */
   round?: boolean;

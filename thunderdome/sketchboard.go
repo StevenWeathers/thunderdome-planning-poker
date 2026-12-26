@@ -127,10 +127,10 @@ type SketchElement struct {
 	StrokeWidth int `json:"strokeWidth,omitempty"`
 	// Dash breaks the outline or line into dashes or dots, left out when solid
 	Dash string `json:"dash,omitempty" enums:"dashed,dotted"`
-	// Font, FontSize, Align and VAlign set how a sticky note is written on, left out when as usual
-	Font     string `json:"font,omitempty" enums:"sans,serif,mono"`
+	// Font, FontSize, Align and VAlign set how a sticky note or text is written, left out when as usual for its kind
+	Font     string `json:"font,omitempty" enums:"hand,sans,serif,mono"`
 	FontSize int    `json:"fontSize,omitempty"`
-	Align    string `json:"align,omitempty" enums:"start,end"`
+	Align    string `json:"align,omitempty" enums:"start,center,end"`
 	VAlign   string `json:"valign,omitempty" enums:"top,bottom"`
 	// Round rounds the corners of a rectangle or diamond
 	Round bool `json:"round,omitempty"`
@@ -191,8 +191,8 @@ func (e *SketchElement) Validate() error {
 	case !ValidSketchID(e.ID), !slices.Contains(sketchElementTypes, e.Type),
 		!slices.Contains(sketchElementStyles, e.Style),
 		e.StrokeWidth < 0 || e.StrokeWidth > 3, e.Opacity < 0 || e.Opacity > 100,
-		!validSketchLink(e.Link), !slices.Contains([]string{"", "sans", "serif", "mono"}, e.Font),
-		e.FontSize != 0 && (e.FontSize < 8 || e.FontSize > 96), !slices.Contains([]string{"", "start", "end"}, e.Align),
+		!validSketchLink(e.Link), !slices.Contains([]string{"", "hand", "sans", "serif", "mono"}, e.Font),
+		e.FontSize != 0 && (e.FontSize < 8 || e.FontSize > 96), !slices.Contains([]string{"", "start", "center", "end"}, e.Align),
 		!slices.Contains([]string{"", "top", "bottom"}, e.VAlign), e.Dash != "" && e.Dash != "dashed" && e.Dash != "dotted",
 		!withinSketch(e.X, e.Y, e.W, e.H, e.Angle), e.Z < math.MinInt32 || e.Z > math.MaxInt32,
 		points%2 != 0 || points > 2*SketchboardMaxPoints || !withinSketch(e.Points...),

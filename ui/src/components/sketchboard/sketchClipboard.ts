@@ -37,11 +37,11 @@ function read(value: any, z: number): SketchElement | undefined {
     style: ['clean', 'cartoon'].includes(value.style) ? value.style : 'sketchy',
     ...([2, 3].includes(value.strokeWidth) ? { strokeWidth: value.strokeWidth } : {}),
     ...(value.round === true ? { round: true } : {}),
-    ...(['sans', 'serif', 'mono'].includes(value.font) ? { font: value.font } : {}),
+    ...(['hand', 'sans', 'serif', 'mono'].includes(value.font) ? { font: value.font } : {}),
     ...(Number.isInteger(value.fontSize) && value.fontSize >= 8 && value.fontSize <= 96
       ? { fontSize: value.fontSize }
       : {}),
-    ...(['start', 'end'].includes(value.align) ? { align: value.align } : {}),
+    ...(['start', 'center', 'end'].includes(value.align) ? { align: value.align } : {}),
     ...(['top', 'bottom'].includes(value.valign) ? { valign: value.valign } : {}),
     ...(['dashed', 'dotted'].includes(value.dash) ? { dash: value.dash } : {}),
     ...(Number.isInteger(value.opacity) && value.opacity > 0 && value.opacity < 100 ? { opacity: value.opacity } : {}),

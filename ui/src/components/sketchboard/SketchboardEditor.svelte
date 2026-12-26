@@ -52,7 +52,7 @@
   import { merged, ordered } from './sketchMerge';
   import type { SketchChange } from './sketchMerge';
   import type { Collaborator, PresenceState } from './sketchLive';
-  import { drawElement, noteColors, noteWriting, drawScene, roughFor, themes } from './sketchRender';
+  import { drawElement, drawScene, noteColors, roughFor, textHeight, themes, writingOf } from './sketchRender';
   import type { Theme, View } from './sketchRender';
   import type { DiagramColor } from '../../types/diagram';
 
@@ -119,14 +119,14 @@
   // someone who can't draw can still move around
   let tool = $state<Tool>(untrack(() => (readOnly ? 'hand' : 'select')));
   // how what is drawn next looks
-  let next = $state<Look>({ color: 'default', fill: 'default', strokeWidth: 1, dash: 'solid', style: 'sketchy', round: false, font: 'hand',
+  let next = $state<Look>({ color: 'default', fill: 'default', strokeWidth: 1, dash: 'solid', style: 'sketchy', round: false, font: 'sans',
     fontSize: 16,
-    align: 'center',
+    align: 'start',
     valign: 'middle',
     opacity: 100,
   });
   // notes keep their own, so that a color chosen for shapes does not take the yellow from the next note
-  let nextNote = $state<Look>({ ...untrack(() => next) });
+  let nextNote = $state<Look>({ ...untrack(() => next), font: 'hand', align: 'center' });
   let linking = $state(false);
   // goes up with each change to the elements, for what is shown about the selection
   let version = $state(0);
@@ -191,9 +191,9 @@
     dash: kind => LINES.includes(kind),
     style: kind => LINES.includes(kind),
     round: kind => kind === 'rect' || kind === 'diamond',
-    font: kind => kind === 'note',
-    fontSize: kind => kind === 'note',
-    align: kind => kind === 'note',
+    font: kind => kind === 'note' || kind === 'text',
+    fontSize: kind => kind === 'note' || kind === 'text',
+    align: kind => kind === 'note' || kind === 'text',
     valign: kind => kind === 'note',
     opacity: () => true,
   };
@@ -206,9 +206,9 @@
     dash: el.dash ?? 'solid',
     style: el.style,
     round: !!el.round,
-    font: el.font ?? 'hand',
+    font: el.font ?? (el.type === 'note' ? 'hand' : 'sans'),
     fontSize: el.fontSize ?? 16,
-    align: el.align ?? 'center',
+    align: el.align ?? (el.type === 'note' ? 'center' : 'start'),
     valign: el.valign ?? 'middle',
     opacity: el.opacity ?? 100,
   });
@@ -219,16 +219,16 @@
     strokeWidth: [1],
     dash: ['solid'],
     round: [false],
-    font: ['hand'],
     fontSize: [16],
-    align: ['center'],
     valign: ['middle'],
     opacity: [100],
   };
 
-  /** as kept on an element, leaving out what is the usual */
-  const kept = <K extends keyof Look>(key: K, value: Look[K]) =>
-    key !== 'style' && USUAL[key].includes(value) ? undefined : value;
+  /** as kept on an element, leaving out what is the usual, which for writing differs between a note and text */
+  const kept = <K extends keyof Look>(key: K, value: Look[K], kind: SketchKind) => {
+    const writing: Partial<Look> = kind === 'note' ? { font: 'hand', align: 'center' } : { font: 'sans', align: 'start' };
+    return writing[key] === value || USUAL[key]?.includes(value) ? undefined : value;
+  };
 
   const nextFor = (kind?: SketchKind) => (kind === 'note' ? nextNote : next);
 
@@ -236,7 +236,7 @@
     Object.fromEntries(
       (Object.keys(applies) as (keyof Look)[])
         .filter(key => key !== 'style' && applies[key](kind))
-        .map(key => [key, kept(key, nextFor(kind)[key])]),
+        .map(key => [key, kept(key, nextFor(kind)[key], kind)]),
     ) as Partial<SketchElement>;
 
   const panelKind = $derived(tool === 'select' || tool === 'hand' || tool === 'card' || tool === 'eraser' ? undefined : tool);
@@ -710,7 +710,8 @@
     if (tool === 'text') {
       if (!room(1)) return;
       const at = { x: from.x, y: from.y - 12, w: 220, h: 24, angle: 0, z: 0 };
-      add({ id: newId(), type: 'text', ...at, style: next.style, ...drawn('text') });
+      const text: SketchElement = { id: newId(), type: 'text', ...at, style: next.style, ...drawn('text') };
+      add({ ...text, h: textHeight(text) });
       // kept once something has been written
       composing = base.before;
       tool = 'select';
@@ -1030,8 +1031,14 @@
   function paintWith<K extends keyof Look>(key: K, value: Look[K]) {
     const notes = picked.length ? picked.every(el => el.type === 'note') : panelKind === 'note';
     (notes ? nextNote : next)[key] = value;
-    const stored = kept(key, value);
-    apply(el => (!applies[key](el.type) || el[key] === stored ? undefined : { ...el, [key]: stored }));
+    apply(el => {
+      const stored = kept(key, value, el.type);
+      if (!applies[key](el.type) || el[key] === stored) return;
+      const changed = { ...el, [key]: stored };
+      // other writing wraps elsewhere, and the box of a text is as tall as what it holds
+      if (el.type === 'text' && (key === 'font' || key === 'fontSize')) changed.h = textHeight(changed);
+      return changed;
+    });
     holder.focus({ preventScroll: true });
   }
 
@@ -1297,17 +1304,19 @@
         class="absolute resize-none {editing.type === 'text' ? 'outline-2 outline-blue-500' : 'border-2 border-blue-500 p-2'} {editing.type === 'note'
           ? ''
           : 'bg-white text-gray-900'} {editing.type === 'text' ? 'overflow-hidden p-0' : ''}"
-        style:line-height="{(editing.type === 'note' ? noteWriting(editing).line : 20) * view.zoom}px"
-        style:font-family={editing.type === 'note' ? noteWriting(editing).family : undefined}
-        style:font-style={editing.type === 'note' && noteWriting(editing).italic ? 'italic' : undefined}
-        style:text-align={editing.type === 'note' ? (editing.align ?? 'center') : undefined}
+        style:line-height="{(editing.type === 'frame' ? 20 : writingOf(editing).line) * view.zoom}px"
+        style:font-family={editing.type === 'note' || editing.type === 'text' ? writingOf(editing).family : undefined}
+        style:font-style={(editing.type === 'note' || editing.type === 'text') && writingOf(editing).italic
+          ? 'italic'
+          : undefined}
+        style:text-align={editing.align ?? (editing.type === 'text' ? 'start' : editing.type === 'frame' ? undefined : 'center')}
         style:background-color={editing.type === 'note' ? noteColors(editing, dark ? 'dark' : 'light').fill : undefined}
         style:color={editing.type === 'note' ? noteColors(editing, dark ? 'dark' : 'light').ink : undefined}
         style:left="{view.x + editing.x * view.zoom}px"
         style:top="{view.y + editing.y * view.zoom}px"
         style:width="{editing.w * view.zoom}px"
         style:height="{(editing.type === 'frame' ? 36 : Math.max(editing.h, editing.type === 'text' ? 24 : 40)) * view.zoom}px"
-        style:font-size="{(editing.type === 'note' ? noteWriting(editing).size : 16) * view.zoom}px"
+        style:font-size="{(editing.type === 'frame' ? 16 : writingOf(editing).size) * view.zoom}px"
         style:transform="rotate({editing.angle}rad)"
         aria-label={$LL.sketchText()}
         maxlength={MAX_TEXT}
@@ -1343,9 +1352,6 @@
           {shown}
           {dark}
           note={picked.length ? picked.every(el => el.type === 'note') : panelKind === 'note'}
-          writing={picked.length
-            ? picked.every(el => el.type === 'note' || el.type === 'text')
-            : panelKind === 'note' || panelKind === 'text'}
           bind:linking
           onset={paintWith}
           selection={picked.length

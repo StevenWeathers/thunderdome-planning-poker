@@ -1402,8 +1402,8 @@ draw next. Only those that apply are shown. A sticky note is yellow, as in diagr
 
 | Property | Choices |
 |---|---|
-| Stroke color and background color | The colors of diagrams. For text and sticky notes the stroke color is the text color |
-| Font family, size and alignment | For sticky notes: handwritten, sans-serif, serif or monospace; four sizes; aligned across and down |
+| Stroke color and background color | The colors of diagrams. For sticky notes the stroke color is the text color |
+| Font family, size and alignment | For text and sticky notes: handwritten, sans-serif, serif or monospace; four sizes; aligned across, and down on notes |
 | Stroke width | Thin, bold or extra bold |
 | Stroke style | Solid, dashed or dotted, for shapes, lines and arrows |
 | Sloppiness | Clean, sketchy or cartoon, for shapes, lines and arrows |

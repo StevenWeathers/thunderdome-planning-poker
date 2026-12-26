@@ -14018,6 +14018,10 @@ type RootTranslation = {
 	 */
 	sketchAlignBottom: string
 	/**
+	 * V​e​r​t​i​c​a​l​ ​a​l​i​g​n
+	 */
+	sketchVerticalAlign: string
+	/**
 	 * E​x​p​o​r​t​ ​J​S​O​N
 	 */
 	sketchExport: string
@@ -46980,6 +46984,10 @@ export type TranslationFunctions = {
 	 * Align bottom
 	 */
 	sketchAlignBottom: () => LocalizedString
+	/**
+	 * Vertical align
+	 */
+	sketchVerticalAlign: () => LocalizedString
 	/**
 	 * Export JSON
 	 */

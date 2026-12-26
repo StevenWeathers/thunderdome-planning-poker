@@ -15035,6 +15035,7 @@ definitions:
       align:
         enum:
         - start
+        - center
         - end
         type: string
       angle:
@@ -15054,9 +15055,10 @@ definitions:
       fill:
         type: string
       font:
-        description: Font, FontSize, Align and VAlign set how a sticky note is written
-          on, left out when as usual
+        description: Font, FontSize, Align and VAlign set how a sticky note or text
+          is written, left out when as usual for its kind
         enum:
+        - hand
         - sans
         - serif
         - mono

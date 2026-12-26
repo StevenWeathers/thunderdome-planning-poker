@@ -3566,6 +3566,7 @@ const fr: Translation = {
   sketchAlignTop: 'Aligner en haut',
   sketchAlignMiddle: 'Aligner au milieu',
   sketchAlignBottom: 'Aligner en bas',
+  sketchVerticalAlign: 'Alignement vertical',
   sketchExport: 'Exporter en JSON',
   sketchText: 'Texte',
   sketchCardTitle: 'Titre de la carte',
