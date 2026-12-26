@@ -1395,6 +1395,7 @@ setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 | Frame | F | Drag around a part of the board to name it. Moving the frame moves what is wholly inside it. |
 | Lasso | Q | Draw around elements to select those wholly inside. |
 | Bucket fill | B | Click a shape, a sticky note or a closed pencil loop to color it. |
+| Laser pointer | K | Point with a red trail that fades. Others see it in your color, and nothing is saved. Viewers can use it too. |
 | Eraser | E | Drag over what you want to remove. |
 
 - Double click a shape, note or frame to write on it.
@@ -1420,6 +1421,8 @@ With something selected you can also:
   moved, changed or erased until someone unlocks it; click it to select it.
 - Give it a link (Ctrl+K) to a web or email address. Click the mark at its corner to open it.
 
+- **Canvas background** colors the board for everyone.
+- **Full screen** gives the board the whole window. Press Escape, with nothing selected, or the button to leave.
 - Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste, also from one sketchboard to another. Ctrl+D duplicates.
 - Hold Shift while rotating to turn in steps of 15 degrees.
 - Scroll to move around, and pinch or hold Ctrl while scrolling to zoom.

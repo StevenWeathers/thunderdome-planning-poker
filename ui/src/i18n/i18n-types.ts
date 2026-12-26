@@ -14030,6 +14030,22 @@ type RootTranslation = {
 	 */
 	sketchToolBucket: string
 	/**
+	 * L​a​s​e​r​ ​p​o​i​n​t​e​r
+	 */
+	sketchToolLaser: string
+	/**
+	 * C​a​n​v​a​s​ ​b​a​c​k​g​r​o​u​n​d
+	 */
+	sketchCanvasBackground: string
+	/**
+	 * F​u​l​l​ ​s​c​r​e​e​n
+	 */
+	sketchFullScreen: string
+	/**
+	 * E​x​i​t​ ​f​u​l​l​ ​s​c​r​e​e​n
+	 */
+	sketchExitFullScreen: string
+	/**
 	 * E​x​p​o​r​t​ ​J​S​O​N
 	 */
 	sketchExport: string
@@ -47004,6 +47020,22 @@ export type TranslationFunctions = {
 	 * Bucket fill
 	 */
 	sketchToolBucket: () => LocalizedString
+	/**
+	 * Laser pointer
+	 */
+	sketchToolLaser: () => LocalizedString
+	/**
+	 * Canvas background
+	 */
+	sketchCanvasBackground: () => LocalizedString
+	/**
+	 * Full screen
+	 */
+	sketchFullScreen: () => LocalizedString
+	/**
+	 * Exit full screen
+	 */
+	sketchExitFullScreen: () => LocalizedString
 	/**
 	 * Export JSON
 	 */

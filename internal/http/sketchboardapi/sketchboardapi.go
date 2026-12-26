@@ -23,6 +23,7 @@ type SketchboardDataSvc interface {
 	ListSketchboards(ctx context.Context, scope thunderdome.SketchboardScope) ([]*thunderdome.Sketchboard, error)
 	GetSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, limit int) (*thunderdome.Sketchboard, error)
 	CreateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, userID string, input thunderdome.SketchboardInput) (*thunderdome.Sketchboard, error)
+	SetSketchboardBackground(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, background string) (int, error)
 	UpdateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, input thunderdome.SketchboardInput) error
 	DeleteSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string) error
 	SaveSketchboardElements(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, change thunderdome.SketchboardChange) (int, error)
@@ -32,6 +33,7 @@ type SketchboardDataSvc interface {
 type Live interface {
 	Held(sketchboardID string, userID string, ids []string) []string
 	Changed(sketchboardID string, revision int, change thunderdome.SketchboardChange)
+	Recolored(sketchboardID string, revision int, background string, clientID string)
 	Deleted(sketchboardID string)
 	ServeWs(access sketchboardlive.Access) http.HandlerFunc
 }
@@ -479,5 +481,60 @@ func (s *Service) handleSaveElements(pathName string) http.HandlerFunc {
 		}
 
 		web.Success(w, http.StatusOK, sketchboardSaveResponse{Revision: revision, Refused: refused}, nil)
+	}
+}
+
+type sketchboardBackgroundRequest struct {
+	Background string `json:"background" enums:",gray,blue,yellow,pink"`
+	// ClientID names the tab that asked, so it can tell its own change when it is passed on
+	ClientID string `json:"clientId" validate:"max=32"`
+}
+
+// handleBackground colors the canvas of a sketchboard
+//
+//	@Summary		Set Sketchboard Background
+//	@Description	sets the color of a sketchboard's canvas, empty for the usual one
+//	@Tags			sketchboard
+//	@Accept			json
+//	@Produce		json
+//	@Param			sketchboardId	path		string							true	"the sketchboard ID"
+//	@Param			background		body		sketchboardBackgroundRequest	true	"the color"
+//	@Success		200				{object}	http.standardJsonResponse{data=sketchboardSaveResponse}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards/{sketchboardId}/background [put]
+//	@Router			/teams/{teamId}/sketchboards/{sketchboardId}/background [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/background [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/background [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/background [put]
+//	@Router			/organizations/{orgId}/sketchboards/{sketchboardId}/background [put]
+func (s *Service) handleBackground(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := scopeAndID(w, r, pathName)
+		if !ok {
+			return
+		}
+		var input sketchboardBackgroundRequest
+		if !web.DecodeBody(w, r, &input) {
+			return
+		}
+		if !slices.Contains(thunderdome.SketchboardBackgrounds, input.Background) || len(input.ClientID) > 32 {
+			s.failure(w, r, "validate sketchboard background", thunderdome.ErrSketchboardInvalid)
+			return
+		}
+
+		revision, err := s.SketchboardDataSvc.SetSketchboardBackground(r.Context(), owner, id, userID(r), input.Background)
+		if err != nil {
+			s.failure(w, r, "set sketchboard background", err)
+			return
+		}
+		if s.Live != nil {
+			s.Live.Recolored(id, revision, input.Background, input.ClientID)
+		}
+
+		web.Success(w, http.StatusOK, sketchboardSaveResponse{Revision: revision}, nil)
 	}
 }

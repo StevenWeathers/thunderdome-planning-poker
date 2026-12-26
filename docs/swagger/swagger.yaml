@@ -5345,6 +5345,22 @@ definitions:
       userName:
         type: string
     type: object
+  sketchboardapi.sketchboardBackgroundRequest:
+    properties:
+      background:
+        enum:
+        - ""
+        - gray
+        - blue
+        - yellow
+        - pink
+        type: string
+      clientId:
+        description: ClientID names the tab that asked, so it can tell its own change
+          when it is passed on
+        maxLength: 32
+        type: string
+    type: object
   sqlschema.Conversion:
     properties:
       column:
@@ -15144,6 +15160,15 @@ definitions:
     type: object
   thunderdome.Sketchboard:
     properties:
+      background:
+        description: Background is the color of the canvas, left out for the usual
+          one
+        enum:
+        - gray
+        - blue
+        - yellow
+        - pink
+        type: string
       canDelete:
         description: CanDelete is whether the viewer made the sketchboard or admins
           its owner
@@ -32106,6 +32131,56 @@ paths:
       summary: Update Sketchboard
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/background:
+    put:
+      consumes:
+      - application/json
+      description: sets the color of a sketchboard's canvas, empty for the usual one
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the color
+        in: body
+        name: background
+        required: true
+        schema:
+          $ref: '#/definitions/sketchboardapi.sketchboardBackgroundRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Background
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -36332,6 +36407,56 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/background:
+    put:
+      consumes:
+      - application/json
+      description: sets the color of a sketchboard's canvas, empty for the usual one
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the color
+        in: body
+        name: background
+        required: true
+        schema:
+          $ref: '#/definitions/sketchboardapi.sketchboardBackgroundRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Background
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/elements:
@@ -55581,6 +55706,56 @@ paths:
       summary: Update Sketchboard
       tags:
       - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/background:
+    put:
+      consumes:
+      - application/json
+      description: sets the color of a sketchboard's canvas, empty for the usual one
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the color
+        in: body
+        name: background
+        required: true
+        schema:
+          $ref: '#/definitions/sketchboardapi.sketchboardBackgroundRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Background
+      tags:
+      - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -61335,6 +61510,56 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/background:
+    put:
+      consumes:
+      - application/json
+      description: sets the color of a sketchboard's canvas, empty for the usual one
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the color
+        in: body
+        name: background
+        required: true
+        schema:
+          $ref: '#/definitions/sketchboardapi.sketchboardBackgroundRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Background
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/elements:
@@ -87296,6 +87521,56 @@ paths:
       summary: Update Sketchboard
       tags:
       - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/background:
+    put:
+      consumes:
+      - application/json
+      description: sets the color of a sketchboard's canvas, empty for the usual one
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the color
+        in: body
+        name: background
+        required: true
+        schema:
+          $ref: '#/definitions/sketchboardapi.sketchboardBackgroundRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Background
+      tags:
+      - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -106595,6 +106870,56 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/background:
+    put:
+      consumes:
+      - application/json
+      description: sets the color of a sketchboard's canvas, empty for the usual one
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the color
+        in: body
+        name: background
+        required: true
+        schema:
+          $ref: '#/definitions/sketchboardapi.sketchboardBackgroundRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Background
       tags:
       - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/elements:

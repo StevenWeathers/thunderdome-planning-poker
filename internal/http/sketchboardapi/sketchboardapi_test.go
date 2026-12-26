@@ -116,6 +116,7 @@ func TestSaveElements(t *testing.T) {
 }
 
 type stubLive struct {
+	background string
 	Live
 	held    []string
 	changed *thunderdome.SketchboardChange
@@ -158,6 +159,36 @@ func TestSaveLeavesWhatOthersAreChanging(t *testing.T) {
 	live, response = save([]string{"a1"}, `{"remove":["a1"]}`)
 	assert.Contains(t, response, `"revision":7`)
 	assert.Nil(t, live.changed)
+}
+
+func (s *savingData) SetSketchboardBackground(context.Context, thunderdome.SketchboardScope, string, string, string) (int, error) {
+	return 7, nil
+}
+
+func (l *stubLive) Recolored(_ string, _ int, background string, _ string) { l.background = background }
+
+func TestBackground(t *testing.T) {
+	for _, tt := range []struct {
+		name, body string
+		status     int
+	}{
+		{"a color", `{"background":"blue","clientId":"a"}`, http.StatusOK},
+		{"the usual one", `{"background":""}`, http.StatusOK},
+		{"not a color", `{"background":"url(x)"}`, http.StatusBadRequest},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			live := &stubLive{background: "untold"}
+			s := &Service{SketchboardDataSvc: &savingData{}, Live: live, Logger: otelzap.New(zap.NewNop())}
+			w := httptest.NewRecorder()
+
+			s.handleBackground("teamId")(w, request(http.MethodPut, tt.body, map[any]any{
+				"teamId": "8e2d8a0e-5d0f-4d2f-9c58-1a1d2b7a0001", "sketchboardId": "8e2d8a0e-5d0f-4d2f-9c58-1a1d2b7a0002",
+			}))
+
+			assert.Equal(t, tt.status, w.Code)
+			assert.Equal(t, tt.status == http.StatusOK, live.background != "untold")
+		})
+	}
 }
 
 func TestIsElementsSave(t *testing.T) {

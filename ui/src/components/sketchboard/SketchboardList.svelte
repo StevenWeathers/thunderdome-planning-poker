@@ -86,7 +86,7 @@
         <li class="overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800" data-testid="sketchboard-card">
           <a href="{route}/{sketchboard.id}" tabindex="-1" aria-hidden="true">
             {#key sketchboard.updatedAt}
-              <SketchboardThumbnail {xfetch} path="{apiPrefix}/sketchboards/{sketchboard.id}" />
+              <SketchboardThumbnail {xfetch} path="{apiPrefix}/sketchboards/{sketchboard.id}" background={sketchboard.background} />
             {/key}
           </a>
           <div class="border-t border-gray-200 p-3 dark:border-gray-700">

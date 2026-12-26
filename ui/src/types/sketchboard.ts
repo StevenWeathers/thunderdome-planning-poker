@@ -1,6 +1,10 @@
 import type { SketchElement } from '../components/sketchboard/sketchModel';
 
+/** the colors a canvas may have, the usual one being empty */
+export type CanvasColor = '' | 'gray' | 'blue' | 'yellow' | 'pink';
+
 export type Sketchboard = {
+  background?: CanvasColor;
   id: string;
   name: string;
   description: string;

@@ -59,6 +59,8 @@ type Sketchboard struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
+	// Background is the color of the canvas, left out for the usual one
+	Background string `json:"background,omitempty" enums:"gray,blue,yellow,pink"`
 	// the owner, only the one it has is set
 	ProjectID      string `json:"projectId,omitempty"`
 	TeamID         string `json:"teamId,omitempty"`
@@ -75,6 +77,9 @@ type Sketchboard struct {
 	// Elements are only given when one sketchboard is read, in stacking order
 	Elements []*SketchElement `json:"elements,omitempty"`
 }
+
+// SketchboardBackgrounds are the colors a canvas may have, the first being the usual one
+var SketchboardBackgrounds = []string{"", "gray", "blue", "yellow", "pink"}
 
 // SketchboardInput holds the values a sketchboard is created or updated with
 type SketchboardInput struct {

@@ -111,6 +111,10 @@ func TestWorkingTogether(t *testing.T) {
 	assert.Equal(t, "ANN", value["name"])
 	assert.Contains(t, value, "draft")
 	next(t, viewer, EventPresence)
+	// those who only look can still point
+	send(t, viewer, EventLaser, `{"clientId":"v","trail":"t","points":[1,2]}`)
+	_, pointed := next(t, bob, EventLaser)
+	assert.Contains(t, pointed, "points")
 	send(t, viewer, EventPresence, `{"clientId":"v","draft":[],"stroke":{}}`)
 	_, value = next(t, bob, EventPresence)
 	assert.NotContains(t, value, "draft")

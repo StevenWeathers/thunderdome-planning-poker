@@ -23,6 +23,7 @@ const (
 	EventChanges = "changes"
 	// EventPresence says where someone is, what they have selected and what they are in the middle of drawing
 	EventPresence = "presence"
+	EventLaser    = "laser"
 	// EventLock says which elements someone is changing, so that no one else does at the same time
 	EventLock = "lock"
 	// EventGone says the sketchboard was deleted
@@ -78,7 +79,7 @@ func New(transport wshub.Transport, logger *otelzap.Logger, users UserDataSvc) *
 	config.MaxMessageBytes = messageMaxBytes
 	s.hub = wshub.NewHub(logger, wshub.RoomType{
 		Config: config,
-		Events: map[string]wshub.Handler{EventPresence: s.presence, EventLock: s.lock},
+		Events: map[string]wshub.Handler{EventPresence: s.presence, EventLock: s.lock, EventLaser: s.laser},
 		// the hub tells the others that someone left
 		RetreatUser: func(string, string) string { return "" },
 		Membership: func(_ context.Context, boardID string, userID string) bool {
@@ -182,6 +183,17 @@ func (s *Service) presence(_ context.Context, boardID string, userID string, val
 	return nil, msg, err, false
 }
 
+// laser passes on the trail of a laser pointer, which those who only look may use to point too
+func (s *Service) laser(_ context.Context, boardID string, userID string, value string) (any, []byte, error, bool) {
+	input := make(map[string]any)
+	if err := json.Unmarshal([]byte(value), &input); err != nil {
+		return nil, nil, thunderdome.ErrSketchboardInvalid, false
+	}
+	msg, err := encode(EventLaser, input, userID)
+
+	return nil, msg, err, false
+}
+
 // lock takes and frees elements for someone changing them, and tells everyone which they got
 func (s *Service) lock(_ context.Context, boardID string, userID string, value string) (any, []byte, error, bool) {
 	var input struct {
@@ -246,6 +258,13 @@ func (s *Service) broadcast(boardID string, eventType string, value any) {
 func (s *Service) Changed(boardID string, revision int, change thunderdome.SketchboardChange) {
 	s.broadcast(boardID, EventChanges, map[string]any{
 		"revision": revision, "clientId": change.ClientID, "upsert": change.Upsert, "remove": change.Remove,
+	})
+}
+
+// Recolored tells those with the sketchboard open the color its canvas now has
+func (s *Service) Recolored(boardID string, revision int, background string, clientID string) {
+	s.broadcast(boardID, EventChanges, map[string]any{
+		"revision": revision, "clientId": clientID, "background": background,
 	})
 }
 

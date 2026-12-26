@@ -7,6 +7,7 @@ import { checked } from './sketchClipboard';
 import { newId, strokeElement } from './sketchModel';
 import type { SketchElement, SketchStyle } from './sketchModel';
 import type { SketchChange } from './sketchMerge';
+import type { CanvasColor } from '../../types/sketchboard';
 
 /** where someone is on a board, as their editor knows it */
 export interface PresenceState {
@@ -45,11 +46,13 @@ export interface LiveHandlers {
   /** connected, or connected again after changes may have been missed */
   connected: () => void;
   disconnected: () => void;
-  changes: (message: SketchChange & { revision: number; clientId: string }) => void;
+  changes: (message: SketchChange & { revision: number; clientId: string; background?: CanvasColor }) => void;
   others: (others: Collaborator[]) => void;
   /** elements asked for that someone else has */
   denied: (ids: string[]) => void;
   gone: () => void;
+  /** more of the trail of someone's laser pointer, as x, y pairs */
+  laser?: (trail: string, color: string, points: number[]) => void;
 }
 
 export type SketchLive = ReturnType<typeof openSketchLive>;
@@ -67,6 +70,9 @@ const DRAFT_KEPT = 1500;
 const STROKE_PART = 1000;
 const STROKE_MOST = 20_000;
 const MAX_LOCKS = 500;
+// often enough that a trail is seen to move, not to jump
+const LASER_EVERY = 40;
+const LASER_MOST = 200;
 
 interface Other {
   userId: string;
@@ -129,6 +135,16 @@ export function openSketchLive(path: string, handlers: LiveHandlers) {
       presenceTimer = undefined;
       announce();
     }, PRESENCE_EVERY);
+  }
+
+  let pointing: { trail: string; points: number[] } | undefined;
+  let laserTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function flushLaser() {
+    clearTimeout(laserTimer);
+    laserTimer = undefined;
+    if (pointing) emit('laser', { trail: pointing.trail, points: pointing.points.slice(-LASER_MOST) });
+    pointing = undefined;
   }
 
   const lock = (claim: string[], release: string[] = []) => {
@@ -232,6 +248,11 @@ export function openSketchLive(path: string, handlers: LiveHandlers) {
       present();
     } else if (message.type === 'presence' && value.clientId !== id) {
       heard(value.clientId, message.userId ?? '', value);
+    } else if (message.type === 'laser' && value.clientId !== id) {
+      const points = Array.isArray(value.points) ? value.points.slice(0, LASER_MOST) : [];
+      if (points.length % 2 === 0 && points.every(Number.isFinite)) {
+        handlers.laser?.(`${value.clientId}:${value.trail}`, collaboratorColor(value.clientId), points);
+      }
     } else if (message.type === 'lock') {
       locked(message.userId ?? '', value);
     } else if (message.type === 'user_left') {
@@ -285,6 +306,13 @@ export function openSketchLive(path: string, handlers: LiveHandlers) {
       told = next;
       schedule();
     },
+    /** shows the others where a laser pointer is going */
+    laser(trail: string, points: number[]) {
+      if (pointing && pointing.trail !== trail) flushLaser();
+      pointing ??= { trail, points: [] };
+      pointing.points.push(...points);
+      laserTimer ??= setTimeout(flushLaser, LASER_EVERY);
+    },
     claim(ids: string[]) {
       const some = ids.slice(0, MAX_LOCKS - held.size);
       some.forEach(key => held.add(key));
@@ -298,6 +326,7 @@ export function openSketchLive(path: string, handlers: LiveHandlers) {
       emit('presence', { gone: true, selected: [] });
       closed = true;
       clearTimeout(presenceTimer);
+      clearTimeout(laserTimer);
       clearInterval(heartbeat);
       clearInterval(renew);
       clearInterval(expire);

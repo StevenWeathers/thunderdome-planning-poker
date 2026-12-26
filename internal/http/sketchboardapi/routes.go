@@ -29,6 +29,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("GET "+path+"/{sketchboardId}", read(s.handleGet(pathName)))
 		router.Handle("PUT "+path+"/{sketchboardId}", write(s.handleUpdate(pathName)))
 		router.Handle("DELETE "+path+"/{sketchboardId}", write(s.handleDelete(pathName)))
+		router.Handle("PUT "+path+"/{sketchboardId}/background", write(s.handleBackground(pathName)))
 		router.Handle("PATCH "+path+"/{sketchboardId}/elements", write(s.handleSaveElements(pathName)))
 		if s.Live != nil {
 			// those with a board open see one another, who may is checked as they connect

@@ -8,10 +8,13 @@
     Frame,
     Hand,
     Lasso,
+    Maximize,
+    Minimize,
     Minus,
     MousePointer2,
     MoveUpRight,
     PaintBucket,
+    Palette,
     PanelsTopLeft,
     Pencil,
     Redo2,
@@ -19,9 +22,13 @@
     StickyNote,
     Type,
     Undo2,
+    Wand,
   } from '@lucide/svelte';
 
   import SketchProperties, { type Layer, type Look } from './SketchProperties.svelte';
+  import LaserLayer from '../global/LaserLayer.svelte';
+  import type { Snippet } from 'svelte';
+  import type { CanvasColor } from '../../types/sketchboard';
   import { NOTE_SIZE } from '../diagram/stickyNote';
   import LL from '../../i18n/i18n-svelte';
   import {
@@ -57,7 +64,7 @@
   import { merged, ordered } from './sketchMerge';
   import type { SketchChange } from './sketchMerge';
   import type { Collaborator, PresenceState } from './sketchLive';
-  import { drawElement, drawScene, noteColors, roughFor, textHeight, themes, writingOf } from './sketchRender';
+  import { canvasColors, drawElement, drawScene, noteColors, roughFor, textHeight, themes, writingOf } from './sketchRender';
   import type { Theme, View } from './sketchRender';
   import type { DiagramColor } from '../../types/diagram';
 
@@ -73,6 +80,12 @@
     onfull?: () => void;
     /** those with the board open in other tabs, ours included */
     others?: Collaborator[];
+    background?: CanvasColor;
+    /** left out where the canvas color can't be changed */
+    onbackground?: (color: CanvasColor) => void;
+    onlaser?: (trail: string, points: number[]) => void;
+    /** how saving is going, shown here when the board covers the page */
+    status?: Snippet;
     /** where we are and what we are drawing, told often */
     onpresence?: (state: PresenceState) => void;
     /** the elements we are in the middle of changing, none when done */
@@ -82,6 +95,10 @@
   let {
     initial = [],
     readOnly = false,
+    background = '',
+    onbackground,
+    onlaser,
+    status,
     fileName = 'sketchboard',
     onchange,
     onfull,
@@ -91,7 +108,7 @@
   }: Props = $props();
 
   type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
-  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'card' | 'eraser' | 'lasso' | 'bucket';
+  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'card' | 'eraser' | 'lasso' | 'bucket' | 'laser';
   const isDrawn = (t: Tool): t is Drawn => ['rect', 'ellipse', 'diamond', 'arrow', 'line', 'frame'].includes(t);
   const tools = $derived([
     { tool: 'select' as const, label: $LL.sketchToolSelect(), key: 'v', icon: MousePointer2 },
@@ -108,6 +125,7 @@
     { tool: 'frame' as const, label: $LL.sketchToolFrame(), key: 'f', icon: Frame },
     { tool: 'lasso' as const, label: $LL.sketchToolLasso(), key: 'q', icon: Lasso },
     { tool: 'bucket' as const, label: $LL.sketchToolBucket(), key: 'b', icon: PaintBucket },
+    { tool: 'laser' as const, label: $LL.sketchToolLaser(), key: 'k', icon: Wand },
     { tool: 'eraser' as const, label: $LL.sketchToolEraser(), key: 'e', icon: Eraser },
   ]);
   type Raw = Point & { pressure?: number };
@@ -122,6 +140,7 @@
     | { kind: 'end'; id: string; end: 0 | 1 }
     | { kind: 'band'; to: Point }
     | { kind: 'lasso'; path: Point[] }
+    | { kind: 'laser'; trail: string }
   );
 
   // someone who can't draw can still move around
@@ -138,6 +157,18 @@
   // what the bucket pours, where the usual color takes a shape's fill away
   let poured = $state<DiagramColor>('yellow');
   let linking = $state(false);
+  // whether the board takes over the window
+  let full = $state(false);
+  let coloring = $state(false);
+  let laser = $state<ReturnType<typeof LaserLayer>>();
+  const canvasColorNames = $derived<[CanvasColor, string][]>([
+    ['', $LL.diagramColorDefault()],
+    ['gray', $LL.diagramColorGray()],
+    ['blue', $LL.diagramColorBlue()],
+    ['yellow', $LL.diagramColorYellow()],
+    ['pink', $LL.diagramColorPink()],
+  ]);
+  const SELF_LASER = '#ef4444';
   // goes up with each change to the elements, for what is shown about the selection
   let version = $state(0);
   // whose view is being kept to
@@ -337,6 +368,25 @@
     invalidate();
   }
 
+  /** shows someone else's laser pointer, given as x, y pairs */
+  export function pointed(trail: string, color: string, points: number[]) {
+    laser?.add(
+      trail,
+      color,
+      Array.from({ length: points.length / 2 }, (_, i) => ({ x: points[2 * i], y: points[2 * i + 1] })),
+    );
+  }
+
+  function point(trail: string, at: Point) {
+    laser?.add(`mine:${trail}`, SELF_LASER, [at]);
+    onlaser?.(trail, [Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10]);
+  }
+
+  function toggleFull() {
+    full = !full;
+    holder.focus({ preventScroll: true });
+  }
+
   /** what we are changing this moment */
   function changingNow() {
     if (editing) return [editing.id];
@@ -372,7 +422,7 @@
     }
     if (!onpresence || !holder) return;
     const drawing = gesture?.kind === 'draw' ? gesture : undefined;
-    const dragged = gesture && !drawing && gesture.kind !== 'pan' && gesture.kind !== 'band' && gesture.kind !== 'lasso' ? [...liveIds] : [];
+    const dragged = gesture && !drawing && gesture.kind !== 'pan' && gesture.kind !== 'band' && gesture.kind !== 'lasso' && gesture.kind !== 'laser' ? [...liveIds] : [];
     onpresence({
       ...(hover ? { x: Math.round(hover.x), y: Math.round(hover.y) } : {}),
       selected: [...selected].slice(0, 500),
@@ -708,6 +758,12 @@
     linking = false;
     const base = { pointer: event.pointerId, before: elements, from };
 
+    coloring = false;
+    if (tool === 'laser' && event.button === 0) {
+      const trail = newId();
+      gesture = { ...base, kind: 'laser', trail };
+      return point(trail, from);
+    }
     if (tool === 'hand' || event.button === 1 || readOnly) {
       gesture = { ...base, kind: 'pan', view, screen };
       return;
@@ -851,6 +907,12 @@
       case 'band':
         gesture.to = at;
         break;
+      case 'laser': {
+        const { trail } = gesture;
+        const samples = event.getCoalescedEvents?.() ?? [];
+        for (const sample of samples.length ? samples : [event]) point(trail, boardPoint(screenPoint(sample)));
+        break;
+      }
       case 'lasso':
         gesture.path.push(at);
         break;
@@ -956,7 +1018,7 @@
       set(done.before);
     }
 
-    if (done.kind !== 'pan') record(done.before);
+    if (done.kind !== 'pan' && done.kind !== 'laser') record(done.before);
     lift([]);
   }
 
@@ -1169,7 +1231,7 @@
     const key = event.key.toLowerCase();
     // undoing halfway through a drag would be undone by the next movement
     if (editing || (gesture && key !== 'escape')) return;
-    if (readOnly && key !== 'h') return;
+    if (readOnly && !['h', 'k', 'escape'].includes(key)) return;
     if (event.ctrlKey || event.metaKey) {
       // copy, cut and paste are left to the browser, which then says so with their own events
       if (key === 'z' && !event.shiftKey) undo();
@@ -1182,9 +1244,12 @@
       else return;
     } else if (key === 'delete' || key === 'backspace') remove();
     else if (key === 'escape') {
+      // leaves full screen once there is nothing else to back out of
+      if (full && !gesture && !coloring && !selected.size && ['select', 'hand'].includes(tool)) full = false;
+      coloring = false;
       cancel();
       selected = new Set();
-      tool = 'select';
+      tool = readOnly ? 'hand' : 'select';
       schedule();
     } else {
       const found = tools.find(t => t.key === key);
@@ -1195,7 +1260,7 @@
   }
 
   function download() {
-    const file = { schema: 'thunderdome.sketchboard', version: 1, elements };
+    const file = { schema: 'thunderdome.sketchboard', version: 1, ...(background ? { background } : {}), elements };
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: 'application/json' }));
     link.download = `${fileName}.json`;
@@ -1219,7 +1284,6 @@
 
     const paint = () => {
       dark = document.documentElement.classList.contains('dark');
-      theme = themes[dark ? 'dark' : 'light'];
       invalidate();
     };
     const themed = new MutationObserver(paint);
@@ -1241,6 +1305,12 @@
   });
 
   $effect(() => {
+    const mode = dark ? 'dark' : 'light';
+    theme = { ...themes[mode], background: canvasColors[mode][background] };
+    untrack(invalidate);
+  });
+
+  $effect(() => {
     busy = new Map(others.flatMap(other => other.editing.map(id => [id, other] as const)));
     const kept = others.find(other => other.id === following)?.view;
     if (kept && holder) {
@@ -1256,11 +1326,16 @@
   const pressed = 'bg-blue-600 text-white hover:bg-blue-600 dark:hover:bg-blue-600';
 </script>
 
-<div class="flex flex-col gap-2 text-gray-900 dark:text-gray-100">
+<!-- over the page and its header, under dialogs and notices -->
+<div
+  class="flex flex-col gap-2 text-gray-900 dark:text-gray-100 {full ? 'bg-slate-100 p-2 dark:bg-gray-900' : ''}"
+  style:position={full ? 'fixed' : undefined}
+  style:inset={full ? '0' : undefined}
+  style:z-index={full ? '60' : undefined}
+>
   <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label={$LL.sketchToolbar()}>
-    {#if !readOnly}
-      <div class={box}>
-        {#each tools as item (item.tool)}
+    <div class={box}>
+        {#each readOnly ? tools.filter(t => t.tool === 'hand' || t.tool === 'laser') : tools as item (item.tool)}
           {@const Icon = item.icon}
           <button
             type="button"
@@ -1274,6 +1349,7 @@
           </button>
         {/each}
       </div>
+    {#if !readOnly}
       <div class={box}>
         <button type="button" class={button} aria-label={$LL.sketchUndo()} title={$LL.sketchUndo()} onclick={undo}>
           <Undo2 class="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
@@ -1287,16 +1363,39 @@
       <button type="button" class={button} aria-label={$LL.sketchExport()} title={$LL.sketchExport()} onclick={download}>
         <Download class="h-5 w-5" aria-hidden="true" />
       </button>
+      {#if !readOnly && onbackground}
+        <button
+          type="button"
+          class="{button} {coloring ? pressed : ''}"
+          aria-label={$LL.sketchCanvasBackground()}
+          aria-expanded={coloring}
+          title={$LL.sketchCanvasBackground()}
+          onclick={() => (coloring = !coloring)}
+        >
+          <Palette class="h-5 w-5" aria-hidden="true" />
+        </button>
+      {/if}
+      <button
+        type="button"
+        class={button}
+        aria-label={full ? $LL.sketchExitFullScreen() : $LL.sketchFullScreen()}
+        title={full ? $LL.sketchExitFullScreen() : $LL.sketchFullScreen()}
+        onclick={toggleFull}
+      >
+        {#if full}<Minimize class="h-5 w-5" aria-hidden="true" />{:else}<Maximize class="h-5 w-5" aria-hidden="true" />{/if}
+      </button>
     </div>
+    {#if full}<div class="ms-auto text-sm">{@render status?.()}</div>{/if}
   </div>
 
-  <div style:position="relative">
+  <div style:position="relative" style:flex={full ? '1' : undefined} style:min-height="0">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={holder}
     style:position="relative"
-    style:height="70vh"
-    class="overflow-hidden rounded border border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900"
+    style:height={full ? '100%' : '70vh'}
+    style:background-color={canvasColors[dark ? 'dark' : 'light'][background]}
+    class="overflow-hidden rounded border border-gray-300 dark:border-gray-600"
     tabindex="0"
     role="application"
     aria-label={$LL.sketchCanvas()}
@@ -1324,6 +1423,7 @@
       }}
       ondblclick={doubleClick}
     ></canvas>
+    <LaserLayer bind:this={laser} {view} />
     {#if others.length}
       <!-- over the board: a row that came and went above it would move it from under the pointer -->
       <div class="absolute end-2 top-2 flex max-w-[60%] flex-wrap justify-end gap-2 text-sm">
@@ -1382,6 +1482,30 @@
         }}></textarea>
     {/if}
   </div>
+    {#if coloring}
+      <div
+        style:position="absolute"
+        style:top="8px"
+        style:inset-inline-end="8px"
+        class="flex gap-1 rounded-lg border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+        role="group"
+        aria-label={$LL.sketchCanvasBackground()}
+      >
+        {#each canvasColorNames as [value, label] (value)}
+          <button
+            type="button"
+            class="h-7 w-7 rounded-md border {background === value
+              ? 'outline-2 outline-offset-1 outline-blue-500'
+              : 'border-gray-300 dark:border-gray-600'}"
+            style:background-color={canvasColors[dark ? 'dark' : 'light'][value]}
+            aria-label={label}
+            aria-pressed={background === value}
+            title={label}
+            onclick={() => onbackground?.(value)}
+          ></button>
+        {/each}
+      </div>
+    {/if}
     {#if !readOnly && (picked.length || panelKind || tool === 'bucket')}
       <!-- beside the board's own keys, so typing here moves and deletes nothing -->
       <aside

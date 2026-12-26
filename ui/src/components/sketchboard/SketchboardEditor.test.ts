@@ -318,6 +318,40 @@ describe('SketchboardEditor', () => {
     expect(board.elements()[0].fill).toBeUndefined();
   });
 
+  it('points with the laser without changing the board', async () => {
+    const onlaser = vi.fn();
+    const onchange = vi.fn();
+    const screen = render(SketchboardEditor, { initial: [], onchange, onlaser });
+    await userEvent.click(page.getByRole('button', { name: 'Laser pointer', exact: true }));
+    const canvas = screen.getByTestId('sketchboard-canvas').element();
+    const at = (type: string, x: number) =>
+      canvas.dispatchEvent(
+        new PointerEvent(type, { pointerId: 1, button: 0, clientX: x, clientY: 100, bubbles: true }),
+      );
+
+    at('pointerdown', 300);
+    at('pointermove', 340);
+    at('pointerup', 340);
+
+    expect(onlaser).toHaveBeenCalledTimes(2);
+    expect(onchange).not.toHaveBeenCalled();
+  });
+
+  it('offers canvas colors and takes over the window until Escape', async () => {
+    const onbackground = vi.fn();
+    const screen = render(SketchboardEditor, { initial: [], onbackground });
+    await userEvent.click(page.getByRole('button', { name: 'Canvas background', exact: true }));
+    await userEvent.click(page.getByRole('button', { name: 'Blue', exact: true }));
+    expect(onbackground).toHaveBeenCalledExactlyOnceWith('blue');
+
+    await userEvent.click(page.getByRole('button', { name: 'Full screen', exact: true }));
+    await expect.element(page.getByRole('button', { name: 'Exit full screen' })).toBeVisible();
+    // the first Escape closes the colors, the next leaves full screen
+    await userEvent.keyboard('{Escape}{Escape}');
+    await expect.element(page.getByRole('button', { name: 'Full screen', exact: true })).toBeVisible();
+    expect(screen.container).toBeTruthy();
+  });
+
   it('shows the properties of what is selected, and only those that apply', async () => {
     const board = setup([{ ...rect('n', 40, 40), type: 'note' }]);
     expect(page.getByRole('group', { name: 'Layers' }).query()).toBeNull();

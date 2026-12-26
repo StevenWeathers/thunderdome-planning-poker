@@ -15,7 +15,8 @@ import {
   lassoed,
   restacked,
 } from './sketchModel';
-import { strokePath } from './sketchRender';
+import { drawElement, roughFor, strokePath, themes } from './sketchRender';
+import type { Theme } from './sketchRender';
 import type { SketchElement } from './sketchModel';
 
 const rect = (id: string, x: number, y: number, angle = 0): SketchElement => ({
@@ -159,6 +160,24 @@ describe('sketchModel', () => {
     ]) {
       expect(ctx.isPointInPath(strokePath(stroke), x, y)).toBe(true);
     }
+  });
+
+  it('draws in the ink of the theme on a board of any color', () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 100, height: 100 });
+    const el: SketchElement = { ...rect('ink', 10, 10), w: 60, h: 60, strokeWidth: 3 };
+    const ctx = canvas.getContext('2d')!;
+    // the lightness of the strongest pixel drawn
+    const drawn = (theme: Theme) => {
+      ctx.clearRect(0, 0, 100, 100);
+      drawElement(ctx, roughFor(canvas), el, new Map(), theme);
+      const { data } = ctx.getImageData(0, 0, 100, 100);
+      let strongest = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > data[strongest + 3]) strongest = i;
+      return data[strongest];
+    };
+
+    expect(drawn({ ...themes.light, background: '#eaf3ff' })).toBeLessThan(100);
+    expect(drawn({ ...themes.dark, background: '#1a2540' })).toBeGreaterThan(180);
   });
 
   it('takes only addresses that are safe to open', () => {

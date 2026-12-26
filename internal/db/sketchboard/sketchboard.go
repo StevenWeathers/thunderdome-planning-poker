@@ -37,13 +37,13 @@ func scopeColumn(scope thunderdome.SketchboardScope) (string, string, error) {
 
 const columns = `s.id, s.name, s.description, COALESCE(s.project_id::text, ''), COALESCE(s.team_id::text, ''),
 	COALESCE(s.department_id::text, ''), COALESCE(s.organization_id::text, ''), s.revision,
-	s.element_count,
+	s.element_count, s.background,
 	COALESCE(s.created_by::text, ''), s.created_at, s.updated_at`
 
 func scan(row interface{ Scan(dest ...any) error }) (*thunderdome.Sketchboard, error) {
 	b := &thunderdome.Sketchboard{}
 	if err := row.Scan(&b.ID, &b.Name, &b.Description, &b.ProjectID, &b.TeamID, &b.DepartmentID, &b.OrganizationID,
-		&b.Revision, &b.ElementCount, &b.CreatedBy, &b.CreatedAt, &b.UpdatedAt); err != nil {
+		&b.Revision, &b.ElementCount, &b.Background, &b.CreatedBy, &b.CreatedAt, &b.UpdatedAt); err != nil {
 		return nil, err
 	}
 
@@ -277,6 +277,31 @@ func (s *Service) SaveSketchboardElements(ctx context.Context, scope thunderdome
 	}
 	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("save sketchboard error: %w", err)
+	}
+
+	return revision, nil
+}
+
+// SetSketchboardBackground colors the canvas, and gives the revision that makes
+func (s *Service) SetSketchboardBackground(ctx context.Context, scope thunderdome.SketchboardScope, id string,
+	userID string, background string,
+) (int, error) {
+	column, ownerID, err := scopeColumn(scope)
+	if err != nil {
+		return 0, err
+	}
+
+	var revision int
+	err = s.DB.QueryRowContext(ctx,
+		`UPDATE thunderdome.sketchboard SET background = $3, revision = revision + 1, updated_by = $4, updated_at = NOW()
+		WHERE `+column+` = $1 AND id = $2 RETURNING revision`,
+		ownerID, id, background, userID,
+	).Scan(&revision)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, thunderdome.ErrSketchboardNotFound
+	}
+	if err != nil {
+		return 0, fmt.Errorf("set sketchboard background error: %w", err)
 	}
 
 	return revision, nil

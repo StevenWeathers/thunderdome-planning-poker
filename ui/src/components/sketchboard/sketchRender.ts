@@ -9,6 +9,7 @@ import { palette } from '../diagram/palette';
 import { HAND, NOTE_TILT, sticky } from '../diagram/stickyNote';
 import { arrowEnds, bounds, center, isClosed, isLinear, linkMark, overlaps, seedOf } from './sketchModel';
 import type { Box, Point, SketchElement } from './sketchModel';
+import type { CanvasColor } from '../../types/sketchboard';
 
 export interface View {
   /** where the board's origin is on screen, in CSS pixels */
@@ -161,7 +162,7 @@ function outline(el: SketchElement) {
 }
 
 function sketchyShape(roughCanvas: RoughCanvas, el: SketchElement, theme: Theme) {
-  const cache = theme === themes.dark ? darkDrawables : drawables;
+  const cache = theme.name === 'dark' ? darkDrawables : drawables;
   let drawable = cache.get(el);
   if (!drawable) {
     const options = roughOptions(el, theme);
@@ -377,6 +378,12 @@ function drawFrame(ctx: CanvasRenderingContext2D, el: SketchElement, theme: Them
 export const roughFor = (canvas: HTMLCanvasElement) => rough.canvas(canvas);
 
 /** draws the elements that can be seen, and gives how many that was */
+/** what a canvas may be colored, apart from the page behind it */
+export const canvasColors: Record<'light' | 'dark', Record<CanvasColor, string>> = {
+  light: { '': '#ffffff', gray: '#e2e5ea', blue: '#eaf3ff', yellow: '#fdf8dc', pink: '#fdeef5' },
+  dark: { '': '#1f2937', gray: '#374151', blue: '#1a2540', yellow: '#2b2716', pink: '#2e1c28' },
+};
+
 export function drawScene(
   canvas: HTMLCanvasElement,
   roughCanvas: RoughCanvas,

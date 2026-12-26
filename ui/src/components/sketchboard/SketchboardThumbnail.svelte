@@ -2,8 +2,9 @@
   // a small picture of a board, fetched and drawn once it is scrolled to
   import { onMount } from 'svelte';
   import { bounds, boxOf } from './sketchModel';
-  import { drawScene, roughFor, themes } from './sketchRender';
+  import { canvasColors, drawScene, roughFor, themes } from './sketchRender';
 
+  import type { CanvasColor } from '../../types/sketchboard';
   import type { ApiClient } from '../../types/apiclient';
   import type { SketchElement } from './sketchModel';
 
@@ -11,9 +12,10 @@
     xfetch: ApiClient;
     /** the API path of the board */
     path: string;
+    background?: CanvasColor;
   }
 
-  let { xfetch, path }: Props = $props();
+  let { xfetch, path, background = '' }: Props = $props();
 
   let canvas: HTMLCanvasElement;
 
@@ -33,7 +35,9 @@
     canvas.height = height * ratio;
     const zoom = Math.min(1, (width - 16) / Math.max(box.w, 1), (height - 16) / Math.max(box.h, 1));
     const view = { x: (width - box.w * zoom) / 2 - box.x * zoom, y: (height - box.h * zoom) / 2 - box.y * zoom, zoom };
-    const theme = themes[document.documentElement.classList.contains('dark') ? 'dark' : 'light'];
+    const mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    const theme = { ...themes[mode], background: canvasColors[mode][background] };
+    canvas.style.backgroundColor = theme.background;
     drawScene(canvas, roughFor(canvas), elements, byId, view, theme, ratio);
   }
 

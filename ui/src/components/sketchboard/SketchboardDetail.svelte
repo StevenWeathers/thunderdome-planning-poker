@@ -12,7 +12,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { Sketchboard } from '../../types/sketchboard';
+  import type { CanvasColor, Sketchboard } from '../../types/sketchboard';
 
   interface Props {
     xfetch: ApiClient;
@@ -43,6 +43,7 @@
   let others = $state.raw<Collaborator[]>([]);
   let saveState = $state<SaveState>('saved');
   let offline = $state(false);
+  let background = $state<CanvasColor>('');
   let gone = $state(false);
   let leaving = $state.raw<() => void>();
   let saver: ReturnType<typeof createSaver> | undefined;
@@ -87,6 +88,7 @@
         const server = found.elements ?? [];
         const ids = new Set(server.map(el => el.id));
         absorb({ upsert: server, remove: saver.known().filter(id => !ids.has(id)) });
+        background = found.background ?? '';
         revision = found.revision;
         ahead = new Set([...ahead].filter(n => n > revision));
         return;
@@ -112,7 +114,9 @@
         if (saver?.pending()) void saver.flush();
       },
       disconnected: () => (offline = true),
+      laser: (trail, color, points) => editor?.pointed(trail, color, points),
       changes: message => {
+        if (message.background !== undefined) background = message.background;
         const conflicts = message.clientId === live?.id ? [] : absorb(message);
         heard(message.revision);
         if (conflicts.length) void resync();
@@ -130,6 +134,18 @@
     if (added.length) live?.claim(added);
     // others may have them once what was done to them is saved
     if (done.length) void saver?.flush().then(() => live?.release(done.filter(id => !holding.includes(id))));
+  }
+
+  function recolor(color: CanvasColor) {
+    const before = background;
+    background = color;
+    xfetch(`${path}/background`, { method: 'PUT', body: { background: color, clientId: live?.id } })
+      .then(res => res.json())
+      .then(result => heard(result.data.revision))
+      .catch(() => {
+        background = before;
+        notifications.danger($LL.sketchboardSaveError());
+      });
   }
 
   function load() {
@@ -156,6 +172,7 @@
           },
         });
         sketchboard = found;
+        background = found.background ?? '';
         onLoaded?.(found);
         join();
       })
@@ -192,7 +209,7 @@
   {#if sketchboard.description}
     <p class="mb-2 whitespace-pre-line break-words text-gray-600 dark:text-gray-400">{sketchboard.description}</p>
   {/if}
-  <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400">
+  {#snippet status()}
     {#if offline}
       <span role="alert">{$LL.sketchboardOffline()}</span>
     {/if}
@@ -207,8 +224,15 @@
         {$LL.sketchboardAllSaved()}
       {/if}
     </span>
+  {/snippet}
+  <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400">
+    {@render status()}
   </div>
   <SketchboardEditor
+    {status}
+    {background}
+    onbackground={readOnly ? undefined : recolor}
+    onlaser={(trail, points) => live?.laser(trail, points)}
     bind:this={editor}
     initial={sketchboard.elements}
     {readOnly}
