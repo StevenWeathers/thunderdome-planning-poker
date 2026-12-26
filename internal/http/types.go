@@ -20,6 +20,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ritualapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/scimapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/userapi"
@@ -165,6 +166,8 @@ type Config struct {
 	FeatureWiki bool
 	// FeatureStoryboardPublicLinks lets facilitators give storyboards links that are read without signing in
 	FeatureStoryboardPublicLinks bool
+	// FeatureSketchboard gives projects, teams, departments and organizations sketchboards
+	FeatureSketchboard bool
 	// FeatureDiagramPublicLinks lets project admins give diagrams links that are read without signing in
 	FeatureDiagramPublicLinks bool
 	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in
@@ -731,6 +734,9 @@ type DiagramDataSvc = projectapi.DiagramDataSvc
 
 // RoadmapDataSvc is declared beside its handlers
 type RoadmapDataSvc = projectapi.RoadmapDataSvc
+
+// SketchboardDataSvc is declared beside its handlers
+type SketchboardDataSvc = sketchboardapi.SketchboardDataSvc
 
 // OrganizationWebhookDataSvc is declared beside its handlers
 type OrganizationWebhookDataSvc = orgapi.OrganizationWebhookDataSvc

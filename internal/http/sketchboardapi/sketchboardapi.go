@@ -1,0 +1,427 @@
+// Package sketchboardapi holds the REST handlers of the sketchboards of projects, teams, departments and
+// organizations.
+package sketchboardapi
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"strings"
+
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// SketchboardDataSvc stores sketchboards and their elements
+type SketchboardDataSvc interface {
+	ListSketchboards(ctx context.Context, scope thunderdome.SketchboardScope) ([]*thunderdome.Sketchboard, error)
+	GetSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, limit int) (*thunderdome.Sketchboard, error)
+	CreateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, userID string, input thunderdome.SketchboardInput) (*thunderdome.Sketchboard, error)
+	UpdateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, input thunderdome.SketchboardInput) error
+	DeleteSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string) error
+	SaveSketchboardElements(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, change thunderdome.SketchboardChange) (int, error)
+}
+
+// MaxElementsRequestBytes is the largest body a save of elements may have, more than other requests since a stroke
+// holds many points
+const MaxElementsRequestBytes = int64(1024 * 1024)
+
+// IsElementsSave reports whether the request saves a sketchboard's elements
+func IsElementsSave(r *http.Request, prefix string) bool {
+	path := strings.TrimPrefix(r.URL.Path, prefix+"/api/")
+
+	return r.Method == http.MethodPatch && strings.Contains(path, "/sketchboards/") &&
+		strings.HasSuffix(path, "/elements")
+}
+
+// Service serves the handlers
+type Service struct {
+	// Guard checks who may make each request, needed to register routes
+	Guard              *access.Guard
+	Logger             *otelzap.Logger
+	SketchboardDataSvc SketchboardDataSvc
+}
+
+type sketchboardRequestBody struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+} //	@name	http.sketchboardRequestBody
+
+type sketchboardSaveResponse struct {
+	Revision int `json:"revision"`
+} //	@name	http.sketchboardSaveResponse
+
+func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string, err error) {
+	for _, known := range []struct {
+		err    error
+		status int
+		code   string
+	}{
+		{thunderdome.ErrSketchboardNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrSketchboardInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrSketchboardLimitReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSketchboardFull, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSketchboardDeleteForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	} {
+		if errors.Is(err, known.err) {
+			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))
+			return
+		}
+	}
+	s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
+		zap.String("sketchboard_id", r.PathValue("sketchboardId")))
+	web.Failure(w, http.StatusInternalServerError, err)
+}
+
+// scope reads the owner of the sketchboards from the route, pathName being the path value holding its ID
+func scope(w http.ResponseWriter, r *http.Request, pathName string) (thunderdome.SketchboardScope, bool) {
+	var owner thunderdome.SketchboardScope
+	ids, ok := web.PathIDs(w, r, pathName)
+	if !ok {
+		return owner, false
+	}
+
+	switch pathName {
+	case "projectId":
+		owner.ProjectID = ids[0]
+	case "teamId":
+		owner.TeamID = ids[0]
+	case "departmentId":
+		owner.DepartmentID = ids[0]
+	default:
+		owner.OrganizationID = ids[0]
+	}
+
+	return owner, true
+}
+
+// scopeAndID reads the owner and the sketchboard's ID
+func scopeAndID(w http.ResponseWriter, r *http.Request, pathName string) (thunderdome.SketchboardScope, string, bool) {
+	owner, ok := scope(w, r, pathName)
+	if !ok {
+		return owner, "", false
+	}
+	ids, ok := web.PathIDs(w, r, "sketchboardId")
+	if !ok {
+		return owner, "", false
+	}
+
+	return owner, ids[0], true
+}
+
+// ownerAdmin reports whether the request is by an admin of what owns the sketchboard, or of something above it, as the
+// route's checks found
+func ownerAdmin(r *http.Request, pathName string) bool {
+	if access.IsGlobalAdmin(r) {
+		return true
+	}
+	isAdmin := func(key any) bool {
+		role, _ := r.Context().Value(key).(string)
+
+		return role == thunderdome.AdminUserType
+	}
+
+	switch pathName {
+	case "projectId":
+		return access.IsProjectAdmin(r)
+	case "teamId":
+		roles, ok := r.Context().Value(web.ContextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
+		if !ok {
+			return false
+		}
+		for _, role := range []*string{roles.TeamRole, roles.DepartmentRole, roles.OrganizationRole} {
+			if role != nil && *role == thunderdome.AdminUserType {
+				return true
+			}
+		}
+
+		return false
+	case "departmentId":
+		return isAdmin(web.ContextKeyDepartmentRole) || isAdmin(web.ContextKeyOrgRole)
+	default:
+		return isAdmin(web.ContextKeyOrgRole)
+	}
+}
+
+func userID(r *http.Request) string {
+	id, _ := r.Context().Value(web.ContextKeyUserID).(string)
+
+	return id
+}
+
+func markDeletable(r *http.Request, pathName string, boards ...*thunderdome.Sketchboard) {
+	admin := ownerAdmin(r, pathName)
+	for _, board := range boards {
+		board.CanDelete = admin || board.CreatedBy == userID(r)
+	}
+}
+
+func (s *Service) input(w http.ResponseWriter, r *http.Request) (thunderdome.SketchboardInput, bool) {
+	var body sketchboardRequestBody
+	if !web.DecodeBody(w, r, &body) {
+		return thunderdome.SketchboardInput{}, false
+	}
+	input := thunderdome.SketchboardInput{Name: body.Name, Description: body.Description}
+	if err := input.Normalize(); err != nil {
+		s.failure(w, r, "validate sketchboard", err)
+		return input, false
+	}
+
+	return input, true
+}
+
+// handleList gets an owner's sketchboards
+//
+//	@Summary		Get Sketchboards
+//	@Description	get the sketchboards of a project, team, department or organization, the last changed first, without their elements
+//	@Tags			sketchboard
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's sketchboards"
+//	@Param			teamId			path		string	false	"the team ID, for a team's sketchboards"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's sketchboards"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's sketchboards"
+//	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.Sketchboard}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards [get]
+//	@Router			/teams/{teamId}/sketchboards [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards [get]
+//	@Router			/organizations/{orgId}/sketchboards [get]
+func (s *Service) handleList(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, ok := scope(w, r, pathName)
+		if !ok {
+			return
+		}
+
+		boards, err := s.SketchboardDataSvc.ListSketchboards(r.Context(), owner)
+		if err != nil {
+			s.failure(w, r, "list sketchboards", err)
+			return
+		}
+		markDeletable(r, pathName, boards...)
+
+		web.Success(w, http.StatusOK, boards, nil)
+	}
+}
+
+// handleGet gets one sketchboard with its elements
+//
+//	@Summary		Get Sketchboard
+//	@Description	get a sketchboard with its elements, back to front
+//	@Tags			sketchboard
+//	@Produce		json
+//	@Param			sketchboardId	path		string	true	"the sketchboard ID"
+//	@Param			preview			query		bool	false	"only as many elements as a thumbnail needs"
+//	@Success		200				{object}	http.standardJsonResponse{data=thunderdome.Sketchboard}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards/{sketchboardId} [get]
+//	@Router			/teams/{teamId}/sketchboards/{sketchboardId} [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId} [get]
+//	@Router			/organizations/{orgId}/sketchboards/{sketchboardId} [get]
+func (s *Service) handleGet(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := scopeAndID(w, r, pathName)
+		if !ok {
+			return
+		}
+		limit := 0
+		if r.URL.Query().Get("preview") == "true" {
+			limit = thunderdome.SketchboardPreviewElements
+		}
+
+		board, err := s.SketchboardDataSvc.GetSketchboard(r.Context(), owner, id, limit)
+		if err != nil {
+			s.failure(w, r, "get sketchboard", err)
+			return
+		}
+		markDeletable(r, pathName, board)
+
+		web.Success(w, http.StatusOK, board, nil)
+	}
+}
+
+// handleCreate creates a sketchboard
+//
+//	@Summary		Create Sketchboard
+//	@Description	creates an empty sketchboard for a project, team, department or organization, for anyone who works in it
+//	@Tags			sketchboard
+//	@Accept			json
+//	@Produce		json
+//	@Param			sketchboard	body		sketchboardRequestBody	true	"the sketchboard"
+//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.Sketchboard}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards [post]
+//	@Router			/teams/{teamId}/sketchboards [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards [post]
+//	@Router			/organizations/{orgId}/sketchboards [post]
+func (s *Service) handleCreate(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, ok := scope(w, r, pathName)
+		if !ok {
+			return
+		}
+		input, ok := s.input(w, r)
+		if !ok {
+			return
+		}
+
+		board, err := s.SketchboardDataSvc.CreateSketchboard(r.Context(), owner, userID(r), input)
+		if err != nil {
+			s.failure(w, r, "create sketchboard", err)
+			return
+		}
+		markDeletable(r, pathName, board)
+
+		web.Success(w, http.StatusOK, board, nil)
+	}
+}
+
+// handleUpdate renames a sketchboard
+//
+//	@Summary		Update Sketchboard
+//	@Description	replaces a sketchboard's name and description
+//	@Tags			sketchboard
+//	@Accept			json
+//	@Produce		json
+//	@Param			sketchboardId	path		string					true	"the sketchboard ID"
+//	@Param			sketchboard		body		sketchboardRequestBody	true	"the sketchboard"
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards/{sketchboardId} [put]
+//	@Router			/teams/{teamId}/sketchboards/{sketchboardId} [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId} [put]
+//	@Router			/organizations/{orgId}/sketchboards/{sketchboardId} [put]
+func (s *Service) handleUpdate(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := scopeAndID(w, r, pathName)
+		if !ok {
+			return
+		}
+		input, ok := s.input(w, r)
+		if !ok {
+			return
+		}
+
+		if err := s.SketchboardDataSvc.UpdateSketchboard(r.Context(), owner, id, userID(r), input); err != nil {
+			s.failure(w, r, "update sketchboard", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, nil, nil)
+	}
+}
+
+// handleDelete deletes a sketchboard
+//
+//	@Summary		Delete Sketchboard
+//	@Description	deletes a sketchboard, for whoever made it and the admins of its owner
+//	@Tags			sketchboard
+//	@Produce		json
+//	@Param			sketchboardId	path		string	true	"the sketchboard ID"
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards/{sketchboardId} [delete]
+//	@Router			/teams/{teamId}/sketchboards/{sketchboardId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId} [delete]
+//	@Router			/organizations/{orgId}/sketchboards/{sketchboardId} [delete]
+func (s *Service) handleDelete(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := scopeAndID(w, r, pathName)
+		if !ok {
+			return
+		}
+		board, err := s.SketchboardDataSvc.GetSketchboard(r.Context(), owner, id, 1)
+		if err != nil {
+			s.failure(w, r, "get sketchboard", err)
+			return
+		}
+		markDeletable(r, pathName, board)
+		if !board.CanDelete {
+			s.failure(w, r, "delete sketchboard", thunderdome.ErrSketchboardDeleteForbidden)
+			return
+		}
+
+		if err := s.SketchboardDataSvc.DeleteSketchboard(r.Context(), owner, id); err != nil {
+			s.failure(w, r, "delete sketchboard", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, nil, nil)
+	}
+}
+
+// handleSaveElements changes what is on a sketchboard
+//
+//	@Summary		Save Sketchboard Elements
+//	@Description	adds, changes and removes elements of a sketchboard. Where two people change one element the later save stays. The body may be at most 1 MB.
+//	@Tags			sketchboard
+//	@Accept			json
+//	@Produce		json
+//	@Param			sketchboardId	path		string							true	"the sketchboard ID"
+//	@Param			change			body		thunderdome.SketchboardChange	true	"the change"
+//	@Success		200				{object}	http.standardJsonResponse{data=sketchboardSaveResponse}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		409				{object}	http.standardJsonResponse{}
+//	@Failure		413				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sketchboards/{sketchboardId}/elements [patch]
+//	@Router			/teams/{teamId}/sketchboards/{sketchboardId}/elements [patch]
+//	@Router			/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/elements [patch]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/elements [patch]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/elements [patch]
+//	@Router			/organizations/{orgId}/sketchboards/{sketchboardId}/elements [patch]
+func (s *Service) handleSaveElements(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := scopeAndID(w, r, pathName)
+		if !ok {
+			return
+		}
+		var change thunderdome.SketchboardChange
+		if !web.DecodeBody(w, r, &change) {
+			return
+		}
+		if err := change.Validate(); err != nil {
+			s.failure(w, r, "validate sketchboard elements", err)
+			return
+		}
+
+		revision, err := s.SketchboardDataSvc.SaveSketchboardElements(r.Context(), owner, id, userID(r), change)
+		if err != nil {
+			s.failure(w, r, "save sketchboard elements", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, sketchboardSaveResponse{Revision: revision}, nil)
+	}
+}

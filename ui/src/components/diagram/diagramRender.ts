@@ -1,6 +1,7 @@
 // Draws a diagram as SVG markup. The editor, the thumbnails and the downloads all use it, so what is downloaded is
 // what was drawn. Everything written into the markup is a number, a color from the palette or escaped text.
 import { get } from 'svelte/store';
+import { HAND, NOTE_TILT, sticky } from './stickyNote';
 import LL from '../../i18n/i18n-svelte';
 import { hiddenLine, keyRows, parseTable, type TableColumn } from './diagramTable';
 import type {
@@ -175,14 +176,7 @@ const ink: Record<DiagramTheme, string> = { light: '#111827', dark: '#f9fafb' };
 export const background: Record<DiagramTheme, string> = { light: '#ffffff', dark: '#111827' };
 const FONT = 'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace';
-// handwriting where the machine has it, italic either way
-const HAND = 'Caveat, Segoe Print, Bradley Hand, Comic Sans MS, cursive';
 const muted: Record<DiagramTheme, string> = { light: '#6b7280', dark: '#9ca3af' };
-// a sticky note is yellow unless another color is chosen
-const sticky: Record<DiagramTheme, { fill: string; ink: string }> = {
-  light: { fill: '#fef08a', ink: '#422006' },
-  dark: { fill: '#713f12', ink: '#fef9c3' },
-};
 const CAPTION = 11;
 const lineHeight = (size: number) => Math.round(size * 1.3);
 // about the width of a character, close enough to wrap by without measuring
@@ -865,7 +859,9 @@ export function nodeMarkup(node: DiagramNode, theme: DiagramTheme, images = ''):
     words(node, theme, text);
   // a sticky note is never quite straight
   const tilted =
-    node.type === 'note' ? `<g transform="rotate(-1.5 ${num(node.w / 2)} ${num(node.h / 2)})">${inside}</g>` : inside;
+    node.type === 'note'
+      ? `<g transform="rotate(${NOTE_TILT} ${num(node.w / 2)} ${num(node.h / 2)})">${inside}</g>`
+      : inside;
 
   return (
     `<g transform="translate(${num(node.x)} ${num(node.y)})" direction="ltr">` +

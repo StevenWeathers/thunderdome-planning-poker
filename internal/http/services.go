@@ -73,18 +73,19 @@ type SessionServices struct {
 
 // ProjectServices keep projects and what is planned, tracked and written for them
 type ProjectServices struct {
-	ProjectDataSvc    ProjectDataSvc
-	WorkItemDataSvc   WorkItemDataSvc
-	DiagramDataSvc    DiagramDataSvc
-	RoadmapDataSvc    RoadmapDataSvc
-	CatalogDataSvc    CatalogDataSvc
-	FeedbackDataSvc   FeedbackDataSvc
-	JiraDataSvc       JiraDataSvc
-	IntegrationSvc    IntegrationSvc
-	ObjectiveDataSvc  ObjectiveDataSvc
-	GoalDataSvc       GoalDataSvc
-	InitiativeDataSvc InitiativeDataSvc
-	WikiDataSvc       WikiDataSvc
+	ProjectDataSvc     ProjectDataSvc
+	WorkItemDataSvc    WorkItemDataSvc
+	DiagramDataSvc     DiagramDataSvc
+	RoadmapDataSvc     RoadmapDataSvc
+	SketchboardDataSvc SketchboardDataSvc
+	CatalogDataSvc     CatalogDataSvc
+	FeedbackDataSvc    FeedbackDataSvc
+	JiraDataSvc        JiraDataSvc
+	IntegrationSvc     IntegrationSvc
+	ObjectiveDataSvc   ObjectiveDataSvc
+	GoalDataSvc        GoalDataSvc
+	InitiativeDataSvc  InitiativeDataSvc
+	WikiDataSvc        WikiDataSvc
 }
 
 // ReviewServices keep what people's reviews and growth are made of

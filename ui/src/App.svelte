@@ -881,6 +881,24 @@
         showPage(() => import('./pages/roadmap/Roadmaps.svelte'), params, 'roadmap');
       });
     }
+    // sketchboards of a project, a team (on each of its paths), a department and an organization, the list and one board
+    if (AppConfig.FeatureSketchboard) {
+      for (const owner of [
+        ...(FeatureProject ? [`${appRoutes.projects}/:projectId`] : []),
+        `${appRoutes.team}/:teamId`,
+        `${appRoutes.organization}/:organizationId/team/:teamId`,
+        `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+        `${appRoutes.organization}/:organizationId/department/:departmentId`,
+        `${appRoutes.organization}/:organizationId`,
+      ]) {
+        router.on(`${owner}/sketchboards`, params => {
+          showPage(() => import('./pages/sketchboard/Sketchboards.svelte'), params, 'sketchboards');
+        });
+        router.on(`${owner}/sketchboards/:sketchboardId`, params => {
+          showPage(() => import('./pages/sketchboard/Sketchboards.svelte'), params, 'sketchboard');
+        });
+      }
+    }
     // the service catalog of a team (on each of its paths), a department and an organization, and the services of a project
     for (const owner of [
       `${appRoutes.team}/:teamId`,

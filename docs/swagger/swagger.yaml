@@ -3742,6 +3742,18 @@ definitions:
     required:
     - reaction
     type: object
+  http.sketchboardRequestBody:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  http.sketchboardSaveResponse:
+    properties:
+      revision:
+        type: integer
+    type: object
   http.skillCategoryRequestBody:
     properties:
       from:
@@ -15011,6 +15023,114 @@ definitions:
         type: string
       pictureUrl:
         type: string
+    type: object
+  thunderdome.SketchElement:
+    properties:
+      angle:
+        description: Angle is in radians, clockwise around the middle
+        type: number
+      from:
+        description: From and To are the elements an arrow's ends are attached to
+        type: string
+      group:
+        description: Group is shared by elements selected and moved as one
+        type: string
+      h:
+        type: number
+      id:
+        type: string
+      points:
+        description: Points are a stroke's x, y offsets from X and Y, and Pressures
+          one per point from a pen
+        items:
+          type: number
+        type: array
+      pressures:
+        items:
+          type: number
+        type: array
+      style:
+        enum:
+        - sketchy
+        - clean
+        type: string
+      text:
+        type: string
+      to:
+        type: string
+      type:
+        enum:
+        - rect
+        - note
+        - text
+        - draw
+        - arrow
+        type: string
+      w:
+        description: W and H are the size, of an arrow the offset of its end from
+          its start
+        type: number
+      x:
+        description: X and Y are the top left before rotation, of an arrow its start
+        type: number
+      "y":
+        type: number
+      z:
+        description: Z orders elements from back to front
+        type: integer
+    type: object
+  thunderdome.Sketchboard:
+    properties:
+      canDelete:
+        description: CanDelete is whether the viewer made the sketchboard or admins
+          its owner
+        type: boolean
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      departmentId:
+        type: string
+      description:
+        type: string
+      elementCount:
+        type: integer
+      elements:
+        description: Elements are only given when one sketchboard is read, in stacking
+          order
+        items:
+          $ref: '#/definitions/thunderdome.SketchElement'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+      organizationId:
+        type: string
+      projectId:
+        description: the owner, only the one it has is set
+        type: string
+      revision:
+        description: Revision goes up each time the elements are saved, so a change
+          by someone else can be noticed
+        type: integer
+      teamId:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.SketchboardChange:
+    properties:
+      remove:
+        description: Remove are the IDs of the elements taken away
+        items:
+          type: string
+        type: array
+      upsert:
+        description: Upsert are the elements added or changed, each whole
+        items:
+          $ref: '#/definitions/thunderdome.SketchElement'
+        type: array
     type: object
   thunderdome.SkillChoice:
     properties:
@@ -31719,6 +31839,262 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /organizations/{orgId}/departments/{departmentId}/sketchboards:
+    get:
+      description: get the sketchboards of a project, team, department or organization,
+        the last changed first, without their elements
+      parameters:
+      - description: the department ID, for a department's sketchboards
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's sketchboards
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Sketchboard'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: creates an empty sketchboard for a project, team, department or
+        organization, for anyone who works in it
+      parameters:
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}:
+    delete:
+      description: deletes a sketchboard, for whoever made it and the admins of its
+        owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: get a sketchboard with its elements, back to front
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: only as many elements as a thumbnail needs
+        in: query
+        name: preview
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: replaces a sketchboard's name and description
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/elements:
+    patch:
+      consumes:
+      - application/json
+      description: adds, changes and removes elements of a sketchboard. Where two
+        people change one element the later save stays. The body may be at most 1
+        MB.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the change
+        in: body
+        name: change
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SketchboardChange'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams:
     get:
       description: Gets a list of organization department teams, non organization
@@ -35686,6 +36062,266 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards:
+    get:
+      description: get the sketchboards of a project, team, department or organization,
+        the last changed first, without their elements
+      parameters:
+      - description: the team ID, for a team's sketchboards
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's sketchboards
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's sketchboards
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Sketchboard'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: creates an empty sketchboard for a project, team, department or
+        organization, for anyone who works in it
+      parameters:
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}:
+    delete:
+      description: deletes a sketchboard, for whoever made it and the admins of its
+        owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: get a sketchboard with its elements, back to front
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: only as many elements as a thumbnail needs
+        in: query
+        name: preview
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: replaces a sketchboard's name and description
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/elements:
+    patch:
+      consumes:
+      - application/json
+      description: adds, changes and removes elements of a sketchboard. Where two
+        people change one element the later save stays. The body may be at most 1
+        MB.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the change
+        in: body
+        name: change
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SketchboardChange'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates:
     get:
       description: get list of storyboard templates for a team
@@ -54680,6 +55316,258 @@ paths:
       summary: Get Organization Setup Checklist
       tags:
       - organization
+  /organizations/{orgId}/sketchboards:
+    get:
+      description: get the sketchboards of a project, team, department or organization,
+        the last changed first, without their elements
+      parameters:
+      - description: the organization ID, for an organization's sketchboards
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Sketchboard'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: creates an empty sketchboard for a project, team, department or
+        organization, for anyone who works in it
+      parameters:
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}:
+    delete:
+      description: deletes a sketchboard, for whoever made it and the admins of its
+        owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: get a sketchboard with its elements, back to front
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: only as many elements as a thumbnail needs
+        in: query
+        name: preview
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: replaces a sketchboard's name and description
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/elements:
+    patch:
+      consumes:
+      - application/json
+      description: adds, changes and removes elements of a sketchboard. Where two
+        people change one element the later save stays. The body may be at most 1
+        MB.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the change
+        in: body
+        name: change
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SketchboardChange'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
   /organizations/{orgId}/skill-categories:
     put:
       description: rename a category on every skill in it
@@ -60179,6 +61067,262 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /organizations/{orgId}/teams/{teamId}/sketchboards:
+    get:
+      description: get the sketchboards of a project, team, department or organization,
+        the last changed first, without their elements
+      parameters:
+      - description: the team ID, for a team's sketchboards
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's sketchboards
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Sketchboard'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: creates an empty sketchboard for a project, team, department or
+        organization, for anyone who works in it
+      parameters:
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}:
+    delete:
+      description: deletes a sketchboard, for whoever made it and the admins of its
+        owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: get a sketchboard with its elements, back to front
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: only as many elements as a thumbnail needs
+        in: query
+        name: preview
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: replaces a sketchboard's name and description
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/elements:
+    patch:
+      consumes:
+      - application/json
+      description: adds, changes and removes elements of a sketchboard. Where two
+        people change one element the later save stays. The body may be at most 1
+        MB.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the change
+        in: body
+        name: change
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SketchboardChange'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
   /organizations/{orgId}/teams/{teamId}/storyboard-templates:
     get:
       description: get list of storyboard templates for a team
@@ -85885,6 +87029,258 @@ paths:
       summary: Get Project Services
       tags:
       - catalog
+  /projects/{projectId}/sketchboards:
+    get:
+      description: get the sketchboards of a project, team, department or organization,
+        the last changed first, without their elements
+      parameters:
+      - description: the project ID, for a project's sketchboards
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Sketchboard'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: creates an empty sketchboard for a project, team, department or
+        organization, for anyone who works in it
+      parameters:
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}:
+    delete:
+      description: deletes a sketchboard, for whoever made it and the admins of its
+        owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: get a sketchboard with its elements, back to front
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: only as many elements as a thumbnail needs
+        in: query
+        name: preview
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: replaces a sketchboard's name and description
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/elements:
+    patch:
+      consumes:
+      - application/json
+      description: adds, changes and removes elements of a sketchboard. Where two
+        people change one element the later save stays. The body may be at most 1
+        MB.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the change
+        in: body
+        name: change
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SketchboardChange'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
   /projects/{projectId}/sprint-settings:
     put:
       consumes:
@@ -104933,6 +106329,258 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /teams/{teamId}/sketchboards:
+    get:
+      description: get the sketchboards of a project, team, department or organization,
+        the last changed first, without their elements
+      parameters:
+      - description: the team ID, for a team's sketchboards
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Sketchboard'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboards
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: creates an empty sketchboard for a project, team, department or
+        organization, for anyone who works in it
+      parameters:
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sketchboard
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}:
+    delete:
+      description: deletes a sketchboard, for whoever made it and the admins of its
+        owner
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard
+      tags:
+      - sketchboard
+    get:
+      description: get a sketchboard with its elements, back to front
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: only as many elements as a thumbnail needs
+        in: query
+        name: preview
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sketchboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: replaces a sketchboard's name and description
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the sketchboard
+        in: body
+        name: sketchboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Sketchboard
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/elements:
+    patch:
+      consumes:
+      - application/json
+      description: adds, changes and removes elements of a sketchboard. Where two
+        people change one element the later save stays. The body may be at most 1
+        MB.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the change
+        in: body
+        name: change
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SketchboardChange'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardSaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
   /teams/{teamId}/sprint-summary:
     get:
       description: |-

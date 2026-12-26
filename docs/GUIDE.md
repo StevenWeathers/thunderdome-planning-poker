@@ -43,6 +43,9 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Color Legend](#color-legend)
   - [Edit Legend](#edit-legend)
   - [Create a Storyboard](#create-a-storyboard)
+- [Sketchboards](#sketchboards)
+  - [Who can use them](#who-can-use-them)
+  - [Draw](#draw)
 - [Teams, Organizations, and Departments](#teams-organizations-and-departments)
   - [Organizations](#organizations)
   - [Create Organization](#create-organization)
@@ -1361,6 +1364,43 @@ This is where you can define what each color means.
 - Team (optional)
 - Passcode (optional)
 - Facilitator Code (optional)
+
+## Sketchboards
+
+A sketchboard is a freeform board for whiteboarding and rough wireframes. Organizations, departments, teams and projects
+each have their own, under **Sketchboards** in their sidebar. They are free, and on unless the `feature.sketchboard`
+setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
+[hide them](#hide-features-you-dont-use) where they aren't used.
+
+### Who can use them
+
+- Anyone in the organization, department, team or project can create sketchboards, draw on them and rename them.
+- Project viewers, and everyone in an archived project, can only look.
+- Whoever made a sketchboard, and the admins of what owns it, can delete it.
+
+### Draw
+
+| Tool | Key | What it does |
+|---|---|---|
+| Select | V | Move, resize and rotate. Drag over several to select them together, or Shift+click to add one. |
+| Hand | H | Move around the board. |
+| Rectangle | R | Drag to draw one. |
+| Arrow | A | Drag to draw one. An end dropped on a shape or note stays attached to it. |
+| Draw | D | Draw freehand, with pressure from a pen. |
+| Sticky note | N | Click to place one and type. |
+| Card | C | Click to place a card made of several elements, which move together. |
+
+- Double click a shape or note to write on it.
+- Shapes and lines are drawn **sketchy** or **clean**. Sticky notes look as they do in diagrams.
+- Hold Shift while rotating to turn in steps of 15 degrees.
+- Scroll to move around, and pinch or hold Ctrl while scrolling to zoom.
+- Ctrl+Z undoes and Ctrl+Y redoes. Delete removes what is selected.
+- **Export JSON** downloads the board.
+
+Changes are saved as you draw. People don't yet see one another's changes live: you are told when someone else has saved
+the board, so reload to see it. Where two people change the same element, the later save is what stays.
+
+An organization, department, team or project holds up to 200 sketchboards, and a sketchboard up to 5,000 elements.
 
 ## Teams, Organizations, and Departments
 

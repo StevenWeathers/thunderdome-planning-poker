@@ -42,6 +42,7 @@ export type ProjectFeature =
   | 'feedback'
   | 'dependencies'
   | 'diagrams'
+  | 'sketchboards'
   | 'cycles'
   | 'cooldown'
   | 'pitches'

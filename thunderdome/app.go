@@ -65,6 +65,7 @@ type AppConfig struct {
 	FeatureStoryboardAttachments bool
 	FeatureProjectWebhooks       bool
 	FeatureWiki                  bool
+	FeatureSketchboard           bool
 	FeatureStoryboardPublicLinks bool
 	FeatureWikiPublicLinks       bool
 	FeatureDiagramPublicLinks    bool

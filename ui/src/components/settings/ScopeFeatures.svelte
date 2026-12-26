@@ -55,6 +55,7 @@
     oneOnOnes: $LL.oneOnOnes(),
     competencies: $LL.competencies(),
     growth: $LL.growth(),
+    sketchboards: $LL.sketchboards(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

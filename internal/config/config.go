@@ -190,6 +190,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.storyboard_attachments", false)
 	viper.SetDefault("feature.project_outbound_webhooks", true)
 	viper.SetDefault("feature.wiki", true)
+	viper.SetDefault("feature.sketchboard", true)
 	viper.SetDefault("feature.wiki_public_links", true)
 	viper.SetDefault("feature.diagram_public_links", true)
 	viper.SetDefault("feature.wiki_embeds", true)

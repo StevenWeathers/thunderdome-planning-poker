@@ -58,6 +58,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/roadmap"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/scopefeature"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/shoutout"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sketchboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/storyboard"
 	subscriptionData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
@@ -284,18 +285,19 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 			HealthCheckDataSvc:         healthCheckDataSvc,
 		},
 		ProjectServices: http.ProjectServices{
-			JiraDataSvc:       jiraDataSvc,
-			IntegrationSvc:    integrationSvc,
-			ProjectDataSvc:    projectDataSvc,
-			WikiDataSvc:       wikiService,
-			WorkItemDataSvc:   workItemDataSvc,
-			RoadmapDataSvc:    roadmapDataSvc,
-			DiagramDataSvc:    &diagram.Service{DB: d.DB, Logger: logger},
-			CatalogDataSvc:    catalogDataSvc,
-			ObjectiveDataSvc:  objectiveDataSvc,
-			GoalDataSvc:       objectiveDataSvc,
-			InitiativeDataSvc: objectiveDataSvc,
-			FeedbackDataSvc:   feedbackDataSvc,
+			JiraDataSvc:        jiraDataSvc,
+			IntegrationSvc:     integrationSvc,
+			ProjectDataSvc:     projectDataSvc,
+			WikiDataSvc:        wikiService,
+			WorkItemDataSvc:    workItemDataSvc,
+			RoadmapDataSvc:     roadmapDataSvc,
+			DiagramDataSvc:     &diagram.Service{DB: d.DB, Logger: logger},
+			SketchboardDataSvc: &sketchboard.Service{DB: d.DB, Logger: logger},
+			CatalogDataSvc:     catalogDataSvc,
+			ObjectiveDataSvc:   objectiveDataSvc,
+			GoalDataSvc:        objectiveDataSvc,
+			InitiativeDataSvc:  objectiveDataSvc,
+			FeedbackDataSvc:    feedbackDataSvc,
 		},
 		ReviewServices: http.ReviewServices{
 			PrivateFeedbackDataSvc: &privatefeedback.Service{DB: d.DB, Logger: logger},

@@ -45,6 +45,7 @@ func instanceConfig(c config.Config, signIn signInSettings, files fileSettings) 
 				writing || c.Config.OrganizationsEnabled),
 			dependent("feature.project_feedback_portal", f.ProjectFeedbackPortal, f.Project),
 			setting("feature.wiki", f.Wiki),
+			setting("feature.sketchboard", f.Sketchboard),
 			dependent("feature.wiki_public_links", f.WikiPublicLinks, f.Wiki),
 			dependent("feature.wiki_embeds", f.WikiEmbeds, f.Wiki),
 			setting("feature.wiki_embed_services", embedServices),

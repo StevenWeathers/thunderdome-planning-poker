@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+
+import { arrowEnds, center, corners, hitTest, resized, seedOf, simplify, strokeElement, turned } from './sketchModel';
+import type { SketchElement } from './sketchModel';
+
+const rect = (id: string, x: number, y: number, angle = 0): SketchElement => ({
+  id,
+  type: 'rect',
+  x,
+  y,
+  w: 100,
+  h: 60,
+  angle,
+  z: 0,
+  style: 'sketchy',
+});
+const map = (...elements: SketchElement[]) => new Map(elements.map(el => [el.id, el]));
+
+describe('sketchModel', () => {
+  it('finds a turned shape where it is drawn, not where it was', () => {
+    const el = rect('a', 0, 0, Math.PI / 2);
+
+    expect(hitTest([el], { x: 50, y: 75 }, map(el))).toBe(el);
+    expect(hitTest([el], { x: 2, y: 30 }, map(el))).toBeUndefined();
+  });
+
+  it('keeps the opposite corner still when a turned shape is resized', () => {
+    const el = rect('a', 10, 20, 0.7);
+    const before = corners(el)[0];
+
+    const after = resized(el, 1, 1, { x: 200, y: 220 });
+
+    expect(corners(after)[0].x).toBeCloseTo(before.x);
+    expect(corners(after)[0].y).toBeCloseTo(before.y);
+    expect(corners(after)[2].x).toBeCloseTo(200);
+    expect(corners(after)[2].y).toBeCloseTo(220);
+  });
+
+  it('turns an element around the middle of a selection', () => {
+    const after = turned(rect('a', 100, 0), { x: 0, y: 30 }, Math.PI);
+
+    expect(center(after).x).toBeCloseTo(-150);
+    expect(center(after).y).toBeCloseTo(30);
+    expect(after.angle).toBeCloseTo(Math.PI);
+  });
+
+  it('ends an attached arrow at the edges of its shapes, and follows them', () => {
+    const a = rect('a', 0, 0);
+    const b = rect('b', 300, 0);
+    const arrow: SketchElement = {
+      id: 'c',
+      type: 'arrow',
+      x: 0,
+      y: 0,
+      w: 1,
+      h: 1,
+      angle: 0,
+      z: 0,
+      style: 'clean',
+      from: 'a',
+      to: 'b',
+    };
+
+    const [start, end] = arrowEnds(arrow, map(a, b, arrow));
+    expect(start).toEqual({ x: 104, y: 30 });
+    expect(end).toEqual({ x: 296, y: 30 });
+
+    const [, lower] = arrowEnds(arrow, map(a, { ...b, y: 400 }, arrow));
+    expect(lower.y).toBeGreaterThan(300);
+  });
+
+  it('drops the points of a stroke that lie on a straight line', () => {
+    const line = Array.from({ length: 50 }, (_, i) => ({ x: i, y: i }));
+
+    expect(simplify(line, 0.5)).toEqual([line[0], line[49]]);
+    expect(strokeElement([...line, { x: 80, y: 0 }], 'clean', 0.5).points).toEqual([0, 0, 49, 49, 80, 0]);
+  });
+
+  it('keeps a very long stroke within what can be saved', () => {
+    const zigzag = Array.from({ length: 9000 }, (_, i) => ({ x: i, y: i % 2 ? 40 : 0 }));
+
+    expect(strokeElement(zigzag, 'clean', 0.5).points!.length).toBeLessThanOrEqual(4000);
+  });
+
+  it('gives an element the same seed every time', () => {
+    expect(seedOf('abc')).toBe(seedOf('abc'));
+    expect(seedOf('abc')).not.toBe(seedOf('abd'));
+  });
+});

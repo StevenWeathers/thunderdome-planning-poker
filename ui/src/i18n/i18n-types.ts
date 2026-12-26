@@ -13653,6 +13653,162 @@ type RootTranslation = {
 	 */
 	releaseItemsUpdated: string
 	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​s
+	 */
+	sketchboards: string
+	/**
+	 * C​r​e​a​t​e​ ​S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sketchboardCreate: string
+	/**
+	 * E​d​i​t​ ​S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sketchboardEdit: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​N​a​m​e
+	 */
+	sketchboardName: string
+	/**
+	 * N​o​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​y​e​t​.
+	 */
+	sketchboardsNone: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	sketchboardsError: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	sketchboardLoadError: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	sketchboardSaveError: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​d​e​l​e​t​e​d​.
+	 */
+	sketchboardDeleted: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​e​l​e​t​e​d​.
+	 */
+	sketchboardDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​ ​a​n​d​ ​e​v​e​r​y​t​h​i​n​g​ ​o​n​ ​i​t​?
+	 */
+	sketchboardDeleteConfirm: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​r​o​o​m​ ​f​o​r​ ​m​o​r​e​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​h​e​r​e​.
+	 */
+	sketchboardLimit: string
+	/**
+	 * T​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​ ​i​s​ ​f​u​l​l​.
+	 */
+	sketchboardFull: string
+	/**
+	 * S​a​v​i​n​g​…
+	 */
+	sketchboardSaving: string
+	/**
+	 * A​l​l​ ​c​h​a​n​g​e​s​ ​s​a​v​e​d
+	 */
+	sketchboardAllSaved: string
+	/**
+	 * C​h​a​n​g​e​s​ ​n​o​t​ ​s​a​v​e​d
+	 */
+	sketchboardNotSaved: string
+	/**
+	 * V​i​e​w​ ​o​n​l​y
+	 */
+	sketchboardReadOnly: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​t​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​.
+	 */
+	sketchboardChangedElsewhere: string
+	/**
+	 * R​e​l​o​a​d
+	 */
+	sketchboardReload: string
+	/**
+	 * Y​o​u​r​ ​l​a​s​t​ ​c​h​a​n​g​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.​ ​L​e​a​v​e​ ​a​n​d​ ​l​o​s​e​ ​t​h​e​m​?
+	 */
+	sketchboardLeaveConfirm: string
+	/**
+	 * L​e​a​v​e
+	 */
+	sketchboardLeave: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sketchCanvas: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​t​o​o​l​s
+	 */
+	sketchToolbar: string
+	/**
+	 * S​e​l​e​c​t
+	 */
+	sketchToolSelect: string
+	/**
+	 * H​a​n​d
+	 */
+	sketchToolHand: string
+	/**
+	 * R​e​c​t​a​n​g​l​e
+	 */
+	sketchToolRectangle: string
+	/**
+	 * A​r​r​o​w
+	 */
+	sketchToolArrow: string
+	/**
+	 * D​r​a​w
+	 */
+	sketchToolDraw: string
+	/**
+	 * S​t​i​c​k​y​ ​n​o​t​e
+	 */
+	sketchToolNote: string
+	/**
+	 * C​a​r​d
+	 */
+	sketchToolCard: string
+	/**
+	 * S​k​e​t​c​h​y
+	 */
+	sketchStyleSketchy: string
+	/**
+	 * C​l​e​a​n
+	 */
+	sketchStyleClean: string
+	/**
+	 * U​n​d​o
+	 */
+	sketchUndo: string
+	/**
+	 * R​e​d​o
+	 */
+	sketchRedo: string
+	/**
+	 * E​x​p​o​r​t​ ​J​S​O​N
+	 */
+	sketchExport: string
+	/**
+	 * T​e​x​t
+	 */
+	sketchText: string
+	/**
+	 * C​a​r​d​ ​t​i​t​l​e
+	 */
+	sketchCardTitle: string
+	/**
+	 * S​u​p​p​o​r​t​i​n​g​ ​t​e​x​t​ ​f​o​r​ ​t​h​e​ ​c​a​r​d​.
+	 */
+	sketchCardText: string
+	/**
+	 * B​u​t​t​o​n
+	 */
+	sketchCardButton: string
+	/**
 	 * D​i​a​g​r​a​m​s
 	 */
 	diagrams: string
@@ -46231,6 +46387,162 @@ export type TranslationFunctions = {
 	 * Release items updated.
 	 */
 	releaseItemsUpdated: () => LocalizedString
+	/**
+	 * Sketchboards
+	 */
+	sketchboards: () => LocalizedString
+	/**
+	 * Create Sketchboard
+	 */
+	sketchboardCreate: () => LocalizedString
+	/**
+	 * Edit Sketchboard
+	 */
+	sketchboardEdit: () => LocalizedString
+	/**
+	 * Sketchboard Name
+	 */
+	sketchboardName: () => LocalizedString
+	/**
+	 * No sketchboards yet.
+	 */
+	sketchboardsNone: () => LocalizedString
+	/**
+	 * Sketchboards could not be loaded.
+	 */
+	sketchboardsError: () => LocalizedString
+	/**
+	 * The sketchboard could not be loaded.
+	 */
+	sketchboardLoadError: () => LocalizedString
+	/**
+	 * The sketchboard could not be saved.
+	 */
+	sketchboardSaveError: () => LocalizedString
+	/**
+	 * Sketchboard deleted.
+	 */
+	sketchboardDeleted: () => LocalizedString
+	/**
+	 * The sketchboard could not be deleted.
+	 */
+	sketchboardDeleteError: () => LocalizedString
+	/**
+	 * Delete this sketchboard and everything on it?
+	 */
+	sketchboardDeleteConfirm: () => LocalizedString
+	/**
+	 * There is no room for more sketchboards here.
+	 */
+	sketchboardLimit: () => LocalizedString
+	/**
+	 * This sketchboard is full.
+	 */
+	sketchboardFull: () => LocalizedString
+	/**
+	 * Saving…
+	 */
+	sketchboardSaving: () => LocalizedString
+	/**
+	 * All changes saved
+	 */
+	sketchboardAllSaved: () => LocalizedString
+	/**
+	 * Changes not saved
+	 */
+	sketchboardNotSaved: () => LocalizedString
+	/**
+	 * View only
+	 */
+	sketchboardReadOnly: () => LocalizedString
+	/**
+	 * Someone else has changed this sketchboard.
+	 */
+	sketchboardChangedElsewhere: () => LocalizedString
+	/**
+	 * Reload
+	 */
+	sketchboardReload: () => LocalizedString
+	/**
+	 * Your last changes could not be saved. Leave and lose them?
+	 */
+	sketchboardLeaveConfirm: () => LocalizedString
+	/**
+	 * Leave
+	 */
+	sketchboardLeave: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	sketchCanvas: () => LocalizedString
+	/**
+	 * Sketchboard tools
+	 */
+	sketchToolbar: () => LocalizedString
+	/**
+	 * Select
+	 */
+	sketchToolSelect: () => LocalizedString
+	/**
+	 * Hand
+	 */
+	sketchToolHand: () => LocalizedString
+	/**
+	 * Rectangle
+	 */
+	sketchToolRectangle: () => LocalizedString
+	/**
+	 * Arrow
+	 */
+	sketchToolArrow: () => LocalizedString
+	/**
+	 * Draw
+	 */
+	sketchToolDraw: () => LocalizedString
+	/**
+	 * Sticky note
+	 */
+	sketchToolNote: () => LocalizedString
+	/**
+	 * Card
+	 */
+	sketchToolCard: () => LocalizedString
+	/**
+	 * Sketchy
+	 */
+	sketchStyleSketchy: () => LocalizedString
+	/**
+	 * Clean
+	 */
+	sketchStyleClean: () => LocalizedString
+	/**
+	 * Undo
+	 */
+	sketchUndo: () => LocalizedString
+	/**
+	 * Redo
+	 */
+	sketchRedo: () => LocalizedString
+	/**
+	 * Export JSON
+	 */
+	sketchExport: () => LocalizedString
+	/**
+	 * Text
+	 */
+	sketchText: () => LocalizedString
+	/**
+	 * Card title
+	 */
+	sketchCardTitle: () => LocalizedString
+	/**
+	 * Supporting text for the card.
+	 */
+	sketchCardText: () => LocalizedString
+	/**
+	 * Button
+	 */
+	sketchCardButton: () => LocalizedString
 	/**
 	 * Diagrams
 	 */

@@ -11,6 +11,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/mcpapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/userapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
@@ -51,6 +52,9 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 		limit := maxJSONRequestBodyBytes
 		if r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, prefix+"/api/my-reviews/") {
 			limit = maxReviewRequestBodyBytes
+		}
+		if sketchboardapi.IsElementsSave(r, prefix) && s.Config.FeatureSketchboard {
+			limit = sketchboardapi.MaxElementsRequestBytes
 		}
 		limitedBody := http.MaxBytesReader(w, r.Body, limit)
 		defer limitedBody.Close()

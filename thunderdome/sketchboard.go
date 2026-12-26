@@ -1,0 +1,194 @@
+package thunderdome
+
+import (
+	"errors"
+	"math"
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+const (
+	// SketchboardNameMaxLength is the longest sketchboard name, in characters
+	SketchboardNameMaxLength = 100
+	// SketchboardDescriptionMaxLength is the longest sketchboard description, in characters
+	SketchboardDescriptionMaxLength = 2000
+	// SketchboardsMax is the most sketchboards an owner has
+	SketchboardsMax = 200
+	// SketchboardMaxElements is the most elements one sketchboard holds
+	SketchboardMaxElements = 5000
+	// SketchboardMaxPoints is the most points one stroke holds
+	SketchboardMaxPoints = 2000
+	// SketchboardTextMaxLength is the longest text of an element, in characters
+	SketchboardTextMaxLength = 2000
+	// SketchboardPreviewElements is the most elements read to draw a sketchboard's thumbnail
+	SketchboardPreviewElements = 500
+
+	sketchboardElementIDMaxLength = 32
+	sketchboardMaxCoordinate      = 10_000_000
+)
+
+var (
+	// ErrSketchboardNotFound is returned when the owner has no such sketchboard
+	ErrSketchboardNotFound = errors.New("SKETCHBOARD_NOT_FOUND")
+	// ErrSketchboardInvalid is returned when a name, description or element is not one that can be kept
+	ErrSketchboardInvalid = errors.New("SKETCHBOARD_INVALID")
+	// ErrSketchboardLimitReached is returned when the owner has as many sketchboards as it can
+	ErrSketchboardLimitReached = errors.New("SKETCHBOARD_LIMIT_REACHED")
+	// ErrSketchboardFull is returned when the sketchboard would hold more elements than it can
+	ErrSketchboardFull = errors.New("SKETCHBOARD_FULL")
+	// ErrSketchboardDeleteForbidden is returned when someone who neither made a sketchboard nor admins its owner
+	// deletes it
+	ErrSketchboardDeleteForbidden = errors.New("SKETCHBOARD_DELETE_FORBIDDEN")
+)
+
+// SketchboardScope names what owns a sketchboard, one of its IDs is set
+type SketchboardScope struct {
+	ProjectID      string
+	TeamID         string
+	DepartmentID   string
+	OrganizationID string
+}
+
+// Sketchboard is a freeform board that a project, team, department or organization draws on
+type Sketchboard struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// the owner, only the one it has is set
+	ProjectID      string `json:"projectId,omitempty"`
+	TeamID         string `json:"teamId,omitempty"`
+	DepartmentID   string `json:"departmentId,omitempty"`
+	OrganizationID string `json:"organizationId,omitempty"`
+	// Revision goes up each time the elements are saved, so a change by someone else can be noticed
+	Revision     int       `json:"revision"`
+	ElementCount int       `json:"elementCount"`
+	CreatedBy    string    `json:"createdBy"`
+	CreatedAt    time.Time `json:"createdAt"`
+	UpdatedAt    time.Time `json:"updatedAt"`
+	// CanDelete is whether the viewer made the sketchboard or admins its owner
+	CanDelete bool `json:"canDelete"`
+	// Elements are only given when one sketchboard is read, in stacking order
+	Elements []*SketchElement `json:"elements,omitempty"`
+}
+
+// SketchboardInput holds the values a sketchboard is created or updated with
+type SketchboardInput struct {
+	Name        string
+	Description string
+}
+
+// Normalize tidies and validates the values
+func (s *SketchboardInput) Normalize() error {
+	s.Name = strings.Join(strings.Fields(strings.ToValidUTF8(s.Name, "")), " ")
+	s.Description = strings.TrimSpace(strings.ToValidUTF8(s.Description, ""))
+	if s.Name == "" || utf8.RuneCountInString(s.Name) > SketchboardNameMaxLength ||
+		utf8.RuneCountInString(s.Description) > SketchboardDescriptionMaxLength {
+		return ErrSketchboardInvalid
+	}
+
+	return nil
+}
+
+// SketchElement is one thing on a sketchboard: a shape, a note, a line of text, a pen stroke or an arrow
+type SketchElement struct {
+	ID   string `json:"id"`
+	Type string `json:"type" enums:"rect,note,text,draw,arrow"`
+	// X and Y are the top left before rotation, of an arrow its start
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+	// W and H are the size, of an arrow the offset of its end from its start
+	W float64 `json:"w"`
+	H float64 `json:"h"`
+	// Angle is in radians, clockwise around the middle
+	Angle float64 `json:"angle"`
+	// Z orders elements from back to front
+	Z     int    `json:"z"`
+	Style string `json:"style" enums:"sketchy,clean"`
+	// Points are a stroke's x, y offsets from X and Y, and Pressures one per point from a pen
+	Points    []float64 `json:"points,omitempty"`
+	Pressures []float64 `json:"pressures,omitempty"`
+	Text      string    `json:"text,omitempty"`
+	// From and To are the elements an arrow's ends are attached to
+	From string `json:"from,omitempty"`
+	To   string `json:"to,omitempty"`
+	// Group is shared by elements selected and moved as one
+	Group string `json:"group,omitempty"`
+}
+
+var sketchElementTypes = []string{"rect", "note", "text", "draw", "arrow"}
+
+func validSketchID(id string) bool {
+	if id == "" || len(id) > sketchboardElementIDMaxLength {
+		return false
+	}
+	for _, c := range id {
+		if (c < 'a' || c > 'z') && (c < '0' || c > '9') {
+			return false
+		}
+	}
+
+	return true
+}
+
+func withinSketch(values ...float64) bool {
+	for _, v := range values {
+		if math.IsNaN(v) || math.Abs(v) > sketchboardMaxCoordinate {
+			return false
+		}
+	}
+
+	return true
+}
+
+// Validate checks the element can be kept
+func (e *SketchElement) Validate() error {
+	points := len(e.Points)
+	switch {
+	case !validSketchID(e.ID), !slices.Contains(sketchElementTypes, e.Type),
+		e.Style != "sketchy" && e.Style != "clean",
+		!withinSketch(e.X, e.Y, e.W, e.H, e.Angle), e.Z < 0 || e.Z > math.MaxInt32,
+		points%2 != 0 || points > 2*SketchboardMaxPoints || !withinSketch(e.Points...),
+		len(e.Pressures) > 0 && len(e.Pressures) != points/2 || !withinSketch(e.Pressures...),
+		(e.Type == "draw") != (points > 0),
+		utf8.RuneCountInString(e.Text) > SketchboardTextMaxLength,
+		e.From != "" && !validSketchID(e.From), e.To != "" && !validSketchID(e.To),
+		e.Group != "" && !validSketchID(e.Group):
+		return ErrSketchboardInvalid
+	}
+
+	return nil
+}
+
+// SketchboardChange is what one save does to a sketchboard's elements
+type SketchboardChange struct {
+	// Upsert are the elements added or changed, each whole
+	Upsert []*SketchElement `json:"upsert"`
+	// Remove are the IDs of the elements taken away
+	Remove []string `json:"remove"`
+}
+
+// Validate checks every element and that none is named twice
+func (c *SketchboardChange) Validate() error {
+	if len(c.Upsert)+len(c.Remove) == 0 || len(c.Upsert) > SketchboardMaxElements ||
+		len(c.Remove) > SketchboardMaxElements {
+		return ErrSketchboardInvalid
+	}
+	seen := make(map[string]bool, len(c.Upsert)+len(c.Remove))
+	for _, element := range c.Upsert {
+		if element == nil || element.Validate() != nil || seen[element.ID] {
+			return ErrSketchboardInvalid
+		}
+		element.Text = strings.ReplaceAll(strings.ToValidUTF8(element.Text, ""), "\x00", "")
+		seen[element.ID] = true
+	}
+	for _, id := range c.Remove {
+		if !validSketchID(id) || seen[id] {
+			return ErrSketchboardInvalid
+		}
+		seen[id] = true
+	}
+
+	return nil
+}
