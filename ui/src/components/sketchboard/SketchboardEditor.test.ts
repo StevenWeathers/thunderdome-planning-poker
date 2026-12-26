@@ -337,6 +337,41 @@ describe('SketchboardEditor', () => {
     expect(onchange).not.toHaveBeenCalled();
   });
 
+  it('keeps a long laser trail however often the mouse reports', async () => {
+    const screen = render(SketchboardEditor, { initial: [] });
+    await userEvent.click(page.getByRole('button', { name: 'Laser pointer', exact: true }));
+    const canvas = screen.getByTestId('sketchboard-canvas').element();
+    const { left, top } = canvas.getBoundingClientRect();
+    const fire = (type: string, x: number) =>
+      canvas.dispatchEvent(
+        new PointerEvent(type, { pointerId: 1, button: 0, clientX: left + x, clientY: top + 100, bubbles: true }),
+      );
+    const trail = screen.container.querySelector<HTMLCanvasElement>('canvas[aria-hidden="true"]')!;
+    /** how many screen pixels across the trail is drawn */
+    const across = () => {
+      const { data } = trail.getContext('2d')!.getImageData(0, 0, trail.width, trail.height);
+      let [left, right] = [Infinity, -Infinity];
+      for (let i = 3; i < data.length; i += 4) {
+        if (!data[i]) continue;
+        const x = ((i - 3) / 4) % trail.width;
+        [left, right] = [Math.min(left, x), Math.max(right, x)];
+      }
+      return (right - left) / window.devicePixelRatio;
+    };
+
+    // 300 pixels in 300 samples a millisecond apart, as a fast mouse reports them
+    fire('pointerdown', 100);
+    for (let moved = 1; moved <= 300; moved++) {
+      const next = performance.now() + 1;
+      while (performance.now() < next);
+      fire('pointermove', 100 + moved);
+    }
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
+    expect(across()).toBeGreaterThan(150);
+    fire('pointerup', 400);
+  });
+
   it('offers canvas colors and takes over the window until Escape', async () => {
     const onbackground = vi.fn();
     const screen = render(SketchboardEditor, { initial: [], onbackground });

@@ -169,6 +169,9 @@
     ['pink', $LL.diagramColorPink()],
   ]);
   const SELF_LASER = '#ef4444';
+  // the trail is so many points long, so they are taken about once a frame: a fast mouse would use them up at once
+  const LASER_APART = 14;
+  let pointedAt = 0;
   // goes up with each change to the elements, for what is shown about the selection
   let version = $state(0);
   // whose view is being kept to
@@ -762,6 +765,7 @@
     if (tool === 'laser' && event.button === 0) {
       const trail = newId();
       gesture = { ...base, kind: 'laser', trail };
+      pointedAt = -Infinity;
       return point(trail, from);
     }
     if (tool === 'hand' || event.button === 1 || readOnly) {
@@ -907,12 +911,12 @@
       case 'band':
         gesture.to = at;
         break;
-      case 'laser': {
-        const { trail } = gesture;
-        const samples = event.getCoalescedEvents?.() ?? [];
-        for (const sample of samples.length ? samples : [event]) point(trail, boardPoint(screenPoint(sample)));
+      case 'laser':
+        if (event.timeStamp - pointedAt >= LASER_APART) {
+          pointedAt = event.timeStamp;
+          point(gesture.trail, at);
+        }
         break;
-      }
       case 'lasso':
         gesture.path.push(at);
         break;
