@@ -16,4 +16,33 @@ export type Sketchboard = {
   canDelete: boolean;
   /** only given when one sketchboard is read, back to front */
   elements?: SketchElement[];
+  /** the IDs of its labels, and whether the viewer marked it, only given in lists */
+  labels?: string[];
+  favorite?: boolean;
+};
+
+export type SketchboardLabel = {
+  id: string;
+  name: string;
+  color: string;
+  /** belongs to an owner above, where it is changed */
+  inherited?: boolean;
+};
+
+export type SketchboardTemplate = {
+  id: string;
+  name: string;
+  inherited?: boolean;
+};
+
+export type SketchboardTemplates = {
+  templates: SketchboardTemplate[];
+  canSave: boolean;
+  canDelete: boolean;
+};
+
+export type SketchboardTarget = {
+  kind: 'project' | 'team' | 'department' | 'organization';
+  id: string;
+  name: string;
 };

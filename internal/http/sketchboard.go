@@ -15,8 +15,28 @@ func (s *Service) sketchboardAPI() *sketchboardapi.Service {
 		SketchboardDataSvc: s.SketchboardDataSvc,
 		Live:               s.sketchboardLive,
 		Images:             sketchboardImages{s},
+		Owners:             sketchboardOwners{s},
 		ImageUploads:       s.Config.FeatureProjectImageUploads,
 	}
+}
+
+// sketchboardOwners answers for owners as their wikis do, which the same people work in
+type sketchboardOwners struct{ s *Service }
+
+func (o sketchboardOwners) Paid(ctx context.Context, scope thunderdome.SketchboardScope, orgID string) (bool, error) {
+	return o.s.wikiAPI().OwnerPaid(ctx, thunderdome.WikiScope(scope), orgID)
+}
+
+func (o sketchboardOwners) CanDraw(ctx context.Context, userID string, userType string,
+	target thunderdome.SketchboardTarget,
+) bool {
+	if target.Kind == thunderdome.WikiOwnerProject && !o.s.Config.FeatureProject {
+		return false
+	}
+
+	return o.s.wikiAPI().CanWriteTarget(ctx, userID, userType, &thunderdome.WikiTarget{
+		Kind: target.Kind, ID: target.ID, DepartmentID: target.DepartmentID, OrganizationID: target.OrganizationID,
+	})
 }
 
 // sketchboardImages keeps a project's board pictures with the project's, and those of other owners in the owner's wiki,

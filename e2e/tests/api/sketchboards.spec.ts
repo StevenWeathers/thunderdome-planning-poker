@@ -75,3 +75,55 @@ test.describe("Sketchboards API", { tag: ["@api", "@sketchboard"] }, () => {
     }
   });
 });
+
+test.describe("Sketchboard organizing API", { tag: ["@api", "@sketchboard"] }, () => {
+  test("keeps templates to admins and clones to where the person can draw", async ({
+    teamAdminApiUser,
+    registeredApiUser,
+  }) => {
+    const { context, user } = teamAdminApiUser;
+    const team = await (
+      await context.post(`users/${user.id}/teams`, { data: { name: "Organizing" } })
+    ).json();
+    const base = `teams/${team.data.id}`;
+    const boards = `${base}/sketchboards`;
+    const id = (
+      await (await context.post(boards, { data: { name: "Ours", description: "" } })).json()
+    ).data.id;
+
+    for (const res of [
+      await registeredApiUser.context.get(`${base}/sketchboard-labels`),
+      await registeredApiUser.context.get(`${base}/sketchboard-templates`),
+      await registeredApiUser.context.post(`${boards}/${id}/clone`, {
+        data: { kind: "team", id: team.data.id },
+      }),
+    ]) {
+      expect(res.status()).toBe(403);
+    }
+
+    const theirs = await (
+      await registeredApiUser.context.post(`users/${registeredApiUser.user.id}/teams`, {
+        data: { name: "Elsewhere" },
+      })
+    ).json();
+    const refused = await context.post(`${boards}/${id}/clone`, {
+      data: { kind: "team", id: theirs.data.id },
+    });
+    expect(refused.status()).toBe(400);
+
+    const label = await context.post(`${base}/sketchboard-labels`, {
+      data: { name: "A", color: "teal" },
+    });
+    expect(label.ok()).toBeTruthy();
+    expect(
+      (await context.post(`${base}/sketchboard-labels`, { data: { name: "a" } })).status(),
+    ).toBe(409);
+    expect(
+      (
+        await context.put(`${boards}/${id}/labels`, {
+          data: { labelIds: [(await label.json()).data.id] },
+        })
+      ).ok(),
+    ).toBeTruthy();
+  });
+});

@@ -66,6 +66,7 @@
   import { fetchPicture, loadPicture, picture } from './sketchImages';
   import { printBoard, saveAs, toPng, toSvg } from './sketchExport';
   import { LIBRARY, libraryElements, type LibraryItem } from './sketchLibrary';
+  import { sketchWords } from './sketchWords';
   import { merged, ordered } from './sketchMerge';
   import type { SketchChange } from './sketchMerge';
   import type { Collaborator, PresenceState } from './sketchLive';
@@ -191,23 +192,6 @@
     nav: $LL.sketchLibNav(),
     dialog: $LL.sketchLibDialog(),
     placeholder: $LL.sketchLibPlaceholder(),
-  });
-  const libraryWords = () => ({
-    title: $LL.sketchCardTitle(),
-    heading: $LL.sketchWordHeading(),
-    text: $LL.sketchCardText(),
-    button: $LL.sketchCardButton(),
-    label: $LL.sketchWordLabel(),
-    hint: $LL.sketchWordHint(),
-    option: $LL.sketchWordOption(),
-    item: $LL.sketchWordItem(),
-    name: $LL.sketchWordName(),
-    email: $LL.sketchWordEmail(),
-    column: $LL.sketchWordColumn(),
-    link: $LL.sketchLink(),
-    submit: $LL.sketchWordSubmit(),
-    cancel: $LL.cancel(),
-    image: $LL.sketchWordImage(),
   });
   let laser = $state<ReturnType<typeof LaserLayer>>();
   const canvasColorNames = $derived<[CanvasColor, string][]>([
@@ -883,7 +867,7 @@
       return void edit(elements.at(-1)!);
     }
     if (tool === 'stamp') {
-      const piece = libraryElements(stamp, from, next.style, libraryWords());
+      const piece = libraryElements(stamp, from, next.style, sketchWords($LL));
       if (!room(piece.length)) return;
       add(...piece);
       record(base.before);

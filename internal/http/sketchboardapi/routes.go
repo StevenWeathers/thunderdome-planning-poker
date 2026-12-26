@@ -2,6 +2,7 @@ package sketchboardapi
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
@@ -32,6 +33,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("DELETE "+path+"/{sketchboardId}", write(s.handleDelete(pathName)))
 		router.Handle("PUT "+path+"/{sketchboardId}/background", write(s.handleBackground(pathName)))
 		router.Handle("PATCH "+path+"/{sketchboardId}/elements", write(s.handleSaveElements(pathName)))
+		s.registerOrganizing(router, strings.TrimSuffix(path, "/sketchboards"), pathName, read, write)
 		if s.Images != nil {
 			if s.ImageUploads {
 				router.Handle("POST "+path+"/{sketchboardId}/images", write(s.handleImageUpload(pathName)))

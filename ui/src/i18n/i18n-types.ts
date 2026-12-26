@@ -14062,6 +14062,189 @@ type RootTranslation = {
 	 */
 	sketchCardButton: string
 	/**
+	 * S​e​a​r​c​h​ ​n​a​m​e​s​ ​a​n​d​ ​t​e​x​t
+	 */
+	sketchSearch: string
+	/**
+	 * N​o​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​m​a​t​c​h​.
+	 */
+	sketchNoMatch: string
+	/**
+	 * F​a​v​o​r​i​t​e
+	 */
+	sketchFavorite: string
+	/**
+	 * F​a​v​o​r​i​t​e​s​ ​o​n​l​y
+	 */
+	sketchFavoritesOnly: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	sketchLabels: string
+	/**
+	 * N​o​ ​l​a​b​e​l​s​ ​o​f​ ​i​t​s​ ​o​w​n​ ​y​e​t​.
+	 */
+	sketchLabelsNone: string
+	/**
+	 * L​a​b​e​l​ ​n​a​m​e
+	 */
+	sketchLabelName: string
+	/**
+	 * L​a​b​e​l​ ​c​o​l​o​r
+	 */
+	sketchLabelColor: string
+	/**
+	 * A​d​d​ ​l​a​b​e​l
+	 */
+	sketchLabelAdd: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​l​a​b​e​l​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	sketchLabelExists: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	sketchLabelError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​l​a​b​e​l​ ​{​n​a​m​e​}​?​ ​I​t​ ​c​o​m​e​s​ ​o​f​f​ ​e​v​e​r​y​ ​s​k​e​t​c​h​b​o​a​r​d​.
+	 * @param {string} name
+	 */
+	sketchLabelDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * A​l​l​ ​l​a​b​e​l​s
+	 */
+	sketchLabelAll: string
+	/**
+	 * C​l​o​n​e
+	 */
+	sketchClone: string
+	/**
+	 * M​o​v​e
+	 */
+	sketchMove: string
+	/**
+	 * C​o​p​y​ ​o​f​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sketchCopyOf: RequiredParams<'name'>
+	/**
+	 * D​e​s​t​i​n​a​t​i​o​n
+	 */
+	sketchDestination: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​c​l​o​n​e​d​.
+	 */
+	sketchCloned: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​m​o​v​e​d​.
+	 */
+	sketchMoved: string
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​l​o​n​e​d​ ​o​r​ ​m​o​v​e​d​.
+	 */
+	sketchTransferError: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​r​o​o​m​ ​t​h​e​r​e​ ​f​o​r​ ​t​h​e​ ​p​i​c​t​u​r​e​s​.
+	 */
+	sketchNoRoom: string
+	/**
+	 * T​e​m​p​l​a​t​e​s
+	 */
+	sketchTemplates: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m
+	 */
+	sketchStartFrom: string
+	/**
+	 * B​l​a​n​k
+	 */
+	sketchBlank: string
+	/**
+	 * W​e​b​ ​p​a​g​e​ ​w​i​r​e​f​r​a​m​e
+	 */
+	sketchStarterWireframe: string
+	/**
+	 * M​o​b​i​l​e​ ​w​i​r​e​f​r​a​m​e
+	 */
+	sketchStarterMobile: string
+	/**
+	 * F​l​o​w​c​h​a​r​t
+	 */
+	sketchStarterFlowchart: string
+	/**
+	 * M​i​n​d​ ​m​a​p
+	 */
+	sketchStarterMindmap: string
+	/**
+	 * B​o​a​r​d​ ​w​i​t​h​ ​c​o​l​u​m​n​s
+	 */
+	sketchStarterKanban: string
+	/**
+	 * S​a​v​e​ ​a​s​ ​t​e​m​p​l​a​t​e
+	 */
+	sketchSaveTemplate: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​n​a​m​e
+	 */
+	sketchTemplateName: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​s​a​v​e​d​.
+	 */
+	sketchTemplateSaved: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​t​e​m​p​l​a​t​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	sketchTemplateExists: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	sketchTemplateError: string
+	/**
+	 * N​o​ ​t​e​m​p​l​a​t​e​s​ ​o​f​ ​i​t​s​ ​o​w​n​ ​y​e​t​.
+	 */
+	sketchTemplatesNone: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​{​n​a​m​e​}​?​ ​S​k​e​t​c​h​b​o​a​r​d​s​ ​m​a​d​e​ ​f​r​o​m​ ​i​t​ ​a​r​e​ ​k​e​p​t​.
+	 * @param {string} name
+	 */
+	sketchTemplateDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * S​t​a​r​t
+	 */
+	sketchWordStart: string
+	/**
+	 * S​t​e​p
+	 */
+	sketchWordStep: string
+	/**
+	 * D​e​c​i​s​i​o​n​?
+	 */
+	sketchWordDecision: string
+	/**
+	 * E​n​d
+	 */
+	sketchWordEnd: string
+	/**
+	 * I​d​e​a
+	 */
+	sketchWordIdea: string
+	/**
+	 * T​o​p​i​c
+	 */
+	sketchWordTopic: string
+	/**
+	 * T​o​ ​d​o
+	 */
+	sketchWordTodo: string
+	/**
+	 * D​o​i​n​g
+	 */
+	sketchWordDoing: string
+	/**
+	 * D​o​n​e
+	 */
+	sketchWordDone: string
+	/**
 	 * C​o​m​p​o​n​e​n​t​s
 	 */
 	sketchLibrary: string
@@ -47168,6 +47351,186 @@ export type TranslationFunctions = {
 	 * Button
 	 */
 	sketchCardButton: () => LocalizedString
+	/**
+	 * Search names and text
+	 */
+	sketchSearch: () => LocalizedString
+	/**
+	 * No sketchboards match.
+	 */
+	sketchNoMatch: () => LocalizedString
+	/**
+	 * Favorite
+	 */
+	sketchFavorite: () => LocalizedString
+	/**
+	 * Favorites only
+	 */
+	sketchFavoritesOnly: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	sketchLabels: () => LocalizedString
+	/**
+	 * No labels of its own yet.
+	 */
+	sketchLabelsNone: () => LocalizedString
+	/**
+	 * Label name
+	 */
+	sketchLabelName: () => LocalizedString
+	/**
+	 * Label color
+	 */
+	sketchLabelColor: () => LocalizedString
+	/**
+	 * Add label
+	 */
+	sketchLabelAdd: () => LocalizedString
+	/**
+	 * There is already a label with that name.
+	 */
+	sketchLabelExists: () => LocalizedString
+	/**
+	 * The labels could not be saved.
+	 */
+	sketchLabelError: () => LocalizedString
+	/**
+	 * Delete the label {name}? It comes off every sketchboard.
+	 */
+	sketchLabelDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * All labels
+	 */
+	sketchLabelAll: () => LocalizedString
+	/**
+	 * Clone
+	 */
+	sketchClone: () => LocalizedString
+	/**
+	 * Move
+	 */
+	sketchMove: () => LocalizedString
+	/**
+	 * Copy of {name}
+	 */
+	sketchCopyOf: (arg: { name: string }) => LocalizedString
+	/**
+	 * Destination
+	 */
+	sketchDestination: () => LocalizedString
+	/**
+	 * Sketchboard cloned.
+	 */
+	sketchCloned: () => LocalizedString
+	/**
+	 * Sketchboard moved.
+	 */
+	sketchMoved: () => LocalizedString
+	/**
+	 * The sketchboard could not be cloned or moved.
+	 */
+	sketchTransferError: () => LocalizedString
+	/**
+	 * There is no room there for the pictures.
+	 */
+	sketchNoRoom: () => LocalizedString
+	/**
+	 * Templates
+	 */
+	sketchTemplates: () => LocalizedString
+	/**
+	 * Start from
+	 */
+	sketchStartFrom: () => LocalizedString
+	/**
+	 * Blank
+	 */
+	sketchBlank: () => LocalizedString
+	/**
+	 * Web page wireframe
+	 */
+	sketchStarterWireframe: () => LocalizedString
+	/**
+	 * Mobile wireframe
+	 */
+	sketchStarterMobile: () => LocalizedString
+	/**
+	 * Flowchart
+	 */
+	sketchStarterFlowchart: () => LocalizedString
+	/**
+	 * Mind map
+	 */
+	sketchStarterMindmap: () => LocalizedString
+	/**
+	 * Board with columns
+	 */
+	sketchStarterKanban: () => LocalizedString
+	/**
+	 * Save as template
+	 */
+	sketchSaveTemplate: () => LocalizedString
+	/**
+	 * Template name
+	 */
+	sketchTemplateName: () => LocalizedString
+	/**
+	 * Template saved.
+	 */
+	sketchTemplateSaved: () => LocalizedString
+	/**
+	 * There is already a template with that name.
+	 */
+	sketchTemplateExists: () => LocalizedString
+	/**
+	 * The template could not be saved.
+	 */
+	sketchTemplateError: () => LocalizedString
+	/**
+	 * No templates of its own yet.
+	 */
+	sketchTemplatesNone: () => LocalizedString
+	/**
+	 * Delete the template {name}? Sketchboards made from it are kept.
+	 */
+	sketchTemplateDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Start
+	 */
+	sketchWordStart: () => LocalizedString
+	/**
+	 * Step
+	 */
+	sketchWordStep: () => LocalizedString
+	/**
+	 * Decision?
+	 */
+	sketchWordDecision: () => LocalizedString
+	/**
+	 * End
+	 */
+	sketchWordEnd: () => LocalizedString
+	/**
+	 * Idea
+	 */
+	sketchWordIdea: () => LocalizedString
+	/**
+	 * Topic
+	 */
+	sketchWordTopic: () => LocalizedString
+	/**
+	 * To do
+	 */
+	sketchWordTodo: () => LocalizedString
+	/**
+	 * Doing
+	 */
+	sketchWordDoing: () => LocalizedString
+	/**
+	 * Done
+	 */
+	sketchWordDone: () => LocalizedString
 	/**
 	 * Components
 	 */

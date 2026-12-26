@@ -24,7 +24,7 @@ func TestSketchboard(t *testing.T) {
 		return &thunderdome.SketchElement{ID: id, Type: "note", W: 140, H: 120, Z: z, Style: "clean", Text: text}
 	}
 	create := func(t *testing.T, scope thunderdome.SketchboardScope) *thunderdome.Sketchboard {
-		b, err := boards.CreateSketchboard(ctx, scope, author, thunderdome.SketchboardInput{Name: "Ideas"})
+		b, err := boards.CreateSketchboard(ctx, scope, author, thunderdome.SketchboardInput{Name: "Ideas"}, thunderdome.SketchboardContent{})
 		require.NoError(t, err)
 		return b
 	}
@@ -38,7 +38,7 @@ func TestSketchboard(t *testing.T) {
 			made[i] = create(t, scope)
 		}
 		for i, scope := range scopes {
-			list, err := boards.ListSketchboards(ctx, scope)
+			list, err := boards.ListSketchboards(ctx, scope, author, "")
 			require.NoError(t, err)
 			require.Len(t, list, 1)
 			assert.Equal(t, made[i].ID, list[0].ID)
@@ -109,7 +109,7 @@ func TestSketchboard(t *testing.T) {
 		_, err = d.DB.Exec(`INSERT INTO thunderdome.sketchboard (department_id, name)
 			SELECT $1, 'filler' FROM generate_series(1, $2::int)`, f.dept, thunderdome.SketchboardsMax)
 		require.NoError(t, err)
-		_, err = boards.CreateSketchboard(ctx, scope, author, thunderdome.SketchboardInput{Name: "one too many"})
+		_, err = boards.CreateSketchboard(ctx, scope, author, thunderdome.SketchboardInput{Name: "one too many"}, thunderdome.SketchboardContent{})
 		assert.ErrorIs(t, err, thunderdome.ErrSketchboardLimitReached)
 	})
 }
@@ -128,7 +128,7 @@ func TestSketchboardImagesAreKeptWhileShown(t *testing.T) {
 	// one the board shows and one nothing does, each uploaded longer than a day ago
 	show := func(t *testing.T, scope thunderdome.SketchboardScope, upload func() string, age string) (string, string) {
 		shown, unused := upload(), upload()
-		b, err := boards.CreateSketchboard(ctx, scope, author, thunderdome.SketchboardInput{Name: "Pictures"})
+		b, err := boards.CreateSketchboard(ctx, scope, author, thunderdome.SketchboardInput{Name: "Pictures"}, thunderdome.SketchboardContent{})
 		require.NoError(t, err)
 		_, err = boards.SaveSketchboardElements(ctx, scope, b.ID, author, thunderdome.SketchboardChange{
 			Upsert: []*thunderdome.SketchElement{{ID: "i", Type: "image", W: 10, H: 10, Style: "clean", Image: shown}},

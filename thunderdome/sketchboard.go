@@ -77,6 +77,9 @@ type Sketchboard struct {
 	CanDelete bool `json:"canDelete"`
 	// Elements are only given when one sketchboard is read, in stacking order
 	Elements []*SketchElement `json:"elements,omitempty"`
+	// Labels are the IDs of the labels it carries, and Favorite whether the viewer marked it. Only given in lists
+	Labels   []string `json:"labels,omitempty"`
+	Favorite bool     `json:"favorite,omitempty"`
 }
 
 // SketchboardBackgrounds are the colors a canvas may have, the first being the usual one

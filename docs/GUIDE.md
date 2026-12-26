@@ -1377,7 +1377,28 @@ setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 
 - Anyone in the organization, department, team or project can create sketchboards, draw on them and rename them.
 - Project viewers, and everyone in an archived project, can only look.
-- Whoever made a sketchboard, and the admins of what owns it, can delete it.
+- Whoever made a sketchboard, and the admins of what owns it, can delete or move it.
+
+### Find and organize
+
+- **Search** looks in names, descriptions and what is written on the boards.
+- The star marks a favorite. Favorites are your own, and viewers can mark them too.
+- **Labels** adds, renames, recolors and deletes labels, for those who can draw. Edit a sketchboard to choose its labels,
+  up to 20. A team, department or project also sees the labels of what is above it, and each can have 100.
+- **Clone** copies a sketchboard, with its pictures and labels, to any project, team, department or organization you can
+  draw for, the one it is in too.
+- **Move** takes it there instead. It is for whoever made it and the admins of what owns it. Labels the new owner doesn't
+  see are dropped. Cloning or moving fails when the pictures don't fit the destination's image allowance.
+
+### Templates
+
+A new sketchboard can start blank, from a built-in template (web page wireframe, mobile wireframe, flowchart, mind map,
+or a board with columns) or from a saved one.
+
+Admins of an owner save a board as a template with **Save as template** on the board, and rename or delete them under
+**Templates** above the list. Saving needs a subscription where the instance requires one; the built-in templates don't.
+Those below an owner see its templates. A template keeps the canvas color and everything drawn, and each owner can have
+50.
 
 ### Draw
 

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -40,18 +41,32 @@ const columns = `s.id, s.name, s.description, COALESCE(s.project_id::text, ''), 
 	s.element_count, s.background,
 	COALESCE(s.created_by::text, ''), s.created_at, s.updated_at`
 
-func scan(row interface{ Scan(dest ...any) error }) (*thunderdome.Sketchboard, error) {
+// pattern is what ILIKE looks for, nothing when nothing is searched for
+func pattern(search string) string {
+	if search == "" {
+		return ""
+	}
+
+	return "%" + escaped.Replace(search) + "%"
+}
+
+func scan(row interface{ Scan(dest ...any) error }, more ...any) (*thunderdome.Sketchboard, error) {
 	b := &thunderdome.Sketchboard{}
-	if err := row.Scan(&b.ID, &b.Name, &b.Description, &b.ProjectID, &b.TeamID, &b.DepartmentID, &b.OrganizationID,
-		&b.Revision, &b.ElementCount, &b.Background, &b.CreatedBy, &b.CreatedAt, &b.UpdatedAt); err != nil {
+	if err := row.Scan(append([]any{&b.ID, &b.Name, &b.Description, &b.ProjectID, &b.TeamID, &b.DepartmentID,
+		&b.OrganizationID, &b.Revision, &b.ElementCount, &b.Background, &b.CreatedBy, &b.CreatedAt, &b.UpdatedAt},
+		more...)...); err != nil {
 		return nil, err
 	}
 
 	return b, nil
 }
 
-// ListSketchboards gets the sketchboards of an owner, the last changed first, without their elements
-func (s *Service) ListSketchboards(ctx context.Context, scope thunderdome.SketchboardScope,
+// escaped is text to be looked for as it is written
+var escaped = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+// ListSketchboards gets the sketchboards of an owner, the last changed first, without their elements. With a search only
+// those whose name, description or writing hold it.
+func (s *Service) ListSketchboards(ctx context.Context, scope thunderdome.SketchboardScope, userID string, search string,
 ) ([]*thunderdome.Sketchboard, error) {
 	column, ownerID, err := scopeColumn(scope)
 	if err != nil {
@@ -59,8 +74,15 @@ func (s *Service) ListSketchboards(ctx context.Context, scope thunderdome.Sketch
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT `+columns+` FROM thunderdome.sketchboard s WHERE s.`+column+` = $1 ORDER BY s.updated_at DESC, s.id`,
-		ownerID,
+		`SELECT `+columns+`,
+			EXISTS (SELECT 1 FROM thunderdome.sketchboard_favorite f WHERE f.sketchboard_id = s.id AND f.user_id = $2),
+			(SELECT COALESCE(json_agg(bl.label_id), '[]') FROM thunderdome.sketchboard_board_label bl
+				WHERE bl.sketchboard_id = s.id)
+		FROM thunderdome.sketchboard s
+		WHERE s.`+column+` = $1 AND ($3 = '' OR s.name ILIKE $3 OR s.description ILIKE $3 OR EXISTS (
+			SELECT 1 FROM thunderdome.sketchboard_element e WHERE e.sketchboard_id = s.id AND e.data->>'text' ILIKE $3))
+		ORDER BY s.updated_at DESC, s.id`,
+		ownerID, userID, pattern(search),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list sketchboards error: %w", err)
@@ -69,9 +91,15 @@ func (s *Service) ListSketchboards(ctx context.Context, scope thunderdome.Sketch
 
 	boards := make([]*thunderdome.Sketchboard, 0)
 	for rows.Next() {
-		board, err := scan(rows)
+		var favorite bool
+		var labels []byte
+		board, err := scan(rows, &favorite, &labels)
 		if err != nil {
 			return nil, fmt.Errorf("scan sketchboard error: %w", err)
+		}
+		board.Favorite = favorite
+		if err := json.Unmarshal(labels, &board.Labels); err != nil {
+			return nil, fmt.Errorf("decode sketchboard labels error: %w", err)
 		}
 		boards = append(boards, board)
 	}
@@ -127,9 +155,30 @@ func (s *Service) GetSketchboard(ctx context.Context, scope thunderdome.Sketchbo
 	return board, nil
 }
 
-// CreateSketchboard adds a sketchboard to an owner that has room for it. The input must be normalized.
+// room holds an owner's sketchboards until the commit, so two made at once can't both take the last place, and says
+// whether there is a place
+func room(ctx context.Context, tx *sql.Tx, column string, ownerID string) error {
+	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`,
+		"sketchboard:"+ownerID); err != nil {
+		return fmt.Errorf("sketchboard lock error: %w", err)
+	}
+	var count int
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.sketchboard WHERE `+column+` = $1`, ownerID,
+	).Scan(&count); err != nil {
+		return fmt.Errorf("count sketchboards error: %w", err)
+	}
+	if count >= thunderdome.SketchboardsMax {
+		return thunderdome.ErrSketchboardLimitReached
+	}
+
+	return nil
+}
+
+// CreateSketchboard adds a sketchboard to an owner that has room for it. The input must be normalized, and what is to be
+// on it from the start must be elements that could be saved.
 func (s *Service) CreateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, userID string,
-	input thunderdome.SketchboardInput,
+	input thunderdome.SketchboardInput, content thunderdome.SketchboardContent,
 ) (*thunderdome.Sketchboard, error) {
 	column, ownerID, err := scopeColumn(scope)
 	if err != nil {
@@ -142,28 +191,20 @@ func (s *Service) CreateSketchboard(ctx context.Context, scope thunderdome.Sketc
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	// held until the commit, so two made at once can't both take the last place
-	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`,
-		"sketchboard:"+ownerID); err != nil {
-		return nil, fmt.Errorf("create sketchboard lock error: %w", err)
-	}
-	var count int
-	if err := tx.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM thunderdome.sketchboard WHERE `+column+` = $1`, ownerID,
-	).Scan(&count); err != nil {
-		return nil, fmt.Errorf("count sketchboards error: %w", err)
-	}
-	if count >= thunderdome.SketchboardsMax {
-		return nil, thunderdome.ErrSketchboardLimitReached
+	if err := room(ctx, tx, column, ownerID); err != nil {
+		return nil, err
 	}
 
 	var id string
 	if err := tx.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.sketchboard (`+column+`, name, description, created_by, updated_by)
-		VALUES ($1, $2, $3, $4, $4) RETURNING id`,
-		ownerID, input.Name, input.Description, userID,
+		`INSERT INTO thunderdome.sketchboard (`+column+`, name, description, background, element_count, created_by,
+			updated_by) VALUES ($1, $2, $3, $5, $6, $4, $4) RETURNING id`,
+		ownerID, input.Name, input.Description, userID, content.Background, len(content.Elements),
 	).Scan(&id); err != nil {
 		return nil, fmt.Errorf("create sketchboard error: %w", err)
+	}
+	if err := upsert(ctx, tx, id, content.Elements); err != nil {
+		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("create sketchboard error: %w", err)
@@ -250,18 +291,8 @@ func (s *Service) SaveSketchboardElements(ctx context.Context, scope thunderdome
 			return 0, fmt.Errorf("remove sketchboard elements error: %w", err)
 		}
 	}
-	if len(change.Upsert) > 0 {
-		encoded, err := json.Marshal(change.Upsert)
-		if err != nil {
-			return 0, fmt.Errorf("encode sketchboard elements error: %w", err)
-		}
-		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO thunderdome.sketchboard_element (sketchboard_id, id, position, data)
-			SELECT $1, e->>'id', (e->>'z')::int, e FROM jsonb_array_elements($2::jsonb) e
-			ON CONFLICT (sketchboard_id, id) DO UPDATE SET position = EXCLUDED.position, data = EXCLUDED.data`,
-			id, string(encoded)); err != nil {
-			return 0, fmt.Errorf("save sketchboard elements error: %w", err)
-		}
+	if err := upsert(ctx, tx, id, change.Upsert); err != nil {
+		return 0, err
 	}
 
 	var count int
@@ -280,6 +311,26 @@ func (s *Service) SaveSketchboardElements(ctx context.Context, scope thunderdome
 	}
 
 	return revision, nil
+}
+
+// upsert writes elements of a sketchboard, whole
+func upsert(ctx context.Context, tx *sql.Tx, id string, elements []*thunderdome.SketchElement) error {
+	if len(elements) == 0 {
+		return nil
+	}
+	encoded, err := json.Marshal(elements)
+	if err != nil {
+		return fmt.Errorf("encode sketchboard elements error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.sketchboard_element (sketchboard_id, id, position, data)
+		SELECT $1, e->>'id', (e->>'z')::int, e FROM jsonb_array_elements($2::jsonb) e
+		ON CONFLICT (sketchboard_id, id) DO UPDATE SET position = EXCLUDED.position, data = EXCLUDED.data`,
+		id, string(encoded)); err != nil {
+		return fmt.Errorf("save sketchboard elements error: %w", err)
+	}
+
+	return nil
 }
 
 // SetSketchboardBackground colors the canvas, and gives the revision that makes

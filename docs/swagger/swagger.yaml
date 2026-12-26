@@ -3742,11 +3742,34 @@ definitions:
     required:
     - reaction
     type: object
+  http.sketchboardFavoriteRequestBody:
+    properties:
+      favorite:
+        type: boolean
+    type: object
+  http.sketchboardLabelRequestBody:
+    properties:
+      color:
+        type: string
+      name:
+        type: string
+    type: object
+  http.sketchboardLabelsRequestBody:
+    properties:
+      labelIds:
+        items:
+          type: string
+        maxItems: 20
+        type: array
+    type: object
   http.sketchboardRequestBody:
     properties:
       description:
         type: string
       name:
+        type: string
+      templateId:
+        description: TemplateID is the saved template a new board starts from
         type: string
     type: object
   http.sketchboardSaveResponse:
@@ -3759,6 +3782,52 @@ definitions:
         type: array
       revision:
         type: integer
+    type: object
+  http.sketchboardTemplateRequestBody:
+    properties:
+      name:
+        type: string
+      sketchboardId:
+        description: SketchboardID is the board the template is saved from, left out
+          to rename one
+        type: string
+    type: object
+  http.sketchboardTemplatesResponse:
+    properties:
+      canDelete:
+        type: boolean
+      canSave:
+        description: CanSave is whether the viewer may save and rename templates here,
+          and CanDelete whether they may remove them
+        type: boolean
+      templates:
+        items:
+          $ref: '#/definitions/thunderdome.SketchboardTemplate'
+        type: array
+    type: object
+  http.sketchboardTransferRequestBody:
+    properties:
+      id:
+        type: string
+      kind:
+        description: Kind is project, team, department or organization
+        enum:
+        - project
+        - team
+        - department
+        - organization
+        type: string
+      name:
+        description: Name is the copy's, left out to keep the original's
+        type: string
+    required:
+    - id
+    - kind
+    type: object
+  http.sketchboardTransferResponse:
+    properties:
+      id:
+        type: string
     type: object
   http.skillCategoryRequestBody:
     properties:
@@ -15194,8 +15263,16 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.SketchElement'
         type: array
+      favorite:
+        type: boolean
       id:
         type: string
+      labels:
+        description: Labels are the IDs of the labels it carries, and Favorite whether
+          the viewer marked it. Only given in lists
+        items:
+          type: string
+        type: array
       name:
         type: string
       organizationId:
@@ -15228,6 +15305,43 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.SketchElement'
         type: array
+    type: object
+  thunderdome.SketchboardLabel:
+    properties:
+      color:
+        type: string
+      id:
+        type: string
+      inherited:
+        description: Inherited labels belong to an owner above, where they are changed
+        type: boolean
+      name:
+        type: string
+    type: object
+  thunderdome.SketchboardTarget:
+    properties:
+      departmentId:
+        type: string
+      id:
+        type: string
+      kind:
+        description: Kind is project, team, department or organization
+        type: string
+      name:
+        type: string
+      organizationId:
+        type: string
+    type: object
+  thunderdome.SketchboardTemplate:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: string
+      inherited:
+        type: boolean
+      name:
+        type: string
     type: object
   thunderdome.SkillChoice:
     properties:
@@ -31936,6 +32050,285 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /organizations/{orgId}/departments/{departmentId}/sketchboard-labels:
+    get:
+      description: get the labels of an owner's sketchboards, its own and those of
+        the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLabel'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Labels
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboard-labels/{labelId}:
+    delete:
+      description: removes one of the owner's own labels, from the sketchboards that
+        carry it too
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Label
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboard-targets:
+    get:
+      description: |-
+        get the projects, teams, departments and organizations the person can draw for, which sketchboards can
+        be cloned and moved to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardTarget'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Targets
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboard-templates:
+    get:
+      description: get the saved templates of an owner and of the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTemplatesResponse'
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Templates
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboard-templates/{templateId}:
+    delete:
+      description: removes one of the owner's own templates, leaving the boards made
+        from it. Owner admins only.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Template
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards:
     get:
       description: get the sketchboards of a project, team, department or organization,
@@ -31948,6 +32341,10 @@ paths:
       - description: the organization ID, for an organization's sketchboards
         in: path
         name: orgId
+        type: string
+      - description: only those whose name, description or writing hold this
+        in: query
+        name: search
         type: string
       produces:
       - application/json
@@ -32186,6 +32583,54 @@ paths:
       summary: Set Sketchboard Background
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a copy of a sketchboard for an owner the person can draw for, which may be its own. Its pictures
+        are copied along, and the copy isn't made when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where the copy goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Sketchboard
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -32241,6 +32686,40 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/favorite:
+    put:
+      consumes:
+      - application/json
+      description: marks a sketchboard as a favorite of the person asking, or takes
+        the mark back
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: whether it is one
+        in: body
+        name: favorite
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Favorite
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/images:
@@ -32337,6 +32816,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Image
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: replaces the labels a sketchboard carries with ones its owner,
+        or an owner above it, has
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Labels
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/move:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns
+        it. Its pictures are copied along, and it isn't moved when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Sketchboard
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams:
@@ -36306,6 +36875,285 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboard-labels:
+    get:
+      description: get the labels of an owner's sketchboards, its own and those of
+        the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLabel'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Labels
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboard-labels/{labelId}:
+    delete:
+      description: removes one of the owner's own labels, from the sketchboards that
+        carry it too
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Label
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboard-targets:
+    get:
+      description: |-
+        get the projects, teams, departments and organizations the person can draw for, which sketchboards can
+        be cloned and moved to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardTarget'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Targets
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboard-templates:
+    get:
+      description: get the saved templates of an owner and of the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTemplatesResponse'
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Templates
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboard-templates/{templateId}:
+    delete:
+      description: removes one of the owner's own templates, leaving the boards made
+        from it. Owner admins only.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Template
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards:
     get:
       description: get the sketchboards of a project, team, department or organization,
@@ -36322,6 +37170,10 @@ paths:
       - description: the organization ID, for an organization's sketchboards
         in: path
         name: orgId
+        type: string
+      - description: only those whose name, description or writing hold this
+        in: query
+        name: search
         type: string
       produces:
       - application/json
@@ -36560,6 +37412,54 @@ paths:
       summary: Set Sketchboard Background
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a copy of a sketchboard for an owner the person can draw for, which may be its own. Its pictures
+        are copied along, and the copy isn't made when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where the copy goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Sketchboard
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -36615,6 +37515,40 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite:
+    put:
+      consumes:
+      - application/json
+      description: marks a sketchboard as a favorite of the person asking, or takes
+        the mark back
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: whether it is one
+        in: body
+        name: favorite
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Favorite
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/images:
@@ -36711,6 +37645,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Image
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: replaces the labels a sketchboard carries with ones its owner,
+        or an owner above it, has
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Labels
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/move:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns
+        it. Its pictures are copied along, and it isn't moved when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Sketchboard
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates:
@@ -55707,6 +56731,285 @@ paths:
       summary: Get Organization Setup Checklist
       tags:
       - organization
+  /organizations/{orgId}/sketchboard-labels:
+    get:
+      description: get the labels of an owner's sketchboards, its own and those of
+        the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLabel'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Labels
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboard-labels/{labelId}:
+    delete:
+      description: removes one of the owner's own labels, from the sketchboards that
+        carry it too
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Label
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboard-targets:
+    get:
+      description: |-
+        get the projects, teams, departments and organizations the person can draw for, which sketchboards can
+        be cloned and moved to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardTarget'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Targets
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboard-templates:
+    get:
+      description: get the saved templates of an owner and of the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTemplatesResponse'
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Templates
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboard-templates/{templateId}:
+    delete:
+      description: removes one of the owner's own templates, leaving the boards made
+        from it. Owner admins only.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Template
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
   /organizations/{orgId}/sketchboards:
     get:
       description: get the sketchboards of a project, team, department or organization,
@@ -55715,6 +57018,10 @@ paths:
       - description: the organization ID, for an organization's sketchboards
         in: path
         name: orgId
+        type: string
+      - description: only those whose name, description or writing hold this
+        in: query
+        name: search
         type: string
       produces:
       - application/json
@@ -55953,6 +57260,54 @@ paths:
       summary: Set Sketchboard Background
       tags:
       - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a copy of a sketchboard for an owner the person can draw for, which may be its own. Its pictures
+        are copied along, and the copy isn't made when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where the copy goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Sketchboard
+      tags:
+      - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -56008,6 +57363,40 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/favorite:
+    put:
+      consumes:
+      - application/json
+      description: marks a sketchboard as a favorite of the person asking, or takes
+        the mark back
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: whether it is one
+        in: body
+        name: favorite
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Favorite
       tags:
       - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/images:
@@ -56104,6 +57493,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Image
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: replaces the labels a sketchboard carries with ones its owner,
+        or an owner above it, has
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Labels
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/move:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns
+        it. Its pictures are copied along, and it isn't moved when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Sketchboard
       tags:
       - sketchboard
   /organizations/{orgId}/skill-categories:
@@ -61605,6 +63084,285 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /organizations/{orgId}/teams/{teamId}/sketchboard-labels:
+    get:
+      description: get the labels of an owner's sketchboards, its own and those of
+        the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLabel'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Labels
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboard-labels/{labelId}:
+    delete:
+      description: removes one of the owner's own labels, from the sketchboards that
+        carry it too
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Label
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboard-targets:
+    get:
+      description: |-
+        get the projects, teams, departments and organizations the person can draw for, which sketchboards can
+        be cloned and moved to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardTarget'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Targets
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboard-templates:
+    get:
+      description: get the saved templates of an owner and of the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTemplatesResponse'
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Templates
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboard-templates/{templateId}:
+    delete:
+      description: removes one of the owner's own templates, leaving the boards made
+        from it. Owner admins only.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Template
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards:
     get:
       description: get the sketchboards of a project, team, department or organization,
@@ -61617,6 +63375,10 @@ paths:
       - description: the organization ID, for an organization's sketchboards
         in: path
         name: orgId
+        type: string
+      - description: only those whose name, description or writing hold this
+        in: query
+        name: search
         type: string
       produces:
       - application/json
@@ -61855,6 +63617,54 @@ paths:
       summary: Set Sketchboard Background
       tags:
       - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a copy of a sketchboard for an owner the person can draw for, which may be its own. Its pictures
+        are copied along, and the copy isn't made when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where the copy goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Sketchboard
+      tags:
+      - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -61910,6 +63720,40 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/favorite:
+    put:
+      consumes:
+      - application/json
+      description: marks a sketchboard as a favorite of the person asking, or takes
+        the mark back
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: whether it is one
+        in: body
+        name: favorite
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Favorite
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/images:
@@ -62006,6 +63850,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Image
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: replaces the labels a sketchboard carries with ones its owner,
+        or an owner above it, has
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Labels
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/move:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns
+        it. Its pictures are copied along, and it isn't moved when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Sketchboard
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/storyboard-templates:
@@ -87714,6 +89648,285 @@ paths:
       summary: Get Project Services
       tags:
       - catalog
+  /projects/{projectId}/sketchboard-labels:
+    get:
+      description: get the labels of an owner's sketchboards, its own and those of
+        the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLabel'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Labels
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboard-labels/{labelId}:
+    delete:
+      description: removes one of the owner's own labels, from the sketchboards that
+        carry it too
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Label
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboard-targets:
+    get:
+      description: |-
+        get the projects, teams, departments and organizations the person can draw for, which sketchboards can
+        be cloned and moved to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardTarget'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Targets
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboard-templates:
+    get:
+      description: get the saved templates of an owner and of the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTemplatesResponse'
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Templates
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboard-templates/{templateId}:
+    delete:
+      description: removes one of the owner's own templates, leaving the boards made
+        from it. Owner admins only.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Template
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
   /projects/{projectId}/sketchboards:
     get:
       description: get the sketchboards of a project, team, department or organization,
@@ -87722,6 +89935,10 @@ paths:
       - description: the project ID, for a project's sketchboards
         in: path
         name: projectId
+        type: string
+      - description: only those whose name, description or writing hold this
+        in: query
+        name: search
         type: string
       produces:
       - application/json
@@ -87960,6 +90177,54 @@ paths:
       summary: Set Sketchboard Background
       tags:
       - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a copy of a sketchboard for an owner the person can draw for, which may be its own. Its pictures
+        are copied along, and the copy isn't made when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where the copy goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Sketchboard
+      tags:
+      - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -88015,6 +90280,40 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/favorite:
+    put:
+      consumes:
+      - application/json
+      description: marks a sketchboard as a favorite of the person asking, or takes
+        the mark back
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: whether it is one
+        in: body
+        name: favorite
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Favorite
       tags:
       - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/images:
@@ -88111,6 +90410,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Image
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: replaces the labels a sketchboard carries with ones its owner,
+        or an owner above it, has
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Labels
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/move:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns
+        it. Its pictures are copied along, and it isn't moved when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Sketchboard
       tags:
       - sketchboard
   /projects/{projectId}/sprint-settings:
@@ -107161,6 +109550,285 @@ paths:
       summary: Unlink Catalog Service
       tags:
       - catalog
+  /teams/{teamId}/sketchboard-labels:
+    get:
+      description: get the labels of an owner's sketchboards, its own and those of
+        the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardLabel'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Labels
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboard-labels/{labelId}:
+    delete:
+      description: removes one of the owner's own labels, from the sketchboards that
+        carry it too
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Label
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to an owner's sketchboards, or renames and recolors one. The colors are those of project
+        labels, gray when none is given.
+      parameters:
+      - description: the name and color
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Update Sketchboard Label
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboard-targets:
+    get:
+      description: |-
+        get the projects, teams, departments and organizations the person can draw for, which sketchboards can
+        be cloned and moved to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SketchboardTarget'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Targets
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboard-templates:
+    get:
+      description: get the saved templates of an owner and of the owners above it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTemplatesResponse'
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Templates
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboard-templates/{templateId}:
+    delete:
+      description: removes one of the owner's own templates, leaving the boards made
+        from it. Owner admins only.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sketchboard Template
+      tags:
+      - sketchboard
+    put:
+      consumes:
+      - application/json
+      description: |-
+        saves what is on a sketchboard as a template of its owner, or renames a template. Owner admins only,
+        and the owner must be subscribed where the instance requires it.
+      parameters:
+      - description: the name, and the board it is from
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or Rename Sketchboard Template
+      tags:
+      - sketchboard
   /teams/{teamId}/sketchboards:
     get:
       description: get the sketchboards of a project, team, department or organization,
@@ -107169,6 +109837,10 @@ paths:
       - description: the team ID, for a team's sketchboards
         in: path
         name: teamId
+        type: string
+      - description: only those whose name, description or writing hold this
+        in: query
+        name: search
         type: string
       produces:
       - application/json
@@ -107407,6 +110079,54 @@ paths:
       summary: Set Sketchboard Background
       tags:
       - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a copy of a sketchboard for an owner the person can draw for, which may be its own. Its pictures
+        are copied along, and the copy isn't made when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where the copy goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Sketchboard
+      tags:
+      - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/elements:
     patch:
       consumes:
@@ -107462,6 +110182,40 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Save Sketchboard Elements
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/favorite:
+    put:
+      consumes:
+      - application/json
+      description: marks a sketchboard as a favorite of the person asking, or takes
+        the mark back
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: whether it is one
+        in: body
+        name: favorite
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardFavoriteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Favorite
       tags:
       - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/images:
@@ -107558,6 +110312,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Image
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: replaces the labels a sketchboard carries with ones its owner,
+        or an owner above it, has
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Labels
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/move:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        moves a sketchboard to an owner the person can draw for, for whoever made it and the admins of what owns
+        it. Its pictures are copied along, and it isn't moved when there is no room for them.
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sketchboardTransferResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Sketchboard
       tags:
       - sketchboard
   /teams/{teamId}/sprint-summary:

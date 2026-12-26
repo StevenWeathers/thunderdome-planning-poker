@@ -55,8 +55,8 @@ func wikiTargetPaths(t *thunderdome.WikiTarget) {
 	}
 }
 
-// canWriteTargetWiki reports whether the user can write the wiki, as they would through its routes: viewers only read
-func (s *Service) canWriteTargetWiki(ctx context.Context, userID string, userType string, t *thunderdome.WikiTarget) bool {
+// CanWriteTarget reports whether the user can write the wiki, as they would through its routes: viewers only read
+func (s *Service) CanWriteTarget(ctx context.Context, userID string, userType string, t *thunderdome.WikiTarget) bool {
 	if userType == thunderdome.AdminUserType {
 		return true
 	}
@@ -101,7 +101,7 @@ func (s *Service) writableWikiTargets(ctx context.Context, scope thunderdome.Wik
 		if target.Kind == thunderdome.WikiOwnerProject && !s.Config.FeatureProject {
 			continue
 		}
-		if !s.canWriteTargetWiki(ctx, userID, userType, target) {
+		if !s.CanWriteTarget(ctx, userID, userType, target) {
 			continue
 		}
 		wikiTargetPaths(target)
@@ -219,7 +219,7 @@ func (s *Service) handleWikiPageTransfer(pathName string) http.HandlerFunc {
 		}
 		paid := userType == thunderdome.AdminUserType
 		if !paid {
-			if paid, err = s.wikiPaid(ctx, target.Scope(), target.OrganizationID); err != nil {
+			if paid, err = s.OwnerPaid(ctx, target.Scope(), target.OrganizationID); err != nil {
 				s.wikiFailure(w, r, "transfer wiki page", err)
 				return
 			}

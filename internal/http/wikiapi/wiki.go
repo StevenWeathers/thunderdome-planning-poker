@@ -1070,12 +1070,12 @@ func (s *Service) handleWikiPagePurge(pathName string) http.HandlerFunc {
 
 // wikiIsPaid says whether the wiki's owner has a subscription, or the instance doesn't require one
 func (s *Service) wikiIsPaid(r *http.Request, scope thunderdome.WikiScope) (bool, error) {
-	return s.wikiPaid(r.Context(), scope, r.PathValue("orgId"))
+	return s.OwnerPaid(r.Context(), scope, r.PathValue("orgId"))
 }
 
-// wikiPaid is wikiIsPaid for a wiki that isn't the one in the request's path, whose organization is orgID where it has
+// OwnerPaid is wikiIsPaid for a wiki that isn't the one in the request's path, whose organization is orgID where it has
 // one
-func (s *Service) wikiPaid(ctx context.Context, scope thunderdome.WikiScope, orgID string) (bool, error) {
+func (s *Service) OwnerPaid(ctx context.Context, scope thunderdome.WikiScope, orgID string) (bool, error) {
 	switch {
 	case scope.ProjectID != "":
 		return s.Guard.ProjectIsPaid(ctx, scope.ProjectID)
@@ -1273,7 +1273,7 @@ func (s *Service) WikiImagesLimit(ctx context.Context, scope thunderdome.WikiSco
 		return s.ProjectImagesLimit(ctx, scope.ProjectID)
 	}
 
-	paid, err := s.wikiPaid(ctx, scope, orgID)
+	paid, err := s.OwnerPaid(ctx, scope, orgID)
 	if err != nil || !paid {
 		return thunderdome.ProjectImagesMaxFreeBytes, err
 	}

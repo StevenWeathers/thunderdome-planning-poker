@@ -92,6 +92,7 @@
             apiPrefix={owner.apiPrefix}
             {sketchboardId}
             readOnly={info.readOnly}
+            canManage={info.canManage}
             onLoaded={found => (sketchboard = found)}
           />
         {/key}
@@ -103,6 +104,7 @@
           apiPrefix={owner.apiPrefix}
           route={owner.route}
           readOnly={info.readOnly}
+          canManage={info.canManage}
         />
       {/if}
     {/if}

@@ -3,6 +3,8 @@
   import { onMount } from 'svelte';
   import SketchboardEditor from './SketchboardEditor.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import SketchboardSaveTemplate from './SketchboardSaveTemplate.svelte';
   import { createSaver, type SaveState } from './sketchSync';
   import { openSketchLive, type Collaborator, type SketchLive } from './sketchLive';
   import type { SketchChange } from './sketchMerge';
@@ -26,6 +28,8 @@
     onLoaded?: (sketchboard: Sketchboard) => void;
     /** opens the connection to the others with the board open */
     connect?: typeof openSketchLive;
+    /** admins the owner, and so may save the board as a template */
+    canManage?: boolean;
   }
 
   let {
@@ -36,7 +40,12 @@
     readOnly = false,
     onLoaded,
     connect = openSketchLive,
+    canManage = false,
   }: Props = $props();
+
+  // whether the owner takes new templates, which may need a subscription
+  let canSaveTemplate = $state(false);
+  let savingTemplate = $state(false);
 
   const path = $derived(`${apiPrefix}/sketchboards/${sketchboardId}`);
 
@@ -200,6 +209,12 @@
 
   onMount(() => {
     load();
+    if (canManage && !readOnly) {
+      xfetch(`${apiPrefix}/sketchboard-templates`)
+        .then(res => res.json())
+        .then(result => (canSaveTemplate = result.data.canSave))
+        .catch(() => {});
+    }
     const unguard = guardLeaving({
       holds: () => !!saver?.pending(),
       // saving is usually all it takes, the person is only asked when it can't be done
@@ -239,7 +254,22 @@
   {/snippet}
   <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400">
     {@render status()}
+    {#if canSaveTemplate}
+      <HollowButton onClick={() => (savingTemplate = true)} testid="sketchboard-save-template">
+        {$LL.sketchSaveTemplate()}
+      </HollowButton>
+    {/if}
   </div>
+  {#if savingTemplate}
+    <SketchboardSaveTemplate
+      {xfetch}
+      {notifications}
+      {apiPrefix}
+      {sketchboardId}
+      suggested={sketchboard.name}
+      onClose={() => (savingTemplate = false)}
+    />
+  {/if}
   <SketchboardEditor
     {status}
     {background}

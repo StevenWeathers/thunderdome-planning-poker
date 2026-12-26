@@ -8,7 +8,9 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
@@ -20,9 +22,22 @@ import (
 
 // SketchboardDataSvc stores sketchboards and their elements
 type SketchboardDataSvc interface {
-	ListSketchboards(ctx context.Context, scope thunderdome.SketchboardScope) ([]*thunderdome.Sketchboard, error)
+	ListSketchboards(ctx context.Context, scope thunderdome.SketchboardScope, userID string, search string) ([]*thunderdome.Sketchboard, error)
 	GetSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, limit int) (*thunderdome.Sketchboard, error)
-	CreateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, userID string, input thunderdome.SketchboardInput) (*thunderdome.Sketchboard, error)
+	CreateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, userID string, input thunderdome.SketchboardInput, content thunderdome.SketchboardContent) (*thunderdome.Sketchboard, error)
+	SetSketchboardFavorite(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, favorite bool) error
+	ListSketchboardLabels(ctx context.Context, scope thunderdome.SketchboardScope) ([]*thunderdome.SketchboardLabel, error)
+	CreateSketchboardLabel(ctx context.Context, scope thunderdome.SketchboardScope, name string, color string) (*thunderdome.SketchboardLabel, error)
+	UpdateSketchboardLabel(ctx context.Context, scope thunderdome.SketchboardScope, labelID string, name string, color string) error
+	DeleteSketchboardLabel(ctx context.Context, scope thunderdome.SketchboardScope, labelID string) error
+	SetSketchboardLabels(ctx context.Context, scope thunderdome.SketchboardScope, id string, labelIDs []string) error
+	ListSketchboardTemplates(ctx context.Context, scope thunderdome.SketchboardScope) ([]*thunderdome.SketchboardTemplate, error)
+	GetSketchboardTemplate(ctx context.Context, scope thunderdome.SketchboardScope, templateID string) (*thunderdome.SketchboardContent, thunderdome.SketchboardScope, error)
+	CreateSketchboardTemplate(ctx context.Context, scope thunderdome.SketchboardScope, userID string, name string, boardID string) (*thunderdome.SketchboardTemplate, error)
+	RenameSketchboardTemplate(ctx context.Context, scope thunderdome.SketchboardScope, templateID string, name string) error
+	DeleteSketchboardTemplate(ctx context.Context, scope thunderdome.SketchboardScope, templateID string) error
+	SketchboardTargets(ctx context.Context, userID string) ([]*thunderdome.SketchboardTarget, error)
+	MoveSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, target thunderdome.SketchboardScope, userID string, images map[string]string) error
 	SetSketchboardBackground(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, background string) (int, error)
 	UpdateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, input thunderdome.SketchboardInput) error
 	DeleteSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string) error
@@ -37,6 +52,8 @@ type Live interface {
 	Deleted(sketchboardID string)
 	ServeWs(access sketchboardlive.Access) http.HandlerFunc
 }
+
+var validate = validator.New()
 
 // MaxElementsRequestBytes is the largest body a save of elements may have, more than other requests since a stroke
 // holds many points
@@ -68,6 +85,8 @@ type Service struct {
 	Live Live
 	// Images is left out where boards hold no pictures, as in tests
 	Images Images
+	// Owners is left out where boards aren't cloned or moved, as in tests
+	Owners Owners
 	// ImageUploads is off where the instance takes no pictures, those already there still being shown
 	ImageUploads bool
 }
@@ -75,6 +94,8 @@ type Service struct {
 type sketchboardRequestBody struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
+	// TemplateID is the saved template a new board starts from
+	TemplateID string `json:"templateId,omitempty"`
 } //	@name	http.sketchboardRequestBody
 
 type sketchboardSaveResponse struct {
@@ -94,6 +115,13 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrSketchboardLimitReached, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrSketchboardFull, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrSketchboardDeleteForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+		{thunderdome.ErrSketchboardLabelNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrSketchboardLabelExists, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSketchboardLabelLimitReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSketchboardTemplateNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrSketchboardTemplateExists, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSketchboardTemplateLimitReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSketchboardTargetInvalid, http.StatusBadRequest, web.EINVALID},
 	} {
 		if errors.Is(err, known.err) {
 			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))
@@ -190,18 +218,18 @@ func markDeletable(r *http.Request, pathName string, boards ...*thunderdome.Sket
 	}
 }
 
-func (s *Service) input(w http.ResponseWriter, r *http.Request) (thunderdome.SketchboardInput, bool) {
+func (s *Service) input(w http.ResponseWriter, r *http.Request) (thunderdome.SketchboardInput, string, bool) {
 	var body sketchboardRequestBody
 	if !web.DecodeBody(w, r, &body) {
-		return thunderdome.SketchboardInput{}, false
+		return thunderdome.SketchboardInput{}, "", false
 	}
 	input := thunderdome.SketchboardInput{Name: body.Name, Description: body.Description}
 	if err := input.Normalize(); err != nil {
 		s.failure(w, r, "validate sketchboard", err)
-		return input, false
+		return input, "", false
 	}
 
-	return input, true
+	return input, body.TemplateID, true
 }
 
 // handleList gets an owner's sketchboards
@@ -214,6 +242,7 @@ func (s *Service) input(w http.ResponseWriter, r *http.Request) (thunderdome.Ske
 //	@Param			teamId			path		string	false	"the team ID, for a team's sketchboards"
 //	@Param			departmentId	path		string	false	"the department ID, for a department's sketchboards"
 //	@Param			orgId			path		string	false	"the organization ID, for an organization's sketchboards"
+//	@Param			search			query		string	false	"only those whose name, description or writing hold this"
 //	@Success		200				{object}	http.standardJsonResponse{data=[]thunderdome.Sketchboard}
 //	@Failure		400				{object}	http.standardJsonResponse{}
 //	@Failure		500				{object}	http.standardJsonResponse{}
@@ -231,7 +260,12 @@ func (s *Service) handleList(pathName string) http.HandlerFunc {
 			return
 		}
 
-		boards, err := s.SketchboardDataSvc.ListSketchboards(r.Context(), owner)
+		search := strings.TrimSpace(strings.ToValidUTF8(r.URL.Query().Get("search"), ""))
+		if utf8.RuneCountInString(search) > thunderdome.SketchboardNameMaxLength {
+			s.failure(w, r, "search sketchboards", thunderdome.ErrSketchboardInvalid)
+			return
+		}
+		boards, err := s.SketchboardDataSvc.ListSketchboards(r.Context(), owner, userID(r), search)
 		if err != nil {
 			s.failure(w, r, "list sketchboards", err)
 			return
@@ -308,12 +342,30 @@ func (s *Service) handleCreate(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		input, ok := s.input(w, r)
+		input, templateID, ok := s.input(w, r)
 		if !ok {
 			return
 		}
+		var content thunderdome.SketchboardContent
+		if templateID != "" {
+			if validate.Var(templateID, "uuid") != nil {
+				s.failure(w, r, "create sketchboard", thunderdome.ErrSketchboardTemplateNotFound)
+				return
+			}
+			found, from, err := s.SketchboardDataSvc.GetSketchboardTemplate(r.Context(), owner, templateID)
+			if err != nil {
+				s.failure(w, r, "get sketchboard template", err)
+				return
+			}
+			copies, err := s.copyImages(r.Context(), from, owner, r.PathValue("orgId"), userID(r), found.Elements)
+			if err != nil {
+				s.imageFailure(w, r, "copy template pictures", err)
+				return
+			}
+			content = copied(*found, copies)
+		}
 
-		board, err := s.SketchboardDataSvc.CreateSketchboard(r.Context(), owner, userID(r), input)
+		board, err := s.SketchboardDataSvc.CreateSketchboard(r.Context(), owner, userID(r), input, content)
 		if err != nil {
 			s.failure(w, r, "create sketchboard", err)
 			return
@@ -350,7 +402,7 @@ func (s *Service) handleUpdate(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		input, ok := s.input(w, r)
+		input, _, ok := s.input(w, r)
 		if !ok {
 			return
 		}
