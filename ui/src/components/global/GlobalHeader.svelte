@@ -198,7 +198,7 @@
 <svelte:window onkeydowncapture={handleSequence} onkeydown={handleShortcut} />
 
 <header
-  class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 shadow-sm relative z-50"
+  class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shadow-sm relative z-50"
 >
   <nav class="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8" aria-label="main navigation">
     <div class="flex h-16 lg:h-20 items-center justify-between">
@@ -354,7 +354,7 @@
     <!-- Mobile Menu -->
     <div class="lg:hidden {showMobileMenu ? 'block' : 'hidden'}" inert={!showMobileMenu} use:clickOutsideMobileMenu>
       <!-- Mobile Navigation Links -->
-      <div class="px-2 pt-2 pb-3 space-y-1 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+      <div class="px-2 pt-2 pb-3 space-y-1 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
         {#if FeaturePoker}
           <a
             href={appRoutes.games}
@@ -468,7 +468,7 @@
       <!-- Mobile User Controls (for guests) -->
       {#if !$user.id}
         <div
-          class="px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 space-y-3 sm:hidden"
+          class="px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 space-y-3 sm:hidden"
         >
           {#if HeaderAuthEnabled}
             <button
