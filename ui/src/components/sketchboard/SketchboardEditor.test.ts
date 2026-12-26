@@ -1,7 +1,7 @@
 import { flushSync } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { render } from 'vitest-browser-svelte';
+import { cleanup, render } from 'vitest-browser-svelte';
 
 import SketchboardEditor from './SketchboardEditor.svelte';
 import type { SketchElement } from './sketchModel';
@@ -210,6 +210,163 @@ describe('SketchboardEditor', () => {
     expect(page.getByRole('button', { name: 'Rectangle' }).query()).toBeNull();
     await userEvent.keyboard('{Delete}');
     expect(onchange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Diamond', 'diamond'],
+    ['Ellipse', 'ellipse'],
+    ['Line', 'line'],
+    ['Frame', 'frame'],
+  ])('draws with the %s tool', async (name, type) => {
+    const board = setup([]);
+
+    await board.pick(name);
+    board.drag([
+      [40, 40],
+      [200, 140],
+    ]);
+
+    expect(board.elements()[0]).toMatchObject({ type, w: 160, h: 100 });
+  });
+
+  it('keeps written text, and nothing for text left empty', async () => {
+    const onchange = vi.fn();
+    render(SketchboardEditor, { initial: [], onchange });
+    const at = async () => {
+      await userEvent.click(page.getByRole('button', { name: 'Text', exact: true }));
+      await userEvent.click(page.getByTestId('sketchboard-canvas'));
+    };
+
+    await at();
+    await userEvent.keyboard('{Escape}');
+    expect(onchange).not.toHaveBeenCalled();
+
+    await at();
+    await userEvent.keyboard('Hello{Escape}');
+    expect(onchange.mock.lastCall![0]).toMatchObject([{ type: 'text', text: 'Hello' }]);
+  });
+
+  it('has the same toolbar with and without a selection, so the board does not move', async () => {
+    const board = setup([rect('a', 40, 40)]);
+    const buttons = () => page.getByRole('toolbar').element().querySelectorAll('button').length;
+    const before = buttons();
+    await expect.element(page.getByRole('button', { name: 'Lock', exact: true })).toBeDisabled();
+
+    board.drag([
+      [80, 60],
+      [80, 60],
+    ]);
+
+    await expect.element(page.getByRole('button', { name: 'Lock', exact: true })).toBeEnabled();
+    expect(buttons()).toBe(before);
+  });
+
+  it('erases what it is dragged over, but not what is locked', async () => {
+    const board = setup([rect('a', 40, 40), { ...rect('b', 240, 40), locked: true }]);
+
+    await board.pick('Eraser');
+    board.drag([
+      [10, 60],
+      [400, 60],
+    ]);
+
+    expect(board.elements().map(el => el.id)).toEqual(['b']);
+  });
+
+  it('does not move or delete a locked element until it is unlocked', async () => {
+    const board = setup([{ ...rect('a', 40, 40), locked: true }]);
+    const drag = () =>
+      board.drag([
+        [80, 60],
+        [180, 60],
+      ]);
+
+    drag();
+    await userEvent.click(page.getByRole('button', { name: 'Delete' }));
+    expect(board.elements()).toMatchObject([{ x: 40, locked: true }]);
+
+    await userEvent.click(page.getByRole('button', { name: 'Unlock' }));
+    drag();
+    expect(board.elements()[0].x).toBe(140);
+  });
+
+  it('moves what is inside a frame along with it', async () => {
+    const board = setup([
+      { ...rect('f', 20, 20), type: 'frame', w: 300, h: 200 },
+      rect('in', 80, 80),
+      rect('out', 400, 80),
+    ]);
+
+    // by its edge, as the inside of a frame is for what is in it
+    board.drag([
+      [20, 150],
+      [70, 150],
+    ]);
+
+    expect(board.elements().map(el => el.x)).toEqual([70, 130, 400]);
+  });
+
+  it('colors the selection and what is drawn next', async () => {
+    const board = setup([rect('a', 40, 40)]);
+
+    board.drag([
+      [80, 60],
+      [80, 60],
+    ]);
+    await userEvent.click(page.getByRole('button', { name: 'Fill color' }));
+    await userEvent.click(page.getByRole('button', { name: 'Blue' }));
+    expect(board.elements()[0].fill).toBe('blue');
+
+    await board.pick('Ellipse');
+    board.drag([
+      [200, 200],
+      [300, 260],
+    ]);
+    expect(board.elements()[1].fill).toBe('blue');
+  });
+
+  it('sends the selection to the back and groups what is selected', async () => {
+    const board = setup([rect('a', 40, 40), { ...rect('b', 240, 40), z: 2 }]);
+
+    board.drag([
+      [300, 60],
+      [300, 60],
+    ]);
+    await userEvent.click(page.getByRole('button', { name: 'Send to back' }));
+    expect(board.elements().map(el => el.id)).toEqual(['b', 'a']);
+
+    board.drag([
+      [10, 10],
+      [400, 200],
+    ]);
+    await userEvent.click(page.getByRole('button', { name: 'Group', exact: true }));
+    const [first, second] = board.elements();
+    expect(first.group).toBeTruthy();
+    expect(second.group).toBe(first.group);
+  });
+
+  it('copies from one board and pastes onto another', async () => {
+    const data = new DataTransfer();
+    const first = setup([rect('a', 40, 40)]);
+    first.drag([
+      [80, 60],
+      [80, 60],
+    ]);
+    page
+      .getByRole('application')
+      .element()
+      .dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, bubbles: true }));
+    cleanup();
+
+    const second = setup([]);
+    page
+      .getByRole('application')
+      .element()
+      .dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+
+    expect(second.elements()).toHaveLength(1);
+    expect(second.elements()[0]).toMatchObject({ type: 'rect', w: 100 });
+    expect(second.elements()[0].id).not.toBe('a');
   });
 
   it('writes on a new sticky note', async () => {

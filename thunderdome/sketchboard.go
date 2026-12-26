@@ -91,10 +91,10 @@ func (s *SketchboardInput) Normalize() error {
 	return nil
 }
 
-// SketchElement is one thing on a sketchboard: a shape, a note, a line of text, a pen stroke or an arrow
+// SketchElement is one thing on a sketchboard: a shape, a frame, a note, text, a pen stroke, a line or an arrow
 type SketchElement struct {
 	ID   string `json:"id"`
-	Type string `json:"type" enums:"rect,note,text,draw,arrow"`
+	Type string `json:"type" enums:"rect,ellipse,diamond,frame,note,text,draw,line,arrow"`
 	// X and Y are the top left before rotation, of an arrow its start
 	X float64 `json:"x"`
 	Y float64 `json:"y"`
@@ -115,9 +115,16 @@ type SketchElement struct {
 	To   string `json:"to,omitempty"`
 	// Group is shared by elements selected and moved as one
 	Group string `json:"group,omitempty"`
+	// Color is of the outline, words and pen, and Fill of the inside of a shape. Left out for the usual ones
+	Color string `json:"color,omitempty"`
+	Fill  string `json:"fill,omitempty"`
+	// Locked elements are not moved or changed until unlocked, by anyone who can draw
+	Locked bool `json:"locked,omitempty"`
 }
 
-var sketchElementTypes = []string{"rect", "note", "text", "draw", "arrow"}
+var sketchElementTypes = []string{
+	"rect", "ellipse", "diamond", "frame", "note", "text", "draw", "line", "arrow",
+}
 
 func validSketchID(id string) bool {
 	if id == "" || len(id) > sketchboardElementIDMaxLength {
@@ -148,13 +155,15 @@ func (e *SketchElement) Validate() error {
 	switch {
 	case !validSketchID(e.ID), !slices.Contains(sketchElementTypes, e.Type),
 		e.Style != "sketchy" && e.Style != "clean",
-		!withinSketch(e.X, e.Y, e.W, e.H, e.Angle), e.Z < 0 || e.Z > math.MaxInt32,
+		!withinSketch(e.X, e.Y, e.W, e.H, e.Angle), e.Z < math.MinInt32 || e.Z > math.MaxInt32,
 		points%2 != 0 || points > 2*SketchboardMaxPoints || !withinSketch(e.Points...),
 		len(e.Pressures) > 0 && len(e.Pressures) != points/2 || !withinSketch(e.Pressures...),
 		(e.Type == "draw") != (points > 0),
 		utf8.RuneCountInString(e.Text) > SketchboardTextMaxLength,
 		e.From != "" && !validSketchID(e.From), e.To != "" && !validSketchID(e.To),
-		e.Group != "" && !validSketchID(e.Group):
+		e.Group != "" && !validSketchID(e.Group),
+		// the colors are those of diagrams
+		!diagramColor(e.Color), !diagramColor(e.Fill):
 		return ErrSketchboardInvalid
 	}
 

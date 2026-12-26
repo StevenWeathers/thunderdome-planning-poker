@@ -173584,6 +173584,13 @@ const docTemplate = `{
                     "description": "Angle is in radians, clockwise around the middle",
                     "type": "number"
                 },
+                "color": {
+                    "description": "Color is of the outline, words and pen, and Fill of the inside of a shape. Left out for the usual ones",
+                    "type": "string"
+                },
+                "fill": {
+                    "type": "string"
+                },
                 "from": {
                     "description": "From and To are the elements an arrow's ends are attached to",
                     "type": "string"
@@ -173597,6 +173604,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "locked": {
+                    "description": "Locked elements are not moved or changed until unlocked, by anyone who can draw",
+                    "type": "boolean"
                 },
                 "points": {
                     "description": "Points are a stroke's x, y offsets from X and Y, and Pressures one per point from a pen",
@@ -173628,9 +173639,13 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "rect",
+                        "ellipse",
+                        "diamond",
+                        "frame",
                         "note",
                         "text",
                         "draw",
+                        "line",
                         "arrow"
                     ]
                 },

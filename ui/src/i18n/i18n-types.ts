@@ -13789,6 +13789,70 @@ type RootTranslation = {
 	 */
 	sketchRedo: string
 	/**
+	 * E​l​l​i​p​s​e
+	 */
+	sketchToolEllipse: string
+	/**
+	 * D​i​a​m​o​n​d
+	 */
+	sketchToolDiamond: string
+	/**
+	 * L​i​n​e
+	 */
+	sketchToolLine: string
+	/**
+	 * T​e​x​t
+	 */
+	sketchToolText: string
+	/**
+	 * F​r​a​m​e
+	 */
+	sketchToolFrame: string
+	/**
+	 * F​r​a​m​e
+	 */
+	sketchFrameName: string
+	/**
+	 * E​r​a​s​e​r
+	 */
+	sketchToolEraser: string
+	/**
+	 * L​i​n​e​ ​c​o​l​o​r
+	 */
+	sketchLineColor: string
+	/**
+	 * F​i​l​l​ ​c​o​l​o​r
+	 */
+	sketchFillColor: string
+	/**
+	 * D​u​p​l​i​c​a​t​e
+	 */
+	sketchDuplicate: string
+	/**
+	 * B​r​i​n​g​ ​t​o​ ​f​r​o​n​t
+	 */
+	sketchToFront: string
+	/**
+	 * S​e​n​d​ ​t​o​ ​b​a​c​k
+	 */
+	sketchToBack: string
+	/**
+	 * G​r​o​u​p
+	 */
+	sketchGroup: string
+	/**
+	 * U​n​g​r​o​u​p
+	 */
+	sketchUngroup: string
+	/**
+	 * L​o​c​k
+	 */
+	sketchLock: string
+	/**
+	 * U​n​l​o​c​k
+	 */
+	sketchUnlock: string
+	/**
 	 * E​x​p​o​r​t​ ​J​S​O​N
 	 */
 	sketchExport: string
@@ -46523,6 +46587,70 @@ export type TranslationFunctions = {
 	 * Redo
 	 */
 	sketchRedo: () => LocalizedString
+	/**
+	 * Ellipse
+	 */
+	sketchToolEllipse: () => LocalizedString
+	/**
+	 * Diamond
+	 */
+	sketchToolDiamond: () => LocalizedString
+	/**
+	 * Line
+	 */
+	sketchToolLine: () => LocalizedString
+	/**
+	 * Text
+	 */
+	sketchToolText: () => LocalizedString
+	/**
+	 * Frame
+	 */
+	sketchToolFrame: () => LocalizedString
+	/**
+	 * Frame
+	 */
+	sketchFrameName: () => LocalizedString
+	/**
+	 * Eraser
+	 */
+	sketchToolEraser: () => LocalizedString
+	/**
+	 * Line color
+	 */
+	sketchLineColor: () => LocalizedString
+	/**
+	 * Fill color
+	 */
+	sketchFillColor: () => LocalizedString
+	/**
+	 * Duplicate
+	 */
+	sketchDuplicate: () => LocalizedString
+	/**
+	 * Bring to front
+	 */
+	sketchToFront: () => LocalizedString
+	/**
+	 * Send to back
+	 */
+	sketchToBack: () => LocalizedString
+	/**
+	 * Group
+	 */
+	sketchGroup: () => LocalizedString
+	/**
+	 * Ungroup
+	 */
+	sketchUngroup: () => LocalizedString
+	/**
+	 * Lock
+	 */
+	sketchLock: () => LocalizedString
+	/**
+	 * Unlock
+	 */
+	sketchUnlock: () => LocalizedString
 	/**
 	 * Export JSON
 	 */

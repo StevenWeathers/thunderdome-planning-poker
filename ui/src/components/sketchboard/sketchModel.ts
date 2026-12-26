@@ -1,8 +1,11 @@
-// Phase 0 spike of Sketchboard: the elements of a board and the geometry on them. Every element has an angle, so that
+// The elements of a board and the geometry on them. Every element has an angle, so that
 // rotation is part of the stored form from the start. Elements are never changed in place: a change makes a new object,
 // which is what undo and the render cache rely on.
 
-export type SketchKind = 'rect' | 'note' | 'text' | 'draw' | 'arrow';
+import type { DiagramColor } from '../../types/diagram';
+
+export const KINDS = ['rect', 'ellipse', 'diamond', 'frame', 'note', 'text', 'draw', 'line', 'arrow'] as const;
+export type SketchKind = (typeof KINDS)[number];
 export type SketchStyle = 'sketchy' | 'clean';
 
 export interface Point {
@@ -13,10 +16,10 @@ export interface Point {
 export interface SketchElement {
   id: string;
   type: SketchKind;
-  /** the top left before rotation. For an arrow, its start */
+  /** the top left before rotation. For a line or an arrow, its start */
   x: number;
   y: number;
-  /** for an arrow, the offset of its end from its start, which may be negative */
+  /** for a line or an arrow, the offset of its end from its start, which may be negative */
   w: number;
   h: number;
   /** radians, clockwise around the middle of the element */
@@ -35,12 +38,19 @@ export interface SketchElement {
   to?: string;
   /** elements that are selected and moved as one */
   group?: string;
+  /** of the outline, words and pen, left out for the usual one */
+  color?: DiagramColor;
+  /** of the inside of a shape, left out to leave it clear */
+  fill?: DiagramColor;
+  /** not moved or changed until unlocked */
+  locked?: boolean;
 }
 
 /** as the API enforces them, see thunderdome/sketchboard.go */
 export const MAX_ELEMENTS = 5000;
 export const MAX_POINTS = 2000;
 export const MAX_TEXT = 2000;
+export const MAX_COORDINATE = 1_000_000;
 
 export const topZ = (elements: SketchElement[]) => elements.reduce((z, el) => Math.max(z, el.z), 0);
 
@@ -101,7 +111,32 @@ export function boxOf(points: Point[]): Box {
 export const overlaps = (a: Box, b: Box) =>
   a.x <= b.x + b.w && b.x <= a.x + a.w && a.y <= b.y + b.h && b.y <= a.y + a.h;
 
-export const isShape = (el: SketchElement) => el.type !== 'arrow' && el.type !== 'draw';
+/** drawn from one end to the other */
+export const isLinear = (el: SketchElement) => el.type === 'arrow' || el.type === 'line';
+
+/** can be written on, and have arrows attached */
+export const isShape = (el: SketchElement) => !isLinear(el) && el.type !== 'draw';
+
+export const bottomZ = (elements: SketchElement[]) => elements.reduce((z, el) => Math.min(z, el.z), 0);
+
+/** the chosen elements put in front of the rest or behind them, keeping their order among themselves */
+export function restacked(elements: SketchElement[], chosen: ReadonlySet<string>, to: 'front' | 'back') {
+  const count = elements.filter(el => chosen.has(el.id)).length;
+  let z = to === 'front' ? topZ(elements) : bottomZ(elements) - count - 1;
+  return elements.map(el => (chosen.has(el.id) ? { ...el, z: ++z } : el)).sort((a, b) => a.z - b.z);
+}
+
+/** the elements lying wholly inside any of the chosen frames, which go where the frame goes */
+export function framed(elements: SketchElement[], chosen: ReadonlySet<string>, byId: Map<string, SketchElement>) {
+  const frames = elements.filter(el => el.type === 'frame' && chosen.has(el.id)).map(el => bounds(el, byId));
+  if (!frames.length) return [];
+  return elements
+    .filter(el => {
+      const b = bounds(el, byId);
+      return frames.some(f => b.x >= f.x && b.y >= f.y && b.x + b.w <= f.x + f.w && b.y + b.h <= f.y + f.h);
+    })
+    .map(el => el.id);
+}
 
 /** where a line from the shape's middle towards a point leaves the shape, a little way out */
 function edgeToward(el: SketchElement, target: Point, gap = 4): Point {
@@ -110,11 +145,11 @@ function edgeToward(el: SketchElement, target: Point, gap = 4): Point {
   const dx = local.x - c.x;
   const dy = local.y - c.y;
   if (dx === 0 && dy === 0) return c;
-  const scale = Math.min(
-    (el.w / 2 + gap) / Math.abs(dx || 1e-9),
-    (el.h / 2 + gap) / Math.abs(dy || 1e-9),
-    1, // the target is inside the shape
-  );
+  const [halfW, halfH] = [el.w / 2 + gap, el.h / 2 + gap];
+  const [nx, ny] = [Math.abs(dx) / halfW, Math.abs(dy) / halfH];
+  const reach = el.type === 'ellipse' ? Math.hypot(nx, ny) : el.type === 'diamond' ? nx + ny : Math.max(nx, ny);
+  // no further than the target, which may be inside the shape
+  const scale = Math.min(1 / reach, 1);
   return rotate({ x: c.x + dx * scale, y: c.y + dy * scale }, c, el.angle);
 }
 
@@ -131,7 +166,7 @@ export function arrowEnds(el: SketchElement, byId: Map<string, SketchElement>): 
 }
 
 export function bounds(el: SketchElement, byId: Map<string, SketchElement>): Box {
-  return boxOf(el.type === 'arrow' ? arrowEnds(el, byId) : corners(el));
+  return boxOf(isLinear(el) ? arrowEnds(el, byId) : corners(el));
 }
 
 function distanceToSegment(p: Point, a: Point, b: Point) {
@@ -143,7 +178,7 @@ function distanceToSegment(p: Point, a: Point, b: Point) {
 }
 
 export function hits(el: SketchElement, at: Point, byId: Map<string, SketchElement>, slack = 6): boolean {
-  if (el.type === 'arrow') {
+  if (isLinear(el)) {
     const [a, b] = arrowEnds(el, byId);
     return distanceToSegment(at, a, b) <= slack;
   }
@@ -153,7 +188,21 @@ export function hits(el: SketchElement, at: Point, byId: Map<string, SketchEleme
     local.x <= el.x + el.w + slack &&
     local.y >= el.y - slack &&
     local.y <= el.y + el.h + slack;
-  if (!inside || el.type !== 'draw') return inside;
+  if (!inside) return false;
+  const c = center(el);
+  const [nx, ny] = [Math.abs(local.x - c.x) / (el.w / 2 + slack), Math.abs(local.y - c.y) / (el.h / 2 + slack)];
+  if (el.type === 'ellipse') return Math.hypot(nx, ny) <= 1;
+  if (el.type === 'diamond') return nx + ny <= 1;
+  // a frame is taken hold of by its edge or its name, so what is inside can still be selected
+  if (el.type === 'frame') {
+    return (
+      local.x <= el.x + slack ||
+      local.x >= el.x + el.w - slack ||
+      local.y <= el.y + Math.max(slack, 24) ||
+      local.y >= el.y + el.h - slack
+    );
+  }
+  if (el.type !== 'draw') return true;
   const points = el.points ?? [];
   if (points.length === 2) return true;
   for (let i = 2; i < points.length; i += 2) {

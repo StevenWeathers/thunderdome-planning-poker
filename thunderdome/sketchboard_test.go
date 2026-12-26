@@ -40,6 +40,11 @@ func TestSketchboardChangeValidate(t *testing.T) {
 		{"a stroke", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
 			e.Type, e.Points, e.Pressures = "draw", []float64{0, 0, 1, 1}, []float64{0.5, 0.5}
 		})}}, true},
+		{"a colored, locked ellipse sent to the back", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.Color, e.Fill, e.Locked, e.Z = "ellipse", "red", "blue", true, -3
+		})}}, true},
+		{"unknown color", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Color = "#fff" })}}, false},
+		{"unknown fill", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Fill = "mauve" })}}, false},
 		{"nothing", SketchboardChange{}, false},
 		{"unknown type", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Type = "video" })}}, false},
 		{"unknown style", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Style = "" })}}, false},

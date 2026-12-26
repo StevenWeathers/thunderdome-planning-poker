@@ -1,8 +1,23 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import {
+    BringToFront,
+    Circle,
+    Copy,
+    Diamond,
     Download,
+    Eraser,
+    Frame,
+    Group,
     Hand,
+    Lock,
+    LockOpen,
+    Minus,
+    PaintBucket,
+    Palette,
+    SendToBack,
+    Type,
+    Ungroup,
     MousePointer2,
     MoveUpRight,
     PanelsTopLeft,
@@ -16,6 +31,8 @@
     Undo2,
   } from '@lucide/svelte';
 
+  import { palette } from '../diagram/palette';
+  import { nodeColors } from '../diagram/diagramRender';
   import { NOTE_SIZE, HAND } from '../diagram/stickyNote';
   import LL from '../../i18n/i18n-svelte';
   import {
@@ -27,20 +44,26 @@
     cardElements,
     center,
     corners,
+    framed,
     hitTest,
+    hits,
+    isLinear,
     isShape,
     moved,
     newId,
     overlaps,
     resized,
+    restacked,
     rotate,
     strokeElement,
     topZ,
     turned,
   } from './sketchModel';
-  import type { Point, SketchElement, SketchStyle } from './sketchModel';
+  import type { Point, SketchElement, SketchKind, SketchStyle } from './sketchModel';
+  import { clipboardText, pasted } from './sketchClipboard';
   import { drawElement, drawScene, roughFor, themes } from './sketchRender';
   import type { Theme, View } from './sketchRender';
+  import type { DiagramColor } from '../../types/diagram';
 
   interface Props {
     /** what is on the board when it opens, back to front */
@@ -56,16 +79,37 @@
 
   let { initial = [], readOnly = false, fileName = 'sketchboard', onchange, onfull }: Props = $props();
 
-  type Tool = 'select' | 'hand' | 'rect' | 'arrow' | 'draw' | 'note' | 'card';
+  type Drawn = 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'frame';
+  type Tool = 'select' | 'hand' | Drawn | 'draw' | 'text' | 'note' | 'card' | 'eraser';
+  const isDrawn = (t: Tool): t is Drawn => ['rect', 'ellipse', 'diamond', 'arrow', 'line', 'frame'].includes(t);
   const tools = $derived([
     { tool: 'select' as const, label: $LL.sketchToolSelect(), key: 'v', icon: MousePointer2 },
     { tool: 'hand' as const, label: $LL.sketchToolHand(), key: 'h', icon: Hand },
     { tool: 'rect' as const, label: $LL.sketchToolRectangle(), key: 'r', icon: Square },
+    { tool: 'diamond' as const, label: $LL.sketchToolDiamond(), key: 'i', icon: Diamond },
+    { tool: 'ellipse' as const, label: $LL.sketchToolEllipse(), key: 'o', icon: Circle },
     { tool: 'arrow' as const, label: $LL.sketchToolArrow(), key: 'a', icon: MoveUpRight },
+    { tool: 'line' as const, label: $LL.sketchToolLine(), key: 'l', icon: Minus },
     { tool: 'draw' as const, label: $LL.sketchToolDraw(), key: 'd', icon: Pencil },
+    { tool: 'text' as const, label: $LL.sketchToolText(), key: 't', icon: Type },
     { tool: 'note' as const, label: $LL.sketchToolNote(), key: 'n', icon: StickyNote },
     { tool: 'card' as const, label: $LL.sketchToolCard(), key: 'c', icon: PanelsTopLeft },
+    { tool: 'frame' as const, label: $LL.sketchToolFrame(), key: 'f', icon: Frame },
+    { tool: 'eraser' as const, label: $LL.sketchToolEraser(), key: 'e', icon: Eraser },
   ]);
+  const colorNames = $derived<Record<DiagramColor, string>>({
+    default: $LL.diagramColorDefault(),
+    gray: $LL.diagramColorGray(),
+    red: $LL.diagramColorRed(),
+    orange: $LL.diagramColorOrange(),
+    yellow: $LL.diagramColorYellow(),
+    green: $LL.diagramColorGreen(),
+    teal: $LL.diagramColorTeal(),
+    blue: $LL.diagramColorBlue(),
+    indigo: $LL.diagramColorIndigo(),
+    purple: $LL.diagramColorPurple(),
+    pink: $LL.diagramColorPink(),
+  });
   const styles = $derived([
     { option: 'sketchy' as const, label: $LL.sketchStyleSketchy(), icon: Signature },
     { option: 'clean' as const, label: $LL.sketchStyleClean(), icon: Ruler },
@@ -76,8 +120,9 @@
     | { kind: 'pan'; view: View; screen: Point }
     | { kind: 'draw'; raw: Raw[] }
     | { kind: 'create'; id: string }
-    | { kind: 'move' }
-    | { kind: 'rotate'; around: Point; turning: SketchElement[] }
+    | { kind: 'move'; moving: ReadonlySet<string> }
+    | { kind: 'erase'; last: Point }
+    | { kind: 'rotate'; around: Point; moving: ReadonlySet<string>; turning: SketchElement[] }
     | { kind: 'resize'; id: string; sx: -1 | 1; sy: -1 | 1 }
     | { kind: 'end'; id: string; end: 0 | 1 }
     | { kind: 'band'; to: Point }
@@ -86,7 +131,13 @@
   // someone who can't draw can still move around
   let tool = $state<Tool>(untrack(() => (readOnly ? 'hand' : 'select')));
   let style = $state<SketchStyle>('sketchy');
-  let count = $state(0);
+  // goes up with each change to the elements, for what is shown about the selection
+  let version = $state(0);
+  // for what is drawn next, and left out for the usual ones
+  let color = $state<DiagramColor>();
+  let fill = $state<DiagramColor>();
+  let picking = $state<'color' | 'fill'>();
+  let dark = $state(false);
   let selected = $state.raw<ReadonlySet<string>>(new Set());
   let view = $state.raw<View>({ x: 0, y: 0, zoom: 1 });
   let editing = $state.raw<SketchElement>();
@@ -102,6 +153,10 @@
   let past: SketchElement[][] = [];
   let future: SketchElement[][] = [];
   let gesture: Gesture | undefined;
+  // what the board held before text that is still being written was added to it
+  let composing: SketchElement[] | undefined;
+  // where the pointer last was over the board, which is where a paste goes
+  let hover: Point | undefined;
   let theme: Theme = themes.light;
   let ratio = 1;
   let pending = 0;
@@ -114,10 +169,33 @@
   function set(next: SketchElement[]) {
     elements = next;
     byId = new Map(next.map(el => [el.id, el]));
-    count = next.length;
+    version++;
   }
 
   const saved = () => onchange?.(elements);
+
+  const chosen = () => [...selected].map(id => byId.get(id)).filter(el => el !== undefined);
+  const picked = $derived((void version, chosen()));
+  const anyLocked = $derived(picked.some(el => el.locked));
+  const anyGrouped = $derived(picked.some(el => el.group));
+  const selectionActions = $derived([
+    { id: 'duplicate', label: $LL.sketchDuplicate(), icon: Copy, enabled: picked.length > 0, run: duplicate },
+    { id: 'front', label: $LL.sketchToFront(), icon: BringToFront, enabled: picked.length > 0, run: () => restack('front') },
+    { id: 'back', label: $LL.sketchToBack(), icon: SendToBack, enabled: picked.length > 0, run: () => restack('back') },
+    { id: 'group', label: $LL.sketchGroup(), icon: Group, enabled: picked.length > 1, run: group },
+    { id: 'ungroup', label: $LL.sketchUngroup(), icon: Ungroup, enabled: anyGrouped, run: ungroup },
+    {
+      id: 'lock',
+      label: anyLocked ? $LL.sketchUnlock() : $LL.sketchLock(),
+      icon: anyLocked ? LockOpen : Lock,
+      enabled: picked.length > 0,
+      run: toggleLock,
+    },
+  ]);
+  /** what is selected and may be changed */
+  const unlocked = () => new Set(chosen().flatMap(el => (el.locked ? [] : [el.id])));
+  /** what goes along when the selection is moved or copied, which for a frame is what is inside it */
+  const carried = () => new Set([...selected, ...framed(elements, selected, byId)]);
 
   function record(before: SketchElement[]) {
     if (before === elements) return;
@@ -197,15 +275,17 @@
   }
 
   function handles(): Handles | undefined {
-    const chosen = [...selected].map(id => byId.get(id)).filter(el => el !== undefined);
-    if (!chosen.length) return;
+    const shown = chosen();
+    if (!shown.length) return;
     const stalk = 28 / view.zoom;
-    if (chosen.length === 1 && chosen[0].type === 'arrow') {
-      const ends = arrowEnds(chosen[0], byId);
-      return { outline: [], corners: [], ends, middle: center(chosen[0]) };
+    // a locked element is outlined, with nothing to take hold of
+    const fixed = shown.some(el => el.locked);
+    if (shown.length === 1 && isLinear(shown[0]) && !fixed) {
+      const ends = arrowEnds(shown[0], byId);
+      return { outline: [], corners: [], ends, middle: center(shown[0]) };
     }
-    if (chosen.length === 1) {
-      const el = chosen[0];
+    if (shown.length === 1) {
+      const el = shown[0];
       const points = corners(el);
       const signs = [
         [-1, -1],
@@ -215,14 +295,14 @@
       ] as const;
       return {
         outline: points,
-        corners: points.map((at, i) => ({ at, sx: signs[i][0], sy: signs[i][1] })),
+        corners: fixed ? [] : points.map((at, i) => ({ at, sx: signs[i][0], sy: signs[i][1] })),
         ends: [],
-        turn: rotate({ x: el.x + el.w / 2, y: el.y - stalk }, center(el), el.angle),
+        turn: fixed ? undefined : rotate({ x: el.x + el.w / 2, y: el.y - stalk }, center(el), el.angle),
         middle: center(el),
       };
     }
     const box = boxOf(
-      chosen.flatMap(el => {
+      shown.flatMap(el => {
         const b = bounds(el, byId);
         return [b, { x: b.x + b.w, y: b.y + b.h }];
       }),
@@ -236,7 +316,7 @@
       ],
       corners: [],
       ends: [],
-      turn: { x: box.x + box.w / 2, y: box.y - stalk },
+      turn: fixed ? undefined : { x: box.x + box.w / 2, y: box.y - stalk },
       middle: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
     };
   }
@@ -290,7 +370,7 @@
 
   const shapeAt = (at: Point, except: string) =>
     hitTest(
-      elements.filter(el => el.id !== except && isShape(el) && el.type !== 'text'),
+      elements.filter(el => el.id !== except && isShape(el) && el.type !== 'text' && el.type !== 'frame'),
       at,
       byId,
     )?.id;
@@ -318,6 +398,34 @@
     const placed = added.map((el, i) => ({ ...el, z: z + i + 1 }));
     set([...elements, ...placed]);
     selected = new Set(placed.map(el => el.id));
+  }
+
+  /** the elements without some, with the arrows that were attached to those left where they are */
+  function without(gone: ReadonlySet<string>) {
+    return elements
+      .filter(el => !gone.has(el.id))
+      .map(el =>
+        el.type === 'arrow' && (gone.has(el.from ?? '') || gone.has(el.to ?? ''))
+          ? freed(el, id => !gone.has(id))
+          : el,
+      );
+  }
+
+  /** takes away whatever lies along the way the eraser went */
+  function erase(from: Point, to: Point) {
+    const slack = 6 / view.zoom;
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / slack));
+    const gone = new Set<string>();
+    for (let i = 0; i <= steps; i++) {
+      const at = { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps };
+      for (const el of elements) {
+        if (!el.locked && hits(el, at, byId, slack)) gone.add(el.id);
+      }
+    }
+    if (!gone.size) return;
+    set(without(gone));
+    selected = new Set([...selected].filter(id => byId.has(id)));
+    invalidate();
   }
 
   function press(event: PointerEvent) {
@@ -349,14 +457,30 @@
       gesture = { ...base, kind: 'draw', raw: [rawPoint(event)] };
       return schedule();
     }
-    if (tool === 'rect' || tool === 'arrow') {
+    if (tool === 'eraser') {
+      gesture = { ...base, kind: 'erase', last: from };
+      return erase(from, from);
+    }
+    if (isDrawn(tool)) {
       const id = newId();
       if (!room(1)) return;
-      const el: SketchElement = { id, type: tool, x: from.x, y: from.y, w: 0, h: 0, angle: 0, z: 0, style };
+      const el: SketchElement = { id, type: tool, x: from.x, y: from.y, w: 0, h: 0, angle: 0, z: 0, style, color };
       if (tool === 'arrow') el.from = shapeAt(from, id);
+      if (!isLinear(el) && tool !== 'frame') el.fill = fill;
+      if (tool === 'frame') el.text = $LL.sketchFrameName();
       add(el);
       gesture = { ...base, kind: 'create', id };
       return lift([id]);
+    }
+    if (tool === 'text') {
+      if (!room(1)) return;
+      add({ id: newId(), type: 'text', x: from.x, y: from.y - 12, w: 220, h: 24, angle: 0, z: 0, style, color });
+      // kept once something has been written
+      composing = base.before;
+      tool = 'select';
+      invalidate();
+      event.preventDefault();
+      return void edit(elements.at(-1)!);
     }
     if (tool === 'note') {
       if (!room(1)) return;
@@ -387,11 +511,10 @@
     const end = shown?.ends.findIndex(near) ?? -1;
 
     if (shown?.turn && near(shown.turn)) {
+      const moving = carried();
       // attached arrows that are turned by hand let go of what they are not turned with
-      set(
-        elements.map(el => (selected.has(el.id) && el.type === 'arrow' ? freed(el, isSelected) : el)),
-      );
-      gesture = { ...base, kind: 'rotate', around: shown.middle, turning: elements };
+      set(elements.map(el => (moving.has(el.id) && el.type === 'arrow' ? freed(el, id => moving.has(id)) : el)));
+      gesture = { ...base, kind: 'rotate', around: shown.middle, moving, turning: elements };
     } else if (corner) {
       gesture = { ...base, kind: 'resize', id: only, sx: corner.sx, sy: corner.sy };
     } else if (end >= 0) {
@@ -412,9 +535,13 @@
         return schedule();
       }
       if (!selected.has(hit.id)) selected = withGroups([hit.id]);
-      gesture = { ...base, kind: 'move' };
+      // nothing moves when what was taken hold of is locked
+      if (hit.locked) return schedule();
+      const moving = new Set([...carried()].filter(id => !byId.get(id)!.locked));
+      gesture = { ...base, kind: 'move', moving };
+      return lift(moving);
     }
-    lift(selected);
+    lift(gesture.kind === 'rotate' ? gesture.moving : selected);
   }
 
   function drag(event: PointerEvent) {
@@ -422,9 +549,10 @@
       touches.set(event.pointerId, screenPoint(event));
       if (pinch) return movePinch();
     }
-    if (!gesture || event.pointerId !== gesture.pointer) return;
     const screen = screenPoint(event);
     const at = boardPoint(screen);
+    hover = at;
+    if (!gesture || event.pointerId !== gesture.pointer) return;
     const { before, from } = gesture;
     const update = (id: string, next: (el: SketchElement) => SketchElement) =>
       set(elements.map(el => (el.id === id ? next(el) : el)));
@@ -446,9 +574,13 @@
       case 'band':
         gesture.to = at;
         break;
+      case 'erase':
+        erase(gesture.last, at);
+        gesture.last = at;
+        break;
       case 'create':
         update(gesture.id, el =>
-          el.type === 'arrow'
+          isLinear(el)
             ? { ...el, w: at.x - from.x, h: at.y - from.y }
             : {
                 ...el,
@@ -459,21 +591,23 @@
               },
         );
         break;
-      case 'move':
+      case 'move': {
+        const { moving } = gesture;
         set(
           before.map(el => {
-            if (!selected.has(el.id)) return el;
+            if (!moving.has(el.id)) return el;
             if (el.type !== 'arrow' || (!el.from && !el.to)) return moved(el, at.x - from.x, at.y - from.y);
-            return moved(freed(el, isSelected), at.x - from.x, at.y - from.y);
+            return moved(freed(el, id => moving.has(id)), at.x - from.x, at.y - from.y);
           }),
         );
         break;
+      }
       case 'rotate': {
-        const { around, turning } = gesture;
+        const { around, turning, moving } = gesture;
         let by = Math.atan2(at.y - around.y, at.x - around.x) - Math.atan2(from.y - around.y, from.x - around.x);
         const snap = Math.PI / 12;
         if (event.shiftKey) by = Math.round(by / snap) * snap;
-        set(turning.map(el => (selected.has(el.id) ? turned(el, around, by) : el)));
+        set(turning.map(el => (moving.has(el.id) ? turned(el, around, by) : el)));
         break;
       }
       case 'resize': {
@@ -519,7 +653,7 @@
       if (room(1)) set([...elements, { ...strokeElement(done.raw, style, 0.5 / view.zoom), z: topZ(elements) + 1 }]);
     } else if (done.kind === 'band') {
       const band = boxOf([done.from, at]);
-      selected = withGroups(elements.filter(el => overlaps(bounds(el, byId), band)).map(el => el.id));
+      selected = withGroups(elements.filter(el => !el.locked && overlaps(bounds(el, byId), band)).map(el => el.id));
     } else if (done.kind === 'create') {
       const el = byId.get(done.id)!;
       if (Math.hypot(at.x - done.from.x, at.y - done.from.y) < 4) {
@@ -529,7 +663,7 @@
         set(elements.map(other => (other.id === el.id ? { ...other, to: shapeAt(at, el.id) } : other)));
       }
       tool = 'select';
-    } else if (done.kind !== 'pan' && at.x === done.from.x && at.y === done.from.y) {
+    } else if (done.kind !== 'pan' && done.kind !== 'erase' && at.x === done.from.x && at.y === done.from.y) {
       // a click: nothing was moved, so attachments stay as they were
       set(done.before);
     }
@@ -597,29 +731,142 @@
   function doubleClick(event: MouseEvent) {
     if (readOnly) return;
     const hit = hitTest(elements, boardPoint(screenPoint(event)), byId);
-    if (hit && isShape(hit)) void edit(hit);
+    if (hit && isShape(hit) && !hit.locked) void edit(hit);
   }
 
   function finishEditing() {
     const el = editing;
     if (!el || !textbox) return;
     const text = textbox.value;
-    editing = undefined;
-    if (text !== (el.text ?? '')) change(elements.map(other => (other.id === el.id ? { ...other, text } : other)));
+    // text on its own is as tall as its lines, a shape keeps its size
+    const height = el.type === 'text' ? Math.max(24, Math.round(textbox.scrollHeight / view.zoom)) : el.h;
+    const before = composing;
+    editing = composing = undefined;
+    if (el.type === 'text' && !text.trim()) {
+      // text with nothing written is nothing
+      if (before) {
+        set(before);
+        selected = new Set();
+        invalidate();
+      } else {
+        change(without(new Set([el.id])));
+        selected = new Set();
+      }
+      return;
+    }
+    if (text === (el.text ?? '')) return;
+    const next = elements.map(other => (other.id === el.id ? { ...other, text, h: height } : other));
+    if (!before) return change(next);
+    set(next);
+    record(before);
+    invalidate();
   }
 
   function remove() {
-    if (!selected.size) return;
-    change(
+    const gone = unlocked();
+    if (!gone.size) return;
+    change(without(gone));
+    selected = new Set([...selected].filter(id => byId.has(id)));
+  }
+
+  /** changes the selected elements that may be changed and that the change is for */
+  function apply(next: (el: SketchElement) => SketchElement | undefined) {
+    const ids = unlocked();
+    let changed = false;
+    const all = elements.map(el => {
+      const made = ids.has(el.id) ? next(el) : undefined;
+      changed ||= !!made;
+      return made ?? el;
+    });
+    if (changed) change(all);
+  }
+
+  /** the color of what is selected, and of what is drawn next */
+  function paintWith(which: 'color' | 'fill', picked: DiagramColor) {
+    // the usual color of an outline, or no fill, is left out
+    const value = picked === 'default' ? undefined : picked;
+    if (which === 'color') color = value;
+    else fill = value;
+    picking = undefined;
+    apply(el => {
+      // a sticky note looks the same as in diagrams
+      if (el.type === 'note') return;
+      if (which === 'fill' && !['rect', 'ellipse', 'diamond'].includes(el.type)) return;
+      return el[which] === value ? undefined : { ...el, [which]: value };
+    });
+  }
+
+  function restack(to: 'front' | 'back') {
+    const ids = unlocked();
+    if (ids.size) change(restacked(elements, ids, to));
+  }
+
+  function group() {
+    if (unlocked().size < 2) return;
+    const id = newId();
+    apply(el => ({ ...el, group: id }));
+  }
+
+  const ungroup = () => apply(el => (el.group ? { ...el, group: undefined } : undefined));
+
+  function toggleLock() {
+    const ids = new Set(selected);
+    if (!ids.size) return;
+    const locked = anyLocked ? undefined : true;
+    change(elements.map(el => (ids.has(el.id) ? { ...el, locked } : el)));
+  }
+
+  function copied() {
+    const ids = carried();
+    // attached arrows also carry where their ends are, for when they are pasted without their shapes
+    return clipboardText(
       elements
-        .filter(el => !selected.has(el.id))
-        .map(el =>
-          el.type === 'arrow' && (selected.has(el.from ?? '') || selected.has(el.to ?? ''))
-            ? freed(el, id => !selected.has(id))
-            : el,
-        ),
+        .filter(el => ids.has(el.id))
+        .map(el => (el.type === 'arrow' ? { ...freed(el), from: el.from, to: el.to } : el)),
     );
-    selected = new Set();
+  }
+
+  /** adds copied elements, moved by what the given function says of the box around them */
+  function place(text: string, offset: (box: { x: number; y: number; w: number; h: number }) => Point) {
+    const found = pasted(text);
+    if (!found.length || !room(found.length)) return false;
+    const map = new Map(found.map(el => [el.id, el]));
+    const box = boxOf(
+      found.flatMap(el => {
+        const b = bounds(el, map);
+        return [b, { x: b.x + b.w, y: b.y + b.h }];
+      }),
+    );
+    const by = offset(box);
+    const before = elements;
+    add(...found.map(el => moved(el, by.x, by.y)));
+    record(before);
+    invalidate();
+    return true;
+  }
+
+  const duplicate = () => {
+    if (selected.size) place(copied(), () => ({ x: 16, y: 16 }));
+  };
+
+  function copy(event: ClipboardEvent) {
+    if (editing || !selected.size) return;
+    event.clipboardData?.setData('text/plain', copied());
+    event.preventDefault();
+  }
+
+  function cut(event: ClipboardEvent) {
+    if (editing || readOnly) return;
+    copy(event);
+    remove();
+  }
+
+  /** puts what was copied, from this board or another, under the pointer */
+  function paste(event: ClipboardEvent) {
+    if (editing || readOnly || gesture) return;
+    const at = hover ?? boardPoint({ x: holder.clientWidth / 2, y: holder.clientHeight / 2 });
+    const text = event.clipboardData?.getData('text/plain') ?? '';
+    if (place(text, box => ({ x: at.x - box.x - box.w / 2, y: at.y - box.y - box.h / 2 }))) event.preventDefault();
   }
 
   function keydown(event: KeyboardEvent) {
@@ -628,19 +875,24 @@
     if (editing || (gesture && key !== 'escape')) return;
     if (readOnly && key !== 'h') return;
     if (event.ctrlKey || event.metaKey) {
+      // copy, cut and paste are left to the browser, which then says so with their own events
       if (key === 'z' && !event.shiftKey) step(past, future);
       else if (key === 'y' || key === 'z') step(future, past);
+      else if (key === 'd') duplicate();
+      else if (key === 'g') event.shiftKey ? ungroup() : group();
       else return;
     } else if (key === 'delete' || key === 'backspace') remove();
+    else if (key === ']') restack('front');
+    else if (key === '[') restack('back');
     else if (key === 'escape') {
       cancel();
       selected = new Set();
       tool = 'select';
       schedule();
     } else {
-      const chosen = tools.find(t => t.key === key);
-      if (!chosen) return;
-      tool = chosen.tool;
+      const found = tools.find(t => t.key === key);
+      if (!found) return;
+      tool = found.tool;
     }
     event.preventDefault();
   }
@@ -649,8 +901,7 @@
   function restyle(next: SketchStyle) {
     style = next;
     // a sticky note looks the same either way
-    const restyled = (el: SketchElement) => selected.has(el.id) && el.type !== 'note' && el.style !== next;
-    if (elements.some(restyled)) change(elements.map(el => (restyled(el) ? { ...el, style: next } : el)));
+    apply(el => (el.type !== 'note' && el.style !== next ? { ...el, style: next } : undefined));
   }
 
   function download() {
@@ -677,7 +928,8 @@
     sized.observe(holder);
 
     const paint = () => {
-      theme = themes[document.documentElement.classList.contains('dark') ? 'dark' : 'light'];
+      dark = document.documentElement.classList.contains('dark');
+      theme = themes[dark ? 'dark' : 'light'];
       invalidate();
     };
     const themed = new MutationObserver(paint);
@@ -693,7 +945,7 @@
     };
   });
 
-  const group = 'flex gap-1 rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-800';
+  const box = 'flex gap-1 rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-800';
   const button = 'rounded-md p-2 hover:bg-gray-100 dark:hover:bg-gray-700';
   const pressed = 'bg-blue-600 text-white hover:bg-blue-600 dark:hover:bg-blue-600';
 </script>
@@ -701,7 +953,7 @@
 <div class="flex flex-col gap-2 text-gray-900 dark:text-gray-100">
   <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label={$LL.sketchToolbar()}>
     {#if !readOnly}
-      <div class={group}>
+      <div class={box}>
         {#each tools as item (item.tool)}
           {@const Icon = item.icon}
           <button
@@ -716,7 +968,7 @@
           </button>
         {/each}
       </div>
-      <div class={group}>
+      <div class={box}>
         {#each styles as item (item.option)}
           {@const Icon = item.icon}
           <button
@@ -731,7 +983,38 @@
           </button>
         {/each}
       </div>
-      <div class={group}>
+      <div class={box}>
+        {#each [{ which: 'color', label: $LL.sketchLineColor(), icon: Palette }, { which: 'fill', label: $LL.sketchFillColor(), icon: PaintBucket }] as const as item (item.which)}
+          {@const Icon = item.icon}
+          <button
+            type="button"
+            class="{button} {picking === item.which ? pressed : ''}"
+            aria-expanded={picking === item.which}
+            aria-label={item.label}
+            title={item.label}
+            onclick={() => (picking = picking === item.which ? undefined : item.which)}
+          >
+            <Icon class="h-5 w-5" aria-hidden="true" />
+          </button>
+        {/each}
+      </div>
+      <!-- always there: a toolbar that grew on selecting would move the board from under the pointer -->
+      <div class={box}>
+        {#each selectionActions as item (item.id)}
+          {@const Icon = item.icon}
+          <button
+            type="button"
+            class="{button} disabled:opacity-40 disabled:hover:bg-transparent"
+            aria-label={item.label}
+            title={item.label}
+            disabled={!item.enabled}
+            onclick={item.run}
+          >
+            <Icon class="h-5 w-5" aria-hidden="true" />
+          </button>
+        {/each}
+      </div>
+      <div class={box}>
         <button type="button" class={button} aria-label={$LL.sketchUndo()} title={$LL.sketchUndo()} onclick={undo}>
           <Undo2 class="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
         </button>
@@ -743,12 +1026,30 @@
         </button>
       </div>
     {/if}
-    <div class={group}>
+    <div class={box}>
       <button type="button" class={button} aria-label={$LL.sketchExport()} title={$LL.sketchExport()} onclick={download}>
         <Download class="h-5 w-5" aria-hidden="true" />
       </button>
     </div>
   </div>
+
+  {#if picking}
+    {@const which = picking}
+    <div class="flex flex-wrap gap-1" role="group" aria-label={which === 'color' ? $LL.sketchLineColor() : $LL.sketchFillColor()}>
+      {#each nodeColors as name (name)}
+        <button
+          type="button"
+          class="h-7 w-7 rounded-full border-2 border-gray-300 dark:border-gray-600"
+          style:background-color={which === 'fill' && name === 'default'
+            ? 'transparent'
+            : palette[dark ? 'dark' : 'light'][name][which === 'color' ? 'stroke' : 'fill']}
+          aria-label={colorNames[name]}
+          title={colorNames[name]}
+          onclick={() => paintWith(which, name)}
+        ></button>
+      {/each}
+    </div>
+  {/if}
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
@@ -760,6 +1061,9 @@
     role="application"
     aria-label={$LL.sketchCanvas()}
     onkeydown={keydown}
+    oncopy={copy}
+    oncut={cut}
+    onpaste={paste}
   >
     <canvas bind:this={still} style:position="absolute" style:inset="0" style:width="100%" style:height="100%"></canvas>
     <canvas
@@ -779,14 +1083,15 @@
     {#if editing}
       <textarea
         bind:this={textbox}
-        class="absolute resize-none border-2 border-blue-500 p-2 {editing.type === 'note'
+        class="absolute resize-none {editing.type === 'text' ? 'outline-2 outline-blue-500' : 'border-2 border-blue-500 p-2'} {editing.type === 'note'
           ? 'bg-yellow-200 text-center italic text-yellow-950'
-          : 'bg-white text-gray-900'}"
+          : 'bg-white text-gray-900'} {editing.type === 'text' ? 'overflow-hidden p-0' : ''}"
+        style:line-height="{20 * view.zoom}px"
         style:font-family={editing.type === 'note' ? HAND : undefined}
         style:left="{view.x + editing.x * view.zoom}px"
         style:top="{view.y + editing.y * view.zoom}px"
         style:width="{editing.w * view.zoom}px"
-        style:height="{Math.max(editing.h, 40) * view.zoom}px"
+        style:height="{(editing.type === 'frame' ? 36 : Math.max(editing.h, editing.type === 'text' ? 24 : 40)) * view.zoom}px"
         style:font-size="{16 * view.zoom}px"
         style:transform="rotate({editing.angle}rad)"
         aria-label={$LL.sketchText()}
@@ -794,6 +1099,13 @@
         dir="auto"
         value={editing.text ?? ''}
         onblur={finishEditing}
+        oninput={event => {
+          if (editing?.type !== 'text') return;
+          // grows with what is written, so its height can be read when done
+          const field = event.currentTarget;
+          field.style.height = 'auto';
+          field.style.height = `${field.scrollHeight}px`;
+        }}
         onkeydown={event => {
           if (event.key === 'Escape') finishEditing();
         }}></textarea>

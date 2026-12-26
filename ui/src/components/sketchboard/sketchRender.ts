@@ -5,8 +5,9 @@ import type { RoughCanvas } from 'roughjs/bin/canvas';
 import type { Drawable, Options } from 'roughjs/bin/core';
 import { getStroke } from 'perfect-freehand';
 
+import { palette } from '../diagram/palette';
 import { HAND, NOTE_TILT, sticky } from '../diagram/stickyNote';
-import { arrowEnds, bounds, center, overlaps, seedOf } from './sketchModel';
+import { arrowEnds, bounds, center, isLinear, overlaps, seedOf } from './sketchModel';
 import type { Box, Point, SketchElement } from './sketchModel';
 
 export interface View {
@@ -17,14 +18,15 @@ export interface View {
 }
 
 export interface Theme {
+  name: 'light' | 'dark';
   ink: string;
   note: { fill: string; ink: string };
   background: string;
 }
 
 export const themes: Record<'light' | 'dark', Theme> = {
-  light: { ink: '#1f2937', note: sticky.light, background: '#ffffff' },
-  dark: { ink: '#e5e7eb', note: sticky.dark, background: '#111827' },
+  light: { name: 'light', ink: '#1f2937', note: sticky.light, background: '#ffffff' },
+  dark: { name: 'dark', ink: '#e5e7eb', note: sticky.dark, background: '#111827' },
 };
 
 const FONT = '16px ui-sans-serif, system-ui, sans-serif';
@@ -62,10 +64,13 @@ export function strokePath(el: SketchElement) {
   return path;
 }
 
+const inkOf = (el: SketchElement, theme: Theme) =>
+  !el.color || el.color === 'default' ? theme.ink : palette[theme.name][el.color].stroke;
+
 function roughOptions(el: SketchElement, theme: Theme): Options {
   return {
     seed: seedOf(el.id),
-    stroke: theme.ink,
+    stroke: inkOf(el, theme),
     strokeWidth: 1.5,
     roughness: 1.2,
   };
@@ -74,14 +79,44 @@ function roughOptions(el: SketchElement, theme: Theme): Options {
 // a drawable holds the colours it was made with, so each theme keeps its own
 const darkDrawables = new WeakMap<SketchElement, Drawable>();
 
-function sketchyRect(roughCanvas: RoughCanvas, el: SketchElement, theme: Theme) {
+const diamondPoints = (el: SketchElement): [number, number][] => [
+  [el.w / 2, 0],
+  [el.w, el.h / 2],
+  [el.w / 2, el.h],
+  [0, el.h / 2],
+];
+
+/** the outline of a shape, for filling it and for drawing it clean */
+function outline(ctx: CanvasRenderingContext2D, el: SketchElement) {
+  ctx.beginPath();
+  if (el.type === 'ellipse') ctx.ellipse(el.w / 2, el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2);
+  else if (el.type === 'diamond') diamondPoints(el).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  else ctx.rect(0, 0, el.w, el.h);
+  ctx.closePath();
+}
+
+function sketchyShape(roughCanvas: RoughCanvas, el: SketchElement, theme: Theme) {
   const cache = theme === themes.dark ? darkDrawables : drawables;
   let drawable = cache.get(el);
   if (!drawable) {
-    drawable = roughCanvas.generator.rectangle(0, 0, el.w, el.h, roughOptions(el, theme));
+    const options = roughOptions(el, theme);
+    const { generator } = roughCanvas;
+    drawable =
+      el.type === 'ellipse'
+        ? generator.ellipse(el.w / 2, el.h / 2, el.w, el.h, options)
+        : el.type === 'diamond'
+          ? generator.polygon(diamondPoints(el), options)
+          : generator.rectangle(0, 0, el.w, el.h, options);
     cache.set(el, drawable);
   }
   roughCanvas.draw(drawable);
+}
+
+/** how wide a line of words may be, which is narrower where the sides of a shape lean in */
+function roomFor(el: SketchElement) {
+  if (el.type === 'ellipse') return el.w * 0.75;
+  if (el.type === 'diamond') return el.w * 0.55;
+  return el.w - (el.type === 'note' ? 24 : 16);
 }
 
 function wrap(ctx: CanvasRenderingContext2D, el: SketchElement) {
@@ -92,7 +127,7 @@ function wrap(ctx: CanvasRenderingContext2D, el: SketchElement) {
     let line = '';
     for (const word of paragraph.split(' ')) {
       const longer = line ? `${line} ${word}` : word;
-      if (line && ctx.measureText(longer).width > el.w - (el.type === 'note' ? 24 : 16)) {
+      if (line && ctx.measureText(longer).width > roomFor(el)) {
         wrapped.push(line);
         line = word;
       } else line = longer;
@@ -109,7 +144,7 @@ function drawText(ctx: CanvasRenderingContext2D, el: SketchElement, color: strin
   ctx.font = el.type === 'note' ? NOTE_FONT : FONT;
   ctx.fillStyle = color;
   ctx.textBaseline = 'top';
-  const centered = el.type === 'rect' || el.type === 'note';
+  const centered = ['rect', 'ellipse', 'diamond', 'note'].includes(el.type);
   ctx.textAlign = centered ? 'center' : 'start';
   const wrapped = wrap(ctx, el);
   const top = centered ? (el.h - wrapped.length * LINE_HEIGHT) / 2 + 2 : 2;
@@ -144,21 +179,25 @@ function drawArrow(
     x: b.x - 12 * Math.cos(angle + side * 0.45),
     y: b.y - 12 * Math.sin(angle + side * 0.45),
   }));
+  // a line is an arrow without its head
+  const heads = el.type === 'arrow' ? head : [];
   if (el.style === 'sketchy') {
     // not kept: the ends move with the shapes they are attached to
     const options = { ...roughOptions(el, theme), roughness: 0.8 };
     roughCanvas.line(a.x, a.y, b.x, b.y, options);
-    head.forEach(h => roughCanvas.line(b.x, b.y, h.x, h.y, options));
+    heads.forEach(h => roughCanvas.line(b.x, b.y, h.x, h.y, options));
     return;
   }
-  ctx.strokeStyle = theme.ink;
+  ctx.strokeStyle = inkOf(el, theme);
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(a.x, a.y);
   ctx.lineTo(b.x, b.y);
-  ctx.moveTo(head[0].x, head[0].y);
-  ctx.lineTo(b.x, b.y);
-  ctx.lineTo(head[1].x, head[1].y);
+  if (heads.length) {
+    ctx.moveTo(head[0].x, head[0].y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(head[1].x, head[1].y);
+  }
   ctx.stroke();
 }
 
@@ -169,7 +208,7 @@ export function drawElement(
   byId: Map<string, SketchElement>,
   theme: Theme,
 ) {
-  if (el.type === 'arrow') {
+  if (isLinear(el)) {
     drawArrow(ctx, roughCanvas, el, arrowEnds(el, byId), theme);
     return;
   }
@@ -179,20 +218,43 @@ export function drawElement(
   ctx.rotate(el.angle);
   ctx.translate(-el.w / 2, -el.h / 2);
   if (el.type === 'draw') {
-    ctx.fillStyle = theme.ink;
+    ctx.fillStyle = inkOf(el, theme);
     ctx.fill(strokePath(el));
   } else if (el.type === 'note') {
     drawNote(ctx, el, theme);
-  } else if (el.type === 'rect') {
-    if (el.style === 'sketchy') sketchyRect(roughCanvas, el, theme);
+  } else if (el.type === 'frame') {
+    drawFrame(ctx, el, theme);
+  } else if (el.type !== 'text') {
+    if (el.fill) {
+      ctx.fillStyle = palette[theme.name][el.fill].fill;
+      outline(ctx, el);
+      ctx.fill();
+    }
+    if (el.style === 'sketchy') sketchyShape(roughCanvas, el, theme);
     else {
-      ctx.strokeStyle = theme.ink;
+      ctx.strokeStyle = inkOf(el, theme);
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(0, 0, el.w, el.h);
+      outline(ctx, el);
+      ctx.stroke();
     }
   }
-  drawText(ctx, el, el.type === 'note' ? theme.note.ink : theme.ink);
+  if (el.type !== 'frame') drawText(ctx, el, el.type === 'note' ? theme.note.ink : inkOf(el, theme));
   ctx.restore();
+}
+
+/** a thin box with its name inside the top, around a part of the board */
+function drawFrame(ctx: CanvasRenderingContext2D, el: SketchElement, theme: Theme) {
+  ctx.strokeStyle = inkOf(el, theme);
+  ctx.lineWidth = 1;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(0, 0, el.w, el.h);
+  ctx.setLineDash([]);
+  if (!el.text) return;
+  ctx.font = `600 ${FONT}`;
+  ctx.fillStyle = inkOf(el, theme);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'start';
+  ctx.fillText(el.text.split('\n')[0], ctx.direction === 'rtl' ? el.w - 8 : 8, 6, Math.max(el.w - 16, 1));
 }
 
 export const roughFor = (canvas: HTMLCanvasElement) => rough.canvas(canvas);

@@ -1384,14 +1384,23 @@ setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 |---|---|---|
 | Select | V | Move, resize and rotate. Drag over several to select them together, or Shift+click to add one. |
 | Hand | H | Move around the board. |
-| Rectangle | R | Drag to draw one. |
+| Rectangle, diamond, ellipse | R, I, O | Drag to draw one. |
 | Arrow | A | Drag to draw one. An end dropped on a shape or note stays attached to it. |
+| Line | L | Drag to draw one. |
 | Draw | D | Draw freehand, with pressure from a pen. |
+| Text | T | Click and type. |
 | Sticky note | N | Click to place one and type. |
-| Card | C | Click to place a card made of several elements, which move together. |
+| Card | C | Click to place a card made of several elements, which are grouped. |
+| Frame | F | Drag around a part of the board to name it. Moving the frame moves what is wholly inside it. |
+| Eraser | E | Drag over what you want to remove. |
 
-- Double click a shape or note to write on it.
-- Shapes and lines are drawn **sketchy** or **clean**. Sticky notes look as they do in diagrams.
+- Double click a shape, note or frame to write on it.
+- Shapes, lines and arrows are drawn **sketchy** or **clean**. Sticky notes look as they do in diagrams.
+- **Line color** and **Fill color** set the colors of what is selected and of what you draw next.
+- With something selected you can duplicate it, bring it to the front (]) or send it to the back ([), group it
+  (Ctrl+G, ungroup with Ctrl+Shift+G) or lock it. A locked element can't be moved, changed or erased until someone
+  unlocks it; click it to select it.
+- Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste, also from one sketchboard to another. Ctrl+D duplicates.
 - Hold Shift while rotating to turn in steps of 15 degrees.
 - Scroll to move around, and pinch or hold Ctrl while scrolling to zoom.
 - Ctrl+Z undoes and Ctrl+Y redoes. Delete removes what is selected.
