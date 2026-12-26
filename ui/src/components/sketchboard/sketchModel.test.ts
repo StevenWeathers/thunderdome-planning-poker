@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { arrowEnds, center, corners, hitTest, resized, seedOf, simplify, strokeElement, turned } from './sketchModel';
+import {
+  arrowEnds,
+  center,
+  corners,
+  hitTest,
+  resized,
+  seedOf,
+  simplify,
+  strokeElement,
+  turned,
+  linkFrom,
+  restacked,
+} from './sketchModel';
 import type { SketchElement } from './sketchModel';
 
 const rect = (id: string, x: number, y: number, angle = 0): SketchElement => ({
@@ -85,5 +97,26 @@ describe('sketchModel', () => {
   it('gives an element the same seed every time', () => {
     expect(seedOf('abc')).toBe(seedOf('abc'));
     expect(seedOf('abc')).not.toBe(seedOf('abd'));
+  });
+
+  it('steps past the next element that overlaps, not one out of the way', () => {
+    const list = [rect('a', 0, 0), rect('far', 500, 0), rect('b', 20, 20)].map((el, i) => ({ ...el, z: i }));
+    const order = (elements: SketchElement[]) => elements.map(el => el.id);
+
+    const up = restacked(list, new Set(['a']), 'forward');
+    expect(order(up)).toEqual(['far', 'b', 'a']);
+    expect(up.map(el => el.z)).toEqual([0, 1, 2]);
+    expect(order(restacked(up, new Set(['a']), 'backward'))).toEqual(['far', 'a', 'b']);
+    // nothing over it to get past
+    expect(restacked(list, new Set(['far']), 'forward')).toBe(list);
+  });
+
+  it('takes only addresses that are safe to open', () => {
+    expect(linkFrom(' example.com/a ')).toBe('https://example.com/a');
+    expect(linkFrom('mailto:a@example.com')).toBe('mailto:a@example.com');
+    expect(linkFrom('localhost:8080/x')).toBe('https://localhost:8080/x');
+    for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', '']) {
+      expect(linkFrom(bad)).toBeUndefined();
+    }
   });
 });

@@ -1,39 +1,26 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import {
-    BringToFront,
     Circle,
-    Copy,
     Diamond,
     Download,
     Eraser,
     Frame,
-    Group,
     Hand,
-    Lock,
-    LockOpen,
     Minus,
-    PaintBucket,
-    Palette,
-    SendToBack,
-    Type,
-    Ungroup,
     MousePointer2,
     MoveUpRight,
     PanelsTopLeft,
     Pencil,
     Redo2,
-    Ruler,
-    Signature,
     Square,
     StickyNote,
-    Trash2,
+    Type,
     Undo2,
   } from '@lucide/svelte';
 
-  import { palette } from '../diagram/palette';
-  import { nodeColors } from '../diagram/diagramRender';
-  import { NOTE_SIZE, HAND } from '../diagram/stickyNote';
+  import SketchProperties, { type Layer, type Look } from './SketchProperties.svelte';
+  import { NOTE_SIZE } from '../diagram/stickyNote';
   import LL from '../../i18n/i18n-svelte';
   import {
     MAX_ELEMENTS,
@@ -49,6 +36,7 @@
     hits,
     isLinear,
     isShape,
+    linkMark,
     moved,
     newId,
     overlaps,
@@ -59,12 +47,12 @@
     topZ,
     turned,
   } from './sketchModel';
-  import type { Point, SketchElement, SketchKind, SketchStyle } from './sketchModel';
+  import type { Point, SketchElement, SketchKind } from './sketchModel';
   import { clipboardText, pasted } from './sketchClipboard';
   import { merged, ordered } from './sketchMerge';
   import type { SketchChange } from './sketchMerge';
   import type { Collaborator, PresenceState } from './sketchLive';
-  import { drawElement, drawScene, roughFor, themes } from './sketchRender';
+  import { drawElement, noteColors, noteWriting, drawScene, roughFor, themes } from './sketchRender';
   import type { Theme, View } from './sketchRender';
   import type { DiagramColor } from '../../types/diagram';
 
@@ -115,24 +103,6 @@
     { tool: 'frame' as const, label: $LL.sketchToolFrame(), key: 'f', icon: Frame },
     { tool: 'eraser' as const, label: $LL.sketchToolEraser(), key: 'e', icon: Eraser },
   ]);
-  const colorNames = $derived<Record<DiagramColor, string>>({
-    default: $LL.diagramColorDefault(),
-    gray: $LL.diagramColorGray(),
-    red: $LL.diagramColorRed(),
-    orange: $LL.diagramColorOrange(),
-    yellow: $LL.diagramColorYellow(),
-    green: $LL.diagramColorGreen(),
-    teal: $LL.diagramColorTeal(),
-    blue: $LL.diagramColorBlue(),
-    indigo: $LL.diagramColorIndigo(),
-    purple: $LL.diagramColorPurple(),
-    pink: $LL.diagramColorPink(),
-  });
-  const styles = $derived([
-    { option: 'sketchy' as const, label: $LL.sketchStyleSketchy(), icon: Signature },
-    { option: 'clean' as const, label: $LL.sketchStyleClean(), icon: Ruler },
-  ]);
-
   type Raw = Point & { pressure?: number };
   type Gesture = { pointer: number; before: SketchElement[]; from: Point } & (
     | { kind: 'pan'; view: View; screen: Point }
@@ -148,13 +118,18 @@
 
   // someone who can't draw can still move around
   let tool = $state<Tool>(untrack(() => (readOnly ? 'hand' : 'select')));
-  let style = $state<SketchStyle>('sketchy');
+  // how what is drawn next looks
+  let next = $state<Look>({ color: 'default', fill: 'default', strokeWidth: 1, dash: 'solid', style: 'sketchy', round: false, font: 'hand',
+    fontSize: 16,
+    align: 'center',
+    valign: 'middle',
+    opacity: 100,
+  });
+  // notes keep their own, so that a color chosen for shapes does not take the yellow from the next note
+  let nextNote = $state<Look>({ ...untrack(() => next) });
+  let linking = $state(false);
   // goes up with each change to the elements, for what is shown about the selection
   let version = $state(0);
-  // for what is drawn next, and left out for the usual ones
-  let color = $state<DiagramColor>();
-  let fill = $state<DiagramColor>();
-  let picking = $state<'color' | 'fill'>();
   // whose view is being kept to
   let following = $state<string>();
   let dark = $state(false);
@@ -205,20 +180,82 @@
   const picked = $derived((void version, chosen()));
   const anyLocked = $derived(picked.some(el => el.locked));
   const anyGrouped = $derived(picked.some(el => el.group));
-  const selectionActions = $derived([
-    { id: 'duplicate', label: $LL.sketchDuplicate(), icon: Copy, enabled: picked.length > 0, run: duplicate },
-    { id: 'front', label: $LL.sketchToFront(), icon: BringToFront, enabled: picked.length > 0, run: () => restack('front') },
-    { id: 'back', label: $LL.sketchToBack(), icon: SendToBack, enabled: picked.length > 0, run: () => restack('back') },
-    { id: 'group', label: $LL.sketchGroup(), icon: Group, enabled: picked.length > 1, run: group },
-    { id: 'ungroup', label: $LL.sketchUngroup(), icon: Ungroup, enabled: anyGrouped, run: ungroup },
-    {
-      id: 'lock',
-      label: anyLocked ? $LL.sketchUnlock() : $LL.sketchLock(),
-      icon: anyLocked ? LockOpen : Lock,
-      enabled: picked.length > 0,
-      run: toggleLock,
-    },
-  ]);
+
+  const SHAPES: SketchKind[] = ['rect', 'ellipse', 'diamond'];
+  const LINES: SketchKind[] = [...SHAPES, 'arrow', 'line'];
+  /** which kinds of element each property changes */
+  const applies: Record<keyof Look, (kind: SketchKind) => boolean> = {
+    color: () => true,
+    fill: kind => SHAPES.includes(kind) || kind === 'note',
+    strokeWidth: kind => LINES.includes(kind) || kind === 'draw',
+    dash: kind => LINES.includes(kind),
+    style: kind => LINES.includes(kind),
+    round: kind => kind === 'rect' || kind === 'diamond',
+    font: kind => kind === 'note',
+    fontSize: kind => kind === 'note',
+    align: kind => kind === 'note',
+    valign: kind => kind === 'note',
+    opacity: () => true,
+  };
+
+  /** as shown in the panel: what is left out of an element is the usual */
+  const lookOf = (el: SketchElement): Look => ({
+    color: el.color ?? 'default',
+    fill: el.fill ?? 'default',
+    strokeWidth: el.strokeWidth ?? 1,
+    dash: el.dash ?? 'solid',
+    style: el.style,
+    round: !!el.round,
+    font: el.font ?? 'hand',
+    fontSize: el.fontSize ?? 16,
+    align: el.align ?? 'center',
+    valign: el.valign ?? 'middle',
+    opacity: el.opacity ?? 100,
+  });
+
+  const USUAL: Partial<Record<keyof Look, unknown[]>> = {
+    color: ['default'],
+    fill: ['default'],
+    strokeWidth: [1],
+    dash: ['solid'],
+    round: [false],
+    font: ['hand'],
+    fontSize: [16],
+    align: ['center'],
+    valign: ['middle'],
+    opacity: [100],
+  };
+
+  /** as kept on an element, leaving out what is the usual */
+  const kept = <K extends keyof Look>(key: K, value: Look[K]) =>
+    key !== 'style' && USUAL[key].includes(value) ? undefined : value;
+
+  const nextFor = (kind?: SketchKind) => (kind === 'note' ? nextNote : next);
+
+  const drawn = (kind: SketchKind) =>
+    Object.fromEntries(
+      (Object.keys(applies) as (keyof Look)[])
+        .filter(key => key !== 'style' && applies[key](kind))
+        .map(key => [key, kept(key, nextFor(kind)[key])]),
+    ) as Partial<SketchElement>;
+
+  const panelKind = $derived(tool === 'select' || tool === 'hand' || tool === 'card' || tool === 'eraser' ? undefined : tool);
+  const shown = $derived(
+    new Set(
+      (Object.keys(applies) as (keyof Look)[]).filter(key =>
+        picked.length ? picked.some(el => applies[key](el.type)) : panelKind && applies[key](panelKind),
+      ),
+    ),
+  );
+  const values = $derived.by(() => {
+    if (!picked.length) return nextFor(panelKind);
+    const found: Partial<Look> = {};
+    for (const key of shown) {
+      const all = new Set(picked.filter(el => applies[key](el.type)).map(el => lookOf(el)[key]));
+      if (all.size === 1) Object.assign(found, { [key]: [...all][0] });
+    }
+    return found;
+  });
   /** what is selected and may be changed */
   const unlocked = () => new Set(chosen().flatMap(el => (fixed(el) ? [] : [el.id])));
   /** what goes along when the selection is moved or copied, which for a frame is what is inside it */
@@ -335,8 +372,8 @@
         ? {
             stroke: {
               id: drawing.id,
-              style,
-              color,
+              style: next.style,
+              ...(drawn('draw') as object),
               points: drawing.raw.flatMap(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]),
             },
           }
@@ -388,7 +425,8 @@
       if (el) drawElement(ctx, roughCanvas, el, byId, theme);
     }
     if (gesture?.kind === 'draw' && gesture.raw.length > 1) {
-      drawElement(ctx, roughCanvas, { ...strokeElement(gesture.raw, style, 0, gesture.id), color }, byId, theme);
+      const stroke = strokeElement(gesture.raw, next.style, 0, gesture.id);
+      drawElement(ctx, roughCanvas, { ...stroke, ...drawn('draw') }, byId, theme);
     }
     for (const el of drafts) drawElement(ctx, roughCanvas, el, byId, theme);
     drawOthers(ctx);
@@ -600,6 +638,14 @@
     invalidate();
   }
 
+  /** a drawing tool lets go of the selection, so the look chosen next is for what is drawn, not for what was */
+  function pick(picked: Tool) {
+    tool = picked;
+    if (picked !== 'select' && picked !== 'hand') selected = new Set();
+    linking = false;
+    schedule();
+  }
+
   function press(event: PointerEvent) {
     // scrolling the board into view would move it from under the pointer
     holder.focus({ preventScroll: true });
@@ -621,6 +667,20 @@
 
     const screen = screenPoint(event);
     const from = boardPoint(screen);
+    // a handle of the selection is taken hold of before a mark that is near it
+    const held = handles();
+    const onHandle = [...(held?.corners.map(c => c.at) ?? []), ...(held?.ends ?? [])].some(
+      at => Math.hypot(at.x - from.x, at.y - from.y) <= 12 / view.zoom,
+    );
+    if ((tool === 'select' || tool === 'hand' || readOnly) && event.button === 0 && !onHandle) {
+      const marked = elements.findLast(el => {
+        if (!el.link) return false;
+        const mark = linkMark(el, byId);
+        return Math.hypot(mark.x - from.x, mark.y - from.y) <= 10;
+      });
+      if (marked) return void window.open(marked.link, '_blank', 'noopener,noreferrer');
+    }
+    linking = false;
     const base = { pointer: event.pointerId, before: elements, from };
 
     if (tool === 'hand' || event.button === 1 || readOnly) {
@@ -639,9 +699,9 @@
     if (isDrawn(tool)) {
       const id = newId();
       if (!room(1)) return;
-      const el: SketchElement = { id, type: tool, x: from.x, y: from.y, w: 0, h: 0, angle: 0, z: 0, style, color };
+      const el: SketchElement = { id, type: tool, x: from.x, y: from.y, w: 0, h: 0, angle: 0, z: 0, style: next.style };
+      Object.assign(el, drawn(tool));
       if (tool === 'arrow') el.from = shapeAt(from, id);
-      if (!isLinear(el) && tool !== 'frame') el.fill = fill;
       if (tool === 'frame') el.text = $LL.sketchFrameName();
       add(el);
       gesture = { ...base, kind: 'create', id };
@@ -649,7 +709,8 @@
     }
     if (tool === 'text') {
       if (!room(1)) return;
-      add({ id: newId(), type: 'text', x: from.x, y: from.y - 12, w: 220, h: 24, angle: 0, z: 0, style, color });
+      const at = { x: from.x, y: from.y - 12, w: 220, h: 24, angle: 0, z: 0 };
+      add({ id: newId(), type: 'text', ...at, style: next.style, ...drawn('text') });
       // kept once something has been written
       composing = base.before;
       tool = 'select';
@@ -660,7 +721,8 @@
     if (tool === 'note') {
       if (!room(1)) return;
       const { w, h } = NOTE_SIZE;
-      add({ id: newId(), type: 'note', x: from.x - w / 2, y: from.y - h / 2, w, h, angle: 0, z: 0, style, text: '' });
+      const at = { x: from.x - w / 2, y: from.y - h / 2, w, h, angle: 0, z: 0 };
+      add({ id: newId(), type: 'note', ...at, style: next.style, text: '', ...drawn('note') });
       record(base.before);
       tool = 'select';
       invalidate();
@@ -670,7 +732,7 @@
     }
     if (tool === 'card') {
       const words = { title: $LL.sketchCardTitle(), text: $LL.sketchCardText(), button: $LL.sketchCardButton() };
-      const card = cardElements(from, style, words);
+      const card = cardElements(from, next.style, words);
       if (!room(card.length)) return;
       add(...card);
       record(base.before);
@@ -828,8 +890,8 @@
       // half a screen pixel, so a stroke drawn zoomed in keeps its detail
       if (room(1)) {
         // under the ID it was shown to others by, so theirs becomes the saved one
-        const stroke = strokeElement(done.raw, style, 0.5 / view.zoom, done.id);
-        set([...elements, { ...stroke, z: topZ(elements) + 1, color }]);
+        const stroke = strokeElement(done.raw, next.style, 0.5 / view.zoom, done.id);
+        set([...elements, { ...stroke, z: topZ(elements) + 1, ...drawn('draw') }]);
       }
     } else if (done.kind === 'band') {
       const band = boxOf([done.from, at]);
@@ -964,24 +1026,20 @@
     if (changed) change(all);
   }
 
-  /** the color of what is selected, and of what is drawn next */
-  function paintWith(which: 'color' | 'fill', picked: DiagramColor) {
-    // the usual color of an outline, or no fill, is left out
-    const value = picked === 'default' ? undefined : picked;
-    if (which === 'color') color = value;
-    else fill = value;
-    picking = undefined;
-    apply(el => {
-      // a sticky note looks the same as in diagrams
-      if (el.type === 'note') return;
-      if (which === 'fill' && !['rect', 'ellipse', 'diamond'].includes(el.type)) return;
-      return el[which] === value ? undefined : { ...el, [which]: value };
-    });
+  /** changes how the selection looks, and what is drawn next */
+  function paintWith<K extends keyof Look>(key: K, value: Look[K]) {
+    const notes = picked.length ? picked.every(el => el.type === 'note') : panelKind === 'note';
+    (notes ? nextNote : next)[key] = value;
+    const stored = kept(key, value);
+    apply(el => (!applies[key](el.type) || el[key] === stored ? undefined : { ...el, [key]: stored }));
+    holder.focus({ preventScroll: true });
   }
 
-  function restack(to: 'front' | 'back') {
+  function restack(to: Layer) {
     const ids = unlocked();
-    if (ids.size) change(restacked(elements, ids, to));
+    if (!ids.size) return;
+    const all = restacked(elements, ids, to);
+    if (all.some((el, i) => el !== elements[i])) change(all);
   }
 
   function group() {
@@ -998,6 +1056,8 @@
     const locked = anyLocked ? undefined : true;
     change(elements.map(el => (ids.has(el.id) ? { ...el, locked } : el)));
   }
+
+  const setLink = (link: string | undefined) => apply(el => (el.link === link ? undefined : { ...el, link }));
 
   function copied() {
     const ids = carried();
@@ -1063,10 +1123,11 @@
       else if (key === 'y' || key === 'z') redo();
       else if (key === 'd') duplicate();
       else if (key === 'g') event.shiftKey ? ungroup() : group();
+      else if (key === 'k' && picked.length === 1) linking = true;
+      else if (event.code === 'BracketRight') restack(event.shiftKey ? 'front' : 'forward');
+      else if (event.code === 'BracketLeft') restack(event.shiftKey ? 'back' : 'backward');
       else return;
     } else if (key === 'delete' || key === 'backspace') remove();
-    else if (key === ']') restack('front');
-    else if (key === '[') restack('back');
     else if (key === 'escape') {
       cancel();
       selected = new Set();
@@ -1075,16 +1136,9 @@
     } else {
       const found = tools.find(t => t.key === key);
       if (!found) return;
-      tool = found.tool;
+      pick(found.tool);
     }
     event.preventDefault();
-  }
-
-  /** applies the style to what is selected, and to what is drawn next */
-  function restyle(next: SketchStyle) {
-    style = next;
-    // a sticky note looks the same either way
-    apply(el => (el.type !== 'note' && el.style !== next ? { ...el, style: next } : undefined));
   }
 
   function download() {
@@ -1161,53 +1215,7 @@
             aria-pressed={tool === item.tool}
             aria-label={item.label}
             title="{item.label} ({item.key.toUpperCase()})"
-            onclick={() => (tool = item.tool)}
-          >
-            <Icon class="h-5 w-5" aria-hidden="true" />
-          </button>
-        {/each}
-      </div>
-      <div class={box}>
-        {#each styles as item (item.option)}
-          {@const Icon = item.icon}
-          <button
-            type="button"
-            class="{button} {style === item.option ? pressed : ''}"
-            aria-pressed={style === item.option}
-            aria-label={item.label}
-            title={item.label}
-            onclick={() => restyle(item.option)}
-          >
-            <Icon class="h-5 w-5" aria-hidden="true" />
-          </button>
-        {/each}
-      </div>
-      <div class={box}>
-        {#each [{ which: 'color', label: $LL.sketchLineColor(), icon: Palette }, { which: 'fill', label: $LL.sketchFillColor(), icon: PaintBucket }] as const as item (item.which)}
-          {@const Icon = item.icon}
-          <button
-            type="button"
-            class="{button} {picking === item.which ? pressed : ''}"
-            aria-expanded={picking === item.which}
-            aria-label={item.label}
-            title={item.label}
-            onclick={() => (picking = picking === item.which ? undefined : item.which)}
-          >
-            <Icon class="h-5 w-5" aria-hidden="true" />
-          </button>
-        {/each}
-      </div>
-      <!-- always there: a toolbar that grew on selecting would move the board from under the pointer -->
-      <div class={box}>
-        {#each selectionActions as item (item.id)}
-          {@const Icon = item.icon}
-          <button
-            type="button"
-            class="{button} disabled:opacity-40 disabled:hover:bg-transparent"
-            aria-label={item.label}
-            title={item.label}
-            disabled={!item.enabled}
-            onclick={item.run}
+            onclick={() => pick(item.tool)}
           >
             <Icon class="h-5 w-5" aria-hidden="true" />
           </button>
@@ -1220,9 +1228,6 @@
         <button type="button" class={button} aria-label={$LL.sketchRedo()} title={$LL.sketchRedo()} onclick={redo}>
           <Redo2 class="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
         </button>
-        <button type="button" class={button} aria-label={$LL.delete()} title={$LL.delete()} onclick={remove}>
-          <Trash2 class="h-5 w-5" aria-hidden="true" />
-        </button>
       </div>
     {/if}
     <div class={box}>
@@ -1232,24 +1237,7 @@
     </div>
   </div>
 
-  {#if picking}
-    {@const which = picking}
-    <div class="flex flex-wrap gap-1" role="group" aria-label={which === 'color' ? $LL.sketchLineColor() : $LL.sketchFillColor()}>
-      {#each nodeColors as name (name)}
-        <button
-          type="button"
-          class="h-7 w-7 rounded-full border-2 border-gray-300 dark:border-gray-600"
-          style:background-color={which === 'fill' && name === 'default'
-            ? 'transparent'
-            : palette[dark ? 'dark' : 'light'][name][which === 'color' ? 'stroke' : 'fill']}
-          aria-label={colorNames[name]}
-          title={colorNames[name]}
-          onclick={() => paintWith(which, name)}
-        ></button>
-      {/each}
-    </div>
-  {/if}
-
+  <div style:position="relative">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={holder}
@@ -1307,15 +1295,19 @@
       <textarea
         bind:this={textbox}
         class="absolute resize-none {editing.type === 'text' ? 'outline-2 outline-blue-500' : 'border-2 border-blue-500 p-2'} {editing.type === 'note'
-          ? 'bg-yellow-200 text-center italic text-yellow-950'
+          ? ''
           : 'bg-white text-gray-900'} {editing.type === 'text' ? 'overflow-hidden p-0' : ''}"
-        style:line-height="{20 * view.zoom}px"
-        style:font-family={editing.type === 'note' ? HAND : undefined}
+        style:line-height="{(editing.type === 'note' ? noteWriting(editing).line : 20) * view.zoom}px"
+        style:font-family={editing.type === 'note' ? noteWriting(editing).family : undefined}
+        style:font-style={editing.type === 'note' && noteWriting(editing).italic ? 'italic' : undefined}
+        style:text-align={editing.type === 'note' ? (editing.align ?? 'center') : undefined}
+        style:background-color={editing.type === 'note' ? noteColors(editing, dark ? 'dark' : 'light').fill : undefined}
+        style:color={editing.type === 'note' ? noteColors(editing, dark ? 'dark' : 'light').ink : undefined}
         style:left="{view.x + editing.x * view.zoom}px"
         style:top="{view.y + editing.y * view.zoom}px"
         style:width="{editing.w * view.zoom}px"
         style:height="{(editing.type === 'frame' ? 36 : Math.max(editing.h, editing.type === 'text' ? 24 : 40)) * view.zoom}px"
-        style:font-size="{16 * view.zoom}px"
+        style:font-size="{(editing.type === 'note' ? noteWriting(editing).size : 16) * view.zoom}px"
         style:transform="rotate({editing.angle}rad)"
         aria-label={$LL.sketchText()}
         maxlength={MAX_TEXT}
@@ -1333,6 +1325,47 @@
         onkeydown={event => {
           if (event.key === 'Escape') finishEditing();
         }}></textarea>
+    {/if}
+  </div>
+    {#if !readOnly && (picked.length || panelKind)}
+      <!-- beside the board's own keys, so typing here moves and deletes nothing -->
+      <aside
+        style:position="absolute"
+        style:top="8px"
+        style:inset-inline-start="8px"
+        style:width="14rem"
+        style:max-height="calc(100% - 16px)"
+        class="overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+        aria-label={$LL.sketchProperties()}
+      >
+        <SketchProperties
+          {values}
+          {shown}
+          {dark}
+          note={picked.length ? picked.every(el => el.type === 'note') : panelKind === 'note'}
+          writing={picked.length
+            ? picked.every(el => el.type === 'note' || el.type === 'text')
+            : panelKind === 'note' || panelKind === 'text'}
+          bind:linking
+          onset={paintWith}
+          selection={picked.length
+            ? {
+                link: picked.length === 1 ? picked[0].link : undefined,
+                single: picked.length === 1,
+                several: picked.length > 1,
+                locked: anyLocked,
+                grouped: anyGrouped,
+                restack,
+                duplicate,
+                remove,
+                group,
+                ungroup,
+                toggleLock,
+                setLink,
+              }
+            : undefined}
+        />
+      </aside>
     {/if}
   </div>
 

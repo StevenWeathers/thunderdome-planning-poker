@@ -13809,11 +13809,11 @@ type RootTranslation = {
 	 */
 	sketchToolEraser: string
 	/**
-	 * L​i​n​e​ ​c​o​l​o​r
+	 * S​t​r​o​k​e​ ​c​o​l​o​r
 	 */
 	sketchLineColor: string
 	/**
-	 * F​i​l​l​ ​c​o​l​o​r
+	 * B​a​c​k​g​r​o​u​n​d​ ​c​o​l​o​r
 	 */
 	sketchFillColor: string
 	/**
@@ -13853,6 +13853,170 @@ type RootTranslation = {
 	 * @param {string} name
 	 */
 	sketchFollow: RequiredParams<'name'>
+	/**
+	 * P​r​o​p​e​r​t​i​e​s
+	 */
+	sketchProperties: string
+	/**
+	 * S​t​r​o​k​e​ ​w​i​d​t​h
+	 */
+	sketchStrokeWidth: string
+	/**
+	 * T​h​i​n
+	 */
+	sketchWidthThin: string
+	/**
+	 * B​o​l​d
+	 */
+	sketchWidthBold: string
+	/**
+	 * E​x​t​r​a​ ​b​o​l​d
+	 */
+	sketchWidthExtra: string
+	/**
+	 * S​l​o​p​p​i​n​e​s​s
+	 */
+	sketchSloppiness: string
+	/**
+	 * C​a​r​t​o​o​n
+	 */
+	sketchStyleCartoon: string
+	/**
+	 * E​d​g​e​s
+	 */
+	sketchEdges: string
+	/**
+	 * S​h​a​r​p
+	 */
+	sketchEdgeSharp: string
+	/**
+	 * R​o​u​n​d​e​d
+	 */
+	sketchEdgeRound: string
+	/**
+	 * O​p​a​c​i​t​y
+	 */
+	sketchOpacity: string
+	/**
+	 * L​a​y​e​r​s
+	 */
+	sketchLayers: string
+	/**
+	 * B​r​i​n​g​ ​f​o​r​w​a​r​d
+	 */
+	sketchForward: string
+	/**
+	 * S​e​n​d​ ​b​a​c​k​w​a​r​d
+	 */
+	sketchBackward: string
+	/**
+	 * A​c​t​i​o​n​s
+	 */
+	sketchActions: string
+	/**
+	 * L​i​n​k
+	 */
+	sketchLink: string
+	/**
+	 * L​i​n​k​ ​a​d​d​r​e​s​s
+	 */
+	sketchLinkUrl: string
+	/**
+	 * R​e​m​o​v​e​ ​l​i​n​k
+	 */
+	sketchLinkRemove: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​w​e​b​ ​o​r​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​.
+	 */
+	sketchLinkInvalid: string
+	/**
+	 * S​t​r​o​k​e​ ​s​t​y​l​e
+	 */
+	sketchStrokeStyle: string
+	/**
+	 * S​o​l​i​d
+	 */
+	sketchDashSolid: string
+	/**
+	 * D​a​s​h​e​d
+	 */
+	sketchDashDashed: string
+	/**
+	 * D​o​t​t​e​d
+	 */
+	sketchDashDotted: string
+	/**
+	 * T​e​x​t​ ​c​o​l​o​r
+	 */
+	sketchTextColor: string
+	/**
+	 * F​o​n​t​ ​f​a​m​i​l​y
+	 */
+	sketchFont: string
+	/**
+	 * H​a​n​d​w​r​i​t​t​e​n
+	 */
+	sketchFontHand: string
+	/**
+	 * S​a​n​s​-​s​e​r​i​f
+	 */
+	sketchFontSans: string
+	/**
+	 * S​e​r​i​f
+	 */
+	sketchFontSerif: string
+	/**
+	 * M​o​n​o​s​p​a​c​e
+	 */
+	sketchFontMono: string
+	/**
+	 * F​o​n​t​ ​s​i​z​e
+	 */
+	sketchFontSize: string
+	/**
+	 * S​m​a​l​l
+	 */
+	sketchSizeSmall: string
+	/**
+	 * M​e​d​i​u​m
+	 */
+	sketchSizeMedium: string
+	/**
+	 * L​a​r​g​e
+	 */
+	sketchSizeLarge: string
+	/**
+	 * E​x​t​r​a​ ​l​a​r​g​e
+	 */
+	sketchSizeExtra: string
+	/**
+	 * T​e​x​t​ ​a​l​i​g​n
+	 */
+	sketchTextAlign: string
+	/**
+	 * A​l​i​g​n​ ​s​t​a​r​t
+	 */
+	sketchAlignStart: string
+	/**
+	 * A​l​i​g​n​ ​c​e​n​t​e​r
+	 */
+	sketchAlignCenter: string
+	/**
+	 * A​l​i​g​n​ ​e​n​d
+	 */
+	sketchAlignEnd: string
+	/**
+	 * A​l​i​g​n​ ​t​o​p
+	 */
+	sketchAlignTop: string
+	/**
+	 * A​l​i​g​n​ ​m​i​d​d​l​e
+	 */
+	sketchAlignMiddle: string
+	/**
+	 * A​l​i​g​n​ ​b​o​t​t​o​m
+	 */
+	sketchAlignBottom: string
 	/**
 	 * E​x​p​o​r​t​ ​J​S​O​N
 	 */
@@ -46609,11 +46773,11 @@ export type TranslationFunctions = {
 	 */
 	sketchToolEraser: () => LocalizedString
 	/**
-	 * Line color
+	 * Stroke color
 	 */
 	sketchLineColor: () => LocalizedString
 	/**
-	 * Fill color
+	 * Background color
 	 */
 	sketchFillColor: () => LocalizedString
 	/**
@@ -46652,6 +46816,170 @@ export type TranslationFunctions = {
 	 * Follow {name}
 	 */
 	sketchFollow: (arg: { name: string }) => LocalizedString
+	/**
+	 * Properties
+	 */
+	sketchProperties: () => LocalizedString
+	/**
+	 * Stroke width
+	 */
+	sketchStrokeWidth: () => LocalizedString
+	/**
+	 * Thin
+	 */
+	sketchWidthThin: () => LocalizedString
+	/**
+	 * Bold
+	 */
+	sketchWidthBold: () => LocalizedString
+	/**
+	 * Extra bold
+	 */
+	sketchWidthExtra: () => LocalizedString
+	/**
+	 * Sloppiness
+	 */
+	sketchSloppiness: () => LocalizedString
+	/**
+	 * Cartoon
+	 */
+	sketchStyleCartoon: () => LocalizedString
+	/**
+	 * Edges
+	 */
+	sketchEdges: () => LocalizedString
+	/**
+	 * Sharp
+	 */
+	sketchEdgeSharp: () => LocalizedString
+	/**
+	 * Rounded
+	 */
+	sketchEdgeRound: () => LocalizedString
+	/**
+	 * Opacity
+	 */
+	sketchOpacity: () => LocalizedString
+	/**
+	 * Layers
+	 */
+	sketchLayers: () => LocalizedString
+	/**
+	 * Bring forward
+	 */
+	sketchForward: () => LocalizedString
+	/**
+	 * Send backward
+	 */
+	sketchBackward: () => LocalizedString
+	/**
+	 * Actions
+	 */
+	sketchActions: () => LocalizedString
+	/**
+	 * Link
+	 */
+	sketchLink: () => LocalizedString
+	/**
+	 * Link address
+	 */
+	sketchLinkUrl: () => LocalizedString
+	/**
+	 * Remove link
+	 */
+	sketchLinkRemove: () => LocalizedString
+	/**
+	 * Enter a web or email address.
+	 */
+	sketchLinkInvalid: () => LocalizedString
+	/**
+	 * Stroke style
+	 */
+	sketchStrokeStyle: () => LocalizedString
+	/**
+	 * Solid
+	 */
+	sketchDashSolid: () => LocalizedString
+	/**
+	 * Dashed
+	 */
+	sketchDashDashed: () => LocalizedString
+	/**
+	 * Dotted
+	 */
+	sketchDashDotted: () => LocalizedString
+	/**
+	 * Text color
+	 */
+	sketchTextColor: () => LocalizedString
+	/**
+	 * Font family
+	 */
+	sketchFont: () => LocalizedString
+	/**
+	 * Handwritten
+	 */
+	sketchFontHand: () => LocalizedString
+	/**
+	 * Sans-serif
+	 */
+	sketchFontSans: () => LocalizedString
+	/**
+	 * Serif
+	 */
+	sketchFontSerif: () => LocalizedString
+	/**
+	 * Monospace
+	 */
+	sketchFontMono: () => LocalizedString
+	/**
+	 * Font size
+	 */
+	sketchFontSize: () => LocalizedString
+	/**
+	 * Small
+	 */
+	sketchSizeSmall: () => LocalizedString
+	/**
+	 * Medium
+	 */
+	sketchSizeMedium: () => LocalizedString
+	/**
+	 * Large
+	 */
+	sketchSizeLarge: () => LocalizedString
+	/**
+	 * Extra large
+	 */
+	sketchSizeExtra: () => LocalizedString
+	/**
+	 * Text align
+	 */
+	sketchTextAlign: () => LocalizedString
+	/**
+	 * Align start
+	 */
+	sketchAlignStart: () => LocalizedString
+	/**
+	 * Align center
+	 */
+	sketchAlignCenter: () => LocalizedString
+	/**
+	 * Align end
+	 */
+	sketchAlignEnd: () => LocalizedString
+	/**
+	 * Align top
+	 */
+	sketchAlignTop: () => LocalizedString
+	/**
+	 * Align middle
+	 */
+	sketchAlignMiddle: () => LocalizedString
+	/**
+	 * Align bottom
+	 */
+	sketchAlignBottom: () => LocalizedString
 	/**
 	 * Export JSON
 	 */

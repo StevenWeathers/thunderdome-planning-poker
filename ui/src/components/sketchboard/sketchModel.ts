@@ -6,7 +6,8 @@ import type { DiagramColor } from '../../types/diagram';
 
 export const KINDS = ['rect', 'ellipse', 'diamond', 'frame', 'note', 'text', 'draw', 'line', 'arrow'] as const;
 export type SketchKind = (typeof KINDS)[number];
-export type SketchStyle = 'sketchy' | 'clean';
+/** how sloppily a shape or line is drawn */
+export type SketchStyle = 'clean' | 'sketchy' | 'cartoon';
 
 export interface Point {
   x: number;
@@ -44,6 +45,21 @@ export interface SketchElement {
   fill?: DiagramColor;
   /** not moved or changed until unlocked */
   locked?: boolean;
+  /** 2 is bold and 3 extra bold, left out for thin */
+  strokeWidth?: 2 | 3;
+  /** of an outline or line, left out when solid */
+  dash?: 'dashed' | 'dotted';
+  /** how a sticky note is written on, each left out when as usual: handwritten, 16, centered both ways */
+  font?: 'sans' | 'serif' | 'mono';
+  fontSize?: number;
+  align?: 'start' | 'end';
+  valign?: 'top' | 'bottom';
+  /** rounded corners, of a rectangle or diamond */
+  round?: boolean;
+  /** a percentage, left out when solid */
+  opacity?: number;
+  /** a web or mail address it opens */
+  link?: string;
 }
 
 /** as the API enforces them, see thunderdome/sketchboard.go */
@@ -51,6 +67,30 @@ export const MAX_ELEMENTS = 5000;
 export const MAX_POINTS = 2000;
 export const MAX_TEXT = 2000;
 export const MAX_COORDINATE = 1_000_000;
+export const MAX_LINK = 2000;
+
+/** the address a link would open, taken as a web address when it names no kind, or nothing if it isn't safe to open */
+export function linkFrom(text: string) {
+  const typed = text.trim();
+  if (!typed) return;
+  const full = /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(typed) ? typed : `https://${typed}`;
+  try {
+    const url = new URL(full);
+    const safe = url.protocol === 'mailto:' ? url.pathname : ['http:', 'https:'].includes(url.protocol) && url.host;
+    return safe && url.href.length <= MAX_LINK ? url.href : undefined;
+  } catch {
+    return;
+  }
+}
+
+/** where the mark of an element's link is, at its top right */
+export function linkMark(el: SketchElement, byId: Map<string, SketchElement>): Point {
+  const box = bounds(el, byId);
+  // clear of the corner, where the handle for resizing is
+  return { x: box.x + box.w + 14, y: box.y - 14 };
+}
+
+type Layer = 'front' | 'back' | 'forward' | 'backward';
 
 export const topZ = (elements: SketchElement[]) => elements.reduce((z, el) => Math.max(z, el.z), 0);
 
@@ -120,10 +160,40 @@ export const isShape = (el: SketchElement) => !isLinear(el) && el.type !== 'draw
 export const bottomZ = (elements: SketchElement[]) => elements.reduce((z, el) => Math.min(z, el.z), 0);
 
 /** the chosen elements put in front of the rest or behind them, keeping their order among themselves */
-export function restacked(elements: SketchElement[], chosen: ReadonlySet<string>, to: 'front' | 'back') {
+export function restacked(elements: SketchElement[], chosen: ReadonlySet<string>, to: Layer) {
+  if (to === 'forward' || to === 'backward') return stepped(elements, chosen, to === 'forward');
   const count = elements.filter(el => chosen.has(el.id)).length;
   let z = to === 'front' ? topZ(elements) : bottomZ(elements) - count - 1;
   return elements.map(el => (chosen.has(el.id) ? { ...el, z: ++z } : el)).sort((a, b) => a.z - b.z);
+}
+
+/**
+ * moved past the next element that overlaps them, one way or the other, so a step is always one that can be seen. Only
+ * the elements between trade places, keeping the z values they had among them.
+ */
+function stepped(elements: SketchElement[], chosen: ReadonlySet<string>, up: boolean) {
+  const byId = new Map(elements.map(el => [el.id, el]));
+  const moving = elements.filter(el => chosen.has(el.id));
+  if (!moving.length) return elements;
+  const boxes = moving.map(el => bounds(el, byId));
+  const from = elements.indexOf(moving[up ? moving.length - 1 : 0]);
+  let target = from;
+  do target += up ? 1 : -1;
+  while (
+    elements[target] &&
+    (chosen.has(elements[target].id) || !boxes.some(box => overlaps(box, bounds(elements[target], byId))))
+  );
+  if (!elements[target]) return elements;
+
+  const first = up ? elements.indexOf(moving[0]) : target;
+  const last = up ? target : elements.indexOf(moving[moving.length - 1]);
+  const span = elements.slice(first, last + 1);
+  const rest = span.filter(el => !chosen.has(el.id));
+  const order = up ? [...rest, ...moving] : [...moving, ...rest];
+  const zs = span.map(el => el.z);
+  for (let i = 1; i < zs.length; i++) zs[i] = Math.max(zs[i], zs[i - 1] + 1);
+  const next = order.map((el, i) => (el.z === zs[i] ? el : { ...el, z: zs[i] }));
+  return [...elements.slice(0, first), ...next, ...elements.slice(last + 1)];
 }
 
 /** the elements lying wholly inside any of the chosen frames, which go where the frame goes */

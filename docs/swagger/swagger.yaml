@@ -15032,6 +15032,11 @@ definitions:
     type: object
   thunderdome.SketchElement:
     properties:
+      align:
+        enum:
+        - start
+        - end
+        type: string
       angle:
         description: Angle is in radians, clockwise around the middle
         type: number
@@ -15039,8 +15044,25 @@ definitions:
         description: Color is of the outline, words and pen, and Fill of the inside
           of a shape. Left out for the usual ones
         type: string
+      dash:
+        description: Dash breaks the outline or line into dashes or dots, left out
+          when solid
+        enum:
+        - dashed
+        - dotted
+        type: string
       fill:
         type: string
+      font:
+        description: Font, FontSize, Align and VAlign set how a sticky note is written
+          on, left out when as usual
+        enum:
+        - sans
+        - serif
+        - mono
+        type: string
+      fontSize:
+        type: integer
       from:
         description: From and To are the elements an arrow's ends are attached to
         type: string
@@ -15051,10 +15073,16 @@ definitions:
         type: number
       id:
         type: string
+      link:
+        description: Link is a web or mail address the element opens
+        type: string
       locked:
         description: Locked elements are not moved or changed until unlocked, by anyone
           who can draw
         type: boolean
+      opacity:
+        description: Opacity is a percentage, left out when solid
+        type: integer
       points:
         description: Points are a stroke's x, y offsets from X and Y, and Pressures
           one per point from a pen
@@ -15065,10 +15093,18 @@ definitions:
         items:
           type: number
         type: array
+      round:
+        description: Round rounds the corners of a rectangle or diamond
+        type: boolean
+      strokeWidth:
+        description: StrokeWidth is 2 for bold lines and 3 for extra bold, left out
+          for thin
+        type: integer
       style:
         enum:
-        - sketchy
         - clean
+        - sketchy
+        - cartoon
         type: string
       text:
         type: string
@@ -15085,6 +15121,11 @@ definitions:
         - draw
         - line
         - arrow
+        type: string
+      valign:
+        enum:
+        - top
+        - bottom
         type: string
       w:
         description: W and H are the size, of an arrow the offset of its end from

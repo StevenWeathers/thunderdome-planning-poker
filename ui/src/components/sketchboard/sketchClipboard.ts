@@ -1,7 +1,7 @@
 // Copying elements from one board to another, as text on the system clipboard. What is pasted comes from anywhere, so
 // it is rebuilt from what is known and within what the server takes: one bad element would stop the board being saved.
 import { palette } from '../diagram/palette';
-import { KINDS, MAX_COORDINATE, MAX_ELEMENTS, MAX_POINTS, MAX_TEXT, newId } from './sketchModel';
+import { KINDS, MAX_COORDINATE, MAX_ELEMENTS, MAX_POINTS, MAX_TEXT, linkFrom, newId } from './sketchModel';
 import type { SketchElement } from './sketchModel';
 
 const SCHEMA = 'thunderdome.sketchboard';
@@ -34,7 +34,18 @@ function read(value: any, z: number): SketchElement | undefined {
     h,
     angle,
     z,
-    style: value.style === 'clean' ? 'clean' : 'sketchy',
+    style: ['clean', 'cartoon'].includes(value.style) ? value.style : 'sketchy',
+    ...([2, 3].includes(value.strokeWidth) ? { strokeWidth: value.strokeWidth } : {}),
+    ...(value.round === true ? { round: true } : {}),
+    ...(['sans', 'serif', 'mono'].includes(value.font) ? { font: value.font } : {}),
+    ...(Number.isInteger(value.fontSize) && value.fontSize >= 8 && value.fontSize <= 96
+      ? { fontSize: value.fontSize }
+      : {}),
+    ...(['start', 'end'].includes(value.align) ? { align: value.align } : {}),
+    ...(['top', 'bottom'].includes(value.valign) ? { valign: value.valign } : {}),
+    ...(['dashed', 'dotted'].includes(value.dash) ? { dash: value.dash } : {}),
+    ...(Number.isInteger(value.opacity) && value.opacity > 0 && value.opacity < 100 ? { opacity: value.opacity } : {}),
+    ...(typeof value.link === 'string' && linkFrom(value.link) ? { link: linkFrom(value.link) } : {}),
     ...(points ? { points } : {}),
     ...(points && pressures?.length === points.length / 2 ? { pressures } : {}),
     ...(typeof value.text === 'string' && value.text ? { text: value.text.slice(0, MAX_TEXT) } : {}),

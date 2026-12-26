@@ -7,7 +7,7 @@ import { getStroke } from 'perfect-freehand';
 
 import { palette } from '../diagram/palette';
 import { HAND, NOTE_TILT, sticky } from '../diagram/stickyNote';
-import { arrowEnds, bounds, center, isLinear, overlaps, seedOf } from './sketchModel';
+import { arrowEnds, bounds, center, isLinear, linkMark, overlaps, seedOf } from './sketchModel';
 import type { Box, Point, SketchElement } from './sketchModel';
 
 export interface View {
@@ -20,18 +20,36 @@ export interface View {
 export interface Theme {
   name: 'light' | 'dark';
   ink: string;
-  note: { fill: string; ink: string };
   background: string;
 }
 
 export const themes: Record<'light' | 'dark', Theme> = {
-  light: { name: 'light', ink: '#1f2937', note: sticky.light, background: '#ffffff' },
-  dark: { name: 'dark', ink: '#e5e7eb', note: sticky.dark, background: '#111827' },
+  light: { name: 'light', ink: '#1f2937', background: '#ffffff' },
+  dark: { name: 'dark', ink: '#e5e7eb', background: '#111827' },
 };
 
 const FONT = '16px ui-sans-serif, system-ui, sans-serif';
 const LINE_HEIGHT = 20;
-const NOTE_FONT = `italic 16px ${HAND}`;
+export const fonts = {
+  hand: HAND,
+  sans: 'ui-sans-serif, system-ui, sans-serif',
+  serif: 'ui-serif, Georgia, Cambria, serif',
+  mono: 'ui-monospace, Consolas, Menlo, monospace',
+};
+
+/** how a note is written on, handwriting being italic as in diagrams */
+export function noteWriting(el: SketchElement) {
+  const size = el.fontSize ?? 16;
+  return { size, line: Math.round(size * 1.25), family: fonts[el.font ?? 'hand'], italic: !el.font };
+}
+
+/** the paper of a note and the ink on it, which are a sticky note's yellow until colors are chosen */
+export function noteColors(el: SketchElement, theme: 'light' | 'dark') {
+  return {
+    fill: el.fill && el.fill !== 'default' ? palette[theme][el.fill].fill : sticky[theme].fill,
+    ink: el.color && el.color !== 'default' ? palette[theme][el.color].stroke : sticky[theme].ink,
+  };
+}
 
 const drawables = new WeakMap<SketchElement, Drawable>();
 const strokes = new WeakMap<SketchElement, Path2D>();
@@ -46,7 +64,7 @@ export function strokePath(el: SketchElement) {
     input.push([points[i], points[i + 1], el.pressures?.[i / 2] ?? 0.5]);
   }
   const outline = getStroke(input, {
-    size: 5,
+    size: [5, 9, 14][(el.strokeWidth ?? 1) - 1],
     thinning: 0.5,
     smoothing: 0.5,
     streamline: 0.4,
@@ -67,12 +85,25 @@ export function strokePath(el: SketchElement) {
 const inkOf = (el: SketchElement, theme: Theme) =>
   !el.color || el.color === 'default' ? theme.ink : palette[theme.name][el.color].stroke;
 
+const lineWidth = (el: SketchElement) => [1.5, 3, 5][(el.strokeWidth ?? 1) - 1];
+
+/** the lengths of line and gap, which grow with the line. None when solid */
+function dashes(el: SketchElement) {
+  const width = lineWidth(el);
+  if (el.dash === 'dashed') return [8 + width, 6 + width];
+  if (el.dash === 'dotted') return [1, 4 + width * 1.5];
+  return [];
+}
+
 function roughOptions(el: SketchElement, theme: Theme): Options {
   return {
+    // a broken line drawn twice over would fill in its own gaps
+    ...(el.dash ? { strokeLineDash: dashes(el), disableMultiStroke: true } : {}),
     seed: seedOf(el.id),
     stroke: inkOf(el, theme),
-    strokeWidth: 1.5,
-    roughness: 1.2,
+    strokeWidth: lineWidth(el),
+    roughness: el.style === 'cartoon' ? 2.8 : 1.2,
+    bowing: el.style === 'cartoon' ? 2 : 1,
   };
 }
 
@@ -86,13 +117,36 @@ const diamondPoints = (el: SketchElement): [number, number][] => [
   [0, el.h / 2],
 ];
 
+/** a shape with rounded corners, as the path both ways of drawing it take */
+function roundedPath(el: SketchElement) {
+  const { w, h } = el;
+  if (el.type === 'diamond') {
+    // each side stops short of its corners, which are curved through
+    const points = diamondPoints(el);
+    const towards = ([x, y]: [number, number], [tx, ty]: [number, number]) =>
+      `${x + (tx - x) * 0.18} ${y + (ty - y) * 0.18}`;
+    const corners = points.map((point, i) => {
+      const before = towards(point, points[(i + 3) % 4]);
+      return `${i ? 'L' : 'M'} ${before} Q ${point[0]} ${point[1]} ${towards(point, points[(i + 1) % 4])}`;
+    });
+    return `${corners.join(' ')} Z`;
+  }
+  const r = Math.min(32, Math.min(w, h) * 0.2);
+  return (
+    `M ${r} 0 L ${w - r} 0 Q ${w} 0 ${w} ${r} L ${w} ${h - r} Q ${w} ${h} ${w - r} ${h} ` +
+    `L ${r} ${h} Q 0 ${h} 0 ${h - r} L 0 ${r} Q 0 0 ${r} 0 Z`
+  );
+}
+
 /** the outline of a shape, for filling it and for drawing it clean */
-function outline(ctx: CanvasRenderingContext2D, el: SketchElement) {
-  ctx.beginPath();
-  if (el.type === 'ellipse') ctx.ellipse(el.w / 2, el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2);
-  else if (el.type === 'diamond') diamondPoints(el).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  else ctx.rect(0, 0, el.w, el.h);
-  ctx.closePath();
+function outline(el: SketchElement) {
+  if (el.round && el.type !== 'ellipse') return new Path2D(roundedPath(el));
+  const path = new Path2D();
+  if (el.type === 'ellipse') path.ellipse(el.w / 2, el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2);
+  else if (el.type === 'diamond') diamondPoints(el).forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
+  else path.rect(0, 0, el.w, el.h);
+  path.closePath();
+  return path;
 }
 
 function sketchyShape(roughCanvas: RoughCanvas, el: SketchElement, theme: Theme) {
@@ -102,11 +156,14 @@ function sketchyShape(roughCanvas: RoughCanvas, el: SketchElement, theme: Theme)
     const options = roughOptions(el, theme);
     const { generator } = roughCanvas;
     drawable =
-      el.type === 'ellipse'
-        ? generator.ellipse(el.w / 2, el.h / 2, el.w, el.h, options)
-        : el.type === 'diamond'
-          ? generator.polygon(diamondPoints(el), options)
-          : generator.rectangle(0, 0, el.w, el.h, options);
+      el.round && el.type !== 'ellipse'
+        ? // ends kept where they are, or the sloppier lines leave gaps between the sides and the curves
+          generator.path(roundedPath(el), { ...options, preserveVertices: true })
+        : el.type === 'ellipse'
+          ? generator.ellipse(el.w / 2, el.h / 2, el.w, el.h, options)
+          : el.type === 'diamond'
+            ? generator.polygon(diamondPoints(el), options)
+            : generator.rectangle(0, 0, el.w, el.h, options);
     cache.set(el, drawable);
   }
   roughCanvas.draw(drawable);
@@ -141,15 +198,23 @@ function wrap(ctx: CanvasRenderingContext2D, el: SketchElement) {
 function drawText(ctx: CanvasRenderingContext2D, el: SketchElement, color: string) {
   if (!el.text) return;
   // set before wrapping, which measures with it
-  ctx.font = el.type === 'note' ? NOTE_FONT : FONT;
+  const writing = el.type === 'note' ? noteWriting(el) : undefined;
+  ctx.font = writing ? `${writing.italic ? 'italic ' : ''}${writing.size}px ${writing.family}` : FONT;
+  const height = writing?.line ?? LINE_HEIGHT;
   ctx.fillStyle = color;
   ctx.textBaseline = 'top';
   const centered = ['rect', 'ellipse', 'diamond', 'note'].includes(el.type);
   ctx.textAlign = centered ? 'center' : 'start';
   const wrapped = wrap(ctx, el);
-  const top = centered ? (el.h - wrapped.length * LINE_HEIGHT) / 2 + 2 : 2;
-  const left = centered ? el.w / 2 : ctx.direction === 'rtl' ? el.w : 0;
-  wrapped.forEach((line, i) => ctx.fillText(line, left, top + i * LINE_HEIGHT));
+  const room = el.h - wrapped.length * height;
+  let top = centered ? room / 2 + 2 : 2;
+  let left = centered ? el.w / 2 : ctx.direction === 'rtl' ? el.w : 0;
+  if (el.valign) top = el.valign === 'top' ? 10 : room - 8;
+  if (el.align) {
+    ctx.textAlign = el.align;
+    left = (el.align === 'start') === (ctx.direction === 'rtl') ? el.w - 12 : 12;
+  }
+  wrapped.forEach((line, i) => ctx.fillText(line, left, top + i * height));
 }
 
 // the same note a diagram has: a shadow under a plain yellow square, slightly askew
@@ -161,7 +226,7 @@ function drawNote(ctx: CanvasRenderingContext2D, el: SketchElement, theme: Theme
   ctx.beginPath();
   ctx.roundRect(3, 4, el.w, el.h, 2);
   ctx.fill();
-  ctx.fillStyle = theme.note.fill;
+  ctx.fillStyle = noteColors(el, theme.name).fill;
   ctx.beginPath();
   ctx.roundRect(0, 0, el.w, el.h, 2);
   ctx.fill();
@@ -181,18 +246,25 @@ function drawArrow(
   }));
   // a line is an arrow without its head
   const heads = el.type === 'arrow' ? head : [];
-  if (el.style === 'sketchy') {
+  if (el.style !== 'clean') {
     // not kept: the ends move with the shapes they are attached to
-    const options = { ...roughOptions(el, theme), roughness: 0.8 };
+    const options = { ...roughOptions(el, theme), roughness: el.style === 'cartoon' ? 2.2 : 0.8 };
     roughCanvas.line(a.x, a.y, b.x, b.y, options);
-    heads.forEach(h => roughCanvas.line(b.x, b.y, h.x, h.y, options));
+    // the head stays whole
+    const solid = { ...options, strokeLineDash: undefined };
+    heads.forEach(h => roughCanvas.line(b.x, b.y, h.x, h.y, solid));
     return;
   }
   ctx.strokeStyle = inkOf(el, theme);
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = lineWidth(el);
+  ctx.lineCap = 'round';
+  ctx.setLineDash(dashes(el));
   ctx.beginPath();
   ctx.moveTo(a.x, a.y);
   ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
   if (heads.length) {
     ctx.moveTo(head[0].x, head[0].y);
     ctx.lineTo(b.x, b.y);
@@ -208,12 +280,16 @@ export function drawElement(
   byId: Map<string, SketchElement>,
   theme: Theme,
 ) {
-  if (isLinear(el)) {
-    drawArrow(ctx, roughCanvas, el, arrowEnds(el, byId), theme);
-    return;
-  }
-  const c = center(el);
   ctx.save();
+  ctx.globalAlpha = (el.opacity ?? 100) / 100;
+  if (isLinear(el)) drawArrow(ctx, roughCanvas, el, arrowEnds(el, byId), theme);
+  else drawBox(ctx, roughCanvas, el, theme);
+  ctx.restore();
+  if (el.link) drawLinkMark(ctx, linkMark(el, byId), theme);
+}
+
+function drawBox(ctx: CanvasRenderingContext2D, roughCanvas: RoughCanvas, el: SketchElement, theme: Theme) {
+  const c = center(el);
   ctx.translate(c.x, c.y);
   ctx.rotate(el.angle);
   ctx.translate(-el.w / 2, -el.h / 2);
@@ -227,18 +303,33 @@ export function drawElement(
   } else if (el.type !== 'text') {
     if (el.fill) {
       ctx.fillStyle = palette[theme.name][el.fill].fill;
-      outline(ctx, el);
-      ctx.fill();
+      ctx.fill(outline(el));
     }
-    if (el.style === 'sketchy') sketchyShape(roughCanvas, el, theme);
+    if (el.style !== 'clean') sketchyShape(roughCanvas, el, theme);
     else {
       ctx.strokeStyle = inkOf(el, theme);
-      ctx.lineWidth = 1.5;
-      outline(ctx, el);
-      ctx.stroke();
+      ctx.lineWidth = lineWidth(el);
+      ctx.lineCap = 'round';
+      ctx.setLineDash(dashes(el));
+      ctx.stroke(outline(el));
+      ctx.setLineDash([]);
     }
   }
-  if (el.type !== 'frame') drawText(ctx, el, el.type === 'note' ? theme.note.ink : inkOf(el, theme));
+  if (el.type !== 'frame') drawText(ctx, el, el.type === 'note' ? noteColors(el, theme.name).ink : inkOf(el, theme));
+}
+
+/** an arrow out of a box, which is pressed to open the link */
+function drawLinkMark(ctx: CanvasRenderingContext2D, at: Point, theme: Theme) {
+  ctx.save();
+  ctx.translate(at.x, at.y);
+  ctx.fillStyle = theme.background;
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.stroke(new Path2D('M -4 4 L 4 -4 M -1 -4 L 4 -4 L 4 1'));
   ctx.restore();
 }
 

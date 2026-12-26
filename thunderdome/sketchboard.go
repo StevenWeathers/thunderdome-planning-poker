@@ -3,6 +3,7 @@ package thunderdome
 import (
 	"errors"
 	"math"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -21,6 +22,7 @@ const (
 	// SketchboardMaxPoints is the most points one stroke holds
 	SketchboardMaxPoints = 2000
 	// SketchboardTextMaxLength is the longest text of an element, in characters
+	SketchboardLinkMaxLength = 2000
 	SketchboardTextMaxLength = 2000
 	// SketchboardPreviewElements is the most elements read to draw a sketchboard's thumbnail
 	SketchboardPreviewElements = 500
@@ -106,7 +108,7 @@ type SketchElement struct {
 	Angle float64 `json:"angle"`
 	// Z orders elements from back to front
 	Z     int    `json:"z"`
-	Style string `json:"style" enums:"sketchy,clean"`
+	Style string `json:"style" enums:"clean,sketchy,cartoon"`
 	// Points are a stroke's x, y offsets from X and Y, and Pressures one per point from a pen
 	Points    []float64 `json:"points,omitempty"`
 	Pressures []float64 `json:"pressures,omitempty"`
@@ -121,10 +123,41 @@ type SketchElement struct {
 	Fill  string `json:"fill,omitempty"`
 	// Locked elements are not moved or changed until unlocked, by anyone who can draw
 	Locked bool `json:"locked,omitempty"`
+	// StrokeWidth is 2 for bold lines and 3 for extra bold, left out for thin
+	StrokeWidth int `json:"strokeWidth,omitempty"`
+	// Dash breaks the outline or line into dashes or dots, left out when solid
+	Dash string `json:"dash,omitempty" enums:"dashed,dotted"`
+	// Font, FontSize, Align and VAlign set how a sticky note is written on, left out when as usual
+	Font     string `json:"font,omitempty" enums:"sans,serif,mono"`
+	FontSize int    `json:"fontSize,omitempty"`
+	Align    string `json:"align,omitempty" enums:"start,end"`
+	VAlign   string `json:"valign,omitempty" enums:"top,bottom"`
+	// Round rounds the corners of a rectangle or diamond
+	Round bool `json:"round,omitempty"`
+	// Opacity is a percentage, left out when solid
+	Opacity int `json:"opacity,omitempty"`
+	// Link is a web or mail address the element opens
+	Link string `json:"link,omitempty"`
 }
 
 var sketchElementTypes = []string{
 	"rect", "ellipse", "diamond", "frame", "note", "text", "draw", "line", "arrow",
+}
+
+var sketchElementStyles = []string{"clean", "sketchy", "cartoon"}
+
+// validSketchLink allows only addresses that are safe to open, as anyone on the board can follow them
+func validSketchLink(link string) bool {
+	if link == "" {
+		return true
+	}
+	if len(link) > SketchboardLinkMaxLength {
+		return false
+	}
+	parsed, err := url.Parse(link)
+
+	return err == nil && (parsed.Scheme == "mailto" && parsed.Opaque != "" ||
+		(parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != "")
 }
 
 // ValidSketchID reports whether the ID could be an element's
@@ -156,7 +189,11 @@ func (e *SketchElement) Validate() error {
 	points := len(e.Points)
 	switch {
 	case !ValidSketchID(e.ID), !slices.Contains(sketchElementTypes, e.Type),
-		e.Style != "sketchy" && e.Style != "clean",
+		!slices.Contains(sketchElementStyles, e.Style),
+		e.StrokeWidth < 0 || e.StrokeWidth > 3, e.Opacity < 0 || e.Opacity > 100,
+		!validSketchLink(e.Link), !slices.Contains([]string{"", "sans", "serif", "mono"}, e.Font),
+		e.FontSize != 0 && (e.FontSize < 8 || e.FontSize > 96), !slices.Contains([]string{"", "start", "end"}, e.Align),
+		!slices.Contains([]string{"", "top", "bottom"}, e.VAlign), e.Dash != "" && e.Dash != "dashed" && e.Dash != "dotted",
 		!withinSketch(e.X, e.Y, e.W, e.H, e.Angle), e.Z < math.MinInt32 || e.Z > math.MaxInt32,
 		points%2 != 0 || points > 2*SketchboardMaxPoints || !withinSketch(e.Points...),
 		len(e.Pressures) > 0 && len(e.Pressures) != points/2 || !withinSketch(e.Pressures...),

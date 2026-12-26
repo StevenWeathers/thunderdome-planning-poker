@@ -18,8 +18,13 @@ export interface PresenceState {
   /** what they are dragging or drawing, before they let go */
   draft?: SketchElement[];
   /** the pen stroke they are drawing, every point of it as x, y pairs */
-  stroke?: { id: string; style: SketchStyle; color?: SketchElement['color']; points: number[] };
+  stroke?: Stroke;
 }
+
+export type Stroke = Pick<SketchElement, 'id' | 'color' | 'strokeWidth' | 'opacity'> & {
+  style: SketchStyle;
+  points: number[];
+};
 
 export interface Collaborator {
   /** one for each tab a person has the board open in */
@@ -68,7 +73,7 @@ interface Other {
   name: string;
   state: Omit<PresenceState, 'draft' | 'stroke'>;
   drafts: Map<string, { el: SketchElement; until?: number }>;
-  stroke?: { id: string; style: SketchStyle; color?: SketchElement['color']; points: number[] };
+  stroke?: Stroke;
   editing: Map<string, number>;
   seen: number;
 }
@@ -164,13 +169,13 @@ export function openSketchLive(path: string, handlers: LiveHandlers) {
     const part = value.stroke;
     if (part && Array.isArray(part.points) && part.from >= 0 && part.from < STROKE_MOST) {
       if (other.stroke?.id !== part.id) other.stroke = { id: part.id, style: part.style, points: [] };
-      other.stroke!.color = part.color;
+      Object.assign(other.stroke!, { color: part.color, strokeWidth: part.strokeWidth, opacity: part.opacity });
       other.stroke!.points.splice(part.from, part.points.length, ...part.points.slice(0, STROKE_PART));
     }
     if (other.stroke && other.stroke.points.length >= 4 && (part || listed.has(other.stroke.id))) {
-      const { id: strokeId, style, color, points } = other.stroke;
+      const { id: strokeId, style, points, ...look } = other.stroke;
       const pairs = Array.from({ length: points.length / 2 }, (_, i) => ({ x: points[2 * i], y: points[2 * i + 1] }));
-      const el = checked({ ...strokeElement(pairs, style, 0, strokeId), color });
+      const el = checked({ ...strokeElement(pairs, style, 0, strokeId), ...look });
       if (el) other.drafts.set(el.id, { el });
       listed.add(strokeId);
     }

@@ -45,6 +45,21 @@ func TestSketchboardChangeValidate(t *testing.T) {
 		})}}, true},
 		{"unknown color", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Color = "#fff" })}}, false},
 		{"unknown fill", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Fill = "mauve" })}}, false},
+		{"every look and a link", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Style, e.StrokeWidth, e.Round, e.Opacity, e.Link = "cartoon", 3, true, 40, "https://example.com/a"
+		})}}, true},
+		{"a dotted line", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Type, e.Dash = "line", "dotted" })}}, true},
+		{"unknown dash", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Dash = "wavy" })}}, false},
+		{"a note written another way", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.Font, e.FontSize, e.Align, e.VAlign = "note", "mono", 28, "end", "bottom"
+		})}}, true},
+		{"unknown font", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Font = "wingdings" })}}, false},
+		{"huge writing", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.FontSize = 500 })}}, false},
+		{"a mail link", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Link = "mailto:a@example.com" })}}, true},
+		{"a script link", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Link = "javascript:alert(1)" })}}, false},
+		{"a link to nowhere", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Link = "https://" })}}, false},
+		{"too wide", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.StrokeWidth = 9 })}}, false},
+		{"more than solid", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Opacity = 101 })}}, false},
 		{"nothing", SketchboardChange{}, false},
 		{"unknown type", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Type = "video" })}}, false},
 		{"unknown style", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Style = "" })}}, false},

@@ -178,19 +178,6 @@ describe('SketchboardEditor', () => {
     expect(board.elements()[0].w).toBeCloseTo(100);
   });
 
-  it('leaves a sticky note as it is when the style changes', async () => {
-    const note: SketchElement = { ...rect('n', 100, 100), type: 'note' };
-    const board = setup([note]);
-
-    board.drag([
-      [150, 130],
-      [150, 130],
-    ]);
-    await board.pick('Clean');
-
-    expect(board.elements()[0].style).toBe('sketchy');
-  });
-
   it('puts what is new on top', async () => {
     const board = setup([{ ...rect('a', 20, 20), z: 7 }]);
 
@@ -247,19 +234,116 @@ describe('SketchboardEditor', () => {
     expect(onchange.mock.lastCall![0]).toMatchObject([{ type: 'text', text: 'Hello' }]);
   });
 
-  it('has the same toolbar with and without a selection, so the board does not move', async () => {
-    const board = setup([rect('a', 40, 40)]);
-    const buttons = () => page.getByRole('toolbar').element().querySelectorAll('button').length;
-    const before = buttons();
-    await expect.element(page.getByRole('button', { name: 'Lock', exact: true })).toBeDisabled();
+  it('colors and sets the writing of a sticky note, without carrying over what shapes were given', async () => {
+    const board = setup([]);
+    await board.pick('Rectangle');
+    await userEvent.click(page.getByRole('group', { name: 'Background color' }).getByRole('button', { name: 'Blue' }));
+    await board.pick('Sticky note');
+    board.drag([
+      [300, 100],
+      [300, 100],
+    ]);
+    await userEvent.keyboard('{Escape}');
+    expect(board.elements()[0].fill).toBeUndefined();
+
+    board.drag([
+      [300, 100],
+      [300, 100],
+    ]);
+    await userEvent.click(page.getByRole('group', { name: 'Text color' }).getByRole('button', { name: 'Red' }));
+    await userEvent.click(page.getByRole('group', { name: 'Background color' }).getByRole('button', { name: 'Green' }));
+    for (const name of ['Monospace', 'Large', 'Align end', 'Align bottom']) {
+      await userEvent.click(page.getByRole('button', { name, exact: true }));
+    }
+
+    expect(board.elements()[0]).toMatchObject({
+      color: 'red',
+      fill: 'green',
+      font: 'mono',
+      fontSize: 22,
+      align: 'end',
+      valign: 'bottom',
+    });
+  });
+
+  it('shows the properties of what is selected, and only those that apply', async () => {
+    const board = setup([{ ...rect('n', 40, 40), type: 'note' }]);
+    expect(page.getByRole('group', { name: 'Layers' }).query()).toBeNull();
 
     board.drag([
       [80, 60],
       [80, 60],
     ]);
 
-    await expect.element(page.getByRole('button', { name: 'Lock', exact: true })).toBeEnabled();
-    expect(buttons()).toBe(before);
+    await expect.element(page.getByRole('group', { name: 'Layers' })).toBeVisible();
+    expect(page.getByRole('group', { name: 'Stroke color' }).query()).toBeNull();
+    await expect.element(page.getByRole('group', { name: 'Text color' })).toBeVisible();
+    expect(page.getByRole('group', { name: 'Sloppiness' }).query()).toBeNull();
+  });
+
+  it('changes how the selection looks, leaving out what is usual', async () => {
+    const board = setup([rect('a', 40, 40)]);
+    board.drag([
+      [80, 60],
+      [80, 60],
+    ]);
+
+    for (const name of ['Extra bold', 'Dotted', 'Cartoon', 'Rounded']) {
+      await userEvent.click(page.getByRole('button', { name, exact: true }));
+    }
+    expect(board.elements()[0]).toMatchObject({ strokeWidth: 3, dash: 'dotted', style: 'cartoon', round: true });
+
+    await userEvent.click(page.getByRole('button', { name: 'Thin', exact: true }));
+    expect(board.elements()[0].strokeWidth).toBeUndefined();
+  });
+
+  it('chooses a look for what is drawn next without changing what was drawn', async () => {
+    const board = setup([]);
+    await board.pick('Rectangle');
+    board.drag([
+      [300, 40],
+      [400, 100],
+    ]);
+
+    await board.pick('Rectangle');
+    await userEvent.click(page.getByRole('button', { name: 'Bold', exact: true }));
+    board.drag([
+      [300, 200],
+      [400, 260],
+    ]);
+
+    expect(board.elements().map(el => el.strokeWidth)).toEqual([undefined, 2]);
+  });
+
+  it('gives an element a link, and opens it from its mark', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const board = setup([rect('a', 40, 40)]);
+    board.drag([
+      [80, 60],
+      [80, 60],
+    ]);
+
+    await userEvent.click(page.getByRole('button', { name: 'Link', exact: true }));
+    await userEvent.type(page.getByRole('textbox', { name: 'Link address' }), 'javascript:alert(1){Enter}');
+    await expect.element(page.getByRole('alert')).toBeVisible();
+    await userEvent.fill(page.getByRole('textbox', { name: 'Link address' }), 'example.com/spec');
+    await userEvent.click(page.getByRole('button', { name: 'Save' }));
+    const [el] = board.elements();
+    expect(el.link).toBe('https://example.com/spec');
+
+    board.drag([
+      [el.x + el.w + 14, el.y - 14],
+      [el.x + el.w + 14, el.y - 14],
+    ]);
+    expect(open).toHaveBeenCalledExactlyOnceWith('https://example.com/spec', '_blank', 'noopener,noreferrer');
+    // the corner itself still resizes
+    board.drag([
+      [el.x + el.w, el.y],
+      [el.x + el.w + 40, el.y],
+    ]);
+    expect(board.elements()[0].w).toBeCloseTo(el.w + 40);
+    expect(open).toHaveBeenCalledOnce();
+    open.mockRestore();
   });
 
   it('erases what it is dragged over, but not what is locked', async () => {
@@ -314,8 +398,7 @@ describe('SketchboardEditor', () => {
       [80, 60],
       [80, 60],
     ]);
-    await userEvent.click(page.getByRole('button', { name: 'Fill color' }));
-    await userEvent.click(page.getByRole('button', { name: 'Blue' }));
+    await userEvent.click(page.getByRole('group', { name: 'Background color' }).getByRole('button', { name: 'Blue' }));
     expect(board.elements()[0].fill).toBe('blue');
 
     await board.pick('Ellipse');

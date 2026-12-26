@@ -1396,11 +1396,28 @@ setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 | Eraser | E | Drag over what you want to remove. |
 
 - Double click a shape, note or frame to write on it.
-- Shapes, lines and arrows are drawn **sketchy** or **clean**. Sticky notes look as they do in diagrams.
-- **Line color** and **Fill color** set the colors of what is selected and of what you draw next.
-- With something selected you can duplicate it, bring it to the front (]) or send it to the back ([), group it
-  (Ctrl+G, ungroup with Ctrl+Shift+G) or lock it. A locked element can't be moved, changed or erased until someone
-  unlocks it; click it to select it.
+
+Select something, or pick a drawing tool, to open the properties on the board. They change what is selected, and what you
+draw next. Only those that apply are shown. A sticky note is yellow, as in diagrams, until you choose another color.
+
+| Property | Choices |
+|---|---|
+| Stroke color and background color | The colors of diagrams. For text and sticky notes the stroke color is the text color |
+| Font family, size and alignment | For sticky notes: handwritten, sans-serif, serif or monospace; four sizes; aligned across and down |
+| Stroke width | Thin, bold or extra bold |
+| Stroke style | Solid, dashed or dotted, for shapes, lines and arrows |
+| Sloppiness | Clean, sketchy or cartoon, for shapes, lines and arrows |
+| Edges | Sharp or rounded, for rectangles and diamonds |
+| Opacity | 10 to 100 percent |
+
+With something selected you can also:
+
+- Move it between layers: to the back, down one (Ctrl+[), up one (Ctrl+]) or to the front. Add Shift to the keys to go
+  all the way. One step goes past the next element that overlaps it.
+- Duplicate (Ctrl+D) or delete it, group it (Ctrl+G, ungroup with Ctrl+Shift+G) or lock it. A locked element can't be
+  moved, changed or erased until someone unlocks it; click it to select it.
+- Give it a link (Ctrl+K) to a web or email address. Click the mark at its corner to open it.
+
 - Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste, also from one sketchboard to another. Ctrl+D duplicates.
 - Hold Shift while rotating to turn in steps of 15 degrees.
 - Scroll to move around, and pinch or hold Ctrl while scrolling to zoom.
