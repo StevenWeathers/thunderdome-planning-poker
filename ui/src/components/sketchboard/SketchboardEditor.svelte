@@ -24,7 +24,6 @@
     Type,
     Undo2,
     Upload,
-    Wand,
   } from '@lucide/svelte';
 
   import SketchProperties, { type Layer, type Look } from './SketchProperties.svelte';
@@ -65,6 +64,9 @@
   import { fileText, fromFile, readFile, rehomed } from './sketchFile';
   import { fetchPicture, loadPicture, picture } from './sketchImages';
   import { printBoard, saveAs, toPng, toSvg } from './sketchExport';
+  import LaserPointer from '../icons/LaserPointer.svelte';
+  import Modal from '../global/Modal.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
   import { LIBRARY, libraryElements, type LibraryItem } from './sketchLibrary';
   import { sketchWords } from './sketchWords';
   import { merged, ordered } from './sketchMerge';
@@ -147,7 +149,7 @@
     { tool: 'frame' as const, label: $LL.sketchToolFrame(), key: 'f', icon: Frame },
     { tool: 'lasso' as const, label: $LL.sketchToolLasso(), key: 'q', icon: Lasso },
     { tool: 'bucket' as const, label: $LL.sketchToolBucket(), key: 'b', icon: PaintBucket },
-    { tool: 'laser' as const, label: $LL.sketchToolLaser(), key: 'k', icon: Wand },
+    { tool: 'laser' as const, label: $LL.sketchToolLaser(), key: 'k', icon: LaserPointer },
     { tool: 'eraser' as const, label: $LL.sketchToolEraser(), key: 'e', icon: Eraser },
   ]);
   type Raw = Point & { pressure?: number };
@@ -816,8 +818,8 @@
     schedule();
   }
 
-  // the other panels take the drawer's place while they are open
-  const libraryShown = $derived(browsing && !coloring && !exporting);
+  // the canvas color panel takes the drawer's place while it is open
+  const libraryShown = $derived(browsing && !coloring);
 
   /** closing the drawer lets go of the piece that was picked from it */
   function toggleLibrary() {
@@ -1603,15 +1605,11 @@
       {#if !filesInMenu || full}
         <button
           type="button"
-          class="{button} {exporting ? pressed : ''}"
+          class="{button}"
           aria-label={$LL.sketchExport()}
-          aria-expanded={exporting}
+          aria-haspopup="dialog"
           title={$LL.sketchExport()}
-          onclick={() => {
-            const open = !exporting;
-            closePanels();
-            exporting = open;
-          }}
+          onclick={openExport}
         >
           <Download class="h-5 w-5" aria-hidden="true" />
         </button>
@@ -1692,22 +1690,28 @@
     </div>
   {/if}
   {#if exporting}
-    <div class="{box} flex-wrap items-center gap-3 text-sm" role="group" aria-label={$LL.sketchExport()}>
-      <button type="button" class={button} onclick={() => exportAs('png')}>PNG</button>
-      <button type="button" class={button} onclick={() => exportAs('svg')}>SVG</button>
-      <button type="button" class={button} onclick={() => exportAs('print')}>{$LL.sketchPrint()}</button>
-      <button type="button" class={button} onclick={() => exportAs('json')}>JSON</button>
-      <label class="flex items-center gap-1">
-        <input type="checkbox" bind:checked={withCanvas} />
-        {$LL.sketchExportBackground()}
-      </label>
-      {#if selected.size}
-        <label class="flex items-center gap-1">
-          <input type="checkbox" bind:checked={onlySelected} />
-          {$LL.sketchExportSelection()}
-        </label>
-      {/if}
-    </div>
+    <Modal closeModal={() => (exporting = false)} ariaLabel={$LL.sketchExport()} widthClasses="md:w-1/2 lg:w-1/3">
+      <div class="space-y-4 pt-8 text-gray-900 dark:text-gray-100" role="group" aria-label={$LL.sketchExport()}>
+        <h2 class="text-xl font-semibold">{$LL.sketchExport()}</h2>
+        <div class="flex flex-col gap-2">
+          <label class="flex items-center gap-2">
+            <input type="checkbox" bind:checked={withCanvas} />
+            {$LL.sketchExportBackground()}
+          </label>
+          {#if selected.size}
+            <label class="flex items-center gap-2">
+              <input type="checkbox" bind:checked={onlySelected} />
+              {$LL.sketchExportSelection()}
+            </label>
+          {/if}
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {#each [['png', 'PNG'], ['svg', 'SVG'], ['print', $LL.sketchPrint()], ['json', 'JSON']] as const as [format, label] (format)}
+            <HollowButton onClick={() => exportAs(format)}>{label}</HollowButton>
+          {/each}
+        </div>
+      </div>
+    </Modal>
   {/if}
 
   <div style:position="relative" style:flex={full ? '1' : undefined} style:min-height="0">
