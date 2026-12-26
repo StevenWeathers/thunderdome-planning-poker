@@ -56,7 +56,7 @@
         {$LL.diagramVersionNumber({ version: diagram.version })} · {new Date(diagram.publishedAt).toLocaleDateString()}
       </p>
       <div
-        class={full ? 'fixed inset-0 z-40 bg-slate-100 p-3 dark:bg-gray-900' : 'h-[calc(100vh-14rem)] min-h-[24rem]'}
+        class={full ? 'fixed inset-0 z-50 bg-slate-100 p-3 dark:bg-gray-900' : 'h-[calc(100vh-14rem)] min-h-[24rem]'}
         data-testid="shared-diagram"
       >
         <DiagramEditor bind:this={editor} data={diagram.data} readonly {full} onFull={next => (full = next)} />

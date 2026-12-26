@@ -1641,7 +1641,7 @@
               <button
                 type="button"
                 class="h-7 w-7 rounded-md border {(data.background ?? '') === value
-                  ? 'outline-2 outline-offset-1 outline-blue-500'
+                  ? 'outline outline-2 outline-offset-1 outline-blue-500'
                   : 'border-gray-300 dark:border-gray-600'}"
                 style:background-color={canvasColors[theme][value]}
                 title={label}
@@ -1669,7 +1669,7 @@
                 <button
                   type="button"
                   class="h-7 w-7 rounded-full border {(data.gridColor ?? '') === value
-                    ? 'outline-2 outline-offset-1 outline-blue-500'
+                    ? 'outline outline-2 outline-offset-1 outline-blue-500'
                     : 'border-gray-300 dark:border-gray-600'}"
                   style:background-color={GRID_COLORS[theme][value]}
                   title={label}

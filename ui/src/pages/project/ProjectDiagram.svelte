@@ -402,10 +402,10 @@
   archivedByName={meta.archivedByName}
 >
   {#if diagram}
-    <!-- full screen is under dialogs and notifications, over everything else -->
+    <!-- full screen is level with the header, so later in the page is over it, as dialogs are over both -->
     <div
       class="flex flex-col gap-3 p-3 text-gray-800 dark:text-gray-200 {full
-        ? 'fixed inset-0 z-40 bg-slate-100 dark:bg-gray-900'
+        ? 'fixed inset-0 z-50 bg-slate-100 dark:bg-gray-900'
         : 'h-[calc(100vh-8rem)] min-h-[32rem]'}"
       data-testid="diagram-workspace"
     >
