@@ -79,19 +79,19 @@ func (g *Guard) verifyOrgPath(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
+// The guards below only read the request and answer it. What a user is in an organization, department or team is
+// decided by orgScope, departmentScope, teamScope and subscribedOnly in scope.go.
+
 // OrgUserOnly validates that the request was made by a valid user of the organization
 //
 //go:noinline
 func (g *Guard) OrgUserOnly(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-
 		ctx := r.Context()
 		userID := ctx.Value(web.ContextKeyUserID).(string)
 		userType := ctx.Value(web.ContextKeyUserType).(string)
-		orgID := r.PathValue("orgId")
-		idErr := validate.Var(orgID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
+		orgID, ok := pathUUID(w, r, "orgId")
+		if !ok {
 			return
 		}
 
@@ -104,25 +104,7 @@ func (g *Guard) OrgUserOnly(h http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		var role string
-		if userType != thunderdome.AdminUserType {
-			var userErr error
-			role, userErr = g.Organizations.OrganizationUserRole(ctx, userID, orgID)
-			if userErr != nil {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "ORGANIZATION_USER_REQUIRED"))
-				return
-			}
-		} else {
-			role = thunderdome.AdminUserType
-		}
-
-		if !g.verifyOrgPath(w, r) {
-			return
-		}
-
-		ctx = context.WithValue(ctx, web.ContextKeyOrgRole, role)
-
-		h(w, r.WithContext(ctx))
+		g.serveOrgScope(h, w, r, userID, userType, orgID, false)
 	}
 }
 
@@ -131,135 +113,73 @@ func (g *Guard) OrgUserOnly(h http.HandlerFunc) http.HandlerFunc {
 //go:noinline
 func (g *Guard) OrgAdminOnly(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-
 		ctx := r.Context()
 		userID := ctx.Value(web.ContextKeyUserID).(string)
 		userType := ctx.Value(web.ContextKeyUserType).(string)
-		orgID := r.PathValue("orgId")
-		idErr := validate.Var(orgID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
+		orgID, ok := pathUUID(w, r, "orgId")
+		if !ok {
 			return
 		}
 
-		var role string
-		if userType != thunderdome.AdminUserType {
-			var userErr error
-			role, userErr = g.Organizations.OrganizationUserRole(ctx, userID, orgID)
-			if userErr != nil {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "ORGANIZATION_USER_REQUIRED"))
-				return
-			}
-			if role != thunderdome.AdminUserType {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_ORG_ADMIN"))
-				return
-			}
-		} else {
-			role = thunderdome.AdminUserType
-		}
-
-		if !g.verifyOrgPath(w, r) {
-			return
-		}
-
-		ctx = context.WithValue(ctx, web.ContextKeyOrgRole, role)
-
-		h(w, r.WithContext(ctx))
+		g.serveOrgScope(h, w, r, userID, userType, orgID, true)
 	}
+}
+
+func (g *Guard) serveOrgScope(h http.HandlerFunc, w http.ResponseWriter, r *http.Request,
+	userID, userType, orgID string, adminOnly bool) {
+	ctx := r.Context()
+	role, d := g.orgScope(ctx, userID, userType, orgID, adminOnly)
+	if d != nil {
+		d.write(w)
+		return
+	}
+	if !g.verifyOrgPath(w, r) {
+		return
+	}
+
+	h(w, r.WithContext(context.WithValue(ctx, web.ContextKeyOrgRole, role)))
 }
 
 // DepartmentUserOnly validates that the request was made by a valid user of the organization (with department role)
 //
 //go:noinline
 func (g *Guard) DepartmentUserOnly(h http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-
-		ctx := r.Context()
-		userID := ctx.Value(web.ContextKeyUserID).(string)
-		userType := ctx.Value(web.ContextKeyUserType).(string)
-		orgID := r.PathValue("orgId")
-		idErr := validate.Var(orgID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
-			return
-		}
-		departmentID := r.PathValue("departmentId")
-		idErr = validate.Var(departmentID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
-			return
-		}
-
-		var orgRole string
-		var departmentRole string
-		if userType != thunderdome.AdminUserType {
-			var userErr error
-			orgRole, departmentRole, userErr = g.Organizations.DepartmentUserRole(ctx, userID, orgID, departmentID)
-			if userErr != nil || (departmentRole == "" && orgRole != thunderdome.AdminUserType) {
-				g.Logger.Ctx(ctx).Warn("middleware departmentUserOnly REQUIRES_DEPARTMENT_USER",
-					zap.Error(userErr),
-					zap.String("user_id", userID),
-					zap.String("org_id", orgID),
-					zap.String("department_id", departmentID))
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_DEPARTMENT_USER"))
-				return
-			}
-		} else {
-			orgRole = thunderdome.AdminUserType
-			departmentRole = thunderdome.AdminUserType
-		}
-
-		if !g.verifyOrgPath(w, r) {
-			return
-		}
-
-		ctx = context.WithValue(ctx, web.ContextKeyOrgRole, orgRole)
-		ctx = context.WithValue(ctx, web.ContextKeyDepartmentRole, departmentRole)
-
-		h(w, r.WithContext(ctx))
-	}
+	return g.departmentOnly(h, false)
 }
 
 // DepartmentAdminOnly validates that the request was made by an ADMIN of the organization (with department role)
 //
 //go:noinline
 func (g *Guard) DepartmentAdminOnly(h http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
+	return g.departmentOnly(h, true)
+}
 
+//go:noinline
+func (g *Guard) departmentOnly(h http.HandlerFunc, adminOnly bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		userID := ctx.Value(web.ContextKeyUserID).(string)
 		userType := ctx.Value(web.ContextKeyUserType).(string)
-		orgID := r.PathValue("orgId")
-		idErr := validate.Var(orgID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
+		orgID, ok := pathUUID(w, r, "orgId")
+		if !ok {
 			return
 		}
-		departmentID := r.PathValue("departmentId")
-		idErr = validate.Var(departmentID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
+		departmentID, ok := pathUUID(w, r, "departmentId")
+		if !ok {
 			return
 		}
 
-		var orgRole string
-		var departmentRole string
-		if userType != thunderdome.AdminUserType {
-			var userErr error
-			orgRole, departmentRole, userErr = g.Organizations.DepartmentUserRole(ctx, userID, orgID, departmentID)
-			if userErr != nil {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_DEPARTMENT_USER"))
-				return
+		orgRole, departmentRole, d := g.departmentScope(ctx, userID, userType, orgID, departmentID, adminOnly)
+		if d != nil {
+			if !adminOnly {
+				g.Logger.Ctx(ctx).Warn("middleware departmentUserOnly "+d.err.Error(),
+					zap.String("user_id", userID),
+					zap.String("org_id", orgID),
+					zap.String("department_id", departmentID))
 			}
-			if departmentRole != thunderdome.AdminUserType && orgRole != thunderdome.AdminUserType {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_DEPARTMENT_OR_ORGANIZATION_ADMIN"))
-				return
-			}
-		} else {
-			orgRole = thunderdome.AdminUserType
-			departmentRole = thunderdome.AdminUserType
+			d.write(w)
+			return
 		}
-
 		if !g.verifyOrgPath(w, r) {
 			return
 		}
@@ -277,47 +197,24 @@ func (g *Guard) DepartmentAdminOnly(h http.HandlerFunc) http.HandlerFunc {
 //go:noinline
 func (g *Guard) TeamUserOnly(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-
 		ctx := r.Context()
 		userID := ctx.Value(web.ContextKeyUserID).(string)
 		userType := ctx.Value(web.ContextKeyUserType).(string)
-		teamID := r.PathValue("teamId")
-		idErr := validate.Var(teamID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
+		teamID, ok := pathUUID(w, r, "teamId")
+		if !ok {
 			return
 		}
 
-		roles, err := g.Teams.TeamUserRolesByUserID(ctx, userID, teamID)
-		if err != nil && err.Error() == "TEAM_NOT_FOUND" {
-			g.Logger.Ctx(ctx).Warn("middleware teamUserOnly TEAM_NOT_FOUND",
-				zap.Any("team_user_roles", roles),
-				zap.String("user_type", userType))
-			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, "TEAM_NOT_FOUND"))
-			return
-		} else if err != nil || (userType != thunderdome.AdminUserType &&
-			roles.AssociationLevel != "TEAM" &&
-			(roles.DepartmentRole == nil || (roles.DepartmentRole != nil && *roles.DepartmentRole != thunderdome.AdminUserType)) &&
-			(roles.OrganizationRole == nil || (roles.OrganizationRole != nil && *roles.OrganizationRole != thunderdome.AdminUserType))) {
-			g.Logger.Ctx(ctx).Warn("middleware teamUserOnly REQUIRES_TEAM_USER",
-				zap.Any("team_user_roles", roles),
-				zap.String("user_type", userType))
-			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
+		roles, d := g.teamScope(ctx, userID, userType, teamID, IsReadRequest(r))
+		if d != nil {
+			d.write(w)
 			return
 		}
-
-		if !IsReadRequest(r) && userType != thunderdome.AdminUserType && roles.IsViewer() {
-			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
-			return
-		}
-
 		if !g.verifyOrgPath(w, r) {
 			return
 		}
 
-		ctx = context.WithValue(ctx, web.ContextKeyUserTeamRoles, roles)
-
-		h(w, r.WithContext(ctx))
+		h(w, r.WithContext(context.WithValue(ctx, web.ContextKeyUserTeamRoles, roles)))
 	}
 }
 
@@ -331,18 +228,15 @@ func (g *Guard) TeamAdminOnly(h http.HandlerFunc) http.HandlerFunc {
 		userType := ctx.Value(web.ContextKeyUserType).(string)
 		teamUserRoles := ctx.Value(web.ContextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
 
-		if userType != thunderdome.AdminUserType &&
-			(teamUserRoles.TeamRole == nil || *teamUserRoles.TeamRole != thunderdome.AdminUserType) &&
-			(teamUserRoles.DepartmentRole == nil || *teamUserRoles.DepartmentRole != thunderdome.AdminUserType) &&
-			(teamUserRoles.OrganizationRole == nil || *teamUserRoles.OrganizationRole != thunderdome.AdminUserType) {
+		if !teamAllowed(userType, teamUserRoles, true) {
 			g.Logger.Ctx(ctx).Warn("middleware teamAdminOnly REQUIRES_TEAM_ADMIN",
 				zap.Any("team_user_roles", teamUserRoles),
 				zap.String("user_type", userType))
-			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_ADMIN"))
+			forbidden("REQUIRES_TEAM_ADMIN").write(w)
 			return
 		}
 
-		h(w, r.WithContext(ctx))
+		h(w, r)
 	}
 }
 
@@ -350,62 +244,16 @@ func (g *Guard) TeamAdminOnly(h http.HandlerFunc) http.HandlerFunc {
 //
 //go:noinline
 func (g *Guard) SubscribedOrgOnly(h http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-
-		ctx := r.Context()
-		userType := ctx.Value(web.ContextKeyUserType).(string)
-		orgID := r.PathValue("orgId")
-		idErr := validate.Var(orgID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
-			return
-		}
-
-		if !g.Options.SubscriptionsEnabled {
-			h(w, r)
-			return
-		}
-
-		if userType != thunderdome.AdminUserType {
-			subscribed, err := g.Organizations.OrganizationIsSubscribed(ctx, orgID)
-			if err != nil || !subscribed {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "ORGANIZATION_SUBSCRIPTION_REQUIRED"))
-				return
-			}
-		}
-
-		h(w, r.WithContext(ctx))
-	}
+	return g.subscribedOnly(h, "orgId", "ORGANIZATION_SUBSCRIPTION_REQUIRED",
+		func(ctx context.Context, id string) (bool, error) {
+			return g.Organizations.OrganizationIsSubscribed(ctx, id)
+		})
 }
 
 // SubscribedTeamOnly validates that the request was made by a subscribed team only
 //
 //go:noinline
 func (g *Guard) SubscribedTeamOnly(h http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-
-		ctx := r.Context()
-		userType := ctx.Value(web.ContextKeyUserType).(string)
-		teamID := r.PathValue("teamId")
-		idErr := validate.Var(teamID, "required,uuid")
-		if idErr != nil {
-			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, idErr.Error()))
-			return
-		}
-
-		if !g.Options.SubscriptionsEnabled {
-			h(w, r)
-			return
-		}
-
-		if userType != thunderdome.AdminUserType {
-			subscribed, err := g.Teams.TeamIsSubscribed(ctx, teamID)
-			if err != nil || !subscribed {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "TEAM_SUBSCRIPTION_REQUIRED"))
-				return
-			}
-		}
-
-		h(w, r.WithContext(ctx))
-	}
+	return g.subscribedOnly(h, "teamId", "TEAM_SUBSCRIPTION_REQUIRED",
+		func(ctx context.Context, id string) (bool, error) { return g.Teams.TeamIsSubscribed(ctx, id) })
 }
