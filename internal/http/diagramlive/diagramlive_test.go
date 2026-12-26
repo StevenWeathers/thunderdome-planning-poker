@@ -3,6 +3,7 @@ package diagramlive
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -86,4 +87,24 @@ func TestPresenceNamesTheSender(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(message, &event))
 	assert.JSONEq(t, `{"clientId":"c","name":"Sam"}`, event.Value)
+}
+
+func TestLaser(t *testing.T) {
+	s := &Service{}
+
+	_, message, err, _ := s.Laser(context.Background(), "diagram", "viewer", `{"clientId":"v","trail":"t","points":[1,2]}`)
+
+	require.NoError(t, err)
+	var event struct {
+		Type  string `json:"type"`
+		Value string `json:"value"`
+	}
+	require.NoError(t, json.Unmarshal(message, &event))
+	assert.Equal(t, EventLaser, event.Type)
+	assert.JSONEq(t, `{"clientId":"v","trail":"t","points":[1,2]}`, event.Value)
+
+	for _, value := range []string{"not json", strings.Repeat(" ", presenceMaxBytes+1)} {
+		_, _, err, _ = s.Laser(context.Background(), "diagram", "viewer", value)
+		assert.ErrorIs(t, err, thunderdome.ErrDiagramInvalid)
+	}
 }

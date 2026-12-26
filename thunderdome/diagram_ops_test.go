@@ -96,3 +96,31 @@ func TestDiagramDataApply(t *testing.T) {
 		})
 	}
 }
+
+func TestDiagramCanvasOp(t *testing.T) {
+	data := DiagramData{}
+	set := func(field, value string) error {
+		_, err := data.Apply("name", []DiagramOp{{Op: DiagramOpCanvas,
+			Fields: map[string]json.RawMessage{field: json.RawMessage(value)}}})
+
+		return err
+	}
+
+	require.NoError(t, set("background", `"blue"`))
+	assert.Equal(t, "blue", data.Background)
+	require.NoError(t, set("background", `""`))
+	assert.Empty(t, data.Background)
+	require.NoError(t, set("grid", `"lines"`))
+	require.NoError(t, set("gridColor", `"green"`))
+	assert.Equal(t, DiagramData{Nodes: []DiagramNode{}, Edges: []DiagramEdge{}, Grid: "lines", GridColor: "green"}, data)
+	for field, value := range map[string]string{
+		"background": `"plaid"`, "grid": `"hex"`, "gridColor": `"plaid"`, "nodes": `"blue"`,
+	} {
+		assert.ErrorIs(t, set(field, value), ErrDiagramInvalid)
+		data = DiagramData{}
+	}
+	assert.ErrorIs(t, set("background", `3`), ErrDiagramInvalid)
+
+	changes := CompareDiagrams("a", DiagramData{}, "a", DiagramData{Background: "gray"})
+	assert.True(t, changes.Canvas)
+}

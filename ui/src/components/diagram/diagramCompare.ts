@@ -58,6 +58,7 @@ export function compareImage(before: DiagramData, after: DiagramData, theme: Dia
   const changes = compareDiagrams(before, after);
   const gone = changes.filter(change => change.kind === 'removed').map(change => change.item);
   const both: DiagramData = {
+    ...after,
     nodes: [...after.nodes, ...gone.filter((item): item is DiagramNode => !('from' in item))],
     edges: [...after.edges, ...gone.filter((item): item is DiagramEdge => 'from' in item)],
   };

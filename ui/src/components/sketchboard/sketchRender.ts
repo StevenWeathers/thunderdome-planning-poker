@@ -10,7 +10,7 @@ import { HAND, NOTE_TILT, sticky } from '../diagram/stickyNote';
 import { pathOf } from './sketchPath';
 import { arrowEnds, bounds, center, isClosed, isLinear, linkMark, overlaps, seedOf } from './sketchModel';
 import type { Box, Point, SketchElement } from './sketchModel';
-import type { CanvasColor } from '../../types/sketchboard';
+import { canvasColors } from '../global/canvasColors';
 
 export interface View {
   /** where the board's origin is on screen, in CSS pixels */
@@ -390,11 +390,6 @@ function drawFrame(ctx: CanvasRenderingContext2D, el: SketchElement, theme: Them
 export const roughFor = (canvas: HTMLCanvasElement) => rough.canvas(canvas);
 
 /** what a canvas may be colored, apart from the page behind it */
-export const canvasColors: Record<'light' | 'dark', Record<CanvasColor, string>> = {
-  light: { '': '#ffffff', gray: '#e2e5ea', blue: '#eaf3ff', yellow: '#fdf8dc', pink: '#fdeef5' },
-  dark: { '': '#1f2937', gray: '#374151', blue: '#1a2540', yellow: '#2b2716', pink: '#2e1c28' },
-};
-
 /** draws the elements that can be seen, and gives how many that was */
 export function drawScene(
   canvas: HTMLCanvasElement,
@@ -424,3 +419,5 @@ export function drawScene(
   }
   return drawn;
 }
+
+export { canvasColors };

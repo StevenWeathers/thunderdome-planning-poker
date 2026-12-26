@@ -52,6 +52,8 @@ type DiagramChanges struct {
 	Changed int  `json:"changed"`
 	Moved   int  `json:"moved"`
 	Renamed bool `json:"renamed"`
+	// Canvas is whether how the canvas looks changed
+	Canvas bool `json:"canvas,omitempty"`
 }
 
 // DiagramHistoryEntry is one person's changes made close together
@@ -98,7 +100,8 @@ func sameDiagramValue(a any, b any) bool {
 
 // CompareDiagrams counts what differs from one drawing to another
 func CompareDiagrams(beforeName string, before DiagramData, afterName string, after DiagramData) DiagramChanges {
-	changes := DiagramChanges{Renamed: beforeName != afterName}
+	changes := DiagramChanges{Renamed: beforeName != afterName, Canvas: before.Background != after.Background ||
+		before.Grid != after.Grid || before.GridColor != after.GridColor}
 
 	nodes := make(map[string]DiagramNode, len(before.Nodes))
 	for _, n := range before.Nodes {

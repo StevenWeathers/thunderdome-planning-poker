@@ -13,6 +13,8 @@ const (
 	DiagramOpRemove = "remove"
 	DiagramOpOrder  = "order"
 	DiagramOpName   = "name"
+	// DiagramOpCanvas sets how the canvas under the drawing looks, each field on its own
+	DiagramOpCanvas = "canvas"
 	// DiagramMaxOps is the most changes made at once, enough to remove everything a diagram holds
 	DiagramMaxOps = DiagramMaxNodes + DiagramMaxEdges + 1
 )
@@ -124,6 +126,23 @@ func (d *DiagramData) Apply(name string, ops []DiagramOp) (string, error) {
 				if _, ok := rank[n.ID]; ok {
 					d.Nodes[i] = named[next]
 					next++
+				}
+			}
+		case op.Op == DiagramOpCanvas:
+			for field, value := range op.Fields {
+				var set string
+				if err := json.Unmarshal(value, &set); err != nil {
+					return name, ErrDiagramInvalid
+				}
+				switch field {
+				case "background":
+					d.Background = set
+				case "grid":
+					d.Grid = set
+				case "gridColor":
+					d.GridColor = set
+				default:
+					return name, ErrDiagramInvalid
 				}
 			}
 		case op.Op == DiagramOpName:

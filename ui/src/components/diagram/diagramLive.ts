@@ -14,6 +14,9 @@ const HEARTBEAT = 10_000;
 const STALE = 30_000;
 // how long a missing change is waited for before the diagram is read again
 const CATCH_UP = 1500;
+// how often more of a laser pointer's trail is told, and the most of it told at once, as x, y pairs
+const LASER_EVERY = 40;
+const LASER_MOST = 200;
 
 export interface LiveHandlers {
   /** reads the diagram as saved */
@@ -26,6 +29,8 @@ export interface LiveHandlers {
   gone: () => void;
   /** the comments changed, or may have while not connected */
   comments?: () => void;
+  /** more of the trail of someone's laser pointer, as x, y pairs */
+  laser?: (trail: string, color: string, points: number[]) => void;
 }
 
 export function openDiagramLive(projectId: string, diagramId: string, first: Diagram, handlers: LiveHandlers) {
@@ -42,6 +47,16 @@ export function openDiagramLive(projectId: string, diagramId: string, first: Dia
   };
   const session = new DiagramSession(id, message => emit('ops', message));
   session.load(first);
+
+  let pointing: { trail: string; points: number[] } | undefined;
+  let laserTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function flushLaser() {
+    clearTimeout(laserTimer);
+    laserTimer = undefined;
+    if (pointing) emit('laser', { clientId: id, trail: pointing.trail, points: pointing.points.slice(-LASER_MOST) });
+    pointing = undefined;
+  }
 
   const changed = () => handlers.changed(session.view, session.saved);
   const present = () => handlers.others([...others.values()]);
@@ -103,6 +118,9 @@ export function openDiagramLive(projectId: string, diagramId: string, first: Dia
         });
       }
       present();
+    } else if (message.type === 'laser' && value.clientId !== id) {
+      const points = Array.isArray(value.points) ? value.points.slice(0, LASER_MOST) : [];
+      handlers.laser?.(`${value.clientId}:${value.trail}`, collaboratorColor(value.clientId), points);
     } else if (message.type === 'user_left') {
       for (const [key, other] of others) if (other.userId === message.userId) others.delete(key);
       present();
@@ -156,11 +174,19 @@ export function openDiagramLive(projectId: string, diagramId: string, first: Dia
         announce();
       }, PRESENCE_EVERY);
     },
+    /** shows the others where a laser pointer is going */
+    laser(trail: string, points: number[]) {
+      if (pointing && pointing.trail !== trail) flushLaser();
+      pointing ??= { trail, points: [] };
+      pointing.points.push(...points);
+      laserTimer ??= setTimeout(flushLaser, LASER_EVERY);
+    },
     close() {
       emit('presence', { clientId: id, gone: true, selected: [] });
       closed = true;
       clearTimeout(presenceTimer);
       clearTimeout(catchUp);
+      clearTimeout(laserTimer);
       clearInterval(heartbeat);
       ws.close();
     },

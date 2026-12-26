@@ -15359,6 +15359,46 @@ type RootTranslation = {
 	 */
 	diagramFit: string
 	/**
+	 * G​r​i​d
+	 */
+	diagramGrid: string
+	/**
+	 * N​o​n​e
+	 */
+	diagramGridNone: string
+	/**
+	 * D​o​t​s
+	 */
+	diagramGridDots: string
+	/**
+	 * L​i​n​e​s
+	 */
+	diagramGridLines: string
+	/**
+	 * G​r​i​d​ ​c​o​l​o​r
+	 */
+	diagramGridColor: string
+	/**
+	 * C​a​n​v​a​s​ ​c​h​a​n​g​e​d
+	 */
+	diagramHistoryCanvas: string
+	/**
+	 * C​a​n​v​a​s​ ​b​a​c​k​g​r​o​u​n​d
+	 */
+	diagramCanvasBackground: string
+	/**
+	 * L​a​s​e​r​ ​p​o​i​n​t​e​r
+	 */
+	diagramLaser: string
+	/**
+	 * F​u​l​l​ ​s​c​r​e​e​n
+	 */
+	diagramFullScreen: string
+	/**
+	 * E​x​i​t​ ​f​u​l​l​ ​s​c​r​e​e​n
+	 */
+	diagramExitFullScreen: string
+	/**
 	 * P​r​o​p​e​r​t​i​e​s
 	 */
 	diagramProperties: string
@@ -48924,6 +48964,46 @@ export type TranslationFunctions = {
 	 * Fit to screen
 	 */
 	diagramFit: () => LocalizedString
+	/**
+	 * Grid
+	 */
+	diagramGrid: () => LocalizedString
+	/**
+	 * None
+	 */
+	diagramGridNone: () => LocalizedString
+	/**
+	 * Dots
+	 */
+	diagramGridDots: () => LocalizedString
+	/**
+	 * Lines
+	 */
+	diagramGridLines: () => LocalizedString
+	/**
+	 * Grid color
+	 */
+	diagramGridColor: () => LocalizedString
+	/**
+	 * Canvas changed
+	 */
+	diagramHistoryCanvas: () => LocalizedString
+	/**
+	 * Canvas background
+	 */
+	diagramCanvasBackground: () => LocalizedString
+	/**
+	 * Laser pointer
+	 */
+	diagramLaser: () => LocalizedString
+	/**
+	 * Full screen
+	 */
+	diagramFullScreen: () => LocalizedString
+	/**
+	 * Exit full screen
+	 */
+	diagramExitFullScreen: () => LocalizedString
 	/**
 	 * Properties
 	 */

@@ -82,6 +82,69 @@ describe('DiagramEditor', () => {
     expect(latest().nodes[0].text).toBe('API');
   });
 
+  it('asks for the whole window, and leaves it with Escape once nothing else is to be backed out of', async () => {
+    const onFull = vi.fn();
+    const { view } = open({ nodes: [server], edges: [] }, { onFull });
+
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    expect(onFull).toHaveBeenLastCalledWith(true);
+
+    await view.rerender({ full: true });
+    canvas().focus();
+    await userEvent.keyboard('{Control>}a{/Control}{Escape}');
+    // the first one only lets go of what was selected
+    expect(onFull).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard('{Escape}');
+    expect(onFull).toHaveBeenLastCalledWith(false);
+  });
+
+  it('points with the laser pointer without changing anything, those who only look too', async () => {
+    const onLaser = vi.fn();
+    const { onOps } = open({ nodes: [server], edges: [] }, { onLaser, readonly: true });
+
+    canvas().focus();
+    await userEvent.keyboard('k');
+    // without the page's styles it has no size to be clicked, so it is pressed directly
+    const surface = page.getByTestId('diagram-laser').element() as HTMLElement;
+    surface.setPointerCapture = () => {};
+    surface.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1 }));
+
+    expect(onLaser).toHaveBeenCalledWith(expect.any(String), [expect.any(Number), expect.any(Number)]);
+    expect(onOps).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByTestId('diagram-laser')).not.toBeInTheDocument();
+  });
+
+  it('sets the color of the canvas for everyone, which undo leaves alone', async () => {
+    const { latest } = open({ nodes: [server], edges: [] });
+
+    await page.getByRole('button', { name: 'Canvas background' }).click();
+    await page.getByRole('button', { name: 'Blue', exact: true }).click();
+    expect(latest().background).toBe('blue');
+    canvas().focus();
+    await userEvent.keyboard('{Control>}z{/Control}');
+    expect(latest().background).toBe('blue');
+
+    await page.getByRole('button', { name: 'Default', exact: true }).click();
+    expect(latest()).not.toHaveProperty('background');
+  });
+
+  it('shows the grid chosen for the diagram', async () => {
+    const { latest, view } = open({ nodes: [server], edges: [] });
+    const shown = (id: string) => view.container.querySelector(`[data-testid="${id}"]`);
+
+    expect(shown('diagram-grid-dots')).not.toBeNull();
+    await page.getByRole('button', { name: 'Canvas background' }).click();
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Grid' }), 'Lines');
+    await page.getByRole('button', { name: 'Grid color: Green' }).click();
+    expect(latest()).toMatchObject({ grid: 'lines', gridColor: 'green' });
+    await expect.poll(() => shown('diagram-grid-lines')?.getAttribute('stroke')).toBe('#86efac');
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Grid' }), 'None');
+    await expect.poll(() => shown('diagram-grid')).toBeNull();
+  });
+
   it('shows where others are', async () => {
     open(
       { nodes: [server], edges: [] },

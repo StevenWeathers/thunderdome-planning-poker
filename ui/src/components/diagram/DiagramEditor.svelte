@@ -20,8 +20,11 @@
     ListOrdered,
     Network,
     Lock,
+    Palette,
     LockOpen,
+    Expand,
     Maximize,
+    Shrink,
     Redo2,
     SendToBack,
     Spline,
@@ -32,6 +35,10 @@
     ZoomOut,
   } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { canvasColors } from '../global/canvasColors';
+  import type { CanvasColor } from '../../types/sketchboard';
+  import LaserLayer from '../global/LaserLayer.svelte';
+  import LaserPointer from '../icons/LaserPointer.svelte';
   import {
     addNode,
     align,
@@ -78,6 +85,7 @@
     lineColor,
     nodeColors,
     nodeMarkup,
+    paperColor,
     pointsPath,
     rowAt,
     rowBoxes,
@@ -99,6 +107,8 @@
     DiagramColor,
     DiagramData,
     DiagramEdge,
+    DiagramGrid,
+    DiagramGridColor,
     DiagramHead,
     DiagramLink,
     DiagramNode,
@@ -145,6 +155,12 @@
     onSelect?: (ids: string[]) => void;
     /** leaves out the panel of what is selected, where something else is beside the drawing */
     hideProperties?: boolean;
+    /** whether the editor has the whole window, which what holds it lays out */
+    full?: boolean;
+    /** asks for the whole window, or gives it back. Left out where it can't be had. */
+    onFull?: (full: boolean) => void;
+    /** told where this person's laser pointer is going, as x, y pairs */
+    onLaser?: (trail: string, points: number[]) => void;
   }
 
   let {
@@ -167,6 +183,9 @@
     onComment,
     onSelect,
     hideProperties = false,
+    full = false,
+    onFull,
+    onLaser,
   }: Props = $props();
 
   const HISTORY = 100;
@@ -277,6 +296,99 @@
       }))
       .filter(group => group.types.length),
   );
+
+  // whether the choices of how the canvas looks are open
+  let styling = $state(false);
+  const paper = $derived(paperColor(data, theme));
+  const backgrounds = $derived<[CanvasColor, string][]>([
+    ['', $LL.diagramColorDefault()],
+    ['gray', $LL.diagramColorGray()],
+    ['blue', $LL.diagramColorBlue()],
+    ['yellow', $LL.diagramColorYellow()],
+    ['pink', $LL.diagramColorPink()],
+  ]);
+
+  const GRID_COLORS: Record<DiagramTheme, Record<DiagramGridColor, string>> = {
+    light: { '': '#c3c9d2', blue: '#93c5fd', green: '#86efac', orange: '#fdba74', pink: '#f9a8d4' },
+    dark: { '': '#4b5563', blue: '#2b5a99', green: '#22703f', orange: '#9a4a20', pink: '#94305f' },
+  };
+  const grids = $derived<[DiagramGrid, string][]>([
+    ['none', $LL.diagramGridNone()],
+    ['', $LL.diagramGridDots()],
+    ['lines', $LL.diagramGridLines()],
+  ]);
+  const gridColors = $derived<[DiagramGridColor, string][]>([
+    ['', $LL.diagramColorDefault()],
+    ['blue', $LL.diagramColorBlue()],
+    ['green', $LL.diagramColorGreen()],
+    ['orange', $LL.diagramColorOrange()],
+    ['pink', $LL.diagramColorPink()],
+  ]);
+  const gridColor = $derived(GRID_COLORS[theme][data.gridColor ?? '']);
+
+  // how the canvas looks is everyone's, and not something to be undone along with the drawing
+  const setCanvas = (fields: Record<string, string>) => onOps([{ op: 'canvas', fields }]);
+
+  const SELF_LASER = '#dc2626';
+  // whether the laser pointer is the tool in hand, which points without changing anything
+  let pointing = $state(false);
+  let laser = $state<ReturnType<typeof LaserLayer>>();
+  // the press being followed: the trail being drawn, or where the view was last dragged from
+  let press: { id: number; trail: string } | { id: number; x: number; y: number } | undefined;
+
+  /** shows someone else's laser pointer, given as x, y pairs */
+  export function showLaser(trail: string, color: string, points: number[]) {
+    laser?.add(
+      trail,
+      color,
+      Array.from({ length: points.length / 2 }, (_, i) => ({ x: points[2 * i], y: points[2 * i + 1] })),
+    );
+  }
+
+  function shine(trail: string, at: { x: number; y: number }) {
+    laser?.add(`mine:${trail}`, SELF_LASER, [at]);
+    onLaser?.(trail, [Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10]);
+  }
+
+  function togglePointing() {
+    pointing = !pointing;
+    menu = null;
+    svg.focus({ preventScroll: true });
+  }
+
+  function laserDown(event: PointerEvent) {
+    if (event.button > 1) return;
+    event.preventDefault();
+    svg.focus({ preventScroll: true });
+    (event.currentTarget as Element).setPointerCapture(event.pointerId);
+    if (event.button === 1) {
+      press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    } else {
+      press = { id: event.pointerId, trail: newId() };
+      shine(press.trail, toWorld(event.clientX, event.clientY));
+    }
+  }
+
+  function laserMove(event: PointerEvent) {
+    pointer = toWorld(event.clientX, event.clientY);
+    if (press?.id === event.pointerId) {
+      if ('trail' in press) shine(press.trail, pointer);
+      else {
+        unfollow();
+        view = { ...view, x: view.x + event.clientX - press.x, y: view.y + event.clientY - press.y };
+        press = { ...press, x: event.clientX, y: event.clientY };
+      }
+    }
+    report();
+  }
+
+  const laserUp = () => (press = undefined);
+
+  // it covers the drawing, so it passes scrolling and zooming on
+  function scrolls(node: HTMLElement) {
+    node.addEventListener('wheel', wheel, { passive: false });
+    return () => node.removeEventListener('wheel', wheel);
+  }
 
   const select = (ids: Iterable<string>) => (selection = new Set(ids));
 
@@ -710,8 +822,13 @@
       else group();
     } else if (command && key === 'z') step(event.shiftKey ? 'future' : 'past');
     else if (command && key === 'y') step('future');
+    else if (key === 'k' && !command) togglePointing();
     else if (key === 'delete' || key === 'backspace') deleteSelected();
     else if (key === 'escape') {
+      // backed out of one thing at a time, leaving full screen last
+      if (!menu && !selected.size && !pointing && !styling) return;
+      pointing = false;
+      styling = false;
       menu = null;
       select([]);
     } else if (key === 'pagedown' || key === 'pageup') cycle(key === 'pagedown' ? 1 : -1);
@@ -722,6 +839,13 @@
     } else return;
     event.preventDefault();
     event.stopPropagation();
+  }
+
+  // Escape reaches here from anywhere on the page, once nothing nearer has used it
+  function leaveFull(event: KeyboardEvent) {
+    if (!full || event.key !== 'Escape' || event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
+    if ((event.target as Element | null)?.closest?.('input, textarea, select, [role="menu"]')) return;
+    onFull?.(false);
   }
 
   const chosenIds = () => chosenNodes.map(node => node.id);
@@ -943,6 +1067,7 @@
   const menuClass = 'block w-full px-3 py-1.5 text-start hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700';
 </script>
 
+<svelte:window onkeydown={leaveFull} />
 <svelte:document oncopy={copyEvent} onpaste={pasteEvent} />
 
 {#snippet swatches(
@@ -1043,6 +1168,28 @@
       )}
       {@render tool($LL.diagramDeleteSelected(), Trash2, deleteSelected, !canDelete)}
     {/if}
+    <button
+      type="button"
+      class="{toolClass} {pointing ? 'bg-gray-200 dark:bg-gray-700' : ''}"
+      title="{$LL.diagramLaser()} (K)"
+      aria-label={$LL.diagramLaser()}
+      aria-pressed={pointing}
+      onclick={togglePointing}
+    >
+      <LaserPointer class="h-5 w-5" aria-hidden="true" />
+    </button>
+    {#if !readonly}
+      <button
+        type="button"
+        class="{toolClass} {styling ? 'bg-gray-200 dark:bg-gray-700' : ''}"
+        title={$LL.diagramCanvasBackground()}
+        aria-label={$LL.diagramCanvasBackground()}
+        aria-expanded={styling}
+        onclick={() => (styling = !styling)}
+      >
+        <Palette class="h-5 w-5" aria-hidden="true" />
+      </button>
+    {/if}
     <span class="ms-auto"></span>
     {@render tool($LL.diagramZoomOut(), ZoomOut, () => zoomAt(1 / 1.2))}
     <span class="w-12 text-center text-sm text-gray-600 dark:text-gray-400">{Math.round(view.zoom * 100)}%</span>
@@ -1051,6 +1198,11 @@
       unfollow();
       fit();
     })}
+    {#if onFull}
+      {@render tool(full ? $LL.diagramExitFullScreen() : $LL.diagramFullScreen(), full ? Shrink : Expand, () =>
+        onFull(!full),
+      )}
+    {/if}
   </div>
 
   <div class="flex min-h-0 flex-1" dir="ltr">
@@ -1122,7 +1274,13 @@
       </div>
     {/if}
 
-    <div class="relative min-w-0 flex-1 overflow-hidden" bind:clientWidth={width} bind:clientHeight={height}>
+    <div
+      class="relative min-w-0 flex-1 overflow-hidden"
+      style:background-color={paper}
+      bind:clientWidth={width}
+      bind:clientHeight={height}
+      data-testid="diagram-surface"
+    >
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
       <svg
         bind:this={svg}
@@ -1155,10 +1313,22 @@
             patternUnits="userSpaceOnUse"
             patternTransform="translate({view.x} {view.y}) scale({view.zoom})"
           >
-            <circle cx="1" cy="1" r="1" class="fill-gray-300 dark:fill-gray-700" />
+            {#if data.grid === 'lines'}
+            <path
+              d="M{GRID * 2} 0H0V{GRID * 2}"
+              fill="none"
+              stroke={gridColor}
+              stroke-width={1 / view.zoom}
+              data-testid="diagram-grid-lines"
+            />
+          {:else}
+            <circle cx="1" cy="1" r="1" fill={gridColor} data-testid="diagram-grid-dots" />
+          {/if}
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#diagram-grid)" />
+        {#if data.grid !== 'none'}
+          <rect width="100%" height="100%" fill="url(#diagram-grid)" data-testid="diagram-grid" />
+        {/if}
 
         <g transform="translate({view.x} {view.y}) scale({view.zoom})">
           {#each stacked.groups as node (node.id)}
@@ -1180,7 +1350,7 @@
                   <path d={path} fill="none" stroke="#3b82f6" stroke-width="7" stroke-opacity="0.45" />
                 {/if}
                 <path d={path} fill="none" stroke="transparent" stroke-width="14" />
-                {@html edgeMarkup(edge, from, to, theme)}
+                {@html edgeMarkup(edge, from, to, theme, paper)}
               </g>
             {/if}
           {/each}
@@ -1197,7 +1367,7 @@
                 data-id={edge.id}
                 oncontextmenu={event => openMenu(event, edge.id)}
               >
-                {@html edgeLabelMarkup(edge, from, to, theme)}
+                {@html edgeLabelMarkup(edge, from, to, theme, paper)}
               </g>
             {/if}
           {/each}
@@ -1446,6 +1616,72 @@
           {/if}
         {/each}
       </svg>
+
+      {#if pointing}
+        <div
+          class="absolute inset-0 cursor-crosshair touch-none"
+          role="presentation"
+          data-testid="diagram-laser"
+          onpointerdown={laserDown}
+          onpointermove={laserMove}
+          onpointerup={laserUp}
+          onpointercancel={laserUp}
+          {@attach scrolls}
+        ></div>
+      {/if}
+      <LaserLayer bind:this={laser} {view} />
+
+      {#if styling && !readonly}
+        <div
+          class="absolute end-2 top-2 z-10 space-y-2 rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+          dir="auto"
+        >
+          <div class="flex gap-1" role="group" aria-label={$LL.diagramCanvasBackground()}>
+            {#each backgrounds as [value, label] (value)}
+              <button
+                type="button"
+                class="h-7 w-7 rounded-md border {(data.background ?? '') === value
+                  ? 'outline outline-2 outline-offset-1 outline-blue-500'
+                  : 'border-gray-300 dark:border-gray-600'}"
+                style:background-color={canvasColors[theme][value]}
+                title={label}
+                aria-label={label}
+                aria-pressed={(data.background ?? '') === value}
+                onclick={() => setCanvas({ background: value })}
+              ></button>
+            {/each}
+          </div>
+          <label class="block">
+            <span class="mb-1 block font-semibold">{$LL.diagramGrid()}</span>
+            <select
+              class={fieldClass}
+              value={data.grid ?? ''}
+              onchange={event => setCanvas({ grid: event.currentTarget.value })}
+            >
+              {#each grids as [value, label] (value)}
+                <option {value}>{label}</option>
+              {/each}
+            </select>
+          </label>
+          {#if data.grid !== 'none'}
+            <div class="flex gap-1" role="group" aria-label={$LL.diagramGridColor()}>
+              {#each gridColors as [value, label] (value)}
+                <button
+                  type="button"
+                  class="h-7 w-7 rounded-full border {(data.gridColor ?? '') === value
+                    ? 'outline outline-2 outline-offset-1 outline-blue-500'
+                    : 'border-gray-300 dark:border-gray-600'}"
+                  style:background-color={GRID_COLORS[theme][value]}
+                  title={label}
+                  aria-label="{$LL.diagramGridColor()}: {label}"
+                  aria-pressed={(data.gridColor ?? '') === value}
+                  onclick={() => setCanvas({ gridColor: value })}
+                ></button>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      {/if}
 
       {#if leader}
         <div
@@ -1830,6 +2066,6 @@
       <rect x={node.x} y={node.y} width={node.w} height={node.type === 'group' ? 36 : 48} fill="transparent" />
       <rect x={node.x} y={node.y} width={node.w} height={node.h} fill="none" stroke="transparent" stroke-width="14" />
     {/if}
-    {@html nodeMarkup(node, theme, images)}
+    {@html nodeMarkup(node, theme, images, paper)}
   </g>
 {/snippet}

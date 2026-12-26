@@ -60,6 +60,7 @@
   let saved = $state(true);
   let connected = $state(false);
   let others = $state.raw<Collaborator[]>([]);
+  let full = $state(false);
   let version = $state(0);
   let about = $state.raw<{ description: string; labels: DiagramLabel[] }>({ description: '', labels: [] });
   let showDetails = $state(false);
@@ -335,6 +336,7 @@
           },
           connection: is => (connected = is),
           others: list => (others = list),
+          laser: (trail, color, points) => editor?.showLaser(trail, color, points),
           refused: () => notifications.danger($LL.diagramSaveError()),
           gone,
           comments: () => void readComments(),
@@ -400,7 +402,13 @@
   archivedByName={meta.archivedByName}
 >
   {#if diagram}
-    <div class="flex h-[calc(100vh-8rem)] min-h-[32rem] flex-col gap-3 p-3 text-gray-800 dark:text-gray-200">
+    <!-- full screen is level with the header, so later in the page is over it, as dialogs are over both -->
+    <div
+      class="flex flex-col gap-3 p-3 text-gray-800 dark:text-gray-200 {full
+        ? 'fixed inset-0 z-50 bg-slate-100 dark:bg-gray-900'
+        : 'h-[calc(100vh-8rem)] min-h-[32rem]'}"
+      data-testid="diagram-workspace"
+    >
       <nav aria-label={$LL.diagramTrail()} data-testid="diagram-trail">
         <ol class="flex flex-wrap items-center gap-1 text-sm">
           <li>
@@ -546,6 +554,7 @@
           onImage={canEdit && uploadImage ? async file => (await uploadImage(file)).split('/').pop()! : undefined}
           onImagesOff={() => notifications.danger($LL.diagramImagesOff())}
           onPointer={state => live?.pointer(state)}
+          onLaser={(trail, points) => live?.laser(trail, points)}
           {following}
           onUnfollow={() => (following = null)}
           diagrams={known}
@@ -554,6 +563,8 @@
           onComment={() => (showComments = true)}
           onSelect={ids => (selectedIds = ids)}
           hideProperties={showComments}
+          {full}
+          onFull={next => (full = next)}
         >
           {#snippet linkSection(link, change)}
             <DiagramLinkSection

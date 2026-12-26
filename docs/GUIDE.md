@@ -5715,6 +5715,19 @@ Custom fields are part of the rest of a work item too:
   field, one row for each choice in the order the field lists them, and one for the cards without a value. Both are
   kept in the address, like the board's other views.
 
+### The diagram canvas
+
+These help when working on or talking through a project's diagram:
+
+- **Full screen** gives the diagram the whole window, with its toolbar, panels and save status. Press the button again to
+  leave, or Escape once nothing is selected and no tool or menu is open.
+- **Laser pointer** (K) draws a red trail that fades. Others see it in your color, and nothing is saved. Viewers can use
+  it too.
+- **Canvas background**, the palette button, sets the color under the diagram and the grid's style (none, dots or lines)
+  and color. They are saved with the diagram, so everyone sees the same, and changes show at once. They aren't undone
+  with Undo. The background is used in exports without a transparent background, and in shared and embedded diagrams. The
+  grid is only shown while editing.
+
 ## Admin Dashboard
 
 ![Admin dashboard with what needs attention above the headline numbers](img/admin-dashboard.png)
