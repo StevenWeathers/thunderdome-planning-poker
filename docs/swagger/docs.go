@@ -21416,6 +21416,185 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/history": {
+            "get": {
+                "description": "get who changed a sketchboard and when, newest first, without what was drawn",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/history/{entryId}": {
+            "get": {
+                "description": "get an entry of a sketchboard's history with the board as it left it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/history/{entryId}/restore": {
+            "post": {
+                "description": "makes a sketchboard what it was after an entry of its history, which is itself an entry",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/images": {
             "post": {
                 "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,\nwhich may take 200 MB, or 100 MB without a subscription where the instance requires one.",
@@ -21689,6 +21868,265 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions": {
+            "get": {
+                "description": "get a sketchboard's published versions, newest first, without what they draw",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Versions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "keeps the saved sketchboard as a version that never changes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Publish Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to publish",
+                        "name": "version",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardPublishRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardPublishResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions/{version}": {
+            "get": {
+                "description": "get a published version with what it draws",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions/{version}/restore": {
+            "post": {
+                "description": "makes a sketchboard what a published version has",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -29049,6 +29487,185 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/history": {
+            "get": {
+                "description": "get who changed a sketchboard and when, newest first, without what was drawn",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/history/{entryId}": {
+            "get": {
+                "description": "get an entry of a sketchboard's history with the board as it left it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/history/{entryId}/restore": {
+            "post": {
+                "description": "makes a sketchboard what it was after an entry of its history, which is itself an entry",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/images": {
             "post": {
                 "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,\nwhich may take 200 MB, or 100 MB without a subscription where the instance requires one.",
@@ -29322,6 +29939,265 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions": {
+            "get": {
+                "description": "get a sketchboard's published versions, newest first, without what they draw",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Versions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "keeps the saved sketchboard as a version that never changes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Publish Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to publish",
+                        "name": "version",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardPublishRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardPublishResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}": {
+            "get": {
+                "description": "get a published version with what it draws",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/restore": {
+            "post": {
+                "description": "makes a sketchboard what a published version has",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -59909,6 +60785,185 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/history": {
+            "get": {
+                "description": "get who changed a sketchboard and when, newest first, without what was drawn",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/history/{entryId}": {
+            "get": {
+                "description": "get an entry of a sketchboard's history with the board as it left it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/history/{entryId}/restore": {
+            "post": {
+                "description": "makes a sketchboard what it was after an entry of its history, which is itself an entry",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/sketchboards/{sketchboardId}/images": {
             "post": {
                 "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,\nwhich may take 200 MB, or 100 MB without a subscription where the instance requires one.",
@@ -60182,6 +61237,265 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/versions": {
+            "get": {
+                "description": "get a sketchboard's published versions, newest first, without what they draw",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Versions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "keeps the saved sketchboard as a version that never changes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Publish Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to publish",
+                        "name": "version",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardPublishRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardPublishResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/versions/{version}": {
+            "get": {
+                "description": "get a published version with what it draws",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/sketchboards/{sketchboardId}/versions/{version}/restore": {
+            "post": {
+                "description": "makes a sketchboard what a published version has",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -69951,6 +71265,185 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/history": {
+            "get": {
+                "description": "get who changed a sketchboard and when, newest first, without what was drawn",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/history/{entryId}": {
+            "get": {
+                "description": "get an entry of a sketchboard's history with the board as it left it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/history/{entryId}/restore": {
+            "post": {
+                "description": "makes a sketchboard what it was after an entry of its history, which is itself an entry",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/images": {
             "post": {
                 "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,\nwhich may take 200 MB, or 100 MB without a subscription where the instance requires one.",
@@ -70224,6 +71717,265 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions": {
+            "get": {
+                "description": "get a sketchboard's published versions, newest first, without what they draw",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Versions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "keeps the saved sketchboard as a version that never changes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Publish Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to publish",
+                        "name": "version",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardPublishRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardPublishResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}": {
+            "get": {
+                "description": "get a published version with what it draws",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/restore": {
+            "post": {
+                "description": "makes a sketchboard what a published version has",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -111066,6 +112818,185 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/history": {
+            "get": {
+                "description": "get who changed a sketchboard and when, newest first, without what was drawn",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/history/{entryId}": {
+            "get": {
+                "description": "get an entry of a sketchboard's history with the board as it left it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/history/{entryId}/restore": {
+            "post": {
+                "description": "makes a sketchboard what it was after an entry of its history, which is itself an entry",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/sketchboards/{sketchboardId}/images": {
             "post": {
                 "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,\nwhich may take 200 MB, or 100 MB without a subscription where the instance requires one.",
@@ -111339,6 +113270,265 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/versions": {
+            "get": {
+                "description": "get a sketchboard's published versions, newest first, without what they draw",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Versions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "keeps the saved sketchboard as a version that never changes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Publish Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to publish",
+                        "name": "version",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardPublishRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardPublishResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/versions/{version}": {
+            "get": {
+                "description": "get a published version with what it draws",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sketchboards/{sketchboardId}/versions/{version}/restore": {
+            "post": {
+                "description": "makes a sketchboard what a published version has",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -142216,6 +144406,185 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/history": {
+            "get": {
+                "description": "get who changed a sketchboard and when, newest first, without what was drawn",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/history/{entryId}": {
+            "get": {
+                "description": "get an entry of a sketchboard's history with the board as it left it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard History Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardHistoryEntry"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/history/{entryId}/restore": {
+            "post": {
+                "description": "makes a sketchboard what it was after an entry of its history, which is itself an entry",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the entry ID",
+                        "name": "entryId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/sketchboards/{sketchboardId}/images": {
             "post": {
                 "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. It counts towards the images of the project, or of the wiki of another owner,\nwhich may take 200 MB, or 100 MB without a subscription where the instance requires one.",
@@ -142489,6 +144858,265 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/versions": {
+            "get": {
+                "description": "get a sketchboard's published versions, newest first, without what they draw",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Versions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "keeps the saved sketchboard as a version that never changes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Publish Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to publish",
+                        "name": "version",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sketchboardPublishRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardPublishResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}": {
+            "get": {
+                "description": "get a published version with what it draws",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Get Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SketchboardVersion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/restore": {
+            "post": {
+                "description": "makes a sketchboard what a published version has",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sketchboard"
+                ],
+                "summary": "Restore Sketchboard Version",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the sketchboard ID",
+                        "name": "sketchboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the version",
+                        "name": "version",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sketchboardSaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -163482,6 +166110,26 @@ const docTemplate = `{
                 }
             }
         },
+        "http.sketchboardPublishRequestBody": {
+            "type": "object",
+            "properties": {
+                "note": {
+                    "type": "string"
+                },
+                "revision": {
+                    "description": "Revision is that of the board as it was looked at, which is what gets published",
+                    "type": "integer"
+                }
+            }
+        },
+        "http.sketchboardPublishResponse": {
+            "type": "object",
+            "properties": {
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
         "http.sketchboardRequestBody": {
             "type": "object",
             "properties": {
@@ -179671,6 +182319,77 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.SketchboardChanges": {
+            "type": "object",
+            "properties": {
+                "added": {
+                    "type": "integer"
+                },
+                "background": {
+                    "type": "boolean"
+                },
+                "changed": {
+                    "description": "Changed is what looks or says something else, Moved only where, how large or how stacked it is",
+                    "type": "integer"
+                },
+                "moved": {
+                    "type": "integer"
+                },
+                "removed": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.SketchboardContent": {
+            "type": "object",
+            "properties": {
+                "background": {
+                    "type": "string"
+                },
+                "elements": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SketchElement"
+                    }
+                }
+            }
+        },
+        "thunderdome.SketchboardHistoryEntry": {
+            "type": "object",
+            "properties": {
+                "changes": {
+                    "$ref": "#/definitions/thunderdome.SketchboardChanges"
+                },
+                "content": {
+                    "description": "Content is the board as the entry left it, only sent with a single entry",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.SketchboardContent"
+                        }
+                    ]
+                },
+                "createdBy": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "created",
+                        "edited",
+                        "restored"
+                    ]
+                },
+                "startedAt": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.SketchboardLabel": {
             "type": "object",
             "properties": {
@@ -179724,6 +182443,34 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.SketchboardVersion": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "description": "Content is only sent with a single version",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.SketchboardContent"
+                        }
+                    ]
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "createdBy": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
                 }
             }
         },

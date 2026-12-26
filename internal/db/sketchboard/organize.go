@@ -448,6 +448,17 @@ func (s *Service) MoveSketchboard(ctx context.Context, scope thunderdome.Sketchb
 			WHERE sketchboard_id = $1 AND data->>'image' = $2`, id, from, to); err != nil {
 			return fmt.Errorf("move sketchboard pictures error: %w", err)
 		}
+		// what it can go back to names them too
+		for _, query := range []string{
+			`UPDATE thunderdome.sketchboard_history SET previous = replace(previous::text, $2, $3)::jsonb
+			WHERE sketchboard_id = $1 AND strpos(previous::text, $2) > 0`,
+			`UPDATE thunderdome.sketchboard_version SET data = replace(data::text, $2, $3)::jsonb
+			WHERE sketchboard_id = $1 AND strpos(data::text, $2) > 0`,
+		} {
+			if _, err := tx.ExecContext(ctx, query, id, from, to); err != nil {
+				return fmt.Errorf("move sketchboard pictures error: %w", err)
+			}
+		}
 	}
 	where, args, err := visible(ctx, tx, target, "l")
 	if err != nil {

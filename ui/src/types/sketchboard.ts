@@ -41,6 +41,32 @@ export type SketchboardTemplates = {
   canDelete: boolean;
 };
 
+export type SketchboardContent = {
+  background?: CanvasColor;
+  elements: import('../components/sketchboard/sketchModel').SketchElement[];
+};
+
+export type SketchboardHistoryEntry = {
+  id: string;
+  kind: 'created' | 'edited' | 'restored';
+  createdBy: string;
+  startedAt: string;
+  updatedAt: string;
+  changes: { added: number; removed: number; changed: number; moved: number; background: boolean };
+  /** the board as the entry left it, only with a single one */
+  content?: SketchboardContent;
+};
+
+export type SketchboardVersion = {
+  version: number;
+  name: string;
+  note: string;
+  createdBy: string;
+  createdAt: string;
+  /** only with a single one */
+  content?: SketchboardContent;
+};
+
 export type SketchboardTarget = {
   kind: 'project' | 'team' | 'department' | 'organization';
   id: string;

@@ -14062,6 +14062,92 @@ type RootTranslation = {
 	 */
 	sketchCardButton: string
 	/**
+	 * H​i​s​t​o​r​y
+	 */
+	sketchHistory: string
+	/**
+	 * N​o​ ​h​i​s​t​o​r​y​ ​y​e​t​.
+	 */
+	sketchHistoryNone: string
+	/**
+	 * C​r​e​a​t​e​d
+	 */
+	sketchHistoryCreated: string
+	/**
+	 * {​c​o​u​n​t​}​ ​a​d​d​e​d
+	 * @param {number} count
+	 */
+	sketchHistoryAdded: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​r​e​m​o​v​e​d
+	 * @param {number} count
+	 */
+	sketchHistoryRemoved: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​h​a​n​g​e​d
+	 * @param {number} count
+	 */
+	sketchHistoryChanged: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​m​o​v​e​d
+	 * @param {number} count
+	 */
+	sketchHistoryMoved: RequiredParams<'count'>
+	/**
+	 * c​a​n​v​a​s​ ​c​o​l​o​r​ ​c​h​a​n​g​e​d
+	 */
+	sketchHistoryBackground: string
+	/**
+	 * R​e​s​t​o​r​e​d
+	 */
+	sketchHistoryRestored: string
+	/**
+	 * V​i​e​w
+	 */
+	sketchView: string
+	/**
+	 * R​e​s​t​o​r​e
+	 */
+	sketchRestore: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d​ ​r​e​s​t​o​r​e​d​.
+	 */
+	sketchRestored: string
+	/**
+	 * V​e​r​s​i​o​n​s
+	 */
+	sketchVersions: string
+	/**
+	 * N​o​ ​v​e​r​s​i​o​n​s​ ​p​u​b​l​i​s​h​e​d​ ​y​e​t​.
+	 */
+	sketchVersionsNone: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}
+	 * @param {number} version
+	 */
+	sketchVersionNumber: RequiredParams<'version'>
+	/**
+	 * P​u​b​l​i​s​h​ ​v​e​r​s​i​o​n
+	 */
+	sketchPublish: string
+	/**
+	 * N​o​t​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	sketchPublishNote: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​p​u​b​l​i​s​h​e​d​.
+	 * @param {number} version
+	 */
+	sketchPublished: RequiredParams<'version'>
+	/**
+	 * T​h​e​ ​s​k​e​t​c​h​b​o​a​r​d​ ​c​h​a​n​g​e​d​ ​w​h​i​l​e​ ​y​o​u​ ​w​e​r​e​ ​p​u​b​l​i​s​h​i​n​g​.​ ​T​r​y​ ​a​g​a​i​n​.
+	 */
+	sketchPublishChanged: string
+	/**
+	 * T​h​i​s​ ​s​k​e​t​c​h​b​o​a​r​d​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​v​e​r​s​i​o​n​s​ ​a​s​ ​i​t​ ​c​a​n​.
+	 */
+	sketchVersionsLimit: string
+	/**
 	 * S​e​a​r​c​h​ ​n​a​m​e​s​ ​a​n​d​ ​t​e​x​t
 	 */
 	sketchSearch: string
@@ -47351,6 +47437,86 @@ export type TranslationFunctions = {
 	 * Button
 	 */
 	sketchCardButton: () => LocalizedString
+	/**
+	 * History
+	 */
+	sketchHistory: () => LocalizedString
+	/**
+	 * No history yet.
+	 */
+	sketchHistoryNone: () => LocalizedString
+	/**
+	 * Created
+	 */
+	sketchHistoryCreated: () => LocalizedString
+	/**
+	 * {count} added
+	 */
+	sketchHistoryAdded: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} removed
+	 */
+	sketchHistoryRemoved: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} changed
+	 */
+	sketchHistoryChanged: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} moved
+	 */
+	sketchHistoryMoved: (arg: { count: number }) => LocalizedString
+	/**
+	 * canvas color changed
+	 */
+	sketchHistoryBackground: () => LocalizedString
+	/**
+	 * Restored
+	 */
+	sketchHistoryRestored: () => LocalizedString
+	/**
+	 * View
+	 */
+	sketchView: () => LocalizedString
+	/**
+	 * Restore
+	 */
+	sketchRestore: () => LocalizedString
+	/**
+	 * Sketchboard restored.
+	 */
+	sketchRestored: () => LocalizedString
+	/**
+	 * Versions
+	 */
+	sketchVersions: () => LocalizedString
+	/**
+	 * No versions published yet.
+	 */
+	sketchVersionsNone: () => LocalizedString
+	/**
+	 * Version {version}
+	 */
+	sketchVersionNumber: (arg: { version: number }) => LocalizedString
+	/**
+	 * Publish version
+	 */
+	sketchPublish: () => LocalizedString
+	/**
+	 * Note (optional)
+	 */
+	sketchPublishNote: () => LocalizedString
+	/**
+	 * Version {version} published.
+	 */
+	sketchPublished: (arg: { version: number }) => LocalizedString
+	/**
+	 * The sketchboard changed while you were publishing. Try again.
+	 */
+	sketchPublishChanged: () => LocalizedString
+	/**
+	 * This sketchboard has as many versions as it can.
+	 */
+	sketchVersionsLimit: () => LocalizedString
 	/**
 	 * Search names and text
 	 */

@@ -1390,6 +1390,18 @@ setting is turned off, see [Configuration](CONFIGURATION.md). Admins can
 - **Move** takes it there instead. It is for whoever made it and the admins of what owns it. Labels the new owner doesn't
   see are dropped. Cloning or moving fails when the pictures don't fit the destination's image allowance.
 
+### History and versions
+
+**History** on a board lists who changed it and when. One person's changes made close together are one entry: after five
+minutes without any, or once an entry covers half an hour, the next starts another. **View** shows the board as an entry
+left it, and **Restore** takes it back there, which is itself an entry you can go back from. The last 100 entries are
+kept.
+
+**Versions** keeps the board as it is now, with an optional note. A published version never changes, and can be viewed
+and restored. A board can have 100. Anyone who can draw can publish and restore; viewers can look.
+
+Cloning a board starts the copy without the history and versions of the original. Moving a board takes them along.
+
 ### Templates
 
 A new sketchboard can start blank, from a built-in template (web page wireframe, mobile wireframe, flowchart, mind map,

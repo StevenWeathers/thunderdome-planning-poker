@@ -15,9 +15,13 @@
     /** the API path of the board */
     path: string;
     background?: CanvasColor;
+    /** what to draw, for a board as it was. Left out, the board is read */
+    elements?: SketchElement[];
+    label?: string;
+    class?: string;
   }
 
-  let { xfetch, path, background = '' }: Props = $props();
+  let { xfetch, path, background = '', elements, label, class: size = 'h-40' }: Props = $props();
 
   let canvas: HTMLCanvasElement;
 
@@ -48,7 +52,15 @@
     drawScene(canvas, roughFor(canvas), elements, byId, view, theme, ratio);
   }
 
+  $effect(() => {
+    if (!elements) return;
+    // a board that was empty then is drawn empty
+    canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    draw(elements);
+  });
+
   onMount(() => {
+    if (elements) return;
     const seen = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       seen.disconnect();
@@ -63,4 +75,10 @@
   });
 </script>
 
-<canvas bind:this={canvas} class="h-40 w-full bg-white dark:bg-gray-900" aria-hidden="true"></canvas>
+<canvas
+  bind:this={canvas}
+  class="{size} w-full bg-white dark:bg-gray-900"
+  aria-hidden={label ? undefined : true}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+></canvas>

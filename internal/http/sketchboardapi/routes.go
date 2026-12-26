@@ -33,6 +33,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("DELETE "+path+"/{sketchboardId}", write(s.handleDelete(pathName)))
 		router.Handle("PUT "+path+"/{sketchboardId}/background", write(s.handleBackground(pathName)))
 		router.Handle("PATCH "+path+"/{sketchboardId}/elements", write(s.handleSaveElements(pathName)))
+		s.registerHistory(router, path, pathName, read, write)
 		s.registerOrganizing(router, strings.TrimSuffix(path, "/sketchboards"), pathName, read, write)
 		if s.Images != nil {
 			if s.ImageUploads {

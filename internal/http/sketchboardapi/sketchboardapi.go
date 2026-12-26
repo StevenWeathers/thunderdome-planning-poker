@@ -37,6 +37,14 @@ type SketchboardDataSvc interface {
 	RenameSketchboardTemplate(ctx context.Context, scope thunderdome.SketchboardScope, templateID string, name string) error
 	DeleteSketchboardTemplate(ctx context.Context, scope thunderdome.SketchboardScope, templateID string) error
 	SketchboardTargets(ctx context.Context, userID string) ([]*thunderdome.SketchboardTarget, error)
+	ListSketchboardHistory(ctx context.Context, scope thunderdome.SketchboardScope, id string) ([]*thunderdome.SketchboardHistoryEntry, error)
+	GetSketchboardHistoryEntry(ctx context.Context, scope thunderdome.SketchboardScope, id string, entryID string) (*thunderdome.SketchboardHistoryEntry, error)
+	RestoreSketchboardHistory(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, entryID string) (*thunderdome.SketchboardRestored, error)
+	PublishSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, note string, revision int) (int, error)
+	ListSketchboardVersions(ctx context.Context, scope thunderdome.SketchboardScope, id string) ([]*thunderdome.SketchboardVersion, error)
+	GetSketchboardVersion(ctx context.Context, scope thunderdome.SketchboardScope, id string, version int) (*thunderdome.SketchboardVersion, error)
+	RestoreSketchboardVersion(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, version int) (*thunderdome.SketchboardRestored, error)
+	SketchboardImages(ctx context.Context, id string) ([]string, error)
 	MoveSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, target thunderdome.SketchboardScope, userID string, images map[string]string) error
 	SetSketchboardBackground(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, background string) (int, error)
 	UpdateSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, input thunderdome.SketchboardInput) error
@@ -122,6 +130,10 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrSketchboardTemplateExists, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrSketchboardTemplateLimitReached, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrSketchboardTargetInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrSketchboardHistoryNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrSketchboardVersionNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrSketchboardVersionsReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSketchboardChanged, http.StatusConflict, web.ECONFLICT},
 	} {
 		if errors.Is(err, known.err) {
 			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))

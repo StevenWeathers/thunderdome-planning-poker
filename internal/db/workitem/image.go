@@ -51,6 +51,12 @@ func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_element se
 				JOIN thunderdome.sketchboard sb ON sb.id = se.sketchboard_id
 				WHERE sb.project_id = img.project_id AND se.data->>'image' = img.id::text)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_history sh
+				JOIN thunderdome.sketchboard sb ON sb.id = sh.sketchboard_id
+				WHERE sb.project_id = img.project_id AND strpos(sh.previous::text, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_version sv
+				JOIN thunderdome.sketchboard sb ON sb.id = sv.sketchboard_id
+				WHERE sb.project_id = img.project_id AND strpos(sv.data::text, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_template st
 				WHERE st.project_id = img.project_id AND strpos(st.data::text, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.poker_story_image s WHERE s.image_id = img.id)`,

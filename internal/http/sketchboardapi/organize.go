@@ -671,7 +671,17 @@ func (s *Service) handleMove(pathName string) http.HandlerFunc {
 			return
 		}
 		ctx := r.Context()
-		copies, err := s.copyImages(ctx, source, target.Scope(), target.OrganizationID, userID(r), board.Elements)
+		// the pictures of its history and versions go along too
+		shown, err := s.SketchboardDataSvc.SketchboardImages(ctx, board.ID)
+		if err != nil {
+			s.failure(w, r, "list sketchboard pictures", err)
+			return
+		}
+		elements := make([]*thunderdome.SketchElement, len(shown))
+		for i, image := range shown {
+			elements[i] = &thunderdome.SketchElement{Image: image}
+		}
+		copies, err := s.copyImages(ctx, source, target.Scope(), target.OrganizationID, userID(r), elements)
 		if err != nil {
 			s.imageFailure(w, r, "move sketchboard pictures", err)
 			return

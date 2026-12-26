@@ -206,6 +206,10 @@ func (s *Service) CreateSketchboard(ctx context.Context, scope thunderdome.Sketc
 	if err := upsert(ctx, tx, id, content.Elements); err != nil {
 		return nil, err
 	}
+	// there is nothing before a board's start to go back to
+	if err := record(ctx, tx, id, userID, thunderdome.SketchboardHistoryCreated, "{}", 0, nil); err != nil {
+		return nil, err
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("create sketchboard error: %w", err)
 	}
@@ -284,6 +288,10 @@ func (s *Service) SaveSketchboardElements(ctx context.Context, scope thunderdome
 		return 0, fmt.Errorf("save sketchboard error: %w", err)
 	}
 
+	previous, removed, err := earlier(ctx, tx, id, change)
+	if err != nil {
+		return 0, err
+	}
 	if len(change.Remove) > 0 {
 		if _, err := tx.ExecContext(ctx,
 			`DELETE FROM thunderdome.sketchboard_element WHERE sketchboard_id = $1 AND id = ANY($2)`,
@@ -305,6 +313,9 @@ func (s *Service) SaveSketchboardElements(ctx context.Context, scope thunderdome
 	}
 	if count > thunderdome.SketchboardMaxElements {
 		return 0, thunderdome.ErrSketchboardFull
+	}
+	if err := record(ctx, tx, id, userID, thunderdome.SketchboardHistoryEdited, previous, removed, nil); err != nil {
+		return 0, err
 	}
 	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("save sketchboard error: %w", err)
@@ -342,16 +353,29 @@ func (s *Service) SetSketchboardBackground(ctx context.Context, scope thunderdom
 		return 0, err
 	}
 
-	var revision int
-	err = s.DB.QueryRowContext(ctx,
-		`UPDATE thunderdome.sketchboard SET background = $3, revision = revision + 1, updated_by = $4, updated_at = NOW()
-		WHERE `+column+` = $1 AND id = $2 RETURNING revision`,
-		ownerID, id, background, userID,
-	).Scan(&revision)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, thunderdome.ErrSketchboardNotFound
-	}
+	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
+		return 0, fmt.Errorf("set sketchboard background error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	before, _, err := held(ctx, tx, column, ownerID, id)
+	if err != nil {
+		return 0, err
+	}
+	var revision int
+	if err := tx.QueryRowContext(ctx,
+		`UPDATE thunderdome.sketchboard SET background = $2, revision = revision + 1, updated_by = $3, updated_at = NOW()
+		WHERE id = $1 RETURNING revision`, id, background, userID,
+	).Scan(&revision); err != nil {
+		return 0, fmt.Errorf("set sketchboard background error: %w", err)
+	}
+	if before != background {
+		if err := record(ctx, tx, id, userID, thunderdome.SketchboardHistoryEdited, "{}", 0, &before); err != nil {
+			return 0, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("set sketchboard background error: %w", err)
 	}
 

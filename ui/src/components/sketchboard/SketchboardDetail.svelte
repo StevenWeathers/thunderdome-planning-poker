@@ -5,6 +5,8 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SketchboardSaveTemplate from './SketchboardSaveTemplate.svelte';
+  import SketchboardHistory from './SketchboardHistory.svelte';
+  import SketchboardVersions from './SketchboardVersions.svelte';
   import { createSaver, type SaveState } from './sketchSync';
   import { openSketchLive, type Collaborator, type SketchLive } from './sketchLive';
   import type { SketchChange } from './sketchMerge';
@@ -46,6 +48,7 @@
   // whether the owner takes new templates, which may need a subscription
   let canSaveTemplate = $state(false);
   let savingTemplate = $state(false);
+  let showing = $state<'history' | 'versions'>();
 
   const path = $derived(`${apiPrefix}/sketchboards/${sketchboardId}`);
 
@@ -202,6 +205,19 @@
       });
   }
 
+  /** saves what is drawn and gives its revision, for what is made of what is saved */
+  async function savedRevision() {
+    await saver?.flush();
+    return saver?.pending() ? undefined : revision;
+  }
+
+  function wentBack() {
+    showing = undefined;
+    notifications.success($LL.sketchRestored());
+    // told of it anyway, this also serves where the connection is down
+    void resync();
+  }
+
   async function failed(error: unknown) {
     const code = await apiErrorCode(error);
     notifications.danger(code === 'SKETCHBOARD_FULL' ? $LL.sketchboardFull() : $LL.sketchboardSaveError());
@@ -254,12 +270,45 @@
   {/snippet}
   <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400">
     {@render status()}
+    <HollowButton
+      onClick={async () => {
+        // so that the last of what was drawn is in it
+        await saver?.flush();
+        showing = 'history';
+      }}
+      testid="sketchboard-history"
+    >
+      {$LL.sketchHistory()}
+    </HollowButton>
+    <HollowButton onClick={() => (showing = 'versions')} testid="sketchboard-versions">
+      {$LL.sketchVersions()}
+    </HollowButton>
     {#if canSaveTemplate}
       <HollowButton onClick={() => (savingTemplate = true)} testid="sketchboard-save-template">
         {$LL.sketchSaveTemplate()}
       </HollowButton>
     {/if}
   </div>
+  {#if showing === 'history'}
+    <SketchboardHistory
+      {xfetch}
+      {notifications}
+      {path}
+      canRestore={!readOnly}
+      onRestored={wentBack}
+      onClose={() => (showing = undefined)}
+    />
+  {:else if showing === 'versions'}
+    <SketchboardVersions
+      {xfetch}
+      {notifications}
+      {path}
+      canEdit={!readOnly}
+      saved={savedRevision}
+      onRestored={wentBack}
+      onClose={() => (showing = undefined)}
+    />
+  {/if}
   {#if savingTemplate}
     <SketchboardSaveTemplate
       {xfetch}
