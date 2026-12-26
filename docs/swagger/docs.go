@@ -179410,6 +179410,10 @@ const docTemplate = `{
                 "added": {
                     "type": "integer"
                 },
+                "canvas": {
+                    "description": "Canvas is whether how the canvas looks changed",
+                    "type": "boolean"
+                },
                 "changed": {
                     "description": "Changed is what says or connects something else, Moved only where or how large it is",
                     "type": "integer"
@@ -179504,11 +179508,39 @@ const docTemplate = `{
         "thunderdome.DiagramData": {
             "type": "object",
             "properties": {
+                "background": {
+                    "description": "Background is the color of the canvas, empty for the default",
+                    "type": "string",
+                    "enum": [
+                        "gray",
+                        "blue",
+                        "yellow",
+                        "pink"
+                    ]
+                },
                 "edges": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/thunderdome.DiagramEdge"
                     }
+                },
+                "grid": {
+                    "description": "Grid is the grid shown while editing, dots when empty",
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "lines"
+                    ]
+                },
+                "gridColor": {
+                    "description": "GridColor is the color of the grid, empty for the default",
+                    "type": "string",
+                    "enum": [
+                        "blue",
+                        "green",
+                        "orange",
+                        "pink"
+                    ]
                 },
                 "nodes": {
                     "type": "array",

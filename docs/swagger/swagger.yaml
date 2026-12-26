@@ -7378,6 +7378,9 @@ definitions:
     properties:
       added:
         type: integer
+      canvas:
+        description: Canvas is whether how the canvas looks changed
+        type: boolean
       changed:
         description: Changed is what says or connects something else, Moved only where
           or how large it is
@@ -7447,10 +7450,32 @@ definitions:
     type: object
   thunderdome.DiagramData:
     properties:
+      background:
+        description: Background is the color of the canvas, empty for the default
+        enum:
+        - gray
+        - blue
+        - yellow
+        - pink
+        type: string
       edges:
         items:
           $ref: '#/definitions/thunderdome.DiagramEdge'
         type: array
+      grid:
+        description: Grid is the grid shown while editing, dots when empty
+        enum:
+        - none
+        - lines
+        type: string
+      gridColor:
+        description: GridColor is the color of the grid, empty for the default
+        enum:
+        - blue
+        - green
+        - orange
+        - pink
+        type: string
       nodes:
         items:
           $ref: '#/definitions/thunderdome.DiagramNode'
