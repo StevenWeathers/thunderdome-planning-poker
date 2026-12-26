@@ -3526,6 +3526,11 @@ const en: BaseTranslation = {
   sketchCardTitle: 'Card title',
   sketchCardText: 'Supporting text for the card.',
   sketchCardButton: 'Button',
+  notificationSketchboardApprovalRequested:
+    '{actor:string} asked you to approve version {version:string} of a sketchboard',
+  notificationSketchboardApproved: '{actor:string} approved version {version:string} of a sketchboard',
+  notificationSketchboardChangesRequested:
+    '{actor:string} asked for changes to version {version:string} of a sketchboard',
   sketchComments: 'Comments',
   sketchCloseComments: 'Close comments',
   sketchCommentAbout: 'Commenting on {name:string}',

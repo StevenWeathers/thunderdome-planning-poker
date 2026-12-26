@@ -101,7 +101,20 @@ func (s *Service) sendSketchboardNotification(n thunderdome.QueuedItemEmail) err
 	intro := fmt.Sprintf("%s published version %s of the sketchboard %s, which you watch.", actor, n.Version,
 		n.SketchboardName)
 	link := s.Config.AppURL + ownerPath(n) + "/sketchboards/" + n.SketchboardID
-	if n.Type != thunderdome.NotificationTypeSketchboardPublished {
+	switch n.Type {
+	case thunderdome.NotificationTypeSketchboardPublished:
+	case thunderdome.NotificationTypeSketchboardApprovalRequested, thunderdome.NotificationTypeSketchboardApproved,
+		thunderdome.NotificationTypeSketchboardChangesRequested:
+		summary := "%s asked you to approve version %s of the sketchboard %s."
+		switch n.Type {
+		case thunderdome.NotificationTypeSketchboardApproved:
+			summary = "%s approved version %s of the sketchboard %s."
+		case thunderdome.NotificationTypeSketchboardChangesRequested:
+			summary = "%s asked for changes to version %s of the sketchboard %s."
+		}
+		intro = fmt.Sprintf(summary, actor, n.Version, n.SketchboardName)
+		link += "?signoff=" + n.Version
+	default:
 		summary := "%s commented on the sketchboard %s, which you watch."
 		switch n.Type {
 		case thunderdome.NotificationTypeSketchboardCommentMentioned:

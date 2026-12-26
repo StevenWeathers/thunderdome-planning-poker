@@ -3558,6 +3558,11 @@ const es: Translation = {
   sketchCardTitle: 'Título de la tarjeta',
   sketchCardText: 'Texto de apoyo de la tarjeta.',
   sketchCardButton: 'Botón',
+  notificationSketchboardApprovalRequested:
+    '{actor:string} te pidió aprobar la versión {version:string} de un sketchboard',
+  notificationSketchboardApproved: '{actor:string} aprobó la versión {version:string} de un sketchboard',
+  notificationSketchboardChangesRequested:
+    '{actor:string} pidió cambios en la versión {version:string} de un sketchboard',
   sketchComments: 'Comentarios',
   sketchCloseComments: 'Cerrar comentarios',
   sketchCommentAbout: 'Comentando sobre {name:string}',

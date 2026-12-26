@@ -3742,6 +3742,25 @@ definitions:
     required:
     - reaction
     type: object
+  http.sketchboardApprovalRequestBody:
+    properties:
+      userIds:
+        items:
+          type: string
+        maxItems: 20
+        minItems: 1
+        type: array
+    required:
+    - userIds
+    type: object
+  http.sketchboardApprovalRuleRequestBody:
+    properties:
+      min:
+        description: Min is how many of those asked must approve, 0 for all of them
+        maximum: 20
+        minimum: 0
+        type: integer
+    type: object
   http.sketchboardCommentReactionRequestBody:
     properties:
       reaction:
@@ -3770,6 +3789,19 @@ definitions:
     properties:
       resolved:
         type: boolean
+    type: object
+  http.sketchboardDecisionRequestBody:
+    properties:
+      decision:
+        enum:
+        - approved
+        - changes_requested
+        type: string
+      note:
+        description: Note says why, which asking for changes needs
+        type: string
+    required:
+    - decision
     type: object
   http.sketchboardFavoriteRequestBody:
     properties:
@@ -15337,6 +15369,31 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.SketchboardApproval:
+    properties:
+      approvers:
+        items:
+          $ref: '#/definitions/thunderdome.SketchboardApprover'
+        type: array
+      min:
+        description: Min is how many of those asked must approve, 0 for all of them.
+          Anyone asking for changes holds it back anyway.
+        type: integer
+    type: object
+  thunderdome.SketchboardApprover:
+    properties:
+      decidedAt:
+        type: string
+      decision:
+        description: Decision is empty until they make one
+        type: string
+      name:
+        type: string
+      note:
+        type: string
+      userId:
+        type: string
+    type: object
   thunderdome.SketchboardChange:
     properties:
       clientId:
@@ -15496,6 +15553,10 @@ definitions:
     type: object
   thunderdome.SketchboardVersion:
     properties:
+      approvalStatus:
+        description: ApprovalStatus is where its sign off stands, left out when no
+          one was asked
+        type: string
       content:
         allOf:
         - $ref: '#/definitions/thunderdome.SketchboardContent'
@@ -33615,6 +33676,209 @@ paths:
       summary: Get Sketchboard Version
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions/{version}/approval-rule:
+    put:
+      consumes:
+      - application/json
+      description: set how many of those asked must approve a version, 0 for all of
+        them
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the rule
+        in: body
+        name: rule
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRuleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Version Approval Rule
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions/{version}/approvals:
+    get:
+      description: get who was asked to approve a published version of a sketchboard
+        and what they decided
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: ask people to approve a published version of a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: who to ask
+        in: body
+        name: approvers
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions/{version}/approvals/{userId}:
+    delete:
+      description: take back the asking of a person, which only an admin can do once
+        they have decided
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the approver
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Sketchboard Version Approver
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions/{version}/decision:
+    put:
+      consumes:
+      - application/json
+      description: approve a version of a sketchboard, or ask for changes to it, as
+        someone asked to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Sketchboard Version Sign Off
+      tags:
+      - sketchboard
   /organizations/{orgId}/departments/{departmentId}/sketchboards/{sketchboardId}/versions/{version}/restore:
     post:
       description: makes a sketchboard what a published version has
@@ -39084,6 +39348,234 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Version
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approval-rule:
+    put:
+      consumes:
+      - application/json
+      description: set how many of those asked must approve a version, 0 for all of
+        them
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the rule
+        in: body
+        name: rule
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRuleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Version Approval Rule
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approvals:
+    get:
+      description: get who was asked to approve a published version of a sketchboard
+        and what they decided
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: ask people to approve a published version of a sketchboard
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: who to ask
+        in: body
+        name: approvers
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+  ? /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approvals/{userId}
+  : delete:
+      description: take back the asking of a person, which only an admin can do once
+        they have decided
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the approver
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Sketchboard Version Approver
+      tags:
+      - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/decision:
+    put:
+      consumes:
+      - application/json
+      description: approve a version of a sketchboard, or ask for changes to it, as
+        someone asked to
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Sketchboard Version Sign Off
       tags:
       - sketchboard
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/restore:
@@ -59576,6 +60068,209 @@ paths:
       summary: Get Sketchboard Version
       tags:
       - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/versions/{version}/approval-rule:
+    put:
+      consumes:
+      - application/json
+      description: set how many of those asked must approve a version, 0 for all of
+        them
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the rule
+        in: body
+        name: rule
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRuleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Version Approval Rule
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/versions/{version}/approvals:
+    get:
+      description: get who was asked to approve a published version of a sketchboard
+        and what they decided
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: ask people to approve a published version of a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: who to ask
+        in: body
+        name: approvers
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/versions/{version}/approvals/{userId}:
+    delete:
+      description: take back the asking of a person, which only an admin can do once
+        they have decided
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the approver
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Sketchboard Version Approver
+      tags:
+      - sketchboard
+  /organizations/{orgId}/sketchboards/{sketchboardId}/versions/{version}/decision:
+    put:
+      consumes:
+      - application/json
+      description: approve a version of a sketchboard, or ask for changes to it, as
+        someone asked to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Sketchboard Version Sign Off
+      tags:
+      - sketchboard
   /organizations/{orgId}/sketchboards/{sketchboardId}/versions/{version}/restore:
     post:
       description: makes a sketchboard what a published version has
@@ -66573,6 +67268,234 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Version
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approval-rule:
+    put:
+      consumes:
+      - application/json
+      description: set how many of those asked must approve a version, 0 for all of
+        them
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the rule
+        in: body
+        name: rule
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRuleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Version Approval Rule
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approvals:
+    get:
+      description: get who was asked to approve a published version of a sketchboard
+        and what they decided
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: ask people to approve a published version of a sketchboard
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: who to ask
+        in: body
+        name: approvers
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approvals/{userId}:
+    delete:
+      description: take back the asking of a person, which only an admin can do once
+        they have decided
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the approver
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Sketchboard Version Approver
+      tags:
+      - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/decision:
+    put:
+      consumes:
+      - application/json
+      description: approve a version of a sketchboard, or ask for changes to it, as
+        someone asked to
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Sketchboard Version Sign Off
       tags:
       - sketchboard
   /organizations/{orgId}/teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/restore:
@@ -93777,6 +94700,209 @@ paths:
       summary: Get Sketchboard Version
       tags:
       - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/versions/{version}/approval-rule:
+    put:
+      consumes:
+      - application/json
+      description: set how many of those asked must approve a version, 0 for all of
+        them
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the rule
+        in: body
+        name: rule
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRuleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Version Approval Rule
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/versions/{version}/approvals:
+    get:
+      description: get who was asked to approve a published version of a sketchboard
+        and what they decided
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: ask people to approve a published version of a sketchboard
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: who to ask
+        in: body
+        name: approvers
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/versions/{version}/approvals/{userId}:
+    delete:
+      description: take back the asking of a person, which only an admin can do once
+        they have decided
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the approver
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Sketchboard Version Approver
+      tags:
+      - sketchboard
+  /projects/{projectId}/sketchboards/{sketchboardId}/versions/{version}/decision:
+    put:
+      consumes:
+      - application/json
+      description: approve a version of a sketchboard, or ask for changes to it, as
+        someone asked to
+      parameters:
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Sketchboard Version Sign Off
+      tags:
+      - sketchboard
   /projects/{projectId}/sketchboards/{sketchboardId}/versions/{version}/restore:
     post:
       description: makes a sketchboard what a published version has
@@ -114319,6 +115445,234 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Sketchboard Version
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approval-rule:
+    put:
+      consumes:
+      - application/json
+      description: set how many of those asked must approve a version, 0 for all of
+        them
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the rule
+        in: body
+        name: rule
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRuleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Sketchboard Version Approval Rule
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approvals:
+    get:
+      description: get who was asked to approve a published version of a sketchboard
+        and what they decided
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SketchboardApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+    post:
+      consumes:
+      - application/json
+      description: ask people to approve a published version of a sketchboard
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: who to ask
+        in: body
+        name: approvers
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardApprovalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Sketchboard Version Sign Off
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/approvals/{userId}:
+    delete:
+      description: take back the asking of a person, which only an admin can do once
+        they have decided
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the approver
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Sketchboard Version Approver
+      tags:
+      - sketchboard
+  /teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/decision:
+    put:
+      consumes:
+      - application/json
+      description: approve a version of a sketchboard, or ask for changes to it, as
+        someone asked to
+      parameters:
+      - description: the team, or department, organization or project ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the sketchboard ID
+        in: path
+        name: sketchboardId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.sketchboardDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Sketchboard Version Sign Off
       tags:
       - sketchboard
   /teams/{teamId}/sketchboards/{sketchboardId}/versions/{version}/restore:

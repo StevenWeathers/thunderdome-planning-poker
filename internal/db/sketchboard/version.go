@@ -98,6 +98,14 @@ func (s *Service) ListSketchboardVersions(ctx context.Context, scope thunderdome
 		return nil, fmt.Errorf("list sketchboard versions error: %w", err)
 	}
 
+	statuses, err := s.approvalStatuses(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range versions {
+		v.ApprovalStatus = statuses[v.Version]
+	}
+
 	return versions, nil
 }
 

@@ -35,6 +35,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("PATCH "+path+"/{sketchboardId}/elements", write(s.handleSaveElements(pathName)))
 		s.registerHistory(router, path, pathName, read, write)
 		s.registerDiscussion(router, path, pathName, read, write)
+		s.registerApproval(router, path, pathName, read, write)
 		s.registerOrganizing(router, strings.TrimSuffix(path, "/sketchboards"), pathName, read, write)
 		if s.Images != nil {
 			if s.ImageUploads {

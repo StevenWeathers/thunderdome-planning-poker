@@ -6,12 +6,15 @@
   import HollowButton from '../global/HollowButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SketchboardThumbnail from './SketchboardThumbnail.svelte';
+  import SketchboardCompare from './SketchboardCompare.svelte';
+  import SketchboardSignOff from './SketchboardSignOff.svelte';
+  import WikiApprovalBadge from '../wiki/WikiApprovalBadge.svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { SketchboardVersion } from '../../types/sketchboard';
+  import type { SketchboardContent, SketchboardVersion } from '../../types/sketchboard';
 
   interface Props {
     xfetch: ApiClient;
@@ -19,18 +22,40 @@
     /** the API path of the board */
     path: string;
     canEdit?: boolean;
+    /** may remove an approver who has decided */
+    isAdmin?: boolean;
+    userId: string;
+    /** the board as it is now */
+    current: SketchboardContent;
+    /** the version whose sign-off is open at first */
+    signOff?: number;
     /** saves what is drawn, and gives the revision that makes, or nothing when it couldn't be saved */
     saved: () => Promise<number | undefined>;
     onRestored: () => void;
     onClose: () => void;
   }
 
-  let { xfetch, notifications, path, canEdit = false, saved, onRestored, onClose }: Props = $props();
+  let {
+    xfetch,
+    notifications,
+    path,
+    canEdit = false,
+    isAdmin = false,
+    userId,
+    current,
+    signOff = 0,
+    saved,
+    onRestored,
+    onClose,
+  }: Props = $props();
 
   let versions = $state.raw<SketchboardVersion[] | null>(null);
   let shown = $state.raw<SketchboardVersion | null>(null);
   let note = $state('');
   let busy = $state(false);
+  // svelte-ignore state_referenced_locally
+  let signing = $state(signOff);
+  let comparing = $state(0);
 
   const json = (url: string) => xfetch(url).then(res => res.json());
   const failed = () => notifications.danger($LL.sketchboardLoadError());
@@ -40,7 +65,10 @@
       .then(result => (versions = result.data))
       .catch(failed);
 
-  onMount(() => void load());
+  onMount(() => {
+    void load();
+    if (signOff) view(signOff);
+  });
 
   // only the answer to the latest request is shown
   let asked = 0;
@@ -89,9 +117,20 @@
   }
 </script>
 
-<Modal closeModal={onClose} ariaLabel={$LL.sketchVersions()} widthClasses="md:w-2/3">
+<Modal closeModal={onClose} ariaLabel={$LL.sketchVersions()} widthClasses={comparing ? 'md:w-5/6' : 'md:w-2/3'}>
   <div class="space-y-3 pt-8 text-gray-800 dark:text-gray-200" data-testid="sketchboard-versions-panel">
-    <h2 class="text-xl font-semibold">{$LL.sketchVersions()}</h2>
+    <h2 class="text-xl font-semibold">{comparing ? $LL.diagramCompare() : $LL.sketchVersions()}</h2>
+    {#if comparing}
+      <SketchboardCompare
+        {xfetch}
+        {notifications}
+        {path}
+        {current}
+        versions={versions ?? []}
+        version={comparing}
+        onBack={() => (comparing = 0)}
+      />
+    {:else}
     {#if canEdit}
       <form class="flex flex-wrap items-center gap-2" onsubmit={publish}>
         <div class="min-w-0 flex-1">
@@ -130,7 +169,12 @@
           data-testid="sketchboard-version"
         >
           <div class="min-w-0 break-words">
-            <div class="font-semibold">{$LL.sketchVersionNumber({ version: version.version })}</div>
+            <div class="font-semibold">
+              {$LL.sketchVersionNumber({ version: version.version })}
+              {#if version.approvalStatus}
+                <WikiApprovalBadge status={version.approvalStatus} />
+              {/if}
+            </div>
             {#if version.note}
               <div class="whitespace-pre-line">{version.note}</div>
             {/if}
@@ -143,14 +187,38 @@
             <HollowButton onClick={() => view(version.version)} testid="sketchboard-version-view">
               {$LL.sketchView()}
             </HollowButton>
+            <HollowButton onClick={() => (comparing = version.version)} testid="sketchboard-version-compare">
+              {$LL.diagramCompare()}
+            </HollowButton>
+            <HollowButton
+              onClick={() => (signing = signing === version.version ? 0 : version.version)}
+              testid="sketchboard-version-signoff"
+            >
+              {$LL.wikiApproval()}
+            </HollowButton>
             {#if canEdit}
               <SolidButton onClick={() => restore(version.version)} disabled={busy} testid="sketchboard-version-restore">
                 {$LL.sketchRestore()}
               </SolidButton>
             {/if}
           </div>
+          {#if signing === version.version}
+            <div class="w-full">
+              <SketchboardSignOff
+                {xfetch}
+                {notifications}
+                boardPath={path}
+                path="{path}/versions/{version.version}"
+                {userId}
+                canAsk={canEdit}
+                {isAdmin}
+                onChange={load}
+              />
+            </div>
+          {/if}
         </li>
       {/each}
     </ul>
+    {/if}
   </div>
 </Modal>

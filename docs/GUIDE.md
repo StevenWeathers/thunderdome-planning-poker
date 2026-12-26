@@ -1412,6 +1412,16 @@ the owner can delete any. Viewers can read them.
 **Watch** tells you of new comments and published versions, in the app and by email as your notification settings say.
 You are also told when someone mentions you or replies to you.
 
+### Compare and sign-off
+
+In **Versions**, **Compare** shows two states of the board side by side: two published versions, or a version and the
+board as it is now. What was added, removed, changed or moved is outlined and listed.
+
+**Sign-off** asks people who can open the board to approve a published version. Writers choose who to ask and whether
+all of them or a number must approve. Those asked, viewers too, approve or request changes with a note. They are told in
+the app and by email, as is whoever asked when they decide. Anyone requesting changes holds the approval back. A writer
+can take back a request not yet answered; only an admin of the owner can remove someone who has decided.
+
 ### Templates
 
 A new sketchboard can start blank, from a built-in template (web page wireframe, mobile wireframe, flowchart, mind map,

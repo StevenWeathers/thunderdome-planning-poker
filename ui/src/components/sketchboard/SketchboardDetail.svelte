@@ -19,6 +19,7 @@
   import { projectImageUploader } from '../workitem/uploadImage';
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { user } from '../../stores';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -53,6 +54,8 @@
   let canSaveTemplate = $state(false);
   let savingTemplate = $state(false);
   let showing = $state<'history' | 'versions'>();
+  // the version a notification of a sign-off names
+  let signOff = $state(0);
   let comments = $state.raw<SketchboardComment[]>([]);
   let commenting = $state(false);
   let watching = $state(false);
@@ -272,7 +275,11 @@
     load();
     loadComments();
     // a notification about a comment opens them
-    commenting = new URLSearchParams(window.location.search).has('comments');
+    const query = new URLSearchParams(window.location.search);
+    commenting = query.has('comments');
+    // and one about a sign-off opens its version
+    signOff = Number(query.get('signoff')) || 0;
+    if (signOff > 0) showing = 'versions';
     xfetch(`${path}/watch`)
       .then(res => res.json())
       .then(result => (watching = result.data.watching))
@@ -365,6 +372,10 @@
       {notifications}
       {path}
       canEdit={!readOnly}
+      isAdmin={canManage}
+      userId={$user.id}
+      current={{ background, elements: drawnNow }}
+      {signOff}
       saved={savedRevision}
       onRestored={wentBack}
       onClose={() => (showing = undefined)}

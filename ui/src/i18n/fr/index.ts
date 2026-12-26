@@ -3577,6 +3577,11 @@ const fr: Translation = {
   sketchCardTitle: 'Titre de la carte',
   sketchCardText: 'Texte d’accompagnement de la carte.',
   sketchCardButton: 'Bouton',
+  notificationSketchboardApprovalRequested:
+    '{actor:string} vous demande d’approuver la version {version:string} d’un sketchboard',
+  notificationSketchboardApproved: '{actor:string} a approuvé la version {version:string} d’un sketchboard',
+  notificationSketchboardChangesRequested:
+    '{actor:string} a demandé des modifications à la version {version:string} d’un sketchboard',
   sketchComments: 'Commentaires',
   sketchCloseComments: 'Fermer les commentaires',
   sketchCommentAbout: 'Commentaire sur {name:string}',

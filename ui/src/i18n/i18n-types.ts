@@ -14062,6 +14062,24 @@ type RootTranslation = {
 	 */
 	sketchCardButton: string
 	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​a​p​p​r​o​v​e​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationSketchboardApprovalRequested: RequiredParams<'actor' | 'version'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​p​p​r​o​v​e​d​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationSketchboardApproved: RequiredParams<'actor' | 'version'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​f​o​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​ ​o​f​ ​a​ ​s​k​e​t​c​h​b​o​a​r​d
+	 * @param {string} actor
+	 * @param {string} version
+	 */
+	notificationSketchboardChangesRequested: RequiredParams<'actor' | 'version'>
+	/**
 	 * C​o​m​m​e​n​t​s
 	 */
 	sketchComments: string
@@ -47505,6 +47523,18 @@ export type TranslationFunctions = {
 	 * Button
 	 */
 	sketchCardButton: () => LocalizedString
+	/**
+	 * {actor} asked you to approve version {version} of a sketchboard
+	 */
+	notificationSketchboardApprovalRequested: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * {actor} approved version {version} of a sketchboard
+	 */
+	notificationSketchboardApproved: (arg: { actor: string, version: string }) => LocalizedString
+	/**
+	 * {actor} asked for changes to version {version} of a sketchboard
+	 */
+	notificationSketchboardChangesRequested: (arg: { actor: string, version: string }) => LocalizedString
 	/**
 	 * Comments
 	 */

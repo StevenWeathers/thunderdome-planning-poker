@@ -19,18 +19,33 @@
     elements?: SketchElement[];
     label?: string;
     class?: string;
+    /** elements to outline, each in a color */
+    outlines?: { id: string; color: string }[];
+    /** what to fit into view, so that two pictures line up. Left out, what is drawn */
+    frame?: SketchElement[];
   }
 
-  let { xfetch, path, background = '', elements, label, class: size = 'h-40' }: Props = $props();
+  let {
+    xfetch,
+    path,
+    background = '',
+    elements,
+    label,
+    class: size = 'h-40',
+    outlines = [],
+    frame,
+  }: Props = $props();
 
   let canvas: HTMLCanvasElement;
 
   function draw(elements: SketchElement[]) {
-    if (!canvas || !elements.length) return;
+    const framed = frame?.length ? frame : elements;
+    if (!canvas || !framed.length) return;
     const byId = new Map(elements.map(el => [el.id, el]));
+    const framedById = new Map(framed.map(el => [el.id, el]));
     const box = boxOf(
-      elements.flatMap(el => {
-        const b = bounds(el, byId);
+      framed.flatMap(el => {
+        const b = bounds(el, framedById);
         return [b, { x: b.x + b.w, y: b.y + b.h }];
       }),
     );
@@ -50,6 +65,17 @@
     };
     canvas.style.backgroundColor = theme.background;
     drawScene(canvas, roughFor(canvas), elements, byId, view, theme, ratio);
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.lineWidth = 2;
+    for (const outline of outlines) {
+      const el = byId.get(outline.id);
+      if (!el) continue;
+      const b = bounds(el, byId);
+      context.strokeStyle = outline.color;
+      context.strokeRect(view.x + b.x * zoom - 4, view.y + b.y * zoom - 4, b.w * zoom + 8, b.h * zoom + 8);
+    }
   }
 
   $effect(() => {

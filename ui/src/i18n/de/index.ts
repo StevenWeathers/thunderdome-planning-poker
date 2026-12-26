@@ -3580,6 +3580,11 @@ const de: Translation = {
   sketchCardTitle: 'Kartentitel',
   sketchCardText: 'Begleittext der Karte.',
   sketchCardButton: 'Schaltfläche',
+  notificationSketchboardApprovalRequested:
+    '{actor:string} bittet dich, Version {version:string} eines Sketchboards zu genehmigen',
+  notificationSketchboardApproved: '{actor:string} hat Version {version:string} eines Sketchboards genehmigt',
+  notificationSketchboardChangesRequested:
+    '{actor:string} hat Änderungen an Version {version:string} eines Sketchboards verlangt',
   sketchComments: 'Kommentare',
   sketchCloseComments: 'Kommentare schließen',
   sketchCommentAbout: 'Kommentar zu {name:string}',

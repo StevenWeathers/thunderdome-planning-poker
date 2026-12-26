@@ -68,6 +68,13 @@ const sketchboardComment = (message: (LL: TranslationFunctions, actor: string) =
 });
 
 // about a comment on a storyboard story
+// about the sign-off of a version of a sketchboard, which opens it
+const sketchboardSignOff = (message: (LL: TranslationFunctions, actor: string, version: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser(), data.version),
+  href: (notification: UserNotification) => `${sketchboardPath(notification)}?signoff=${notification.data.version}`,
+});
+
 const storyboardComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
     message(LL, data.actor || LL.commentDeletedUser()),
@@ -303,6 +310,15 @@ export const notificationTypes: Record<string, NotificationType> = {
       LL.notificationSketchboardPublished({ actor: data.actor || LL.commentDeletedUser(), version: data.version }),
     href: sketchboardPath,
   },
+  SKETCHBOARD_APPROVAL_REQUESTED: sketchboardSignOff((LL, actor, version) =>
+    LL.notificationSketchboardApprovalRequested({ actor, version }),
+  ),
+  SKETCHBOARD_APPROVED: sketchboardSignOff((LL, actor, version) =>
+    LL.notificationSketchboardApproved({ actor, version }),
+  ),
+  SKETCHBOARD_CHANGES_REQUESTED: sketchboardSignOff((LL, actor, version) =>
+    LL.notificationSketchboardChangesRequested({ actor, version }),
+  ),
   SKETCHBOARD_COMMENTED: sketchboardComment((LL, actor) => LL.notificationSketchboardCommented({ actor })),
   SKETCHBOARD_COMMENT_MENTIONED: sketchboardComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   SKETCHBOARD_COMMENT_REPLY: sketchboardComment((LL, actor) => LL.notificationItemReply({ actor })),

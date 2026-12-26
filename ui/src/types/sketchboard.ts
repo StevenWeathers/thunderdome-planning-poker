@@ -58,6 +58,8 @@ export type SketchboardHistoryEntry = {
 };
 
 export type SketchboardVersion = {
+  /** where its sign-off stands, left out when no one was asked */
+  approvalStatus?: 'in_review' | 'approved' | 'changes_requested';
   version: number;
   name: string;
   note: string;
@@ -85,6 +87,20 @@ export type SketchboardComment = {
   targetText: string;
   resolvedAt: string | null;
   resolvedByName: string;
+};
+
+export type SketchboardApprover = {
+  userId: string;
+  name: string;
+  decision: '' | 'approved' | 'changes_requested';
+  note: string;
+  decidedAt?: string;
+};
+
+export type SketchboardApproval = {
+  /** how many must approve, 0 for all asked */
+  min: number;
+  approvers: SketchboardApprover[];
 };
 
 export type SketchboardTarget = {

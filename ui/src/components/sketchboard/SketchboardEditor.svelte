@@ -427,6 +427,7 @@
   }
 
   $effect(() => {
+    void version;
     const ids = [...selected];
     const all = elements;
     untrack(() => onselect?.(ids, all));
@@ -434,12 +435,13 @@
 
   // where the marks go, at the top right of what they are about
   const marked = $derived(
+    (void version,
     marks.flatMap(mark => {
-      const el = elements.find(found => found.id === mark.id);
+      const el = byId.get(mark.id);
       if (!el) return [];
       const box = bounds(el, byId);
       return [{ ...mark, left: view.x + (box.x + box.w) * view.zoom, top: view.y + box.y * view.zoom }];
-    }),
+    })),
   );
 
   /** shows someone else's laser pointer, given as x, y pairs */

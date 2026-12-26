@@ -62,6 +62,8 @@ type SketchboardVersion struct {
 	Note      string    `json:"note"`
 	CreatedBy string    `json:"createdBy"`
 	CreatedAt time.Time `json:"createdAt"`
+	// ApprovalStatus is where its sign off stands, left out when no one was asked
+	ApprovalStatus string `json:"approvalStatus,omitempty"`
 	// Content is only sent with a single version
 	Content *SketchboardContent `json:"content,omitempty"`
 }

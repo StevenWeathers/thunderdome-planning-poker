@@ -52,6 +52,11 @@ type SketchboardDataSvc interface {
 	ResolveSketchboardComment(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, commentID string, resolved bool) error
 	AddSketchboardCommentReaction(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, commentID string, reaction string) error
 	RemoveSketchboardCommentReaction(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, reactionID string) error
+	GetSketchboardApproval(ctx context.Context, scope thunderdome.SketchboardScope, id string, version int) (*thunderdome.SketchboardApproval, error)
+	SetSketchboardApprovalRule(ctx context.Context, scope thunderdome.SketchboardScope, id string, version int, min int) error
+	RequestSketchboardApproval(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, version int, approverIDs []string) error
+	DecideSketchboardApproval(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, version int, decision string, note string) error
+	RemoveSketchboardApprover(ctx context.Context, scope thunderdome.SketchboardScope, id string, version int, approverID string, isAdmin bool) error
 	IsSketchboardWatched(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string) (bool, error)
 	SetSketchboardWatch(ctx context.Context, scope thunderdome.SketchboardScope, id string, userID string, watching bool) error
 	MoveSketchboard(ctx context.Context, scope thunderdome.SketchboardScope, id string, target thunderdome.SketchboardScope, userID string, images map[string]string) error
@@ -144,6 +149,9 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrSketchboardVersionNotFound, http.StatusNotFound, web.ENOTFOUND},
 		{thunderdome.ErrSketchboardVersionsReached, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrSketchboardChanged, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrSketchboardApprovalInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrSketchboardApproverNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrSketchboardApprovalForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
 		{thunderdome.ErrCommentNotFound, http.StatusNotFound, web.ENOTFOUND},
 		{thunderdome.ErrCommentReactionNotFound, http.StatusNotFound, web.ENOTFOUND},
 		{thunderdome.ErrCommentEmpty, http.StatusBadRequest, web.EINVALID},

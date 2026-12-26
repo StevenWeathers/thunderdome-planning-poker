@@ -66,6 +66,10 @@ const (
 	NotificationTypeDiagramPublished = "DIAGRAM_PUBLISHED"
 	// NotificationTypeSketchboardPublished tells those who watch a sketchboard, which is the reference, of a new version
 	NotificationTypeSketchboardPublished = "SKETCHBOARD_PUBLISHED"
+	// the sign off of a sketchboard version: a person asked to approve one, and their answer to the one who asked
+	NotificationTypeSketchboardApprovalRequested = "SKETCHBOARD_APPROVAL_REQUESTED"
+	NotificationTypeSketchboardApproved          = "SKETCHBOARD_APPROVED"
+	NotificationTypeSketchboardChangesRequested  = "SKETCHBOARD_CHANGES_REQUESTED"
 	// the comments on a sketchboard: one added to a board the person watches, a mention in one and a reply to theirs
 	NotificationTypeSketchboardCommented        = "SKETCHBOARD_COMMENTED"
 	NotificationTypeSketchboardCommentMentioned = "SKETCHBOARD_COMMENT_MENTIONED"
@@ -147,6 +151,8 @@ var DiagramNotificationTypes = []string{
 var SketchboardNotificationTypes = []string{
 	NotificationTypeSketchboardPublished, NotificationTypeSketchboardCommented,
 	NotificationTypeSketchboardCommentMentioned, NotificationTypeSketchboardCommentReply,
+	NotificationTypeSketchboardApprovalRequested, NotificationTypeSketchboardApproved,
+	NotificationTypeSketchboardChangesRequested,
 }
 
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
@@ -200,7 +206,7 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeCheckinReminder:
 		return ""
 	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested,
-		NotificationTypeDiagramApprovalRequested, NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
+		NotificationTypeDiagramApprovalRequested, NotificationTypeSketchboardApprovalRequested, NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
 		NotificationTypeReviewOverdue:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
@@ -211,7 +217,8 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply, NotificationTypeCheckinHelpOffered,
 		NotificationTypeRetroReply, NotificationTypeWikiCommentReply, NotificationTypeDiagramCommentReply,
 		NotificationTypeSketchboardCommentReply,
-		NotificationTypeDiagramApproved, NotificationTypeDiagramChangesRequested:
+		NotificationTypeDiagramApproved, NotificationTypeDiagramChangesRequested,
+		NotificationTypeSketchboardApproved, NotificationTypeSketchboardChangesRequested:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps
