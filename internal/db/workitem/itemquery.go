@@ -38,7 +38,7 @@ func queryError(pos int, format string, args ...any) error {
 // the SQL, as parameters, along with the values.
 type queryCompiler struct {
 	ctx       context.Context
-	s         *Service
+	names     queryNames
 	projectID string
 	userID    string
 	loc       *time.Location
@@ -52,6 +52,43 @@ type queryCompiler struct {
 	// cross is a query over the projects the person can open, where names are matched in SQL as they differ between
 	// projects, and a name that matches nothing in one is no error
 	cross bool
+}
+
+// queryNames is where a query's names are looked up: the people of a project and the IDs of its named rows. The compiler
+// reads nothing else from the database, so that a query can be compiled without one.
+type queryNames interface {
+	assignableUsers(ctx context.Context, projectID string) ([]*thunderdome.ItemAssignee, error)
+	idsByName(ctx context.Context, projectID string, table string, column string, names []string) (map[string][]string, error)
+}
+
+// serviceNames looks names up in the database
+type serviceNames struct{ s *Service }
+
+func (n serviceNames) assignableUsers(ctx context.Context, projectID string) ([]*thunderdome.ItemAssignee, error) {
+	return n.s.GetItemAssignableUsers(ctx, projectID)
+}
+
+// idsByName looks up the IDs of a project's rows by the lowercase name in a column
+func (n serviceNames) idsByName(ctx context.Context, projectID string, table string, column string,
+	names []string) (map[string][]string, error) {
+	rows, err := n.s.DB.QueryContext(ctx,
+		fmt.Sprintf(`SELECT lower(%s), id::text FROM thunderdome.%s WHERE project_id = $1 AND lower(%s) = ANY($2::text[])`,
+			column, table, column), projectID, names)
+	if err != nil {
+		return nil, fmt.Errorf("look up query names error: %w", err)
+	}
+	defer rows.Close()
+
+	found := make(map[string][]string)
+	for rows.Next() {
+		var name, id string
+		if err := rows.Scan(&name, &id); err != nil {
+			return nil, fmt.Errorf("look up query names error: %w", err)
+		}
+		found[name] = append(found[name], id)
+	}
+
+	return found, rows.Err()
 }
 
 func (c *queryCompiler) param(value any) string {
@@ -90,9 +127,35 @@ func (s *Service) compileItemQueryFor(ctx context.Context, projectID string, fil
 			return nil, nil, err
 		}
 	}
+
+	return compileQuery(ctx, queryInput{
+		query: parsed, names: serviceNames{s}, projectID: projectID, userID: filter.QueryUserID, loc: loc,
+		now: time.Now().In(loc), args: args, lookups: lookups, fields: fields, cross: cross,
+	})
+}
+
+// queryInput is everything compileQuery needs, read beforehand
+type queryInput struct {
+	query     *itemquery.Query
+	names     queryNames
+	projectID string
+	// userID is who me() stands for
+	userID  string
+	loc     *time.Location
+	now     time.Time
+	args    []any
+	lookups *thunderdome.ItemLookups
+	fields  []*thunderdome.CustomField
+	cross   bool
+}
+
+// compileQuery turns a parsed query into its condition and order, with the arguments after those it was given
+func compileQuery(ctx context.Context, in queryInput) (*compiledQuery, []any, error) {
+	parsed := in.query
+	var err error
 	c := &queryCompiler{
-		ctx: ctx, s: s, projectID: projectID, userID: filter.QueryUserID, loc: loc, now: time.Now().In(loc),
-		args: args, lookups: lookups, fields: fields, cross: cross,
+		ctx: ctx, names: in.names, projectID: in.projectID, userID: in.userID, loc: in.loc, now: in.now,
+		args: in.args, lookups: in.lookups, fields: in.fields, cross: in.cross,
 	}
 	out := &compiledQuery{}
 	if parsed.Where != nil {
@@ -371,7 +434,7 @@ func (c *queryCompiler) userIDs(values []itemquery.Value) ([]string, error) {
 			return nil, err
 		}
 		if !c.usersRead {
-			users, err := c.s.GetItemAssignableUsers(c.ctx, c.projectID)
+			users, err := c.names.assignableUsers(c.ctx, c.projectID)
 			if err != nil {
 				return nil, err
 			}
@@ -424,26 +487,9 @@ func (c *queryCompiler) reporterCond(cond itemquery.Cond) (string, error) {
 	return withNegation(cond, "i.reporter_id = ANY("+c.param(ids)+"::uuid[])"), nil
 }
 
-// idsByName looks up the IDs of a project's rows by the lowercase name in a column, and says which name has none
+// idsByName looks up the IDs of a project's rows by the lowercase name in a column
 func (c *queryCompiler) idsByName(table string, column string, names []string) (map[string][]string, error) {
-	rows, err := c.s.DB.QueryContext(c.ctx,
-		fmt.Sprintf(`SELECT lower(%s), id::text FROM thunderdome.%s WHERE project_id = $1 AND lower(%s) = ANY($2::text[])`,
-			column, table, column), c.projectID, names)
-	if err != nil {
-		return nil, fmt.Errorf("look up query names error: %w", err)
-	}
-	defer rows.Close()
-
-	found := make(map[string][]string)
-	for rows.Next() {
-		var name, id string
-		if err := rows.Scan(&name, &id); err != nil {
-			return nil, fmt.Errorf("look up query names error: %w", err)
-		}
-		found[name] = append(found[name], id)
-	}
-
-	return found, rows.Err()
+	return c.names.idsByName(c.ctx, c.projectID, table, column, names)
 }
 
 // namedCond matches a project's sprints, releases or parents by name, or by a function that stands for a set of them
