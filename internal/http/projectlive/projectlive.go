@@ -13,6 +13,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -118,15 +119,12 @@ func (s *Service) Publish(projectID string, actorID string, change Change) {
 
 // access reports whether the user may open the project, and whether they may change what is in it. Viewers only watch.
 func (s *Service) access(ctx context.Context, user *thunderdome.User, projectID string) (open bool, edit bool) {
-	if user.Type == thunderdome.AdminUserType {
-		return true, true
-	}
-	member, role, err := s.projectService.IsUserProjectMember(ctx, user.ID, projectID)
-	if err != nil || !member {
+	standing, err := access.ProjectStandingOf(ctx, s.projectService, user.ID, user.Type, projectID)
+	if err != nil {
 		return false, false
 	}
 
-	return true, role != thunderdome.EntityViewerUserType
+	return standing.Open, standing.Edit
 }
 
 func personKey(projectID string, userID string) string {

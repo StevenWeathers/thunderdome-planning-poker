@@ -8,6 +8,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -343,15 +344,14 @@ func (s *Service) onboardingProject(w http.ResponseWriter, r *http.Request, proj
 	userID, _ := ctx.Value(web.ContextKeyUserID).(string)
 	userType, _ := ctx.Value(web.ContextKeyUserType).(string)
 
-	if userType != thunderdome.AdminUserType {
-		isMember, role, err := s.ProjectDataSvc.IsUserProjectMember(ctx, userID, projectID)
-		if err != nil || !isMember || role == thunderdome.EntityViewerUserType {
-			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
-			return false
-		}
+	starter, err := access.ProjectStandingOf(ctx, s.ProjectDataSvc, userID, userType, projectID)
+	if err != nil || !starter.Edit {
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
+		return false
 	}
-	isMember, role, err := s.ProjectDataSvc.IsUserProjectMember(ctx, memberID, projectID)
-	if err != nil || !isMember || role == thunderdome.EntityViewerUserType {
+	// the new member gets no bypass for being an application admin
+	member, err := access.ProjectStandingOf(ctx, s.ProjectDataSvc, memberID, thunderdome.RegisteredUserType, projectID)
+	if err != nil || !member.Edit {
 		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrOnboardingInvalid.Error()))
 		return false
 	}

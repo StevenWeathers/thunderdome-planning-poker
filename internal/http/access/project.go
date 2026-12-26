@@ -27,16 +27,13 @@ func (g *Guard) ConfirmProjectAccess(w http.ResponseWriter, r *http.Request, pro
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return false
 		}
-		if userType == thunderdome.AdminUserType {
-			continue
-		}
 
-		isMember, role, err := g.Projects.IsUserProjectMember(ctx, sessionUserID, projectID)
-		if err == nil && role == thunderdome.EntityViewerUserType {
+		standing, err := ProjectStandingOf(ctx, g.Projects, sessionUserID, userType, projectID)
+		if err == nil && standing.Open && !standing.Edit {
 			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
 			return false
 		}
-		if err != nil || !isMember {
+		if err != nil || !standing.Open {
 			g.Logger.Ctx(ctx).Warn("confirmProjectAccess denied", zap.Error(err),
 				zap.String("project_id", projectID), zap.String("session_user_id", sessionUserID))
 			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
@@ -133,18 +130,13 @@ func (g *Guard) ProjectReaderOnly(h http.HandlerFunc) http.HandlerFunc {
 		}
 		userID := ctx.Value(web.ContextKeyUserID).(string)
 
-		var role string
-		if userType != thunderdome.AdminUserType {
-			var isMember bool
-			var err error
-			isMember, role, err = g.Projects.IsUserProjectMember(ctx, userID, projectID)
-			if err != nil || !isMember {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
-				return
-			}
+		standing, err := ProjectStandingOf(ctx, g.Projects, userID, userType, projectID)
+		if err != nil || !standing.Open {
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
+			return
 		}
 
-		ctx = context.WithValue(ctx, web.ContextKeyUserProjectRole, role)
+		ctx = context.WithValue(ctx, web.ContextKeyUserProjectRole, standing.Role)
 		h(w, r.WithContext(ctx))
 	}
 }
@@ -179,23 +171,17 @@ func (g *Guard) projectAdminAccess(h http.HandlerFunc, anyState bool) http.Handl
 		}
 		userID := ctx.Value(web.ContextKeyUserID).(string)
 
-		var role string
-		if userType != thunderdome.AdminUserType {
-			var isMember bool
-			var err error
-
-			isMember, role, err = g.Projects.IsUserProjectMember(ctx, userID, projectID)
-			if err != nil || !isMember {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
-				return
-			}
-			if role != thunderdome.AdminUserType {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_ADMIN_REQUIRED"))
-				return
-			}
+		standing, err := ProjectStandingOf(ctx, g.Projects, userID, userType, projectID)
+		if err != nil || !standing.Open {
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
+			return
+		}
+		if !standing.Admin {
+			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "PROJECT_ADMIN_REQUIRED"))
+			return
 		}
 
-		ctx = context.WithValue(ctx, web.ContextKeyUserProjectRole, role)
+		ctx = context.WithValue(ctx, web.ContextKeyUserProjectRole, standing.Role)
 		r = r.WithContext(ctx)
 		if !anyState && !g.ConfirmProjectEditable(w, r) {
 			return
