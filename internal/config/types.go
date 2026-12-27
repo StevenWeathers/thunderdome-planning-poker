@@ -186,6 +186,9 @@ type Feature struct {
 	// StoryboardAttachments allows files to be attached to storyboard stories, which also needs files kept outside the
 	// database. Where subscriptions are on it needs a subscribed user, owner or team.
 	StoryboardAttachments bool `mapstructure:"storyboard_attachments"`
+	// RiskAttachments allows files to be attached to risks, which also needs files kept outside the database. Where
+	// subscriptions are on it needs a subscribed owner.
+	RiskAttachments bool `mapstructure:"risk_attachments"`
 	// ProjectOutboundWebhooks allows projects to tell addresses of what happens in them
 	ProjectOutboundWebhooks bool `mapstructure:"project_outbound_webhooks"`
 	// Wiki gives projects a wiki

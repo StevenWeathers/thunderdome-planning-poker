@@ -10,6 +10,7 @@
   import RiskComments from './RiskComments.svelte';
   import RiskItems from './RiskItems.svelte';
   import RiskHistory from './RiskHistory.svelte';
+  import ItemAttachments from '../workitem/ItemAttachments.svelte';
   import RiskInitiatives from './RiskInitiatives.svelte';
   import RiskLabelChip from './RiskLabelChip.svelte';
   import RiskMove from './RiskMove.svelte';
@@ -172,6 +173,16 @@
         readOnly={risk.rolledUp}
       />
     {/if}
+
+    <ItemAttachments
+      {xfetch}
+      {notifications}
+      basePath={`${registered}/risks/${risk.id}/attachments`}
+      available={AppConfig.FeatureRiskAttachments === true}
+      version={risk.updatedAt}
+      isAdmin={risk.canReopen}
+      readOnly={risk.rolledUp || !risk.canEdit}
+    />
 
     <RiskHistory {xfetch} {notifications} prefix={`${registered}/risks/${risk.id}`} updatedAt={risk.updatedAt} />
 

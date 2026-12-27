@@ -160,8 +160,10 @@ type Config struct {
 	// FeatureStoryboardAttachments is whether files can be attached to storyboard stories, which also needs them kept
 	// outside the database
 	FeatureStoryboardAttachments bool
-	AttachmentMaxBytes           int64
-	ProjectAttachmentsMaxBytes   int64
+	// FeatureRiskAttachments is whether files can be attached to risks, which also needs them kept outside the database
+	FeatureRiskAttachments     bool
+	AttachmentMaxBytes         int64
+	ProjectAttachmentsMaxBytes int64
 
 	// FeatureProjectWebhooks lets projects have outbound webhooks
 	FeatureProjectWebhooks bool

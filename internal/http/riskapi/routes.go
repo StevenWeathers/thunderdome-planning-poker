@@ -9,7 +9,15 @@ type guard func(http.HandlerFunc) http.HandlerFunc
 // risk may edit it whatever their role.
 func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects bool) {
 	s.projects = projects
-	register := func(path string, pathName string, read guard, write guard) {
+	register := func(path string, pathName string, read guard, write guard, paid guard) {
+		router.Handle("GET "+path+"/risks/{riskId}/attachments", read(s.handleAttachments(pathName)))
+		router.Handle("GET "+path+"/risks/{riskId}/attachments/{attachmentId}", read(s.handleAttachment(pathName)))
+		if s.AttachmentsEnabled {
+			// attaching a file needs a subscribed owner, where subscriptions are on
+			router.Handle("POST "+path+"/risks/{riskId}/attachments", write(paid(s.handleAttachmentUpload(pathName))))
+		}
+		router.Handle("DELETE "+path+"/risks/{riskId}/attachments/{attachmentId}",
+			write(s.handleAttachmentDelete(pathName)))
 		router.Handle("GET "+path+"/risks", read(s.handleList(pathName)))
 		router.Handle("POST "+path+"/risks", write(s.handleCreate(pathName)))
 		router.Handle("GET "+path+"/risk-owners", read(s.handleOwners(pathName)))
@@ -58,20 +66,20 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 	}
 	router.Handle("GET "+prefix+"/api/risk-registers", s.Guard.UserOnly(s.handleRegisters()))
 	organization := member(s.Guard.OrgUserOnly)
-	register(prefix+"/api/organizations/{orgId}", "orgId", organization, organization)
+	register(prefix+"/api/organizations/{orgId}", "orgId", organization, organization, s.Guard.SubscribedOrgOnly)
 	department := member(s.Guard.DepartmentUserOnly)
-	register(prefix+"/api/organizations/{orgId}/departments/{departmentId}", "departmentId", department, department)
+	register(prefix+"/api/organizations/{orgId}/departments/{departmentId}", "departmentId", department, department, s.Guard.SubscribedOrgOnly)
 	team := member(s.Guard.TeamUserOnly)
 	for _, teamPath := range []string{
 		"/api/teams/{teamId}",
 		"/api/organizations/{orgId}/teams/{teamId}",
 		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
 	} {
-		register(prefix+teamPath, "teamId", team, team)
+		register(prefix+teamPath, "teamId", team, team, s.Guard.SubscribedTeamOnly)
 	}
 	if projects {
 		register(prefix+"/api/projects/{projectId}", "projectId",
-			member(s.Guard.ProjectReaderOnly), member(s.Guard.ProjectUserOnly))
+			member(s.Guard.ProjectReaderOnly), member(s.Guard.ProjectUserOnly), s.subscribedProjectOnly)
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/risks",
 			member(s.Guard.ProjectReaderOnly)(s.handleProjectItemRisks()))
 	}

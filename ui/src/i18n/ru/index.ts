@@ -8921,6 +8921,7 @@ const ru: Translation = {
   riskPickerNone: 'Нет открытых рисков',
   riskPicker: 'Стоящие за этим риски',
   riskPickerNone: 'Нет открытых рисков',
+  storageKindRiskAttachment: 'Вложения рисков',
   riskImportError: 'Не удалось импортировать файл.',
   riskImportMissingTitle: 'Нет названия',
   riskImportInvalidValue: 'Недопустимое значение',

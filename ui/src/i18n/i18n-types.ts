@@ -35027,6 +35027,10 @@ type RootTranslation = {
 	 */
 	riskPickerNone: string
 	/**
+	 * R​i​s​k​ ​a​t​t​a​c​h​m​e​n​t​s
+	 */
+	storageKindRiskAttachment: string
+	/**
 	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	riskImportError: string
@@ -68961,6 +68965,10 @@ What it does
 	 * No open risks
 	 */
 	riskPickerNone: () => LocalizedString
+	/**
+	 * Risk attachments
+	 */
+	storageKindRiskAttachment: () => LocalizedString
 	/**
 	 * The file could not be imported.
 	 */

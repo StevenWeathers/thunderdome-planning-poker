@@ -8955,6 +8955,7 @@ const pt: Translation = {
   riskPickerNone: 'Não há riscos abertos',
   riskPicker: 'Riscos por trás',
   riskPickerNone: 'Não há riscos abertos',
+  storageKindRiskAttachment: 'Anexos de riscos',
   riskImportError: 'Não foi possível importar o arquivo.',
   riskImportMissingTitle: 'Sem título',
   riskImportInvalidValue: 'Valor inválido',

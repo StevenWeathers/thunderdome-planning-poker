@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -19,6 +20,8 @@ type Service struct {
 	Logger *otelzap.Logger
 	// ProjectsOff is whether the instance has Projects turned off
 	ProjectsOff bool
+	// Storage keeps the files attached to risks
+	Storage *storage.Store
 }
 
 // querier is what a query is run on, the database or a transaction

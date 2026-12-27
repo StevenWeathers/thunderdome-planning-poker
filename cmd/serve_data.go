@@ -128,7 +128,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	if !c.Http.SecureProtocol {
 		appURL = "http://" + c.Http.Domain + c.Http.PathPrefix
 	}
-	riskService := &risk.Service{DB: d.DB, Logger: logger, ProjectsOff: !c.Feature.Project}
+	riskService := &risk.Service{DB: d.DB, Logger: logger, ProjectsOff: !c.Feature.Project, Storage: files.blobs}
 	userService := &user.Service{DB: d.DB, Logger: logger, Storage: files.blobs}
 	orgSSOEnabled := c.OrgSSOEnabled()
 	apkService := &apikey.Service{DB: d.DB, Logger: logger, OrgSSOEnabled: orgSSOEnabled}
