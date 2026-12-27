@@ -41,7 +41,6 @@
   import RetroShortcuts from '../../components/retro/RetroShortcuts.svelte';
   import { showShortcutHelp } from '../../components/work/shortcuts';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
-  import Watchers from '../../components/global/Watchers.svelte';
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { provideShowAuthors } from '../../components/retro/showAuthors';
@@ -49,7 +48,7 @@
   import { provideCommentModerator } from '../../components/retro/commentModerator';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
   import SessionWorkItemBadge from '../../components/integration/SessionWorkItemBadge.svelte';
-  import UserCard from '../../components/retro/UserCard.svelte';
+  import RetroParticipants from '../../components/retro/RetroParticipants.svelte';
   import InviteUser from '../../components/retro/InviteUser.svelte';
   import UserAvatar from '../../components/user/UserAvatar.svelte';
   import PhaseTimer from '../../components/retro/PhaseTimer.svelte';
@@ -1147,7 +1146,7 @@
     </div>
   </div>
   <div
-    class="px-6 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-400 dark:border-gray-700 flex flex-wrap gap-y-2 print:hidden"
+    class="px-6 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-400 dark:border-gray-700 flex flex-wrap items-center gap-2 print:hidden"
   >
     <nav class="grow" aria-label={$LL.retroPhaseNavLabel()} data-testid="retro-phase-nav">
       <ol class="flex flex-wrap items-center text-gray-500 dark:text-gray-300">
@@ -1175,17 +1174,32 @@
         {/each}
       </ol>
     </nav>
-    <div class="flex justify-end text-gray-600 dark:text-gray-400" data-testid="retro-phase-description">
-      {phaseDescription}
-    </div>
+    <RetroParticipants
+      users={retro.users}
+      {watchers}
+      {viewOnly}
+      phase={retro.phase}
+      facilitators={retro.facilitators}
+      readyUsers={retro.readyUsers}
+      votes={retro.votes}
+      items={retro.items}
+      maxVotes={retro.maxVotes}
+      allowCumulativeVoting={retro.allowCumulativeVoting}
+      hideVotesDuringVoting={retro.hideVotesDuringVoting}
+      {handleAddFacilitator}
+      {handleRemoveFacilitator}
+      {handleUserReady}
+      {handleUserUnReady}
+    />
   </div>
-  {#if !isFacilitator && phaseDescription}
+  {#if phaseDescription}
     <p
       class="px-6 py-1 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 border-b border-gray-300 dark:border-gray-700 print:hidden"
-      role="status"
-      data-testid="retro-phase-guidance"
     >
-      {$LL.retroFacilitatorMovesOn()}
+      <span data-testid="retro-phase-description">{phaseDescription}</span>
+      {#if !isFacilitator}
+        <span class="ms-1" role="status" data-testid="retro-phase-guidance">{$LL.retroFacilitatorMovesOn()}</span>
+      {/if}
     </p>
   {/if}
   {#if linksEnabled && retro.id}
@@ -1405,26 +1419,6 @@
       </div>
 
       <div class="w-full self-end mb-4 mt-8">
-        <div class="flex flex-wrap w-full justify-center">
-          {#each retro.users as usr, index (usr.id)}
-            {#if usr.active}
-              <UserCard
-                user={usr}
-                votes={retro.votes}
-                maxVotes={retro.maxVotes}
-                hideVotesDuringVoting={retro.hideVotesDuringVoting}
-                facilitators={retro.facilitators}
-                readyUsers={retro.readyUsers}
-                {handleAddFacilitator}
-                {handleRemoveFacilitator}
-                {handleUserReady}
-                {handleUserUnReady}
-                phase={retro.phase}
-              />
-            {/if}
-          {/each}
-        </div>
-        <Watchers {watchers} class="mt-4 text-center" />
         {#if retro.phase === 'intro'}
           <div class="mt-4 flex w-full p-2 dark:text-white justify-center">
             <div class="w-full md:w-1/2 lg:w-1/3 p-4 bg-white dark:bg-gray-800 shadow-lg rounded-lg">
