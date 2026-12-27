@@ -913,6 +913,7 @@ Which tools there are follows the features that are on:
 | `get_project_report` (velocity, cycle time, card ages, work summary, epic timeline, sprint report, sprint burndown, forecast, tech debt, incidents, traceability, dependencies) | `feature.project` |
 | `get_objectives` (with key results), `get_initiatives`, `get_services` (the service catalog), `get_incident` (with its timeline and actions) | `feature.project` |
 | `list_sketchboards` (with a search), `get_sketchboard` (what is on the board now, without pen points, or styling other than color and dashes, a large board in parts), both read only | `feature.sketchboard` |
+| `list_risks`, `get_risk`, `add_risk`, `update_risk`, `close_risk`, `reopen_risk` (the risk register, with the same permissions as the app)                     | `feature.risks`       |
 | `list_poker_games`, `get_poker_game`                                                                           | `feature.poker`       |
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
 | `list_storyboards`, `get_storyboard`                                                                           | `feature.storyboard`  |
