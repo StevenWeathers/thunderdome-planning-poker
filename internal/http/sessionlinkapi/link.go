@@ -166,13 +166,15 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Description	the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't
 //	@Tags			session-link
 //	@Produce		json
-//	@Param			retroId	path	string	true	"the retro ID"
-//	@Success		200		object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
-//	@Failure		400		object	http.standardJsonResponse{}
-//	@Failure		403		object	http.standardJsonResponse{}
-//	@Failure		404		object	http.standardJsonResponse{}
+//	@Param			retroId			path	string	false	"the retro ID"
+//	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links [get]
+//	@Router			/storyboards/{storyboardId}/links [get]
 func (s *Service) handleList(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -195,12 +197,14 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 //	@Description	for facilitators, what they can open and could link, those of the session's team and projects first
 //	@Tags			session-link
 //	@Produce		json
-//	@Param			retroId	path	string	true	"the retro ID"
-//	@Param			search	query	string	false	"words of the title"
-//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.SessionLinkTarget}
-//	@Failure		403		object	http.standardJsonResponse{}
+//	@Param			retroId			path	string	false	"the retro ID"
+//	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			search			query	string	false	"words of the title"
+//	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.SessionLinkTarget}
+//	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links/targets [get]
+//	@Router			/storyboards/{storyboardId}/links/targets [get]
 func (s *Service) handleTargets(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -226,15 +230,17 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Tags			session-link
 //	@Accept			json
 //	@Produce		json
-//	@Param			retroId	path	string		true	"the retro ID"
-//	@Param			link	body	linkBody	true	"what to link"
-//	@Success		200		object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
-//	@Failure		400		object	http.standardJsonResponse{}
-//	@Failure		403		object	http.standardJsonResponse{}
-//	@Failure		404		object	http.standardJsonResponse{}
-//	@Failure		409		object	http.standardJsonResponse{}
+//	@Param			retroId			path	string		false	"the retro ID"
+//	@Param			storyboardId	path	string		false	"the storyboard ID"
+//	@Param			link			body	linkBody	true	"what to link"
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Failure		409				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links [post]
+//	@Router			/storyboards/{storyboardId}/links [post]
 func (s *Service) handleLink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -272,13 +278,15 @@ func (s *Service) handleLink(session Session) http.HandlerFunc {
 //	@Description	for facilitators, removes a link. What was linked stays as it is.
 //	@Tags			session-link
 //	@Produce		json
-//	@Param			retroId	path	string	true	"the retro ID"
-//	@Param			linkId	path	string	true	"the link ID"
-//	@Success		200		object	http.standardJsonResponse{}
-//	@Failure		403		object	http.standardJsonResponse{}
-//	@Failure		404		object	http.standardJsonResponse{}
+//	@Param			retroId			path	string	false	"the retro ID"
+//	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			linkId			path	string	true	"the link ID"
+//	@Success		200				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links/{linkId} [delete]
+//	@Router			/storyboards/{storyboardId}/links/{linkId} [delete]
 func (s *Service) handleUnlink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)

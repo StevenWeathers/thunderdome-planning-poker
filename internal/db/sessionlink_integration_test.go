@@ -255,3 +255,34 @@ func TestSessionLinkReaders(t *testing.T) {
 	f.exec(`INSERT INTO thunderdome.retro_user (retro_id, user_id) VALUES ($1, $2)`, f.retro.ID, f.outside)
 	assert.True(t, canRead(f.outside), "once joined")
 }
+
+func TestStoryboardLinks(t *testing.T) {
+	f := newLinkFixture(t)
+	ctx := context.Background()
+	storyboard := thunderdome.LinkSession{Type: thunderdome.SessionTypeStoryboard, ID: f.insert(
+		`INSERT INTO thunderdome.storyboard (owner_id, name) VALUES ($1, 'Release') RETURNING id`, f.member)}
+	// a storyboard of no team lists what belongs to its project first
+	f.exec(`INSERT INTO thunderdome.project_storyboard (project_id, storyboard_id) VALUES ($1, $2)`,
+		f.teamProject, storyboard.ID)
+	f.insert(`INSERT INTO thunderdome.diagram (project_id, name, data) VALUES ($1, 'Release plan', '{}') RETURNING id`,
+		f.teamProject)
+
+	targets, err := f.svc.Targets(ctx, storyboard, f.viewer(f.member), "")
+	require.NoError(t, err)
+	require.NotEmpty(t, targets)
+	assert.Equal(t, "Release plan", targets[0].Title)
+	assert.True(t, targets[0].Near)
+	assert.False(t, targets[1].Near)
+
+	require.NoError(t, f.svc.Link(ctx, storyboard, f.member, f.viewer(f.member), thunderdome.SessionLinkDiagram,
+		targets[0].ID))
+	list, err := f.svc.List(ctx, storyboard, f.viewer(f.member))
+	require.NoError(t, err)
+	assert.Equal(t, []string{"Release plan"}, titles(list))
+	assert.Equal(t, "/projects/"+f.teamProject+"/diagrams/"+targets[0].ID, list.Links[0].Path)
+	assert.Empty(t, f.list(t, f.viewer(f.member)).Links, "nothing of it is on the retro")
+
+	allowed, err := f.svc.CanRead(ctx, storyboard, f.outside)
+	require.NoError(t, err)
+	assert.True(t, allowed)
+}

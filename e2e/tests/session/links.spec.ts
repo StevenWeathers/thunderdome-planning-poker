@@ -48,4 +48,27 @@ test.describe("Session links", { tag: ["@retro", "@storyboard", "@poker"] }, () 
     await facilitator.getByRole("button", { name: `Remove ${sketchboard}` }).click();
     await expect(seen).toHaveCount(0);
   });
+
+  test("a facilitator links to a storyboard, which others see live", async ({
+    registeredPage,
+    verifiedPage,
+  }) => {
+    const storyboard = await registeredPage.createStoryboard({
+      storyboardName: "e2e storyboard links",
+    });
+    const facilitator = registeredPage.page;
+    const participant = verifiedPage.page;
+    await facilitator.goto(`/storyboard/${storyboard.id}`);
+    await participant.goto(`/storyboard/${storyboard.id}`);
+    await expect(participant.getByRole("heading", { name: "e2e storyboard links" })).toBeVisible();
+
+    await addLink(facilitator, sketchboard);
+
+    const seen = participant.getByTestId("session-links");
+    await expect(seen).toContainText("1 link you can't open");
+    await expect(participant.getByTestId("session-link")).toHaveCount(0);
+
+    await facilitator.getByRole("button", { name: `Remove ${sketchboard}` }).click();
+    await expect(seen).toHaveCount(0);
+  });
 });

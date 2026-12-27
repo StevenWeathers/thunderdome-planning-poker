@@ -207,6 +207,14 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 	// storyboard(s)
 	if s.Config.FeatureStoryboard {
 		s.storyboardAPI().RegisterRoutes(router, prefix, live.storyboard, live.poker)
+		s.linkAPI().RegisterRoutes(router, prefix+"/api/storyboards/{storyboardId}",
+			s.linkGuards(s.storyboardUserOnly),
+			sessionlinkapi.Session{
+				Type: thunderdome.SessionTypeStoryboard, IDParam: "storyboardId",
+				ConfirmReader:      s.linkReader(thunderdome.SessionTypeStoryboard),
+				ConfirmFacilitator: s.StoryboardDataSvc.ConfirmStoryboardFacilitator,
+				Changed:            live.storyboard.LinksChanged,
+			})
 		orgs.RegisterTeamStoryboardRoutes(router, prefix)
 		admins.RegisterCleanStoryboardRoute(router, prefix)
 		// Storyboard websocket
