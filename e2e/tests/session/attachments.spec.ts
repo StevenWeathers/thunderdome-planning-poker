@@ -3,7 +3,7 @@ import { Page } from "@playwright/test";
 
 async function attach(page: Page, title: string) {
   await page.getByTestId("session-attach").click();
-  const picker = page.getByRole("dialog", { name: "Attach" });
+  const picker = page.getByRole("dialog", { name: "Link" });
   await picker.getByRole("searchbox").fill(title);
   await picker.getByRole("button", { name: new RegExp(title) }).click();
 }
@@ -43,7 +43,7 @@ test.describe("Session attachments", { tag: ["@retro", "@storyboard", "@poker"] 
     await expect(link).toHaveAttribute("target", "_blank");
     // someone outside the team is told only how many, and can't attach
     const seen = participant.getByTestId("session-attachments");
-    await expect(seen).toContainText("1 attachment you can't open");
+    await expect(seen).toContainText("1 link you can't open");
     await expect(seen).not.toContainText(sketchboard);
     await expect(participant.getByTestId("session-attach")).toHaveCount(0);
 
@@ -69,7 +69,7 @@ test.describe("Session attachments", { tag: ["@retro", "@storyboard", "@poker"] 
     await attach(facilitator, sketchboard);
 
     const seen = participant.getByTestId("session-attachments");
-    await expect(seen).toContainText("1 attachment you can't open");
+    await expect(seen).toContainText("1 link you can't open");
     await expect(participant.getByTestId("session-attach")).toHaveCount(0);
 
     await facilitator.getByRole("button", { name: `Remove ${sketchboard}` }).click();
@@ -95,13 +95,13 @@ test.describe("Session attachments", { tag: ["@retro", "@storyboard", "@poker"] 
     await attach(facilitator, sketchboard);
 
     const seen = participant.getByTestId("session-attachments");
-    await expect(seen).toContainText("1 attachment you can't open");
+    await expect(seen).toContainText("1 link you can't open");
     await expect(participant.getByTestId("session-attach")).toHaveCount(0);
 
     // Escape closes the picker alone, leaving the story open
     await facilitator.getByTestId("session-attach").click();
     await facilitator.keyboard.press("Escape");
-    await expect(facilitator.getByRole("dialog", { name: "Attach" })).toHaveCount(0);
+    await expect(facilitator.getByRole("dialog", { name: "Link" })).toHaveCount(0);
 
     await facilitator.getByRole("button", { name: `Remove ${sketchboard}` }).click();
     await expect(seen).toHaveCount(0);

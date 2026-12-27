@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { BookOpen, Paperclip, PencilRuler, Workflow, X } from '@lucide/svelte';
+  import { BookOpen, Link2, PencilRuler, Workflow, X } from '@lucide/svelte';
   import Modal from '../global/Modal.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
@@ -128,7 +128,7 @@
     aria-label={$LL.sessionAttachments()}
   >
     <h2 class="flex items-center gap-1 font-semibold">
-      <Paperclip class="h-4 w-4" aria-hidden="true" />
+      <Link2 class="h-4 w-4" aria-hidden="true" />
       {$LL.sessionAttachments()}
     </h2>
     <ul class="contents">
