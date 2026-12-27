@@ -8869,6 +8869,7 @@ const ru: Translation = {
   notificationRiskCommented: '{actor:string} прокомментировал(а) ваш риск {name:string}',
   systemJobRiskReviews: 'Напоминания о пересмотре рисков',
   systemOffRisks: 'Реестр рисков отключён',
+  storyboardStoryLinkCount: 'Ссылок: {count:number}',
   sessionLinks: 'Ссылки',
   sessionLink: 'Добавить ссылку',
   sessionLinkSearch: 'Поиск по названию',

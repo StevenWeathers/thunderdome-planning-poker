@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    BookOpen,
     EyeOff,
     Link,
     Minus,
@@ -97,6 +98,7 @@
 
   // the story is a card that someone else has hidden, which is not theirs to open
   const masked = $derived(story.masked === true);
+  const links = $derived(storyData.linkCount?.(story.id) ?? 0);
   const myDots = $derived(workshop.myDots[story.id] ?? 0);
   const votes = $derived(workshop.votesFor(story.id));
   const editors = $derived(workshop.editorsOf(story.id, $user.id));
@@ -310,6 +312,17 @@
               >
                 <Vote class="h-4 w-4" aria-hidden="true" />
               </a>
+            {/if}
+            {#if links > 0 && !masked}
+              <span
+                class="shrink-0 inline-flex items-center gap-0.5"
+                title={$LL.storyboardStoryLinkCount({ count: links })}
+                aria-label={$LL.storyboardStoryLinkCount({ count: links })}
+                data-testid="story-link-count"
+              >
+                <BookOpen class="h-4 w-4" aria-hidden="true" />
+                {links}
+              </span>
             {/if}
             {#if editors.length > 0}
               <span

@@ -8796,6 +8796,7 @@ const fa: Translation = {
   notificationRiskCommented: '{actor:string} درباره ریسک شما {name:string} نظر داد',
   systemJobRiskReviews: 'یادآورهای بازبینی ریسک',
   systemOffRisks: 'فهرست ریسک‌ها غیرفعال است',
+  storyboardStoryLinkCount: '{count:number} پیوند',
   sessionLinks: 'پیوندها',
   sessionLink: 'پیوند دادن',
   sessionLinkSearch: 'جستجو بر اساس عنوان',

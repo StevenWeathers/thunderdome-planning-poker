@@ -1305,6 +1305,28 @@ opening it shows the storyboard with that story open. The link is used once and 
 notifications and emails about a mention or a reply in a story use it too. A story that was deleted or archived since
 simply isn't opened, and people still need access to the storyboard.
 
+### Wiki pages, diagrams and sketchboards
+
+A story can link to the material that supports its details, such as a requirements page, a flow diagram or a UI
+sketch. Open the story and choose **Link** under **Links**, then pick from what you can open, whatever it belongs to. A
+story has at most 20 links, and titles open in a new tab.
+
+- Anyone who can edit the story can link and unlink: viewers can't, and while editing is paused only facilitators can.
+  Links on the storyboard as a whole, above the board, are still managed by facilitators.
+- A link grants no access. People who can't open what is linked are only told how many links they can't open.
+- A story card shows how many links its story has.
+- A story linked to a work item also lists that item's wiki pages, diagrams and sketchboards, which can't be removed
+  from the story.
+- A story hidden during a brainstorm shows its links only to its author.
+- Copying or moving stories to another storyboard and duplicating a storyboard carry the stories' links, and so does
+  sending a story to a Planning Poker game, whose story gets them.
+- **Used in** on a wiki page, diagram or sketchboard names the storyboard and the story.
+- Public share links and email summaries leave these links out.
+- Only the kinds that are turned on for the instance are offered and shown.
+
+Over REST, use `/api/storyboards/{id}/stories/{storyId}/links`, and `GET /api/storyboards/{id}/story-link-counts` for how
+many each story has.
+
 ### Importing stories from a file
 
 Facilitators choose **Import** in the storyboard menu to add stories from a CSV, JSON or XML file, such as one exported

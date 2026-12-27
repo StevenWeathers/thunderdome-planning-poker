@@ -8994,6 +8994,7 @@ const de: Translation = {
   notificationRiskCommented: '{actor:string} hat Ihr Risiko {name:string} kommentiert',
   systemJobRiskReviews: 'Erinnerungen an Risikoüberprüfungen',
   systemOffRisks: 'Das Risikoregister ist deaktiviert',
+  storyboardStoryLinkCount: '{count:number} {{Verknüpfung|Verknüpfungen}}',
   sessionLinks: 'Verknüpfungen',
   sessionLink: 'Verknüpfen',
   sessionLinkSearch: 'Nach Titel suchen',

@@ -52,6 +52,13 @@ func (s *Service) Uses(ctx context.Context, viewer thunderdome.SessionLinkViewer
 		`SELECT '` + string(thunderdome.SessionTypeStoryboard) + `', e.id, e.name, '', '', '/storyboard/' || e.id
 		FROM thunderdome.session_link a JOIN thunderdome.storyboard e ON e.id = a.storyboard_id
 		WHERE a.` + k.column + ` = $1 AND ` + takingPart("storyboard"),
+		`SELECT '` + string(thunderdome.SessionTypeStoryboard) + `', e.id, e.name, story.id::text,
+			COALESCE(story.name, ''), '/storyboard/' || e.id || '?story=' || story.id
+		FROM thunderdome.session_link a
+		JOIN thunderdome.storyboard_story story ON story.id = a.storyboard_story_id
+		JOIN thunderdome.storyboard e ON e.id = story.storyboard_id
+		WHERE a.` + k.column + ` = $1 AND story.archived_at IS NULL
+			AND (NOT story.hidden OR story.author_id = NULLIF($2::text, '')::uuid) AND ` + takingPart("storyboard"),
 		`SELECT '` + string(thunderdome.SessionTypePoker) + `', e.id, e.name, ps.id::text,
 			COALESCE(ps.name, ''), '/battle/' || e.id
 		FROM thunderdome.session_link a

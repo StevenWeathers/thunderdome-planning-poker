@@ -8820,6 +8820,7 @@ const en: BaseTranslation = {
   notificationRiskCommented: '{actor:string} commented on your risk {name:string}',
   systemJobRiskReviews: 'Risk review reminders',
   systemOffRisks: 'The risk register is turned off',
+  storyboardStoryLinkCount: '{count:number} link{{s}}',
   sessionLinks: 'Links',
   sessionLink: 'Link',
   sessionLinkSearch: 'Search by title',

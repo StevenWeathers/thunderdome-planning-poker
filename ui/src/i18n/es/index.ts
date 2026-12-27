@@ -8933,6 +8933,7 @@ const es: Translation = {
   notificationRiskCommented: '{actor:string} comentó en tu riesgo {name:string}',
   systemJobRiskReviews: 'Recordatorios de revisión de riesgos',
   systemOffRisks: 'El registro de riesgos está desactivado',
+  storyboardStoryLinkCount: '{count:number} {{enlace|enlaces}}',
   sessionLinks: 'Enlaces',
   sessionLink: 'Enlazar',
   sessionLinkSearch: 'Buscar por título',

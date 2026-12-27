@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -515,4 +516,170 @@ func TestSessionLinksHiddenByOwner(t *testing.T) {
 	list, err = f.svc.List(ctx, retro, f.viewer(f.member))
 	require.NoError(t, err)
 	assert.Equal(t, []string{"Flow"}, titles(list), "the link was kept")
+}
+
+func TestStoryboardStoryLinks(t *testing.T) {
+	f := newLinkFixture(t)
+	ctx := context.Background()
+	policy := bluemonday.UGCPolicy()
+	games := &poker.Service{DB: f.d.DB, Logger: f.d.Logger, HTMLSanitizerPolicy: policy}
+	boards := &storyboard.Service{DB: f.d.DB, Logger: f.d.Logger, HTMLSanitizerPolicy: policy}
+
+	newBoard := func() (string, string, string) {
+		id := f.insert(`INSERT INTO thunderdome.storyboard (owner_id, name) VALUES ($1, 'Map') RETURNING id`, f.member)
+		goal := f.insert(`INSERT INTO thunderdome.storyboard_goal (storyboard_id, name, display_order)
+			VALUES ($1, 'g', 'a0') RETURNING id`, id)
+		column := f.insert(`INSERT INTO thunderdome.storyboard_column (storyboard_id, goal_id, name, display_order)
+			VALUES ($1, $2, 'c', 'a0') RETURNING id`, id, goal)
+
+		return id, goal, column
+	}
+	board, goal, column := newBoard()
+	order := 0
+	newStory := func(name string) thunderdome.LinkSession {
+		order++
+		id := f.insert(`INSERT INTO thunderdome.storyboard_story (storyboard_id, goal_id, column_id, name,
+			display_order, author_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+			board, goal, column, name, fmt.Sprintf("a%d", order), f.member)
+
+		return thunderdome.LinkSession{Type: thunderdome.SessionTypeStoryboard, ID: board, StoryID: id}
+	}
+	link := func(session thunderdome.LinkSession, kind string, id string) {
+		require.NoError(t, f.svc.Link(ctx, session, f.member, f.viewer(f.member), kind, id))
+	}
+	list := func(session thunderdome.LinkSession, userID string) *thunderdome.SessionLinkList {
+		found, err := f.svc.List(ctx, session, f.viewer(userID))
+		require.NoError(t, err)
+
+		return found
+	}
+	counts := func(userID string) map[string]int {
+		found, err := f.svc.StoryCounts(ctx, board, userID, f.viewer(userID))
+		require.NoError(t, err)
+
+		return found
+	}
+
+	story, other := newStory("Sign in"), newStory("Sign out")
+	link(story, thunderdome.SessionLinkDiagram, f.diagram)
+
+	t.Run("they are on one story, not the storyboard", func(t *testing.T) {
+		assert.Equal(t, []string{"Flow"}, titles(list(story, f.member)))
+		assert.Equal(t, 1, list(story, f.outside).Restricted)
+		assert.Empty(t, list(other, f.member).Links)
+		assert.Empty(t, list(thunderdome.LinkSession{Type: thunderdome.SessionTypeStoryboard, ID: board}, f.member).Links)
+
+		elsewhere, _, _ := newBoard()
+		_, err := f.svc.List(ctx, thunderdome.LinkSession{Type: thunderdome.SessionTypeStoryboard, ID: elsewhere,
+			StoryID: story.StoryID}, f.viewer(f.member))
+		assert.ErrorIs(t, err, thunderdome.ErrSessionLinkNotFound, "a story of another storyboard")
+
+		targets, err := f.svc.Targets(ctx, story, f.viewer(f.member), "")
+		require.NoError(t, err)
+		require.Len(t, targets, 2, "what is linked isn't offered again")
+	})
+
+	// a work item with a page on it, which a third story is of
+	item := f.insert(`INSERT INTO thunderdome.project_item (project_id, item_key, title, type_id, status_id, rank)
+		VALUES ($1, 'INT-1', 'Sign in',
+			(SELECT id FROM thunderdome.item_type WHERE organization_id IS NULL LIMIT 1),
+			(SELECT id FROM thunderdome.item_status LIMIT 1), 'a0') RETURNING id`, f.teamProject)
+	spec := f.newPage("Spec")
+	f.exec(`INSERT INTO thunderdome.wiki_page_item_link (page_id, item_id) VALUES ($1, $2)`, spec, item)
+	ofItem := newStory("Register")
+	f.exec(`INSERT INTO thunderdome.session_work_item (item_id, storyboard_story_id) VALUES ($1, $2)`, item,
+		ofItem.StoryID)
+
+	t.Run("a story shows what is on its work item, read only", func(t *testing.T) {
+		found := list(ofItem, f.member)
+		assert.Equal(t, []string{"Spec"}, titles(found))
+		assert.Empty(t, found.Links[0].ID)
+		assert.Equal(t, 1, list(ofItem, f.outside).Restricted)
+	})
+
+	t.Run("each story with links is counted, those the viewer can't open too", func(t *testing.T) {
+		want := map[string]int{story.StoryID: 1, ofItem.StoryID: 1}
+		assert.Equal(t, want, counts(f.member))
+		assert.Equal(t, want, counts(f.outside))
+
+		found, err := f.svc.StoryCounts(ctx, board, f.member, thunderdome.SessionLinkViewer{
+			UserID: f.member, Kinds: []string{thunderdome.SessionLinkWikiPage},
+		})
+		require.NoError(t, err)
+		assert.Equal(t, map[string]int{ofItem.StoryID: 1}, found, "a kind the instance has off")
+	})
+
+	t.Run("a hidden story tells only its author of them", func(t *testing.T) {
+		f.exec(`UPDATE thunderdome.storyboard_story SET hidden = TRUE WHERE id = $1`, story.StoryID)
+		defer f.exec(`UPDATE thunderdome.storyboard_story SET hidden = FALSE WHERE id = $1`, story.StoryID)
+
+		assert.Contains(t, counts(f.member), story.StoryID)
+		assert.NotContains(t, counts(f.admin), story.StoryID)
+		uses, err := f.svc.Uses(ctx, f.viewer(""), thunderdome.SessionLinkDiagram, f.diagram)
+		require.NoError(t, err)
+		assert.Empty(t, uses)
+	})
+
+	t.Run("where something is used names the story", func(t *testing.T) {
+		uses, err := f.svc.Uses(ctx, f.viewer(f.member), thunderdome.SessionLinkDiagram, f.diagram)
+		require.NoError(t, err)
+		require.Len(t, uses, 1)
+		assert.Equal(t, thunderdome.SessionLinkUse{
+			Type: thunderdome.SessionTypeStoryboard, ID: board, Name: "Map", StoryID: story.StoryID,
+			StoryName: "Sign in", Path: "/storyboard/" + board + "?story=" + story.StoryID,
+		}, *uses[0])
+	})
+
+	of := func(boardID string, storyID string) thunderdome.LinkSession {
+		return thunderdome.LinkSession{Type: thunderdome.SessionTypeStoryboard, ID: boardID, StoryID: storyID}
+	}
+	storyNamed := func(boardID string, name string) thunderdome.LinkSession {
+		return of(boardID, f.insert(`SELECT id FROM thunderdome.storyboard_story WHERE storyboard_id = $1 AND name = $2`,
+			boardID, name))
+	}
+
+	t.Run("a duplicate of the storyboard has them", func(t *testing.T) {
+		copied, err := boards.DuplicateStoryboard(ctx, board, f.member, "Again", "")
+		require.NoError(t, err)
+		assert.Equal(t, []string{"Flow"}, titles(list(storyNamed(copied.ID, "Sign in"), f.member)))
+		assert.Empty(t, list(storyNamed(copied.ID, "Sign out"), f.member).Links)
+	})
+
+	t.Run("copied and moved stories keep them", func(t *testing.T) {
+		target, targetGoal, targetColumn := newBoard()
+		_, err := boards.TransferStoryboardStories(ctx, board, target, targetGoal, targetColumn,
+			[]string{story.StoryID}, false, f.member)
+		require.NoError(t, err)
+		assert.Equal(t, []string{"Flow"}, titles(list(storyNamed(target, "Sign in"), f.member)))
+		assert.Equal(t, []string{"Flow"}, titles(list(story, f.member)))
+
+		moved, movedGoal, movedColumn := newBoard()
+		_, err = boards.TransferStoryboardStories(ctx, board, moved, movedGoal, movedColumn,
+			[]string{story.StoryID}, true, f.member)
+		require.NoError(t, err)
+		story = of(moved, story.StoryID)
+		assert.Equal(t, []string{"Flow"}, titles(list(story, f.member)))
+	})
+
+	t.Run("a story sent to a game takes them", func(t *testing.T) {
+		newGame := func() string {
+			return f.insert(`INSERT INTO thunderdome.poker (name, team_id, owner_id, estimation_scale_id)
+				VALUES ('Refine', $1, $2, (SELECT id FROM thunderdome.estimation_scale LIMIT 1)) RETURNING id`,
+				f.team, f.member)
+		}
+		of := func(gameID string, storyID string) thunderdome.LinkSession {
+			return thunderdome.LinkSession{Type: thunderdome.SessionTypePoker, ID: gameID, StoryID: storyID}
+		}
+
+		sent := newGame()
+		_, err := boards.AddStoriesToGame(ctx, story.ID, sent, []string{story.StoryID}, "")
+		require.NoError(t, err)
+		assert.Equal(t, []string{"Flow"}, titles(list(of(sent, games.GetStories(sent, "")[0].ID), f.member)))
+
+		imported := newGame()
+		stories, err := games.CreateStoryboardStory(ctx, imported, story.StoryID, f.member, "Sign in", "Story", "", "",
+			"", "", 0)
+		require.NoError(t, err)
+		assert.Equal(t, []string{"Flow"}, titles(list(of(imported, stories[0].ID), f.member)))
+	})
 }

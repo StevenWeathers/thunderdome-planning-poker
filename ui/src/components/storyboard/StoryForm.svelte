@@ -31,6 +31,7 @@
   import StoryNotes from './StoryNotes.svelte';
   import StoryDependencies from './StoryDependencies.svelte';
   import ItemAttachments from '../workitem/ItemAttachments.svelte';
+  import SessionLinks from '../session/SessionLinks.svelte';
   import { itemLookupName } from '../workitem/itemLookups';
   import { AppConfig, appRoutes } from '../../config';
   import type { ItemLookup } from '../../types/workitem';
@@ -216,6 +217,9 @@
   const issueLinks = useIssueLinks();
   const storyData = useStoryData();
   const attachmentsAvailable = AppConfig.FeatureStoryboardAttachments === true;
+  const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
+  // kept while it is the same story, so that edits to it don't read the links anew
+  const linksPath = $derived(`/api/storyboards/${storyData.storyboardId}/stories/${story.id}`);
 
   // the link opens the board with this story open, for sharing it with someone on the board
   function copyStoryLink() {
@@ -498,6 +502,16 @@
             <StoryDependencies {story} {sendSocketEvent} />
             <StoryNotes {story} {sendSocketEvent} />
           </fieldset>
+          {#if linksEnabled && issueLinks && story.id}
+            <!-- beside the files rather than the details, whose sticky column would trap the picker -->
+            <SessionLinks
+              basePath={linksPath}
+              canManage={!viewOnly()}
+              version={storyData.linksVersion?.()}
+              xfetch={issueLinks.xfetch}
+              {notifications}
+            />
+          {/if}
           {#if attachmentsAvailable && issueLinks && story.id}
             <ItemAttachments
               xfetch={issueLinks.xfetch}

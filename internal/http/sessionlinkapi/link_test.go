@@ -155,3 +155,92 @@ func TestSessionLinkHandlers(t *testing.T) {
 		})
 	}
 }
+
+func (s *dataStub) StoryCounts(_ context.Context, storyboardID string, userID string,
+	_ thunderdome.SessionLinkViewer,
+) (map[string]int, error) {
+	s.calls = append(s.calls, "counts "+storyboardID+" "+userID)
+
+	return map[string]int{pageID: 2}, s.err
+}
+
+func TestStoryboardStoryLinkHandlers(t *testing.T) {
+	const board = "/api/storyboards/" + retroID
+	const base = board + "/stories/" + linkID + "/links"
+	page := `{"kind":"wiki_page","id":"` + pageID + `"}`
+
+	tests := []struct {
+		name        string
+		method      string
+		url         string
+		body        string
+		readOnly    bool
+		hidden      bool
+		wantStatus  int
+		wantCalls   []string
+		wantChanged bool
+	}{
+		{name: "who may edit searches, without facilitating", method: "GET", url: base + "/targets",
+			wantStatus: http.StatusOK, wantCalls: []string{"targets "}},
+		{name: "who may edit links", method: "POST", url: base, body: page, wantStatus: http.StatusOK,
+			wantCalls: []string{"link session-user wiki_page " + pageID, "list " + retroID}, wantChanged: true},
+		{name: "who may edit unlinks", method: "DELETE", url: base + "/" + linkID, wantStatus: http.StatusOK,
+			wantCalls: []string{"unlink " + linkID}, wantChanged: true},
+		{name: "who may not edit can't search", method: "GET", url: base + "/targets", readOnly: true,
+			wantStatus: http.StatusForbidden},
+		{name: "who may not edit can't link", method: "POST", url: base, body: page, readOnly: true,
+			wantStatus: http.StatusForbidden},
+		{name: "who may not edit can't unlink", method: "DELETE", url: base + "/" + linkID, readOnly: true,
+			wantStatus: http.StatusForbidden},
+		{name: "who may not edit reads them", method: "GET", url: base, readOnly: true,
+			wantStatus: http.StatusOK, wantCalls: []string{"list " + retroID}},
+		{name: "a story kept from the user tells nothing", method: "GET", url: base, hidden: true,
+			wantStatus: http.StatusNotFound},
+		{name: "a story kept from the user isn't linked to", method: "POST", url: base, body: page, hidden: true,
+			wantStatus: http.StatusNotFound},
+		{name: "each story's count", method: "GET", url: board + "/story-link-counts", readOnly: true,
+			wantStatus: http.StatusOK, wantCalls: []string{"counts " + retroID + " session-user"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := &dataStub{}
+			changed := false
+			s := &Service{Logger: otelzap.New(zap.NewNop()), Data: data, Kinds: thunderdome.SessionLinkKinds}
+			router := http.NewServeMux()
+			open := func(h http.HandlerFunc) http.HandlerFunc { return h }
+			guards := Guards{SignedIn: open, Member: open}
+			refuse := func(w http.ResponseWriter, refused bool, status int) bool {
+				if refused {
+					w.WriteHeader(status)
+				}
+
+				return !refused
+			}
+			session := Session{
+				Type: thunderdome.SessionTypeStoryboard, IDParam: "storyboardId",
+				ConfirmReader: func(http.ResponseWriter, *http.Request, string) bool { return true },
+				ConfirmEditor: func(w http.ResponseWriter, _ *http.Request, _ string) bool {
+					return refuse(w, tt.readOnly, http.StatusForbidden)
+				},
+				ConfirmStory: func(w http.ResponseWriter, _ *http.Request, _ thunderdome.LinkSession) bool {
+					return refuse(w, tt.hidden, http.StatusNotFound)
+				},
+				Changed: func(id string) { changed = id == retroID },
+			}
+			s.RegisterStoryCountsRoute(router, "/api/storyboards/{storyboardId}", guards, session)
+			session.StoryParam = "storyId"
+			s.RegisterRoutes(router, "/api/storyboards/{storyboardId}/stories/{storyId}", guards, session)
+
+			request := httptest.NewRequest(tt.method, tt.url, strings.NewReader(tt.body))
+			ctx := context.WithValue(request.Context(), web.ContextKeyUserID, "session-user")
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, "")
+			response := httptest.NewRecorder()
+			router.ServeHTTP(response, request.WithContext(ctx))
+
+			assert.Equal(t, tt.wantStatus, response.Code, response.Body.String())
+			assert.Equal(t, tt.wantCalls, data.calls)
+			assert.Equal(t, tt.wantChanged, changed)
+		})
+	}
+}

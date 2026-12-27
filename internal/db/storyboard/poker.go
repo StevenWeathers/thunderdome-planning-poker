@@ -129,6 +129,15 @@ func (d *Service) AddStoriesToGame(ctx context.Context, storyboardID string, pok
 		); err != nil {
 			return 0, fmt.Errorf("link storyboard poker story item error: %w", err)
 		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.session_link
+				(poker_story_id, wiki_page_id, diagram_id, sketchboard_id, created_by, created_at)
+			SELECT $1, wiki_page_id, diagram_id, sketchboard_id, created_by, created_at
+			FROM thunderdome.session_link WHERE storyboard_story_id = $2`,
+			pokerStoryID, story.id,
+		); err != nil {
+			return 0, fmt.Errorf("copy storyboard poker story links error: %w", err)
+		}
 		added++
 	}
 

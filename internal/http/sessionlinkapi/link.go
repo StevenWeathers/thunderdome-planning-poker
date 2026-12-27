@@ -30,6 +30,9 @@ type DataSvc interface {
 	) ([]*thunderdome.SessionLinkUse, error)
 	// CanRead reports whether the user may open the session: they are in it, or it has no join code
 	CanRead(ctx context.Context, session thunderdome.LinkSession, userID string) (bool, error)
+	// StoryCounts gets how many links each story of a storyboard lists to the viewer, by the story's ID
+	StoryCounts(ctx context.Context, storyboardID string, userID string, viewer thunderdome.SessionLinkViewer,
+	) (map[string]int, error)
 }
 
 // Service serves the handlers
@@ -51,6 +54,11 @@ type Session struct {
 	ConfirmReader func(w http.ResponseWriter, r *http.Request, sessionID string) bool
 	// ConfirmFacilitator returns an error unless the user facilitates the session
 	ConfirmFacilitator func(sessionID string, userID string) error
+	// ConfirmEditor, when set, decides who links and unlinks in place of facilitation. It writes the failure and
+	// returns false for those who may not.
+	ConfirmEditor func(w http.ResponseWriter, r *http.Request, sessionID string) bool
+	// ConfirmStory, when set, writes the failure and returns false for a story that is kept from the user
+	ConfirmStory func(w http.ResponseWriter, r *http.Request, asked thunderdome.LinkSession) bool
 	// Changed tells those in the session that its links have changed
 	Changed func(sessionID string)
 }
@@ -71,16 +79,57 @@ type Guards struct {
 func (s *Service) RegisterRoutes(router *http.ServeMux, base string, guards Guards, session Session) {
 	only := func(h http.HandlerFunc) http.HandlerFunc { return guards.SignedIn(guards.Member(h)) }
 	s.RegisterListRoute(router, base, guards, session)
-	router.Handle("GET "+base+"/links/targets", only(s.facilitator(session, s.handleTargets(session))))
-	router.Handle("POST "+base+"/links", only(s.facilitator(session, s.handleLink(session))))
-	router.Handle("DELETE "+base+"/links/{linkId}",
-		only(s.facilitator(session, s.handleUnlink(session))))
+	manage := func(h http.HandlerFunc) http.HandlerFunc {
+		if session.ConfirmEditor != nil {
+			return only(s.editor(session, s.story(session, h)))
+		}
+
+		return only(s.facilitator(session, s.story(session, h)))
+	}
+	router.Handle("GET "+base+"/links/targets", manage(s.handleTargets(session)))
+	router.Handle("POST "+base+"/links", manage(s.handleLink(session)))
+	router.Handle("DELETE "+base+"/links/{linkId}", manage(s.handleUnlink(session)))
+}
+
+// RegisterStoryCountsRoute adds the route of how many links each story of a storyboard has
+func (s *Service) RegisterStoryCountsRoute(router *http.ServeMux, base string, guards Guards, session Session) {
+	router.Handle("GET "+base+"/story-link-counts",
+		guards.SignedIn(s.reader(session, s.handleStoryCounts(session))))
+}
+
+// editor lets only those who may edit through
+func (s *Service) editor(session Session, h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		asked, ok := s.asked(w, r, session)
+		if !ok || !session.ConfirmEditor(w, r, asked.ID) {
+			return
+		}
+
+		h(w, r)
+	}
+}
+
+// story turns away requests for a story that is kept from the user
+func (s *Service) story(session Session, h http.HandlerFunc) http.HandlerFunc {
+	if session.ConfirmStory == nil {
+		return h
+	}
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		asked, ok := s.asked(w, r, session)
+		if !ok || !session.ConfirmStory(w, r, asked) {
+			return
+		}
+
+		h(w, r)
+	}
 }
 
 // RegisterListRoute adds only the reading of what is listed, for what nothing is linked to but has pages linking it
 func (s *Service) RegisterListRoute(router *http.ServeMux, base string, guards Guards, session Session) {
 	// those watching, who aren't taking part, read them too
-	router.Handle("GET "+base+"/links", guards.SignedIn(s.reader(session, s.handleList(session))))
+	router.Handle("GET "+base+"/links",
+		guards.SignedIn(s.reader(session, s.story(session, s.handleList(session)))))
 }
 
 // asked is the session of the request, which fails it when an ID isn't one
@@ -172,13 +221,15 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Summary		Get Session Links
 //	@Description	the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
 //	@Description	Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
-//	@Description	its work item. A game as a whole lists only the wiki pages that link to it.
+//	@Description	its work item. A game as a whole lists only the wiki pages that link to it, and a storyboard as a
+//	@Description	whole not what is linked to its stories.
 //	@Tags			session-link
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
 //	@Param			battleId		path	string	false	"the Planning Poker game ID"
 //	@Param			planId			path	string	false	"the story ID"
+//	@Param			storyId			path	string	false	"the storyboard story ID"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
 //	@Failure		400				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
@@ -186,6 +237,7 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links [get]
 //	@Router			/storyboards/{storyboardId}/links [get]
+//	@Router			/storyboards/{storyboardId}/stories/{storyId}/links [get]
 //	@Router			/battles/{battleId}/plans/{planId}/links [get]
 //	@Router			/battles/{battleId}/links [get]
 func (s *Service) handleList(session Session) http.HandlerFunc {
@@ -207,19 +259,22 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 // handleTargets searches what can be linked to a session
 //
 //	@Summary		Search Session Link Targets
-//	@Description	for facilitators, what they can open and could link, those of the session's team and projects first
+//	@Description	for facilitators, or for a storyboard story those who may edit it, what they can open and could
+//	@Description	link, those of the session's team and projects first
 //	@Tags			session-link
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
 //	@Param			battleId		path	string	false	"the Planning Poker game ID"
 //	@Param			planId			path	string	false	"the story ID"
+//	@Param			storyId			path	string	false	"the storyboard story ID"
 //	@Param			search			query	string	false	"words of the title"
 //	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.SessionLinkTarget}
 //	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links/targets [get]
 //	@Router			/storyboards/{storyboardId}/links/targets [get]
+//	@Router			/storyboards/{storyboardId}/stories/{storyId}/links/targets [get]
 //	@Router			/battles/{battleId}/plans/{planId}/links/targets [get]
 func (s *Service) handleTargets(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -241,8 +296,8 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 // handleLink links something to a session
 //
 //	@Summary		Link To Session
-//	@Description	for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
-//	@Description	Returns what is now linked.
+//	@Description	for facilitators, or for a storyboard story those who may edit it, links a wiki page, diagram or
+//	@Description	sketchboard they can open. It grants no access. Returns what is now linked.
 //	@Tags			session-link
 //	@Accept			json
 //	@Produce		json
@@ -250,6 +305,7 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Param			storyboardId	path	string		false	"the storyboard ID"
 //	@Param			battleId		path	string		false	"the Planning Poker game ID"
 //	@Param			planId			path	string		false	"the story ID"
+//	@Param			storyId			path	string		false	"the storyboard story ID"
 //	@Param			link			body	linkBody	true	"what to link"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
 //	@Failure		400				object	http.standardJsonResponse{}
@@ -259,6 +315,7 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links [post]
 //	@Router			/storyboards/{storyboardId}/links [post]
+//	@Router			/storyboards/{storyboardId}/stories/{storyId}/links [post]
 //	@Router			/battles/{battleId}/plans/{planId}/links [post]
 func (s *Service) handleLink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -294,13 +351,15 @@ func (s *Service) handleLink(session Session) http.HandlerFunc {
 // handleUnlink takes a link off a session
 //
 //	@Summary		Remove Session Link
-//	@Description	for facilitators, removes a link. What was linked stays as it is.
+//	@Description	for facilitators, or for a storyboard story those who may edit it, removes a link. What was
+//	@Description	linked stays as it is.
 //	@Tags			session-link
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
 //	@Param			battleId		path	string	false	"the Planning Poker game ID"
 //	@Param			planId			path	string	false	"the story ID"
+//	@Param			storyId			path	string	false	"the storyboard story ID"
 //	@Param			linkId			path	string	true	"the link ID"
 //	@Success		200				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
@@ -308,6 +367,7 @@ func (s *Service) handleLink(session Session) http.HandlerFunc {
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links/{linkId} [delete]
 //	@Router			/storyboards/{storyboardId}/links/{linkId} [delete]
+//	@Router			/storyboards/{storyboardId}/stories/{storyId}/links/{linkId} [delete]
 //	@Router			/battles/{battleId}/plans/{planId}/links/{linkId} [delete]
 func (s *Service) handleUnlink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -326,5 +386,35 @@ func (s *Service) handleUnlink(session Session) http.HandlerFunc {
 		session.Changed(asked.ID)
 
 		web.Success(w, http.StatusOK, nil, nil)
+	}
+}
+
+// handleStoryCounts gets how many links each story of a storyboard has
+//
+//	@Summary		Get Storyboard Story Link Counts
+//	@Description	how many wiki pages, diagrams and sketchboards each story lists, those the user can't open
+//	@Description	included, by the story's ID. Stories without any, and those hidden from the user, are left out.
+//	@Tags			session-link
+//	@Produce		json
+//	@Param			storyboardId	path	string	true	"the storyboard ID"
+//	@Success		200				object	http.standardJsonResponse{data=map[string]int}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/storyboards/{storyboardId}/story-link-counts [get]
+func (s *Service) handleStoryCounts(session Session) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		asked, ok := s.asked(w, r, session)
+		if !ok {
+			return
+		}
+		counts, err := s.Data.StoryCounts(r.Context(), asked.ID, web.SessionUserID(r), s.viewer(r))
+		if err != nil {
+			s.failure(w, r, "count story links", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, counts, nil)
 	}
 }

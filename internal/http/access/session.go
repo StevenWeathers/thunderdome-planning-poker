@@ -94,6 +94,14 @@ func (g *Guard) ConfirmParticipantRequest(w http.ResponseWriter, r *http.Request
 	return g.confirmSessionRequest(w, r, sessionType, sessionID, IsReadRequest(r))
 }
 
+// ConfirmSessionEditor rejects those who may only watch the session or not open it, even for a request that only
+// reads. It writes the failure response.
+func (g *Guard) ConfirmSessionEditor(w http.ResponseWriter, r *http.Request,
+	sessionType thunderdome.SessionType, sessionID string,
+) bool {
+	return g.confirmSessionRequest(w, r, sessionType, sessionID, false)
+}
+
 // ConfirmSessionReader rejects requests from those who may not open the session at all, whatever the request does
 // besides reading it. It writes the failure response.
 func (g *Guard) ConfirmSessionReader(w http.ResponseWriter, r *http.Request,
