@@ -6,6 +6,7 @@
   import RichText from '../workitem/RichText.svelte';
   import { projectImageUploader } from '../workitem/uploadImage';
   import { apiErrorCode } from '../workitem/itemLookups';
+  import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -19,11 +20,13 @@
     releaseId: string;
     /** project admins write the notes, others read them */
     isAdmin: boolean;
+    /** only the notes of a released release can be published */
+    released: boolean;
     /** tells the page whether notes are written, which deleting the release takes with it */
     onLoaded?: (notes: ReleaseNotes) => void;
   }
 
-  let { xfetch, notifications, projectPrefix, releaseId, isAdmin, onLoaded = () => {} }: Props = $props();
+  let { xfetch, notifications, projectPrefix, releaseId, isAdmin, released, onLoaded = () => {} }: Props = $props();
 
   const path = $derived(`${projectPrefix}/releases/${releaseId}/notes`);
   const uploadImage = projectImageUploader(
@@ -55,15 +58,35 @@
       .catch(() => notifications.danger($LL.releaseNotesLoadError()));
   }
 
-  // read again when the release changes, as reopening it unpublishes its notes
-  export function refresh() {
-    return load();
-  }
-
+  // read again once released or reopened, as reopening unpublishes the notes
   $effect(() => {
     void path;
+    void released;
     untrack(load);
   });
+
+  let publishing = $state(false);
+  const publishErrors: Record<string, () => string> = {
+    RELEASE_NOT_RELEASED: () => $LL.releaseNotesPublishAfterRelease(),
+    RELEASE_NOTES_PORTAL_OFF: () => $LL.releaseNotesPublishNeedsPortal(),
+  };
+
+  function publish(method: 'POST' | 'DELETE') {
+    publishing = true;
+    xfetch(`${path}/publish`, { method })
+      .then(res => res.json())
+      .then(result => {
+        notes = result.data;
+        onLoaded(result.data);
+        notifications.success(method === 'POST' ? $LL.releaseNotesPublishedNow() : $LL.releaseNotesUnpublished());
+      })
+      .catch(async error => {
+        const message = publishErrors[await apiErrorCode(error)] ?? $LL.releaseNotesPublishError;
+        notifications.danger(message());
+        load();
+      })
+      .finally(() => (publishing = false));
+  }
 
   function edit() {
     if (!notes) {
@@ -143,10 +166,50 @@
           {$LL.releaseNotesDraft()}
         </span>
       {/if}
+      {#if notes.publishedAt}
+        <span
+          class="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold uppercase text-green-800 dark:bg-green-900 dark:text-green-200"
+        >
+          {$LL.releaseNotesPublished()}
+        </span>
+        {#if notes.portalSlug}
+          <a
+            class="text-sm font-semibold text-blue-600 hover:underline dark:text-sky-400"
+            href="{appRoutes.feedbackPortal}/{notes.portalSlug}/whats-new/{releaseId}"
+          >
+            {$LL.releaseNotesView()}
+          </a>
+        {/if}
+      {/if}
       {#if isAdmin && written && !editing}
         <HollowButton onClick={edit} testid="release-notes-edit">{$LL.edit()}</HollowButton>
+        {#if notes.publishedAt}
+          <HollowButton
+            color="red"
+            disabled={publishing}
+            onClick={() => publish('DELETE')}
+            testid="release-notes-unpublish"
+          >
+            {$LL.releaseNotesUnpublish()}
+          </HollowButton>
+        {:else if released && notes.portalSlug}
+          <SolidButton disabled={publishing} onClick={() => publish('POST')} testid="release-notes-publish">
+            {$LL.releaseNotesPublish()}
+          </SolidButton>
+        {/if}
       {/if}
     </div>
+    {#if isAdmin && written}
+      <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">
+        {#if notes.publishedAt && !notes.portalSlug}
+          {$LL.releaseNotesHidden()}
+        {:else if !notes.publishedAt && !released}
+          {$LL.releaseNotesPublishAfterRelease()}
+        {:else if !notes.publishedAt && !notes.portalSlug}
+          {$LL.releaseNotesPublishNeedsPortal()}
+        {/if}
+      </p>
+    {/if}
 
     {#if editing && editor}
       <form class="space-y-2" onsubmit={save}>

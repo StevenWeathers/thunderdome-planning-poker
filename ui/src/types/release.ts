@@ -26,6 +26,8 @@ export type ReleaseNotes = {
   /** null while a draft */
   publishedAt: string | null;
   updatedAt: string | null;
+  /** the feedback portal that can show the notes, empty when there is none */
+  portalSlug: string;
 };
 
 export type ReleaseNotesItemGroup = {

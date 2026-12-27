@@ -42,11 +42,12 @@ func (s *Service) GetPublicFeedbackPortal(ctx context.Context, projectID string,
 ) (*thunderdome.FeedbackPublicPortal, error) {
 	portal := &thunderdome.FeedbackPublicPortal{}
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT f.slug, p.name, f.title, f.description, f.moderate, f.require_login
+		`SELECT f.slug, p.name, f.title, f.description, f.moderate, f.require_login,
+			EXISTS (`+publishedNotes+` AND n.project_id = f.project_id)
 		FROM thunderdome.feedback_portal f JOIN thunderdome.project p ON p.id = f.project_id
 		WHERE f.project_id = $1 AND `+servedPortal, projectID,
 	).Scan(&portal.Slug, &portal.ProjectName, &portal.Title, &portal.Description, &portal.Moderated,
-		&portal.RequireLogin)
+		&portal.RequireLogin, &portal.HasReleaseNotes)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrFeedbackPortalNotFound
 	}
@@ -66,14 +67,19 @@ func (s *Service) GetPublicFeedbackPortal(ctx context.Context, projectID string,
 const publicSelect = `SELECT p.id, p.title, p.body, p.status, p.state = 'closed', COALESCE(p.category_id::text, ''),
 		COALESCE(c.name, ''), p.author_name, p.vote_count,
 		$2 <> '' AND EXISTS (SELECT 1 FROM thunderdome.feedback_vote v WHERE v.post_id = p.id AND v.voter_key = $2),
-		p.created_at
-	FROM thunderdome.feedback_post p
+		p.created_at,
+		COALESCE((SELECT n.release_id::text ` + publishedNotesFrom + `
+				WHERE p.status = 'shipped' AND n.project_id = p.project_id AND ` + publishedNotesWhere + `
+					AND n.release_id = COALESCE(p.release_id,
+						(SELECT i.release_id FROM thunderdome.project_item i WHERE i.id = p.item_id))), '')
+		FROM thunderdome.feedback_post p
 	LEFT JOIN thunderdome.feedback_category c ON c.id = p.category_id`
 
 func scanPublicPost(row interface{ Scan(dest ...any) error }) (*thunderdome.FeedbackPublicPost, error) {
 	post := &thunderdome.FeedbackPublicPost{}
 	err := row.Scan(&post.ID, &post.Title, &post.Body, &post.Status, &post.Closed, &post.CategoryID,
-		&post.CategoryName, &post.AuthorName, &post.VoteCount, &post.Voted, &post.CreatedAt)
+		&post.CategoryName, &post.AuthorName, &post.VoteCount, &post.Voted, &post.CreatedAt,
+		&post.ReleaseNotesID)
 
 	return post, err
 }

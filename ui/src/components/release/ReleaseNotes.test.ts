@@ -10,6 +10,7 @@ const notes = (changes = {}) => ({
   version: 0,
   publishedAt: null,
   updatedAt: null,
+  portalSlug: '',
   ...changes,
 });
 
@@ -20,7 +21,14 @@ describe('ReleaseNotes', () => {
   beforeEach(() => vi.clearAllMocks());
 
   const show = (xfetch: any, isAdmin = true) =>
-    render(ReleaseNotes, { xfetch, notifications, projectPrefix: '/api/projects/p1', releaseId: 'r1', isAdmin });
+    render(ReleaseNotes, {
+      xfetch,
+      notifications,
+      projectPrefix: '/api/projects/p1',
+      releaseId: 'r1',
+      isAdmin,
+      released: true,
+    });
 
   it('shows members a draft without a way to change it', async () => {
     show(
@@ -65,6 +73,25 @@ describe('ReleaseNotes', () => {
     expect(save[1].body.version).toBe(3);
     expect(save[1].body.body).toContain('Hello');
     expect(save[1].body.body).toContain('Dark &lt;mode&gt;');
+  });
+
+  it('publishes a draft when a portal can show it', async () => {
+    const xfetch = vi.fn((_url: string, options?: any) =>
+      respond(notes({ version: 1, portalSlug: 'acme', publishedAt: options?.method === 'POST' ? '2027-01-01' : null })),
+    );
+    show(xfetch);
+
+    await userEvent.click(page.getByRole('button', { name: 'Publish', exact: true }));
+
+    await expect.element(page.getByRole('button', { name: 'Unpublish' })).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/releases/r1/notes/publish', { method: 'POST' });
+  });
+
+  it('says why a draft cannot be published without a portal', async () => {
+    show(vi.fn(() => respond(notes({ version: 1 }))));
+
+    await expect.element(page.getByText(/needs a feedback portal/)).toBeVisible();
+    expect(page.getByRole('button', { name: 'Publish', exact: true }).query()).toBeNull();
   });
 
   it('keeps the typing when someone else saved first', async () => {

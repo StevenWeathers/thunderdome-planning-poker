@@ -39,6 +39,33 @@ func (s *releaseNotesStub) ListReleaseNotesItems(context.Context, string, string
 	return []*thunderdome.ReleaseNotesItemGroup{}, s.err
 }
 
+func (s *releaseNotesStub) PublishReleaseNotes(context.Context, string, string) (*thunderdome.ReleaseNotes, error) {
+	return &thunderdome.ReleaseNotes{PortalSlug: "ideas"}, s.err
+}
+
+type unsubscribedStub struct{ access.Subscriptions }
+
+func (unsubscribedStub) ProjectIsSubscribed(context.Context, string) (bool, error) { return false, nil }
+
+func TestPublishingReleaseNotesIsPaid(t *testing.T) {
+	// global admins too, as the portal of an unsubscribed project is not served
+	s := &Service{
+		Guard: &access.Guard{
+			Options: access.Options{SubscriptionsEnabled: true}, Subscriptions: unsubscribedStub{},
+		},
+		Config: &Config{}, Logger: otelzap.New(zap.NewNop()), WorkItemDataSvc: &releaseNotesStub{},
+	}
+	ctx := context.WithValue(context.Background(), web.ContextKeyUserType, thunderdome.AdminUserType)
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", nil)
+	req.SetPathValue("projectId", scopeProjectID)
+	req.SetPathValue("releaseId", scopeLookupID)
+	rec := httptest.NewRecorder()
+
+	s.handleReleaseNotesPublish()(rec, req)
+
+	assert.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
+}
+
 func TestReleaseNotesHandlers(t *testing.T) {
 	validate = validator.New()
 

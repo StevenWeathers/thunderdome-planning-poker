@@ -313,6 +313,12 @@ func (s *Service) ReopenRelease(ctx context.Context, projectID string, releaseID
 		); err != nil {
 			return fmt.Errorf("reopen release error: %w", err)
 		}
+		// notes say what shipped, which an upcoming release hasn't
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_release_notes SET published_at = NULL WHERE release_id = $1`, releaseID,
+		); err != nil {
+			return fmt.Errorf("unpublish release notes error: %w", err)
+		}
 
 		return nil
 	})

@@ -352,6 +352,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/releases/{releaseId}/reopen", s.ProjectAdmin(s.handleProjectReleaseReopen()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes", s.ProjectUser(s.handleGetReleaseNotes()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes", s.ProjectAdmin(s.handleReleaseNotesSave()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes/publish", s.ProjectAdmin(s.handleReleaseNotesPublish()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes/publish", s.ProjectAdmin(s.handleReleaseNotesUnpublish()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes/work-items", s.ProjectUser(s.handleGetReleaseNotesItems()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-release", s.ProjectUser(s.handleProjectItemRelease()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints", s.ProjectUser(s.handleGetProjectSprints()))

@@ -13608,6 +13608,70 @@ type RootTranslation = {
 	 */
 	releaseNotes: string
 	/**
+	 * P​u​b​l​i​s​h
+	 */
+	releaseNotesPublish: string
+	/**
+	 * U​n​p​u​b​l​i​s​h
+	 */
+	releaseNotesUnpublish: string
+	/**
+	 * P​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublished: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublishedNow: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​u​n​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesUnpublished: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​c​h​a​n​g​e​ ​w​h​a​t​ ​i​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublishError: string
+	/**
+	 * T​h​e​s​e​ ​n​o​t​e​s​ ​c​a​n​ ​b​e​ ​p​u​b​l​i​s​h​e​d​ ​o​n​c​e​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​i​s​ ​r​e​l​e​a​s​e​d​.
+	 */
+	releaseNotesPublishAfterRelease: string
+	/**
+	 * P​u​b​l​i​s​h​i​n​g​ ​n​e​e​d​s​ ​a​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​t​h​a​t​ ​i​s​ ​t​u​r​n​e​d​ ​o​n​ ​a​n​d​,​ ​w​h​e​r​e​ ​s​u​b​s​c​r​i​p​t​i​o​n​s​ ​a​p​p​l​y​,​ ​s​u​b​s​c​r​i​b​e​d​.
+	 */
+	releaseNotesPublishNeedsPortal: string
+	/**
+	 * H​i​d​d​e​n​ ​w​h​i​l​e​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​c​a​n​n​o​t​ ​s​h​o​w​ ​i​t​.
+	 */
+	releaseNotesHidden: string
+	/**
+	 * V​i​e​w​ ​i​n​ ​W​h​a​t​'​s​ ​n​e​w
+	 */
+	releaseNotesView: string
+	/**
+	 * W​h​a​t​'​s​ ​n​e​w
+	 */
+	feedbackWhatsNew: string
+	/**
+	 * S​e​e​ ​w​h​a​t​ ​s​h​i​p​p​e​d
+	 */
+	feedbackWhatShipped: string
+	/**
+	 * I​d​e​a​s​ ​i​n​ ​t​h​i​s​ ​r​e​l​e​a​s​e
+	 */
+	feedbackReleaseIdeas: string
+	/**
+	 * T​h​e​s​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​ ​a​r​e​ ​n​o​t​ ​p​u​b​l​i​s​h​e​d​.
+	 */
+	feedbackReleaseNotesNotFound: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​b​e​e​n​ ​p​u​b​l​i​s​h​e​d​ ​y​e​t
+	 */
+	feedbackNoReleaseNotes: string
+	/**
+	 * A​l​l​ ​r​e​l​e​a​s​e​s
+	 */
+	feedbackAllReleases: string
+	/**
 	 * W​r​i​t​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
 	 */
 	releaseNotesWrite: string
@@ -47324,6 +47388,70 @@ export type TranslationFunctions = {
 	 * Release notes
 	 */
 	releaseNotes: () => LocalizedString
+	/**
+	 * Publish
+	 */
+	releaseNotesPublish: () => LocalizedString
+	/**
+	 * Unpublish
+	 */
+	releaseNotesUnpublish: () => LocalizedString
+	/**
+	 * Published
+	 */
+	releaseNotesPublished: () => LocalizedString
+	/**
+	 * Release notes published
+	 */
+	releaseNotesPublishedNow: () => LocalizedString
+	/**
+	 * Release notes unpublished
+	 */
+	releaseNotesUnpublished: () => LocalizedString
+	/**
+	 * Could not change what is published
+	 */
+	releaseNotesPublishError: () => LocalizedString
+	/**
+	 * These notes can be published once the release is released.
+	 */
+	releaseNotesPublishAfterRelease: () => LocalizedString
+	/**
+	 * Publishing needs a feedback portal that is turned on and, where subscriptions apply, subscribed.
+	 */
+	releaseNotesPublishNeedsPortal: () => LocalizedString
+	/**
+	 * Hidden while the feedback portal cannot show it.
+	 */
+	releaseNotesHidden: () => LocalizedString
+	/**
+	 * View in What's new
+	 */
+	releaseNotesView: () => LocalizedString
+	/**
+	 * What's new
+	 */
+	feedbackWhatsNew: () => LocalizedString
+	/**
+	 * See what shipped
+	 */
+	feedbackWhatShipped: () => LocalizedString
+	/**
+	 * Ideas in this release
+	 */
+	feedbackReleaseIdeas: () => LocalizedString
+	/**
+	 * These release notes are not published.
+	 */
+	feedbackReleaseNotesNotFound: () => LocalizedString
+	/**
+	 * Nothing has been published yet
+	 */
+	feedbackNoReleaseNotes: () => LocalizedString
+	/**
+	 * All releases
+	 */
+	feedbackAllReleases: () => LocalizedString
 	/**
 	 * Write release notes
 	 */

@@ -8308,6 +8308,10 @@ definitions:
         description: FormToken is signed when the portal is loaded, and sent back
           with a post or vote to show it came from the form
         type: string
+      hasReleaseNotes:
+        description: HasReleaseNotes is whether any release notes are published, shown
+          as What's new
+        type: boolean
       moderated:
         type: boolean
       projectName:
@@ -8337,6 +8341,10 @@ definitions:
         type: string
       id:
         type: string
+      releaseNotesId:
+        description: ReleaseNotesID is the release whose published notes say what
+          shipped, empty when there are none
+        type: string
       status:
         type: string
       title:
@@ -8345,6 +8353,42 @@ definitions:
         type: integer
       voted:
         type: boolean
+    type: object
+  thunderdome.FeedbackReleaseIdea:
+    properties:
+      id:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackReleaseNotes:
+    properties:
+      body:
+        description: Body is sanitized HTML
+        type: string
+      ideas:
+        description: Ideas are the public posts linked to the release or to its work
+          items
+        items:
+          $ref: '#/definitions/thunderdome.FeedbackReleaseIdea'
+        type: array
+      releaseId:
+        type: string
+      releasedAt:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackReleaseNotesPage:
+    properties:
+      entries:
+        items:
+          $ref: '#/definitions/thunderdome.FeedbackReleaseNotes'
+        type: array
+      total:
+        type: integer
     type: object
   thunderdome.FeedbackSubmission:
     properties:
@@ -13265,6 +13309,10 @@ definitions:
     properties:
       body:
         description: Body is sanitized HTML
+        type: string
+      portalSlug:
+        description: PortalSlug is the address of the feedback portal that can show
+          the notes, empty when there is none
         type: string
       publishedAt:
         description: PublishedAt is set while the notes are published on the feedback
@@ -92742,6 +92790,95 @@ paths:
       summary: Save Release Notes
       tags:
       - release
+  /projects/{projectId}/releases/{releaseId}/notes/publish:
+    delete:
+      description: takes release notes off the feedback portal and keeps them as a
+        draft, for project admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReleaseNotes'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unpublish Release Notes
+      tags:
+      - release
+    post:
+      description: |-
+        publishes the notes of a released release on the project's feedback portal, for project admins. The
+        portal must be on, or 409 RELEASE_NOTES_PORTAL_OFF, and the project subscribed where the instance has
+        subscriptions, or 403. A release that isn't released is refused with 409 RELEASE_NOT_RELEASED.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReleaseNotes'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Publish Release Notes
+      tags:
+      - release
   /projects/{projectId}/releases/{releaseId}/notes/work-items:
     get:
       description: |-
@@ -105011,6 +105148,45 @@ paths:
       summary: Get Public Feedback Portal
       tags:
       - feedback
+  /shared/feedback/{slug}/images/{imageId}:
+    get:
+      description: gets an image shown by release notes published on a public feedback
+        portal
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Public Release Notes Image
+      tags:
+      - feedback
   /shared/feedback/{slug}/posts:
     get:
       description: |-
@@ -105263,6 +105439,94 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Vote For Public Feedback Post
+      tags:
+      - feedback
+  /shared/feedback/{slug}/release-notes:
+    get:
+      description: |-
+        lists the published release notes of a public feedback portal, newest release first, each with the
+        public ideas linked to the release or its work items
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: how many, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: how many to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackReleaseNotesPage'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: List Public Release Notes
+      tags:
+      - feedback
+  /shared/feedback/{slug}/release-notes/{releaseId}:
+    get:
+      description: gets the published notes of one release from a public feedback
+        portal
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackReleaseNotes'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Public Release Notes
       tags:
       - feedback
   /shared/roadmaps/{token}:

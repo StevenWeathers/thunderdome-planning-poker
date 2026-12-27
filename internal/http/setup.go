@@ -29,6 +29,8 @@ func (s *Service) setUp() {
 	s.feedbackPostLimiter = ratelimit.New(max(s.Config.FeedbackPostLimit, 1), time.Hour)
 	s.feedbackVoteLimiter = ratelimit.New(max(s.Config.FeedbackVoteLimit, 1), time.Minute)
 	s.feedbackReadLimiter = ratelimit.New(120, time.Minute)
+	// a page of release notes can show many images, each a request
+	s.feedbackImageLimiter = ratelimit.New(600, time.Minute)
 	s.storyboardShareLimiter = storyboardapi.NewShareLimiter()
 	s.diagramShareLimiters = projectapi.NewSharedDiagramLimiters()
 	s.feedbackVoterLimiter = ratelimit.New(max(s.Config.FeedbackVoteLimit, 1), time.Minute)

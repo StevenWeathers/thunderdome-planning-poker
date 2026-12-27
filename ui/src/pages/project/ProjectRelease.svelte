@@ -256,6 +256,7 @@
           {projectPrefix}
           {releaseId}
           isAdmin={isAdmin && !meta.archivedAt}
+          released={!!release.releasedAt}
           onLoaded={notes => (hasNotes = notes.version > 0)}
         />
       {/key}
