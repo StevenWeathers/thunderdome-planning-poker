@@ -62,6 +62,20 @@ func TestRiskImport(t *testing.T) {
 	assert.Nil(t, got.ClosedAt)
 	assert.NotNil(t, list.Risks[1].ClosedAt)
 
+	t.Run("text that can't be stored is reported, not an error", func(t *testing.T) {
+		latin := row(2, "Caf\xe9 closes")
+		nul := row(3, "Fine")
+		nul.Description = "a\x00b"
+
+		result, err := f.risks.ImportRisks(ctx, scope, riskWriter(writer), []thunderdome.RiskImportRow{latin, nul})
+		require.NoError(t, err)
+		assert.Zero(t, result.Imported)
+		assert.Equal(t, []thunderdome.RiskImportError{
+			{Row: 2, Code: thunderdome.RiskImportInvalidValue, Value: "Title"},
+			{Row: 3, Code: thunderdome.RiskImportInvalidValue, Value: "Description"},
+		}, result.Errors)
+	})
+
 	t.Run("only those who may add import", func(t *testing.T) {
 		_, err := f.risks.ImportRisks(ctx, thunderdome.RiskScope{OrganizationID: f.org}, riskWriter(writer),
 			[]thunderdome.RiskImportRow{row(2, "No")})

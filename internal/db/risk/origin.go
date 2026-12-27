@@ -13,17 +13,15 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// sessionOpen is the condition that the user $2 may open the session `s` of a kind: they own, facilitate or joined it,
-// are on or administer its team, or it has no join code. One disabled where it belongs doesn't get past a join code.
+// sessionOpen is the condition that the user $2 may open the session `s` of a kind, as entering it decides: it has no
+// join code, or they own, facilitate or joined it. Being on its team doesn't get past a join code, nor does anything
+// for one disabled where it belongs.
 func sessionOpen(kind string) string {
 	return strings.ReplaceAll(`(EXISTS (SELECT 1 FROM thunderdome.users au WHERE au.id = $2 AND au.type = 'ADMIN')
 		OR COALESCE(s.join_code, '') = ''
 		OR ((COALESCE(s.owner_id = $2, FALSE)
 				OR EXISTS (SELECT 1 FROM thunderdome.{kind}_user j WHERE j.{kind}_id = s.id AND j.user_id = $2)
-				OR EXISTS (SELECT 1 FROM thunderdome.{kind}_facilitator f WHERE f.{kind}_id = s.id AND f.user_id = $2)
-				OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu
-					WHERE tu.team_id = s.team_id AND tu.user_id = $2)
-				OR `+db.TeamAdminCondition("s.team_id", "$2")+`)
+				OR EXISTS (SELECT 1 FROM thunderdome.{kind}_facilitator f WHERE f.{kind}_id = s.id AND f.user_id = $2))
 			AND NOT `+db.SessionDisabled("{kind}", "s", "$2")+`))`, "{kind}", kind)
 }
 

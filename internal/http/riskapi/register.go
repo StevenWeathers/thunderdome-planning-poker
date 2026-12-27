@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -12,6 +13,12 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgcsv"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
+
+// IsImport reports whether a request uploads risks to import, whose handler limits the file's size itself
+func IsImport(r *http.Request, prefix string) bool {
+	return r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, prefix+"/api/") &&
+		strings.HasSuffix(r.URL.Path, "/risks/import")
+}
 
 // importMaxBytes is room for a full register of long risks
 const importMaxBytes = 2 << 20

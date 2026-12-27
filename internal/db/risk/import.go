@@ -93,6 +93,18 @@ func importInput(row thunderdome.RiskImportRow, ownerIDs map[string][]string, la
 	invalid := func(column string) (thunderdome.RiskInput, string, string) {
 		return input, thunderdome.RiskImportInvalidValue, column
 	}
+	// a file saved in another encoding would fail to store, and end the import partway
+	for _, text := range []struct{ column, value string }{
+		{"Title", row.Title},
+		{"Description", row.Description},
+		{"Mitigation Plan", row.MitigationPlan},
+		{"Owner", row.Owner},
+		{"Labels", strings.Join(row.Labels, ";")},
+	} {
+		if !utf8.ValidString(text.value) || strings.ContainsRune(text.value, 0) {
+			return invalid(text.column)
+		}
+	}
 	var err error
 	if input.Likelihood, err = strconv.Atoi(strings.TrimSpace(row.Likelihood)); err != nil {
 		return invalid("Likelihood")

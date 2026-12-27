@@ -59,6 +59,24 @@ func TestRiskOrigins(t *testing.T) {
 		assert.Nil(t, hidden)
 	})
 
+	t.Run("a teammate who hasn't entered the join code can't open it", func(t *testing.T) {
+		f.exec(`UPDATE thunderdome.retro SET team_id = $2 WHERE id = $1`, retro, f.team)
+		risk, err := create(writer, fromRetro)
+		require.NoError(t, err)
+
+		hidden, err := f.risks.GetRiskOrigin(ctx, scope, riskWriter(teammate), risk.ID)
+		require.NoError(t, err)
+		assert.Nil(t, hidden)
+		_, err = create(teammate, fromRetro)
+		assert.ErrorIs(t, err, thunderdome.ErrRiskOriginInvalid)
+
+		f.exec(`INSERT INTO thunderdome.retro_user (retro_id, user_id) VALUES ($1, $2)`, retro, teammate)
+		joined, err := f.risks.GetRiskOrigin(ctx, scope, riskWriter(teammate), risk.ID)
+		require.NoError(t, err)
+		assert.NotNil(t, joined)
+		f.exec(`DELETE FROM thunderdome.retro_user WHERE retro_id = $1 AND user_id = $2`, retro, teammate)
+	})
+
 	t.Run("a story's link opens the story", func(t *testing.T) {
 		risk, err := create(writer, &thunderdome.RiskOriginInput{Type: "storyboard", SessionID: board, ItemID: story})
 		require.NoError(t, err)
