@@ -63,9 +63,8 @@
   <title>{(sketchboardId && sketchboard?.name) || $LL.sketchboards()} {info.name} | {$LL.appName()}</title>
 </svelte:head>
 
-{#snippet content()}
-  <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
-    <h1 class="mb-4 min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white">
+{#snippet heading()}
+  <h1 class="min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white">
       {#if owner.kind === 'project'}
         <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{info.name}</a>
       {:else}
@@ -82,6 +81,13 @@
         <span class="text-gray-500 dark:text-gray-400">{$LL.sketchboards()}</span>
       {/if}
     </h1>
+{/snippet}
+
+{#snippet content()}
+  <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
+    {#if sketchboardId}
+      <div class="mb-4">{@render heading()}</div>
+    {/if}
 
     {#if ready}
       {#if sketchboardId}
@@ -105,6 +111,7 @@
           route={owner.route}
           readOnly={info.readOnly}
           canManage={info.canManage}
+          {heading}
         />
       {/if}
     {/if}

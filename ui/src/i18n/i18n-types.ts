@@ -14155,11 +14155,6 @@ type RootTranslation = {
 	 */
 	sketchboardOffline: string
 	/**
-	 * F​o​l​l​o​w​ ​{​n​a​m​e​}
-	 * @param {string} name
-	 */
-	sketchFollow: RequiredParams<'name'>
-	/**
 	 * P​r​o​p​e​r​t​i​e​s
 	 */
 	sketchProperties: string
@@ -14415,6 +14410,10 @@ type RootTranslation = {
 	 * C​a​n​v​a​s​ ​b​a​c​k​g​r​o​u​n​d
 	 */
 	sketchCanvasBackground: string
+	/**
+	 * F​i​t​ ​t​o​ ​s​c​r​e​e​n
+	 */
+	sketchFit: string
 	/**
 	 * F​u​l​l​ ​s​c​r​e​e​n
 	 */
@@ -14788,14 +14787,6 @@ type RootTranslation = {
 	 * N​o​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​m​a​t​c​h​.
 	 */
 	sketchNoMatch: string
-	/**
-	 * F​a​v​o​r​i​t​e
-	 */
-	sketchFavorite: string
-	/**
-	 * F​a​v​o​r​i​t​e​s​ ​o​n​l​y
-	 */
-	sketchFavoritesOnly: string
 	/**
 	 * L​a​b​e​l​s
 	 */
@@ -15477,21 +15468,21 @@ type RootTranslation = {
 	 * F​o​l​l​o​w​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
-	diagramFollow: RequiredParams<'name'>
+	presenceFollow: RequiredParams<'name'>
 	/**
 	 * S​t​o​p​ ​f​o​l​l​o​w​i​n​g​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
-	diagramStopFollowingName: RequiredParams<'name'>
+	presenceStopFollowing: RequiredParams<'name'>
 	/**
 	 * F​o​l​l​o​w​i​n​g​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
-	diagramFollowing: RequiredParams<'name'>
+	presenceFollowing: RequiredParams<'name'>
 	/**
 	 * S​t​o​p
 	 */
-	diagramStopFollowing: string
+	presenceStop: string
 	/**
 	 * W​a​t​c​h
 	 */
@@ -16354,6 +16345,10 @@ type RootTranslation = {
 	 */
 	diagramPasteTooLarge: string
 	/**
+	 * I​m​p​o​r​t
+	 */
+	diagramImport: string
+	/**
 	 * I​m​p​o​r​t​ ​J​S​O​N
 	 */
 	diagramJsonImport: string
@@ -16894,7 +16889,7 @@ type RootTranslation = {
 	/**
 	 * A​l​s​o​ ​h​e​r​e
 	 */
-	diagramAlsoHere: string
+	presenceAlsoHere: string
 	/**
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​r​e​l​e​a​s​e​s​.
 	 */
@@ -48574,10 +48569,6 @@ export type TranslationFunctions = {
 	 */
 	sketchboardOffline: () => LocalizedString
 	/**
-	 * Follow {name}
-	 */
-	sketchFollow: (arg: { name: string }) => LocalizedString
-	/**
 	 * Properties
 	 */
 	sketchProperties: () => LocalizedString
@@ -48833,6 +48824,10 @@ export type TranslationFunctions = {
 	 * Canvas background
 	 */
 	sketchCanvasBackground: () => LocalizedString
+	/**
+	 * Fit to screen
+	 */
+	sketchFit: () => LocalizedString
 	/**
 	 * Full screen
 	 */
@@ -49185,14 +49180,6 @@ export type TranslationFunctions = {
 	 * No sketchboards match.
 	 */
 	sketchNoMatch: () => LocalizedString
-	/**
-	 * Favorite
-	 */
-	sketchFavorite: () => LocalizedString
-	/**
-	 * Favorites only
-	 */
-	sketchFavoritesOnly: () => LocalizedString
 	/**
 	 * Labels
 	 */
@@ -49840,19 +49827,19 @@ export type TranslationFunctions = {
 	/**
 	 * Follow {name}
 	 */
-	diagramFollow: (arg: { name: string }) => LocalizedString
+	presenceFollow: (arg: { name: string }) => LocalizedString
 	/**
 	 * Stop following {name}
 	 */
-	diagramStopFollowingName: (arg: { name: string }) => LocalizedString
+	presenceStopFollowing: (arg: { name: string }) => LocalizedString
 	/**
 	 * Following {name}
 	 */
-	diagramFollowing: (arg: { name: string }) => LocalizedString
+	presenceFollowing: (arg: { name: string }) => LocalizedString
 	/**
 	 * Stop
 	 */
-	diagramStopFollowing: () => LocalizedString
+	presenceStop: () => LocalizedString
 	/**
 	 * Watch
 	 */
@@ -50682,6 +50669,10 @@ export type TranslationFunctions = {
 	 */
 	diagramPasteTooLarge: () => LocalizedString
 	/**
+	 * Import
+	 */
+	diagramImport: () => LocalizedString
+	/**
 	 * Import JSON
 	 */
 	diagramJsonImport: () => LocalizedString
@@ -51205,7 +51196,7 @@ What it does
 	/**
 	 * Also here
 	 */
-	diagramAlsoHere: () => LocalizedString
+	presenceAlsoHere: () => LocalizedString
 	/**
 	 * Failed to load releases.
 	 */
