@@ -88,7 +88,7 @@ test.describe("Session links", { tag: ["@retro", "@storyboard", "@poker"] }, () 
       await page.getByTestId("plan-view").click();
     }
 
-    await link(facilitator, sketchboard);
+    await addLink(facilitator, sketchboard);
 
     const seen = participant.getByTestId("session-links");
     await expect(seen).toContainText("1 link you can't open");
