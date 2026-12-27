@@ -6742,6 +6742,69 @@ const docTemplate = `{
                 ]
             }
         },
+        "/battles/{battleId}/attachments": {
+            "get": {
+                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.\nThose without an ID can't be detached: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "attachment"
+                ],
+                "summary": "Get Session Attachments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Planning Poker game ID",
+                        "name": "battleId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionAttachmentList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/battles/{battleId}/copy": {
             "post": {
                 "description": "Create a Planning Poker game for the user from a game they facilitate, with its settings and its stories without points or all of them",
@@ -7435,7 +7498,7 @@ const docTemplate = `{
         },
         "/battles/{battleId}/plans/{planId}/attachments": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't",
+                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.\nThose without an ID can't be detached: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
@@ -149558,7 +149621,7 @@ const docTemplate = `{
         },
         "/retros/{retroId}/attachments": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't",
+                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.\nThose without an ID can't be detached: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
@@ -153104,7 +153167,7 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/attachments": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't",
+                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.\nThose without an ID can't be detached: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],

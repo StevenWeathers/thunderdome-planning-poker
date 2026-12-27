@@ -141,6 +141,8 @@ func (k kind) openTo(viewer string) string {
 type sessionKind struct {
 	// column is that of session_attachment which holds it
 	column string
+	// link is the column of wiki_page_session_link for the pages that link to the session
+	link string
 	// table is what the attachments are on, and projects the table of the projects the session is of
 	table    string
 	projects string
@@ -152,17 +154,17 @@ type sessionKind struct {
 
 var sessionKinds = map[thunderdome.SessionType]sessionKind{
 	thunderdome.SessionTypeRetro: {
-		column: "retro_id", table: "thunderdome.retro", projects: "thunderdome.project_retro",
+		column: "retro_id", link: "retro_id", table: "thunderdome.retro", projects: "thunderdome.project_retro",
 		open: joinedBy("retro"),
 		find: `SELECT COALESCE(team_id::text, '') FROM thunderdome.retro WHERE id = $1`,
 	},
 	thunderdome.SessionTypeStoryboard: {
-		column: "storyboard_id", table: "thunderdome.storyboard", projects: "thunderdome.project_storyboard",
+		column: "storyboard_id", link: "storyboard_id", table: "thunderdome.storyboard", projects: "thunderdome.project_storyboard",
 		open: joinedBy("storyboard"),
 		find: `SELECT COALESCE(team_id::text, '') FROM thunderdome.storyboard WHERE id = $1`,
 	},
 	thunderdome.SessionTypePoker: {
-		column: "poker_story_id", table: "thunderdome.poker_story", projects: "thunderdome.project_poker",
+		column: "poker_story_id", link: "poker_id", table: "thunderdome.poker_story", projects: "thunderdome.project_poker",
 		open: joinedBy("poker"),
 		find: `SELECT COALESCE(p.team_id::text, '') FROM thunderdome.poker p
 			JOIN thunderdome.poker_story ps ON ps.poker_id = p.id WHERE p.id = $1 AND ps.id = $2`,
@@ -197,6 +199,11 @@ func (s *Service) CanRead(ctx context.Context, asked thunderdome.AttachmentSessi
 	return allowed, nil
 }
 
+// wholeGame is what a game has apart from its stories, which is only the wiki pages that link to it
+var wholeGame = sessionKind{
+	link: "poker_id", find: `SELECT COALESCE(team_id::text, '') FROM thunderdome.poker WHERE id = $1`,
+}
+
 // session is what is known of the session asked about
 type session struct {
 	sessionKind
@@ -216,11 +223,15 @@ func (s *Service) session(ctx context.Context, asked thunderdome.AttachmentSessi
 	found := &session{sessionKind: of, target: asked.ID}
 	args := []any{asked.ID}
 	if asked.Type == thunderdome.SessionTypePoker {
-		found.target = asked.StoryID
-		args = append(args, asked.StoryID)
+		if asked.StoryID == "" {
+			found.sessionKind = wholeGame
+		} else {
+			found.target = asked.StoryID
+			args = append(args, asked.StoryID)
+		}
 	}
 
-	err := s.DB.QueryRowContext(ctx, of.find, args...).Scan(&found.teamID)
+	err := s.DB.QueryRowContext(ctx, found.find, args...).Scan(&found.teamID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrSessionAttachmentNotFound
 	}
@@ -248,7 +259,8 @@ func (s *Service) session(ctx context.Context, asked thunderdome.AttachmentSessi
 }
 
 // List gets what is attached to a session, as the viewer may be told of it. A Planning Poker story also has what is on
-// its work item, without an ID as it can't be detached here. Those in the trash, and kinds that are
+// its work item. Retros, storyboards and games also have the wiki pages that link to them. Neither has an ID, as they
+// can't be detached here. Those in the trash, and kinds that are
 // turned off, are left out.
 func (s *Service) List(ctx context.Context, asked thunderdome.AttachmentSession, viewer thunderdome.AttachmentViewer,
 ) (*thunderdome.SessionAttachmentList, error) {
@@ -261,26 +273,13 @@ func (s *Service) List(ctx context.Context, asked thunderdome.AttachmentSession,
 		return list, nil
 	}
 
-	selects := make([]string, 0, len(on.kinds))
-	for _, k := range on.kinds {
-		selects = append(selects, `SELECT a.id::text, '`+k.name+`', `+k.id+`, `+k.title+` AS title, `+ownerName+`,
-				`+k.path+`, `+k.openTo("$2")+`, a.created_at AS added
-			FROM `+k.from+` JOIN thunderdome.session_attachment a ON a.`+k.column+` = `+k.id+`
-			WHERE a.`+on.column+` = $1 AND `+k.there())
-		if asked.Type != thunderdome.SessionTypePoker {
-			continue
-		}
-		selects = append(selects, `SELECT '', '`+k.name+`', `+k.id+`, `+k.title+`, `+ownerName+`, `+k.path+`,
-				`+k.openTo("$2")+`, NULL
-			FROM `+k.from+`
-			JOIN thunderdome.poker_story_item m ON m.story_id = $1
-			JOIN thunderdome.project_item i ON i.id = m.item_id
-			WHERE `+k.onItem(k.openTo("$2"))+` AND `+k.there()+`
-				AND NOT EXISTS (SELECT 1 FROM thunderdome.session_attachment a
-					WHERE a.`+on.column+` = $1 AND a.`+k.column+` = `+k.id+`)`)
+	selects := listSelects(asked, on)
+	if len(selects) == 0 {
+		return list, nil
 	}
 	rows, err := s.DB.QueryContext(ctx, // those of the work item follow the attached ones
-		`SELECT * FROM (`+strings.Join(selects, " UNION ALL ")+`) found ORDER BY added NULLS LAST, lower(title), 3`,
+		`SELECT * FROM (`+strings.Join(selects, " UNION ALL ")+`) found(attachment, kind, target, title, owner, path, open, added)
+		ORDER BY added NULLS LAST, lower(title), target`,
 		on.target, viewer.UserID)
 	if err != nil {
 		return nil, fmt.Errorf("list session attachments error: %w", err)
@@ -308,6 +307,40 @@ func (s *Service) List(ctx context.Context, asked thunderdome.AttachmentSession,
 	return list, nil
 }
 
+// listSelects are the queries of what is listed for a session, by the ID attachments are kept by as $1 and the viewer
+// as $2. Each gives the attachment's ID, its kind, the target's ID, title, owner and path, whether the viewer can open
+// it, and when it was attached.
+func listSelects(asked thunderdome.AttachmentSession, on *session) []string {
+	selects := make([]string, 0, 2*len(on.kinds))
+	for _, k := range on.kinds {
+		shown := `'` + k.name + `', ` + k.id + `, ` + k.title + ` AS title, ` + ownerName + `, ` + k.path + `, ` +
+			k.openTo("$2")
+		// what is found some other way, unless it is also attached
+		found := func(joins string, condition string) {
+			if on.column != "" {
+				condition += ` AND NOT EXISTS (SELECT 1 FROM thunderdome.session_attachment a
+					WHERE a.` + on.column + ` = $1 AND a.` + k.column + ` = ` + k.id + `)`
+			}
+			selects = append(selects, `SELECT '', `+shown+`, NULL FROM `+k.from+joins+` WHERE `+condition+` AND `+k.there())
+		}
+
+		if on.column != "" {
+			selects = append(selects, `SELECT a.id::text, `+shown+`, a.created_at AS added
+				FROM `+k.from+` JOIN thunderdome.session_attachment a ON a.`+k.column+` = `+k.id+`
+				WHERE a.`+on.column+` = $1 AND `+k.there())
+		}
+		switch {
+		case on.column == "poker_story_id":
+			found(` JOIN thunderdome.poker_story_item m ON m.story_id = $1
+				JOIN thunderdome.project_item i ON i.id = m.item_id`, k.onItem(k.openTo("$2")))
+		case k.name == thunderdome.AttachmentWikiPage:
+			found(` JOIN thunderdome.wiki_page_session_link l ON l.page_id = wp.id`, `l.`+on.link+` = $1`)
+		}
+	}
+
+	return selects
+}
+
 // Targets gets what the viewer can open and could attach to the session, whose title has the search in it: those of the
 // session's team and projects first
 func (s *Service) Targets(ctx context.Context, asked thunderdome.AttachmentSession,
@@ -318,14 +351,10 @@ func (s *Service) Targets(ctx context.Context, asked thunderdome.AttachmentSessi
 		return nil, err
 	}
 	pattern := "%" + strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(strings.TrimSpace(search)) + "%"
-	// a Planning Poker story's session is its game
-	sessionColumn := strings.TrimSuffix(on.projects, "s")
-	sessionColumn = sessionColumn[strings.LastIndex(sessionColumn, "_")+1:] + "_id"
-
 	targets := make([]*thunderdome.AttachmentTarget, 0)
 	for _, k := range on.kinds {
 		near := `COALESCE(r.team_id = NULLIF($4, '')::uuid
-			OR r.project_id IN (SELECT sp.project_id FROM ` + on.projects + ` sp WHERE sp.` + sessionColumn + ` = $5)
+			OR r.project_id IN (SELECT sp.project_id FROM ` + on.projects + ` sp WHERE sp.` + on.link + ` = $5)
 			OR r.project_id IN (SELECT project.id FROM thunderdome.project
 				WHERE ` + project.TeamProjects("NULLIF($4, '')::uuid") + `), FALSE)`
 		found, err := s.targets(ctx, k.name,

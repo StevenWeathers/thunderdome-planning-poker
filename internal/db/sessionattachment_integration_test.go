@@ -13,6 +13,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sessionattachment"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/storyboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -404,5 +405,52 @@ func TestStoryAttachments(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, stories, 2)
 		assert.Empty(t, list(of(imported, stories[1].ID), f.member).Attachments)
+	})
+}
+
+func TestSessionLinkingPages(t *testing.T) {
+	f := newAttachmentFixture(t)
+	ctx := context.Background()
+	wikis := &wiki.Service{DB: f.d.DB, Logger: f.d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	game := f.insert(`INSERT INTO thunderdome.poker (name, team_id) VALUES ('Refine', $1) RETURNING id`, f.team)
+	story := f.insert(`INSERT INTO thunderdome.poker_story (poker_id, name, position) VALUES ($1, 's', 0) RETURNING id`,
+		game)
+	wholeGame := thunderdome.AttachmentSession{Type: thunderdome.SessionTypePoker, ID: game}
+	body := `<p><a href="/retro/` + f.retro.ID + `">retro</a> <a href="https://td.example/battle/` + game +
+		`">game</a></p>`
+	page, err := wikis.CreatePage(ctx, f.wiki, f.admin, nil,
+		thunderdome.WikiPageInput{Title: "Notes", BodyHTML: body})
+	require.NoError(t, err)
+	list := func(session thunderdome.AttachmentSession, userID string) *thunderdome.SessionAttachmentList {
+		found, err := f.svc.List(ctx, session, f.viewer(userID))
+		require.NoError(t, err)
+
+		return found
+	}
+
+	found := list(f.retro, f.member)
+	assert.Equal(t, []string{"Notes"}, titles(found))
+	assert.Empty(t, found.Attachments[0].ID, "it can't be detached")
+	assert.Equal(t, 1, list(f.retro, f.outside).Restricted)
+
+	t.Run("a game lists it as a whole, not on a story", func(t *testing.T) {
+		assert.Equal(t, []string{"Notes"}, titles(list(wholeGame, f.member)))
+		assert.Empty(t, list(thunderdome.AttachmentSession{Type: thunderdome.SessionTypePoker, ID: game, StoryID: story},
+			f.member).Attachments)
+	})
+
+	t.Run("attached as well, it is listed once", func(t *testing.T) {
+		f.attach(t, thunderdome.AttachmentWikiPage, page)
+		found := list(f.retro, f.member)
+		assert.Equal(t, []string{"Notes"}, titles(found))
+		assert.NotEmpty(t, found.Attachments[0].ID)
+		require.NoError(t, f.svc.Detach(ctx, f.retro, found.Attachments[0].ID))
+	})
+
+	t.Run("until the page no longer links", func(t *testing.T) {
+		require.NoError(t, wikis.UpdatePage(ctx, f.wiki, page, f.admin, 1,
+			thunderdome.WikiPageInput{Title: "Notes", BodyHTML: "<p>gone</p>"}))
+		assert.Empty(t, list(f.retro, f.member).Attachments)
+		assert.Empty(t, list(wholeGame, f.member).Attachments)
 	})
 }

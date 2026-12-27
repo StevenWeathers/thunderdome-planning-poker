@@ -126,6 +126,10 @@ func (s *Service) retroAttachmentsHTML(r *http.Request, retroID string, label st
 
 	var links strings.Builder
 	for _, attachment := range list.Attachments {
+		// a page that only links to the retro isn't attached to it
+		if attachment.ID == "" {
+			continue
+		}
 		links.WriteString(`<li><a href="` + html.EscapeString(s.Config.PathPrefix+attachment.Path) + `">` +
 			html.EscapeString(attachment.Title) + `</a></li>`)
 	}

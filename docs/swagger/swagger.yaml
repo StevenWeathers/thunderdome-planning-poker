@@ -24092,6 +24092,46 @@ paths:
       summary: Get Planning Poker Game
       tags:
       - poker
+  /battles/{battleId}/attachments:
+    get:
+      description: |-
+        the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
+        Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+        its work item. A game as a whole lists only the wiki pages that link to it.
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionAttachmentList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Session Attachments
+      tags:
+      - attachment
   /battles/{battleId}/copy:
     post:
       description: Create a Planning Poker game for the user from a game they facilitate,
@@ -24546,8 +24586,10 @@ paths:
       - poker
   /battles/{battleId}/plans/{planId}/attachments:
     get:
-      description: the wiki pages, diagrams and sketchboards attached that the user
-        can open, and how many they can't
+      description: |-
+        the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
+        Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+        its work item. A game as a whole lists only the wiki pages that link to it.
       parameters:
       - description: the Planning Poker game ID
         in: path
@@ -115596,8 +115638,10 @@ paths:
       - workItem
   /retros/{retroId}/attachments:
     get:
-      description: the wiki pages, diagrams and sketchboards attached that the user
-        can open, and how many they can't
+      description: |-
+        the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
+        Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+        its work item. A game as a whole lists only the wiki pages that link to it.
       parameters:
       - description: the retro ID
         in: path
@@ -117878,8 +117922,10 @@ paths:
       - storyboard
   /storyboards/{storyboardId}/attachments:
     get:
-      description: the wiki pages, diagrams and sketchboards attached that the user
-        can open, and how many they can't
+      description: |-
+        the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
+        Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+        its work item. A game as a whole lists only the wiki pages that link to it.
       parameters:
       - description: the storyboard ID
         in: path

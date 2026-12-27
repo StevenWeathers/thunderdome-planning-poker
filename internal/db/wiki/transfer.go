@@ -247,7 +247,7 @@ func (s *Service) TransferPage(ctx context.Context, t thunderdome.WikiTransfer) 
 			`SELECT body_html FROM thunderdome.wiki_page WHERE wiki_id = $1 AND id = $2`,
 			t.DestWikiID, copied.pages[page.id],
 		).Scan(&body); err == nil {
-			s.saveItemLinks(ctx, copied.pages[page.id], body)
+			s.saveLinks(ctx, copied.pages[page.id], body)
 		}
 	}
 
