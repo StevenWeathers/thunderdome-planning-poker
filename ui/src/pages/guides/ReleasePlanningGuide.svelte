@@ -121,6 +121,11 @@
       <li>
         <strong>Draw a roadmap</strong> of releases and work items for a project, team, department or organization.
       </li>
+      <li>
+        <strong>Say what shipped</strong> in the release notes on a release's page. Project admins write them, at any
+        time; <em>Start from work items</em> adds the titles of what was delivered, ready to rewrite for the people who
+        will read them.
+      </li>
     </ol>
     <p>Releases, reports, forecasts and roadmaps are free.</p>
   {/snippet}

@@ -110,6 +110,9 @@ type WorkItemDataSvc interface {
 	DeleteRelease(ctx context.Context, projectID string, releaseID string, userID string) error
 	ShipRelease(ctx context.Context, projectID string, releaseID string, userID string, unfinished string, targetID string) error
 	ReopenRelease(ctx context.Context, projectID string, releaseID string) error
+	GetReleaseNotes(ctx context.Context, projectID string, releaseID string) (*thunderdome.ReleaseNotes, error)
+	SaveReleaseNotes(ctx context.Context, projectID string, releaseID string, userID string, input thunderdome.ReleaseNotesInput) (*thunderdome.ReleaseNotes, error)
+	ListReleaseNotesItems(ctx context.Context, projectID string, releaseID string) ([]*thunderdome.ReleaseNotesItemGroup, error)
 	SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string, releaseID string, includeChildren bool, isAdmin bool) error
 
 	ListSprints(ctx context.Context, projectID string, teamID string) ([]*thunderdome.Sprint, error)

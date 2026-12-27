@@ -3275,6 +3275,20 @@ definitions:
     - actionItemsLabel
     - title
     type: object
+  http.releaseNotesRequestBody:
+    properties:
+      body:
+        description: Body is HTML
+        type: string
+      title:
+        type: string
+      version:
+        description: Version is that of the notes when they were opened, 0 when there
+          were none
+        type: integer
+    required:
+    - title
+    type: object
   http.releaseRequestBody:
     properties:
       description:
@@ -13246,6 +13260,36 @@ definitions:
         - $ref: '#/definitions/thunderdome.Amount'
         description: Scope is all the work in the release and Done what of it is finished,
           nil for days that haven't happened
+    type: object
+  thunderdome.ReleaseNotes:
+    properties:
+      body:
+        description: Body is sanitized HTML
+        type: string
+      publishedAt:
+        description: PublishedAt is set while the notes are published on the feedback
+          portal, until then they are a draft
+        type: string
+      releaseId:
+        type: string
+      title:
+        description: Title is the release's name until notes are saved
+        type: string
+      updatedAt:
+        type: string
+      version:
+        description: Version counts the saves, 0 before the first. A save names the
+          one it started from.
+        type: integer
+    type: object
+  thunderdome.ReleaseNotesItemGroup:
+    properties:
+      titles:
+        items:
+          type: string
+        type: array
+      typeName:
+        type: string
     type: object
   thunderdome.Retro:
     properties:
@@ -92602,6 +92646,145 @@ paths:
       summary: Get Release Burnup
       tags:
       - report
+  /projects/{projectId}/releases/{releaseId}/notes:
+    get:
+      description: get what was written about a release. A release without notes has
+        version 0 and its name as the title.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReleaseNotes'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Release Notes
+      tags:
+      - release
+    put:
+      consumes:
+      - application/json
+      description: |-
+        writes what shipped in a release, for project admins. Changes to published notes are public at once.
+        The save is refused with 409 RELEASE_NOTES_CHANGED when the notes were saved since the version given.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      - description: the notes
+        in: body
+        name: notes
+        required: true
+        schema:
+          $ref: '#/definitions/http.releaseNotesRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReleaseNotes'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Release Notes
+      tags:
+      - release
+  /projects/{projectId}/releases/{releaseId}/notes/work-items:
+    get:
+      description: |-
+        get the titles of a release's delivered, unarchived work items grouped by type, without sub-tasks,
+        requirements or incidents, for notes to start from
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ReleaseNotesItemGroup'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Release Notes Work Items
+      tags:
+      - release
   /projects/{projectId}/releases/{releaseId}/release:
     post:
       description: |-

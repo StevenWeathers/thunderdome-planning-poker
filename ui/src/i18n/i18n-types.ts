@@ -13604,6 +13604,50 @@ type RootTranslation = {
 	 */
 	releaseDeleteConfirm: string
 	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotes: string
+	/**
+	 * W​r​i​t​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesWrite: string
+	/**
+	 * T​i​t​l​e
+	 */
+	releaseNotesTitle: string
+	/**
+	 * D​r​a​f​t
+	 */
+	releaseNotesDraft: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	releaseNotesFromItems: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​d​e​l​i​v​e​r​e​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​t​o​ ​a​d​d
+	 */
+	releaseNotesNoItems: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​s​a​v​e​d
+	 */
+	releaseNotesSaved: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesSaveError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesLoadError: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​s​a​v​e​d​ ​t​h​e​s​e​ ​n​o​t​e​s​ ​s​i​n​c​e​ ​y​o​u​ ​o​p​e​n​e​d​ ​t​h​e​m​.​ ​C​o​p​y​ ​y​o​u​r​ ​c​h​a​n​g​e​s​,​ ​t​h​e​n​ ​c​a​n​c​e​l​ ​a​n​d​ ​e​d​i​t​ ​a​g​a​i​n​.
+	 */
+	releaseNotesChanged: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​r​e​l​e​a​s​e​ ​a​n​d​ ​i​t​s​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​s​t​a​y​,​ ​i​n​ ​n​o​ ​r​e​l​e​a​s​e​.
+	 */
+	releaseDeleteNotesConfirm: string
+	/**
 	 * F​i​l​t​e​r​ ​b​y​ ​r​e​l​e​a​s​e
 	 */
 	releaseFilter: string
@@ -47276,6 +47320,50 @@ export type TranslationFunctions = {
 	 * Delete this release? Its work items stay, in no release.
 	 */
 	releaseDeleteConfirm: () => LocalizedString
+	/**
+	 * Release notes
+	 */
+	releaseNotes: () => LocalizedString
+	/**
+	 * Write release notes
+	 */
+	releaseNotesWrite: () => LocalizedString
+	/**
+	 * Title
+	 */
+	releaseNotesTitle: () => LocalizedString
+	/**
+	 * Draft
+	 */
+	releaseNotesDraft: () => LocalizedString
+	/**
+	 * Start from work items
+	 */
+	releaseNotesFromItems: () => LocalizedString
+	/**
+	 * There are no delivered work items to add
+	 */
+	releaseNotesNoItems: () => LocalizedString
+	/**
+	 * Release notes saved
+	 */
+	releaseNotesSaved: () => LocalizedString
+	/**
+	 * Could not save the release notes
+	 */
+	releaseNotesSaveError: () => LocalizedString
+	/**
+	 * Could not load the release notes
+	 */
+	releaseNotesLoadError: () => LocalizedString
+	/**
+	 * Someone else saved these notes since you opened them. Copy your changes, then cancel and edit again.
+	 */
+	releaseNotesChanged: () => LocalizedString
+	/**
+	 * Delete this release and its release notes? Its work items stay, in no release.
+	 */
+	releaseDeleteNotesConfirm: () => LocalizedString
 	/**
 	 * Filter by release
 	 */

@@ -173,6 +173,8 @@ var workItemErrors = []struct {
 	{thunderdome.ErrReleaseInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrReleaseReleased, http.StatusConflict, web.ECONFLICT},
 	{thunderdome.ErrReleaseRemoveForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+	{thunderdome.ErrReleaseNotesInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrReleaseNotesChanged, http.StatusConflict, web.ECONFLICT},
 	{thunderdome.ErrSprintNotFound, http.StatusNotFound, web.ENOTFOUND},
 	{thunderdome.ErrCooldownInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrHillChartsOff, http.StatusConflict, web.ECONFLICT},
