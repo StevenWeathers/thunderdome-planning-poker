@@ -49,4 +49,33 @@ describe('CreatePokerGame component', () => {
       body: expect.objectContaining({ joinCode, leaderCode }),
     });
   });
+
+  it("starts an Affinity Estimation game with the team's default sorting style", async () => {
+    const xfetch = vi.fn((endpoint: string) => {
+      const data =
+        endpoint === '/api/estimation-scales/public'
+          ? [{ id: 'scale-1', name: 'Fibonacci', values: ['1', '2'], defaultScale: true }]
+          : endpoint === '/api/users/user-1/teams?limit=100'
+            ? [{ id: 'team-1', name: 'Alpha', subscribed: true }]
+            : endpoint === '/api/teams/team-1/poker-settings'
+              ? { votingMode: 'affinity', affinitySortStyle: 'turns' }
+              : endpoint.endsWith('/battles')
+                ? { id: 'game-1' }
+                : [];
+      return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    });
+    const { container } = render(CreatePokerGame, { xfetch, notifications, router });
+
+    await vi.waitFor(() => expect(container.querySelector('input[type="checkbox"][value="1"]')).toBeTruthy());
+    await userEvent.fill(container.querySelector('input[name="battleName"]') as HTMLInputElement, 'Sizing');
+    const teamSelect = () => container.querySelector('select[name="selectedTeam"]') as HTMLSelectElement;
+    await vi.waitFor(() => expect(teamSelect().options).toHaveLength(2));
+    await userEvent.selectOptions(teamSelect(), 'team-1');
+    await expect.element(page.getByLabelText('Sorting style')).toHaveValue('turns');
+    await userEvent.click(container.querySelector('button[type="submit"]') as HTMLButtonElement);
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/team-1/users/user-1/battles', {
+      body: expect.objectContaining({ votingMode: 'affinity', affinitySortStyle: 'turns' }),
+    });
+  });
 });

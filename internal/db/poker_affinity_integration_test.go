@@ -360,11 +360,8 @@ func TestPokerAffinityEstimation(t *testing.T) {
 	t.Run("sorting is free until the facilitator switches to turns", func(t *testing.T) {
 		gameID, _ := newGame(t, false, "first")
 		assert.Equal(t, thunderdome.AffinityTurn{Style: thunderdome.PokerAffinityStyleFree}, turn(t, gameID))
-		_, err := games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleTurns)
-		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
-
 		sorting(t, gameID)
-		_, err = games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleTurns)
+		_, err := games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleTurns)
 		require.NoError(t, err)
 		assert.Contains(t, []string{alice, bob}, holder(t, gameID), "spectators take no turns")
 		_, err = games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleFree)
@@ -523,6 +520,44 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		game, err := games.GetGameByID(gameID, facilitator)
 		require.NoError(t, err)
 		assert.Empty(t, game.ActiveStoryID)
+	})
+
+	t.Run("organization, department and team settings can default to sorting in turns", func(t *testing.T) {
+		orgID := insertID(t, d, `INSERT INTO thunderdome.organization (name) VALUES ('affinity') RETURNING id`)
+		created, err := games.CreateSettings(ctx, &thunderdome.PokerSettings{
+			OrganizationID: &orgID, PointAverageRounding: "ceil", VotingMode: thunderdome.PokerVotingModeAffinity,
+			AffinitySortStyle: thunderdome.PokerAffinityStyleTurns,
+		})
+		require.NoError(t, err)
+		for _, get := range []func() (*thunderdome.PokerSettings, error){
+			func() (*thunderdome.PokerSettings, error) { return games.GetSettingsByOrganization(ctx, orgID) },
+			func() (*thunderdome.PokerSettings, error) { return games.GetSettingsByID(ctx, created.ID) },
+		} {
+			settings, err := get()
+			require.NoError(t, err)
+			assert.Equal(t, thunderdome.PokerVotingModeAffinity, settings.VotingMode)
+			assert.Equal(t, thunderdome.PokerAffinityStyleTurns, settings.AffinitySortStyle)
+		}
+		// clients that don't know of the style keep free sorting
+		updated, err := games.UpdateOrganizationSettings(ctx, &thunderdome.PokerSettings{
+			OrganizationID: &orgID, PointAverageRounding: "ceil",
+		})
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.PokerAffinityStyleFree, updated.AffinitySortStyle)
+	})
+
+	t.Run("a game created to sort in turns starts them with sorting, and so does its clone", func(t *testing.T) {
+		gameID, _ := newGame(t, false, "first")
+		_, err := games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleTurns)
+		require.NoError(t, err)
+		assert.Empty(t, turn(t, gameID).UserID, "nobody is on turn in setup")
+
+		clone, err := games.CopyGame(ctx, gameID, facilitator, "clone", false)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.PokerAffinityStyleTurns, turn(t, clone.ID).Style)
+
+		sorting(t, gameID)
+		assert.NotEmpty(t, holder(t, gameID))
 	})
 
 	t.Run("a column the game no longer allows points nothing", func(t *testing.T) {

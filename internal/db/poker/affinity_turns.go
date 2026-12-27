@@ -123,7 +123,8 @@ func (d *Service) inTurnTx(ctx context.Context, pokerID string,
 	return state, nil
 }
 
-// SetAffinityStyle switches a sorting game between free sorting and turn taking
+// SetAffinityStyle switches between free sorting and turn taking while sorting, or in setup where it takes effect once
+// sorting starts
 func (d *Service) SetAffinityStyle(ctx context.Context, pokerID string, style string) (*thunderdome.AffinityTurn, error) {
 	if style != thunderdome.PokerAffinityStyleFree && style != thunderdome.PokerAffinityStyleTurns {
 		return nil, thunderdome.ErrPokerPhaseInvalid
@@ -139,9 +140,9 @@ func (d *Service) SetAffinityStyle(ctx context.Context, pokerID string, style st
 				affinity_passed = CASE WHEN old.affinity_style = $2::varchar THEN p.affinity_passed ELSE '{}' END,
 				affinity_turn_seq = p.affinity_turn_seq + 1
 			FROM thunderdome.poker old
-			WHERE p.id = $1 AND old.id = p.id AND p.affinity_phase = $3 AND p.end_time IS NULL
+			WHERE p.id = $1 AND old.id = p.id AND p.affinity_phase IN ($3, $4) AND p.end_time IS NULL
 			RETURNING p.affinity_turn_seq;`,
-			pokerID, style, thunderdome.PokerAffinityPhaseSorting,
+			pokerID, style, thunderdome.PokerAffinityPhaseSorting, thunderdome.PokerAffinityPhaseSetup,
 		).Scan(&seq)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, thunderdome.ErrPokerPhaseInvalid
@@ -153,7 +154,12 @@ func (d *Service) SetAffinityStyle(ctx context.Context, pokerID string, style st
 			return &thunderdome.AffinityTurn{Style: style, Seq: seq}, nil
 		}
 
-		return syncAffinityTurn(ctx, tx, pokerID, false)
+		state, err := syncAffinityTurn(ctx, tx, pokerID, false)
+		if err == nil && state == nil {
+			return &thunderdome.AffinityTurn{Style: style, Seq: seq}, nil
+		}
+
+		return state, err
 	})
 }
 

@@ -169441,6 +169441,14 @@ const docTemplate = `{
                 "pointValuesAllowed"
             ],
             "properties": {
+                "affinitySortStyle": {
+                    "description": "AffinitySortStyle is how an Affinity Estimation game starts sorting, free unless said otherwise",
+                    "type": "string",
+                    "enum": [
+                        "free",
+                        "turns"
+                    ]
+                },
                 "autoFinishVoting": {
                     "type": "boolean"
                 },
@@ -173236,6 +173244,13 @@ const docTemplate = `{
         "http.pokerSettingsRequestBody": {
             "type": "object",
             "properties": {
+                "affinitySortStyle": {
+                    "type": "string",
+                    "enum": [
+                        "free",
+                        "turns"
+                    ]
+                },
                 "autoFinishVoting": {
                     "type": "boolean"
                 },
@@ -173271,7 +173286,8 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "sync",
-                        "async"
+                        "async",
+                        "affinity"
                     ]
                 }
             }
@@ -186653,6 +186669,9 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "ID": {
+                    "type": "string"
+                },
+                "affinitySortStyle": {
                     "type": "string"
                 },
                 "autoFinishVoting": {

@@ -287,6 +287,8 @@ type ProjectDataSvc interface {
 
 // PokerDataSvc is what these handlers need of it
 type PokerDataSvc interface {
+	// SetAffinityStyle sets how an Affinity Estimation game is sorted
+	SetAffinityStyle(ctx context.Context, pokerID string, style string) (*thunderdome.AffinityTurn, error)
 	// ConfirmFacilitator confirms a user as a facilitator for a Planning Poker game
 	ConfirmFacilitator(pokerID string, userID string) error
 	// AddFacilitatorsByEmail adds facilitators to a Planning Poker game by email

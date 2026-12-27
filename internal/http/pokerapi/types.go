@@ -9,6 +9,8 @@ import (
 
 // PokerDataSvc is what Planning Poker needs of it
 type PokerDataSvc interface {
+	// SetAffinityStyle sets how an Affinity Estimation game is sorted
+	SetAffinityStyle(ctx context.Context, pokerID string, style string) (*thunderdome.AffinityTurn, error)
 	// GetImportedImage returns an image copied into a game
 	GetImportedImage(ctx context.Context, pokerID string, imageID string) (*thunderdome.ProjectImage, error)
 	// CopyGame creates a game for the user from an existing one, with its stories without points or all of them

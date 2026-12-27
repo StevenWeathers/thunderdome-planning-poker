@@ -212,6 +212,13 @@ definitions:
     type: object
   http.battleRequestBody:
     properties:
+      affinitySortStyle:
+        description: AffinitySortStyle is how an Affinity Estimation game starts sorting,
+          free unless said otherwise
+        enum:
+        - free
+        - turns
+        type: string
       autoFinishVoting:
         type: boolean
       battleLeaders:
@@ -2969,6 +2976,11 @@ definitions:
     type: object
   http.pokerSettingsRequestBody:
     properties:
+      affinitySortStyle:
+        enum:
+        - free
+        - turns
+        type: string
       autoFinishVoting:
         type: boolean
       estimationScaleId:
@@ -2995,6 +3007,7 @@ definitions:
         enum:
         - sync
         - async
+        - affinity
         type: string
     type: object
   http.privateEstimationScaleRequestBody:
@@ -12569,6 +12582,8 @@ definitions:
   thunderdome.PokerSettings:
     properties:
       ID:
+        type: string
+      affinitySortStyle:
         type: string
       autoFinishVoting:
         type: boolean

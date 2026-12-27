@@ -28,3 +28,20 @@ describe('UpdatePokerSettings component', () => {
     });
   });
 });
+
+describe('UpdatePokerSettings for Affinity Estimation', () => {
+  it('saves it as the default with its sorting style', async () => {
+    const xfetch = vi.fn(() => Promise.resolve({ ok: false } as Response));
+    render(UpdatePokerSettings, { xfetch, notifications: { success: vi.fn(), danger: vi.fn() } as any });
+
+    await expect.element(page.getByLabelText('Sorting style')).not.toBeInTheDocument();
+    await page.getByLabelText('Voting mode').selectOptions('affinity');
+    await page.getByLabelText('Sorting style').selectOptions('turns');
+    await page.getByRole('button', { name: 'Save Settings' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/poker-settings', {
+      method: 'POST',
+      body: expect.objectContaining({ votingMode: 'affinity', affinitySortStyle: 'turns' }),
+    });
+  });
+});

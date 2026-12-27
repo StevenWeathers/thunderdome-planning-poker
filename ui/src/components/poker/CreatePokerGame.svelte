@@ -75,6 +75,7 @@
     leaderCode: '',
     selectedTeam: '',
     votingMode: 'sync',
+    affinitySortStyle: 'free',
   };
   let pokerSettings = $state({ ...defaultSettings, battleName: untrack(() => name) });
   let teamPokerSettings = {};
@@ -184,6 +185,7 @@
       leaderCode: pokerSettings.leaderCode,
       estimationScaleId: selectedEstimationScale,
       votingMode: pokerSettings.votingMode,
+      affinitySortStyle: pokerSettings.affinitySortStyle,
       workItemIds,
     };
 
@@ -565,6 +567,18 @@
       <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.votingModeAffinityHelp()}</p>
     {/if}
   </div>
+
+  {#if pokerSettings.votingMode === 'affinity'}
+    <div class="mb-4">
+      <label class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2" for="affinitySortStyle">
+        {$LL.affinityStyle()}
+      </label>
+      <SelectInput bind:value={pokerSettings.affinitySortStyle} id="affinitySortStyle" name="affinitySortStyle">
+        <option value="free">{$LL.affinityStyleFree()}</option>
+        <option value="turns">{$LL.affinityStyleTurns()}</option>
+      </SelectInput>
+    </div>
+  {/if}
 
   <div class="mb-4">
     <label class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2" for="averageRounding">

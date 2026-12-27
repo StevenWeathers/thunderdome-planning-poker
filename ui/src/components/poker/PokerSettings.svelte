@@ -47,6 +47,7 @@
     joinCode: '',
     facilitatorCode: '',
     votingMode: 'sync',
+    affinitySortStyle: 'free',
   });
   let showCreateDefaultSettings = $state(false);
   let showUpdateDefaultSettings = $state(false);
@@ -107,7 +108,13 @@
           {#if defaultSettings.id !== ''}
             <TableRow>
               <RowCol>
-                {defaultSettings.votingMode === 'async' ? $LL.votingModeAsync() : $LL.votingModeSync()}
+                {#if defaultSettings.votingMode === 'affinity'}
+                  {$LL.votingModeAffinity()} ({defaultSettings.affinitySortStyle === 'turns'
+                    ? $LL.affinityStyleTurns()
+                    : $LL.affinityStyleFree()})
+                {:else}
+                  {defaultSettings.votingMode === 'async' ? $LL.votingModeAsync() : $LL.votingModeSync()}
+                {/if}
               </RowCol>
               <RowCol>
                 <BooleanDisplay boolValue={defaultSettings.autoFinishVoting} />
