@@ -58,9 +58,9 @@ func (s *Service) subscribed(ctx context.Context, r *http.Request, pathName stri
 //	@Produce		json
 //	@Param			riskId	path		string	true	"the risk ID"
 //	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.ItemAttachmentList}
-//	@Failure		400	{object}	http.standardJsonResponse{}
-//	@Failure		403	{object}	http.standardJsonResponse{}
-//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/risks/{riskId}/attachments [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/attachments [get]
@@ -101,9 +101,9 @@ func (s *Service) handleAttachments(pathName string) http.HandlerFunc {
 //	@Param			name	query		string	true	"the file name"
 //	@Param			file	body		string	true	"the file"
 //	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.ItemAttachment}
-//	@Failure		400	{object}	http.standardJsonResponse{}
-//	@Failure		403	{object}	http.standardJsonResponse{}
-//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/risks/{riskId}/attachments [post]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/attachments [post]
@@ -138,12 +138,12 @@ func (s *Service) handleAttachmentUpload(pathName string) http.HandlerFunc {
 //	@Description	downloads a file attached to a risk. It is always sent as a download, never to be shown in a page.
 //	@Tags			risk
 //	@Produce		octet-stream
-//	@Param			riskId	path		string	true	"the risk ID"
+//	@Param			riskId			path		string	true	"the risk ID"
 //	@Param			attachmentId	path		string	true	"the attachment ID"
-//	@Success		200		{file}		file
-//	@Failure		400	{object}	http.standardJsonResponse{}
-//	@Failure		403	{object}	http.standardJsonResponse{}
-//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Success		200				{file}		file
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/risks/{riskId}/attachments/{attachmentId} [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/attachments/{attachmentId} [get]
@@ -176,12 +176,12 @@ func (s *Service) handleAttachment(pathName string) http.HandlerFunc {
 //	@Description	removes a file from a risk, only for who attached it and those who manage the register
 //	@Tags			risk
 //	@Produce		json
-//	@Param			riskId	path		string	true	"the risk ID"
+//	@Param			riskId			path		string	true	"the risk ID"
 //	@Param			attachmentId	path		string	true	"the attachment ID"
-//	@Success		200		{object}	http.standardJsonResponse{}
-//	@Failure		400	{object}	http.standardJsonResponse{}
-//	@Failure		403	{object}	http.standardJsonResponse{}
-//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/risks/{riskId}/attachments/{attachmentId} [delete]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/attachments/{attachmentId} [delete]

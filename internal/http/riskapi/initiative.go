@@ -18,9 +18,9 @@ type riskInitiativeLink struct {
 //	@Produce		json
 //	@Param			riskId	path		string	true	"the risk ID"
 //	@Success		200		{object}	http.standardJsonResponse{data=thunderdome.RiskInitiatives}
-//	@Failure		400	{object}	http.standardJsonResponse{}
-//	@Failure		403	{object}	http.standardJsonResponse{}
-//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/risks/{riskId}/initiatives [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/initiatives [get]
@@ -52,9 +52,9 @@ func (s *Service) handleInitiatives(pathName string) http.HandlerFunc {
 //	@Param			riskId	path		string	true	"the risk ID"
 //	@Param			search	query		string	false	"part of the title"
 //	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.RiskInitiative}
-//	@Failure		400	{object}	http.standardJsonResponse{}
-//	@Failure		403	{object}	http.standardJsonResponse{}
-//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/risks/{riskId}/initiative-candidates [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/initiative-candidates [get]
@@ -84,12 +84,12 @@ func (s *Service) handleInitiativeCandidates(pathName string) http.HandlerFunc {
 //	@Description	link an initiative to a risk
 //	@Tags			risk
 //	@Produce		json
-//	@Param			riskId	path		string	true	"the risk ID"
+//	@Param			riskId	path		string				true	"the risk ID"
 //	@Param			link	body		riskInitiativeLink	true	"the initiative"
 //	@Success		200		{object}	http.standardJsonResponse{}
-//	@Failure		400	{object}	http.standardJsonResponse{}
-//	@Failure		403	{object}	http.standardJsonResponse{}
-//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/risks/{riskId}/initiatives [post]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/initiatives [post]
@@ -122,12 +122,12 @@ func (s *Service) handleInitiativeLink(pathName string) http.HandlerFunc {
 //	@Description	unlink an initiative from a risk
 //	@Tags			risk
 //	@Produce		json
-//	@Param			riskId	path		string	true	"the risk ID"
+//	@Param			riskId			path		string	true	"the risk ID"
 //	@Param			initiativeId	path		string	true	"the initiative ID"
 //	@Success		200				{object}	http.standardJsonResponse{}
-//	@Failure		400	{object}	http.standardJsonResponse{}
-//	@Failure		403	{object}	http.standardJsonResponse{}
-//	@Failure		404	{object}	http.standardJsonResponse{}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/risks/{riskId}/initiatives/{initiativeId} [delete]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/initiatives/{initiativeId} [delete]
