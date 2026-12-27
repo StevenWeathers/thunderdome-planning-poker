@@ -72,7 +72,7 @@
       notifications.danger(kind === 'page' ? $LL.wikiApprovalPageChanged() : $LL.requirementApprovalChanged());
       onStale();
       load();
-    } else if (status === 403) {
+    } else if (status === 403 && kind === 'requirement') {
       notifications.danger($LL.wikiApprovalSubscription());
     } else {
       notifications.danger($LL.wikiApprovalError({ code: String(status ?? '') }));
@@ -230,6 +230,7 @@
     {path}
     {peoplePath}
     {approval}
+    {kind}
     {xfetch}
     {notifications}
     onSaved={() => load().then(onChange)}

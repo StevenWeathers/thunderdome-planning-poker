@@ -42771,8 +42771,8 @@ paths:
       description: |-
         chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
         able to read the page. The tolerance is how many characters a save may change the text by without taking
-        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
-        instance requires one. Viewers can't.
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Viewers
+        can't.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -42895,7 +42895,7 @@ paths:
       description: |-
         asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
         decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
-        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+        It can be done again to ask again. Viewers can't.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -48026,8 +48026,8 @@ paths:
       description: |-
         chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
         able to read the page. The tolerance is how many characters a save may change the text by without taking
-        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
-        instance requires one. Viewers can't.
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Viewers
+        can't.
       parameters:
       - description: the organization ID, for an organization's or department's wiki
         in: path
@@ -48142,7 +48142,7 @@ paths:
       description: |-
         asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
         decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
-        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+        It can be done again to ask again. Viewers can't.
       parameters:
       - description: the organization ID, for an organization's or department's wiki
         in: path
@@ -71065,8 +71065,8 @@ paths:
       description: |-
         chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
         able to read the page. The tolerance is how many characters a save may change the text by without taking
-        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
-        instance requires one. Viewers can't.
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Viewers
+        can't.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -71181,7 +71181,7 @@ paths:
       description: |-
         asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
         decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
-        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+        It can be done again to ask again. Viewers can't.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -76703,8 +76703,8 @@ paths:
       description: |-
         chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
         able to read the page. The tolerance is how many characters a save may change the text by without taking
-        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
-        instance requires one. Viewers can't.
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Viewers
+        can't.
       parameters:
       - description: the organization ID, for an organization's or department's wiki
         in: path
@@ -76811,7 +76811,7 @@ paths:
       description: |-
         asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
         decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
-        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+        It can be done again to ask again. Viewers can't.
       parameters:
       - description: the organization ID, for an organization's or department's wiki
         in: path
@@ -100513,8 +100513,8 @@ paths:
       description: |-
         chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
         able to read the page. The tolerance is how many characters a save may change the text by without taking
-        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
-        instance requires one. Viewers can't.
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Viewers
+        can't.
       parameters:
       - description: the project ID, for a project's wiki
         in: path
@@ -100621,7 +100621,7 @@ paths:
       description: |-
         asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
         decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
-        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+        It can be done again to ask again. Viewers can't.
       parameters:
       - description: the project ID, for a project's wiki
         in: path
@@ -120673,8 +120673,8 @@ paths:
       description: |-
         chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
         able to read the page. The tolerance is how many characters a save may change the text by without taking
-        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
-        instance requires one. Viewers can't.
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Viewers
+        can't.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -120781,7 +120781,7 @@ paths:
       description: |-
         asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
         decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
-        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+        It can be done again to ask again. Viewers can't.
       parameters:
       - description: the team ID, for a team's wiki
         in: path

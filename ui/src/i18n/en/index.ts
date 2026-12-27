@@ -546,7 +546,7 @@ const en: BaseTranslation = {
   pricingWikiFreeKnowledge: 'Decision records, runbooks, questions, saved views and embeds',
   pricingWikiFreeNotion: 'Import from Notion',
   pricingWikiPremiumRestrict: 'Restrict a page to chosen people',
-  pricingWikiPremiumSignoff: 'Sign-off: ask named people to approve a page before it is relied on',
+  pricingWikiFreeSignoff: 'Sign-off: ask named people to approve a page before it is relied on',
   pricingSovereignDivider: 'Want digital sovereignty?',
   pricingSovereignBadge: 'Every premium feature included, free',
   pricingSovereignTitle: 'Sovereign, Open Source Thunderdome',

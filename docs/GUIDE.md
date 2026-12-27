@@ -3234,7 +3234,7 @@ organization, department, team and project has one of its own. It is on unless t
   needs the right to change every page below it. Setting a restriction needs a subscription where the instance requires
   one, lifting one doesn't. Images and files are kept per wiki and are served by their unguessable address to anyone who
   can open the wiki, whichever page shows them.
-- **Sign-off** (premium) asks named people to approve a page before it is relied on, such as a runbook or a decision
+- **Sign-off** asks named people to approve a page before it is relied on, such as a runbook or a decision
   record. The page's owner, or an admin of the wiki's owner, opens **Ask for sign-off** under its title, picks up to 20 **reviewers** from the
   people who can open the wiki, and chooses whether **every reviewer** or **at least a number of them** must approve.
   The page is a **Draft** until **Ask for review** is chosen, which notifies the reviewers (and emails them where it is
@@ -3249,9 +3249,8 @@ organization, department, team and project has one of its own. It is on unless t
   approval**; the **Edits that leave decisions standing** setting lets a save that changes the text by no more than that
   many characters keep them, measured against the text of the version each was made on, so replaced text counts even
   when the length is the same (0 is any edit). Removing every reviewer ends
-  the sign-off but keeps its history. Setting reviewers, asking and deciding need a subscription where the instance
-  requires one, and reviewers who only have viewer access to the wiki can't decide. A project's webhooks can choose
-  `wiki.approval_requested` and `wiki.approval_decided`.
+  the sign-off but keeps its history. Reviewers who only have viewer access to the wiki can't decide. A
+  project's webhooks can choose `wiki.approval_requested` and `wiki.approval_decided`.
 
   ![A page in review, with who has decided](img/wiki-approval-in-review.png)
 

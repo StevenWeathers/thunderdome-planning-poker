@@ -93,7 +93,7 @@ describe('Pricing page', () => {
       .toBeInTheDocument();
     await expect.element(premiumItem('A public feedback portal')).toHaveTextContent('Team');
     await expect.element(premiumItem('Restrict a page to chosen people')).toHaveTextContent('Team');
-    await expect.element(premiumItem('Sign-off: ask named people to approve a page')).toHaveTextContent('Team');
+    await expect.element(premiumItem('Sign-off: ask named people to approve a page')).not.toHaveTextContent('Team');
   });
 
   it('lists several boards and a sprint for each team among the free project features', async () => {

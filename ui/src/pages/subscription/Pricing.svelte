@@ -307,6 +307,7 @@
               { text: 'Images in pages, counted in the 100 MB of images per project' },
               { text: $LL.pricingWikiFreeKnowledge() },
               { text: $LL.pricingWikiFreeNotion() },
+              { text: $LL.pricingWikiFreeSignoff() },
             ],
             premium: [
               { text: 'Attach files to wiki pages', tier: 'team' as Tier },
@@ -314,7 +315,6 @@
               { text: 'Read only public links to single pages', tier: 'team' as Tier },
               { text: 'Import from Confluence', tier: 'team' as Tier },
               { text: $LL.pricingWikiPremiumRestrict(), tier: 'team' as Tier },
-              { text: $LL.pricingWikiPremiumSignoff(), tier: 'team' as Tier },
             ],
             why: 'Writing and keeping a wiki is free. Pay for files, templates, sharing a page outside the app, and bringing over an existing Confluence space.',
           },

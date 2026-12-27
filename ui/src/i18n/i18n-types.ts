@@ -2086,7 +2086,7 @@ type RootTranslation = {
 	/**
 	 * S​i​g​n​-​o​f​f​:​ ​a​s​k​ ​n​a​m​e​d​ ​p​e​o​p​l​e​ ​t​o​ ​a​p​p​r​o​v​e​ ​a​ ​p​a​g​e​ ​b​e​f​o​r​e​ ​i​t​ ​i​s​ ​r​e​l​i​e​d​ ​o​n
 	 */
-	pricingWikiPremiumSignoff: string
+	pricingWikiFreeSignoff: string
 	/**
 	 * W​a​n​t​ ​d​i​g​i​t​a​l​ ​s​o​v​e​r​e​i​g​n​t​y​?
 	 */
@@ -36141,7 +36141,7 @@ export type TranslationFunctions = {
 	/**
 	 * Sign-off: ask named people to approve a page before it is relied on
 	 */
-	pricingWikiPremiumSignoff: () => LocalizedString
+	pricingWikiFreeSignoff: () => LocalizedString
 	/**
 	 * Want digital sovereignty?
 	 */
