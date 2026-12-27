@@ -9049,6 +9049,7 @@ const fr: Translation = {
   riskImportFull: 'Le registre est plein',
   systemJobRiskReviews: 'Rappels de révision des risques',
   systemOffRisks: 'Le registre des risques est désactivé',
+  storyboardStoryLinkCount: '{count:number} {{lien|liens}}',
   sessionLinks: 'Liens',
   sessionLink: 'Lier',
   sessionLinkAdd: 'Ajouter un lien',

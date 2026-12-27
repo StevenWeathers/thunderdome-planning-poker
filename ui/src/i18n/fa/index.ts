@@ -8858,6 +8858,7 @@ const fa: Translation = {
   riskImportFull: 'فهرست پر است',
   systemJobRiskReviews: 'یادآورهای بازبینی ریسک',
   systemOffRisks: 'فهرست ریسک‌ها غیرفعال است',
+  storyboardStoryLinkCount: '{count:number} پیوند',
   sessionLinks: 'پیوندها',
   sessionLink: 'پیوند دادن',
   sessionLinkAdd: 'افزودن پیوند',

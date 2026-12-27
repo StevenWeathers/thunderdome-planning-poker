@@ -8882,6 +8882,7 @@ const en: BaseTranslation = {
   riskImportFull: 'The register is full',
   systemJobRiskReviews: 'Risk review reminders',
   systemOffRisks: 'The risk register is turned off',
+  storyboardStoryLinkCount: '{count:number} link{{s}}',
   sessionLinks: 'Links',
   sessionLink: 'Link',
   sessionLinkAdd: 'Add link',

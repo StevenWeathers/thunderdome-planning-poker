@@ -35067,6 +35067,11 @@ type RootTranslation = {
 	 */
 	systemOffRisks: string
 	/**
+	 * {​c​o​u​n​t​}​ ​l​i​n​k​{​{​s​}​}
+	 * @param {number} count
+	 */
+	storyboardStoryLinkCount: RequiredParams<'count'>
+	/**
 	 * L​i​n​k​s
 	 */
 	sessionLinks: string
@@ -69005,6 +69010,10 @@ What it does
 	 * The risk register is turned off
 	 */
 	systemOffRisks: () => LocalizedString
+	/**
+	 * {count} link{{s}}
+	 */
+	storyboardStoryLinkCount: (arg: { count: number }) => LocalizedString
 	/**
 	 * Links
 	 */

@@ -8965,6 +8965,7 @@ const pt: Translation = {
   riskImportFull: 'O registro está cheio',
   systemJobRiskReviews: 'Lembretes de revisão de riscos',
   systemOffRisks: 'O registro de riscos está desativado',
+  storyboardStoryLinkCount: '{count:number} {{link|links}}',
   sessionLinks: 'Links',
   sessionLink: 'Vincular',
   sessionLinkAdd: 'Adicionar link',
