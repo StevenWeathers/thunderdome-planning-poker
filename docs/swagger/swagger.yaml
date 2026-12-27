@@ -115422,7 +115422,7 @@ paths:
       - workItem
   /retros/{retroId}/attachments:
     get:
-      description: the wiki pages, diagrams and sketchboards attached that the user
+      description: the wiki pages, diagrams and sketchboards linked that the user
         can open, and how many they can't
       parameters:
       - description: the retro ID
@@ -115456,22 +115456,22 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Session Attachments
+      summary: Get Session Links
       tags:
-      - attachment
+      - session-link
     post:
       consumes:
       - application/json
       description: |-
-        for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.
-        Returns what is now attached.
+        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now linked.
       parameters:
       - description: the retro ID
         in: path
         name: retroId
         required: true
         type: string
-      - description: what to attach
+      - description: what to link
         in: body
         name: attachment
         required: true
@@ -115507,20 +115507,19 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Attach To Session
+      summary: Link To Session
       tags:
-      - attachment
+      - session-link
   /retros/{retroId}/attachments/{attachmentId}:
     delete:
-      description: for facilitators, takes an attachment off. What was attached stays
-        as it is.
+      description: for facilitators, removes a link. What was linked stays as it is.
       parameters:
       - description: the retro ID
         in: path
         name: retroId
         required: true
         type: string
-      - description: the attachment ID
+      - description: the link ID
         in: path
         name: attachmentId
         required: true
@@ -115542,13 +115541,13 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Detach From Session
+      summary: Remove Session Link
       tags:
-      - attachment
+      - session-link
   /retros/{retroId}/attachments/targets:
     get:
-      description: for facilitators, what they can open and could attach, those of
-        the session's team and projects first
+      description: for facilitators, what they can open and could link, those of the
+        session's team and projects first
       parameters:
       - description: the retro ID
         in: path
@@ -115579,9 +115578,9 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Search Session Attachment Targets
+      summary: Search Session Link Targets
       tags:
-      - attachment
+      - session-link
   /retros/{retroId}/issue-links:
     get:
       description: the issues made in other tools from a retro's action items or a
@@ -115775,7 +115774,7 @@ paths:
     post:
       description: |-
         for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and
-        action items, with links to the attachments the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
+        action items, with those linked on the retro that the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
       parameters:
       - description: the retro ID
         in: path
