@@ -8206,7 +8206,7 @@ const docTemplate = `{
         },
         "/mcp": {
             "post": {
-                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features\non, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, make\ndiagrams, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
+                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features\non, sketchboards, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, make\ndiagrams, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
                 "consumes": [
                     "application/json"
                 ],

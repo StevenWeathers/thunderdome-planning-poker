@@ -32,6 +32,9 @@ func mcpInstructionsFor(config *Config) string {
 	if config.FeatureDiagram {
 		areas = append(areas, "diagrams")
 	}
+	if config.FeatureSketchboard {
+		areas = append(areas, "sketchboards")
+	}
 	if config.FeatureWiki {
 		areas = append(areas, "wikis (documentation)")
 	}
@@ -65,6 +68,9 @@ func mcpInstructionsFor(config *Config) string {
 	}
 	if config.FeatureDiagram {
 		instructions += " To draw a diagram use create_diagram, or create_diagram_from_sql for a schema."
+	}
+	if config.FeatureSketchboard {
+		instructions += " Sketchboards, found with list_sketchboards and read with get_sketchboard, can't be changed."
 	}
 	if config.FeatureWiki {
 		instructions += " For wikis, use search_wiki to find a page, or list_wiki_pages to browse one wiki, then " +
@@ -318,6 +324,9 @@ func (c *mcpCaller) mcpServer() *mcp.Server {
 	if c.config.FeatureDiagram {
 		c.addDiagramTools(server)
 	}
+	if c.config.FeatureSketchboard {
+		c.addSketchboardTools(server)
+	}
 	c.addCollaborationTools(server)
 	if c.config.OrganizationsEnabled {
 		c.addPeopleTools(server)
@@ -514,7 +523,7 @@ func IsRequest(r *http.Request, prefix string) bool {
 //	@Summary		MCP Server
 //	@Description	Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
 //	@Description	projects, work items, sprints, releases, reports, organizations, teams, people (their roles, reporting lines and skills), check-ins and, with their features
-//	@Description	on, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, make
+//	@Description	on, sketchboards, Planning Poker games, retrospectives, storyboards, health checks and wikis, create and update project work items, make
 //	@Description	diagrams, and
 //	@Description	create and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth
 //	@Description	access token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active

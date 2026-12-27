@@ -17,43 +17,23 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// the diagrams of an owner are all answered at once, which is read here and not handed to the agent
-const mcpMaxDiagramBytes = 32 << 20
-
-// mcpDiagramOwnerInput names whose diagrams they are: the most specific ID given is used
-type mcpDiagramOwnerInput struct {
-	ProjectID string `json:"projectId,omitempty" jsonschema:"the project whose it is"`
-	mcpOwnerInput
-}
-
-// path is the REST path of the owner, followed by the rest
-func (in mcpDiagramOwnerInput) path(projects bool, rest string) (string, error) {
-	if in.ProjectID != "" {
-		if !projects {
-			return "", errors.New("projects are not available")
-		}
-		return "/projects/" + url.PathEscape(in.ProjectID) + rest, nil
-	}
-	if in.TeamID == "" && in.DepartmentID == "" && in.OrganizationID == "" {
-		return "", errors.New("give projectId, teamId, departmentId or organizationId")
-	}
-
-	return in.mcpOwnerInput.path(rest)
-}
+// mcpMaxDrawingBytes is the most read of diagrams or a sketchboard, which are narrowed down here before the agent gets
+// them
+const mcpMaxDrawingBytes = 32 << 20
 
 type mcpDiagramInput struct {
-	mcpDiagramOwnerInput
+	mcpProjectOrOwnerInput
 	DiagramID string `json:"diagramId" jsonschema:"the diagram ID, from list_diagrams"`
 }
 
 type mcpCreateDiagramInput struct {
-	mcpDiagramOwnerInput
+	mcpProjectOrOwnerInput
 	Name string `json:"name" jsonschema:"the diagram's name"`
 	thunderdome.DiagramSpec
 }
 
 type mcpCreateDiagramSQLInput struct {
-	mcpDiagramOwnerInput
+	mcpProjectOrOwnerInput
 	Name     string   `json:"name" jsonschema:"the diagram's name"`
 	SQL      string   `json:"sql" jsonschema:"a PostgreSQL, MySQL or SQL Server schema, CREATE TABLE and the keys added after"`
 	Tables   []string `json:"tables,omitempty" jsonschema:"the tables to draw, as the script names them, all when left out"`
@@ -152,7 +132,7 @@ func (c *mcpCaller) createDiagram(ctx context.Context, arguments json.RawMessage
 	if err != nil {
 		return nil, err
 	}
-	response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodPost,
+	response, err := c.callUpTo(ctx, mcpMaxDrawingBytes, http.MethodPost,
 		path, nil, struct {
 			Name string `json:"name"`
 			thunderdome.DiagramSpec
@@ -181,12 +161,12 @@ func (c *mcpCaller) addDiagramTools(server *mcp.Server) {
 		Description: "List the diagrams of a project, team, department or organization with their IDs and how much " +
 			"is drawn, without the drawings",
 		Annotations: readOnly,
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpDiagramOwnerInput) (*mcp.CallToolResult, any, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpProjectOrOwnerInput) (*mcp.CallToolResult, any, error) {
 		path, err := in.path(c.config.FeatureProject, "/diagrams")
 		if err != nil {
 			return nil, nil, err
 		}
-		response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodGet, path, nil, nil)
+		response, err := c.callUpTo(ctx, mcpMaxDrawingBytes, http.MethodGet, path, nil, nil)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -246,7 +226,7 @@ func (c *mcpCaller) addDiagramTools(server *mcp.Server) {
 		if err != nil {
 			return nil, nil, err
 		}
-		response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodPost, path, nil,
+		response, err := c.callUpTo(ctx, mcpMaxDrawingBytes, http.MethodPost, path, nil,
 			map[string]any{"name": in.Name, "sql": in.SQL, "tables": in.Tables, "keysOnly": in.KeysOnly})
 		if err != nil {
 			return nil, nil, err
