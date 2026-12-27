@@ -3937,10 +3937,11 @@ const fa: Translation = {
   diagramMermaidImport: 'وارد کردن Mermaid',
   diagramMermaidTitle: 'نمودار از Mermaid',
   diagramMermaidAdd: 'افزودن از Mermaid',
-  diagramMermaidHelp: 'یک فلوچارت یا نمودار ER از Mermaid جای‌گذاری کنید. فقط ترسیم ذخیره می‌شود، نه متن.',
+  diagramMermaidHelp:
+    'یک فلوچارت، نمودار ER، نمودار کلاس یا نمودار حالت از Mermaid جای‌گذاری کنید. فقط ترسیم ذخیره می‌شود، نه متن.',
   diagramMermaidText: 'متن Mermaid',
   diagramMermaidDefaultName: 'نمودار Mermaid',
-  diagramMermaidType: 'فقط flowchart، graph و erDiagram قابل وارد کردن هستند.',
+  diagramMermaidType: 'فقط flowchart، graph، erDiagram، classDiagram و stateDiagram قابل وارد کردن هستند.',
   diagramMermaidEmpty: 'هیچ شکلی در متن پیدا نشد.',
   diagramMermaidTooLarge: 'این بیش از ظرفیت یک نمودار است.',
   diagramMermaidFull: 'این کار بیش از ظرفیت نمودار به آن اضافه می‌کند.',

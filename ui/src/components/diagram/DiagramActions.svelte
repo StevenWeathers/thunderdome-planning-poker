@@ -23,7 +23,7 @@
     onShare?: () => void;
     /** adds tables of a SQL script */
     onSql: () => void;
-    /** adds a Mermaid flowchart or entity relationship diagram */
+    /** adds a Mermaid diagram */
     onMermaid: () => void;
     /** writes its tables as SQL, left out when it has none */
     onSqlExport?: () => void;

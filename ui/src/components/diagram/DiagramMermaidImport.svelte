@@ -9,7 +9,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { DiagramOp } from '../../types/diagram';
 
-  // Makes a diagram of a Mermaid flowchart or entity relationship diagram, or adds it to one
+  // Makes a diagram of a Mermaid flowchart, entity relationship, class or state diagram, or adds it to one
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;

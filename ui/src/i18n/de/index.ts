@@ -4011,10 +4011,10 @@ const de: Translation = {
   diagramMermaidTitle: 'Diagramm aus Mermaid',
   diagramMermaidAdd: 'Aus Mermaid hinzufügen',
   diagramMermaidHelp:
-    'Füge ein Mermaid-Flussdiagramm oder ER-Diagramm ein. Gespeichert wird nur die Zeichnung, nicht der Text.',
+    'Füge ein Mermaid-Fluss-, ER-, Klassen- oder Zustandsdiagramm ein. Gespeichert wird nur die Zeichnung, nicht der Text.',
   diagramMermaidText: 'Mermaid-Text',
   diagramMermaidDefaultName: 'Mermaid-Diagramm',
-  diagramMermaidType: 'Nur flowchart, graph und erDiagram können importiert werden.',
+  diagramMermaidType: 'Nur flowchart, graph, erDiagram, classDiagram und stateDiagram können importiert werden.',
   diagramMermaidEmpty: 'Im Text wurden keine Formen gefunden.',
   diagramMermaidTooLarge: 'Das ist mehr, als ein Diagramm aufnehmen kann.',
   diagramMermaidFull: 'Damit wäre das Diagramm voller, als möglich ist.',

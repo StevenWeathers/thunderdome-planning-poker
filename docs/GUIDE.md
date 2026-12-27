@@ -5831,7 +5831,9 @@ add them. **Watch** a diagram to be notified of its comments and published versi
   you choose. **Add from SQL** brings an existing diagram up to date after showing what would change, and removes
   nothing. The script isn't stored.
 - **Export to SQL** writes PostgreSQL or MySQL statements from the table shapes, and lists what it left out.
-- **Import Mermaid** reads a `flowchart`, `graph` or `erDiagram`, and lists the lines it left out. **Add from Mermaid**
+- **Import Mermaid** reads a `flowchart`, `graph`, `erDiagram`, `classDiagram` or `stateDiagram`, and lists the lines it
+  left out. Classes become tables of their members, with how many of each end written on the connector. States keep their
+  composite states, start (●) and end (◉). Sequence diagrams can't be imported. **Add from Mermaid**
   adds to an existing diagram. The text isn't stored. Diagrams aren't exported as Mermaid.
 - Export a drawing as **PNG**, **SVG** or **PDF**, with or without its background, or as **JSON** to **Import JSON** into
   any project.

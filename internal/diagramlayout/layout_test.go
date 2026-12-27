@@ -145,3 +145,17 @@ func TestBuild(t *testing.T) {
 		}
 	})
 }
+
+func TestBuildDrawsTheStartAndEndOfStatesAsDots(t *testing.T) {
+	data, err := diagramlayout.Build(thunderdome.DiagramSpec{Nodes: []thunderdome.DiagramSpecNode{
+		{ID: "a", Type: "ellipse", Text: thunderdome.DiagramStartMark},
+		{ID: "b", Type: "ellipse", Text: thunderdome.DiagramEndMark},
+		{ID: "c", Type: "ellipse", Text: "Done"},
+	}})
+	require.NoError(t, err)
+	sizes := map[string][2]float64{}
+	for _, n := range data.Nodes {
+		sizes[n.ID] = [2]float64{n.W, n.H}
+	}
+	assert.Equal(t, map[string][2]float64{"a": {60, 60}, "b": {60, 60}, "c": {160, 80}}, sizes)
+}

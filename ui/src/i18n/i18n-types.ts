@@ -15797,7 +15797,7 @@ type RootTranslation = {
 	 */
 	diagramMermaidAdd: string
 	/**
-	 * P​a​s​t​e​ ​a​ ​M​e​r​m​a​i​d​ ​f​l​o​w​c​h​a​r​t​ ​o​r​ ​E​R​ ​d​i​a​g​r​a​m​.​ ​O​n​l​y​ ​t​h​e​ ​d​r​a​w​i​n​g​ ​i​s​ ​s​a​v​e​d​,​ ​n​o​t​ ​t​h​e​ ​t​e​x​t​.
+	 * P​a​s​t​e​ ​a​ ​M​e​r​m​a​i​d​ ​f​l​o​w​c​h​a​r​t​,​ ​E​R​,​ ​c​l​a​s​s​ ​o​r​ ​s​t​a​t​e​ ​d​i​a​g​r​a​m​.​ ​O​n​l​y​ ​t​h​e​ ​d​r​a​w​i​n​g​ ​i​s​ ​s​a​v​e​d​,​ ​n​o​t​ ​t​h​e​ ​t​e​x​t​.
 	 */
 	diagramMermaidHelp: string
 	/**
@@ -15809,7 +15809,7 @@ type RootTranslation = {
 	 */
 	diagramMermaidDefaultName: string
 	/**
-	 * O​n​l​y​ ​f​l​o​w​c​h​a​r​t​,​ ​g​r​a​p​h​ ​a​n​d​ ​e​r​D​i​a​g​r​a​m​ ​c​a​n​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 * O​n​l​y​ ​f​l​o​w​c​h​a​r​t​,​ ​g​r​a​p​h​,​ ​e​r​D​i​a​g​r​a​m​,​ ​c​l​a​s​s​D​i​a​g​r​a​m​ ​a​n​d​ ​s​t​a​t​e​D​i​a​g​r​a​m​ ​c​a​n​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	diagramMermaidType: string
 	/**
@@ -49513,7 +49513,7 @@ export type TranslationFunctions = {
 	 */
 	diagramMermaidAdd: () => LocalizedString
 	/**
-	 * Paste a Mermaid flowchart or ER diagram. Only the drawing is saved, not the text.
+	 * Paste a Mermaid flowchart, ER, class or state diagram. Only the drawing is saved, not the text.
 	 */
 	diagramMermaidHelp: () => LocalizedString
 	/**
@@ -49525,7 +49525,7 @@ export type TranslationFunctions = {
 	 */
 	diagramMermaidDefaultName: () => LocalizedString
 	/**
-	 * Only flowchart, graph and erDiagram can be imported.
+	 * Only flowchart, graph, erDiagram, classDiagram and stateDiagram can be imported.
 	 */
 	diagramMermaidType: () => LocalizedString
 	/**

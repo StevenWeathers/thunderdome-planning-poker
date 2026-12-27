@@ -51,7 +51,11 @@ describe('DiagramMermaidImport', () => {
     await userEvent.fill(page.getByTestId('diagram-mermaid-text'), 'sequenceDiagram');
     await page.getByTestId('diagram-mermaid-submit').click();
 
-    await vi.waitFor(() => expect(danger).toHaveBeenCalledWith('Only flowchart, graph and erDiagram can be imported.'));
+    await vi.waitFor(() =>
+      expect(danger).toHaveBeenCalledWith(
+        'Only flowchart, graph, erDiagram, classDiagram and stateDiagram can be imported.',
+      ),
+    );
   });
 
   it('adds to the open diagram after it is saved', async () => {

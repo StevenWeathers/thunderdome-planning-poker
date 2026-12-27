@@ -1,10 +1,14 @@
-// Package mermaid reads Mermaid flowcharts and entity relationship diagrams, and describes them as diagrams. It reads
-// what has a shape or connector to stand for it, and says which lines it left. The text is never kept.
+// Package mermaid reads Mermaid flowcharts and entity relationship, class and state diagrams, and describes them as
+// diagrams. It reads what has a shape or connector to stand for it, and says which lines it left. The text is never
+// kept.
 package mermaid
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -35,7 +39,7 @@ type Skipped struct {
 const MaxBytes = 200_000
 
 var (
-	// ErrType is returned for text that is neither a flowchart nor an entity relationship diagram
+	// ErrType is returned for text that is none of the types of diagram read
 	ErrType = errors.New("MERMAID_UNSUPPORTED_TYPE")
 	// ErrTooLarge is returned for text of more shapes or connectors than a diagram holds, or of too many bytes
 	ErrTooLarge = errors.New("MERMAID_TOO_LARGE")
@@ -52,6 +56,8 @@ type reader struct {
 	skipped []Skipped
 	// ids are the shapes by what the text calls them
 	ids map[string]int
+	// regions are how many times a composite state has been split, by its ID
+	regions map[string]int
 }
 
 func (r *reader) skip(line int, reason string) {
@@ -61,6 +67,14 @@ func (r *reader) skip(line int, reason string) {
 	}
 }
 
+// nextID is what the next shape added is called
+func (r *reader) nextID() string { return fmt.Sprintf("m%d", len(r.spec.Nodes)+1) }
+
+// full is whether there is more than a diagram holds, so that there is no point going on
+func (r *reader) full() bool {
+	return len(r.spec.Edges) > thunderdome.DiagramMaxEdges || len(r.spec.Nodes) > thunderdome.DiagramMaxNodes
+}
+
 // node gives the shape the text calls name, adding it as the type when there is none yet
 func (r *reader) node(name string, kind string, text string) *thunderdome.DiagramSpecNode {
 	at, ok := r.ids[name]
@@ -68,11 +82,31 @@ func (r *reader) node(name string, kind string, text string) *thunderdome.Diagra
 		at = len(r.spec.Nodes)
 		r.ids[name] = at
 		r.spec.Nodes = append(r.spec.Nodes, thunderdome.DiagramSpecNode{
-			ID: fmt.Sprintf("m%d", at+1), Type: kind, Text: text,
+			ID: r.nextID(), Type: kind, Text: text,
 		})
 	}
 
 	return &r.spec.Nodes[at]
+}
+
+// within puts a group or lane inside the parent, unless it is in one already or holds the parent
+func (r *reader) within(node *thunderdome.DiagramSpecNode, parent string) {
+	if node.Parent != "" {
+		return
+	}
+	for id := parent; id != ""; {
+		if id == node.ID {
+			return
+		}
+		above := ""
+		for _, n := range r.spec.Nodes {
+			if n.ID == id {
+				above = n.Parent
+			}
+		}
+		id = above
+	}
+	node.Parent = parent
 }
 
 // fit cuts text to what a shape or connector holds, saying that it did
@@ -136,12 +170,13 @@ func statements(text string, semicolons bool) []statement {
 	return out
 }
 
-// Parse reads a flowchart or an entity relationship diagram, saying what of it was left out
+// Parse reads a diagram, saying what of it was left out
 func Parse(text string) (thunderdome.DiagramSpec, []Skipped, error) {
 	r := &reader{
 		spec:    thunderdome.DiagramSpec{Nodes: []thunderdome.DiagramSpecNode{}, Edges: []thunderdome.DiagramSpecEdge{}},
 		skipped: []Skipped{},
 		ids:     make(map[string]int),
+		regions: make(map[string]int),
 	}
 	if len(text) > MaxBytes {
 		return r.spec, r.skipped, ErrTooLarge
@@ -163,6 +198,10 @@ func Parse(text string) (thunderdome.DiagramSpec, []Skipped, error) {
 	switch kind := strings.Fields(head[0].text)[0]; kind {
 	case "flowchart", "graph":
 		r.flowchart(head[1:])
+	case "classDiagram", "classDiagram-v2":
+		r.classes(r.unstyled(described(statements(text, false)[1:])))
+	case "stateDiagram", "stateDiagram-v2":
+		r.states(r.unstyled(described(statements(text, false)[1:])))
 	case "erDiagram":
 		r.entities(statements(text, false)[1:])
 	default:
@@ -172,5 +211,51 @@ func Parse(text string) (thunderdome.DiagramSpec, []Skipped, error) {
 		return r.spec, r.skipped, ErrTooLarge
 	}
 
-	return r.spec, r.skipped, nil
+	// what was taken off lines before they were read is told in its place
+	slices.SortStableFunc(r.skipped, func(a, b Skipped) int { return cmp.Compare(a.Line, b.Line) })
+
+	return r.spec, slices.Compact(r.skipped), nil
+}
+
+var (
+	accessibility = regexp.MustCompile(`^acc(?:Title|Descr)\s*[:{]`)
+	// the class a shape is given, written after it
+	styleClass = regexp.MustCompile("([\\p{L}\\p{N}_\\]~`]):::[\\w-]+")
+)
+
+// described leaves out the title and description a class or state diagram gives those who can't see it
+func described(lines []statement) []statement {
+	var out []statement
+	open := false
+	for _, s := range lines {
+		switch {
+		case open:
+			open = !strings.Contains(s.text, "}")
+		case accessibility.MatchString(s.text):
+			// only a description in braces goes on over more lines
+			_, body, braced := strings.Cut(s.text, "{")
+			open = braced && strings.HasPrefix(s.text, "accDescr") && !strings.Contains(body, "}")
+		default:
+			out = append(out, s)
+		}
+	}
+
+	return out
+}
+
+// styled is whether the line had a class taken off, so that a name alone was one being given it
+func (r *reader) styled(line int) bool {
+	return slices.Contains(r.skipped, Skipped{Line: line, Reason: Styling})
+}
+
+// unstyled takes off the classes that shapes are given, saying that it did
+func (r *reader) unstyled(lines []statement) []statement {
+	for i, s := range lines {
+		if styleClass.MatchString(s.text) {
+			r.skip(s.line, Styling)
+			lines[i].text = styleClass.ReplaceAllString(s.text, "$1")
+		}
+	}
+
+	return lines
 }

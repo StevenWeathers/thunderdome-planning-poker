@@ -226,9 +226,7 @@ func (r *reader) flowchart(lines []statement) {
 				name = label(m[3])
 			}
 			group := r.node(name, "group", name)
-			if group.ID != parent() {
-				group.Parent = parent()
-			}
+			r.within(group, parent())
 			open = append(open, group.ID)
 		case "end":
 			if len(open) == 0 {
@@ -243,7 +241,7 @@ func (r *reader) flowchart(lines []statement) {
 		default:
 			r.chain(s, parent())
 		}
-		if len(r.spec.Edges) > thunderdome.DiagramMaxEdges || len(r.spec.Nodes) > thunderdome.DiagramMaxNodes {
+		if r.full() {
 			return
 		}
 	}
