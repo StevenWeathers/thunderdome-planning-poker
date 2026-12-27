@@ -17,8 +17,8 @@ test.describe("Diagram collaboration", { tag: ["@project"] }, () => {
     // a tab that connects before the other has is only heard of at its next heartbeat
     await expect(page.getByTestId("diagram-follow")).toBeVisible({ timeout: 15000 });
 
-    await other.getByTestId("diagram-canvas").hover({ position: { x: 200, y: 200 } });
-    await other.mouse.move(400, 400, { steps: 5 });
+    // placed from the canvas, as leaving it takes the cursor away
+    await other.getByTestId("diagram-canvas").hover({ position: { x: 300, y: 300 } });
     await expect(page.getByTestId("diagram-cursor")).toContainText(bob.name);
 
     await page.getByRole("button", { name: "Add Ellipse" }).click();
