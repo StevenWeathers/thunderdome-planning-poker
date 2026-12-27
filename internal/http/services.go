@@ -81,6 +81,7 @@ type ProjectServices struct {
 	DiagramDataSvc     DiagramDataSvc
 	RoadmapDataSvc     RoadmapDataSvc
 	SketchboardDataSvc SketchboardDataSvc
+	RiskDataSvc        RiskDataSvc
 	CatalogDataSvc     CatalogDataSvc
 	FeedbackDataSvc    FeedbackDataSvc
 	JiraDataSvc        JiraDataSvc

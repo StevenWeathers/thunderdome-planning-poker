@@ -34,6 +34,7 @@ export function offeredFeatures(): ProjectFeature[] {
     // off unless the instance says it has one
     wiki: !!AppConfig.FeatureWiki,
     feedback: AppConfig.FeatureFeedbackPortal,
+    risks: AppConfig.FeatureRisks,
   };
   const all: ProjectFeature[] = [
     'board',
@@ -55,6 +56,7 @@ export function offeredFeatures(): ProjectFeature[] {
     'dependencies',
     'diagrams',
     'sketchboards',
+    'risks',
     'cycles',
     'cooldown',
     'pitches',

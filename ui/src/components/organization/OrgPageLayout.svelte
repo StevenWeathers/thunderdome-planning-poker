@@ -29,8 +29,7 @@
     ClipboardList,
     CalendarCheck,
     PencilRuler,
-    Shapes,
-  } from '@lucide/svelte';
+    Shapes, ShieldAlert } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -57,6 +56,7 @@
     roadmaps: 'roadmaps',
     diagrams: 'diagrams',
     sketchboards: 'sketchboards',
+    risks: 'risks',
     services: 'services',
     initiatives: 'initiatives',
     objectives: 'objectives',
@@ -211,6 +211,14 @@
             path: `${appRoutes.organization}/${organizationId}/diagrams`,
             icon: Shapes,
             enabled: visible('diagrams'),
+          },
+          {
+            name: 'risks',
+            section: 'delivery',
+            label: $LL.risks(),
+            path: `${appRoutes.organization}/${organizationId}/risks`,
+            icon: ShieldAlert,
+            enabled: visible('risks'),
           },
           {
             name: 'sketchboards',

@@ -27,8 +27,7 @@
     ClipboardList,
     CalendarCheck,
     PencilRuler,
-    Shapes,
-  } from '@lucide/svelte';
+    Shapes, ShieldAlert } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
 
@@ -55,6 +54,7 @@
     roadmaps: 'roadmaps',
     diagrams: 'diagrams',
     sketchboards: 'sketchboards',
+    risks: 'risks',
     services: 'services',
     initiatives: 'initiatives',
     objectives: 'objectives',
@@ -218,6 +218,14 @@
             path: `${routePrefix}/diagrams`,
             icon: Shapes,
             enabled: visible('diagrams'),
+          },
+          {
+            name: 'risks',
+            section: 'delivery',
+            label: $LL.risks(),
+            path: `${routePrefix}/risks`,
+            icon: ShieldAlert,
+            enabled: visible('risks'),
           },
           {
             name: 'sketchboards',

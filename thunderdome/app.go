@@ -68,6 +68,7 @@ type AppConfig struct {
 	FeatureDiagram                bool
 	FeatureSketchboard            bool
 	FeatureSketchboardPublicLinks bool
+	FeatureRisks                  bool
 	FeatureStoryboardPublicLinks  bool
 	FeatureWikiPublicLinks        bool
 	FeatureDiagramPublicLinks     bool

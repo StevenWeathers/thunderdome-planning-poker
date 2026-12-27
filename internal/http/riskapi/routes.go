@@ -1,0 +1,41 @@
+package riskapi
+
+import "net/http"
+
+type guard func(http.HandlerFunc) http.HandlerFunc
+
+// RegisterRoutes adds the risk registers of organizations, departments and teams (on each of their paths), and of
+// projects when the instance has them. Who may change which risk is decided as each is changed, since the owner of a
+// risk may edit it whatever their role.
+func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects bool) {
+	register := func(path string, pathName string, read guard, write guard) {
+		router.Handle("GET "+path+"/risks", read(s.handleList(pathName)))
+		router.Handle("POST "+path+"/risks", write(s.handleCreate(pathName)))
+		router.Handle("GET "+path+"/risk-owners", read(s.handleOwners(pathName)))
+		router.Handle("GET "+path+"/risks/{riskId}", read(s.handleGet(pathName)))
+		router.Handle("PUT "+path+"/risks/{riskId}", write(s.handleUpdate(pathName)))
+		router.Handle("DELETE "+path+"/risks/{riskId}", write(s.handleDelete(pathName)))
+		router.Handle("POST "+path+"/risks/{riskId}/close", write(s.handleClose(pathName)))
+		router.Handle("POST "+path+"/risks/{riskId}/reopen", write(s.handleReopen(pathName)))
+	}
+
+	member := func(check guard) guard {
+		return func(h http.HandlerFunc) http.HandlerFunc { return s.Guard.UserOnly(check(h)) }
+	}
+	organization := member(s.Guard.OrgUserOnly)
+	register(prefix+"/api/organizations/{orgId}", "orgId", organization, organization)
+	department := member(s.Guard.DepartmentUserOnly)
+	register(prefix+"/api/organizations/{orgId}/departments/{departmentId}", "departmentId", department, department)
+	team := member(s.Guard.TeamUserOnly)
+	for _, teamPath := range []string{
+		"/api/teams/{teamId}",
+		"/api/organizations/{orgId}/teams/{teamId}",
+		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+	} {
+		register(prefix+teamPath, "teamId", team, team)
+	}
+	if projects {
+		register(prefix+"/api/projects/{projectId}", "projectId",
+			member(s.Guard.ProjectReaderOnly), member(s.Guard.ProjectUserOnly))
+	}
+}

@@ -1,0 +1,180 @@
+package thunderdome
+
+import (
+	"errors"
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+const (
+	// RiskTitleMaxLength is the longest title of a risk
+	RiskTitleMaxLength = 200
+	// RiskTextMaxLength is the longest description or mitigation plan of a risk
+	RiskTextMaxLength = 4000
+	// RisksMax is the most risks one project, team, department or organization registers
+	RisksMax = 1000
+	// RiskRatingMax is the highest likelihood or impact, the lowest being 1
+	RiskRatingMax = 5
+)
+
+// How a risk is answered
+const (
+	RiskResponseAvoid    = "avoid"
+	RiskResponseMitigate = "mitigate"
+	RiskResponseTransfer = "transfer"
+	RiskResponseAccept   = "accept"
+)
+
+var riskResponses = []string{RiskResponseAvoid, RiskResponseMitigate, RiskResponseTransfer, RiskResponseAccept}
+
+// The bands a risk's score, its likelihood times its impact, falls in
+const (
+	RiskBandLow    = "low"
+	RiskBandMedium = "medium"
+	RiskBandHigh   = "high"
+)
+
+// Which risks a list holds
+const (
+	RiskStateOpen   = "open"
+	RiskStateClosed = "closed"
+	RiskStateAll    = "all"
+)
+
+var (
+	// ErrRiskNotFound is a risk that isn't registered where it is looked for
+	ErrRiskNotFound = errors.New("RISK_NOT_FOUND")
+	// ErrRiskInvalid is a risk missing what it needs, or with more than it may hold
+	ErrRiskInvalid = errors.New("RISK_INVALID")
+	// ErrRiskOwnerInvalid is an owner who isn't a member there, or only views
+	ErrRiskOwnerInvalid = errors.New("RISK_OWNER_INVALID")
+	// ErrRiskForbidden is a change to a risk by someone who may not make it
+	ErrRiskForbidden = errors.New("RISK_FORBIDDEN")
+	// ErrRiskLimitReached is a risk more than an owner registers
+	ErrRiskLimitReached = errors.New("RISK_LIMIT_REACHED")
+)
+
+// RiskBand is the band of a likelihood and impact
+func RiskBand(likelihood int, impact int) string {
+	switch score := likelihood * impact; {
+	case score >= 15:
+		return RiskBandHigh
+	case score >= 5:
+		return RiskBandMedium
+	default:
+		return RiskBandLow
+	}
+}
+
+// RiskScope is what registers a risk: one of a project, team, department or organization
+type RiskScope struct {
+	OrganizationID string
+	DepartmentID   string
+	TeamID         string
+	ProjectID      string
+}
+
+// RiskActor is the person asking, and what they are where the risk is registered
+type RiskActor struct {
+	UserID string
+	// Admin is an admin of the scope, or of what is above it
+	Admin bool
+	// Writer is anyone there who is not only a viewer
+	Writer bool
+}
+
+// MayManage reports whether the actor may register risks in the scope, and edit, close and reopen any of them: any writer
+// of a team or project, only admins of an organization or department
+func (a RiskActor) MayManage(scope RiskScope) bool {
+	if !a.Writer {
+		return false
+	}
+
+	return a.Admin || scope.TeamID != "" || scope.ProjectID != ""
+}
+
+// RiskInput is what a person writes about a risk
+type RiskInput struct {
+	Title          string `json:"title"`
+	Description    string `json:"description"`
+	Likelihood     int    `json:"likelihood"`
+	Impact         int    `json:"impact"`
+	Response       string `json:"response"`
+	MitigationPlan string `json:"mitigationPlan"`
+	// OwnerID is empty for a risk no one owns
+	OwnerID string `json:"ownerId"`
+	// ReviewDate is a YYYY-MM-DD day, or empty
+	ReviewDate string `json:"reviewDate"`
+} //	@name	thunderdome.RiskInput
+
+// Normalize trims what was written and checks it
+func (i *RiskInput) Normalize() error {
+	i.Title = strings.TrimSpace(i.Title)
+	i.Description = strings.TrimSpace(i.Description)
+	i.MitigationPlan = strings.TrimSpace(i.MitigationPlan)
+	i.OwnerID = strings.ToLower(strings.TrimSpace(i.OwnerID))
+	i.ReviewDate = strings.TrimSpace(i.ReviewDate)
+
+	rating := func(value int) bool { return value >= 1 && value <= RiskRatingMax }
+	if i.Title == "" || utf8.RuneCountInString(i.Title) > RiskTitleMaxLength ||
+		utf8.RuneCountInString(i.Description) > RiskTextMaxLength ||
+		utf8.RuneCountInString(i.MitigationPlan) > RiskTextMaxLength ||
+		!rating(i.Likelihood) || !rating(i.Impact) ||
+		(i.Response != "" && !slices.Contains(riskResponses, i.Response)) {
+		return ErrRiskInvalid
+	}
+	if i.ReviewDate != "" {
+		if _, err := time.Parse(time.DateOnly, i.ReviewDate); err != nil {
+			return ErrRiskInvalid
+		}
+	}
+
+	return nil
+}
+
+// Risk is something that might go wrong, as registered
+type Risk struct {
+	ID             string `json:"id"`
+	OrganizationID string `json:"organizationId,omitempty"`
+	DepartmentID   string `json:"departmentId,omitempty"`
+	TeamID         string `json:"teamId,omitempty"`
+	ProjectID      string `json:"projectId,omitempty"`
+	Title          string `json:"title"`
+	Description    string `json:"description"`
+	Likelihood     int    `json:"likelihood"`
+	Impact         int    `json:"impact"`
+	// Score is the likelihood times the impact
+	Score          int    `json:"score"`
+	Band           string `json:"band"`
+	Response       string `json:"response"`
+	MitigationPlan string `json:"mitigationPlan"`
+	OwnerID        string `json:"ownerId"`
+	OwnerName      string `json:"ownerName"`
+	// OwnerHasAccess is false for an owner who has since left, been disabled or become a viewer
+	OwnerHasAccess bool       `json:"ownerHasAccess"`
+	ReviewDate     string     `json:"reviewDate"`
+	ClosedAt       *time.Time `json:"closedAt"`
+	ClosedByName   string     `json:"closedByName"`
+	CreatedBy      string     `json:"createdBy"`
+	CreatedAt      time.Time  `json:"createdAt"`
+	UpdatedAt      time.Time  `json:"updatedAt"`
+	// CanEdit is whether the person asking may edit and close it, CanReopen and CanDelete the rest
+	CanEdit   bool `json:"canEdit"`
+	CanReopen bool `json:"canReopen"`
+	CanDelete bool `json:"canDelete"`
+} //	@name	thunderdome.Risk
+
+// RiskList is the risks of a scope, highest score first
+type RiskList struct {
+	Risks []*Risk `json:"risks"`
+	// CanAdd is whether the person asking may register another
+	CanAdd bool `json:"canAdd"`
+} //	@name	thunderdome.RiskList
+
+// RiskOwner is someone who may own a risk
+type RiskOwner struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+} //	@name	thunderdome.RiskOwner

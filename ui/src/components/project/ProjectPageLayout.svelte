@@ -41,8 +41,7 @@
     MessageSquareText,
     ClipboardCheck,
     Shapes,
-    PencilRuler,
-  } from '@lucide/svelte';
+    PencilRuler, ShieldAlert } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -106,6 +105,7 @@
     wiki: 'wiki',
     diagrams: 'diagrams',
     sketchboards: 'sketchboards',
+    risks: 'risks',
   };
   const pageFeature = $derived(feature ?? pageFeatures[activePage]);
   const turnedOff = $derived(pageFeature !== undefined && !on(pageFeature));
@@ -287,6 +287,14 @@
             path: `${appRoutes.projects}/${projectId}/diagrams`,
             icon: Shapes,
             enabled: !!AppConfig.FeatureDiagram && on('diagrams'),
+          },
+          {
+            name: 'risks',
+            section: 'delivery',
+            label: $LL.risks(),
+            path: `${appRoutes.projects}/${projectId}/risks`,
+            icon: ShieldAlert,
+            enabled: !!AppConfig.FeatureRisks && on('risks'),
           },
           {
             name: 'sketchboards',

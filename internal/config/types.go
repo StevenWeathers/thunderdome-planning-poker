@@ -194,6 +194,8 @@ type Feature struct {
 	StoryboardPublicLinks bool `mapstructure:"storyboard_public_links"`
 	// Sketchboard gives projects, teams, departments and organizations freeform boards to draw on
 	Sketchboard bool `mapstructure:"sketchboard"`
+	// Risks gives projects, teams, departments and organizations risk registers
+	Risks bool `mapstructure:"risks"`
 	// Diagram gives projects, teams, departments and organizations diagrams
 	Diagram bool `mapstructure:"diagram"`
 	// DiagramPublicLinks lets admins give diagrams view only links that anyone reads without signing in
