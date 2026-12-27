@@ -30,19 +30,23 @@ type Service struct {
 	Storage *storage.Store
 }
 
-// initialVotingMode returns the mode a new game is stored with and, for async games, its first phase
-func initialVotingMode(votingMode string) (string, *string) {
-	if votingMode != thunderdome.PokerVotingModeAsync {
-		return thunderdome.PokerVotingModeSync, nil
+// initialVotingMode returns the mode a new game is stored with and the first phase of an async or affinity game
+func initialVotingMode(votingMode string) (mode string, asyncPhase *string, affinityPhase *string) {
+	switch votingMode {
+	case thunderdome.PokerVotingModeAsync:
+		phase := thunderdome.PokerAsyncPhaseSetup
+		return votingMode, &phase, nil
+	case thunderdome.PokerVotingModeAffinity:
+		phase := thunderdome.PokerAffinityPhaseSetup
+		return votingMode, nil, &phase
 	}
-	phase := thunderdome.PokerAsyncPhaseSetup
 
-	return votingMode, &phase
+	return thunderdome.PokerVotingModeSync, nil, nil
 }
 
 // CreateGame creates a new story pointing session
 func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error) {
-	votingMode, asyncPhase := initialVotingMode(votingMode)
+	votingMode, asyncPhase, affinityPhase := initialVotingMode(votingMode)
 
 	var encryptedJoinCode string
 	var encryptedLeaderCode string
@@ -74,6 +78,7 @@ func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name str
 		HideVoterIdentity:    hideVoterIdentity,
 		VotingMode:           votingMode,
 		AsyncPhase:           asyncPhase,
+		AffinityPhase:        affinityPhase,
 		Facilitators:         make([]string, 0),
 		JoinCode:             joinCode,
 		FacilitatorCode:      facilitatorCode,
@@ -94,12 +99,13 @@ func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name str
 	err = tx.QueryRowContext(ctx, `
             INSERT INTO thunderdome.poker
             (owner_id, name, estimation_scale_id, point_values_allowed, auto_finish_voting, point_average_rounding,
-             hide_voter_identity, join_code, leader_code, voting_mode, async_phase, vote_time_limit_sec, vote_time_auto_end)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+             hide_voter_identity, join_code, leader_code, voting_mode, async_phase, vote_time_limit_sec, vote_time_auto_end,
+             affinity_phase)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
             RETURNING id, created_date, updated_date
         `, facilitatorID, name, estimationScaleID, pointValuesAllowed, autoFinishVoting,
 		pointAverageRounding, hideVoterIdentity, encryptedJoinCode, encryptedLeaderCode, votingMode, asyncPhase,
-		voteTimer.VoteTimeLimitSec, voteTimer.VoteTimeAutoEnd,
+		voteTimer.VoteTimeLimitSec, voteTimer.VoteTimeAutoEnd, affinityPhase,
 	).Scan(&b.ID, &b.CreatedDate, &b.UpdatedDate)
 	if err != nil {
 		d.Logger.Error("create poker error", zap.Error(err))
@@ -140,7 +146,7 @@ func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name str
 
 // TeamCreateGame creates a new story pointing session associated to a team
 func (d *Service) TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error) {
-	votingMode, asyncPhase := initialVotingMode(votingMode)
+	votingMode, asyncPhase, affinityPhase := initialVotingMode(votingMode)
 
 	var encryptedJoinCode string
 	var encryptedLeaderCode string
@@ -172,6 +178,7 @@ func (d *Service) TeamCreateGame(ctx context.Context, teamID string, facilitator
 		HideVoterIdentity:    hideVoterIdentity,
 		VotingMode:           votingMode,
 		AsyncPhase:           asyncPhase,
+		AffinityPhase:        affinityPhase,
 		Facilitators:         make([]string, 0),
 		JoinCode:             joinCode,
 		FacilitatorCode:      facilitatorCode,
@@ -192,12 +199,12 @@ func (d *Service) TeamCreateGame(ctx context.Context, teamID string, facilitator
             INSERT INTO thunderdome.poker
             (owner_id, name, estimation_scale_id, point_values_allowed, auto_finish_voting, point_average_rounding,
              hide_voter_identity, join_code, leader_code, team_id, voting_mode, async_phase, vote_time_limit_sec,
-             vote_time_auto_end)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+             vote_time_auto_end, affinity_phase)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
             RETURNING id, created_date, updated_date
         `, facilitatorID, name, estimationScaleID, pointValuesAllowed, autoFinishVoting,
 		pointAverageRounding, hideVoterIdentity, encryptedJoinCode, encryptedLeaderCode, teamID, votingMode, asyncPhase,
-		voteTimer.VoteTimeLimitSec, voteTimer.VoteTimeAutoEnd,
+		voteTimer.VoteTimeLimitSec, voteTimer.VoteTimeAutoEnd, affinityPhase,
 	).Scan(&b.ID, &b.CreatedDate, &b.UpdatedDate)
 	if err != nil {
 		if rollbackErr := tx.Rollback(); rollbackErr != nil {
@@ -361,7 +368,7 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 			)::jsonb,
 			'{}'::jsonb
 		) AS estimation_scale, end_time, end_reason, b.voting_mode, b.async_phase, b.voting_deadline,
-		b.vote_time_limit_sec, b.vote_time_auto_end
+		b.vote_time_limit_sec, b.vote_time_auto_end, b.affinity_phase
 		FROM thunderdome.poker b
 		LEFT JOIN thunderdome.poker_facilitator bl ON b.id = bl.poker_id
 		LEFT JOIN thunderdome.estimation_scale es ON b.estimation_scale_id = es.id
@@ -392,6 +399,7 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 		&b.VotingDeadline,
 		&b.VoteTimeLimitSec,
 		&b.VoteTimeAutoEnd,
+		&b.AffinityPhase,
 	)
 	if e != nil {
 		return nil, fmt.Errorf("get poker query error: %v", e)

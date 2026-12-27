@@ -89,11 +89,12 @@ func (d *Service) UpdateVotingDeadline(ctx context.Context, pokerID string, dead
 }
 
 // requireLiveControls rejects story controls that wipe, reveal or finalize votes while an async game
-// is in setup or voting, and reports whether the game is async
+// is in setup or voting, or at any time in an affinity game, and reports whether the game is async
 func (d *Service) requireLiveControls(pokerID string) (async bool, err error) {
 	var blocked bool
 	err = d.DB.QueryRow(
-		`SELECT async_phase IS NOT NULL, COALESCE(async_phase IN ($2, $3), false) FROM thunderdome.poker WHERE id = $1;`,
+		`SELECT async_phase IS NOT NULL, COALESCE(async_phase IN ($2, $3), false) OR affinity_phase IS NOT NULL
+		FROM thunderdome.poker WHERE id = $1;`,
 		pokerID, thunderdome.PokerAsyncPhaseSetup, thunderdome.PokerAsyncPhaseVoting,
 	).Scan(&async, &blocked)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {

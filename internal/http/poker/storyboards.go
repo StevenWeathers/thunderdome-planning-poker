@@ -25,19 +25,32 @@ func (s *Service) EnableStoryboardEstimates(data StoryboardEstimateSvc, changed 
 	s.storyboards = storyboardEstimates{data: data, changed: changed}
 }
 
-// applyStoryboardEstimate writes a finalized story's points back to its storyboard story. The story keeps its points
-// either way, so a failure is only logged.
+// applyStoryboardEstimate writes a finalized story's points back to its storyboard story and says it changed
 func (s *Service) applyStoryboardEstimate(ctx context.Context, storyID string, userID string, points string) {
+	if storyboardID := s.writeStoryboardEstimate(ctx, storyID, userID, points); storyboardID != "" {
+		s.storyboardChanged(storyboardID)
+	}
+}
+
+// writeStoryboardEstimate writes a story's points back to its storyboard story, returning the storyboard when
+// something changed. The story keeps its points either way, so a failure is only logged.
+func (s *Service) writeStoryboardEstimate(ctx context.Context, storyID string, userID string, points string) string {
 	if s.storyboards.data == nil {
-		return
+		return ""
 	}
 	storyboardID, err := s.storyboards.data.ApplyPokerEstimate(ctx, storyID, points)
 	if err != nil {
 		s.logger.Ctx(ctx).Error("apply storyboard estimate error", zap.Error(err), zap.String("story_id", storyID),
 			zap.String("session_user_id", userID))
-		return
+		return ""
 	}
-	if storyboardID != "" && s.storyboards.changed != nil {
+
+	return storyboardID
+}
+
+// storyboardChanged tells those in the storyboard that its stories have changed
+func (s *Service) storyboardChanged(storyboardID string) {
+	if s.storyboards.changed != nil {
 		s.storyboards.changed(storyboardID)
 	}
 }
